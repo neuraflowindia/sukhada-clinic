@@ -1,0 +1,40 @@
+---
+/* LivingGround — the living light of a band (chunk 04 §6.4, plan row 1; D-038: grain plus this one light layer).
+   Two large soft pools of the band's own tint and the brand blue drift slowly in the margins, with a third, much
+   fainter pool behind the content column; each moves on its own 28–40 s cycle (transform only). They pause while
+   the band is off screen or the tab is hidden (scripts/living-light.ts) and rest still under the device's
+   reduced-motion setting and on the lite tier. Adapted from the factory's floating mesh gradient
+   (0004-selected-factory-assets/00003-selected-animations/000000-floating-mesh-gradient-background-overlay).
+
+   Usage: the FIRST child of the section element that carries `va-section` and the band class:
+     <section class="va-section va-band band--sky …">
+       <LivingGround site={site} />
+       …content…
+     </section>
+   The section becomes its own layer (isolation) and the light sits under every child; nothing else is needed.
+   It also drops the section's old still pools (bg-pools, band--pool-*), hatching and chart grid (one light layer).
+
+   Props:
+     site     optional, accepted for symmetry with the sections (nothing in the layer depends on it)
+     art      retired 16 Dec 2026 (chunk 05 §6.5: the margin art is gone); still accepted so older callers compile,
+              and ignored
+     mirror   optional: swap the sides (first pool on the right)
+     class    extra classes on the layer
+
+   Colours come from the band class (backgrounds.css: --lp-1, --lp-2, --lp-t per ground, day and night), written as
+   measured resulting colours: margin pools 6.1–6.7 L* from the ground, the text pool 1.5–2.0 L*. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site?: SiteState;
+  art?: string | string[];
+  mirror?: boolean;
+  class?: string;
+}
+const { mirror = false, class: extra } = Astro.props;
+---
+<div class:list={['va-living', extra]} aria-hidden="true" data-mirror={mirror ? '' : undefined}>
+  <i class="lg-pool lg-pool--1"></i>
+  <i class="lg-pool lg-pool--2"></i>
+  <i class="lg-pool lg-pool--t"></i>
+</div>

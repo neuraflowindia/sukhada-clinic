@@ -1,0 +1,74 @@
+---
+/* SiteFrame — the page shell every template renders inside: Base (head, styles, the before-first-paint settings, the
+   engines) plus the parts on every page (website plan §3.1; chunk 03 §4), in this order:
+     skip link → top line (laptops) → header → notice strip (only while a notice or leave is set) →
+     <main id="main"> (the page's own content: the default slot) → footer → phone action bar →
+     phone/tablet menu sheet → the booking panel's mount (its words and the ≤ 3 KB loader; only while booking is on).
+   The practice's visitor-control switches are applied before first paint: `night` off forces the day look (Base's theme
+   prop); `textSize` off keeps the standard size and `sound` off keeps sound off, even if a visitor chose otherwise before.
+   Props:
+     site         the SiteState (getSiteState)
+     title        the page title; description, seo: as Base (seo from src/lib/seo.ts)
+     theme        optional 'day' | 'night' forced look (review captures); with `night` off it is always day
+     current      the page key whose header item carries aria-current (e.g. 'visit', 'door:women', 'care:pcos')
+     main         true (default): the slot is wrapped in <main id="main">; false when the template draws its own
+                  <main id="main"> (NotFound)
+   Slots: default (the page), "head" (extra tags inside <head>). */
+import Base from '../../layouts/Base.astro';
+import TopLine from './TopLine.astro';
+import SiteHeader from './SiteHeader.astro';
+import NoticeStrip from './NoticeStrip.astro';
+import SiteFooter from './SiteFooter.astro';
+import ActionBar from './ActionBar.astro';
+import MenuSheet from './MenuSheet.astro';
+import BookingMount from './booking/BookingMount.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+  site: SiteState;
+  title: string;
+  description?: string;
+  seo?: ComponentProps<typeof Base>['seo'];
+  theme?: 'day' | 'night';
+  current?: string;
+  main?: boolean;
+}
+const { site, title, description, seo, theme, current, main = true } = Astro.props;
+const s = site.switches;
+const forcedTheme = !s.night ? 'day' : theme;
+/* the practice switched a visitor control off: its saved choice no longer applies (runs right after Base's first-paint script) */
+const keep = [
+  !s.textSize ? "d.setAttribute('data-text-size','normal')" : '',
+  !s.sound ? "d.setAttribute('data-sound','off')" : '',
+].filter(Boolean);
+const keepScript = keep.length ? `(function(){var d=document.documentElement;${keep.join(';')}})();` : '';
+---
+<Base lang={site.lang} title={title} description={description} seo={seo} theme={forcedTheme}>
+  <Fragment slot="head">
+    {keepScript && <script is:inline set:html={keepScript} />}
+    <slot name="head" />
+  </Fragment>
+  <a class="va-skip" href="#main">{site.t('nav.skip')}</a>
+  <span class="sf-sentinel" aria-hidden="true" data-sf-sentinel></span>
+  <TopLine site={site} />
+  <SiteHeader site={site} current={current} />
+  <NoticeStrip site={site} />
+  {main ? <main id="main" class="sf-main" tabindex="-1"><slot /></main> : <slot />}
+  <SiteFooter site={site} />
+  <ActionBar site={site} />
+  <MenuSheet site={site} current={current} />
+  <BookingMount site={site} />
+</Base>
+
+<script>
+  import './parts.ts';
+</script>
+
+<style is:global>
+  /* the scrolled sentinel sits just under the top line: once it leaves the screen the header has stuck */
+  .sf-sentinel { position: absolute; top: 44px; left: 0; width: 1px; height: 1px; pointer-events: none; }
+  .sf-main { display: block; outline: none; }
+  html { scroll-padding-top: 88px; }
+  @media (max-width: 720px) { html { scroll-padding-top: 16px; } }
+</style>

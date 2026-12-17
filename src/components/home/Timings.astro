@@ -1,0 +1,37 @@
+---
+/* Home section 4 — "Timings" (chunk 05 plan §7, row 4; §7.4; D-047): when the doctors are here, as a week board.
+   Sky ground with its living light; the H2, then the board (parts/WeekCalendar.astro), nothing else (D-046: no line
+   under the heading). The board's entrance is timeline K; the heading reveals like every section title.
+   Switches: with no doctor shown the section draws nothing; everything else is the board's (show.<role>, booking,
+   openNow). The header's "Timings" link lands here (#timings). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { shownRoles } from '../../lib/switches.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import WeekCalendar from '../parts/WeekCalendar.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const shown = shownRoles(site).length > 0;
+const title = site.rich('home:timings.title');
+---
+{shown && (
+  <section class="va-section va-band band--sky tm" id="timings" aria-labelledby="tm-title">
+    <LivingGround site={site} />
+    <div class="tm-wrap">
+      <h2 class="t-h1 tm-title" id="tm-title" data-reveal="head">
+        {title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}
+      </h2>
+      <WeekCalendar site={site} />
+    </div>
+  </section>
+)}
+
+<style is:global>
+  .tm-wrap { width: min(var(--content), 100% - 96px); margin-inline: auto; }
+  .tm-title { margin-bottom: 48px; }
+  .tm-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
+  @media (max-width: 1023px) { .tm-wrap { width: calc(100% - 40px); } }
+  @media (max-width: 720px) { .tm-title { margin-bottom: 24px; } }
+</style>

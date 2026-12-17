@@ -1,0 +1,268 @@
+# The shared word list (English, the default language): every string used by more than one page,
+# and every sentence that changes with a switch (website plan §5). Keys are the same in all three files.
+#
+# Placeholders in {braces} are filled by src/lib/i18n.ts from practice.yaml and the switches,
+# never typed here: {physician}, {gynaecologist} (short names), {physician.full}, {fee.physician},
+# {emergency}, {ambulance}, {phone}, {clinic}, {area}, {city} … and per-call values such as {doctor} or {time}.
+# *Asterisks* mark the one crimson key word of a heading (see src/lib/i18n.ts `rich`).
+# Apostrophes are ’ and quotation marks “ ”.
+
+nav:
+  generalMedicine: "General medicine"
+  womensHealth: "Women’s health"
+  ourDoctors: "Our doctors"
+  checkUps: "Check-ups"
+  visitUs: "Visit us"
+  questions: "Questions"
+  healthLibrary: "Health library"
+  emergencyPage: "In an emergency"
+  home: "Home"
+  menu: "Menu"
+  language: "Language"
+  skip: "Skip to the main content"
+  everythingDoctor: "Everything {doctor} looks after"
+  youAreHere: "You are here"
+  # The site's own parts (header, phone menu, footer); added by the parts builder, session 3
+  main: "Main"
+  closeMenu: "Close the menu"
+  timings: "Timings"
+  ourDoctor: "Our doctor"
+
+actions:
+  book: "Book a visit"
+  bookShort: "Book"
+  call: "Call"
+  whatsapp: "WhatsApp"
+  callWhatsapp: "Call · WhatsApp"
+  callToBook: "Call to book"
+  whatsappToBook: "WhatsApp to book"
+  bookWith: "Book with {doctor}"
+  callToBookWith: "Call to book with {doctor}"
+  whatsappToBookWith: "WhatsApp to book with {doctor}"
+  aboutDoctor: "About {doctor}"
+  directions: "Directions"
+  orCall: "or call {phone}"
+  continue: "Continue"
+  close: "Close"
+  callEmergency: "Call {emergency}"
+  callAmbulance: "Call the ambulance, {ambulance}"
+  callClinic: "Call the clinic"
+  callNumber: "Call {phone}"
+  back: "Back"
+
+status:
+  openNow: "Open now"
+  closedNow: "Closed now"
+  doctorTill: "{doctor} till {time}"
+  doctorFrom: "{doctor} from {time}"
+  doctorAway: "{doctor} is away today"
+  opensToday: "opens {time}"
+  opensTomorrow: "opens {time} tomorrow"
+  opensOn: "opens {time} {day}"
+  # One row per doctor (the hero, the menu, the doctor cards)
+  rowOpen: "{doctor} · open till {time}"
+  rowLater: "{doctor} · today from {time}"
+  rowNext: "{doctor} · {opens}"
+  rowAway: "{doctor} · away today"
+  # When the live line is switched off (`openNow`): plain weekly timings
+  weekly: "{doctor}: {timings}"
+  atClinic: "At the clinic {timings}"
+  dayClosed: "Closed"
+  today: "Today"
+  replyFrom: "We reply from {time}"
+  replyOn: "We reply on {day} from {time}"
+
+# chunk 04, the phone action bar's status (one short line beside the dot; the full status is in the doctors'
+# week strips). {time} is the compact clock time: English and Hinglish "9 pm", "6 pm", "5:30 pm" (":00" dropped);
+# Hindi "9 बजे", "5:30 बजे" (no सुबह/शाम word). In `opensOn`, {time} has no am/pm ("9:30"; Hindi "9:30")
+# and {day} is `days.short.*`. Each fits about 135 px at 15 px on a 360 px phone (counts in
+# 0006-qa/2026-12-15-chunk-04/words-key-list.md).
+bar:
+  open: "Open · till {time}"
+  opensToday: "Opens {time}"
+  opensOn: "Opens {day} {time}"
+
+emergency:
+  short: "Emergency? Call {emergency}"
+  withAmbulance: "Emergency? Call {emergency} or the ambulance on {ambulance}"
+  notService: "This clinic is not an emergency service. In an emergency call {emergency}, or the ambulance on {ambulance}."
+  dangerHead: "Go to hospital now"
+  # chunk 04, hero (phone): the red chip under the place line. The component draws the ⚠ icon and makes
+  # {emergency} and {ambulance} call links (accessible names `actions.callEmergency`, `actions.callAmbulance`).
+  chipLabel: "Emergency"
+  chip: "Emergency {emergency} · {ambulance}"
+
+display:
+  textSize: "Text size"
+  sound: "Sound"
+  textNormal: "Standard text"
+  textLarge: "Larger text"
+
+# chunk 05, the Day / Night switch in the header (D-044): the group's name and its two halves
+theme:
+  label: "Day or night"
+  day: "Day"
+  night: "Night"
+
+notice:
+  closedOn: "Closed on {date}."
+  morningOnly: "{date}: morning clinic only."
+  away: "{doctor} is away from {from} to {to}."
+  awayDay: "{doctor} is away on {date}."
+  otherAsUsual: "{doctor} is at the clinic as usual."
+  close: "Close this notice"
+
+whatsappMessage:
+  question: "Hello, I have a question."
+  bookWith: "Hello, I would like to book a visit with {doctor}."
+
+# Sentences that name the ways to reach us; they follow the `whatsapp` and `call` switches.
+contactUs:
+  both: "Call or WhatsApp us"
+  whatsapp: "WhatsApp us"
+  call: "Call us"
+  none: "Write to us"
+
+channels:
+  both: "on WhatsApp or by phone"
+  whatsapp: "on WhatsApp"
+  call: "by phone"
+  none: "at the clinic"
+
+# Booking messages (`msg.*`): "Reports and reminders come on WhatsApp."
+messageChannels:
+  whatsapp: "on WhatsApp"
+  sms: "by SMS"
+  email: "by email"
+  or: "or"
+
+# The fee sentences of the combination table (`fees` × `booking`; `payment`)
+fees:
+  perVisit: "{fee} a visit"
+  followUp: "no fee for a follow-up within {followUpDays} days"
+  withDoctor: "{fee} with {doctor}"
+  followUpSentence: "No fee for a follow-up within {followUpDays} days."
+  pay: "Pay by UPI, card or cash."
+  payAtClinic: "Pay at the clinic after you are seen: UPI, card or cash."
+  shownWhenBooking: "Your fee is shown when you book, and you can ask us {channels}."
+  askUs: "Please ask us about fees {channels}."
+  receipts: "We give receipts for insurance claims."
+
+video:
+  tag: "Video visits"
+  fees: "Video visits are {list}."
+
+doctor:
+  registration: "{council} reg. no. {registration}"
+  degrees: "{degrees} · {college}"
+  speaks: "Speaks {languages}"
+  inPracticeSince: "in practice since {year}"
+  portrait: "{doctor}’s portrait"
+  specialty:
+    physician: "General physician"
+    gynaecologist: "Obstetrician and gynaecologist"
+
+# Names of languages as written inside a sentence (“Speaks English and Hindi”)
+languageNames:
+  en: "English"
+  hi: "Hindi"
+  # chunk 04: each language in its own script (the doctors' quiet line: "English, हिंदी"); the same in every file
+  own:
+    en: "English"
+    hi: "हिंदी"
+
+# chunk 04: weekday names (the week strips, the bar's `opensOn`). `short` for text; `narrow` where a
+# column is under about 40 px. Home's doctor cards dropped their week strip in the chunk 04 fix round; `narrow` waits
+# for the doctor pages' week strip (chunk 05, parts/WeekStrip.astro), so it is kept.
+days:
+  short:
+    mon: "Mon"
+    tue: "Tue"
+    wed: "Wed"
+    thu: "Thu"
+    fri: "Fri"
+    sat: "Sat"
+    sun: "Sun"
+  narrow:
+    mon: "M"
+    tue: "T"
+    wed: "W"
+    thu: "T"
+    fri: "F"
+    sat: "S"
+    sun: "S"
+
+grammar:
+  year: "{n} year"
+  years: "{n} years"
+
+checkUps:
+  all: "Check-ups, tests and vaccines"
+  noPackages: "Tests and vaccines"
+  noVaccines: "Check-ups and tests"
+  testsOnly: "Tests"
+
+rating:
+  summary: "{rating} on Google, from {count} reviews"
+  stars: "{n} out of 5 stars"
+  readOnGoogle: "Read our reviews on Google"
+
+footer:
+  care: "Care"
+  practice: "The practice"
+  contact: "Get in touch"
+  visitAndFees: "Visit us and fees"
+  myBooking: "My booking"
+  reviewsOnGoogle: "Our reviews on Google"
+  registration: "{doctor}, {council} registration {registration}"
+  scanLaw: "We do not find out or tell the sex of the baby. It is against the law in India."
+  scanRegistration: "Registered under the PC&PNDT Act: {pndt}"
+  since: "{clinic}, {area} · since {since}"
+  copyright: "© {year} {clinic}"
+  privacy: "Privacy"
+  terms: "Terms of use"
+  cancellations: "Cancellations and refunds"
+
+notFound:
+  title: "We could not find this page"
+  everyday: "Or choose what brings you in"
+  bookingOff: "Booking is by phone and WhatsApp."
+  careOff: "You will find this care on the {door} page."
+  home: "Go to Home"
+
+# The booking panel, step 1 "Who and which doctor" (site map §8). Later steps arrive with chunk 04.
+booking:
+  stepWho: "Who and which doctor"
+  whoFor: "Who is the visit for?"
+  me: "Me"
+  someoneElse: "Someone else"
+  theirName: "Their name"
+  theirAge: "Their age, in years"
+  relation: "How are they related to you?"
+  relationChoose: "Choose one"
+  relations:
+    mother: "Mother"
+    father: "Father"
+    wife: "Wife"
+    husband: "Husband"
+    daughter: "Daughter"
+    son: "Son"
+    family: "Another family member"
+    other: "Someone I look after"
+  guardian: "I am the parent or guardian and I agree to this visit"
+  guardianHint: "For a patient under 18, a parent or guardian books the visit."
+  whichDoctor: "Which doctor?"
+  notSure: "Not sure? Help me choose"
+  helpLead: "Choose what brings you in, and we will choose the doctor."
+  picked: "{doctor} sees this."
+  change: "Change"
+  talk: "Prefer to talk?"
+  help: "Need help? WhatsApp us"
+  notEmergency: "Not for emergencies: call {emergency}"
+  errors:
+    who: "Please choose who the visit is for."
+    name: "Please write their name."
+    age: "Please write their age in years."
+    relation: "Please choose how they are related to you."
+    guardian: "Please tick to confirm you are their parent or guardian."
+    doctor: "Please choose a doctor, or choose what brings you in."

@@ -1,0 +1,88 @@
+---
+/* BookingMount — where the booking panel lives on every page (website plan §3.1 "Booking side panel", site map §8,
+   chunk 03 §4 last row, decision D-033).
+   Every Book control is a real link to /book?doctor=… that works with no script. This part adds, while online booking
+   is on (`booking`):
+     - the panel's words and choices as JSON (in the page's language, from site: words, doctors, the finder's chips),
+     - the loader (loader.ts, well under 3 KB): on the first pointer-down or focus on a Book control it imports the
+       Preact island (island.tsx, ≤ 70 KB compressed with Preact); a click then opens the panel instead of leaving the
+       page (a click with Ctrl, ⌘, Shift or the middle button still follows the link).
+   With `booking` off nothing is added: every Book control already reads "Call to book" and goes to the phone. */
+import { bookControl, doctorName, shownRoles, telHref, whatsappHref } from '../../../lib/switches.ts';
+import { finderDoors } from '../../../lib/content.ts';
+import { formatRupees } from '../../../lib/i18n.ts';
+import type { SiteState } from '../../../lib/site-state.ts';
+import type { BookingData } from './types.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+const t = site.t;
+let json = '';
+if (s.booking) {
+  const roles = shownRoles(site);
+  const doctors = roles.map((role) => {
+    const d = site.practice.doctors.find((x) => x.role === role)!;
+    const alt = bookControl(site, role);
+    const bookable = !!s[`bookingFor.${role}`];
+    return {
+      role,
+      full: doctorName(site, role, 'full'),
+      short: doctorName(site, role),
+      specialty: t(`doctor.specialty.${role}`),
+      fee: s.fees ? t('fees.perVisit', { fee: formatRupees(d.fee) }) : null,
+      icon: role === 'physician' ? ('stethoscope' as const) : ('uterus' as const),
+      bookable,
+      call: !bookable && alt && (alt.kind === 'call' || alt.kind === 'whatsapp') ? { label: alt.label, href: alt.href, kind: alt.kind } : null,
+    };
+  });
+  const seen = new Set<string>();
+  const chips = finderDoors(site)
+    .flatMap((door) => door.chips)
+    .filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true)))
+    .map((c) => ({
+      id: c.id,
+      label: c.label,
+      role: c.doctors[0]!,
+      both: c.both,
+      picked: t('booking.picked', { doctor: doctorName(site, c.doctors[0]!) }),
+      note: c.doctorNote,
+      danger: c.danger,
+      dangerLine: c.dangerLine,
+    }));
+  const keys = [
+    'stepWho', 'whoFor', 'me', 'someoneElse', 'theirName', 'theirAge', 'relation', 'relationChoose', 'guardian', 'guardianHint',
+    'whichDoctor', 'notSure', 'helpLead', 'change', 'talk', 'help', 'notEmergency',
+    'errors.who', 'errors.name', 'errors.age', 'errors.relation', 'errors.guardian', 'errors.doctor',
+  ];
+  const w: Record<string, string> = Object.fromEntries(keys.map((k) => [k, t(`booking.${k}`)]));
+  w.title = t('actions.book');
+  w.close = t('actions.close');
+  w.continue = t('actions.continue');
+  w.dangerHead = t('emergency.dangerHead');
+  const relations = ['mother', 'father', 'wife', 'husband', 'daughter', 'son', 'family', 'other'].map((value) => ({ value, label: t(`booking.relations.${value}`) }));
+  const data: BookingData = {
+    lang: site.lang,
+    bookPath: site.routes.path('book', site.lang),
+    forOther: !!s['booking.forOther'],
+    doctors,
+    chips,
+    phone: s.call ? { display: site.practice.clinic.phone.display, href: telHref(site), label: t('actions.callNumber', { phone: site.practice.clinic.phone.display }) } : null,
+    whatsapp: s.whatsapp ? { href: whatsappHref(site), label: t('booking.help') } : null,
+    emergency: { href: `tel:${site.practice.emergency.general}`, label: t('actions.callEmergency') },
+    w,
+    relations,
+  };
+  json = JSON.stringify(data).replace(/</g, '\\u003c');
+}
+---
+{s.booking && (
+  <>
+    <script type="application/json" id="bk-data" set:html={json} />
+    <script>
+      import './loader.ts';
+    </script>
+  </>
+)}

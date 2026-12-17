@@ -1,0 +1,356 @@
+# The plates: rendered organ and object pictures for the website (owned by the plates stream; chunk 03 plan §2 "Media", §5, §7).
+# Generated pictures; their prompts and provenance are kept with the practice's generated assets.
+# Files sit in src/assets/plates/ and go through astro:assets (<Picture>, AVIF + WebP):
+#   colour      trimmed transparent PNG (graded lightly: saturation x0.93; the pancreas also pulled towards apricot-ivory)
+#   lines       the line version: SVG, stroke="currentColor", one <path> per contour (data-k = where it came from:
+#               outline, a colour class, or a hand-placed follicle), drawn with stroke-dashoffset; set
+#               vector-effect: non-scaling-stroke in CSS for an even hairline
+#   silhouette  the traced outline: SVG, one fill="currentColor" path (fall shadow, masks, the night rim)
+#   size        natural size of the colour PNG in px; lines and silhouette use the same viewBox (0 0 w h)
+#   alt         plain words describing the drawing, in English, Hinglish and Hindi
+#   effect      the living effect; positions in percent of the plate box (x of the width, y of the height),
+#               glow = [cx, cy, r] with r in percent of the width; paths in the same percent space
+#               (draw them in a viewBox "0 0 100 100" with preserveAspectRatio="none").
+#               Weight rules: only transform and opacity animate; loops run only while the plate is in view.
+#   regions     named regions for the chip lighting (chunk 03 plan §7): each a list of ellipses
+#               [cx, cy, rx, ry] in percent of the plate box; a plate lit without a region lights as a whole
+#   usedIn      where the plate is shown
+plates:
+  - key: heart
+    kind: organ
+    colour: heart.png
+    lines: heart-lines.svg
+    silhouette: heart-silhouette.svg
+    size: { w: 964, h: 1430 }
+    source: plate-heart-v2.png
+    alt:
+      en: "Drawing of a human heart"
+      hinglish: "Insaan ke dil ka chitra"
+      hi: "मानव हृदय का चित्र"
+    effect:
+      kind: beat
+      note: "one soft beat: scale 1 -> 0.978 -> 1 (transform) about the origin, with a warm glow layer fading in and out (opacity)"
+      origin: [43, 68]
+      glow: [[43, 68, 38]]
+    regions:
+      heart: [[43, 68, 40, 29]]
+      vessels: [[50, 20, 40, 18]]
+    usedIn:
+      - "care: heart-and-blood-pressure page, in colour (chunk 05); not on Home"
+      - "menus: Family medicine column head"
+  - key: pancreas
+    kind: organ
+    colour: pancreas.png
+    lines: pancreas-lines.svg
+    silhouette: pancreas-silhouette.svg
+    size: { w: 1415, h: 870 }
+    source: plate-pancreas-v1.png
+    alt:
+      en: "Drawing of the pancreas, with the first part of the small intestine curving around it"
+      hinglish: "Pancreas ka chitra, uske paas mudi hui chhoti aant ke saath"
+      hi: "अग्न्याशय (पैंक्रियाज़) का चित्र, उसके पास मुड़ी हुई छोटी आँत के साथ"
+    effect:
+      kind: duct
+      note: "when examined: one soft gold dash travels the pancreatic duct into the duodenum (3.6 s a pass), with a slow inner glow (opacity)"
+      duct: "M 94.5 31.1 C 85.9 37.8 75.1 44.5 65.2 50.5 C 57.6 54.9 45.9 55.5 37.1 57.1 C 29.3 58.4 23.0 60.9 14.6 60.3"
+      glow: [[50.7, 52.4, 35.1]]
+    regions:
+      pancreas: [[56, 46, 40, 21]]
+      islets: [[54, 53, 8, 11]]
+      duodenum: [[17, 60, 14, 36]]
+    usedIn:
+      - "care: diabetes page, in colour (chunk 04); not on Home"
+      - "menus: Family medicine column"
+  - key: uterus
+    kind: organ
+    colour: uterus.png
+    lines: uterus-lines.svg
+    silhouette: uterus-silhouette.svg
+    size: { w: 1109, h: 658 }
+    source: plate-uterus-v1.png
+    alt:
+      en: "Drawing of the womb, the fallopian tubes and the ovaries"
+      hinglish: "Bachchedani, fallopian tubes aur ovaries ka chitra"
+      hi: "गर्भाशय, फ़ैलोपियन ट्यूब और अंडाशय का चित्र"
+    effect:
+      kind: glow
+      note: "a slow warm glow (opacity) over the womb and both ovaries"
+      glow: [[49.3, 37.8, 26.3], [18.5, 37, 10.7], [81.5, 37, 10.7]]
+    regions:
+      uterus: [[50, 34, 17, 26]]
+      cervix: [[50, 84, 8, 13]]
+      ovaries: [[16, 35, 8.5, 10], [83, 35, 8.5, 10]]
+      tubes: [[12, 22, 10, 16], [88, 22, 10, 16]]
+    usedIn:
+      - "home: \"What is troubling you?\" door 2 front plate, in colour; the Periods, Pregnancy and Family planning chips light \"uterus\", White discharge and the women's check-up light \"cervix\""
+      - "menus: Women's health column head"
+      - "care: the pages listed in care.yaml"
+  - key: ovary
+    kind: organ
+    colour: ovary.png
+    lines: ovary-lines.svg
+    silhouette: ovary-silhouette.svg
+    size: { w: 1345, h: 762 }
+    source: plate-ovary-v1.png
+    alt:
+      en: "Close-up drawing of an ovary and the end of its fallopian tube"
+      hinglish: "Ovary aur fallopian tube ke sire ka paas se chitra"
+      hi: "अंडाशय और फ़ैलोपियन ट्यूब के सिरे का पास से चित्र"
+    effect:
+      kind: glow
+      note: "a slow warm glow (opacity) over the follicles, strongest on the large follicle"
+      glow: [[55.3, 67.5, 10], [47.4, 67.3, 20]]
+    regions:
+      ovary: [[44, 67, 24, 28]]
+      follicles: [[47.4, 67.3, 17.4, 16]]
+      fimbriae: [[19, 52, 17, 22]]
+      tube: [[50, 25, 22, 18]]
+    usedIn:
+      - "care: pcos and trying-for-a-baby pages, in colour (chunks 04-05); not on Home"
+  - key: stethoscope
+    kind: object
+    colour: stethoscope.png
+    lines: stethoscope-lines.svg
+    silhouette: stethoscope-silhouette.svg
+    size: { w: 1106, h: 750 }
+    source: plate-stethoscope-v1.png
+    alt:
+      en: "Drawing of a stethoscope"
+      hinglish: "Stethoscope ka chitra"
+      hi: "स्टेथोस्कोप का चित्र"
+    effect:
+      kind: glint
+      note: "a short soft glint across the chest-piece (a small gradient moved by transform, 1.1 s every 3.4 s while examined)"
+      glint: [27.5, 78.4, 14.6, 19.4]
+    regions:
+      chestpiece: [[28, 79, 10.5, 17]]
+    usedIn:
+      - "home: hero, at Dr. Arjun's name plate, in colour"
+      - "home: \"Your visit\" step 3, With the doctor"
+      - "care: the pages listed in care.yaml"
+  - key: phone-and-card
+    kind: object
+    colour: phone-and-card.png
+    lines: phone-and-card-lines.svg
+    silhouette: phone-and-card-silhouette.svg
+    size: { w: 1496, h: 938 }
+    source: plate-phone-card-v1.png
+    alt:
+      en: "Drawing of a phone lying on an appointment card"
+      hinglish: "Appointment card par rakhe phone ka chitra"
+      hi: "अपॉइंटमेंट कार्ड पर रखे फ़ोन का चित्र"
+    effect:
+      kind: still
+      note: "no loop; it takes the section's window-light sweep"
+    regions: {}
+    usedIn:
+      - "home: \"Your visit\" step 1, Book"
+  - key: reports-and-medicines
+    kind: object
+    colour: reports-and-medicines.png
+    lines: reports-and-medicines-lines.svg
+    silhouette: reports-and-medicines-silhouette.svg
+    size: { w: 1000, h: 694 }
+    source: plate-reports-v1.png
+    alt:
+      en: "Drawing of a folder of medical reports with a strip of tablets"
+      hinglish: "Medical reports ki file aur dawai ki patti ka chitra"
+      hi: "मेडिकल रिपोर्ट की फ़ाइल और दवा की पत्ती का चित्र"
+    effect:
+      kind: still
+      note: "no loop; it takes the section's window-light sweep"
+    regions: {}
+    usedIn:
+      - "home: \"Your visit\" step 2, Arrive"
+  - key: prescription-pad
+    kind: object
+    colour: prescription-pad.png
+    lines: prescription-pad-lines.svg
+    silhouette: prescription-pad-silhouette.svg
+    size: { w: 1312, h: 647 }
+    source: plate-prescription-v1.png
+    alt:
+      en: "Drawing of a prescription pad and a pen"
+      hinglish: "Parche ke pad aur pen ka chitra"
+      hi: "पर्चे के पैड और पेन का चित्र"
+    effect:
+      kind: still
+      note: "no loop; it takes the section's window-light sweep"
+    regions: {}
+    usedIn:
+      - "home: \"Your visit\" step 4, Leave with a plan"
+  - key: bp-cuff
+    kind: object
+    colour: bp-cuff.png
+    lines: bp-cuff-lines.svg
+    silhouette: bp-cuff-silhouette.svg
+    size: { w: 1051, h: 669 }
+    source: plate-bp-cuff-v1.png
+    alt:
+      en: "Drawing of a blood-pressure cuff and its monitor"
+      hinglish: "BP naapne wale cuff aur machine ka chitra"
+      hi: "बीपी नापने वाले कफ़ और मशीन का चित्र"
+    effect:
+      kind: still
+      note: "no loop; it takes the section's window-light sweep"
+    regions: {}
+    usedIn:
+      - "home: \"Your visit\" step 3, With the doctor"
+  - key: thermometer
+    kind: object
+    colour: thermometer.png
+    lines: thermometer-lines.svg
+    silhouette: thermometer-silhouette.svg
+    size: { w: 1338, h: 768 }
+    source: plate-thermometer-v1.png
+    alt:
+      en: "Drawing of a digital thermometer beside a fingertip pulse oximeter"
+      hinglish: "Digital thermometer aur ungli wale pulse oximeter ka chitra"
+      hi: "डिजिटल थर्मामीटर और उंगली वाले पल्स ऑक्सीमीटर का चित्र"
+    effect:
+      kind: still
+      note: "no loop; the chip lighting lights its regions"
+    regions:
+      thermometer: [[62, 63, 37, 19]]
+      oximeter: [[30, 30, 22, 26]]
+    usedIn:
+      - "home: \"What is troubling you?\" door 1 front plate, in colour"
+  - key: glucometer
+    kind: object
+    colour: glucometer.png
+    lines: glucometer-lines.svg
+    silhouette: glucometer-silhouette.svg
+    size: { w: 811, h: 755 }
+    source: plate-glucometer-v1.png
+    alt:
+      en: "Drawing of a blood-sugar meter with a test strip and a lancing pen"
+      hinglish: "Sugar check karne wali machine, test strip aur lancing pen ka chitra"
+      hi: "शुगर जाँचने वाली मशीन, टेस्ट स्ट्रिप और लैंसिंग पेन का चित्र"
+    effect:
+      kind: still
+      note: "no loop; the chip lighting lights its regions"
+    regions:
+      glucometer: [[37, 58, 33, 38]]
+      lancet: [[77, 55, 17, 42]]
+    usedIn:
+      - "home: \"What is troubling you?\" door 1, behind the thermometer"
+  - key: uterus-bisque
+    kind: bisque
+    colour: uterus-bisque.png
+    lines: uterus-lines.svg
+    silhouette: uterus-silhouette.svg
+    size: { w: 1109, h: 658 }
+    source: uterus.png (made from the colour plate by processed/plate-bisque.js)
+    alt:
+      en: "Porcelain model of the womb, the fallopian tubes and the ovaries"
+      hinglish: "Bachchedani, fallopian tubes aur ovaries ka porcelain model"
+      hi: "गर्भाशय, फ़ैलोपियन ट्यूब और अंडाशय का पोर्सिलेन मॉडल"
+    effect:
+      kind: still
+      note: "pale porcelain; the chip lighting lights its regions"
+    regions:
+      uterus: [[50, 34, 17, 26]]
+      cervix: [[50, 84, 8, 13]]
+      ovaries: [[16, 35, 8.5, 10], [83, 35, 8.5, 10]]
+      tubes: [[12, 22, 10, 16], [88, 22, 10, 16]]
+    usedIn:
+      - "home: hero, the desk model"
+  - key: ovary-bisque
+    kind: bisque
+    colour: ovary-bisque.png
+    lines: ovary-lines.svg
+    silhouette: ovary-silhouette.svg
+    size: { w: 1345, h: 762 }
+    source: ovary.png (made from the colour plate by processed/plate-bisque.js)
+    alt:
+      en: "Porcelain model of an ovary and the end of its fallopian tube"
+      hinglish: "Ovary aur fallopian tube ke sire ka porcelain model"
+      hi: "अंडाशय और फ़ैलोपियन ट्यूब के सिरे का पोर्सिलेन मॉडल"
+    effect:
+      kind: still
+      note: "pale porcelain; the chip lighting lights its regions"
+    regions:
+      ovary: [[44, 67, 24, 28]]
+      follicles: [[47.4, 67.3, 17.4, 16]]
+      fimbriae: [[19, 52, 17, 22]]
+      tube: [[50, 25, 22, 18]]
+    usedIn:
+      - "home: \"What is troubling you?\" door 2 back plate"
+  - key: pancreas-bisque
+    kind: bisque
+    colour: pancreas-bisque.png
+    lines: pancreas-lines.svg
+    silhouette: pancreas-silhouette.svg
+    size: { w: 1415, h: 870 }
+    source: pancreas.png (made from the colour plate by processed/plate-bisque.js)
+    alt:
+      en: "Porcelain model of the pancreas, with the first part of the small intestine curving around it"
+      hinglish: "Pancreas ka porcelain model, uske paas mudi hui chhoti aant ke saath"
+      hi: "अग्न्याशय (पैंक्रियाज़) का पोर्सिलेन मॉडल, उसके पास मुड़ी हुई छोटी आँत के साथ"
+    effect:
+      kind: still
+      note: "pale porcelain; the chip lighting lights its regions"
+    regions:
+      pancreas: [[56, 46, 40, 21]]
+      islets: [[54, 53, 8, 11]]
+      duodenum: [[17, 60, 14, 36]]
+    usedIn:
+      - "chunk 04: the diabetes care page"
+  - key: thyroid
+    kind: organ
+    colour: thyroid.png
+    lines: thyroid-lines.svg
+    silhouette: thyroid-silhouette.svg
+    size: { w: 344, h: 824 }
+    source: plate-thyroid-v3.png
+    alt:
+      en: "Drawing of the thyroid gland on the windpipe"
+      hinglish: "Saans ki nali par thyroid gland ka chitra"
+      hi: "श्वास नली पर थायरॉइड ग्रंथि का चित्र"
+    effect:
+      kind: glow
+      note: "a slow warm glow (opacity) over the two lobes and the isthmus"
+      glow: [[21.8, 54.6, 20.9], [77, 54.6, 20.9], [49.4, 59.5, 15.1]]
+    regions:
+      gland: [[50, 51, 48, 12]]
+    usedIn:
+      - "care: thyroid (not on Home)"
+  - key: lungs
+    kind: organ
+    colour: lungs.png
+    lines: lungs-lines.svg
+    silhouette: lungs-silhouette.svg
+    size: { w: 744, h: 758 }
+    source: plate-lungs-v2.png
+    alt:
+      en: "Drawing of the lungs and the windpipe"
+      hinglish: "Phephdon aur saans ki nali ka chitra"
+      hi: "फेफड़ों और श्वास नली का चित्र"
+    effect:
+      kind: breath
+      note: "a calm breath (transform scale x +1.8%, y +2.5% about the windpipe, 12 a minute) with a glow over each lung (opacity)"
+      origin: [50, 8]
+      glow: [[24.2, 56.7, 33.6], [78.6, 56.7, 33.6]]
+    regions:
+      lungs: [[50, 58, 48, 40]]
+    usedIn:
+      - "care: the pages listed in care.yaml (not on Home)"
+  - key: pregnancy
+    kind: organ
+    colour: pregnancy.png
+    lines: pregnancy-lines.svg
+    silhouette: pregnancy-silhouette.svg
+    size: { w: 728, h: 929 }
+    source: plate-pregnancy-v3.png
+    alt:
+      en: "Drawing of the womb during pregnancy, seen from the side"
+      hinglish: "Pregnancy mein bachchedani ka chitra, bagal se"
+      hi: "गर्भावस्था में गर्भाशय का चित्र, बगल से"
+    effect:
+      kind: warmth
+      note: "a slow warmth (opacity 0.20 -> 0.75) over the womb; no beating light"
+      glow: [[39.8, 53.8, 37.1]]
+    regions:
+      womb: [[37, 52, 36, 32]]
+    usedIn:
+      - "care: pregnancy and the pages listed in care.yaml (not on Home)"

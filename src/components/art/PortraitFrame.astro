@@ -1,0 +1,224 @@
+---
+/* PortraitFrame — the designed frame that holds a doctor's place until the real photograph comes (rule 10.1: never a
+   made-up likeness). The hero's D2 frame (chunk 03 plan §6 outcome), made for the whole site:
+     - a porcelain mount: satin white, a bright top edge, a bottom bevel and the sharp three-layer shadow falling
+       down-right from the one window at the upper left;
+     - inside it, a recessed wall lit by that window: a warm-white wall (fit round 2: the cool grey wall and the grey
+       sill strip read dull) with the room's corner in soft shade on the left and the window's four panes thrown warm
+       across it (soft edges from the gradients themselves, no filter);
+     - a small brass seal hung on the wall: engraved ring and the doctor's initials, clean and centred (Serif 600,
+       slight tracking, trimmed to the capitals so they sit in the optical centre), engraved dark into the brass with
+       a light lip, a catch-light on its top edge and its own contact shadow (L1/S4; round 2: "a small brass seal");
+     - a glass pane over the wall (one diagonal sheen, a bright rim), and a 1 px inset rule;
+     - the caption engraved into the mount's foot, saying plainly whose portrait goes here ("Dr. Arjun’s portrait").
+   The disc variant is the small round porcelain medallion (Care we share tiles, the answer card's doctor row, the
+   doors' bridge, menus; 32–56 px): the two letters side by side, never under 13 px; under 34 px only the first.
+   Responses: a gold glint runs once across the wall on hover (900 ms) and on the rack-focus / light entrances
+   (motion.css .va-glint); nothing else moves; nothing animates but transform and opacity.
+   The soft variant is the same frame out of focus, for the rack-focus entrance (Meet your doctors): ONE element
+   painted with the frame's own colours (mount, wall, window light, medallion) under a still 6 px blur, laid over its
+   sharp twin, which cross-fades in (opacity only). It replaces a full blurred copy (weight: about 14 elements fewer).
+   Night: the mount turns to night porcelain, the wall to the deep room lit by a warm lamp (one soft pool; the window
+   panes are not drawn at night: in the dark they read as a grey cross, fit review F1), about 8% darker.
+   When a real photograph exists (src/assets/portraits/<key>.jpg, made into AVIF and WebP by scripts/make-images.mjs),
+   pass its key as `photo`: it fills the wall, and the medallion and caption go.
+   Props:
+     site      the SiteState
+     role      'physician' | 'gynaecologist'
+     variant   'frame' (default, 4:5 wall) | 'disc' (round) | 'soft' (the frame out of focus; place it over its frame)
+     caption   the engraved caption (default true; never on discs)
+     captionAlign  'center' (default) | 'start' | 'end': where the caption sits along the foot (the hero sets it away
+               from the object resting on the frame's outer corner)
+     photo     the real portrait's key (later), with photoSizes (its displayed width, e.g. "260px")
+     glint     the gold glint on hover (default true)
+     label     the accessible name; by default the frame is hidden from screen readers (the name beside it says it)
+     class, style  the section sizes it: give the figure a width (frames 200–280 px on laptops, 104–140 px on phones;
+               discs 36 / 56 px). Everything inside scales with the width (container units). */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { fallbackSrc, pictureSet, srcset } from './plates.ts';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  variant?: 'frame' | 'disc' | 'soft';
+  caption?: boolean;
+  captionAlign?: 'center' | 'start' | 'end';
+  photo?: string;
+  photoSizes?: string;
+  glint?: boolean;
+  label?: string;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+const { site, role, variant = 'frame', caption = true, captionAlign = 'center', photo, photoSizes = '260px', glint = true, label, class: cls, style, ...rest } = Astro.props;
+const doc = site.practice.doctors.find((d) => d.role === role);
+if (!doc) throw new Error(`PortraitFrame: no doctor with the role "${role}" in practice.yaml`);
+/* the medallion's letters: two Latin initials (English, Hinglish) or one Devanagari letter (Hindi; getSiteState swaps it
+   in), split by grapheme so a vowel sign never comes apart from its letter; the second may drop on the smallest discs */
+const [ini1, ini2 = ''] = [...new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(doc.initials)].map((g) => g.segment);
+const cap = site.t('doctor.portrait', { doctor: doc.name.short[site.lang] });
+const disc = variant === 'disc';
+const soft = variant === 'soft';
+const photoSet = photo ? pictureSet('portraits', photo) : null;
+const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
+---
+{soft ? (
+  <span class:list={['va-portrait', 'va-portrait--soft', cls]} data-role={role} style={style} aria-hidden="true" {...rest}></span>
+) : (
+<figure class:list={['va-portrait', disc ? 'va-portrait--disc' : 'va-portrait--frame', captionAlign !== 'center' && `va-portrait--cap-${captionAlign}`, glint && 'has-glint', photo && 'has-photo', cls]} data-role={role} data-art style={style} {...a11y} {...rest}>
+  {disc ? (
+    <span class="va-portrait-rim">
+      <span class="va-portrait-medal"><b class="va-portrait-ini">{ini1}<span class="va-portrait-ini2">{ini2}</span></b></span>
+    </span>
+  ) : (
+    <span class="va-portrait-mount">
+      <span class="va-portrait-rim">
+        {photoSet ? (
+          <picture class="va-portrait-photo">
+            <source type="image/avif" srcset={srcset(photoSet, 'avif')} sizes={photoSizes} />
+            <img src={fallbackSrc(photoSet)} srcset={srcset(photoSet, 'webp')} sizes={photoSizes} width={photoSet.w} height={photoSet.h} alt="" loading="lazy" decoding="async" />
+          </picture>
+        ) : (
+          <>
+            <span class="va-portrait-corner"></span>
+            <span class="va-portrait-win"><i></i><i></i><i></i><i></i></span>
+            <span class="va-portrait-medal"><b class="va-portrait-ini">{ini1}<span class="va-portrait-ini2">{ini2}</span></b></span>
+          </>
+        )}
+        <span class="va-portrait-glass"></span>
+        <span class="va-glint"></span>
+      </span>
+      {caption && !photoSet && <span class="va-portrait-cap">{cap}</span>}
+    </span>
+  )}
+</figure>
+)}
+
+<style is:global>
+  /* ---------- the frame: everything scales with the figure's width (cqw) ---------- */
+  .va-portrait { position: relative; margin: 0; width: 100%; container-type: inline-size;
+    --pf-pad: 4.6cqw; --pf-r: 9cqw;
+    --mount: linear-gradient(152deg, #FFFFFF 0%, #F7F9F9 40%, #E7ECEE 100%);
+    --mount-sh: inset 0 1px 0 #fff, inset 0 -1.5px 0 rgb(21 34 43 / 0.10), 0 0 0 1px rgb(21 34 43 / 0.07),
+      0.5px 2px 1.5px rgb(13 21 38 / 0.26), 1.5px 6px 8px -3px rgb(13 21 38 / 0.20), 5px 20px 30px -14px rgb(30 43 82 / 0.32), 12px 48px 70px -30px rgb(30 43 82 / 0.24);
+    --wall-a: #F5F1EB; --wall-b: #EEE8DF; --wall-c: #E5DDD1; --wall-shade: rgb(104 80 54 / 0.15);
+    --wall-light: rgb(255 248 233 / 0.98); --wall-light-2: rgb(255 240 214 / 0.45);
+    --corner: rgb(112 88 62 / 0.15); --pane: rgb(255 251 242 / 0.97); --pane-glow: rgb(255 238 206 / 0.62);
+    --rim-in: inset 1.5px 2.5px 5px rgb(84 62 40 / 0.20), inset 0 0 0 1px rgb(84 62 40 / 0.10);
+    --seal: radial-gradient(95% 95% at 30% 24%, #FBF0CC 0%, #E8CB82 24%, #CDA455 55%, #A57D35 82%, #8A6626 100%);
+    --seal-sh: inset 0 1px 0 rgb(255 250 228 / 0.95), inset 0 -1.5px 1px rgb(92 62 18 / 0.45), 0 0 0 1px rgb(122 88 30 / 0.55),
+      0.5px 1.5px 1.5px rgb(64 42 14 / 0.38), 2px 8px 12px -5px rgb(64 42 14 / 0.36);
+    --seal-ring: inset 0 0 0 1px rgb(112 80 26 / 0.55), 0 0 0 1px rgb(255 242 204 / 0.55);
+    --seal-ink: #4B3713; --seal-lip: rgb(255 238 194 / 0.75);
+    --medal: radial-gradient(80% 80% at 32% 26%, #FFFFFF 0%, #F6F7F7 48%, #E4E9EB 100%);
+    --medal-sh: inset 0 1px 0 #fff, inset 0 -1px 1px rgb(21 34 43 / 0.10), 0 0 0 1px rgb(21 34 43 / 0.06), 0.5px 2px 2px rgb(20 30 50 / 0.26), 3px 12px 16px -6px rgb(20 30 50 / 0.28);
+    --medal-ring: rgb(201 154 46 / 0.72);
+    --glass: linear-gradient(126deg, rgb(255 255 255 / 0.38) 0%, rgb(255 255 255 / 0.10) 22%, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0) 72%, rgb(255 255 255 / 0.12) 85%, rgb(255 255 255 / 0) 100%);
+    --cap-ink: var(--ink-soft); --cap-hl: rgb(255 255 255 / 0.95);
+  }
+  [data-theme="night"] .va-portrait {
+    --mount: linear-gradient(152deg, #2B364B 0%, #222C40 45%, #192234 100%);
+    --mount-sh: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1.5px 0 rgb(0 0 0 / 0.35), 0 0 0 1px rgb(157 178 230 / 0.10),
+      0.5px 2px 0 rgb(0 0 0 / 0.55), 1.5px 6px 8px -3px rgb(0 0 0 / 0.45), 5px 20px 30px -14px rgb(0 0 0 / 0.55), 12px 48px 70px -30px rgb(0 0 0 / 0.5);
+    --wall-a: #1C273A; --wall-b: #172133; --wall-c: #121A2A; --wall-shade: rgb(0 0 0 / 0.28);
+    --wall-light: rgb(255 202 150 / 0.30); --wall-light-2: rgb(255 202 150 / 0.10);
+    --corner: rgb(0 0 0 / 0.30); --pane: rgb(255 210 160 / 0.20); --pane-glow: rgb(255 210 160 / 0.08);
+    --rim-in: inset 1.5px 2.5px 6px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(0 0 0 / 0.4);
+    --seal: radial-gradient(95% 95% at 30% 24%, #EAD39A 0%, #C9A257 26%, #A47F3A 58%, #7A5C24 86%, #5E4519 100%);
+    --seal-sh: inset 0 1px 0 rgb(255 236 190 / 0.6), inset 0 -1.5px 1px rgb(40 26 6 / 0.55), 0 0 0 1px rgb(20 14 4 / 0.6),
+      0.5px 2px 1px rgb(0 0 0 / 0.55), 3px 10px 14px -6px rgb(0 0 0 / 0.6);
+    --seal-ring: inset 0 0 0 1px rgb(60 42 12 / 0.6), 0 0 0 1px rgb(255 226 160 / 0.25);
+    --seal-ink: #2E2108; --seal-lip: rgb(255 226 160 / 0.4);
+    --medal: radial-gradient(80% 80% at 32% 26%, #2E3A52 0%, #232E44 50%, #1A2336 100%);
+    --medal-sh: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 1px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.35), 0.5px 2px 1px rgb(0 0 0 / 0.5), 3px 12px 16px -6px rgb(0 0 0 / 0.55);
+    --medal-ring: rgb(231 196 106 / 0.62);
+    --glass: linear-gradient(126deg, rgb(255 255 255 / 0.10) 0%, rgb(255 255 255 / 0.03) 22%, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0) 72%, rgb(255 255 255 / 0.04) 85%, rgb(255 255 255 / 0) 100%);
+    --cap-hl: rgb(0 0 0 / 0.55);
+  }
+
+  .va-portrait-mount { position: relative; display: block; padding: var(--pf-pad) var(--pf-pad) 0; border-radius: var(--pf-r); background: var(--mount); box-shadow: var(--mount-sh); }
+  .va-portrait-rim { position: relative; display: block; overflow: hidden; isolation: isolate; aspect-ratio: 4 / 5;
+    border-radius: calc(var(--pf-r) - var(--pf-pad) * 0.7);
+    background:
+      radial-gradient(78% 60% at 66% 30%, var(--wall-light) 0%, var(--wall-light-2) 50%, transparent 76%),
+      radial-gradient(130% 100% at 68% 26%, transparent 52%, var(--wall-shade) 100%),
+      linear-gradient(180deg, var(--wall-a) 0%, var(--wall-b) 62%, var(--wall-c) 84%);
+    /* recessed: the mount's lip throws a short shade onto the wall's top and left edges (light from the upper left) */
+    box-shadow: var(--rim-in); }
+  @supports (corner-shape: squircle) {
+    .va-portrait-mount { corner-shape: squircle; border-radius: calc(var(--pf-r) * 1.6); }
+    .va-portrait--frame .va-portrait-rim { corner-shape: squircle; border-radius: calc((var(--pf-r) - var(--pf-pad) * 0.7) * 1.6); }
+  }
+  /* the room's corner and a doorway's edge, in soft shade on the left */
+  .va-portrait-corner { position: absolute; left: 0; top: 0; bottom: 0; width: 27%; z-index: 0;
+    background: linear-gradient(90deg, var(--corner) 0%, color-mix(in srgb, var(--corner) 50%, transparent) 40%, transparent 100%); }
+  .va-portrait-corner::after { content: ''; position: absolute; top: 0; bottom: 0; left: 46%; width: 1px; background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12)); }
+  [data-theme="night"] .va-portrait-win { display: none; }
+  [data-theme="night"] .va-portrait-corner::after { background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02)); }
+  /* the window's light thrown on the wall: four panes and their mullions, skewed by the low sun; the soft edges are
+     each pane's own static glow (painted once; nothing here ever moves) */
+  .va-portrait-win { position: absolute; z-index: 0; top: 6%; left: 37%; width: 56%; height: 44%;
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 7%;
+    transform: skew(-14deg, 9deg); transform-origin: 0 0; opacity: 0.9; }
+  .va-portrait-win > i { border-radius: 1.5cqw; background: linear-gradient(160deg, var(--pane) 0%, color-mix(in srgb, var(--pane) 78%, transparent) 55%, color-mix(in srgb, var(--pane) 40%, transparent) 100%);
+    box-shadow: 0 0 2.4cqw 0.9cqw var(--pane-glow); }
+  /* the medallion: a porcelain disc hung on the wall, gold hairline ring, the initials centred */
+  .va-portrait-medal { position: absolute; z-index: 1; left: 50%; top: 46%; width: 42%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+    display: grid; place-items: center; grid-template-areas: 'm'; container-type: inline-size; background: var(--medal); box-shadow: var(--medal-sh); }
+  .va-portrait-medal::before { content: ''; position: absolute; inset: 7.5%; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--medal-ring), 0 0 0 1px rgb(255 255 255 / 0.55); }
+  [data-theme="night"] .va-portrait-medal::before { box-shadow: inset 0 0 0 1px var(--medal-ring), 0 0 0 1px rgb(255 255 255 / 0.05); }
+  .va-portrait-ini { grid-area: m; position: relative; display: block; font-family: var(--font-display); font-weight: 600; font-style: normal;
+    font-size: max(13px, 31cqw); line-height: 1; letter-spacing: 0.06em; margin-right: -0.06em; color: var(--ink); white-space: nowrap;
+    font-variation-settings: 'opsz' 48; font-kerning: normal; text-box: trim-both cap alphabetic; }
+  /* the frames' small brass seal (the discs stay porcelain medallions): engraved ring, initials engraved dark with a
+     light lip under each stroke */
+  .va-portrait--frame .va-portrait-medal { top: 50%; width: max(38px, 30%); background: var(--seal); box-shadow: var(--seal-sh); }
+  .va-portrait--frame .va-portrait-medal::before { inset: 9%; box-shadow: var(--seal-ring); }
+  .va-portrait--frame .va-portrait-ini { font-size: max(13px, 30cqw); color: var(--seal-ink); text-shadow: 0 1px 0 var(--seal-lip); }
+  @container (max-width: 33.9px) { .va-portrait-ini2 { display: none; } }
+  /* the glass over the wall: one diagonal sheen and a bright rim; the 1 px inset rule of every plate and photograph */
+  .va-portrait-glass { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: var(--glass);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 0 1px 1px rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(21 34 43 / 0.05); }
+  [data-theme="night"] .va-portrait-glass { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 1px rgb(255 255 255 / 0.12); }
+  .has-photo .va-portrait-glass { background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32); }
+  /* the caption, engraved into the mount's foot: ink with a light lip under each letter (by night a dark one above) */
+  .va-portrait-cap { display: block; padding: 0.62em 0.4em 0.7em; text-align: center; text-wrap: balance;
+    font-size: var(--fs-caption); font-weight: 600; line-height: 1.25; letter-spacing: 0.03em; color: var(--cap-ink);
+    text-shadow: 0 1px 0 var(--cap-hl); }
+  [data-theme="night"] .va-portrait-cap { text-shadow: 0 -1px 0 var(--cap-hl); }
+  .va-portrait--cap-start .va-portrait-cap { text-align: left; padding-inline: 0.55em 0.3em; }
+  .va-portrait--cap-end .va-portrait-cap { text-align: right; padding-inline: 0.3em 0.55em; }
+  .va-portrait-cap:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: 1.45; letter-spacing: 0; }
+  .va-portrait-photo, .va-portrait-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .has-photo .va-portrait-mount { padding-bottom: var(--pf-pad); }
+  /* the gold glint: once across the wall on hover (the rack-focus and light entrances play it too) */
+  .va-portrait .va-glint { z-index: 4; }
+  /* on the frame's own hover only (not the whole card's: crossing a card would restart it, and its layer, each time) */
+  @media (hover: hover) { .va-portrait.has-glint:hover .va-glint::before { animation: va-glint 900ms var(--ease-inout) 1 both; } }
+  html[data-motion="reduce"] .va-portrait .va-glint { display: none; }
+
+  /* ---------- the frame out of focus (rack focus): one element, the frame's colours, a still blur ---------- */
+  .va-portrait--soft { display: block; box-sizing: border-box; padding: 4.6% 4.6% 2.6em; font-size: var(--fs-caption); border-radius: 9% / 7.2%;
+    background:
+      radial-gradient(closest-side, #F3DFA4 0%, #D4AE62 55%, #A88138 86%, transparent 100%) 50% 50% / 30% 24% no-repeat,
+      radial-gradient(78% 60% at 66% 30%, var(--wall-light) 0%, var(--wall-light-2) 50%, transparent 76%),
+      linear-gradient(180deg, var(--wall-a) 0%, var(--wall-b) 62%, var(--wall-c) 84%),
+      var(--mount);
+    background-origin: content-box, content-box, content-box, border-box; background-clip: content-box, content-box, content-box, border-box;
+    box-shadow: var(--mount-sh); filter: blur(6px); }
+  [data-theme="night"] .va-portrait--soft { background:
+      radial-gradient(closest-side, #D9BC7C 0%, #A98642 55%, #7A5C24 86%, transparent 100%) 50% 50% / 30% 24% no-repeat,
+      radial-gradient(78% 60% at 66% 30%, var(--wall-light) 0%, var(--wall-light-2) 50%, transparent 76%),
+      linear-gradient(180deg, var(--wall-a) 0%, var(--wall-b) 62%, var(--wall-c) 84%),
+      var(--mount);
+    background-origin: content-box, content-box, content-box, border-box; background-clip: content-box, content-box, content-box, border-box; }
+
+  /* ---------- the round medallion (tiles, answer cards) ---------- */
+  .va-portrait--disc { width: 56px; }
+  .va-portrait--disc > .va-portrait-rim { aspect-ratio: 1; border-radius: 50%; overflow: visible; background: none; box-shadow: none; }
+  .va-portrait--disc .va-portrait-medal { left: 50%; top: 50%; width: 100%; }
+  .va-portrait--disc .va-portrait-medal::before { inset: 9%; }
+  .va-portrait--disc .va-portrait-ini { font-size: max(13px, 34cqw); letter-spacing: 0.04em; margin-right: -0.04em; }
+</style>

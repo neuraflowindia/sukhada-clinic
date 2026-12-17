@@ -1,0 +1,203 @@
+---
+/* The review panel (/_review), under `astro dev` only: every switch with an on/off control, the settings, a clock
+   override in India time, holiday notices and leave dates. It writes the `dev-overrides` cookie (the form posts to
+   /_review, handled in src/pages/[...path].astro) and the server redraws every page with those values.
+   It also lists the words that fall back to English in Hinglish and Hindi. Never built into the site. */
+import type { SiteState } from '../lib/site-state.ts';
+import { india } from '../lib/clock.ts';
+import { LANG_META } from '../lib/i18n.ts';
+import { LANGS } from '../lib/types.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const o = site.dev.overrides ?? {};
+const groups = [...new Set(site.dev.catalogue.map((d) => d.group))].map((label) => ({
+  label,
+  items: site.dev.catalogue.filter((d) => d.group === label),
+}));
+
+/* clock presets, relative to the real today in India time */
+const pad = (n: number) => String(n).padStart(2, '0');
+const today = india(new Date());
+function nextDow(dow: number, hhmm: string): string {
+  const offset = ((dow - today.dow + 7) % 7) || 7;
+  const d = new Date(today.wall.getTime() + offset * 86_400_000);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${hhmm}`;
+}
+const presets = [
+  { label: 'Weekday morning (Mon 10:00)', value: nextDow(1, '10:00') },
+  { label: 'Between sessions (Tue 15:00)', value: nextDow(2, '15:00') },
+  { label: 'Weekday evening, open (Mon 19:00)', value: nextDow(1, '19:00') },
+  { label: 'Weekday night, closed (Tue 21:30)', value: nextDow(2, '21:30') },
+  { label: 'Saturday evening (Sat 21:30)', value: nextDow(6, '21:30') },
+  { label: 'Sunday (Sun 11:00)', value: nextDow(0, '11:00') },
+];
+const nowValue = o.now ?? '';
+const holidays = [...site.settings.holidays, { date: '', kind: 'closed' as const }];
+const leave = [...site.settings.leave, { doctor: 'gynaecologist' as const, from: '', to: '' }];
+const returnTargets = [
+  { value: '/_review', label: 'Stay on this panel' },
+  ...LANGS.map((l) => ({ value: site.routes.path('home', l), label: `Home, ${LANG_META[l].label}` })),
+];
+const fallbackTotal = site.dev.fallbacks.reduce((n, f) => n + f.missing.length, 0);
+const changed = Object.keys(o.switches ?? {});
+---
+<!doctype html>
+<html lang="en" class="review-root">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Review panel</title>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <h1>Review panel</h1>
+        <p>
+          Switches, settings and time for this computer only. Every page is drawn again by the server with these values.
+          {changed.length > 0 ? `${changed.length} switch${changed.length === 1 ? '' : 'es'} changed from the defaults.` : 'All switches at their defaults.'}
+          {o.now ? ` Clock held at ${o.now} (India time).` : ' Clock: live.'}
+        </p>
+        <nav class="open">
+          {LANGS.map((l) => <a href={site.routes.path('home', l)}>Open Home · {LANG_META[l].label}</a>)}
+          <a href="/an-address-that-does-not-exist">Open a not-found page</a>
+        </nav>
+        {site.dev.guardWarnings.length > 0 && (
+          <ul class="warn">
+            {site.dev.guardWarnings.map((w) => <li>{w}</li>)}
+          </ul>
+        )}
+      </header>
+
+      <section class="preview" aria-label="The clock as drawn now">
+        <h2>The clock as drawn now (English)</h2>
+        <dl>
+          <dt>Top line</dt><dd>{site.clock.topLine}</dd>
+          <dt>Hero line</dt><dd>{site.clock.heroLine}</dd>
+          {Object.entries(site.clock.rows).map(([role, text]) => (<><dt>Row: {role}</dt><dd>{text}</dd></>))}
+          <dt>Action bar strip</dt><dd>{site.clock.reply ?? '— (open, or the live line is off)'}</dd>
+          <dt>Notices</dt><dd>{site.clock.notices.length ? site.clock.notices.join(' / ') : '—'}</dd>
+        </dl>
+      </section>
+
+      <form method="post" action="/_review">
+        <fieldset>
+          <legend>Clock (India time)</legend>
+          <label class="row">Hold the clock at <input type="datetime-local" name="now" value={nowValue} /></label>
+          <div class="presets">
+            {presets.map((p) => <button type="submit" name="nowPreset" value={p.value}>{p.label}</button>)}
+            <button type="submit" name="nowPreset" value="live">Live clock</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Holiday notices</legend>
+          {holidays.map((h) => (
+            <div class="row">
+              <input type="date" name="holidayDate" value={h.date} aria-label="Holiday date" />
+              <select name="holidayKind" aria-label="Kind">
+                <option value="closed" selected={h.kind === 'closed'}>Closed all day</option>
+                <option value="morningOnly" selected={h.kind === 'morningOnly'}>Morning clinic only</option>
+              </select>
+            </div>
+          ))}
+          <p class="hint">Clear a date to remove it.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Doctors’ leave</legend>
+          {leave.map((l) => (
+            <div class="row">
+              <select name="leaveDoctor" aria-label="Doctor">
+                {site.practice.doctors.map((d) => <option value={d.role} selected={d.role === l.doctor}>{d.name.full.en}</option>)}
+              </select>
+              <input type="date" name="leaveFrom" value={l.from} aria-label="From" />
+              <input type="date" name="leaveTo" value={l.to} aria-label="To" />
+            </div>
+          ))}
+          <p class="hint">Clear the dates to remove a row.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Settings</legend>
+          <label class="row">Youngest age the physician sees (years) <input type="number" name="minChildAge" min="0" max="18" value={site.settings.minChildAge} /></label>
+        </fieldset>
+
+        {groups.map((g) => (
+          <fieldset>
+            <legend>{g.label}</legend>
+            {g.items.map((d) => {
+              const on = site.switches[d.key] !== false;
+              return (
+                <label class:list={['switch', { changed: on !== d.default }]}>
+                  <input type="checkbox" name={`sw:${d.key}`} checked={on} />
+                  <span class="name">{d.label} <code>{d.key}</code>{!d.default && <em> (starts off)</em>}</span>
+                  <span class="off">When off: {d.off}</span>
+                </label>
+              );
+            })}
+          </fieldset>
+        ))}
+
+        <div class="submit">
+          <label>After applying, go to
+            <select name="return">
+              {returnTargets.map((r) => <option value={r.value}>{r.label}</option>)}
+            </select>
+          </label>
+          <button type="submit" name="action" value="apply">Apply and reload</button>
+          <button type="submit" name="action" value="reset" formnovalidate>Reset everything</button>
+        </div>
+      </form>
+
+      <section class="fallbacks">
+        <h2>Words shown in English on the Hinglish and Hindi pages ({fallbackTotal})</h2>
+        <p class="hint">Allowed under the dev server only. A production build stops until every key is written (chunk 06).</p>
+        {site.dev.fallbacks.map((f) => (
+          <details>
+            <summary>{f.namespace} · {LANG_META[f.lang].label} · {f.missing.length}</summary>
+            <ul>{f.missing.map((k) => <li><code>{k}</code></li>)}</ul>
+          </details>
+        ))}
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  /* scoped to this panel (html and body go through the .review-root class, which Astro does not scope by itself):
+     under astro dev every page loads this, so nothing here may reach another page */
+  .review-root { color-scheme: light; font: 15px/1.5 system-ui, sans-serif; color: #1d2733; background: #f4f6f8; }
+  .review-root body { margin: 0; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; display: grid; gap: 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 8px; }
+  .top p { margin: 0 0 8px; }
+  .open { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  a { color: #1f5fa8; }
+  .warn { margin: 8px 0 0; padding: 10px 14px 10px 28px; background: #fbe9e7; border-radius: 10px; color: #8a1c12; }
+  .preview, fieldset, .fallbacks { background: #fff; border: 1px solid #d9dee4; border-radius: 12px; padding: 14px 16px; margin: 0; }
+  .preview dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+  .preview dt { color: #5b6673; }
+  .preview dd { margin: 0; }
+  form { display: grid; gap: 16px; }
+  legend { font-weight: 650; padding: 0 6px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  button, select, input { font: inherit; }
+  button { padding: 6px 12px; border-radius: 8px; border: 1px solid #b9c2cc; background: #f8fafb; cursor: pointer; }
+  button:hover { background: #eef2f5; }
+  .switch { display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; padding: 8px 6px; border-top: 1px solid #eef1f4; }
+  .switch:first-of-type { border-top: 0; }
+  .switch input { grid-row: span 2; margin-top: 3px; }
+  .switch.changed { background: #fff6dc; border-radius: 8px; }
+  .switch code { font-size: 12.5px; color: #5b6673; margin-left: 6px; }
+  .off, .hint { color: #5b6673; font-size: 13.5px; }
+  .submit { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border: 1px solid #d9dee4; border-radius: 12px; box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06); }
+  .submit button[value='apply'] { background: #1f5fa8; color: #fff; border-color: #1f5fa8; }
+  details { margin: 6px 0; }
+  details ul { columns: 2; margin: 6px 0; font-size: 13px; }
+</style>

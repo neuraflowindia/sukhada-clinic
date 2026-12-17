@@ -1,0 +1,305 @@
+---
+/* WeekCalendar — the doctors' hours as a week board (chunk 05 plan §7.4, D-047; timeline K of §8).
+   The next seven days from today (India time), so no past day is offered. Each shown doctor has a lane (Dr. Arjun's
+   left, Dr. Meera's right; on phones above and below), each session a rounded block at its true start and length in
+   that doctor's tint with dark text (equal weight, §4). Every block writes its own short time ("9:30–1:30", "6–9 pm");
+   pointing at or focusing a block shows what it does ("Book with Dr. Meera"). Laptops squeeze the long empty midday
+   stretch into a broken axis: the day columns break into two pieces there and a small dotted mark sits in the axis
+   (fit review, 16 Dec 2026). Today is first and lifted with the "Today" pill and the ink "now" mark (a functional,
+   neutral line, D-045; moved once a minute by the shared minute clock while the board is on the screen). Sunday and closed holidays are
+   quiet columns with "Closed"; a doctor on leave keeps the usual hours drawn quietly with "On leave".
+   Phones (< 760 px): seven rows, two thin lanes on a straight 9 am → 9 pm track; today's times written under its bars; one
+   tap on any other row writes its times in place. No sideways scrolling.
+   Reusable: `roles` defaults to the doctors shown on the site; a doctor's page passes one role (one lane).
+   Switches: show.<role> (lanes), booking / call / whatsapp through bookControl (a block does what that doctor's
+   Book does; none → the block is not a control), openNow (off → no "now" mark, no "Today" pill).
+   Markup and model: ./week-calendar.ts (the same function draws the board on the server and, when the day differs,
+   in the browser). Entrance: timeline K (data-enter="week"); reduced motion: settled at once.
+
+   Usage: <WeekCalendar site={site} />  ·  <WeekCalendar site={site} roles={['gynaecologist']} /> */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookControl, shownRoles } from '../../lib/switches.ts';
+import { renderWeek, type WeekInput } from './week-calendar.ts';
+
+interface Props {
+  site: SiteState;
+  /** which doctors (default: every doctor shown on the site, in order) */
+  roles?: Role[];
+  class?: string;
+}
+const { site, roles: only, class: extra } = Astro.props;
+const shown = shownRoles(site);
+const roles = (only ?? shown).filter((r) => shown.includes(r));
+const t = site.t;
+/** per-call placeholders stay in the template (week-calendar.ts fills them per day, block and minute) */
+const keep = (...names: string[]) => Object.fromEntries(names.map((n) => [n, `{${n}}`]));
+const DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+
+const input: WeekInput = {
+  lang: site.lang,
+  doctors: roles.map((role) => {
+    const d = site.practice.doctors.find((x) => x.role === role)!;
+    const book = bookControl(site, role);
+    return {
+      role,
+      name: d.name.short[site.lang],
+      fullName: d.name.full[site.lang],
+      initials: d.initials,
+      sessions: d.sessions,
+      leave: d.leave,
+      book: book ? { href: book.href, label: book.label } : null,
+    };
+  }),
+  holidays: site.settings.holidays,
+  live: !!site.switches.openNow,
+  words: {
+    boardLabel: t('home:timings.boardLabel'),
+    today: t('status.today'),
+    closed: t('status.dayClosed'),
+    onLeave: t('home:timings.onLeave'),
+    now: t('home:timings.now', keep('time')),
+    dayDate: t('home:timings.dayDate', keep('day', 'date')),
+    blockLabel: t('home:timings.blockLabel', keep('doctor', 'day', 'time')),
+    showTimes: t('home:timings.showTimes', keep('day')),
+    days: DOW.map((d) => t(`days.short.${d}`)),
+  },
+  ...(site.clockPayload.fixedAt ? { fixedAt: site.clockPayload.fixedAt } : {}),
+};
+const html = roles.length ? renderWeek(input, site.now) : '';
+const json = JSON.stringify(input).replace(/</g, '\\u003c');
+---
+{roles.length > 0 && (
+  <div class:list={['wk', extra]} role="region" aria-label={input.words.boardLabel} data-week data-enter="week" data-doctors={roles.length}>
+    <script type="application/json" data-wk-input set:html={json} />
+    <div class="wk-body" data-wk-body set:html={html} />
+  </div>
+)}
+
+<script>
+  import { onMinute } from '../../scripts/clock-hook';
+  import { ready } from '../../scripts/env';
+  import { mountWeekCalendars } from './week-calendar';
+  ready(() => mountWeekCalendars(onMinute));
+</script>
+
+<style is:global>
+  /* ---------- the doctors' colours (plan §4): equal weight, dark text on a tint, never the only cue ---------- */
+  .wk {
+    --wk-a-ink: #1F2F5E; --wk-a-fill: #CCD8F1; --wk-a-halo: #CCD8F1; --wk-a-bar: #7790D2;
+    --wk-m-ink: #7A2F42; --wk-m-fill: #F4D0D9; --wk-m-halo: #F4D0D9; --wk-m-bar: #D57D93;
+    --wk-leave: #E7E2DA; --wk-leave-ink: var(--ink-soft);
+    --wk-col: rgb(255 255 255 / 0.5); --wk-quiet: #EFEAE2; --wk-rule: rgb(21 34 43 / 0.075);
+    --wk-axis: 76px; --wk-head: 52px; --wk-track: clamp(236px, 28vh, 310px);
+    position: relative; padding: 28px 32px 32px; border-radius: var(--r-xl);
+    background-color: var(--ground); background-image: var(--card-face, none); box-shadow: var(--sh-card);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* night: solid mid tints of the same two hues, clearly lighter than the card (1.9–2.2:1 against it) and equal in
+     lightness; their ink 6.5:1 on them (fit review: the 24–26 % tints went murky) */
+  [data-theme="night"] .wk {
+    --wk-a-ink: #F2F5FC; --wk-a-fill: #42568C; --wk-a-halo: #42568C; --wk-a-bar: #9DB2E6;
+    --wk-m-ink: #FCEAEF; --wk-m-fill: #7A4260; --wk-m-halo: #7A4260; --wk-m-bar: #F0A9B8;
+    --wk-leave: rgb(174 185 194 / 0.14); --wk-col: rgb(255 255 255 / 0.025); --wk-quiet: rgb(0 0 0 / 0.16); --wk-rule: rgb(157 178 230 / 0.09);
+    background-color: var(--paper);
+  }
+  .wk[data-enter].is-pre, .wk[data-enter].is-in { opacity: 1; }
+
+  /* ---------- the legend: each doctor's initials disc and name ---------- */
+  .wk-legend { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 22px; padding: 0 0 0 var(--wk-axis); list-style: none; }
+  .wk-key { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-small); font-weight: 650; line-height: 1.3; }
+  .wk-disc { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-family: var(--font-display);
+    font-size: 13px; font-weight: 650; letter-spacing: 0.04em; box-shadow: var(--sh-contact); }
+  .wk-key--physician { color: var(--wk-a-ink); } .wk-key--physician .wk-disc { background: var(--wk-a-fill); }
+  .wk-key--gynaecologist { color: var(--wk-m-ink); } .wk-key--gynaecologist .wk-disc { background: var(--wk-m-fill); }
+  .wk-key:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva); }
+
+  /* ---------- the grid: the axis, then seven day columns ---------- */
+  .wk-grid { position: relative; display: grid; grid-template-columns: var(--wk-axis) minmax(0, 1fr); }
+  .wk-axis { position: relative; height: var(--wk-track); margin-top: calc(var(--wk-head) + 10px); }
+  .wk-tick { position: absolute; right: 14px; top: calc(var(--cat) * 100%); transform: translateY(-50%); font-size: 13.5px; font-weight: 600;
+    line-height: 1; color: var(--ink-muted); white-space: nowrap; }
+  .wk-tick:lang(hi):not(:lang(hi-Latn)) { font-size: 14px; }
+  .wk-tick.is-under-l, .wk-tick.only-p { opacity: 0; }
+  .wk-tick.only-p { display: none; }
+  /* the broken axis's gap mark: three small neutral dots between the two parts' end labels (functional, D-045) */
+  .wk-break { position: absolute; right: 22px; top: calc(var(--cat) * 100%); display: grid; gap: 3px; transform: translateY(-50%); }
+  .wk-break i { display: block; width: 3px; height: 3px; border-radius: 50%; background: var(--ink-muted); opacity: 0.55; }
+  .wk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .wk-day { position: relative; display: grid; grid-template-rows: var(--wk-head) var(--wk-track); padding: 10px 8px 12px; border-radius: 18px;
+    background: var(--wk-col); }
+  .wk-day.is-today { z-index: 1; background: var(--paper); box-shadow: var(--sh-card-lift); transform: translateY(-6px); }
+  [data-theme="night"] .wk-day.is-today { background: var(--raised); }
+  .wk-day.is-closed { background: var(--wk-quiet); }
+  .wk-day:has(.wk-block:is(:hover, :focus-visible)) { z-index: 2; }
+  /* laptops, broken axis: the column is drawn as two pieces, open across the squeezed gap (each piece reaches 6 px
+     into it, so the blocks that end or start at the gap keep a margin) */
+  @media (min-width: 760px) {
+    .wk-grid.has-gap .wk-day { --wk-pc: var(--wk-col); --wk-psh: none; isolation: isolate; background: none; }
+    .wk-grid.has-gap .wk-day.is-today { --wk-pc: var(--paper); --wk-psh: var(--sh-card-lift); box-shadow: none; }
+    [data-theme="night"] .wk-grid.has-gap .wk-day.is-today { --wk-pc: var(--raised); }
+    .wk-grid.has-gap .wk-day.is-closed { --wk-pc: var(--wk-quiet); }
+    .wk-grid.has-gap .wk-day::before, .wk-grid.has-gap .wk-day::after { content: ''; position: absolute; left: 0; right: 0; z-index: -1;
+      background: var(--wk-pc); box-shadow: var(--wk-psh); }
+    .wk-grid.has-gap .wk-day::before { top: 0; height: calc(10px + var(--wk-head) + var(--g1) * var(--wk-track) + 6px); border-radius: 18px 18px 10px 10px; }
+    .wk-grid.has-gap .wk-day::after { top: calc(10px + var(--wk-head) + var(--g2) * var(--wk-track) - 6px); bottom: 0; border-radius: 10px 10px 18px 18px; }
+  }
+  .wk-head { display: flex; align-items: center; justify-content: center; margin: 0; padding-bottom: 8px; font-size: var(--fs-small); font-weight: 650;
+    line-height: 1.2; color: var(--ink); white-space: nowrap; }
+  .wk-pill { display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; border-radius: var(--r-pill); background: var(--vein); color: var(--on-vein);
+    font-size: var(--fs-label); font-weight: 700; box-shadow: var(--sh-contact); }
+  .wk-head:lang(hi):not(:lang(hi-Latn)), .wk-pill:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+
+  /* the track: faint hour rules every three hours (functional, neutral), two lanes */
+  .wk-track { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; height: 100%;
+    background-image: linear-gradient(var(--wk-rule), var(--wk-rule)), linear-gradient(var(--wk-rule), var(--wk-rule)), linear-gradient(var(--wk-rule), var(--wk-rule)), linear-gradient(var(--wk-rule), var(--wk-rule));
+    background-size: 100% 1px; background-repeat: no-repeat;
+    background-position: 0 var(--c1, -9px), 0 var(--c2, -9px), 0 var(--c3, -9px), 0 var(--c4, -9px); }
+  .wk-grid.is-one .wk-track { grid-template-columns: minmax(0, 1fr); }
+  .wk-lane { position: relative; min-width: 0; }
+  .wk-closed { grid-column: 1 / -1; align-self: start; margin: 0; padding-top: 14px; text-align: center; font-size: var(--fs-small); font-weight: 650; color: var(--ink-soft); }
+  .wk-closed:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+
+  /* ---------- a session block ---------- */
+  .wk-block { position: absolute; left: 0; right: 0; top: calc(var(--ca) * 100%); height: calc(var(--cb) * 100%); display: block; padding: 7px 6px;
+    border-radius: 10px; color: var(--wk-ink); text-decoration: none; transition: transform var(--dur-2) var(--ease-out); }
+  .wk-block--physician { --wk-ink: var(--wk-a-ink); --wk-fill: var(--wk-a-fill); --wk-halo: var(--wk-a-halo); --wk-bar: var(--wk-a-bar); }
+  .wk-block--gynaecologist { --wk-ink: var(--wk-m-ink); --wk-fill: var(--wk-m-fill); --wk-halo: var(--wk-m-halo); --wk-bar: var(--wk-m-bar); }
+  .wk-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--wk-fill); box-shadow: var(--sh-contact); transition: box-shadow var(--dur-2) var(--ease-out); }
+  /* the words sit over the "now" line, with a halo of their own ground so the line never cuts through them */
+  .wk-time { position: relative; z-index: 2; display: block; font-size: 13.5px; font-weight: 650; line-height: 1.3; transition: opacity var(--dur-2) var(--ease-out); }
+  .wk-time > span { display: inline-block; white-space: nowrap; border-radius: 3px; background: var(--wk-halo); }
+  .wk-time:lang(hi):not(:lang(hi-Latn)) { font-size: 14px; line-height: 1.3; }
+  @media (min-width: 760px) { .wk-block:lang(hi):not(:lang(hi-Latn)) { padding-top: 5px; } }
+  .wk-block.is-leave { color: var(--wk-leave-ink); background: var(--wk-leave); }
+  .wk-leave { position: relative; z-index: 2; display: block; font-size: 13px; font-weight: 650; line-height: 1.3; }
+  .wk-leave:lang(hi):not(:lang(hi-Latn)) { font-size: 14px; line-height: 1.5; }
+  /* what a block does, shown as it is pointed at or focused */
+  .wk-tip { position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 3; padding: 6px 12px; border-radius: var(--r-pill); white-space: nowrap;
+    font-size: 13.5px; font-weight: 650; line-height: 1.3; color: var(--toast-ink); background: var(--toast-bg); box-shadow: var(--sh-2);
+    opacity: 0; transform: translate(-50%, 4px); pointer-events: none; transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+  .wk-tip:lang(hi):not(:lang(hi-Latn)) { font-size: 14px; line-height: 1.5; }
+  .wk-block.is-link { cursor: pointer; }
+  .wk-block:is(:hover, :focus-visible) { z-index: 2; }
+  .wk-block.is-link:is(:hover, :focus-visible) { transform: translateY(-3px); }
+  .wk-block.is-link:is(:hover, :focus-visible) .wk-fill { box-shadow: var(--sh-2); }
+  .wk-block:is(:hover, :focus-visible) .wk-time, .wk-block:is(:hover, :focus-visible) .wk-tip { opacity: 1; }
+  .wk-block:is(:hover, :focus-visible) .wk-tip { transform: translate(-50%, 0); }
+  .wk-block:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  /* the outer columns' tips open inwards, so a long label (Hinglish, Hindi) never runs past the screen's edge */
+  .wk-day:first-child .wk-tip { left: 0; transform: translate(0, 4px); }
+  .wk-day:last-child .wk-tip { left: auto; right: 0; transform: translate(0, 4px); }
+  .wk-day:is(:first-child, :last-child) .wk-block:is(:hover, :focus-visible) .wk-tip { transform: translate(0, 0); }
+  .wk-reveal { display: none; }
+
+  /* ---------- the "now" mark: an ink line across today, its ink chip in the axis gutter (the site's own ink; fit
+     review: the green was used nowhere else) ---------- */
+  .wk-now { position: absolute; left: 0; right: 0; top: calc(var(--cnow) * 100%); height: 0; z-index: 1; pointer-events: none; }
+  .wk-now-line { position: absolute; left: -12px; right: -4px; top: -0.75px; height: 1.5px; border-radius: 1px; background: var(--ink); opacity: 0.72; transform-origin: 0 50%; }
+  .wk-now-chip { position: absolute; right: calc(100% + 12px); top: 0; transform: translateY(-50%); max-width: calc(var(--wk-axis) + 10px); padding: 3px 7px 4px;
+    border-radius: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.2; text-align: right; color: var(--paper); background: var(--ink); box-shadow: var(--sh-contact); }
+  [data-theme="night"] .wk-now-chip { color: #0C1322; }
+  [data-theme="night"] .wk-now-line { opacity: 0.8; }
+  .wk-now-chip:lang(hi):not(:lang(hi-Latn)) { font-size: 13.5px; line-height: 1.4; }
+  .wk-now.is-before .wk-now-line, .wk-now.is-after .wk-now-line { display: none; }
+  .wk-now.is-before .wk-now-chip { transform: none; }
+  .wk-now.is-after .wk-now-chip { transform: translateY(-100%); }
+
+  /* ---------- timeline K: the week fills in (plan §8). Words are visible from the first frame. ---------- */
+  html:not([data-motion="reduce"]) .wk.is-pre .wk-day { translate: 0 16px; }
+  html:not([data-motion="reduce"]) .wk.is-in .wk-day { translate: 0 0; transition: translate 480ms var(--ease-out) calc(var(--i, 0) * 60ms); }
+  html:not([data-motion="reduce"]) .wk.is-pre .wk-fill { clip-path: inset(0 0 100% 0); }
+  html:not([data-motion="reduce"]) .wk.is-in .wk-fill { clip-path: inset(0 0 0 0);
+    transition: clip-path 600ms var(--ease-out) calc(120ms + min(var(--k, 0), 24) * 40ms), box-shadow var(--dur-2) var(--ease-out); }
+  html:not([data-motion="reduce"]) .wk.is-pre .wk-day.is-today { transform: none; box-shadow: var(--sh-card); }
+  html:not([data-motion="reduce"]) .wk.is-in .wk-day.is-today { transition: translate 480ms var(--ease-out), transform 420ms var(--ease-out) 900ms, box-shadow 420ms var(--ease-out) 900ms; }
+  html:not([data-motion="reduce"]) .wk.is-pre .wk-grid.has-gap .wk-day.is-today { --wk-psh: var(--sh-card); }
+  html:not([data-motion="reduce"]) .wk.is-in .wk-grid.has-gap .wk-day.is-today::before,
+  html:not([data-motion="reduce"]) .wk.is-in .wk-grid.has-gap .wk-day.is-today::after { transition: box-shadow 420ms var(--ease-out) 900ms; }
+  html:not([data-motion="reduce"]) .wk.is-pre .wk-now-line { transform: scaleX(0); }
+  html:not([data-motion="reduce"]) .wk.is-in .wk-now-line { transform: none; transition: transform 300ms var(--ease-out) 1100ms; }
+  html[data-motion="reduce"] .wk :is(.wk-block, .wk-fill, .wk-time, .wk-tip) { transition: none; }
+
+  /* ---------- narrower laptops: smaller axis and gaps ---------- */
+  @media (max-width: 1279px) {
+    .wk { --wk-axis: 68px; padding: 24px 24px 28px; }
+    .wk-days { gap: 8px; }
+    .wk-day { padding-inline: 5px; }
+    .wk-track { gap: 4px; }
+    .wk-block { padding: 6px 4px; }
+    .wk-time { font-size: 12.5px; letter-spacing: -0.005em; }
+    .wk-time:lang(hi):not(:lang(hi-Latn)) { font-size: 13px; }
+  }
+
+  /* ---------- phones (< 760 px): seven rows, two thin lanes, no sideways scrolling ---------- */
+  @media (max-width: 759px) {
+    .wk { --wk-label: 64px; --wk-lane: 10px; padding: 18px 14px 16px; border-radius: var(--r-lg); }
+    .wk-legend { padding: 0; gap: 8px 18px; margin-bottom: 14px; }
+    .wk-disc { width: 28px; height: 28px; font-size: 12px; }
+    .wk-grid { display: block; }
+    /* the axis runs along the top, over the tracks */
+    .wk-axis { height: 20px; margin: 0 8px 6px calc(var(--wk-label) + 18px); }
+    .wk-tick.only-p { display: block; opacity: 1; }
+    .wk-axis .wk-tick.only-l, .wk-break { display: none; }
+    .wk-tick.is-under-l { opacity: 1; }
+    .wk-tick.is-under { opacity: 0; }
+    .wk-tick { right: auto; left: calc(var(--at) * 100%); top: 50%; transform: translate(-50%, -50%); font-size: 12.5px; }
+    .wk-tick:first-child { transform: translate(0, -50%); }
+    .wk-tick:last-child { transform: translate(-100%, -50%); }
+    .wk-tick:lang(hi):not(:lang(hi-Latn)) { font-size: 12.5px; }
+    /* Hindi: the part of the day stacked over the number, so neighbouring labels never meet */
+    .wk-axis:has(.wk-tw) { height: 34px; }
+    .wk-tick .wk-tw { display: block; font-size: 11px; font-weight: 600; line-height: 1.2; }
+    .wk-tick:has(.wk-tw) { display: grid; justify-items: center; line-height: 1.15; text-align: center; }
+    .wk-tick:first-child:has(.wk-tw) { justify-items: start; text-align: left; }
+    .wk-tick:last-child:has(.wk-tw) { justify-items: end; text-align: right; }
+    .wk-days { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .wk-day { grid-template-rows: none; grid-template-columns: var(--wk-label) minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 48px; padding: 9px 8px; border-radius: 14px; }
+    .wk-day.is-today { transform: translateY(-2px); box-shadow: var(--sh-2); }
+    .wk-day { --wk-row: var(--ground); }
+    .wk-day.is-today { --wk-row: var(--paper); }
+    [data-theme="night"] .wk-day { --wk-row: var(--paper); }
+    [data-theme="night"] .wk-day.is-today { --wk-row: var(--raised); }
+    .wk-block { --wk-halo: var(--wk-row); }
+    .wk-day.is-today.is-live:not(.is-closed) { padding-top: 30px; }
+    .wk-head { justify-content: flex-start; padding: 0; font-size: 14.5px; }
+    .wk-pill { min-height: 28px; padding: 0 11px; font-size: 14px; }
+    .wk-track { grid-template-columns: none; grid-auto-rows: auto; gap: 7px; height: auto; padding-block: 2px;
+      background-size: 1px 100%; background-position: var(--r1, -9px) 0, var(--r2, -9px) 0, var(--r3, -9px) 0, var(--r4, -9px) 0; }
+    .wk-grid.is-one .wk-track { grid-template-columns: none; }
+    .wk-lane { height: var(--wk-lane); transition: height var(--dur-2) var(--ease-out); }
+    :is(.wk-day.is-today, .wk-day.is-open) .wk-lane, .wk-lane.has-leave { height: calc(var(--wk-lane) + 22px); }
+    .wk-block { top: 0; height: var(--wk-lane); left: calc(var(--a) * 100%); right: auto; width: calc(var(--b) * 100%); padding: 0; border-radius: 5px; }
+    .wk-fill { background: var(--wk-bar); box-shadow: none; }
+    .wk-block.is-leave { background: var(--wk-leave); box-shadow: inset 0 0 0 1px rgb(21 34 43 / 0.12); }
+    .wk-time, .wk-leave { position: absolute; left: 0; top: calc(100% + 3px); font-size: 13px; line-height: 1.2; white-space: nowrap; }
+    .wk-time > span { padding-block: 1px; }
+    .wk-day:not(.is-today) .wk-time > span { background: none; }
+    .wk-time > span:first-child { padding-left: 3px; margin-left: -3px; border-radius: 3px 0 0 3px; }
+    .wk-time > span:last-child { padding-right: 3px; margin-right: -3px; border-radius: 0 3px 3px 0; }
+    .wk-block.is-late .wk-time, .wk-block.is-late .wk-leave { left: auto; right: 0; }
+    .wk-time:lang(hi):not(:lang(hi-Latn)), .wk-leave:lang(hi):not(:lang(hi-Latn)) { font-size: 13.5px; line-height: 1.25; }
+    .wk-day:not(.is-today, .is-open) .wk-block:not(:hover, :focus-visible) .wk-time { opacity: 0; }
+    .wk-tip { display: none; }
+    .wk-block.is-link:is(:hover, :focus-visible) { transform: none; }
+    .wk-closed { padding: 0; text-align: left; }
+    /* one tap on the row writes its times */
+    .wk-reveal { display: block; position: absolute; inset: 0; z-index: 3; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit;
+      background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .wk-reveal:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    @media (hover: hover) { .wk-reveal:hover { background: rgb(21 34 43 / 0.03); } }
+    /* "now": a vertical line through today's lanes, its chip above, kept inside the track */
+    .wk-now { inset: -6px 0 -4px; top: -6px; height: auto; }
+    .wk-day.is-today .wk-now-line { opacity: 1; }
+    .wk-now-line { left: calc(var(--now) * 100%); right: auto; top: 0; bottom: 0; width: 1.5px; height: auto; transform-origin: 50% 0; }
+    .wk-now-chip { right: auto; top: -22px; left: clamp(0px, calc(var(--now) * 100% - 44px), calc(100% - 88px)); max-width: none; transform: none;
+      white-space: nowrap; text-align: center; font-size: 12.5px; padding: 2px 8px 3px; }
+    .wk-now.is-before .wk-now-chip, .wk-now.is-after .wk-now-chip { transform: none; }
+    html:not([data-motion="reduce"]) .wk.is-pre .wk-fill { clip-path: inset(0 100% 0 0); }
+    html:not([data-motion="reduce"]) .wk.is-pre .wk-now-line { transform: scaleY(0); }
+  }
+  @media (max-width: 379px) {
+    .wk { --wk-label: 58px; padding-inline: 12px; }
+    .wk-day { column-gap: 8px; padding-inline: 6px; }
+  }
+</style>

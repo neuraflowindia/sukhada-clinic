@@ -1,0 +1,66 @@
+---
+/* T1 Home: a thin shell that renders Home's sections in order (chunk 03 plan §5). Each section is one file in
+   src/components/home/, built by the section builders, and receives `site` (getSiteState) as its only prop.
+   A section file that does not exist yet is simply not rendered.
+   Chunk 05 §6.5: a Seam (a sheet edge, no stitch) goes between every two drawn sections, in the ground of the
+   section that follows and in the shape JOIN gives it, except before a section that draws its own rising edge as artwork. The footer draws its own. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Seam from '../components/parts/Seam.astro';
+import { homeKeys } from '../lib/switches.ts';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+
+/** Home's sections, in order (chunk 05 §7): the file names expected in src/components/home/.
+    `HeroBody` is the hero and the body band as one sticky stage (§7.0). */
+const ORDER = ['HeroBody', 'Doctors', 'Timings', 'Visit', 'Reviews', 'VisitUs', 'Questions'] as const;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any .astro component
+type AnyComponent = (props: any) => any;
+const modules = import.meta.glob('../components/home/*.astro', { eager: true }) as Record<string, { default: AnyComponent }>;
+/** Each section's ground (chunk 05 §7): the seam before a section is drawn in that section's ground.
+    HeroBody ends on the deep band, so the seam before Doctors is the porcelain sheet rising over it (timeline D). */
+const GROUND = {
+  HeroBody: 'porcelain', Doctors: 'porcelain', Timings: 'sky',
+  Visit: 'blush', Reviews: 'porcelain', VisitUs: 'sage', Questions: 'porcelain',
+} as const satisfies Record<(typeof ORDER)[number], 'porcelain' | 'sky' | 'blush' | 'sage' | 'deep'>;
+/** How each join meets (fit-review fixes, 16 Dec): the seam before a section takes this shape, so no two neighbouring
+    joins repeat and the page keeps a rhythm. Read with the joins drawn elsewhere: the hero meets the band with an arc
+    (HeroBody), the map rises over the reviews on its own arc (VisitUs) and the footer rises on an arc (SiteFooter).
+    Band → Doctors: the deep band hangs over the porcelain (dip); Doctors → Timings: an asymmetric rise that opens
+    with the scroll (sweep, lift); Timings → Visit: a straight join, the blush sliding under the sky (slide);
+    Visit → Reviews: the mirrored rise, also opening with the scroll (sweep-left, lift); Reviews → VisitUs: its own arc;
+    VisitUs → Questions: the sage hangs over the porcelain (dip); then the footer's arc. */
+const JOIN: Partial<Record<(typeof ORDER)[number], { shape: 'arc' | 'sweep' | 'sweep-left' | 'dip' | 'slide'; lift?: boolean }>> = {
+  Doctors: { shape: 'dip' }, Timings: { shape: 'sweep', lift: true }, Visit: { shape: 'slide' },
+  Reviews: { shape: 'sweep-left', lift: true }, Questions: { shape: 'dip' },
+};
+/** Sections that draw their own rising edge as artwork (timeline M: the map's sage sheet), so no plain seam goes before them. */
+const OWN_EDGE: ReadonlySet<(typeof ORDER)[number]> = new Set(['VisitUs']);
+const k = homeKeys(site);
+/** sections a switch leaves out draw nothing, so no seam is drawn for them either */
+const drawn: Record<(typeof ORDER)[number], boolean> = {
+  HeroBody: true, Doctors: true, Timings: true, Visit: true, Reviews: k.reviews !== 'off', VisitUs: true, Questions: true,
+};
+const sections = ORDER.map((name) => ({ name, Section: modules[`../components/home/${name}.astro`]?.default }))
+  .filter((s): s is { name: (typeof ORDER)[number]; Section: AnyComponent } => !!s.Section)
+  .map((s, i) => {
+    if (i === 0 || !drawn[s.name] || OWN_EDGE.has(s.name)) return { ...s, seam: null };
+    return { ...s, seam: { to: GROUND[s.name], shape: JOIN[s.name]?.shape ?? 'arc', lift: JOIN[s.name]?.lift ?? false } };
+  });
+const title = site.t('home:meta.title');
+const description = site.t('home:meta.description');
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} current="home">
+  {sections.map(({ Section, seam }) => (
+    <>
+      {seam && <Seam to={seam.to} shape={seam.shape} lift={seam.lift} />}
+      <Section site={site} />
+    </>
+  ))}
+  <ClockData site={site} />
+</SiteFrame>

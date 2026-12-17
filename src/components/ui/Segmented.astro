@@ -1,0 +1,81 @@
+---
+/* Segmented — a recessed pill track (4 px inset, inner shadow); the chosen item sits on the satin face with its top
+   light, contact shadow and vein words. 44 px items (40 px small). Used for Day · Night, Text size A · A+, and the
+   language switch (English · Hinglish · हिंदी, where the address decides the language, so the items are links).
+   Weight rules: the satin face of each item is drawn once and faded by opacity.
+   Props:
+     label    the group's accessible name (e.g. "Display", "Language")
+     items    [{ label, value?, href?, current?, icon?, lang?, attrs? }]
+              - with href: a link; current → aria-current="page"
+              - without: a <button type="button">; current → aria-pressed="true" (the settings' own data attributes,
+                such as { 'data-theme-set': 'day' }, go in attrs; theme.ts keeps aria-pressed in step)
+     size     'md' (default) | 'sm'
+     iconOnly items show only their icon (the label becomes the accessible name) */
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
+
+interface Item {
+  label: string;
+  value?: string;
+  href?: string;
+  current?: boolean;
+  icon?: IconName;
+  lang?: string;
+  attrs?: Record<string, string>;
+}
+interface Props {
+  label: string;
+  items: Item[];
+  size?: 'md' | 'sm';
+  iconOnly?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { label, items, size = 'md', iconOnly = false, class: cls, ...rest } = Astro.props;
+const isNav = items.some((i) => i.href !== undefined);
+const Wrap = isNav ? 'nav' : 'div';
+---
+<Wrap class:list={['va-seg', size === 'sm' && 'va-seg--sm', cls]} role={isNav ? undefined : 'group'} aria-label={label} {...rest}>
+  {items.map((it) =>
+    it.href !== undefined ? (
+      <a class="va-seg-i" href={it.href} hreflang={it.lang} lang={it.lang} aria-current={it.current ? 'page' : undefined} aria-label={iconOnly ? it.label : undefined} {...it.attrs}>
+        <span class="va-seg-face" aria-hidden="true"></span>
+        {it.icon && <Icon name={it.icon} size="sm" />}
+        {!iconOnly && <span class="va-seg-t">{it.label}</span>}
+      </a>
+    ) : (
+      <button class="va-seg-i" type="button" lang={it.lang} aria-pressed={it.current ? 'true' : 'false'} aria-label={iconOnly ? it.label : undefined} value={it.value} {...it.attrs}>
+        <span class="va-seg-face" aria-hidden="true"></span>
+        {it.icon && <Icon name={it.icon} size="sm" />}
+        {!iconOnly && <span class="va-seg-t">{it.label}</span>}
+      </button>
+    ),
+  )}
+</Wrap>
+
+<style is:global>
+  .va-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--ground-deep); max-width: 100%;
+    box-shadow: inset 0.25px 1px 2px rgb(21 34 43 / 0.10), inset 0 -1px 0 rgb(255 255 255 / 0.5); }
+  [data-theme="night"] .va-seg { box-shadow: inset 0.25px 1px 2px rgb(0 0 0 / 0.4); }
+  .va-seg-i { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
+    border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-soft); font: inherit; font-weight: 600; font-size: var(--fs-ui); line-height: 1;
+    white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .va-seg-i > :not(.va-seg-face) { position: relative; z-index: 1; }
+  .va-seg-i svg { width: 20px; height: 20px; }
+  /* the hover wash and the chosen satin face: two pre-drawn faces, cross-faded by opacity */
+  .va-seg-face { position: absolute; inset: 0; border-radius: inherit; z-index: 0; opacity: 0; pointer-events: none;
+    background: var(--card-face); box-shadow: inset 0 1px 0 var(--top-light), var(--sh-contact), 0 0 0 1px var(--divider);
+    transition: opacity var(--dur-2) var(--ease-out); }
+  .va-seg-i::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 0; opacity: 0; pointer-events: none;
+    background: color-mix(in oklab, var(--paper) 55%, transparent); transition: opacity var(--dur-2) var(--ease-out); }
+  @media (hover: hover) { .va-seg-i:hover { color: var(--ink); } .va-seg-i:hover::before { opacity: 1; } }
+  .va-seg-i:is([aria-pressed="true"], [aria-current="page"]) { color: var(--vein); cursor: default; }
+  .va-seg-i:is([aria-pressed="true"], [aria-current="page"]) > .va-seg-face { opacity: 1; }
+  .va-seg-i:is([aria-pressed="true"], [aria-current="page"])::before { opacity: 0; }
+  .va-seg-i:focus-visible { outline-offset: 1px; }
+  .va-seg--sm .va-seg-i { min-height: 40px; padding: 0 16px; font-size: var(--fs-small); }
+  .va-seg-i:lang(hi):not(:lang(hi-Latn)) { line-height: 1.3; }
+  /* on the deep field */
+  .band--deep .va-seg { background: rgb(0 0 0 / 0.22); box-shadow: inset 0.25px 1px 2px rgb(0 0 0 / 0.4); }
+  .band--deep .va-seg-i { color: var(--deep-ink-soft); }
+</style>

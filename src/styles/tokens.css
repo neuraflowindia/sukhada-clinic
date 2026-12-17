@@ -1,0 +1,459 @@
+/* tokens.css — every value of the site's look, taken from the round-2 direction board ("The Living Chart"),
+   numbers unchanged. Day on :root, night under
+   html[data-theme="night"] (set before first paint from the visitor's saved choice, else the device's dark setting),
+   and the same night values under prefers-color-scheme: dark while no choice is set (scripts off).
+   One change for the weight rules (session 3): the paper grain is a small tiled image (public/textures/, about 5 KB)
+   instead of a generated SVG noise filter, blended normally. One light: the window at the upper left. Every shadow
+   falls down and slightly right: x = 0.25 × y. The text stacks also name the metric-matched fallbacks of fonts.css,
+   so nothing shifts while the site's own fonts arrive. */
+:root, [data-theme="day"] {
+  color-scheme: light;
+
+  /* ---- Ground and surfaces (chunk 04, D-038: grounds A "warm porcelain", replacing D-007's cool chart ground).
+     Every text pair is measured in 0006-qa/2026-12-15-chunk-04/foundation-notes.md: ink ≥ 13.4:1 and ink-soft
+     ≥ 7.37:1 on every light ground (porcelain, sky, blush, sage, white). ---- */
+  --ground: #FAF7F2;        /* page ground: warm porcelain (L* 97.3) */
+  --ground-sky: #E4EDF8;    /* light band: sky (the two doors) */
+  --ground-blush: #F5E7E2;  /* light band: blush (your visit) */
+  --ground-sage: #E6F0E8;   /* light band: sage (visit us) */
+  --ground-deep: #EFEAE2;   /* recessed fills: segmented tracks, disabled faces, wells (warm) */
+  --paper: #FFFFFF;         /* cards, panels: white on porcelain, lifted by the layered shadow */
+  --raised: #FFFFFF;        /* the highest surface: modals, popovers, menus */
+  --line: #DCD5CB;          /* hairline rules (warm) */
+  --divider: rgb(21 34 43 / 0.12); /* 1 px dividers */
+  --line-strong: #77807F;   /* field and control edges: ≥ 3.3:1 on every light ground and on white */
+  --scrim: rgb(13 21 38 / 0.42);
+
+  /* ---- Ink ---- */
+  --ink: #15222B;           /* headings and body: 14.0:1 on ground */
+  --ink-soft: #3D4C55;      /* supporting text: 7.7:1 on ground */
+  --ink-muted: #3F4E57;     /* notes, captions: 7.1:1 on every light ground (chunk 04: every text pair ≥ 7:1; set apart by size and weight, not by paleness) */
+  --ink-recessed: #313E46;  /* body and secondary text on the recessed band: 8.5:1 on #DCE3E6 (≥ 7:1 under hatching and grain; fix round 1) */
+
+  /* ---- The anatomical colour code, used as meaning ---- */
+  --vein: #2B3D70;          /* action, links, focus: 9.0:1 on ground; white on it 10.5:1 */
+  --vein-deep: #1E2B52;     /* the deep field */
+  --vein-mid: #3E5596;      /* focus ring, slot hover edge, edge light (6.2:1 on ground) */
+  --vein-light: #9DB2E6;    /* border-light arc ends, deep-field engraving ink */
+  --vein-hover: #34497F;
+  --vein-press: #22335F;
+  --vein-tint: #DEE4F1;
+  --on-vein: #FFFFFF;       /* text and icons on vein-filled controls (night: ink) */
+  --artery: #9A2E35;        /* the key word of a heading only (28 px and larger): 6.4:1 */
+  --artery-text: #7C2129;   /* urgent and error words, always with an icon: 8.6:1 on ground, 7.6:1 on artery tint (fix round 1) */
+  --artery-hover: #7A222A;
+  --artery-press: #6E1E25;
+  --artery-bright: #C2454A; /* artwork and glow only, never text */
+  --artery-tint: #F3DCDC;
+  --nerve: #C99A2E;         /* artwork, highlights, the gold hairline; never text */
+  --nerve-text: #594108;    /* warnings, notices, 'few left': 7.8:1 on nerve tint (fix round 1) */
+  --nerve-tint: #F4E7C5;
+  --lymph: #4F8A6E;         /* marks and dots only */
+  --lymph-text: #1F4D38;    /* 'open now', success: 7.8:1 on lymph tint (fix round 1) */
+  --lymph-tint: #DCEBE2;
+  --focus-ring: #3E5596;
+  --focus-halo: rgb(62 85 150 / 0.16);
+  --error: #7C2129; --error-tint: #F3DCDC; --success: #1F4D38; --success-tint: #DCEBE2;
+  --skeleton: #ECE7DF; --skeleton-shine: #F5F2EC;
+  --toast-bg: #15222B; --toast-ink: #F2F5FA;
+  --map-land: #E4E9EB; --map-road: #FFFFFF; --map-water: #D3DEE6; --map-park: #DCE8DF;
+
+  /* ---- Artwork-only tones ---- */
+  --art-muscle: #C17F78; --art-muscle-deep: #8E4D49; --art-bone: #EAD9B5; --art-fat: #E6D29E;
+  --art-line: #1C2B36;      /* the plate's ink line */
+  --art-hatch: #6D7C85;
+  --plate-filter: none;     /* figure plates by day */
+
+  /* ---- Type ---- */
+  /* Every stack is Latin first, then the size-adjusted Devanagari face (base.css; Devanagari code points only), so any
+     element shows Hindi in the chosen faces and English words and digits inside Hindi stay in the Latin faces. */
+  --font-display: 'Source Serif 4', 'Source Serif 4 Fallback', 'Source Serif Pro', 'VA Deva Serif', 'Noto Serif Devanagari', Georgia, serif;
+  /* 'VA Figures' (base.css) supplies only the ten digits, from Source Sans 3: a plain zero for times, fees, dates and phone numbers */
+  --font-text: 'VA Figures', 'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'VA Deva Text', 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+  --font-code: 'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'VA Deva Text', 'Segoe UI', system-ui, sans-serif; /* .va-code keeps Atkinson's slashed zero */
+  /* Devanagari (§17.11): Latin first, so English words and digits inside Hindi stay in the Latin faces.
+     'VA Deva Serif' / 'VA Deva Text' are the Noto files with size-adjust 106% (base.css). */
+  --font-deva-display: 'VA Deva Serif', 'Noto Serif Devanagari', serif;
+  --font-deva-text: 'VA Deva Text', 'Noto Sans Devanagari', sans-serif;
+  --font-display-hi: 'Source Serif 4', 'Source Serif 4 Fallback', 'VA Deva Serif', 'Noto Serif Devanagari', Georgia, serif;
+  --font-text-hi: 'VA Figures', 'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'VA Deva Text', 'Noto Sans Devanagari', system-ui, sans-serif;
+  /* ---- Type scale: chunk 03 §5; phones re-set by chunk 04 §6.1 (headings, buttons and boxes 15–20% smaller on
+     phones; body 16 / 1.55; small 14.5, Devanagari 15.5; floating labels 14; typed text 16). Phones are the base
+     values; tablets and laptops are in the media blocks below. rem-based, so A+ grows them. ---- */
+  --fs-display: clamp(1.625rem, calc(1.625rem + (100vw - 360px) * 0.0333), 1.6875rem); /* 26 → 27 phones; 60 at 1920 */
+  --fs-h1: 1.5rem;           /* 24 phones; 44 laptops: section title */
+  --fs-h2: 1.25rem;          /* 20 phones; 30 laptops: door title, sub-heading */
+  --fs-h3: 1.09375rem;       /* 17.5 phones; 23 laptops: card title */
+  --fs-lead: 1.03125rem;     /* 16.5 phones; 21 laptops */
+  --fs-body: 1rem;           /* 16 phones; 18 from tablets up */
+  --fs-ui: 0.96875rem;       /* 15.5 phones; 17 from tablets up: buttons, navigation, field labels */
+  --fs-input: 1rem;          /* 16 phones (the zoom floor); 18 from tablets up */
+  --fs-small: 0.90625rem;    /* 14.5 phones; 15.5 from tablets up */
+  --fs-label: 0.90625rem;    /* 14.5 phones; 15 from tablets up: chips, badges */
+  --fs-label-hi: 0.96875rem; /* 15.5 phones; 16 from tablets up: Devanagari labels (the Devanagari floor) */
+  /* sections use the role names: --fs-hero, --fs-section, --fs-door, --fs-card, --fs-lead, --fs-body, --fs-ui,
+     --fs-caption, --fs-chip (the same values) */
+  --fs-float: 0.875rem;      /* 14 phones; 15 from tablets up: floating labels on art (the floor) */
+  --fs-hero: var(--fs-display); --fs-section: var(--fs-h1); --fs-door: var(--fs-h2); --fs-card: var(--fs-h3);
+  --fs-caption: var(--fs-small); --fs-chip: var(--fs-label); --fs-chip-hi: var(--fs-label-hi);
+  --lh-tight: 1.08; --lh-head: 1.12; --lh-body: 1.55; --lh-ui: 1.2;
+  --lh-deva: 1.75; --lh-deva-lead: 1.7; --lh-deva-head: 1.38;
+  --tracking-display: -0.015em; --tracking-head: -0.01em; --tracking-label: 0.01em;
+  --wght-display: 560; --wght-head: 600; --wght-name: 600;
+  --wght-text: 400; --wght-text-strong: 650; --wght-ui: 600;
+
+  /* ---- Space (4px base) ---- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-7: 32px; --s-8: 40px; --s-9: 48px; --s-10: 64px; --s-11: 80px; --s-12: 96px; --s-13: 128px; --s-14: 160px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --measure: 66ch;
+  --content: 1360px;         /* chunk 04 (D-038): 1,240 → 1,360 px */
+  /* Section padding (fix round 1, the seams): one token for every band's top and bottom. Phones 64 px; laptops
+     clamp(96, 11vh, 120); laptops 800 px tall or less clamp(56, 9vh, 112) (1366×768 → 69 px, 1366×650 → 59 px).
+     A band that follows a band on the same ground takes --section-seam at its top instead, so two plain paddings
+     never stack (backgrounds.css .va-band). */
+  --section-pad: 72px;       /* chunk 04 §6.2: phones 72 px top and bottom */
+  /* chunk 04 §6.2 rhythm inside a section (phones; tablets and laptops below) */
+  --gap-head: 40px;          /* heading → content */
+  --gap-group: 24px;         /* between groups */
+  --gap-in: 16px;            /* inside a group */
+  --card-pad: 20px; --card-gap: 24px; --r-card: 20px;
+  --header-h: 52px;          /* the phone header */
+  --bar-h: 56px;             /* the phone action bar's row (plus the safe area) */
+  --section-seam: 40px;
+
+  /* ---- Corners (base.css multiplies by 1.7 where corner-shape: squircle works) ---- */
+  --r-xs: 6px; --r-sm: 12px; --r-btn: 14px; --r-md: 16px; --r-lg: 24px; --r-xl: 28px; --r-pill: 999px;
+
+  /* ---- Depth (v3 §7, corrected by §17.2 and §17.4): contact + key + ambient, down-right, x = 0.25 × y.
+     Fix round 1 (F3, the owner's "sharper shadows"): a crisper, darker contact (≤ 2 px blur) and a tighter key and
+     ambient; same layer counts, so the lift states still cross-fade and interpolate. ---- */
+  --sh-contact: 0.25px 1px 1px rgb(13 21 38 / 0.24), 0.5px 2px 2px -0.5px rgb(13 21 38 / 0.16);
+  /* card: top light, bottom bevel, 1 px ink edge at 5%, contact, contact 2, key, ambient (7 layers; -lift has the same 7, so it interpolates) */
+  --sh-card: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(21 34 43 / 0.08), 0 0 0 1px rgb(21 34 43 / 0.06),
+    0.25px 1px 1px rgb(13 21 38 / 0.24), 0.5px 2px 2px -0.5px rgb(13 21 38 / 0.16), 2.5px 10px 14px -8px rgb(30 43 82 / 0.30), 5.5px 22px 30px -18px rgb(30 43 82 / 0.22);
+  --sh-card-lift: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(21 34 43 / 0.08), 0 0 0 1px rgb(21 34 43 / 0.06),
+    0.25px 1px 1px rgb(13 21 38 / 0.12), 0.5px 2px 2px -0.5px rgb(13 21 38 / 0.08), 4.5px 18px 24px -10px rgb(30 43 82 / 0.26), 9px 36px 52px -24px rgb(30 43 82 / 0.20);
+  --sh-overlay: inset 0 1px 0 rgb(255 255 255 / 0.9), 0.25px 1px 2px rgb(13 21 38 / 0.12), 4.5px 18px 32px -12px rgb(21 34 43 / 0.22), 11px 44px 88px -24px rgb(21 34 43 / 0.34);
+  /* primary button: three states, the same 3 outer layers each (contact, key, ambient) so they cross-fade or interpolate */
+  --sh-btn: 0.25px 1px 1px rgb(13 21 38 / 0.50), 0.75px 3px 2px -1px rgb(13 21 38 / 0.36), 2px 8px 12px -6px rgb(30 43 82 / 0.40);
+  --sh-btn-sharp: 0.25px 1px 0.5px rgb(13 21 38 / 0.60), 1px 3.5px 2px -1px rgb(13 21 38 / 0.46), 2px 8px 10px -6px rgb(30 43 82 / 0.30);  /* 0–160 ms: tighter, darker */
+  --sh-btn-lift: 0.25px 1px 1px rgb(13 21 38 / 0.12), 3px 12px 16px -8px rgb(30 43 82 / 0.26), 6px 24px 34px -16px rgb(30 43 82 / 0.18); /* 160–520 ms: larger and lighter */
+  --sh-btn-press: inset 0 2px 4px rgb(0 0 0 / 0.28), 0.25px 1px 1px rgb(13 21 38 / 0.30);
+  --sh-btn-quiet: 0.25px 1px 1px rgb(13 21 38 / 0.24), 0.75px 3px 2px -1px rgb(13 21 38 / 0.14), 2px 8px 12px -6px rgb(30 43 82 / 0.18);
+  /* figures on the ground (use with filter: drop-shadow(), or as an ellipse's colour and blur) */
+  --sh-fig-contact: 1.5px 6px 6px rgb(13 21 38 / 0.22);
+  --sh-fig-fall: 10px 40px 40px rgb(30 43 82 / 0.14);
+  --fig-contact-ink: rgb(13 21 38 / 0.22);
+  --fig-fall-ink: rgb(30 43 82 / 0.14);
+  /* round-1 names, kept working (now down-right) */
+  --sh-0: 0 0 0 1px var(--line);
+  --sh-1: 0.25px 1px 1px rgb(21 34 43 / 0.16), 0.5px 2px 4px -2px rgb(30 43 82 / 0.16);
+  --sh-2: 0.25px 1px 1.5px rgb(21 34 43 / 0.16), 2px 8px 14px -8px rgb(30 43 82 / 0.26);
+  --sh-3: 0.5px 2px 4px rgb(21 34 43 / 0.08), 4.5px 18px 40px -16px rgb(30 43 82 / 0.32);
+  --sh-4: 1px 4px 8px rgb(21 34 43 / 0.08), 8px 32px 64px -24px rgb(30 43 82 / 0.40);
+  --sh-press: inset 0 2px 5px rgb(13 21 38 / 0.22);
+  --hl-top: inset 0 1px 0 rgb(255 255 255 / 0.24);
+  --glow-artery: 0 0 0 1px rgb(194 69 74 / 0.25), 0 6px 22px -4px rgb(194 69 74 / 0.40);
+  --glow-vein: 0 8px 26px -8px rgb(62 85 150 / 0.55);
+
+  /* ---- Finish (v3 §5, §7c as corrected by §17.2 and §17.4) ---- */
+  --card-face: linear-gradient(180deg, #FFFFFF 0%, #F8F6F2 100%);  /* satin card face */
+  --card-bevel: inset 0 -1px 0 rgb(21 34 43 / 0.06);
+  --top-light: rgb(255 255 255 / 0.85);       /* the top edge of paper surfaces: the brightest line */
+  --top-light-vein: rgb(255 255 255 / 0.24);  /* the top edge of vein-filled controls (0.34 when lit) */
+  --top-light-vein-lit: rgb(255 255 255 / 0.34);
+  --btn-face: linear-gradient(180deg, #34497F 0%, #2B3D70 52%, #273868 100%);
+  --btn-face-hover: linear-gradient(180deg, #3A5089 0%, #314578 52%, #2B3D70 100%);
+  --btn-face-press: linear-gradient(180deg, #22335F 0%, #22335F 100%);
+  --btn-bevel: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 0 rgb(0 0 0 / 0.20);
+  --btn-bevel-lit: inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1px 0 rgb(0 0 0 / 0.20);
+  --quiet-face: linear-gradient(180deg, #FFFFFF 0%, #F6F4F0 100%);
+  --streak: rgb(255 255 255 / 0.28);          /* on vein-filled faces only (keeps the white label at 4.7:1 at its peak) */
+  --streak-paper: rgb(222 228 241 / 0.6);     /* on paper (inverted) buttons on the deep field */
+  --sheen: rgb(157 178 230 / 0.28);           /* the card light: vein-tinted, normal blend, under the pointer */
+  --shade: rgb(21 34 43 / 0.04);              /* the soft shade away from the pointer */
+  --edge-light: rgb(62 85 150 / 0.45);        /* the card's nearest-edge light (vein-mid), fading along 40% of the edge */
+  --edge-light-vein: rgb(255 255 255 / 0.30); /* the same light on vein-filled surfaces */
+  --edge-light-gold: rgb(201 154 46 / 0.5);
+  --arc-a: #3E5596; --arc-b: #6F8BD8; --arc-tip: #E9C66A;  /* outline-button border light: a saturated arc with a gold tip */
+  --arc-glow: 0 0 6px rgb(62 85 150 / 0.30);
+  --gold: #C99A2E; --gold-glint: #F4E7C5;     /* the gold hairline and its glint (portrait rim, loupe rim: hover only) */
+  --porcelain-rim: rgb(255 255 255 / 0.9);    /* portraits at rest */
+
+  /* ---- Glass, three places only (§7c): site navigation once scrolled, phone action bar, labels over the deep field ---- */
+  --glass-bg: rgb(250 247 242 / 0.72);
+  --glass-blur: blur(14px) saturate(1.2);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 0 0 1px rgb(21 34 43 / 0.08);
+  --glass-deep-bg: rgb(30 43 82 / 0.55);
+  --glass-deep-blur: blur(10px);
+  --glass-deep-edge: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px rgb(255 255 255 / 0.12);
+
+  /* ---- The deep field (one per page; §5, §17.8) ---- */
+  --deep-ground: #1C2A55;     /* the signature band (chunk 04 §6.5); the band itself runs a → b */
+  --deep-band-a: #1C2A55;
+  --deep-band-b: #24366B;
+  --deep-ink: #F2F5FA;        /* 12.7:1 on a, 10.6:1 on b */
+  --deep-ink-soft: #C9D3E6;   /* 9.2:1 on a, 7.7:1 on b */
+  --deep-ink-muted: #BCCBEE;  /* 8.5:1 on a, 7.1:1 on b */
+  --deep-link: #C2D2F4;       /* 9.3:1 on a, 7.7:1 on b */
+  --footer-sheet: #161C2C;    /* the closing sheet (chunk 04 §6.8) */
+  --footer-ink: #F2F5FA;      /* 15.5:1 */
+  --footer-ink-soft: #C9D3E6; /* 11.3:1 */
+  --footer-line: rgb(201 211 230 / 0.16);
+  --deep-line: rgb(157 178 230 / 0.22);     /* hairlines */
+  --deep-edge: #8FA0C8;       /* control edges: 5.3:1 */
+  --deep-raised: #263562;     /* a card on the deep field */
+  --deep-life: #EBA79C;       /* the key word of a heading on the field (large text): 6.9:1 */
+  --deep-light: rgb(183 200 240 / 0.08);     /* the examination light's own glow */
+  --deep-rim: rgb(240 180 142 / 0.07);       /* its warm rim */
+
+  /* ---- Background system (§7b as changed by §17.1, §17.3, §17.13) ---- */
+  --grain: url("/textures/grain-day.webp");
+  --grain-size: 128px;       /* the tiles are 256 px of 2×2 blocks drawn at 128 CSS px: CSS-pixel grain like the board's, sharp at
+                                any pixel ratio; strength matched to the board by measurement (pixel SD on plain ground, 1440:
+                                day 2.75 against 2.70, night 4.61 against 4.57; made by scripts/make-grain.mjs) */
+  --grain-blend: normal;
+  --grain-opacity: 0.045;    /* stated for the board's notes; the tile carries it (raised from 3.5% after the fit review) */
+  --grid-minor: rgb(21 34 43 / 0.05);
+  --grid-major: rgb(21 34 43 / 0.08);
+  --grid-minor-near: rgb(21 34 43 / 0.12);
+  --grid-major-near: rgb(21 34 43 / 0.18);
+  --hatch: rgb(21 34 43 / 0.065);
+  --pool-a: rgb(255 255 255 / 0.7);
+  --pool-b: rgb(43 61 112 / 0.07);
+  --sheet-edge: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 2px 0 rgb(21 34 43 / 0.08); /* the lifted-sheet top edge */
+
+  /* ---- Layers ---- */
+  --z-art: 1; --z-content: 2; --z-sticky: 20; --z-rail: 30; --z-drawer: 40; --z-modal: 50; --z-toast: 60;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);     /* expo out: every entrance */
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);     /* exits */
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);  /* state changes */
+  --ease-lift: cubic-bezier(0.2, 0.8, 0.2, 1);   /* the owner's button lift (§7c) */
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 420ms; --dur-4: 720ms; --dur-5: 1150ms;
+  --dur-lift: 520ms; --dur-drop: 260ms; --dur-card-in: 320ms; --dur-card-out: 220ms;
+  --beat: 937.5ms;           /* one heartbeat at 64 a minute (night 56): the hero heart only */
+  --calm: 10000ms;           /* the calm breath, 6 a minute: an examined figure only */
+  --breath-lungs: 5000ms;    /* the lungs figure breathes at 12 a minute */
+}
+
+@media (min-width: 721px) {
+  :root { --section-pad: clamp(96px, 11vh, 120px); --section-seam: 56px;
+    --gap-head: 56px; --gap-group: 32px; --card-pad: 32px; --card-gap: 32px; --r-card: 24px; --header-h: 72px; }
+}
+@media (min-width: 721px) and (max-height: 800px) { :root { --section-pad: clamp(56px, 9vh, 112px); --section-seam: 44px; } }
+@media (min-width: 721px) {
+  :root {
+    --fs-display: clamp(2rem, calc(2rem + (100vw - 721px) * 0.0310), 3.25rem);
+    --fs-h1: clamp(1.875rem, calc(1.875rem + (100vw - 721px) * 0.0186), 2.625rem);
+    --fs-h2: clamp(1.5rem, calc(1.5rem + (100vw - 721px) * 0.0062), 1.75rem);
+    --fs-h3: clamp(1.3125rem, calc(1.3125rem + (100vw - 721px) * 0.0016), 1.375rem);
+    --fs-lead: clamp(1.125rem, calc(1.125rem + (100vw - 721px) * 0.0031), 1.25rem);
+    --fs-body: 1.125rem; --lh-body: 1.6;
+    --fs-ui: 1.0625rem; --fs-input: 1.125rem; --fs-small: 0.96875rem;
+    --fs-label: 0.9375rem; --fs-label-hi: 1rem; --fs-float: 0.9375rem;
+  }
+}
+@media (min-width: 1366px) {
+  :root {
+    --fs-display: clamp(3.25rem, calc(3.25rem + (100vw - 1366px) * 0.01444), 3.75rem); /* 52 at 1366 → 60 at 1920 (§6.3) */
+    --fs-h1: clamp(2.625rem, calc(2.625rem + (100vw - 1366px) * 0.0270), 2.75rem);
+    --fs-h2: clamp(1.75rem, calc(1.75rem + (100vw - 1366px) * 0.0270), 1.875rem);
+    --fs-h3: clamp(1.375rem, calc(1.375rem + (100vw - 1366px) * 0.0135), 1.4375rem);
+    --fs-lead: clamp(1.25rem, calc(1.25rem + (100vw - 1366px) * 0.0135), 1.3125rem);
+  }
+}
+
+/* ---- Night (§5, §12): every token's night value ---- */
+[data-theme="night"] {
+  color-scheme: dark;
+  --ground: #14182A; --ground-sky: #1D2742; --ground-blush: #262338; --ground-sage: #152A34; --ground-deep: #10131F; --paper: #1A2136; --raised: #212A40;
+  --line: #2C3550; --divider: rgb(157 178 230 / 0.14); --line-strong: #6A7894; --scrim: rgb(4 8 16 / 0.6);
+  --ink: #E6ECF0; --ink-soft: #AEB9C2; --ink-muted: #AEB9C2; --ink-recessed: #AEB9C2;
+  --vein: #9DB2E6; --vein-deep: #0F1830; --vein-mid: #B7C8F0; --vein-light: #9DB2E6; --vein-hover: #B7C8F0; --vein-press: #839BD6; --vein-tint: #1D2A4A;
+  --on-vein: #0C1322;
+  --artery: #EBA79C; --artery-text: #EBA79C; --artery-hover: #F0B8AE; --artery-press: #D9958A; --artery-bright: #F0B48E; --artery-tint: #3A1E26;
+  --nerve: #E7C46A; --nerve-text: #E7C46A; --nerve-tint: #33301F;
+  --lymph: #86C9A7; --lymph-text: #86C9A7; --lymph-tint: #17302A;
+  --focus-ring: #B7C8F0; --focus-halo: rgb(183 200 240 / 0.20);
+  --error: #EBA79C; --error-tint: #3A1E26; --success: #86C9A7; --success-tint: #17302A;
+  --skeleton: #1E2538; --skeleton-shine: #262E45;
+  --toast-bg: #E6ECF0; --toast-ink: #0C1322;
+  --map-land: #111A2B; --map-road: #1D2840; --map-water: #0E1A2E; --map-park: #13241F;
+  --art-line: #C9D6E2; --art-hatch: #7D8CA3;
+  --plate-filter: brightness(0.73) saturate(0.9);  /* plates at night: luminance −27%, saturation −10% (§17.5) */
+
+  /* night elevation: lighter surfaces plus a hairline top edge; the contact shadow becomes a 1 px dark line */
+  --sh-contact: 0.25px 1px 0 rgb(0 0 0 / 0.65), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.45);
+  --sh-card: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -1px 0 rgb(0 0 0 / 0.22), 0 0 0 1px rgb(157 178 230 / 0.08),
+    0.25px 1px 0 rgb(0 0 0 / 0.65), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.45), 2.5px 10px 14px -8px rgb(0 0 0 / 0.55), 5.5px 22px 30px -18px rgb(0 0 0 / 0.45);
+  --sh-card-lift: inset 0 1px 0 rgb(255 255 255 / 0.11), inset 0 -1px 0 rgb(0 0 0 / 0.22), 0 0 0 1px rgb(157 178 230 / 0.12),
+    0.25px 1px 0 rgb(0 0 0 / 0.35), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.22), 4.5px 18px 24px -10px rgb(0 0 0 / 0.52), 9px 36px 52px -24px rgb(0 0 0 / 0.45);
+  --sh-overlay: inset 0 1px 0 rgb(255 255 255 / 0.10), 0.25px 1px 0 rgb(0 0 0 / 0.5), 4.5px 18px 32px -12px rgb(0 0 0 / 0.55), 11px 44px 88px -24px rgb(0 0 0 / 0.6);
+  --sh-btn: 0.25px 1px 0 rgb(0 0 0 / 0.68), 0.75px 3px 2px -1px rgb(0 0 0 / 0.50), 2px 8px 12px -6px rgb(0 0 0 / 0.55);
+  --sh-btn-sharp: 0.25px 1px 0 rgb(0 0 0 / 0.78), 1px 3.5px 2px -1px rgb(0 0 0 / 0.60), 2px 8px 10px -6px rgb(0 0 0 / 0.40);
+  --sh-btn-lift: 0.25px 1px 0 rgb(0 0 0 / 0.25), 3px 12px 16px -8px rgb(0 0 0 / 0.48), 6px 24px 34px -16px rgb(0 0 0 / 0.40);
+  --sh-btn-press: inset 0 2px 4px rgb(0 0 0 / 0.35), 0.25px 1px 0 rgb(0 0 0 / 0.5);
+  --sh-btn-quiet: 0.25px 1px 0 rgb(0 0 0 / 0.58), 0.75px 3px 2px -1px rgb(0 0 0 / 0.40), 2px 8px 12px -6px rgb(0 0 0 / 0.42);
+  --sh-fig-contact: 1.5px 6px 6px rgb(0 0 0 / 0.45);
+  --sh-fig-fall: 10px 40px 40px rgb(0 0 0 / 0.35);
+  --fig-contact-ink: rgb(0 0 0 / 0.45);
+  --fig-fall-ink: rgb(0 0 0 / 0.35);
+  --sh-1: 0.25px 1px 1px rgb(0 0 0 / 0.4), 0.5px 2px 8px -2px rgb(0 0 0 / 0.5);
+  --sh-2: 0.25px 1px 2px rgb(0 0 0 / 0.4), 2.5px 10px 24px -8px rgb(0 0 0 / 0.6);
+  --sh-3: 0.5px 2px 4px rgb(0 0 0 / 0.4), 5px 20px 44px -16px rgb(0 0 0 / 0.7);
+  --sh-4: 1px 4px 8px rgb(0 0 0 / 0.45), 8.5px 34px 70px -24px rgb(0 0 0 / 0.75);
+  --sh-press: inset 0 2px 5px rgb(0 0 0 / 0.4);
+  --hl-top: inset 0 1px 0 rgb(255 255 255 / 0.10);
+  --glow-artery: 0 0 0 1px rgb(240 180 142 / 0.35), 0 0 30px -2px rgb(240 180 142 / 0.45);
+  --glow-vein: 0 0 34px -6px rgb(157 178 230 / 0.6);
+
+  --card-face: linear-gradient(180deg, #1F2741 0%, #1A2136 100%);
+  --card-bevel: inset 0 -1px 0 rgb(0 0 0 / 0.22);
+  --top-light: rgb(255 255 255 / 0.10);
+  --top-light-vein: rgb(255 255 255 / 0.45);
+  --top-light-vein-lit: rgb(255 255 255 / 0.60);
+  --btn-face: linear-gradient(180deg, #AFC1EC 0%, #9DB2E6 52%, #91A7DE 100%);
+  --btn-face-hover: linear-gradient(180deg, #BDCCF0 0%, #ABBEEA 52%, #9DB2E6 100%);
+  --btn-face-press: linear-gradient(180deg, #839BD6 0%, #839BD6 100%);
+  --btn-bevel: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.18);
+  --btn-bevel-lit: inset 0 1px 0 rgb(255 255 255 / 0.60), inset 0 -1px 0 rgb(0 0 0 / 0.18);
+  --quiet-face: linear-gradient(180deg, #212A40 0%, #1C2338 100%);
+  --streak: rgb(255 255 255 / 0.22);          /* cooler and softer at night (§12) */
+  --streak-paper: rgb(157 178 230 / 0.30);
+  --sheen: rgb(157 178 230 / 0.10);
+  --shade: rgb(0 0 0 / 0.10);
+  --edge-light: rgb(183 200 240 / 0.50);
+  --edge-light-vein: rgb(255 255 255 / 0.40);
+  --edge-light-gold: rgb(231 196 106 / 0.55);
+  --arc-a: #6F8BD8; --arc-b: #C9D6F5; --arc-tip: #E7C46A;
+  --arc-glow: 0 0 8px rgb(157 178 230 / 0.40);
+  --gold: #E7C46A; --gold-glint: #FFF1C8;
+  --porcelain-rim: rgb(201 214 226 / 0.35);
+
+  --glass-bg: rgb(26 33 54 / 0.72);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(157 178 230 / 0.10);
+  --glass-deep-bg: rgb(6 10 20 / 0.55);
+  --glass-deep-edge: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(255 255 255 / 0.10);
+
+  /* the examination room at night: darker than every section around it (L* 3.4, ≥ 5 below the page ground), its light
+     warmer; the footer sheet darker still (L* 1.8), the darkest place on the night page (chunk 04 fix round) */
+  --deep-ground: #080B1D; --deep-band-a: #080B1D; --deep-band-b: #080B1D;
+  --footer-sheet: #040613; --footer-ink: #E6ECF0; --footer-ink-soft: #AEB9C2; --footer-line: rgb(157 178 230 / 0.14);
+  --deep-ink: #E6ECF0; --deep-ink-soft: #AEB9C2; --deep-ink-muted: #96A3AE; --deep-link: #B7C8F0;
+  --deep-line: rgb(157 178 230 / 0.16); --deep-edge: #6F7FA3; --deep-raised: #10182A;
+  --deep-life: #EBA79C; --deep-light: rgb(240 180 142 / 0.07); --deep-rim: rgb(240 180 142 / 0.10);
+
+  --grain: url("/textures/grain-night.webp");
+  --grain-blend: normal;
+  --grain-opacity: 0.05;
+  --grid-minor: rgb(157 178 230 / 0.06);
+  --grid-major: rgb(157 178 230 / 0.10);
+  --grid-minor-near: rgb(157 178 230 / 0.12);
+  --grid-major-near: rgb(157 178 230 / 0.18);
+  --hatch: rgb(157 178 230 / 0.07);
+  --pool-a: rgb(240 180 142 / 0.06);   /* warm near figures */
+  --pool-b: rgb(157 178 230 / 0.05);
+  --sheet-edge: inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 2px 0 rgb(0 0 0 / 0.45);
+
+  --beat: 1071ms;
+}
+
+/* The same night values while no choice is set and scripts are off: the device's dark setting decides. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+    --ground: #14182A; --ground-sky: #1D2742; --ground-blush: #262338; --ground-sage: #152A34; --ground-deep: #10131F; --paper: #1A2136; --raised: #212A40;
+    --line: #2C3550; --divider: rgb(157 178 230 / 0.14); --line-strong: #6A7894; --scrim: rgb(4 8 16 / 0.6);
+    --ink: #E6ECF0; --ink-soft: #AEB9C2; --ink-muted: #AEB9C2; --ink-recessed: #AEB9C2;
+    --vein: #9DB2E6; --vein-deep: #0F1830; --vein-mid: #B7C8F0; --vein-light: #9DB2E6; --vein-hover: #B7C8F0; --vein-press: #839BD6; --vein-tint: #1D2A4A;
+    --on-vein: #0C1322;
+    --artery: #EBA79C; --artery-text: #EBA79C; --artery-hover: #F0B8AE; --artery-press: #D9958A; --artery-bright: #F0B48E; --artery-tint: #3A1E26;
+    --nerve: #E7C46A; --nerve-text: #E7C46A; --nerve-tint: #33301F;
+    --lymph: #86C9A7; --lymph-text: #86C9A7; --lymph-tint: #17302A;
+    --focus-ring: #B7C8F0; --focus-halo: rgb(183 200 240 / 0.20);
+    --error: #EBA79C; --error-tint: #3A1E26; --success: #86C9A7; --success-tint: #17302A;
+    --skeleton: #1E2538; --skeleton-shine: #262E45;
+    --toast-bg: #E6ECF0; --toast-ink: #0C1322;
+    --map-land: #111A2B; --map-road: #1D2840; --map-water: #0E1A2E; --map-park: #13241F;
+    --art-line: #C9D6E2; --art-hatch: #7D8CA3;
+    --plate-filter: brightness(0.73) saturate(0.9);  /* plates at night: luminance −27%, saturation −10% (§17.5) */
+
+    /* night elevation: lighter surfaces plus a hairline top edge; the contact shadow becomes a 1 px dark line */
+    --sh-contact: 0.25px 1px 0 rgb(0 0 0 / 0.65), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.45);
+    --sh-card: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -1px 0 rgb(0 0 0 / 0.22), 0 0 0 1px rgb(157 178 230 / 0.08),
+      0.25px 1px 0 rgb(0 0 0 / 0.65), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.45), 2.5px 10px 14px -8px rgb(0 0 0 / 0.55), 5.5px 22px 30px -18px rgb(0 0 0 / 0.45);
+    --sh-card-lift: inset 0 1px 0 rgb(255 255 255 / 0.11), inset 0 -1px 0 rgb(0 0 0 / 0.22), 0 0 0 1px rgb(157 178 230 / 0.12),
+      0.25px 1px 0 rgb(0 0 0 / 0.35), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.22), 4.5px 18px 24px -10px rgb(0 0 0 / 0.52), 9px 36px 52px -24px rgb(0 0 0 / 0.45);
+    --sh-overlay: inset 0 1px 0 rgb(255 255 255 / 0.10), 0.25px 1px 0 rgb(0 0 0 / 0.5), 4.5px 18px 32px -12px rgb(0 0 0 / 0.55), 11px 44px 88px -24px rgb(0 0 0 / 0.6);
+    --sh-btn: 0.25px 1px 0 rgb(0 0 0 / 0.68), 0.75px 3px 2px -1px rgb(0 0 0 / 0.50), 2px 8px 12px -6px rgb(0 0 0 / 0.55);
+    --sh-btn-sharp: 0.25px 1px 0 rgb(0 0 0 / 0.78), 1px 3.5px 2px -1px rgb(0 0 0 / 0.60), 2px 8px 10px -6px rgb(0 0 0 / 0.40);
+    --sh-btn-lift: 0.25px 1px 0 rgb(0 0 0 / 0.25), 3px 12px 16px -8px rgb(0 0 0 / 0.48), 6px 24px 34px -16px rgb(0 0 0 / 0.40);
+    --sh-btn-press: inset 0 2px 4px rgb(0 0 0 / 0.35), 0.25px 1px 0 rgb(0 0 0 / 0.5);
+    --sh-btn-quiet: 0.25px 1px 0 rgb(0 0 0 / 0.58), 0.75px 3px 2px -1px rgb(0 0 0 / 0.40), 2px 8px 12px -6px rgb(0 0 0 / 0.42);
+    --sh-fig-contact: 1.5px 6px 6px rgb(0 0 0 / 0.45);
+    --sh-fig-fall: 10px 40px 40px rgb(0 0 0 / 0.35);
+    --fig-contact-ink: rgb(0 0 0 / 0.45);
+    --fig-fall-ink: rgb(0 0 0 / 0.35);
+    --sh-1: 0.25px 1px 1px rgb(0 0 0 / 0.4), 0.5px 2px 8px -2px rgb(0 0 0 / 0.5);
+    --sh-2: 0.25px 1px 2px rgb(0 0 0 / 0.4), 2.5px 10px 24px -8px rgb(0 0 0 / 0.6);
+    --sh-3: 0.5px 2px 4px rgb(0 0 0 / 0.4), 5px 20px 44px -16px rgb(0 0 0 / 0.7);
+    --sh-4: 1px 4px 8px rgb(0 0 0 / 0.45), 8.5px 34px 70px -24px rgb(0 0 0 / 0.75);
+    --sh-press: inset 0 2px 5px rgb(0 0 0 / 0.4);
+    --hl-top: inset 0 1px 0 rgb(255 255 255 / 0.10);
+    --glow-artery: 0 0 0 1px rgb(240 180 142 / 0.35), 0 0 30px -2px rgb(240 180 142 / 0.45);
+    --glow-vein: 0 0 34px -6px rgb(157 178 230 / 0.6);
+
+    --card-face: linear-gradient(180deg, #1F2741 0%, #1A2136 100%);
+    --card-bevel: inset 0 -1px 0 rgb(0 0 0 / 0.22);
+    --top-light: rgb(255 255 255 / 0.10);
+    --top-light-vein: rgb(255 255 255 / 0.45);
+    --top-light-vein-lit: rgb(255 255 255 / 0.60);
+    --btn-face: linear-gradient(180deg, #AFC1EC 0%, #9DB2E6 52%, #91A7DE 100%);
+    --btn-face-hover: linear-gradient(180deg, #BDCCF0 0%, #ABBEEA 52%, #9DB2E6 100%);
+    --btn-face-press: linear-gradient(180deg, #839BD6 0%, #839BD6 100%);
+    --btn-bevel: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.18);
+    --btn-bevel-lit: inset 0 1px 0 rgb(255 255 255 / 0.60), inset 0 -1px 0 rgb(0 0 0 / 0.18);
+    --quiet-face: linear-gradient(180deg, #212A40 0%, #1C2338 100%);
+    --streak: rgb(255 255 255 / 0.22);          /* cooler and softer at night (§12) */
+    --streak-paper: rgb(157 178 230 / 0.30);
+    --sheen: rgb(157 178 230 / 0.10);
+    --shade: rgb(0 0 0 / 0.10);
+    --edge-light: rgb(183 200 240 / 0.50);
+    --edge-light-vein: rgb(255 255 255 / 0.40);
+    --edge-light-gold: rgb(231 196 106 / 0.55);
+    --arc-a: #6F8BD8; --arc-b: #C9D6F5; --arc-tip: #E7C46A;
+    --arc-glow: 0 0 8px rgb(157 178 230 / 0.40);
+    --gold: #E7C46A; --gold-glint: #FFF1C8;
+    --porcelain-rim: rgb(201 214 226 / 0.35);
+
+    --glass-bg: rgb(26 33 54 / 0.72);
+    --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(157 178 230 / 0.10);
+    --glass-deep-bg: rgb(6 10 20 / 0.55);
+    --glass-deep-edge: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(255 255 255 / 0.10);
+
+    /* the examination room at night: darker than every section around it (L* 3.4, ≥ 5 below the page ground), its light
+     warmer; the footer sheet darker still (L* 1.8), the darkest place on the night page (chunk 04 fix round) */
+    --deep-ground: #080B1D; --deep-band-a: #080B1D; --deep-band-b: #080B1D;
+    --footer-sheet: #040613; --footer-ink: #E6ECF0; --footer-ink-soft: #AEB9C2; --footer-line: rgb(157 178 230 / 0.14);
+    --deep-ink: #E6ECF0; --deep-ink-soft: #AEB9C2; --deep-ink-muted: #96A3AE; --deep-link: #B7C8F0;
+    --deep-line: rgb(157 178 230 / 0.16); --deep-edge: #6F7FA3; --deep-raised: #10182A;
+    --deep-life: #EBA79C; --deep-light: rgb(240 180 142 / 0.07); --deep-rim: rgb(240 180 142 / 0.10);
+
+    --grain: url("/textures/grain-night.webp");
+    --grain-blend: normal;
+    --grain-opacity: 0.05;
+    --grid-minor: rgb(157 178 230 / 0.06);
+    --grid-major: rgb(157 178 230 / 0.10);
+    --grid-minor-near: rgb(157 178 230 / 0.12);
+    --grid-major-near: rgb(157 178 230 / 0.18);
+    --hatch: rgb(157 178 230 / 0.07);
+    --pool-a: rgb(240 180 142 / 0.06);   /* warm near figures */
+    --pool-b: rgb(157 178 230 / 0.05);
+    --sheet-edge: inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 2px 0 rgb(0 0 0 / 0.45);
+
+    --beat: 1071ms;
+  }
+}

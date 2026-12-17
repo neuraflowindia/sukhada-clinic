@@ -1,0 +1,114 @@
+---
+/* Field — plain, large and still (DESIGN.md "Fields"; the round-2 board's controls part, numbers unchanged).
+   A 56 px raised white box with 12 px corners (20 px squircle), a 1.5 px control edge and a faint inner top shadow;
+   the label above in 17 px semibold ink, a hint in 15.5 px soft ink, and one 28 px message line always reserved.
+   Focus: a 2 px vein edge draws round from the left (240 ms, a clip on this one small box), a 4 px focus halo, the
+   label turns vein and lifts 2 px (transform); the field itself never moves. Error: a 2 px error edge, an alert icon,
+   the message in 650 saying what to fix; nothing shakes. Success: a lymph edge and a tick. Disabled: recessed ground.
+   Props:
+     id, label    required; name defaults to id
+     type         'text' (default) | 'email' | 'tel' (with the "+91" prefix cell) | 'date' | 'search' | 'select' |
+                  'textarea' | 'checkbox' (a 26 px box with the button face and a tick that draws in) |
+                  'radios' (22 px radios inside 56 px pills; options required)
+     hint         a line under the label
+     message      the reserved message line (an error or a confirmation); state 'error' | 'ok' styles it
+     options      select and radios: [{ value, label, icon? }]
+     value, checked, placeholder, required, disabled, autocomplete, inputmode, rows, maxlength, prefix ("+91")
+     wide         spans both columns of a two-column form
+     …rest        any other attribute goes on the input itself */
+import Icon from './Icon.astro';
+import '../../styles/fields.css';
+import type { IconName } from './icons.ts';
+
+interface Option { value: string; label: string; icon?: IconName; }
+interface Props {
+  id: string;
+  label: string;
+  name?: string;
+  type?: 'text' | 'email' | 'tel' | 'date' | 'search' | 'select' | 'textarea' | 'checkbox' | 'radios';
+  hint?: string;
+  message?: string;
+  state?: 'error' | 'ok';
+  options?: Option[];
+  value?: string;
+  checked?: boolean;
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  autocomplete?: string;
+  inputmode?: 'text' | 'tel' | 'email' | 'numeric' | 'search' | 'none' | 'decimal' | 'url';
+  rows?: number;
+  maxlength?: number;
+  prefix?: string;
+  wide?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const {
+  id, label, name = id, type = 'text', hint, message, state, options = [], value, checked, placeholder, required = false,
+  disabled = false, autocomplete, inputmode, rows = 4, maxlength, prefix = '+91', wide = false, class: cls, ...rest
+} = Astro.props;
+const hintId = hint ? `${id}-hint` : undefined;
+const msgId = `${id}-msg`;
+const describedBy = [hintId, msgId].filter(Boolean).join(' ');
+const wrap = ['va-f', state === 'error' && 'is-error', state === 'ok' && 'is-ok', disabled && 'is-disabled', wide && 'va-f--wide', cls];
+const inputAttrs: Record<string, unknown> = {
+  id, name, required: required || undefined, disabled: disabled || undefined,
+  'aria-describedby': describedBy, 'aria-invalid': state === 'error' ? 'true' : undefined,
+  autocomplete, inputmode, placeholder, ...rest,
+};
+const isGroup = type === 'radios';
+---
+{type === 'checkbox' ? (
+  <div class:list={wrap}>
+    <label class="va-check">
+      <input type="checkbox" value={value ?? 'yes'} checked={checked || undefined} {...inputAttrs} />
+      <span>{label}</span>
+    </label>
+    {hint && <p class="va-f-hint" id={hintId}>{hint}</p>}
+    <p class="va-f-msg" id={msgId} aria-live="polite">
+      {state === 'error' && message && <Icon name="alert" size="sm" />}{message}
+    </p>
+  </div>
+) : isGroup ? (
+  <fieldset class:list={wrap} aria-describedby={describedBy}>
+    <legend>{label}</legend>
+    {hint && <p class="va-f-hint" id={hintId}>{hint}</p>}
+    <div class="va-radios">
+      {options.map((o, i) => (
+        <label class="va-radio">
+          <input type="radio" name={name} value={o.value} checked={o.value === value || undefined} disabled={disabled || undefined} required={(required && i === 0) || undefined} />
+          {o.icon && <Icon name={o.icon} />}
+          <span>{o.label}</span>
+        </label>
+      ))}
+    </div>
+    <p class="va-f-msg" id={msgId} aria-live="polite">
+      {state === 'error' && message && <Icon name="alert" size="sm" />}{message}
+    </p>
+  </fieldset>
+) : (
+  <div class:list={wrap}>
+    <label for={id}>{label}</label>
+    {hint && <p class="va-f-hint" id={hintId}>{hint}</p>}
+    <div class="va-f-box">
+      {type === 'tel' && <span class="va-f-prefix" aria-hidden="true">{prefix}</span>}
+      {type === 'textarea' ? (
+        <textarea class="va-f-input" rows={rows} maxlength={maxlength} {...inputAttrs}>{value}</textarea>
+      ) : type === 'select' ? (
+        <select class="va-f-input" {...inputAttrs}>
+          {options.map((o) => <option value={o.value} selected={o.value === value || undefined}>{o.label}</option>)}
+        </select>
+      ) : (
+        <input class:list={['va-f-input', type === 'tel' && 'va-f-input--tel']} type={type} value={value} maxlength={maxlength} {...inputAttrs} />
+      )}
+      {type === 'select' && <Icon name="chevron-down" class="va-f-tail" />}
+      {type === 'date' && <Icon name="calendar" class="va-f-tail" />}
+      <Icon name="check" class="va-f-state va-f-state--ok" />
+      <Icon name="alert" class="va-f-state va-f-state--err" />
+    </div>
+    <p class="va-f-msg" id={msgId} aria-live="polite">
+      {state === 'error' && message && <Icon name="alert" size="sm" />}{message}
+    </p>
+  </div>
+)}

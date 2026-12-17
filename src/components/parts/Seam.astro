@@ -1,0 +1,104 @@
+---
+/* Seam — the join between two sections (chunk 04 §6.6; chunk 05 §6.5, D-045; chunk 05 fit-review fixes): the next
+   section's ground meets the one before as a sheet with a soft shadow along its edge; by night most of the shadow gives
+   way to a faint rim light, the sheet's own edge catching the light. Nothing is drawn on it (no decorative line art,
+   D-045). Placed between sections in templates/Home.astro, which chooses a shape per join so no two neighbours repeat;
+   the footer uses it for its own top edge.
+
+   Props:
+     to     the ground of the section that FOLLOWS: 'porcelain' | 'sky' | 'blush' | 'sage' | 'deep' | 'footer'
+     shape  how the two grounds meet (default 'arc'):
+              arc         the next ground rises over the one before as a convex curve, highest in the middle
+              sweep       an asymmetric rise: the crest sits at 68% of the width, so the curve climbs gently from the
+                          left and is almost level at the right edge (sweep-left is its mirror)
+              dip         the section before hangs over the next: a gentle downward curve, lowest in the middle, its
+                          shadow falling on the next ground below the curve
+              slide       a straight join: the next ground slides under the section before, which casts a soft
+                          depth shadow on it
+     lift   a slight, calm rise tied to the scroll (arc and sweeps only): the curve opens from flatter (scaleY 0.55,
+            about the line where it meets the screen's lower edge) to its full height as the join moves from the
+            bottom of the screen to its middle. CSS scroll-driven animation where the browser has it; nothing where it
+            does not; nothing under reduced motion. Only transform moves, so it costs no layout or paint.
+     class  extra classes
+
+   Geometry: the seam is (drop + 16 px) tall and pulls itself up by that much, so it lies over the bottom padding of
+   the section before (72 px on phones, 96–120 px on laptops), never over content; the drop is 48 px on laptops and
+   28 px on phones. The arc's sheet is an ellipse 1.5 × the screen wide whose top touches the seam's top in the middle
+   and reaches the drop at the screen edges (vertical radius R = drop / 0.2546). The sweep's sheet is two quarter
+   ellipses of the same R meeting at the crest (horizontal radii 1.02 × and 0.835 × the screen), so its left edge
+   drops by the full drop and its right edge by 0.3 ×. The dip cuts the arc's ellipse out of a flat sheet. Every
+   sheet is clipped to the seam's box (overflow-x: clip), so nothing widens the page. Nothing here holds words, and
+   the section's own content never waits for it. */
+interface Props {
+  to: 'porcelain' | 'sky' | 'blush' | 'sage' | 'deep' | 'footer';
+  shape?: 'arc' | 'sweep' | 'sweep-left' | 'dip' | 'slide';
+  lift?: boolean;
+  class?: string;
+}
+const { to, shape = 'arc', lift = false, class: extra } = Astro.props;
+const lifts = lift && (shape === 'arc' || shape === 'sweep' || shape === 'sweep-left');
+---
+<div class:list={['va-seam', `va-seam--${to}`, `va-seam--${shape}`, lifts && 'va-seam--lift', extra]} aria-hidden="true" data-seam={shape}>
+  <div class="va-seam-clip"><div class="va-seam-sheet"></div>{shape === 'dip' && <div class="va-seam-cast"></div>}</div>
+</div>
+
+<style is:global>
+  .va-seam { --drop: 28px; --room: 16px; --r: calc(var(--drop) / 0.2546); position: relative; z-index: var(--z-art, 1); height: calc(var(--drop) + var(--room));
+    margin-top: calc(-1 * (var(--drop) + var(--room))); pointer-events: none;
+    overflow-x: clip; /* the sheets are wider than the screen; nothing of them may widen the page */
+    --seam-ground: var(--ground); --seam-grain: var(--grain);
+    --seam-shadow: 0 -6px 18px -8px rgb(30 43 82 / 0.16), 0 -1px 0 rgb(30 43 82 / 0.05);
+    /* the shadow the section before casts downward on the next ground (dip, slide) */
+    --seam-cast: 0 10px 18px -10px rgb(30 43 82 / 0.20), 0 1px 0 rgb(30 43 82 / 0.05);
+    --seam-depth: inset 0 14px 18px -12px rgb(30 43 82 / 0.26), inset 0 1px 0 rgb(30 43 82 / 0.06); }
+  @media (min-width: 721px) { .va-seam { --drop: 48px; } }
+  .va-seam--sky { --seam-ground: var(--ground-sky); }
+  .va-seam--blush { --seam-ground: var(--ground-blush); }
+  .va-seam--sage { --seam-ground: var(--ground-sage); }
+  .va-seam--deep { --seam-ground: var(--deep-band-a); --seam-grain: url("/textures/grain-deep.webp");
+    --seam-shadow: 0 -8px 22px -8px rgb(12 18 40 / 0.30), 0 -1px 0 rgb(12 18 40 / 0.10); }
+  .va-seam--footer { --seam-ground: var(--footer-sheet); --seam-grain: url("/textures/grain-deep.webp");
+    --seam-shadow: 0 -8px 22px -8px rgb(12 18 40 / 0.30), 0 -1px 0 rgb(12 18 40 / 0.10); }
+  /* night: the rim light, a faint cool edge along the curve (neutral, never a vessel colour) */
+  [data-theme="night"] .va-seam { --seam-shadow: 0 -8px 22px -8px rgb(0 0 0 / 0.55), 0 -1px 0 rgb(201 214 245 / 0.09);
+    --seam-cast: 0 12px 20px -10px rgb(0 0 0 / 0.55), 0 1px 0 rgb(201 214 245 / 0.09);
+    --seam-depth: inset 0 14px 18px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(201 214 245 / 0.08); }
+  /* night footer: the deepest sheet on the page, its edge catching a clearer rim light with a faint cool bloom, so it
+     stands apart from the section above (fit review, objection 7) */
+  [data-theme="night"] .va-seam--footer { --seam-shadow: 0 -10px 26px -8px rgb(0 0 0 / 0.70), 0 -1px 0 rgb(201 214 245 / 0.20), 0 -4px 18px -6px rgb(157 178 230 / 0.12); }
+
+  /* the sheet: clipped to the seam's box; below the drop the next section's own ground takes over */
+  .va-seam-clip { position: absolute; inset: 0; overflow: hidden; contain: paint; }
+  .va-seam-sheet { position: absolute; left: -25%; right: -25%; top: var(--room); height: calc(var(--r) + 2px);
+    border-radius: 50% 50% 0 0 / var(--r) var(--r) 0 0;
+    background-color: var(--seam-ground); background-image: var(--seam-grain);
+    background-size: var(--grain-size) var(--grain-size); box-shadow: var(--seam-shadow); }
+
+  /* sweep: the crest at 68% of the width (left edge 0.34 W outside, right edge 0.515 W outside; 55% + 45% of the
+     sheet's 1.855 W width are the two horizontal radii, 1.02 W and 0.835 W) */
+  .va-seam--sweep .va-seam-sheet { left: -34%; right: -51.5%; border-radius: 55% 45% 0 0 / var(--r) var(--r) 0 0; }
+  .va-seam--sweep-left .va-seam-sheet { left: -51.5%; right: -34%; border-radius: 45% 55% 0 0 / var(--r) var(--r) 0 0; }
+
+  /* dip: a flat sheet with the arc's ellipse cut out of its top, so the section before hangs down to the drop in the
+     middle and the next ground reaches the seam's room line at the screen edges; the cut ellipse, drawn again as an
+     empty shape, casts the shadow downward on the next ground (an outer shadow is never painted inside its box) */
+  .va-seam--dip .va-seam-sheet { left: 0; right: 0; height: calc(var(--drop) + 2px); border-radius: 0; box-shadow: none;
+    -webkit-mask: radial-gradient(75% var(--r) at 50% calc(var(--drop) - var(--r)), transparent 99.7%, #000 100%);
+    mask: radial-gradient(75% var(--r) at 50% calc(var(--drop) - var(--r)), transparent 99.7%, #000 100%); }
+  .va-seam-cast { position: absolute; left: -25%; right: -25%; top: calc(var(--room) + var(--drop) - 2 * var(--r)); height: calc(2 * var(--r));
+    border-radius: 50%; box-shadow: var(--seam-cast); }
+
+  /* slide: a straight join half-way down the drop; the section before casts a soft depth shadow on the next ground */
+  .va-seam--slide .va-seam-sheet { left: 0; right: 0; top: calc(var(--room) + var(--drop) / 2); height: auto; bottom: 0; border-radius: 0;
+    box-shadow: var(--seam-depth); }
+
+  /* lift: the curve opens about the line where it meets the screen's lower edge (so no step appears at its
+     shoulders), tied to the scroll; resting at its full curve where scroll timelines or motion are missing
+     (the timeline is the seam's own view of the page: the clip is a scroll container, so the sheet cannot use view()) */
+  @supports (animation-timeline: view()) {
+    html[data-js="on"]:not([data-motion="reduce"]) .va-seam--lift { view-timeline: --va-seam-lift block; }
+    html[data-js="on"]:not([data-motion="reduce"]) .va-seam--lift .va-seam-sheet {
+      transform-origin: 50% var(--drop); animation: va-seam-lift linear both; animation-timeline: --va-seam-lift; animation-range: entry 0% cover 50%; }
+  }
+  @keyframes va-seam-lift { from { transform: scaleY(0.55); } to { transform: none; } }
+</style>

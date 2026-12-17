@@ -1,0 +1,53 @@
+---
+/* NoticeStrip — holidays and doctors' leave, one line under the header (website plan §3.1, chunk 03 §4): "Closed on
+   Thursday 25 December." · "Dr. Meera is away from Monday 15 to Saturday 20 December. Dr. Arjun is at the clinic as
+   usual." The lines come from site.clock.notices (the practice's settings), so the strip exists only while a notice
+   or leave is set, and never goes stale. The visitor can close it for this visit: the close button remembers the
+   notice's words for the session (sessionStorage), and a tiny inline script removes the strip before it is seen on the
+   next page of the same visit. */
+import Icon from '../ui/Icon.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const notices = site.clock.notices;
+const text = notices.join(' ');
+/* a short fingerprint of the words, so a new notice shows again even after the last one was closed */
+let h = 0;
+for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+const key = `n${(h >>> 0).toString(36)}`;
+const hideScript = `(function(){try{if(sessionStorage.getItem('site.notice')==='${key}'){var n=document.getElementById('sf-notice');if(n)n.remove()}}catch(e){}})();`;
+---
+{notices.length > 0 && (
+  <>
+    <div class="sf-notice" id="sf-notice" data-notice={key} role="note">
+      <div class="sf-notice-in">
+        <Icon name="info" size="sm" class="sf-notice-ico" />
+        <p class="sf-notice-t">{notices.map((n, i) => <span>{i > 0 && ' '}{n}</span>)}</p>
+        <button class="sf-notice-x js-only" type="button" aria-label={site.t('notice.close')} data-notice-close>
+          <Icon name="close" size="sm" />
+        </button>
+      </div>
+    </div>
+    <script is:inline set:html={hideScript} />
+  </>
+)}
+
+<style is:global>
+  .sf-notice { position: relative; padding: 0 var(--gutter); }
+  .sf-notice-in { max-width: var(--content); margin: 4px auto 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px 6px 18px;
+    border-radius: var(--r-pill); background: var(--nerve-tint); color: var(--nerve-text); }
+  .sf-notice-ico { flex: none; color: var(--nerve-text); }
+  .sf-notice-t { flex: 1; margin: 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.45; text-wrap: pretty; }
+  .sf-notice-t:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva); }
+  .sf-notice-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer;
+    transition: background-color var(--dur-2) var(--ease-out); }
+  .sf-notice-x:hover { background: color-mix(in oklab, var(--paper) 60%, transparent); }
+  @media (max-width: 720px) {
+    .sf-notice { padding: 0 16px; }
+    .sf-notice-in { border-radius: var(--r-md); padding: 8px 4px 8px 14px; align-items: flex-start; }
+    .sf-notice-ico { margin-top: 3px; }
+  }
+</style>

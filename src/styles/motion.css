@@ -1,0 +1,210 @@
+/* motion.css — entrances, the heading reveal and the plates' states. Every entrance runs once, when its element is
+   first reached (an IntersectionObserver adds the class; no scroll handlers), and animates only transform and opacity
+   (an SVG line drawing once uses stroke-dashoffset). Content is visible by default: a starting state is added only by
+   script, and only while the element is still below the screen, so nothing is ever hidden from a visitor without
+   scripts or from a full-page capture.
+
+   Markup:  data-enter="fade|rise|focus|breath|sheet|rules|sweep|light|chips|glint"  on the element that enters;
+            data-enter-item on children that follow in turn (motion.ts sets --i on each, in order);
+            data-enter-load on elements of the first screen: they play on the first frames after parsing (never on
+            the load event); their words are never hidden; only artwork waits (see "first-screen elements" below).
+   The device asks for less motion: every entrance becomes a 200 ms cross-fade (direction §8): no lift, scale or
+   movement; plates rest lit and still; engravings arrive already drawn. */
+
+:root { --enter-ease: var(--ease-out); }
+
+/* ---------- Starting states (script adds .is-pre; .is-in runs the entrance) ---------- */
+[data-enter].is-pre { opacity: 0; }
+[data-enter].is-in { opacity: 1; transition: opacity 420ms var(--enter-ease); }
+
+/* fade: opacity only, 240 ms */
+[data-enter="fade"].is-in { transition-duration: 240ms; }
+/* rise: 16 px up, 600 ms */
+[data-enter="rise"].is-pre { transform: translateY(16px); }
+[data-enter="rise"].is-in { transform: none; transition: opacity 600ms var(--enter-ease), transform 600ms var(--enter-ease); }
+/* focus ("rack focus", section 3): the board blurred 6 px → 0; here a soft copy cross-fades away (opacity) while the
+   frame settles from 1.02 (transform), 700 ms */
+[data-enter="focus"].is-pre { opacity: 0.001; transform: scale(1.02); }
+[data-enter="focus"].is-in { transform: none; transition: opacity 700ms var(--enter-ease), transform 700ms var(--enter-ease); }
+/* breath-in (section 6): 0.985 → 1 over 1,600 ms, each item 90 ms after the last */
+[data-enter="breath"] [data-enter-item] { transition: opacity 1600ms var(--enter-ease), transform 1600ms var(--enter-ease); transition-delay: calc(var(--i, 0) * 90ms); }
+[data-enter="breath"].is-pre { opacity: 1; }
+[data-enter="breath"].is-pre [data-enter-item] { opacity: 0; transform: scale(0.985); }
+[data-enter="breath"].is-in [data-enter-item] { opacity: 1; transform: none; }
+/* the sheet is laid down (footer): its top edge comes up 24 px, 600 ms */
+[data-enter="sheet"].is-pre { transform: translateY(24px); }
+[data-enter="sheet"].is-in { transform: none; transition: opacity 600ms var(--enter-ease), transform 600ms var(--enter-ease); }
+/* index rules draw across (questions): each [data-enter-item] rule grows from the left, 400 ms, 60 ms apart */
+[data-enter="rules"].is-pre { opacity: 1; }
+[data-enter="rules"] [data-enter-item] { transform-origin: 0 50%; transition: transform 400ms var(--enter-ease), opacity 400ms var(--enter-ease); transition-delay: calc(var(--i, 0) * 60ms); }
+[data-enter="rules"].is-pre [data-enter-item] { transform: scaleX(0); opacity: 0; }
+[data-enter="rules"].is-in [data-enter-item] { transform: none; opacity: 1; }
+/* chips fade in one after another (30 ms each, ≤ 240 ms) */
+[data-enter="chips"].is-pre { opacity: 1; }
+[data-enter="chips"] [data-enter-item] { transition: opacity 240ms var(--enter-ease); transition-delay: calc(min(var(--i, 0), 8) * var(--step, 30ms)); }
+[data-enter="chips"].is-pre [data-enter-item] { opacity: 0; }
+[data-enter="chips"].is-in [data-enter-item] { opacity: 1; }
+/* tiles (section 4) use the same rhythm at 60 ms: data-enter="chips" style="--step: 60ms" */
+
+/* the window-light sweep (section 5): a soft band of window light crosses once, 1,200 ms (top to bottom on phones).
+   Markup: <span class="va-sweep" aria-hidden="true"></span> inside the [data-enter="sweep"] element. */
+[data-enter="sweep"].is-pre { opacity: 1; }
+.va-sweep { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.va-sweep::before { content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 38%; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--pool-a) 45%, var(--pool-a) 55%, transparent); transform: translateX(-110%); }
+[data-enter="sweep"].is-in .va-sweep::before { animation: va-sweep-x 1200ms var(--ease-inout) 1 both; }
+@keyframes va-sweep-x { 0% { transform: translateX(-110%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(290%); opacity: 0; } }
+@media (max-width: 720px) {
+  .va-sweep::before { top: 0; left: -10%; right: -10%; bottom: auto; width: auto; height: 34%; background: linear-gradient(180deg, transparent, var(--pool-a) 45%, var(--pool-a) 55%, transparent); transform: translateY(-110%); }
+  [data-enter="sweep"].is-in .va-sweep::before { animation-name: va-sweep-y; }
+  @keyframes va-sweep-y { 0% { transform: translateY(-110%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(310%); opacity: 0; } }
+}
+
+/* the light comes up (hero, section 1): the window-light pool brightens (600 ms) and the art's colour floods in
+   (900 ms); text is visible from the first frame. Markup inside the element: .va-enter-pool and .va-enter-art. */
+[data-enter="light"].is-pre { opacity: 1; }
+[data-enter="light"] :is(.va-enter-pool, .va-enter-art) { transition: opacity 600ms var(--enter-ease); }
+[data-enter="light"] .va-enter-art { transition-duration: 900ms; transition-delay: 120ms; }
+[data-enter="light"].is-pre :is(.va-enter-pool, .va-enter-art) { opacity: 0; }
+[data-enter="light"].is-in :is(.va-enter-pool, .va-enter-art) { opacity: 1; }
+
+/* the gold glint (portrait rim, once, 900 ms from 500 ms): a narrow gold band moved by transform inside the rim.
+   Markup: <span class="va-glint" aria-hidden="true"></span> inside an element with overflow clip and the rim's radius. */
+.va-glint { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.va-glint::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 30%; opacity: 0;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--gold-glint) 70%, transparent) 50%, transparent); transform: translateX(-120%) skewX(-12deg); }
+:is([data-enter="glint"], [data-enter="focus"]).is-in .va-glint::before { animation: va-glint 900ms var(--ease-inout) 500ms 1 both; }
+@keyframes va-glint { 0% { transform: translateX(-120%) skewX(-12deg); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(420%) skewX(-12deg); opacity: 0; } }
+
+/* first-screen elements (data-enter-load): headings, words and buttons are visible and readable from the first frame
+   (no entrance ever hides them, and they do not wait for the page's load event: entrances.ts plays them on the first
+   frames after parsing). Only artwork waits for its entrance from first paint, while scripts run: the light entrance's
+   .va-enter-pool / .va-enter-art layers, and a first-screen element that is itself artwork ([data-art] or
+   aria-hidden="true"). A 2.5 s safety reveal runs in CSS if the script never arrives. */
+html[data-js="on"] [data-enter-load]:not([data-art]):not([aria-hidden="true"]).is-pre { opacity: 1; transform: none; }
+html[data-js="on"] [data-enter-load]:not(.is-in) :is(.va-enter-pool, .va-enter-art),
+html[data-js="on"] [data-enter-load]:is([data-art], [aria-hidden="true"]):not(.is-in) { opacity: 0; animation: va-failsafe 1ms linear 2500ms 1 forwards; }
+@keyframes va-failsafe { to { opacity: 1; } }
+
+/* ---------- Heading reveal (§17.9): section titles of 42 px and above, laptops only, below the fold only ---------- */
+.va-head-pre { opacity: 0; }
+.va-line { display: block; overflow: clip; overflow-clip-margin: 0.18em; }
+.va-line-in { display: block; }
+.va-head-go .va-line-in { transform: translateY(calc(100% + 0.3em)); }
+.va-head-run .va-line-in { transform: none; transition: transform 700ms var(--ease-out) calc(var(--i, 0) * 80ms); }
+/* the key word, shown in ink from the first frame, is flooded with crimson left to right (500 ms): a crimson copy over it
+   revealed by a clip on one word only. The word is an inline-block while it runs, so the copy's line box is the word's own
+   (as a plain inline box the copy sat half a leading lower, a misaligned crimson double for 500 ms). */
+.va-life-pre { color: var(--ink) !important; position: relative; display: inline; } /* inline, not inline-block: no line break before punctuation that follows the key word */
+.va-life-pre::after { content: attr(data-text) / ""; position: absolute; left: 0; top: 0; line-height: inherit; white-space: nowrap; color: var(--artery); clip-path: inset(-0.3em 100% -0.3em -0.1em); }
+.va-life-run::after { clip-path: inset(-0.3em -0.4em -0.3em -0.1em); transition: clip-path 500ms var(--ease-out); }
+/* body text marked data-reveal="fade": opacity only, 240 ms */
+.va-fade-pre { opacity: 0; }
+.va-fade-run { opacity: 1; transition: opacity 240ms var(--ease-out); }
+
+/* ---------- Plates (plates.ts): line → form → colour, the examination light, tilt, the living state ----------
+   Markup (the art Plate component):
+   <figure class="va-plate" data-plate="pancreas" data-plate-enter="draw" [data-plate-rest="line"] [data-plate-light]
+           [data-plate-tilt] [data-plate-exam] [tabindex="0"]>
+     <div class="va-plate-stage">
+       <div class="va-plate-colour"><picture>…</picture></div>
+       <div class="va-plate-form"><picture>…</picture></div>            optional: the porcelain form (same picture)
+       <svg class="va-plate-line" viewBox="…"><path pathLength="1" d="…"/>…</svg>
+       <span class="va-plate-light" aria-hidden="true" style="--mask:url(…)"><i></i></span>
+       <div class="va-plate-life" aria-hidden="true">…</div>            optional: the plate's living glows
+     </div>
+   </figure> */
+.va-plate { position: relative; margin: 0; }
+.va-plate-stage { position: relative; transition: transform var(--dur-3) var(--ease-out); transform-origin: 50% 60%; }
+.va-plate-colour, .va-plate-form, .va-plate-line, .va-plate-light, .va-plate-life { position: absolute; inset: 0; }
+.va-plate-colour { position: relative; }
+.va-plate-colour img, .va-plate-form img { width: 100%; height: auto; }
+.va-plate-colour > *, .va-plate-form > * { filter: var(--plate-filter, none); }
+.va-plate-form { opacity: 0; }
+.va-plate-form img { filter: grayscale(1) brightness(1.18) contrast(0.92); }
+.va-plate-line { width: 100%; height: 100%; opacity: 0; overflow: visible; }
+.va-plate-line path { fill: none; stroke: var(--art-line); stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+.va-plate-line path:first-child { stroke-width: 1.35px; }
+/* first-screen plates (data-plate-load): blank from first paint while scripts run, drawn on load; a 2.5 s safety
+   reveal runs in CSS if the script never arrives */
+html[data-js="on"] .va-plate[data-plate-load]:not([data-plate-entered]) .va-plate-colour { opacity: 0; animation: va-failsafe 1ms linear 2500ms 1 forwards; }
+/* resting as a line drawing (the doors when the hero carries the colour plates) */
+.va-plate[data-plate-rest="line"] .va-plate-line { opacity: 1; }
+.va-plate[data-plate-rest="line"] .va-plate-colour { opacity: 0; }
+
+/* the entrance: blank → the ink draws (700 ms) → the porcelain form rises (250 ms) → the colour floods in (400 ms) */
+.va-plate.is-pre .va-plate-colour { opacity: 0; }
+.va-plate.is-pre .va-plate-line { opacity: 1; }
+.va-plate.is-pre .va-plate-line path { stroke-dashoffset: 1.001; }
+.va-plate.is-line .va-plate-line path { stroke-dashoffset: 0; transition: stroke-dashoffset 700ms var(--ease-out) calc(var(--i, 0) * 30ms); }
+.va-plate.is-form .va-plate-form { opacity: 1; transition: opacity 250ms var(--ease-out); }
+.va-plate.is-colour .va-plate-colour { opacity: 1; transition: opacity 400ms var(--ease-out) 150ms; }
+.va-plate.is-colour .va-plate-form { opacity: 0; transition: opacity 320ms var(--ease-out) 250ms; }
+.va-plate.is-colour:not([data-plate-rest="line"]) .va-plate-line { opacity: 0; transition: opacity 320ms var(--ease-out) 250ms; }
+.va-plate[data-plate-rest="line"].is-colour .va-plate-colour { opacity: 0; }
+
+/* the examination light: one soft highlight masked once to the plate's own outline; inside it a fixed-size light
+   moved by transform (plates.ts). Resting at the window (upper left) until the pointer comes near. */
+.va-plate-light { pointer-events: none; z-index: 1; overflow: hidden; opacity: 0.42; mix-blend-mode: soft-light; transition: opacity var(--dur-2) var(--ease-out);
+  -webkit-mask-image: var(--mask); mask-image: var(--mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.va-plate-light > i { position: absolute; left: 0; top: 0; width: 70%; aspect-ratio: 1; margin: -35% 0 0 -35%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 250 242 / 0.95), rgb(255 246 234 / 0.42) 42%, rgb(255 246 234 / 0) 100%);
+  transform: translate3d(30cqw, 20cqh, 0); }
+.va-plate-light { container-type: size; }
+[data-theme="night"] .va-plate-light { opacity: 0.3; }
+[data-theme="night"] .va-plate-light > i { background: radial-gradient(closest-side, rgb(255 226 196 / 0.9), rgb(240 180 142 / 0.35) 42%, rgb(240 180 142 / 0) 100%); }
+.va-plate.is-examined .va-plate-light { opacity: 1; }
+[data-theme="night"] .va-plate.is-examined .va-plate-light { opacity: 0.95; }
+/* examined: the plate lifts 4 px; on laptops it tilts at most 2.5° towards the light (plates.ts writes the transform) */
+.va-plate.is-examined .va-plate-stage { transform: translateY(-4px); }
+/* the living state: only while examined (pointer, focus, tap, or passing the screen's centre line); opacity loops on
+   the plate's own glows at the calm breath (6 a minute); the heart beats by a small transform at its tempo */
+.va-plate-life { opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.va-plate.is-examined .va-plate-life { animation: va-calm var(--calm) var(--ease-inout) infinite; }
+.va-plate[data-plate="heart"].is-examined .va-plate-colour { animation: va-beat var(--beat) linear infinite; transform-origin: 50% 58%; }
+@keyframes va-calm { 0% { opacity: 0.18; } 40% { opacity: 0.8; } 100% { opacity: 0.18; } }
+@keyframes va-beat { 0%, 9% { transform: none; } 17% { transform: scale(0.978); } 36% { transform: scale(0.978); } 56%, 100% { transform: none; } }
+
+/* ---------- The device asks for less motion ---------- */
+html[data-motion="reduce"] [data-enter].is-pre, html[data-motion="reduce"] [data-enter].is-pre [data-enter-item] { transform: none !important; }
+html[data-motion="reduce"] [data-enter].is-in, html[data-motion="reduce"] [data-enter].is-in [data-enter-item],
+html[data-motion="reduce"] [data-enter].is-in :is(.va-enter-pool, .va-enter-art) { transition: opacity 200ms linear !important; transition-delay: 0ms !important; }
+html[data-motion="reduce"] :is(.va-sweep, .va-glint) { display: none; }
+html[data-motion="reduce"] .va-plate-stage { transform: none !important; transition: none; }
+html[data-motion="reduce"] .va-plate .va-plate-life, html[data-motion="reduce"] .va-plate .va-plate-colour { animation: none !important; }
+html[data-motion="reduce"] .va-plate.is-line .va-plate-line path { transition: none; }
+html[data-motion="reduce"] .va-plate :is(.va-plate-colour, .va-plate-form, .va-plate-line) { transition-duration: 200ms !important; transition-delay: 0ms !important; }
+/* the lighter tier: the pointer light and tilt rest in their still, lit state */
+html[data-tier="lite"] .va-plate-light { opacity: 0.6; transition: none; }
+html[data-tier="lite"] .va-plate.is-examined .va-plate-stage { transform: none; }
+
+/* ---------- The living light (chunk 04 §6.4; parts/LivingGround.astro, scripts/living-light.ts) ----------
+   Two or three large soft pools drift slowly (transform only), each on its own cycle of 28–40 s, alternate, so the
+   band is never still and never busy. They move ±4–8% of the band (container units of the layer). living-light.ts
+   sets data-live="on" only while the band is on screen and the tab is visible; otherwise the cycle is paused where
+   it is. Under the device's reduced-motion setting and on the lite tier they rest still (the colour stays). */
+.va-living { container-type: size; }
+.va-living .lg-pool { animation: 34s ease-in-out -9s infinite alternate both paused lg-drift-a; }
+.va-living .lg-pool--2 { animation-name: lg-drift-b; animation-duration: 40s; animation-delay: -17s; }
+.va-living .lg-pool--t { animation-name: lg-drift-t; animation-duration: 28s; animation-delay: -5s; }
+.va-living[data-live="on"] .lg-pool { animation-play-state: running; }
+@keyframes lg-drift-a { from { transform: translate3d(-3cqw, -4cqh, 0) scale(1); } to { transform: translate3d(5cqw, 6cqh, 0) scale(1.06); } }
+@keyframes lg-drift-b { from { transform: translate3d(4cqw, 5cqh, 0) scale(1.04); } to { transform: translate3d(-5cqw, -6cqh, 0) scale(0.98); } }
+@keyframes lg-drift-t { from { transform: translate3d(-2cqw, -2cqh, 0); } to { transform: translate3d(2cqw, 3cqh, 0); } }
+html[data-motion="reduce"] .va-living .lg-pool, html[data-tier="lite"] .va-living .lg-pool { animation: none; transform: none; will-change: auto; }
+
+/* ---------- Scroll-tied rise (chunk 04 §6.9; used by the footer's ground) ----------
+   [data-scroll-rise]: a background layer that rises 24 px into place as it enters (moving-words rule (a): the words
+   above it never move), tied to the scroll where the browser has scroll-driven animation (animation-timeline: view(),
+   entry 0% → entry 90%). Without scroll timelines living-light.ts adds .is-rise once as it comes into view and it plays
+   once over 600 ms. A fast flick jumps to the end state. Reduced motion: in place from the start. */
+[data-scroll-rise] { transform: none; }
+html[data-js="on"]:not([data-motion="reduce"]) [data-scroll-rise]:not(.is-rise) { transform: translate3d(0, 24px, 0); }
+html[data-js="on"]:not([data-motion="reduce"]) [data-scroll-rise].is-rise { transform: none; transition: transform 600ms var(--ease-out); }
+@supports (animation-timeline: view()) {
+  html[data-js="on"]:not([data-motion="reduce"]) [data-scroll-rise] {
+    transform: translate3d(0, 24px, 0); transition: none;
+    animation: va-scroll-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+}
+@keyframes va-scroll-rise { from { transform: translate3d(0, 24px, 0); } to { transform: none; } }
+

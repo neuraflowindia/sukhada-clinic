@@ -1,0 +1,179 @@
+/* Shared types for the site's data, words and state. Pure types: safe to import anywhere (server, browser, scripts). */
+
+export type Lang = 'en' | 'hinglish' | 'hi';
+export const LANGS: readonly Lang[] = ['en', 'hinglish', 'hi'];
+
+export type Role = 'physician' | 'gynaecologist';
+export const ROLES: readonly Role[] = ['physician', 'gynaecologist'];
+
+/** The two doors (D-043: one clinic, two separate services): General medicine (Dr. Arjun) and Women's health (Dr. Meera). */
+export type DoorId = 'general' | 'women';
+export const DOOR_OF_ROLE: Record<Role, DoorId> = { physician: 'general', gynaecologist: 'women' };
+
+/** Text written once per language. */
+export type Localized = Record<Lang, string>;
+
+export interface Session {
+  /** 0 = Sunday … 6 = Saturday */
+  days: number[];
+  /** "HH:MM", India time */
+  from: string;
+  to: string;
+}
+
+export interface DateRange {
+  /** "YYYY-MM-DD", India time, inclusive */
+  from: string;
+  to: string;
+}
+
+export interface Degree {
+  degree: string;
+  college: string;
+  collegeShort: string;
+  year: number;
+}
+
+export interface Doctor {
+  role: Role;
+  order: number;
+  gender: 'male' | 'female';
+  door: DoorId;
+  /** the monogram on discs and medallions: Latin in English and Hinglish; on Hindi pages getSiteState swaps in initialsHi */
+  initials: string;
+  /** the Hindi pages' monogram in Devanagari (the first name's first letter) */
+  initialsHi?: string;
+  name: { full: Localized; short: Localized; first: Localized; slug: string };
+  degrees: Degree[];
+  council: Localized;
+  councilFull: string;
+  registration: string;
+  inPracticeSince: number;
+  languages: Array<'en' | 'hi'>;
+  training: Array<{ title: string; issuer: string; year: number }>;
+  memberships: string[];
+  certificates: unknown[];
+  fee: number;
+  videoFee: number;
+  sessions: Session[];
+  leave: DateRange[];
+}
+
+export interface Facility {
+  id: string;
+  switch?: string;
+  text: Localized;
+}
+
+export interface Review {
+  id: string;
+  /** chunk 05: the review, its writer's first name and initial, and their Lucknow area, in each language */
+  quote: Localized;
+  name: Localized;
+  place: Localized;
+  /** the language the patient wrote in (the other two are translations) */
+  writtenIn: Lang;
+  /** chunk 04 cards only (the English quote, name and area); removed with those cards */
+  text: string;
+  who: string;
+  area: string;
+  stars: number;
+  /** care-page id */
+  care: string;
+  /** the one doctor the review is about (D-043): the review is hidden when that doctor is switched off */
+  mentions: Array<'physician' | 'gynaecologist'>;
+}
+
+export interface Practice {
+  clinic: {
+    name: Localized;
+    short: Localized;
+    since: number;
+    address: {
+      line1: Localized;
+      city: Localized;
+      area: Localized;
+      postcode: string;
+      state: Localized;
+      stateCode: string;
+      country: string;
+    };
+    landmark: Localized;
+    pin: { lat: number; lng: number };
+    phone: { display: string; international: string; tel: string };
+    whatsapp: { display: string; international: string; number: string };
+    email: string;
+    pndtRegistration: string;
+    google: { rating: number; reviewCount: number; url: string };
+    paymentModes: string[];
+    receiptsForInsurance: boolean;
+    parkingSpaces: number;
+    arriveEarlyMinutes: number;
+    visitMinutes: string;
+    followUpFreeDays: number;
+    accreditation: unknown[];
+    facilities: Facility[];
+  };
+  emergency: { general: string; ambulance: string; pregnancyTransport: string };
+  /** In `order` (physician first). */
+  doctors: Doctor[];
+  reviews: Review[];
+}
+
+export interface Door {
+  id: DoorId;
+  path: string;
+  lead: Role | null;
+  plates: string[];
+  title: Localized;
+}
+
+export interface CarePage {
+  id: string;
+  door: DoorId;
+  lead: Role;
+  with?: Role;
+  plates: string[];
+  variant: 'standard' | 'twoDoctor' | 'quiet';
+  listed: boolean;
+  title: Localized;
+  menu: Localized;
+  /** `care.<id>` */
+  switchKey: string;
+  /** `/care/<id>` (English address; routes.ts adds the language prefix) */
+  path: string;
+}
+
+export interface Care {
+  doors: Door[];
+  pages: CarePage[];
+}
+
+export interface SwitchDef {
+  key: string;
+  label: string;
+  default: boolean;
+  off: string;
+  group: string;
+}
+
+export interface Holiday {
+  /** "YYYY-MM-DD", India time */
+  date: string;
+  kind: 'closed' | 'morningOnly';
+}
+
+export interface LeaveEntry extends DateRange {
+  doctor: Role;
+}
+
+export interface Settings {
+  minChildAge: number;
+  holidays: Holiday[];
+  afterHours: { display: string; tel: string };
+  siteUrl: string;
+  /** Every doctor's leave, flattened (from practice.yaml, or the dev override). */
+  leave: LeaveEntry[];
+}
+
+export type Switches = Record<string, boolean>;

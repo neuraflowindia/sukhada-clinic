@@ -1,0 +1,77 @@
+---
+/* /_og?lang=en|hinglish|hi (astro dev only): Home's link-preview image, 1200 × 630, in the site's own look — the cool
+   chart ground and its grain, the clinic's mark and name, the hero headline with its crimson key word, both doctors'
+   names and the locality, and the hero's lit case with the porcelain body (D-049), still, with no entrance (the page is
+   photographed with reduced motion, so BodyFigure shows the settled figure). The case's few rules repeat HeroBody's
+   (its styles load only where HeroBody is drawn). scripts/make-og.mjs photographs it into public/og/home-<lang>.png
+   (the file seo.ts points to for WhatsApp and every other link preview). Never routed in a build. */
+import Base from '../layouts/Base.astro';
+import Mark from '../components/ui/Mark.astro';
+import BodyFigure from '../components/art/BodyFigure.astro';
+import meta from '../assets/body/body-meta.json';
+import { getSiteState } from '../lib/site-state.ts';
+import { homeKeys } from '../lib/switches.ts';
+import type { Lang } from '../lib/types.ts';
+
+const asked = Astro.url.searchParams.get('lang');
+const lang: Lang = asked === 'hi' || asked === 'hinglish' ? asked : 'en';
+const site = await getSiteState({ url: new URL(lang === 'en' ? '/' : `/${lang}`, Astro.url), cookies: Astro.cookies });
+const k = homeKeys(site);
+const headline = site.rich(k.heroHeadline);
+const c = site.practice.clinic;
+const names = site.practice.doctors.filter((d) => site.switches[`show.${d.role}`]).map((d) => d.name.full[site.lang]).join(' · ');
+
+/* the case's figure, placed as HeroBody places it: the head 64 px below the arch at a case 860 px tall, the feet on its foot */
+const FIG = meta.figure;
+const HT = meta.headTop.y;
+const HEAD = 64 / 860;
+const KH = (1 - HEAD) / (1 - HT);
+const figW = ((KH * FIG.w) / FIG.h / 0.72) * 100;
+const figStyle = `left:${((100 - figW) / 2).toFixed(3)}%;top:${((HEAD - HT * KH) * 100).toFixed(3)}%;width:${figW.toFixed(3)}%`;
+---
+<Base lang={site.lang} title={site.t('home:meta.title')} theme="day">
+  <div class="og va-section" data-og-ready>
+    <div class="og-text">
+      <Mark site={site} wordmark size={34} class="og-mark" />
+      <h1 class="og-title">{headline.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h1>
+      <p class="og-names">{names}</p>
+      <p class="og-place">{c.address.area[site.lang]}, {c.address.city[site.lang]}</p>
+    </div>
+    <div class="og-case" aria-hidden="true">
+      <span class="og-case-shadow"></span>
+      <div class="og-case-in">
+        <span class="og-case-lamp"></span>
+        <span class="og-case-lift"></span>
+        <div class="og-case-fig" style={figStyle}><BodyFigure site={site} when="plain" sizes="420px" /></div>
+        <span class="og-case-glass"></span>
+      </div>
+      <span class="og-case-rim"></span>
+    </div>
+  </div>
+</Base>
+
+<style is:global>
+  html, body { margin: 0; background: var(--ground); }
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; display: grid; grid-template-columns: 1fr 405px; align-items: center; gap: 72px; padding: 0 96px 0 72px; box-sizing: border-box; }
+  .og-text { display: grid; gap: 0; align-content: center; position: relative; z-index: 2; }
+  .og-mark { margin-bottom: 40px; }
+  .og-title { font-family: var(--font-display); font-weight: var(--wght-display); font-size: 50px; line-height: 1.08; letter-spacing: var(--tracking-display); color: var(--ink);
+    font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .og-title:lang(hi):not(:lang(hi-Latn)) { font-size: 44px; line-height: 1.36; }
+  .og-names { margin-top: 26px; font-size: 22px; line-height: 1.45; font-weight: 600; color: var(--ink); }
+  .og-place { margin-top: 4px; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
+  .og-case { --og-arch: 50% 50% 24px 24px / 36% 36% 24px 24px; --og-lamp: rgb(240 196 150 / 0.22); --og-lift: rgb(150 170 228 / 0.16); --og-rim: rgb(250 236 216 / 0.78);
+    position: relative; width: 405px; aspect-ratio: 0.72; }
+  .og-case-shadow, .og-case-in, .og-case-rim { position: absolute; inset: 0; border-radius: var(--og-arch); }
+  .og-case-shadow { box-shadow: 0 34px 70px rgb(27 33 53 / 0.18), 0 6px 14px rgb(27 33 53 / 0.10); }
+  .og-case-in { overflow: hidden; isolation: isolate; background-color: var(--deep-band-a);
+    background-image: url("/textures/grain-deep.webp"), linear-gradient(180deg, var(--deep-band-a) 0%, var(--deep-band-b) 100%);
+    background-size: var(--grain-size) var(--grain-size), 100% 100%; }
+  .og-case-lamp, .og-case-lift, .og-case-glass { position: absolute; inset: 0; pointer-events: none; }
+  .og-case-lamp { background: radial-gradient(70% 46% at 50% 0%, var(--og-lamp), transparent 100%); }
+  .og-case-lift { background: radial-gradient(62% 52% at 50% 46%, var(--og-lift), transparent 100%); }
+  .og-case-glass { background: linear-gradient(90deg, transparent 11%, rgb(255 255 255 / 0.05) 16%, rgb(255 255 255 / 0.05) 23%, transparent 28%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 18%); }
+  .og-case-rim { box-shadow: inset 0 0 0 1.5px var(--og-rim); pointer-events: none; }
+  .og-case-fig { position: absolute; }
+</style>

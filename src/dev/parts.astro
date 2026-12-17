@@ -1,0 +1,405 @@
+---
+/* The parts sheet (/_parts), under `astro dev` only (never routed in a build; see src/pages/[...path].astro):
+   every ui and art part in every state — default, hover, focus, pressed, disabled, open and closed, lit and unlit
+   regions — on the real page shell (Base: the site's styles and src/scripts/init.ts), so what is seen here is what
+   the sections get. The states that need a pointer or keyboard are also shown "held" (the ps-* classes below copy
+   each part's own end state; dev only). Day by default; /_parts?theme=night forces night. The device's
+   reduced-motion look: turn on the device setting (or emulate it in the browser), never a control on a page. */
+import Base from '../layouts/Base.astro';
+import ClockData from '../templates/ClockData.astro';
+import type { SiteState } from '../lib/site-state.ts';
+import { finderDoors, questions } from '../lib/content.ts';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import Chip from '../components/ui/Chip.astro';
+import Field from '../components/ui/Field.astro';
+import Toggle from '../components/ui/Toggle.astro';
+import Segmented from '../components/ui/Segmented.astro';
+import Accordion from '../components/ui/Accordion.astro';
+import StatusCapsule from '../components/ui/StatusCapsule.astro';
+import Link from '../components/ui/Link.astro';
+import Icon from '../components/ui/Icon.astro';
+import Mark from '../components/ui/Mark.astro';
+import { ICONS } from '../components/ui/icons.ts';
+import Plate from '../components/art/Plate.astro';
+import PortraitFrame from '../components/art/PortraitFrame.astro';
+import ThemeSwitch from '../components/parts/ThemeSwitch.astro';
+import DisplaySettings from '../components/parts/DisplaySettings.astro';
+import Seam from '../components/parts/Seam.astro';
+import WeekCalendar from '../components/parts/WeekCalendar.astro';
+
+interface Props { site: SiteState; }
+const { site } = Astro.props;
+const forced = Astro.url.searchParams.get('theme');
+const theme = forced === 'night' || forced === 'day' ? forced : undefined;
+const t = site.t;
+const [arjun, meera] = [site.practice.doctors.find((d) => d.role === 'physician')!, site.practice.doctors.find((d) => d.role === 'gynaecologist')!];
+const doors = finderDoors(site);
+const famChips = doors.find((d) => d.door === 'general')?.chips ?? [];
+const womenChips = doors.find((d) => d.door === 'women')?.chips ?? [];
+const qs = questions(site, ['cost', 'family', 'children']);
+const plateKeys = ['heart', 'pancreas', 'uterus', 'ovary', 'stethoscope', 'thyroid', 'lungs', 'phone-and-card', 'reports-and-medicines', 'prescription-pad', 'bp-cuff'];
+const langItems = site.routes.languagesOn().map((l) => ({
+  label: l === 'en' ? 'English' : l === 'hinglish' ? 'Hinglish' : 'हिंदी',
+  href: l === 'en' ? '/' : `/${l}`,
+  lang: l === 'en' ? 'en-IN' : l === 'hinglish' ? 'hi-Latn' : 'hi',
+  current: l === site.lang,
+}));
+---
+<Base lang={site.lang} title="Parts" theme={theme}>
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="ps">
+    <header class="ps-top va-section bg-pools">
+      <div class="ps-wrap ps-toprow">
+        <Mark site={site} wordmark href="/" />
+        <div class="ps-tools">
+          <ThemeSwitch site={site} variant="bar" />
+          <Segmented label={t('display.textSize')} size="sm" items={[
+            { label: 'A', attrs: { 'data-text-size-set': 'normal' }, current: true },
+            { label: 'A+', attrs: { 'data-text-size-set': 'large' } },
+          ]} />
+        </div>
+      </div>
+      <div class="ps-wrap">
+        <h1 class="t-h1">Parts</h1>
+        <p class="t-lead">Every ui and art part of the site in every state, day and night (<a class="va-link" href="/_parts?theme=night">night</a> · <a class="va-link" href="/_parts?theme=day">day</a>). Held states copy the part's own end state.</p>
+      </div>
+    </header>
+
+    {/* ---------------------------------------------------------------- Buttons */}
+    <section class="ps-sec va-section" id="buttons">
+      <div class="ps-wrap">
+        <h2 class="t-h2 ps-h">Buttons</h2>
+        <div class="ps-grid ps-grid--btn">
+          <span class="ps-k"></span><span class="ps-k">rest</span><span class="ps-k">hover (held)</span><span class="ps-k">focus (held)</span><span class="ps-k">pressed (held)</span><span class="ps-k">disabled</span><span class="ps-k">sending</span>
+          <span class="ps-k">primary</span>
+          <Button href="/book" label={t('actions.book')} data-live />
+          <Button href="/book" label={t('actions.book')} class="ps-hover" />
+          <Button href="/book" label={t('actions.book')} class="ps-focus" />
+          <Button href="/book" label={t('actions.book')} class="ps-press" />
+          <Button label={t('actions.book')} disabled />
+          <Button label={t('actions.continue')} busy />
+          <span class="ps-k">quiet</span>
+          <Button kind="quiet" icon="phone" href="tel:+915224701928" label={t('actions.call')} data-live />
+          <Button kind="quiet" icon="phone" href="tel:+915224701928" label={t('actions.call')} class="ps-hover" />
+          <Button kind="quiet" icon="phone" href="tel:+915224701928" label={t('actions.call')} class="ps-focus" />
+          <Button kind="quiet" icon="phone" href="tel:+915224701928" label={t('actions.call')} class="ps-press" />
+          <Button kind="quiet" icon="phone" label={t('actions.call')} disabled />
+          <Button kind="quiet" label={t('actions.continue')} busy />
+          <span class="ps-k">urgent</span>
+          <Button kind="urgent" icon="phone" href="tel:112" label={t('actions.callEmergency')} data-live />
+          <Button kind="urgent" icon="phone" href="tel:112" label={t('actions.callEmergency')} class="ps-hover" />
+          <Button kind="urgent" icon="phone" href="tel:112" label={t('actions.callEmergency')} class="ps-focus" />
+          <Button kind="urgent" icon="phone" href="tel:112" label={t('actions.callEmergency')} class="ps-press" />
+          <Button kind="urgent" icon="phone" label={t('actions.callEmergency')} disabled />
+          <span></span>
+          <span class="ps-k">text</span>
+          <Button kind="text" iconEnd="arrow-right" href="/questions" label={t('nav.questions')} />
+          <Button kind="text" iconEnd="arrow-right" href="/questions" label={t('nav.questions')} class="ps-hover" />
+          <Button kind="text" iconEnd="arrow-right" href="/questions" label={t('nav.questions')} class="ps-focus" />
+          <span></span><Button kind="text" label={t('nav.questions')} disabled /><span></span>
+          <span class="ps-k">small · icon</span>
+          <Button size="sm" label={t('actions.bookShort')} />
+          <Button size="sm" kind="quiet" icon="whatsapp" label={t('actions.whatsapp')} />
+          <Button iconOnly kind="quiet" icon="menu" label={t('nav.menu')} />
+          <Button iconOnly kind="quiet" icon="menu" label={t('nav.menu')} class="ps-hover" />
+          <Button iconOnly icon="close" label={t('actions.close')} />
+          <span></span>
+        </div>
+        <div class="ps-row ps-wide">
+          <Button full href="/book" label={t('actions.book')} />
+        </div>
+      </div>
+      <div class="band--deep ps-deep">
+        <div class="ps-wrap ps-row">
+          <span class="ps-k">deep field</span>
+          <Button href="/general-medicine" label={t('nav.generalMedicine')} data-live />
+          <Button href="/general-medicine" label={t('nav.generalMedicine')} class="ps-hover" />
+          <Button kind="quiet" href="/questions" label={t('nav.questions')} data-live />
+          <Button kind="quiet" href="/questions" label={t('nav.questions')} class="ps-hover" />
+          <Link href="/womens-health" solo label={t('nav.womensHealth')} />
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- Links, chips, status */}
+    <section class="ps-sec va-section band--paper" id="small">
+      <div class="ps-wrap ps-cols">
+        <div class="ps-col">
+          <h2 class="t-h2 ps-h">Links</h2>
+          <p class="t-body">{t('actions.book')} online, or call <Link href={`tel:${site.practice.clinic.phone.tel}`} label={site.practice.clinic.phone.display} />. <Link href="/questions" label={t('nav.questions')} class="ps-hover-link" /></p>
+          <div class="ps-stack">
+            <Link href="/questions" solo label={t('nav.questions')} />
+            <Link href="/questions" solo label={t('nav.questions')} class="ps-hover" />
+            <Link href="https://www.google.com/maps" solo external icon="map-pin" label={t('actions.directions')} />
+          </div>
+        </div>
+        <div class="ps-col">
+          <h2 class="t-h2 ps-h">Status</h2>
+          <div class="ps-stack">
+            <StatusCapsule site={site} />
+            <StatusCapsule site={site} tone="open" />
+            <StatusCapsule site={site} tone="closed" />
+            <StatusCapsule site={site} tone="neutral" line="weekly:physician" />
+            <StatusCapsule site={site} variant="inline" />
+            <StatusCapsule site={site} variant="inline" line="row:physician" tone={site.clock.doctors.physician?.state === 'open' ? 'open' : 'closed'} />
+            <StatusCapsule site={site} variant="inline" line="row:gynaecologist" tone={site.clock.doctors.gynaecologist?.state === 'open' ? 'open' : 'closed'} />
+          </div>
+        </div>
+      </div>
+      <div class="ps-wrap">
+        <h2 class="t-h2 ps-h">Chips</h2>
+        <div class="ps-row ps-chips">
+          {famChips.slice(0, 3).map((c, i) => <Chip label={c.label} expanded={i === 2} controls="ps-answer" />)}
+          <Chip label={famChips[3]?.label ?? 'BP'} class="ps-hover" />
+          <Chip label={famChips[4]?.label ?? 'BP'} class="ps-focus" />
+          <Chip label={famChips[7]?.label ?? 'BP'} disabled />
+        </div>
+        <div class="ps-row ps-chips ps-narrow">
+          {womenChips.map((c) => <Chip label={c.label} />)}
+        </div>
+        <div class="ps-row ps-chips ps-narrow" lang="hi">
+          <Chip label="बुज़ुर्ग माता-पिता का चेक-अप" /><Chip label="महिलाओं का हेल्थ चेक-अप" /><Chip label="बच्चे की प्लानिंग" />
+        </div>
+        <div class="ps-row">
+          <Chip kind="label" label={t('status.today')} />
+          <Chip kind="badge" icon="video" label={t('video.tag')} />
+          <Chip kind="tag" href="/care/pregnancy" label="Pregnancy care" />
+          <Chip kind="tag" href="/care/pregnancy" label="Pregnancy care" class="ps-hover" />
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- Cards */}
+    <section class="ps-sec va-section band--recessed bg-hatch" id="cards">
+      <div class="ps-wrap">
+        <h2 class="t-h2 ps-h">Cards</h2>
+        <div class="ps-cards">
+          <Card pad="md">
+            <h3 class="t-h3">{t('nav.generalMedicine')}</h3>
+            <p class="t-body">{t('status.atClinic', { timings: site.clock.weekly.physician ?? '' })}</p>
+          </Card>
+          <Card live pad="md" data-live>
+            <h3 class="t-h3">{t('nav.womensHealth')} (live)</h3>
+            <p class="t-body">{t('status.atClinic', { timings: site.clock.weekly.gynaecologist ?? '' })}</p>
+            <Button kind="quiet" size="sm" href="/doctors/meera" label={t('actions.aboutDoctor', { doctor: meera.name.short[site.lang] })} />
+          </Card>
+          <Card live pad="md" class="ps-hover">
+            <h3 class="t-h3">{t('nav.ourDoctors')} (hover, held)</h3>
+            <p class="t-body">{t('status.atClinic', { timings: site.clock.weekly.physician ?? '' })}</p>
+          </Card>
+          <Card tone="danger" pad="md" id="ps-answer">
+            <p class="w-urgent ps-danger"><Icon name="alert" /> {t('emergency.dangerHead')}</p>
+            <p class="t-body">{famChips.find((c) => c.danger === 'first')?.dangerLine ?? ''}</p>
+            <div class="ps-stack">
+              <Button kind="urgent" full icon="phone" href="tel:112" label={t('actions.callEmergency')} />
+              <Button kind="quiet" full icon="ambulance" href="tel:108" label={t('actions.callAmbulance')} />
+            </div>
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- Fields and controls */}
+    <section class="ps-sec va-section" id="fields">
+      <div class="ps-wrap">
+        <h2 class="t-h2 ps-h">Fields and controls</h2>
+        <div class="ps-fields">
+          <Field id="f-name" label="Patient’s name" autocomplete="name" />
+          <Field id="f-name-h" label="Patient’s name (hover, held)" class="ps-hover" />
+          <Field id="f-name-f" label="Patient’s name (focus, held)" class="ps-focus" value="Sunita Kapoor" />
+          <Field id="f-phone" type="tel" label="Mobile number" hint="We send your booking on WhatsApp." value="98390 12345" inputmode="tel" autocomplete="tel-national" />
+          <Field id="f-age" label="Age" state="error" message="Please enter the patient’s age in years." inputmode="numeric" />
+          <Field id="f-ok" type="email" label="Email (if you like)" state="ok" value="sunita.k@example.in" message="We will send a copy here too." />
+          <Field id="f-doc" type="select" label="Doctor" value="gynaecologist" options={[{ value: 'physician', label: arjun.name.full[site.lang] }, { value: 'gynaecologist', label: meera.name.full[site.lang] }]} />
+          <Field id="f-date" type="date" label="Day" value="2026-11-23" />
+          <Field id="f-dis" label="Booking number" disabled value="SK-4821" />
+          <Field id="f-note" type="textarea" label="Anything we should know?" rows={3} wide />
+          <Field id="f-who" type="radios" label="Who is the visit for?" value="me" options={[{ value: 'me', label: 'Me', icon: 'user' }, { value: 'other', label: 'Someone else', icon: 'users' }]} />
+          <Field id="f-consent" type="checkbox" label="I am the parent or guardian and I agree to this visit." checked />
+          <Field id="f-consent-2" type="checkbox" label="I am the parent or guardian and I agree to this visit." state="error" message="Please tick this to continue." />
+        </div>
+        <div class="ps-cols ps-ctl">
+          <div class="ps-col">
+            <Toggle label={t('theme.night')} data-theme-toggle checked={theme === 'night'} />
+            <Toggle label={t('display.sound')} text="Soft taps and ticks, never on by itself." />
+            <Toggle label={t('display.sound')} checked disabled />
+            <Toggle as="checkbox" label="Send me a reminder the evening before" checked name="remind" />
+          </div>
+          <div class="ps-col ps-stack">
+            <Segmented label={t('nav.language')} items={langItems} />
+            <Segmented label={t('display.textSize')} items={[{ label: 'A', attrs: { 'data-text-size-set': 'normal' }, current: true }, { label: 'A+', attrs: { 'data-text-size-set': 'large' } }]} />
+            <ThemeSwitch site={site} variant="icons" />
+          </div>
+        </div>
+        <div class="ps-acc">
+          <Accordion items={qs} open={[qs[1]?.id ?? '']} enter />
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- Icons and mark */}
+    <section class="ps-sec va-section band--paper" id="icons">
+      <div class="ps-wrap">
+        <h2 class="t-h2 ps-h">Icons and the mark</h2>
+        <div class="ps-icons">
+          {ICONS.map((n) => <span class="ps-ico"><Icon name={n} /><small>{n}</small></span>)}
+        </div>
+        <div class="ps-row">
+          <Mark size={28} label={site.practice.clinic.name[site.lang]} />
+          <Mark size={48} label={site.practice.clinic.name[site.lang]} />
+          <Mark site={site} wordmark />
+          <img src="/favicon.svg" width="32" height="32" alt="" />
+          <img src="/apple-touch-icon.png" width="60" height="60" alt="" />
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- Plates */}
+    <section class="ps-sec va-section bg-grid" id="plates">
+      <div class="ps-wrap">
+        <h2 class="t-h2 ps-h">Plates</h2>
+        <div class="ps-plates">
+          {plateKeys.map((k) => (
+            <div class="ps-plate"><Plate site={site} plate={k} sizes="(max-width: 720px) 40vw, 200px" focusable /><small>{k}</small></div>
+          ))}
+        </div>
+        <h3 class="t-h3 ps-h3">Lit regions · line</h3>
+        <div class="ps-plates">
+          <div class="ps-plate"><Plate site={site} plate="uterus" sizes="200px" lit="cervix" enter="none" /><small>uterus · cervix lit</small></div>
+          <div class="ps-plate"><Plate site={site} plate="uterus" sizes="200px" lit="uterus" enter="none" /><small>uterus · uterus lit</small></div>
+          <div class="ps-plate"><Plate site={site} plate="pancreas" sizes="200px" lit="pancreas" enter="none" /><small>pancreas lit</small></div>
+          <div class="ps-plate"><Plate site={site} plate="heart" sizes="200px" lit="all" enter="none" /><small>heart · door low</small></div>
+          <div class="ps-plate"><Plate site={site} plate="ovary" sizes="200px" enter="none" lit="follicles" /><small>ovary · follicles lit</small></div>
+          <div class="ps-plate"><Plate site={site} plate="heart" sizes="200px" rest="line" /><small>heart · line</small></div>
+          <div class="ps-plate"><Plate site={site} plate="uterus" sizes="200px" rest="line" lit="cervix" /><small>uterus · line, cervix lit</small></div>
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- Portraits */}
+    <section class="ps-sec va-section band--recessed bg-hatch" id="portraits">
+      <div class="ps-wrap">
+        <h2 class="t-h2 ps-h">Portrait frames</h2>
+        <div class="ps-row ps-frames" data-enter="focus">
+          <div class="ps-frame-w" style="width:260px">
+            <PortraitFrame site={site} role="physician" />
+          </div>
+          <div style="width:204px; margin-left: 240px"><PortraitFrame site={site} role="gynaecologist" /></div>
+          <div style="width:132px"><PortraitFrame site={site} role="gynaecologist" /></div>
+          <div class="ps-stack">
+            <div class="ps-row"><PortraitFrame site={site} role="physician" variant="disc" /><PortraitFrame site={site} role="gynaecologist" variant="disc" /></div>
+            <div class="ps-discs"><PortraitFrame site={site} role="physician" variant="disc" style="width:36px" /><PortraitFrame site={site} role="gynaecologist" variant="disc" style="width:36px" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- The header's settings and a seam */}
+    <section class="ps-sec va-section band--paper" id="settings">
+      <div class="ps-wrap ps-row">
+        <span class="ps-k">top line</span>
+        <ThemeSwitch site={site} variant="bar" />
+        <DisplaySettings site={site} layout="bar" />
+        <span class="ps-k">phone header</span>
+        <ThemeSwitch site={site} variant="icons" />
+      </div>
+    </section>
+    <Seam to="sky" />
+    <section class="ps-sec va-section band--sky"><div class="ps-wrap"><p class="t-small">The next ground rises over the one before.</p></div></section>
+
+    {/* ---------------------------------------------------------------- The week calendar (Home's Timings; one lane on a doctor's page) */}
+    <section class="ps-sec va-section band--sky" id="week">
+      <div class="ps-wrap">
+        <h2 class="t-h2 ps-h">Week calendar</h2>
+        <WeekCalendar site={site} />
+        <p class="t-small ps-k">one doctor (a doctor's page)</p>
+        <WeekCalendar site={site} roles={['gynaecologist']} />
+      </div>
+    </section>
+
+    <footer class="ps-sec va-section band--paper">
+      <div class="ps-wrap"><p class="t-small">End of the parts sheet.</p></div>
+    </footer>
+  </main>
+  <ClockData site={site} />
+</Base>
+
+<style is:global>
+  .ps { min-height: 100vh; }
+  .ps-wrap { width: min(1240px, 100% - 40px); margin-inline: auto; position: relative; }
+  .ps-top { padding: 28px 0 40px; }
+  .ps-toprow { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
+  .ps-tools { display: flex; gap: 12px; flex-wrap: wrap; }
+  .ps-sec { padding: 64px 0; }
+  .ps-h { margin-bottom: 28px; }
+  .ps-h3 { margin: 40px 0 20px; }
+  .ps-k { font-size: var(--fs-label); font-weight: 600; color: var(--ink-muted); }
+  .ps-grid--btn { display: grid; grid-template-columns: 96px repeat(6, minmax(0, 1fr)); gap: 22px 14px; align-items: center; justify-items: start; }
+  .ps-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 24px; }
+  .ps-wide { max-width: 390px; }
+  .ps-deep { padding: 28px 0 36px; margin-top: 40px; }
+  .ps-stack { display: grid; gap: 14px; justify-items: start; }
+  .ps-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-bottom: 40px; }
+  .ps-chips { gap: 10px; }
+  .ps-narrow { max-width: 560px; }
+  .ps-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; align-items: start; }
+  .ps-cards .va-card > :not(.vc-fx) + * { margin-top: 12px; }
+  .ps-danger { display: flex; gap: 10px; align-items: center; }
+  .ps-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 48px; margin-bottom: 32px; }
+  .ps-ctl { align-items: start; }
+  .ps-ctl .ps-col { display: grid; gap: 4px; max-width: 460px; }
+  .ps-acc { max-width: 760px; }
+  .ps-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; color: var(--ink); }
+  .ps-ico { display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border-radius: var(--r-sm); background: var(--ground); }
+  .ps-ico small { font-size: 12.5px; color: var(--ink-muted); }
+  .ps-plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 36px 28px; align-items: end; }
+  .ps-plate { display: grid; gap: 14px; justify-items: center; }
+  .ps-plate .va-plate { width: 100%; max-width: 200px; }
+  .ps-plate small { font-size: 13.5px; color: var(--ink-muted); }
+  .ps-frames { align-items: flex-end; gap: 32px; }
+  .ps-frame-w { position: relative; }
+  .ps-discs { display: flex; }
+  .ps-discs > .va-portrait + .va-portrait { margin-left: -8px; }
+  @media (max-width: 720px) {
+    .ps-grid--btn { grid-template-columns: repeat(2, auto); }
+    .ps-grid--btn > .ps-k:not(:first-child) { display: none; }
+    .ps-grid--btn > .ps-k:first-child { display: none; }
+    .ps-cols, .ps-fields { grid-template-columns: minmax(0, 1fr); }
+    .ps-frames > div[style*="margin-left"] { margin-left: 0 !important; }
+    .ps-frame-w .va-leader { display: none; }
+  }
+
+  /* held states (dev only): each copies the part's own end state */
+  .va-btn.ps-hover, .va-btn.ps-focus { translate: 0 -1px; transform: translateY(-4px) scale(1.045); }
+  .va-btn.ps-focus { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  .va-btn:is(.ps-hover, .ps-focus) > .vb-sh > i:nth-child(1) { opacity: 0; }
+  .va-btn:is(.ps-hover, .ps-focus) > .vb-sh > i:nth-child(3) { opacity: 1; }
+  .va-btn:is(.ps-hover, .ps-focus) > .vb-fx::after { opacity: 1; }
+  .va-btn:is(.ps-hover, .ps-focus) > .vb-label::before { opacity: 1; }
+  .va-btn:is(.ps-hover, .ps-focus) > .vb-fx > .vb-streak { opacity: 1; transform: translateX(70%) skewX(-15deg); }
+  .va-btn--quiet:is(.ps-hover, .ps-focus) > .vb-fx::before { opacity: 1; }
+  .va-btn--quiet.ps-hover > .vb-ring > i { opacity: 1; rotate: 40deg; }
+  .va-btn--quiet.ps-hover > .vb-halo > i { opacity: var(--halo-peak); rotate: 40deg; }
+  .va-btn--text:is(.ps-hover, .ps-focus) { translate: none; transform: none; }
+  .va-btn--icon.ps-hover { transform: translateY(-4px) scale(1.03); }
+  .va-btn.ps-press { transform: scale(0.985); }
+  .va-btn.ps-press > .vb-press { opacity: 1; }
+  .va-btn.ps-press > .vb-sh > i { opacity: 0; }
+  .va-btn.ps-press > .vb-sh > i:nth-child(1) { opacity: 0.35; }
+  .va-chip--press.ps-hover, .va-chip--press.ps-focus, .va-chip--tag.ps-hover { transform: translateY(-2px) scale(1.02); color: var(--ink); }
+  .va-chip--press.ps-focus { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  :is(.va-chip--press, .va-chip--tag):is(.ps-hover, .ps-focus) > .va-chip-fx { opacity: 1; }
+  .va-link-solo.ps-hover > .va-link, .va-link.ps-hover-link { text-decoration-color: var(--vein); text-decoration-thickness: 2.5px; }
+  .va-link-solo.ps-hover > .va-link-tail { transform: translateX(2px); }
+  .va-card--live.ps-hover { transform: translateY(-6px); }
+  .va-card--live.ps-hover::before { opacity: 0; }
+  .va-card--live.ps-hover::after { opacity: 1; }
+  .va-card--live.ps-hover > .vc-fx { opacity: 1; }
+  .va-card--live.ps-hover .vc-sheen, .va-card--live.ps-hover .vc-edge > i { transform: translate3d(70px, 30px, 0); }
+  .va-f.ps-hover .va-f-box { box-shadow: inset 0 0 0 1.5px var(--ink-soft), inset 0.25px 1px 2px rgb(21 34 43 / 0.07); }
+  .va-f.ps-focus .va-f-box { box-shadow: inset 0 0 0 1.5px var(--line-strong), 0 0 0 4px var(--focus-halo); }
+  .va-f.ps-focus .va-f-box::after { clip-path: inset(0 0 0 0); }
+  .va-f.ps-focus .va-f-box::before { opacity: 1; }
+  .va-f.ps-focus > label { color: var(--vein); transform: translateY(-2px); }
+</style>

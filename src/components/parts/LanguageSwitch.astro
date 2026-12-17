@@ -1,0 +1,65 @@
+---
+/* LanguageSwitch — "English · Hinglish · हिंदी" (site map §4, §5, §6). The address decides the language, so every item
+   is a real link to the same page in that language (routes.ts alternates); a language the practice has switched off
+   (`lang.hinglish`, `lang.hindi`) is not drawn. Each name is written in its own script and marked with its language.
+   Props:
+     site     the SiteState
+     variant  'text'  (default) the top line's plain links with dots between, the current one underlined in vein
+              'seg'   the segmented track (footer, phone menu): the ui Segmented with links
+     size     for 'seg': 'md' | 'sm' (default)
+     full     for 'seg': stretch across its row (phone menu) */
+import Segmented from '../ui/Segmented.astro';
+import { LANG_META } from '../../lib/i18n.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Lang } from '../../lib/types.ts';
+
+interface Props {
+  site: SiteState;
+  variant?: 'text' | 'seg';
+  size?: 'md' | 'sm';
+  full?: boolean;
+  class?: string;
+}
+const { site, variant = 'text', size = 'sm', full = false, class: cls } = Astro.props;
+const alternates = site.routes.alternates(site.englishPath);
+const items = (Object.keys(alternates) as Lang[]).map((l) => ({
+  lang: l,
+  label: LANG_META[l].label,
+  href: alternates[l]!,
+  htmlLang: LANG_META[l].htmlLang,
+  current: l === site.lang,
+}));
+const label = site.t('nav.language');
+---
+{items.length > 1 && (variant === 'seg' ? (
+  <Segmented
+    label={label}
+    size={size}
+    class:list={['sf-lang-seg', full && 'sf-lang-seg--full', cls]}
+    items={items.map((i) => ({ label: i.label, href: i.href, lang: i.htmlLang, current: i.current }))}
+  />
+) : (
+  <nav class:list={['sf-lang', cls]} aria-label={label}>
+    <ul role="list">
+      {items.map((i) => (
+        <li>
+          <a href={i.href} hreflang={i.htmlLang} lang={i.htmlLang} aria-current={i.current ? 'page' : undefined}>{i.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+))}
+
+<style is:global>
+  .sf-lang ul { display: flex; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .sf-lang li { display: flex; align-items: center; }
+  .sf-lang li + li::before { content: '·'; color: var(--ink-muted); padding: 0 2px; }
+  .sf-lang a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px; border-radius: var(--r-xs);
+    color: var(--ink-soft); font-size: var(--fs-small); font-weight: 600; text-decoration: underline 2px transparent; text-underline-offset: 6px;
+    transition: color var(--dur-2) var(--ease-out), text-decoration-color var(--dur-2) var(--ease-out); }
+  .sf-lang a:hover { color: var(--ink); text-decoration-color: color-mix(in oklab, var(--vein) 45%, transparent); }
+  .sf-lang a[aria-current="page"] { color: var(--ink); text-decoration-color: var(--vein); }
+  .sf-lang a:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); font-size: max(var(--fs-label-hi), var(--fs-small)); }
+  .sf-lang-seg--full { display: flex; width: 100%; }
+  .sf-lang-seg--full .va-seg-i { flex: 1 1 0; padding-inline: 8px; }
+</style>

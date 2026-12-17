@@ -1,0 +1,116 @@
+# The one question bank (English): every question once, by id; pages pick questions by id
+# (Home, chunk 05 §7.8: walk-in, cost, video, bring, family, children, tests, deliveries, emergency).
+#
+# Structure lives in this English file only:
+#   when      the question shows only while this condition holds (optional)
+#   order     the answer's parts in order, each with a condition; a part shows while its condition holds
+# Conditions: a switch key (`fees`), `!key` for off, and `&` to join (`fees & booking`); derived keys from
+# src/lib/switches.ts are allowed too (`videoAny`: video visits with at least one shown doctor).
+# Text fields (translated): q, and each part under `parts`.
+
+cost:
+  order:
+    - { part: fees, when: "fees" }
+    - { part: videoFees, when: "fees & videoAny" }
+    - { part: seeFee, when: "fees & booking" }
+    - { part: feeOnBooking, when: "!fees & booking" }
+    - { part: askFees, when: "!fees & !booking" }
+    - { part: pay, when: "payment" }
+    - { part: payAtClinic, when: "!payment" }
+    - { part: receipts }
+  q: "What does a visit cost?"
+  parts:
+    fees: "{feeList}. A follow-up within {followUpDays} days has no fee."
+    videoFees: "Video visits are {videoFeeList}."
+    seeFee: "You see the fee before you book."
+    feeOnBooking: "Your fee is shown when you book, and you can ask us {channels}."
+    askFees: "Please ask us about fees {channels}."
+    pay: "You can pay by UPI, card or cash."
+    payAtClinic: "You pay at the clinic after you are seen: UPI, card or cash."
+    receipts: "We give receipts for insurance claims."
+
+family:
+  order:
+    - { part: yes }
+    - { part: attendant, when: "show.gynaecologist" }
+    - { part: under18 }
+  q: "Can my husband or family come in with me?"
+  parts:
+    yes: "Yes, if you wish: a husband, mother, daughter or friend may sit in."
+    attendant: "For examinations with {gynaecologist} a woman attendant is always in the room, and you can ask anyone else to wait outside."
+    under18: "Under 18? Please come with a parent or guardian."
+
+children:
+  when: "show.physician"
+  order:
+    - { part: yes, when: "children" }
+    - { part: adults, when: "!children" }
+  q: "Do you see children?"
+  parts:
+    yes: "Yes. {physician} sees men, women and children from {minChildAge}, for everyday illnesses such as fever, cough and loose motions. For newborns and childhood vaccines, please see your child’s paediatrician."
+    adults: "{physician} sees adults. For children, please see a paediatrician."
+
+video:
+  order:
+    - { part: yes, when: "videoAny" }
+    - { part: no, when: "!videoAny" }
+  q: "Do you do video visits?"
+  parts:
+    yes: "Yes, for follow-ups, reading reports and questions after a visit. Book a video visit, we send the link {messageChannels}, and the doctor calls at your time. A first pregnancy visit, and anything that needs an examination, is at the clinic."
+    no: "All visits are at the clinic."
+
+bring:
+  order:
+    - { part: list }
+    - { part: early }
+  q: "What should I bring?"
+  parts:
+    list: "Old reports and prescriptions, every medicine strip you take, your sugar or BP diary if you keep one, and your pregnancy file if you have one."
+    early: "Please come {arriveEarlyMinutes} minutes early."
+
+emergency:
+  order:
+    - { part: no }
+    - { part: unsureCall, when: "call" }
+    - { part: unsureWhatsapp, when: "!call & whatsapp" }
+  q: "Is this an emergency service?"
+  parts:
+    no: "No. In an emergency call {emergency}, or the ambulance on {ambulance}, or go to the nearest hospital."
+    unsureCall: "If you are not sure, call us during clinic hours and we will tell you whether to come here or go to hospital."
+    unsureWhatsapp: "If you are not sure, message us on WhatsApp during clinic hours and we will tell you whether to come here or go to hospital."
+
+walk-in:
+  order:
+    - { part: yes }
+  q: "Can I come without booking?"
+  parts:
+    yes: "Yes. Walk-ins are welcome during clinic hours. Patients with a booking are seen first, so the wait may be longer without one."
+
+# chunk 05 §7.8. The partner lab's name is invented (invented-details list). `reports` is listed three times so
+# that exactly one copy shows while any message channel is on; `reportsCollect` while all three are off.
+tests:
+  order:
+    - { part: here }
+    - { part: lab }
+    - { part: reports, when: "msg.whatsapp" }
+    - { part: reports, when: "!msg.whatsapp & msg.sms" }
+    - { part: reports, when: "!msg.whatsapp & !msg.sms & msg.email" }
+    - { part: reportsCollect, when: "!msg.whatsapp & !msg.sms & !msg.email" }
+  q: "Are tests done at the clinic?"
+  parts:
+    here: "ECG and sugar tests are done here, during your visit."
+    lab: "For other tests, we take the sample here and Kesar Path Lab tests it."
+    reports: "Your report comes {messageChannels}."
+    reportsCollect: "You collect your report at the clinic."
+
+# chunk 05 §7.8. The partner hospital is invented (invented-details list); `deliveries` off: the clinic helps
+# choose a hospital instead (website plan §5).
+deliveries:
+  when: "show.gynaecologist"
+  order:
+    - { part: hospital, when: "deliveries" }
+    - { part: choose, when: "!deliveries" }
+  q: "Where are deliveries done?"
+  parts:
+    hospital: "At Saanvi Maternity Hospital in Vibhuti Khand, ten minutes from the clinic. {gynaecologist} does your delivery there, and you come here for your check-ups before it."
+    choose: "{gynaecologist} helps you choose a hospital for your delivery and sends your records ahead."

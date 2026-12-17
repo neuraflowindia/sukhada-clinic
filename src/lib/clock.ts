@@ -1,0 +1,440 @@
+/* clock.ts — India time, each doctor's open-now line, the closed wording, holiday notices and leave.
+   Pure and dependency-free: the same module runs on the server (the first paint) and in the browser
+   (src/lib/clock-client.ts recomputes it each minute), so a cached page never shows a stale "Open now".
+   India has one time zone and no daylight saving: India time = UTC + 5:30. */
+
+import type { DateRange, Holiday, Lang, Role, Session } from './types.ts';
+
+const IST_OFFSET_MS = 330 * 60 * 1000;
+const DAY_MS = 86_400_000;
+
+/** The words the clock needs, already in the page's language (from the word list, `status.*` and friends). */
+export interface ClockTemplates {
+  openNow: string;
+  closedNow: string;
+  doctorTill: string;
+  doctorFrom: string;
+  doctorAway: string;
+  opensToday: string;
+  opensTomorrow: string;
+  opensOn: string;
+  rowOpen: string;
+  rowLater: string;
+  rowNext: string;
+  rowAway: string;
+  weekly: string;
+  replyFrom: string;
+  replyOn: string;
+  emergencyWithAmbulance: string;
+  noticeClosedOn: string;
+  noticeMorningOnly: string;
+  noticeAway: string;
+  noticeAwayDay: string;
+  noticeOtherAsUsual: string;
+}
+
+export interface ClockDoctor {
+  role: Role;
+  /** The short name in the page's language ("Dr. Arjun", "डॉ. अर्जुन") */
+  name: string;
+  sessions: Session[];
+  leave: DateRange[];
+}
+
+export interface ClockInput {
+  lang: Lang;
+  /** Only the doctors shown on the site (the `show.<role>` switches), in order */
+  doctors: ClockDoctor[];
+  holidays: Holiday[];
+  templates: ClockTemplates;
+  /** The `openNow` switch: when false, plain weekly timings and no closed-now line */
+  live: boolean;
+  /** How far ahead (days) a holiday or a leave shows as a notice */
+  noticeDays?: number;
+}
+
+export type DoctorState =
+  | { state: 'open'; until: number }
+  | { state: 'later'; from: number }
+  | { state: 'away' }
+  | { state: 'next'; dayOffset: number; dow: number; at: number }
+  | { state: 'none' };
+
+export interface ClockView {
+  /** India-time wall clock used, "YYYY-MM-DDTHH:MM" */
+  at: string;
+  live: boolean;
+  open: boolean;
+  /** "Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2:00 pm" / "Closed now · opens 9:30 am tomorrow" */
+  topLine: string;
+  /** The hero's line: as the top line, and while closed with the emergency clause */
+  heroLine: string;
+  /** One row per shown doctor ("Dr. Arjun · open till 1:30 pm") */
+  rows: Partial<Record<Role, string>>;
+  doctors: Partial<Record<Role, DoctorState>>;
+  /** The phone action bar's strip while closed ("We reply from 9:30 am"); null while open or not live */
+  reply: string | null;
+  /** Plain weekly timings per doctor ("Mon–Sat, 9:30 am–1:30 pm and 6:00–9:00 pm") */
+  weekly: Partial<Record<Role, string>>;
+  /** Holiday and leave notices for the notice strip, in date order */
+  notices: string[];
+}
+
+/* ---------- language tables (dates and times are written in the page's language; digits stay 0–9) ---------- */
+
+const DAY_LONG: Record<Lang, string[]> = {
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  hinglish: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
+};
+const DAY_SHORT: Record<Lang, string[]> = {
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  hinglish: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  hi: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
+};
+const MONTH: Record<Lang, string[]> = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  hinglish: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+};
+const AND: Record<Lang, string> = { en: 'and', hinglish: 'aur', hi: 'और' };
+
+/* ---------- India time ---------- */
+
+export interface IndiaMoment {
+  /** a Date whose UTC fields read as India wall-clock time */
+  wall: Date;
+  dateKey: string;
+  dow: number;
+  minutes: number;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export function india(now: Date): IndiaMoment {
+  const wall = new Date(now.getTime() + IST_OFFSET_MS);
+  return {
+    wall,
+    dateKey: `${wall.getUTCFullYear()}-${pad(wall.getUTCMonth() + 1)}-${pad(wall.getUTCDate())}`,
+    dow: wall.getUTCDay(),
+    minutes: wall.getUTCHours() * 60 + wall.getUTCMinutes(),
+  };
+}
+
+/** "2026-11-23T10:00" read as India time → the real instant. */
+export function fromIndiaLocal(local: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?$/.exec(local.trim());
+  if (!m) throw new Error(`Not an India date-time: "${local}" (expected YYYY-MM-DDTHH:MM)`);
+  const [y, mo, d, h, mi] = [m[1], m[2], m[3], m[4] ?? '00', m[5] ?? '00'].map(Number) as [number, number, number, number, number];
+  return new Date(Date.UTC(y, mo - 1, d, h, mi) - IST_OFFSET_MS);
+}
+
+function dayKeyOffset(base: IndiaMoment, offset: number): { dateKey: string; dow: number; wall: Date } {
+  const wall = new Date(Date.UTC(base.wall.getUTCFullYear(), base.wall.getUTCMonth(), base.wall.getUTCDate()) + offset * DAY_MS);
+  return {
+    wall,
+    dateKey: `${wall.getUTCFullYear()}-${pad(wall.getUTCMonth() + 1)}-${pad(wall.getUTCDate())}`,
+    dow: wall.getUTCDay(),
+  };
+}
+
+const toMinutes = (hhmm: string) => {
+  const [h = 0, m = 0] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+
+const inRange = (dateKey: string, r: DateRange) => dateKey >= r.from && dateKey <= r.to;
+
+/** The sessions a doctor holds on one date, after holidays and leave. */
+export function sessionsOn(doc: ClockDoctor, dateKey: string, dow: number, holidays: Holiday[]): Array<{ from: number; to: number }> {
+  const holiday = holidays.find((h) => h.date === dateKey);
+  if (holiday?.kind === 'closed') return [];
+  if (doc.leave.some((r) => inRange(dateKey, r))) return [];
+  let list = doc.sessions
+    .filter((s) => s.days.includes(dow))
+    .map((s) => ({ from: toMinutes(s.from), to: toMinutes(s.to) }))
+    .sort((a, b) => a.from - b.from);
+  /* a morning-only day keeps the sessions that start before 2:00 pm */
+  if (holiday?.kind === 'morningOnly') list = list.filter((s) => s.from < 14 * 60);
+  return list;
+}
+
+export function doctorState(doc: ClockDoctor, now: IndiaMoment, holidays: Holiday[]): DoctorState {
+  const today = sessionsOn(doc, now.dateKey, now.dow, holidays);
+  const current = today.find((s) => now.minutes >= s.from && now.minutes < s.to);
+  if (current) return { state: 'open', until: current.to };
+  const laterToday = today.find((s) => s.from > now.minutes);
+  if (laterToday) return { state: 'later', from: laterToday.from };
+  const onLeaveToday = doc.leave.some((r) => inRange(now.dateKey, r));
+  const holidayClosed = holidays.some((h) => h.date === now.dateKey && h.kind === 'closed');
+  if (onLeaveToday && !holidayClosed && doc.sessions.some((s) => s.days.includes(now.dow))) return { state: 'away' };
+  for (let offset = 1; offset <= 60; offset++) {
+    const day = dayKeyOffset(now, offset);
+    const first = sessionsOn(doc, day.dateKey, day.dow, holidays)[0];
+    if (first) return { state: 'next', dayOffset: offset, dow: day.dow, at: first.from };
+  }
+  return { state: 'none' };
+}
+
+/* ---------- formatting ---------- */
+
+const fill = (template: string, vars: Record<string, string>) =>
+  template.replace(/\{([\w.]+)\}/g, (whole, key: string) => (vars[key] ?? whole));
+
+function hindiPeriod(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  if (h >= 4 && h < 12) return 'सुबह';
+  if (h >= 12 && h < 16) return 'दोपहर';
+  if (h >= 16 && h < 19) return 'शाम';
+  return 'रात';
+}
+
+function clock12(minutes: number): { hm: string; pm: boolean } {
+  const h24 = Math.floor(minutes / 60) % 24;
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return { hm: `${h12}:${pad(minutes % 60)}`, pm: h24 >= 12 };
+}
+
+/** "9:30 am" / "1:30 pm"; Hindi "सुबह 9:30 बजे". */
+export function formatTime(minutes: number, lang: Lang): string {
+  const { hm, pm } = clock12(minutes);
+  if (lang === 'hi') return `${hindiPeriod(minutes)} ${hm} बजे`;
+  return `${hm}\u00A0${pm ? 'pm' : 'am'}`;
+}
+
+/** "9:30 am–1:30 pm", "6:00–9:00 pm"; Hindi "सुबह 9:30 से दोपहर 1:30 बजे तक". */
+export function formatRange(from: number, to: number, lang: Lang): string {
+  if (lang === 'hi') return `${hindiPeriod(from)} ${clock12(from).hm} से ${hindiPeriod(to)} ${clock12(to).hm} बजे तक`;
+  const a = clock12(from);
+  const b = clock12(to);
+  if (a.pm === b.pm) return `${a.hm}–${b.hm}\u00A0${b.pm ? 'pm' : 'am'}`;
+  return `${a.hm}\u00A0${a.pm ? 'pm' : 'am'}–${b.hm}\u00A0${b.pm ? 'pm' : 'am'}`;
+}
+
+/** The short form for timetables, where every column and row already says which doctor and which day:
+    "9:30 am–1:30 pm", "6–9 pm", "11 am–2 pm", "5:30–8 pm" (":00" dropped; am/pm once when both ends share it);
+    Hindi "सुबह 9:30–1:30", "शाम 6–9", "शाम 5:30–8" (the part of the day said once, at the start; no से…बजे तक).
+    Screen-reader sentences keep the complete `formatRange` ("सुबह 9:30 से दोपहर 1:30 बजे तक"). */
+export function formatRangeShort(from: number, to: number, lang: Lang): string {
+  const a = barTime(from, lang, false);
+  const b = barTime(to, lang, false);
+  if (lang === 'hi') return `${hindiPeriod(from)} ${a}–${b}`;
+  const ap = clock12(from).pm ? 'pm' : 'am';
+  const bp = clock12(to).pm ? 'pm' : 'am';
+  return ap === bp ? `${a}–${b}\u00A0${bp}` : `${a}\u00A0${ap}–${b}\u00A0${bp}`;
+}
+
+/** "a, b and c" in the page's language. */
+export function joinList(items: string[], lang: Lang, separator = ', '): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(separator)} ${AND[lang]} ${items[items.length - 1]}`;
+}
+
+/** A weekday's name from the tables above (index 0 = Sunday). */
+const dayName = (table: Record<Lang, string[]>, lang: Lang, dow: number) => table[lang][dow] ?? '';
+
+/** "Mon–Sat" for a run of three or more days, otherwise "Mon, Wed and Fri". Weeks run Monday → Sunday. */
+export function formatDays(days: number[], lang: Lang): string {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const sorted = order.filter((d) => days.includes(d));
+  const runs: number[][] = [];
+  for (const d of sorted) {
+    const run = runs[runs.length - 1];
+    if (run && order.indexOf(d) === order.indexOf(run[run.length - 1] ?? -1) + 1) run.push(d);
+    else runs.push([d]);
+  }
+  const parts = runs.flatMap((run) =>
+    run.length >= 3
+      ? [`${dayName(DAY_SHORT, lang, run[0] ?? 0)}–${dayName(DAY_SHORT, lang, run[run.length - 1] ?? 0)}`]
+      : run.map((d) => dayName(DAY_SHORT, lang, d)),
+  );
+  return joinList(parts, lang);
+}
+
+/** "Mon–Sat, 9:30 am–1:30 pm and 6:00–9:00 pm" / "Mon–Sat, 11:00 am–2:00 pm; Mon, Wed and Fri, 5:30–8:00 pm". */
+export function weeklyTimings(sessions: Session[], lang: Lang): string {
+  const groups: Array<{ days: number[]; ranges: string[] }> = [];
+  for (const s of sessions) {
+    const range = formatRange(toMinutes(s.from), toMinutes(s.to), lang);
+    const last = groups[groups.length - 1];
+    if (last && last.days.join() === [...s.days].sort().join()) last.ranges.push(range);
+    else groups.push({ days: [...s.days].sort(), ranges: [range] });
+  }
+  return groups.map((g) => `${formatDays(g.days, lang)}, ${joinList(g.ranges, lang)}`).join('; ');
+}
+
+/** "Thursday 25 December" / Hindi "गुरुवार, 25 दिसंबर". */
+export function formatDate(dateKey: string, lang: Lang, withMonth = true): string {
+  const [y = 1970, m = 1, d = 1] = dateKey.split('-').map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const day = dayName(DAY_LONG, lang, dow);
+  const month = MONTH[lang][m - 1] ?? '';
+  if (lang === 'hi') return withMonth ? `${day}, ${d} ${month}` : `${day}, ${d}`;
+  return withMonth ? `${day} ${d} ${month}` : `${day} ${d}`;
+}
+
+function opensPhrase(t: ClockTemplates, lang: Lang, dayOffset: number, dow: number, at: number): string {
+  const time = formatTime(at, lang);
+  if (dayOffset === 0) return fill(t.opensToday, { time });
+  if (dayOffset === 1) return fill(t.opensTomorrow, { time });
+  return fill(t.opensOn, { time, day: dayName(DAY_LONG, lang, dow) });
+}
+
+/* ---------- the view ---------- */
+
+export function computeClock(input: ClockInput, now: Date): ClockView {
+  const { lang, templates: t, doctors, holidays } = input;
+  const at = india(now);
+  const weekly: Partial<Record<Role, string>> = {};
+  for (const d of doctors) weekly[d.role] = weeklyTimings(d.sessions, lang);
+  const notices = buildNotices(input, at);
+  const atKey = `${at.dateKey}T${pad(Math.floor(at.minutes / 60))}:${pad(at.minutes % 60)}`;
+
+  if (!input.live) {
+    const lines = doctors.map((d) => fill(t.weekly, { doctor: d.name, timings: weekly[d.role] ?? '' }));
+    const rows: Partial<Record<Role, string>> = {};
+    doctors.forEach((d, i) => (rows[d.role] = lines[i]));
+    return { at: atKey, live: false, open: false, topLine: lines.join('\u00A0· '), heroLine: lines.join('\u00A0· '), rows, doctors: {}, reply: null, weekly, notices };
+  }
+
+  const states: Partial<Record<Role, DoctorState>> = {};
+  for (const d of doctors) states[d.role] = doctorState(d, at, holidays);
+  const open = doctors.some((d) => states[d.role]?.state === 'open');
+
+  const rows: Partial<Record<Role, string>> = {};
+  for (const d of doctors) {
+    const s = states[d.role]!;
+    if (s.state === 'open') rows[d.role] = fill(t.rowOpen, { doctor: d.name, time: formatTime(s.until, lang) });
+    else if (s.state === 'later') rows[d.role] = fill(t.rowLater, { doctor: d.name, time: formatTime(s.from, lang) });
+    else if (s.state === 'away') rows[d.role] = fill(t.rowAway, { doctor: d.name });
+    else if (s.state === 'next') rows[d.role] = fill(t.rowNext, { doctor: d.name, opens: opensPhrase(t, lang, s.dayOffset, s.dow, s.at) });
+    else rows[d.role] = fill(t.weekly, { doctor: d.name, timings: weekly[d.role] ?? '' });
+  }
+
+  let topLine: string;
+  let heroLine: string;
+  let reply: string | null = null;
+  if (open) {
+    const parts = doctors.flatMap((d) => {
+      const s = states[d.role]!;
+      if (s.state === 'open') return [fill(t.doctorTill, { doctor: d.name, time: formatTime(s.until, lang) })];
+      if (s.state === 'later') return [fill(t.doctorFrom, { doctor: d.name, time: formatTime(s.from, lang) })];
+      if (s.state === 'away') return [fill(t.doctorAway, { doctor: d.name })];
+      return [];
+    });
+    topLine = [t.openNow, ...parts].join('\u00A0· ');
+    heroLine = topLine;
+  } else {
+    /* the clinic's next opening: the earliest next session of any shown doctor */
+    let best: { dayOffset: number; dow: number; at: number } | null = null;
+    for (const d of doctors) {
+      const s = states[d.role]!;
+      const cand = s.state === 'later' ? { dayOffset: 0, dow: at.dow, at: s.from } : s.state === 'next' ? s : null;
+      if (cand && (!best || cand.dayOffset < best.dayOffset || (cand.dayOffset === best.dayOffset && cand.at < best.at))) best = cand;
+    }
+    topLine = best ? `${t.closedNow}\u00A0· ${opensPhrase(t, lang, best.dayOffset, best.dow, best.at)}` : t.closedNow;
+    heroLine = `${topLine}\u00A0· ${t.emergencyWithAmbulance}`;
+    if (best) {
+      const time = formatTime(best.at, lang);
+      reply = best.dayOffset <= 1 ? fill(t.replyFrom, { time }) : fill(t.replyOn, { time, day: dayName(DAY_LONG, lang, best.dow) });
+    }
+  }
+  return { at: atKey, live: true, open, topLine, heroLine, rows, doctors: states, reply, weekly, notices };
+}
+
+function buildNotices(input: ClockInput, at: IndiaMoment): string[] {
+  const { lang, templates: t, doctors, holidays } = input;
+  const horizon = dayKeyOffset(at, input.noticeDays ?? 21).dateKey;
+  const items: Array<{ key: string; text: string }> = [];
+  for (const h of holidays) {
+    if (h.date < at.dateKey || h.date > horizon) continue;
+    const date = formatDate(h.date, lang);
+    items.push({ key: h.date, text: fill(h.kind === 'closed' ? t.noticeClosedOn : t.noticeMorningOnly, { date }) });
+  }
+  for (const d of doctors) {
+    for (const r of d.leave) {
+      if (r.to < at.dateKey || r.from > horizon) continue;
+      const sameMonth = r.from.slice(0, 7) === r.to.slice(0, 7);
+      let text = r.from === r.to
+        ? fill(t.noticeAwayDay, { doctor: d.name, date: formatDate(r.from, lang) })
+        : fill(t.noticeAway, { doctor: d.name, from: formatDate(r.from, lang, !sameMonth), to: formatDate(r.to, lang) });
+      const others = doctors.filter((o) => o.role !== d.role && !o.leave.some((x) => x.from <= r.to && x.to >= r.from));
+      if (others.length) text += ` ${fill(t.noticeOtherAsUsual, { doctor: joinList(others.map((o) => o.name), lang) })}`;
+      items.push({ key: r.from, text });
+    }
+  }
+  return items.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map((i) => i.text);
+}
+
+/* ---------- the phone action bar's short status (chunk 04 §6.2, plan row 14) ----------
+   One short state for the bar, from the same India-time rules:
+     open      "Open · till 9 pm"     till = the end of the clinic's current open block: every shown doctor's sessions
+                                      today merged where they touch or overlap (9:30–1:30 and 11:00–2:00 → till 2 pm)
+     today     "Opens 6 pm"           closed now, the next session starts later today
+     on        "Opens Mon 9:30"       closed until another day (tomorrow included): the day's short name, the time
+                                      without am/pm, so it fits at 360 px with the larger text size
+     none      no status (no session in the next 60 days)
+   Times are compact: "9 pm", "5:30 pm" (":00" dropped); Hindi "9 बजे", "5:30 बजे" (no सुबह/शाम); on another day
+   "9:30" in every language. The words come from the word list (`bar.open`, `bar.opensToday`, `bar.opensOn`, the day
+   names from `days.short.*`); the caller passes them already in the page's language. */
+
+export interface BarTemplates {
+  /** "Open · till {time}" */
+  open: string;
+  /** "Opens {time}" */
+  opensToday: string;
+  /** "Opens {day} {time}" */
+  opensOn: string;
+  /** short day names, index 0 = Sunday ("Sun" … "Sat"; Hinglish "Ravi" …; Hindi "रवि" …) */
+  days: string[];
+}
+
+export interface BarStatus {
+  state: 'open' | 'today' | 'on' | 'none';
+  /** the words shown ("" for none) */
+  text: string;
+  /** the time alone ("9 pm", "6 pm", "9:30"), for the narrowest fallback */
+  time: string;
+}
+
+/** "9 pm", "5:30 pm"; Hindi "9 बजे"; withPeriod false → "9:30" / "9". */
+export function barTime(minutes: number, lang: Lang, withPeriod = true): string {
+  const { hm, pm } = clock12(minutes);
+  const compact = hm.endsWith(':00') ? hm.slice(0, -3) : hm;
+  if (!withPeriod) return compact;
+  if (lang === 'hi') return `${compact} बजे`;
+  return `${compact} ${pm ? 'pm' : 'am'}`;
+}
+
+/** The bar's short state at a moment. Null when the `openNow` switch is off (the bar then shows no status). */
+export function barStatus(input: ClockInput, bar: BarTemplates, now: Date): BarStatus | null {
+  if (!input.live) return null;
+  const at = india(now);
+  const { lang, doctors, holidays } = input;
+  const today = doctors
+    .flatMap((d) => sessionsOn(d, at.dateKey, at.dow, holidays))
+    .sort((a, b) => a.from - b.from);
+  /* the current open block: start from a session that holds now, then follow every session that touches it */
+  const current = today.find((s) => at.minutes >= s.from && at.minutes < s.to);
+  if (current) {
+    let end = current.to;
+    for (const s of today) if (s.from <= end && s.to > end) end = s.to;
+    const time = barTime(end, lang);
+    return { state: 'open', text: fill(bar.open, { time }), time };
+  }
+  const later = today.find((s) => s.from > at.minutes);
+  if (later) {
+    const time = barTime(later.from, lang);
+    return { state: 'today', text: fill(bar.opensToday, { time }), time };
+  }
+  let best: { dow: number; at: number; offset: number } | null = null;
+  for (const d of doctors) {
+    const s = doctorState(d, at, holidays);
+    if (s.state === 'next' && (!best || s.dayOffset < best.offset || (s.dayOffset === best.offset && s.at < best.at))) {
+      best = { dow: s.dow, at: s.at, offset: s.dayOffset };
+    }
+  }
+  if (!best) return { state: 'none', text: '', time: '' };
+  const time = barTime(best.at, lang, false);
+  return { state: 'on', text: fill(bar.opensOn, { day: bar.days[best.dow] ?? '', time }), time };
+}

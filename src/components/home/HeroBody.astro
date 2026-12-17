@@ -1,0 +1,769 @@
+---
+/* Home sections 1 and 2 as one piece (chunk 05 §7.0–§7.2, §8 timelines H, T, B and D): the hero (who and what, a lit
+   arched case with the porcelain body building itself inside it) and the body band "What is troubling you?" (which
+   doctor for my problem: Dr. Arjun's problems on the left, Dr. Meera's on the right, each label on its organ).
+
+   Three layouts (§7.0), chosen by CSS before first paint:
+     STAGE   tall laptop (≥ 1200 × 760) on the full tier with full motion: one sticky stage 2.5 screens tall. The case's
+             ground is its own plate, opened by a clip-path from the arch to the whole band while the figure travels
+             from the case to the band's centre (§8 T); the labels arrive, then a hold; then the band scrolls away and the
+             figure steps back (§8 D). Each moving part is its own scroll-driven animation on the track's view timeline,
+             run by the browser off the main thread (only the plate's clip-path is sampled per frame). The opening takes
+             0.58 screen, the labels 0.18, the hold 0.74 (a Page Down lands at about 0.8); no snap point (in the check it
+             pulled a slow wheel back to the band).
+     TALL    the same composition as two plain sections (reduced motion, the lite tier at first paint, or no
+             scroll-driven animations): everything settled.
+     SHORT   laptop or tablet (≥ 760 wide, not a tall laptop): the case beside the words; the band as its own section
+             (§8 B), the figure on the left half, the two doctors' chip lists on the right.
+     PHONE   (< 760): stacked; the case under the words (its arch shows the head and shoulders above the action bar);
+             the band's figure (its phone crop) above the two chip lists.
+   The same picture files serve every layout (the two figure copies share every address and the same sizes value, so
+   nothing downloads twice). Words and buttons are never held back (readable from the first frame).
+
+   Switches (§6.7), all drawn here by the server: one doctor hidden → one hero row and one side of the band; a care page
+   off → its label goes (its organ stays, without a dot); `children` off → "Adults"; booking off → Book reads
+   "Call to book" (bookControl). The labels that have no care page of their own yet (Cough and breathing, Acidity and
+   stomach, Kidney and urine problems, Tiredness) open the General medicine door page. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookControl, homeKeys, shownRoles, telHref } from '../../lib/switches.ts';
+import { careVisible } from '../../lib/content.ts';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import LivingGround from '../parts/LivingGround.astro';
+import Seam from '../parts/Seam.astro';
+import BodyFigure from '../art/BodyFigure.astro';
+import { layoutBand, type LabelSpec } from '../art/body-figure.ts';
+import { pictureSet, srcset } from '../art/plates.ts';
+import meta from '../../assets/body/body-meta.json';
+import organMap from '../../assets/body/body-organs.json';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const k = homeKeys(site);
+const roles = shownRoles(site);
+const book = bookControl(site);
+const em = site.practice.emergency;
+const headline = site.rich(k.heroHeadline);
+const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+const doctorOf = (role: Role) => site.practice.doctors.find((d) => d.role === role)!;
+
+/* ---------- the figure's geometry (all from body-meta.json) ---------- */
+const FIG = meta.figure;
+const HT = meta.headTop.y;
+const HEAD = 64 / 860;                      // the head sits 64 px below the arch's top at a case 860 px tall (§7.1)
+const KH = (1 - HEAD) / (1 - HT);           // the case's figure height, in case heights: its bottom edge on the case's foot
+const KB = 0.93;                            // the band's figure height, in case heights (800 px at 1080)
+const caseFig = {
+  h: KH * 100,
+  top: (HEAD - HT * KH) * 100,
+  w: ((KH * FIG.w) / FIG.h / 0.72) * 100,
+};
+const caseFigStyle = `left:${((100 - caseFig.w) / 2).toFixed(3)}%;top:${caseFig.top.toFixed(3)}%;width:${caseFig.w.toFixed(3)}%`;
+const pc = meta.phoneCrop;
+const cropStyle = `--hb-crop-ar:${((pc.w * FIG.w) / (pc.h * FIG.h)).toFixed(4)};--hb-crop-w:${(100 / pc.w).toFixed(3)}%;--hb-crop-l:${((-pc.x / pc.w) * 100).toFixed(3)}%;--hb-crop-t:${((-pc.y / pc.h) * 100).toFixed(3)}%`;
+const rootVars = `--hb-kh:${KH.toFixed(5)};--hb-k:${(KH / KB).toFixed(5)};--hb-ht:${HT};--hb-hoff:${HEAD.toFixed(5)};--hb-kb:${KB}`;
+/* both figure copies: the same sizes, so the browser picks the same picture once */
+const SIZES = '(max-width: 759px) 125vw, 560px';
+const bare = pictureSet('body', 'body-bare');
+
+/* ---------- the labels (words: home:body.*; links: the words manifest's table) ---------- */
+type Side = 'a' | 'm';
+/* `at`: the label's own point inside an organ's box (fractions of it), where the meta's edge points would put two
+   labels on one spot (the womb: the body for Pregnancy, the lower womb for Periods, the tube for Trying for a baby) */
+interface Def { key: string; organs: string[]; anchor?: string; at?: { organ: string; rx: number; ry: number }; care: string | null; lower?: boolean }
+const GROUPS: Record<Role, { side: Side; door: 'general' | 'women'; labels: Def[]; chips: Def[] }> = {
+  physician: {
+    side: 'a', door: 'general',
+    labels: [
+      { key: 'thyroid', organs: ['thyroid'], anchor: 'thyroid', care: 'thyroid' },
+      { key: 'lungs', organs: ['lung-l', 'lung-r'], anchor: 'lung-l', care: null, lower: true },
+      { key: 'heart', organs: ['heart'], anchor: 'heart', care: 'heart-and-blood-pressure' },
+      { key: 'stomach', organs: ['stomach'], anchor: 'stomach', care: null },
+      { key: 'sugar', organs: ['pancreas'], anchor: 'pancreas', care: 'diabetes' },
+      { key: 'kidneys', organs: ['kidney-l', 'kidney-r'], anchor: 'kidney-l', care: null },
+    ],
+    chips: [
+      { key: 'fever', organs: [], care: 'fever-and-infections' },
+      { key: 'tiredness', organs: [], care: null },
+      { key: 'olderParent', organs: [], care: 'older-parents' },
+    ],
+  },
+  gynaecologist: {
+    side: 'm', door: 'women',
+    labels: [
+      { key: 'periods', organs: ['womb'], at: { organ: 'womb', rx: 0.549, ry: 0.681 }, care: 'periods' },
+      { key: 'pregnancy', organs: ['womb'], at: { organ: 'womb', rx: 0.584, ry: 0.135 }, care: 'pregnancy' },
+      { key: 'pcos', organs: ['ovary-l', 'ovary-r'], anchor: 'ovary-r', care: 'pcos' },
+      { key: 'tryingForBaby', organs: ['womb', 'ovary-l', 'ovary-r'], at: { organ: 'womb', rx: 0.776, ry: 0.144 }, care: 'trying-for-a-baby' },
+    ],
+    chips: [
+      { key: 'menopause', organs: [], care: 'menopause' },
+      { key: 'discharge', organs: [], care: 'infections-and-discharge' },
+      { key: 'familyPlanning', organs: [], care: 'contraception' },
+    ],
+  },
+};
+type MetaLabel = { doctor: string; centre: { x: number; y: number }; left: { x: number; y: number }; right: { x: number; y: number } };
+const metaLabels = meta.labels as Record<string, MetaLabel>;
+const organRect = (name: string) => organMap.organs.find((o) => o.name === name)?.rect;
+const organNames = new Set(organMap.organs.map((o) => o.name));
+/** the organ point a label's pointer ends at (its organ's solid edge facing the doctor's side), or none */
+function anchorOf(d: Def, side: Side): { x: number; y: number } | null {
+  if (d.at) {
+    const r = organNames.has(d.at.organ) ? organRect(d.at.organ) : undefined;
+    return r ? { x: r.x + r.w * d.at.rx, y: r.y + r.h * d.at.ry } : null;
+  }
+  if (!d.anchor || !metaLabels[d.anchor] || !organNames.has(d.anchor)) return null;
+  const p = { ...metaLabels[d.anchor]![side === 'a' ? 'left' : 'right'] };
+  /* the lungs' centre is level with the heart: their point moves down the lower lobe, so the two labels keep 52 px */
+  if (d.lower && metaLabels.heart && Math.abs(p.y - metaLabels.heart.left.y) < 0.03) {
+    const r = organRect(d.anchor);
+    p.y = metaLabels.heart.left.y + 0.045;
+    if (r) p.x = side === 'a' ? r.x + r.w * 0.25 : r.x + r.w * 0.75;
+  }
+  return p;
+}
+const doorHref = (id: 'general' | 'women') => site.routes.path(`door:${id}`, site.lang);
+/** a label's link: its care page while switched on; the door page while the page does not exist yet; null = drawn no more */
+function hrefOf(d: Def, door: 'general' | 'women'): string | null {
+  if (!d.care) return doorHref(door);
+  const page = site.care.pages.find((p) => p.id === d.care);
+  if (!page) return doorHref(door);
+  return careVisible(site, page) ? site.routes.path(`care:${page.id}`, site.lang) : null;
+}
+const H0 = 800;   // the band figure's height at 1920 × 1080: the server's label layout (the page redraws it on resize)
+const pre = roles.map((role) => {
+  const g = GROUPS[role];
+  const withLinks = (list: Def[]) => list.map((d) => ({ d, href: hrefOf(d, g.door) })).filter((x) => x.href !== null) as { d: Def; href: string }[];
+  const all = withLinks(g.labels).map((x) => ({ ...x, a: anchorOf(x.d, g.side) }));
+  const onFigure = all.filter((x) => x.a);
+  /* labels whose organ the picture does not show become chips beside the others (plan §10.1) */
+  const chips = [...all.filter((x) => !x.a).map((x) => ({ d: x.d, href: x.href, organs: x.d.organs.filter((o) => organNames.has(o)) })),
+    ...withLinks(g.chips).map((x) => ({ ...x, organs: [] as string[] }))];
+  const specs: LabelSpec[] = onFigure.map((x) => ({ key: x.d.key, ax: x.a!.x, ay: x.a!.y }));
+  return { role, g, onFigure, chips, specs };
+});
+/* both doctors' heading rows at one height; each column fills downward (body-figure.ts, layoutBand) */
+const band = layoutBand(pre.map((x) => ({ side: x.g.side, specs: x.specs, more: x.chips.length })), H0);
+const groups = pre.map(({ role, g, onFigure, chips }, gi) => {
+  const doc = doctorOf(role);
+  const short = doc.name.short[site.lang];
+  const labelKey = (d: Def) => `home:body.${d.organs.length ? 'labels' : 'chips'}.${role}.${d.key}`;
+  const lay = band[gi]!;
+  return {
+    role, side: g.side, short, initials: doc.initials,
+    head: site.t('home:body.doorRow', { doctor: short, door: site.care.doors.find((x) => x.id === g.door)!.title[site.lang] }),
+    doorHref: doorHref(g.door),
+    fact: role === 'physician'
+      ? site.t(site.switches.children === false ? 'home:body.facts.physicianAdults' : 'home:body.facts.physician')
+      : site.t('home:body.facts.gynaecologist'),
+    labels: onFigure.map((x, i) => {
+      const p = lay.placed[i]!;
+      return {
+        key: x.d.key, href: x.href, text: site.t(labelKey(x.d)), organs: x.d.organs.filter((o) => organNames.has(o)),
+        ax: x.a!.x, ay: x.a!.y,
+        style: `--y:${p.y}px;--x:${p.x}px;--ax:${p.ax}px;--ay:${p.ay}px;--len:${p.len}px;--ang:${p.ang}deg`,
+      };
+    }),
+    chips: chips.map((c) => ({ key: c.d.key, href: c.href, text: site.t(labelKey(c.d)), organs: c.organs })),
+    groupStyle: `--xc:${lay.col}px;--hy:${lay.hy}px;--my:${lay.my}px`,
+  };
+});
+/* the labels' reveal order on the stage (§8 T stage 5), top to bottom on each side, Dr. Arjun's side first: his
+   heading, his labels, his other problems; her heading, her other problems, her labels */
+let li = 0;
+const order = groups.map((g) => {
+  const head = li++;
+  const before = g.side === 'm' ? li++ : -1;     // Dr. Meera's other problems sit straight under her heading
+  const labels = [...g.labels].sort((a, b) => a.ay - b.ay).map((l) => ({ key: l.key, i: li++ }));
+  const more = before >= 0 ? before : li++;
+  return { head, labels: Object.fromEntries(labels.map((x) => [x.key, x.i])), more };
+});
+const seeCare = site.t('home:body.seeCare');
+const title = site.rich('home:body.title');
+---
+<link rel="preload" as="image" type="image/avif" imagesrcset={srcset(bare, 'avif')} imagesizes={SIZES} fetchpriority="high" />
+<div class="hb" data-hb data-doctors={roles.length} style={rootVars}>
+  <script is:inline>/* the stage or the plain sections, decided once at first paint: the full tier, full motion and scroll-driven animations (a later frame-rate tier change keeps the layout; reduced motion still ends it) */(function(){var d=document.documentElement,h=document.currentScript&&document.currentScript.parentElement;var c=window.CSS;if(h&&d.getAttribute('data-tier')==='full'&&d.getAttribute('data-motion')==='full'&&c&&c.supports&&c.supports('animation-timeline','view()'))h.setAttribute('data-mode','stage')})();</script>
+  <div class="hb-track">
+    <div class="hb-stage">
+      <section class="va-section va-band band--porcelain hb-hero" aria-labelledby="hb-h1">
+        <LivingGround site={site} />
+        <div class="hb-hero-in">
+          <div class="hb-words">
+            <h1 id="hb-h1" class="hb-h1">{headline.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h1>
+            <p class="hb-place"><Icon name="map-pin" size="sm" /><span>{site.t('home:hero.place')}</span></p>
+            <p class="hb-emg">
+              <span class="hb-emg-dot" aria-hidden="true"></span>
+              <span class="hb-emg-t">{site.t('emergency.chipLabel')}</span>
+              <a href={telHref(site, em.general)} aria-label={site.t('actions.callEmergency')}>{em.general}</a>
+              <span aria-hidden="true">·</span>
+              <a href={telHref(site, em.ambulance)} aria-label={site.t('actions.callAmbulance')}>{em.ambulance}</a>
+            </p>
+            <ul class="hb-docs" role="list">
+              {roles.map((role) => {
+                const d = doctorOf(role);
+                return (
+                  <li>
+                    <a class={`hb-doc hb-doc--${role}`} href={`#dc-${role}-name`} data-doc={`dc-${role}-name`}>
+                      <span class="hb-med" aria-hidden="true">{d.initials}</span>
+                      <span class="hb-doc-t">
+                        <span class="hb-doc-n">{d.name.full[site.lang]}</span>
+                        <span class="hb-doc-r">{site.t(`home:hero.role.${role}`)}</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            {book && (
+              <div class="hb-acts">
+                <Button href={book.href} label={book.label} icon={book.kind === 'book' ? undefined : icons[book.kind]} data-book={book.kind === 'book' ? '' : undefined} />
+              </div>
+            )}
+          </div>
+          <div class="hb-case">
+            <span class="hb-case-shadow" aria-hidden="true"></span>
+            <div class="hb-case-in">
+              <span class="hb-case-lamp" aria-hidden="true"></span>
+              <span class="hb-case-lift" aria-hidden="true"></span>
+              <div class="hb-case-fig" style={caseFigStyle}><BodyFigure site={site} when="plain" sizes={SIZES} /></div>
+              <span class="hb-case-glass" aria-hidden="true"></span>
+            </div>
+            <span class="hb-case-rim" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="va-section va-band band--deep hb-band" aria-labelledby="hb-h2" data-enter="hb">
+        <Seam to="deep" class="hb-seam" />
+        <span class="hb-shadow" aria-hidden="true"></span>
+        <div class="hb-plate">
+          <span class="hb-pl-lamp" aria-hidden="true"></span>
+          <span class="hb-pl-lift" aria-hidden="true"></span>
+          <div class="hb-fig">
+            <div class="hb-crop" style={cropStyle}><BodyFigure site={site} when="stage" labelled hits sizes={SIZES} class="hb-bf" /></div>
+          </div>
+          <span class="hb-pl-glass" aria-hidden="true"></span>
+          <span class="hb-pl-rim" aria-hidden="true"></span>
+        </div>
+        <h2 id="hb-h2" class="hb-h2">{title.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h2>
+        <div class={`hb-frame hb-frame--${groups.length}`}>
+          {groups.map((g, gi) => (
+            <div class={`hb-group hb-group--${g.side} hb-group--${g.role}`} style={g.groupStyle} role="group" aria-labelledby={`hb-g-${g.role}`}>
+              <div class="hb-head" style={`--li:${order[gi]!.head}`}>
+                <a class="hb-door" href={g.doorHref} id={`hb-g-${g.role}`}>
+                  <span class="hb-disc" aria-hidden="true">{g.initials}</span>
+                  <span class="hb-door-t">{g.head}</span>
+                  <Icon name="arrow-right" size="sm" class="hb-door-go" />
+                </a>
+                <span class="hb-fact">{g.fact}</span>
+              </div>
+              <div class="hb-list">
+                <ul class="hb-ls" role="list">
+                  {g.labels.map((l) => (
+                    <li class="hb-l" style={`${l.style};--li:${order[gi]!.labels[l.key]}`} data-ax={l.ax} data-ay={l.ay} data-key={l.key}>
+                      <span class="hb-dot" aria-hidden="true"></span>
+                      <span class="hb-ptr" aria-hidden="true"></span>
+                      <a class="hb-chip" href={l.href} data-organs={l.organs.join(' ')}>
+                        <span class="hb-chip-dot" aria-hidden="true"></span>
+                        <span class="hb-chip-t">{l.text}</span>
+                        <span class="hb-card" aria-hidden="true">
+                          <span class="hb-card-t">{l.text}</span>
+                          <span class="hb-card-d">{g.short}</span>
+                          <span class="hb-card-go">{seeCare}<Icon name="arrow-right" size="sm" /></span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <ul class="hb-more" role="list" style={`--li:${order[gi]!.more}`}>
+                  {g.chips.map((c) => (
+                    <li class="hb-m">
+                      <a class={`hb-chip${c.organs.length ? '' : ' hb-chip--plain'}`} href={c.href} data-organs={c.organs.join(' ')}>
+                        <span class="hb-chip-dot" aria-hidden="true"></span>
+                        <span class="hb-chip-t">{c.text}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
+        <span class="hb-lamp" aria-hidden="true"></span>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* the page side: the stage's number where CSS cannot write it, the label layout on resize, organ lighting from the
+     labels and chips (a finger lights while pressed), keyboard focus that brings the open band (or the hero) into
+     view, the doctor rows, the examination lamp. No layout is read per scroll frame. */
+  import { setupBodyFigure, layoutBand, type BodyFigureHandle } from '../art/body-figure';
+  import { env, onEnvChange, ready, $$ } from '../../scripts/env';
+
+  const TALL = matchMedia('(min-width: 1200px) and (min-height: 760px)');
+  const docEl = document.documentElement;
+  const isStage = (root: HTMLElement): boolean => TALL.matches && root.dataset.mode === 'stage';
+  const behaviour = (): ScrollBehavior => (docEl.dataset.motion === 'reduce' ? 'auto' : 'smooth');
+  const organsOf = (el: Element | null): string[] => ((el as HTMLElement | null)?.dataset.organs ?? '').split(' ').filter(Boolean);
+
+  function setup(root: HTMLElement): void {
+    if (root.dataset.hbWired) return;
+    root.dataset.hbWired = '1';
+    const track = root.querySelector<HTMLElement>('.hb-track')!;
+    const band = root.querySelector<HTMLElement>('.hb-band')!;
+    const frame = root.querySelector<HTMLElement>('.hb-frame')!;
+    const words = root.querySelector<HTMLElement>('.hb-words')!;
+    const lamp = root.querySelector<HTMLElement>('.hb-lamp');
+    const figs = $$('[data-bf]', root).map((el) => setupBodyFigure(el));
+    const bandFigEl = root.querySelector<HTMLElement>('.hb-plate [data-bf]');
+    const bandFig: BodyFigureHandle | null = bandFigEl ? setupBodyFigure(bandFigEl) : null;
+
+    /* timeline B: the chips fade up in reading order */
+    $$('.hb-head, .hb-chip', band).forEach((el, i) => el.style.setProperty('--ci', String(i)));
+
+    /* a layout change mid-assembly shows the other copy settled (it never replays or hides) */
+    let stageNow = isStage(root);
+    const modeChange = (): void => {
+      if (env.reduce) delete root.dataset.mode;
+      const s = isStage(root);
+      if (s !== stageNow) { stageNow = s; figs.forEach((f) => f.settle()); }
+      place();
+    };
+    TALL.addEventListener('change', modeChange);
+    onEnvChange(modeChange);
+
+    /** screens scrolled since the track's top met the screen's top (read on demand, never per frame) */
+    const sNow = (): number => -track.getBoundingClientRect().top / window.innerHeight;
+    const trackTop = (): number => track.getBoundingClientRect().top + window.scrollY;
+
+    /* the labels at the height of their organs, for the figure's real size (both headings at one height) */
+    const place = (): void => {
+      if (!TALL.matches) return;
+      const H = frame.offsetHeight;
+      if (!H) return;
+      const gs = $$('.hb-group', frame).map((g) => ({ g, lis: $$('.hb-l', g), side: g.classList.contains('hb-group--a') ? ('a' as const) : ('m' as const) }));
+      const out = layoutBand(gs.map(({ g, lis, side }) => ({
+        side, more: $$('.hb-m', g).length,
+        specs: lis.map((li) => ({ key: li.dataset.key ?? '', ax: Number(li.dataset.ax), ay: Number(li.dataset.ay) })),
+      })), H);
+      gs.forEach(({ g, lis }, k) => {
+        const lay = out[k]!;
+        lay.placed.forEach((p, i) => {
+          const st = lis[i]!.style;
+          st.setProperty('--y', `${p.y}px`); st.setProperty('--x', `${p.x}px`);
+          st.setProperty('--ax', `${p.ax}px`); st.setProperty('--ay', `${p.ay}px`);
+          st.setProperty('--len', `${p.len}px`); st.setProperty('--ang', `${p.ang}deg`);
+        });
+        g.style.setProperty('--xc', `${lay.col}px`);
+        g.style.setProperty('--hy', `${lay.hy}px`);
+        g.style.setProperty('--my', `${lay.my}px`);
+      });
+    };
+    new ResizeObserver(place).observe(frame);
+    place();
+
+    /* organ lighting: pointing at or focusing a label or chip lights its organ; a finger lights it while pressed */
+    const lightFor = (chip: Element | null): void => {
+      const names = organsOf(chip);
+      bandFig?.light(names.length ? names : null);
+      if (names.includes('heart')) bandFig?.flow();
+    };
+    frame.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch') return;
+      const c = (e.target as Element).closest('.hb-chip');
+      if (c) lightFor(c);
+    });
+    frame.addEventListener('pointerout', (e) => {
+      if (e.pointerType === 'touch') return;
+      const c = (e.target as Element).closest('.hb-chip');
+      const to = e.relatedTarget as Node | null;
+      if (!c || (to && c.contains(to))) return;
+      const f = document.activeElement?.closest?.('.hb-chip') ?? null;
+      lightFor(f && frame.contains(f) ? f : null);
+    });
+    frame.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      const c = (e.target as Element).closest<HTMLElement>('.hb-chip');
+      if (!c) return;
+      c.classList.add('is-press');
+      lightFor(c);
+      const end = (): void => {
+        c.classList.remove('is-press');
+        lightFor(null);
+        c.removeEventListener('pointerup', end); c.removeEventListener('pointercancel', end); c.removeEventListener('pointerleave', end);
+      };
+      c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end); c.addEventListener('pointerleave', end);
+    });
+    frame.addEventListener('focusin', (e) => {
+      lightFor((e.target as Element).closest('.hb-chip'));
+      /* on the stage, a keyboard visitor reaching the labels before the band has opened is taken to the open band */
+      if (stageNow && sNow() < 0.78) window.scrollTo({ top: trackTop() + window.innerHeight, behavior: behaviour() });
+    });
+    frame.addEventListener('focusout', (e) => { if (!frame.contains(e.relatedTarget as Node | null)) lightFor(null); });
+    words.addEventListener('focusin', () => { if (stageNow && sNow() > 0.3) window.scrollTo({ top: trackTop(), behavior: behaviour() }); });
+    /* pointing at an organ on the figure brightens its labels */
+    bandFigEl?.addEventListener('bf:organ', (e) => {
+      const names = new Set((e as CustomEvent<{ organs: string[] }>).detail.organs);
+      $$('.hb-chip', frame).forEach((c) => c.classList.toggle('is-near', organsOf(c).some((o) => names.has(o))));
+    });
+
+    /* the doctor rows: a smooth scroll to that doctor's card; focus moves to its heading */
+    $$('.hb-doc', root).forEach((a) => a.addEventListener('click', (e) => {
+      const h = document.getElementById(a.dataset.doc ?? '');
+      if (!h) return;
+      e.preventDefault();
+      if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+      h.scrollIntoView({ behavior: behaviour(), block: 'start' });
+      h.focus({ preventScroll: true });
+    }));
+
+    /* the examination lamp follows a mouse across the band (tall laptops, the full tier, once the band is open) */
+    if (lamp) {
+      let pending: PointerEvent | null = null, raf = 0;
+      const draw = (): void => {
+        raf = 0;
+        const e = pending; pending = null;
+        if (!e) return;
+        if (!TALL.matches || !env.pointerFx || (stageNow && sNow() < 0.6)) { band.classList.remove('is-lamp'); return; }
+        const r = band.getBoundingClientRect();
+        lamp.style.transform = `translate(${(e.clientX - r.left).toFixed(1)}px, ${(e.clientY - r.top).toFixed(1)}px)`;
+        band.classList.add('is-lamp');
+      };
+      band.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; pending = e; if (!raf) raf = requestAnimationFrame(draw); });
+      band.addEventListener('pointerleave', () => band.classList.remove('is-lamp'));
+    }
+  }
+  ready(() => $$('[data-hb]').forEach(setup));
+</script>
+
+<style is:global>
+  /* ======================================================================================================
+     Shared values. The doctors' colours: Dr. Arjun indigo, Dr. Meera rose (tint, text, and the deep-field dot).
+     ====================================================================================================== */
+  .hb { --hb-a-tint: #DCE4F5; --hb-a-ink: #1F2F5E; --hb-a-deep: #9DB2E6; --hb-m-tint: #F6DDE3; --hb-m-ink: #7A2F42; --hb-m-deep: #F0A9B8;
+    --hb-side: var(--gutter); position: relative; }
+  .hb-track, .hb-stage { position: relative; }
+
+  /* ---------- the hero ---------- */
+  .hb-hero.va-band { padding-block: 20px 64px; overflow: clip; }
+  .hb-hero.va-section { --lp-1: rgb(236 172 156 / 0.40); --lp-2: rgb(164 196 240 / 0.44); }
+  [data-theme="night"] .hb-hero.va-section { --lp-1: rgb(235 160 150 / 0.18); --lp-2: rgb(128 160 230 / 0.19); }
+  .hb-hero > .va-living { --lp-edge: 1; }
+  .hb-hero > .va-living .lg-pool--1 { width: 150%; height: 64%; left: -70%; top: -12%; }
+  .hb-hero > .va-living .lg-pool--2 { width: 160%; height: 70%; right: -72%; left: auto; bottom: -8%; }
+  .hb-hero-in { position: relative; z-index: 1; width: min(var(--content), 100% - 2 * var(--hb-side)); margin-inline: auto; display: grid; }
+  .hb-words { display: grid; justify-items: start; align-content: center; position: relative; z-index: 2; }
+  .hb-h1 { font-family: var(--font-display); font-weight: var(--wght-display); font-size: var(--fs-hero); line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-display); color: var(--ink); font-variation-settings: 'opsz' 60; text-wrap: balance; max-width: 11.2em; margin: 0; }
+  .hb-h1:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
+  .hb-place { margin: 14px 0 0; display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-body); line-height: 1.4; font-weight: 500; color: var(--ink-soft); }
+  .hb-place > svg { flex: none; color: var(--artery); }
+  [data-theme="night"] .hb-place > svg { color: var(--artery-bright); }
+  /* the emergency chip (phones only: on laptops the top line carries the numbers): chunk 04's quiet outlined chip */
+  .hb-emg { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; min-height: 36px; padding: 0 14px 0 12px; border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--paper) 55%, transparent); color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.2; font-weight: 600;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 20%, transparent); font-variant-numeric: tabular-nums lining-nums; }
+  .hb-emg-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--artery-bright); }
+  [data-theme="night"] .hb-emg-dot { background: var(--artery); }
+  .hb-emg-t { margin-right: 2px; }
+  .hb-emg a { position: relative; color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklab, var(--ink) 45%, transparent); text-underline-offset: 0.22em; }
+  .hb-emg a::after { content: ''; position: absolute; inset: -12px -10px; }
+  .hb-emg:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+  /* the doctor rows: a porcelain initials medallion, the name, the role; each a link to that doctor's card below */
+  .hb-docs { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+  .hb-doc { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 2px 10px 2px 2px; margin-left: -2px; border-radius: var(--r-pill);
+    color: var(--ink); text-decoration: none; transition: background-color 200ms var(--ease-out); }
+  .hb-med { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-family: var(--font-display);
+    font-size: 15px; font-weight: 600; letter-spacing: 0.02em; background: linear-gradient(180deg, #FFFFFF, #F3EEE6);
+    box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgb(21 34 43 / 0.10), 0 0 0 1px rgb(21 34 43 / 0.08), var(--sh-contact); }
+  .hb-doc--physician .hb-med { color: var(--hb-a-ink); }
+  .hb-doc--gynaecologist .hb-med { color: var(--hb-m-ink); }
+  [data-theme="night"] .hb-med { background: linear-gradient(180deg, #2A3350, #222A42); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(157 178 230 / 0.16), var(--sh-contact); }
+  [data-theme="night"] .hb-doc--physician .hb-med { color: var(--hb-a-deep); }
+  [data-theme="night"] .hb-doc--gynaecologist .hb-med { color: var(--hb-m-deep); }
+  .hb-doc-t { display: grid; gap: 1px; }
+  .hb-doc-n { font-size: var(--fs-ui); font-weight: var(--wght-name); line-height: 1.25; }
+  .hb-doc-r { font-size: var(--fs-small); line-height: 1.3; color: var(--ink-soft); }
+  @media (hover: hover) { .hb-doc:hover { background: color-mix(in oklab, var(--paper) 70%, transparent); } .hb-doc:hover .hb-doc-n { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; } }
+  .hb-acts { display: none; margin-top: 36px; }
+
+  /* the lit arched case (plain layouts): deep ground lifted around the figure, a lamp from the top, glass, a warm rim,
+     a long soft shadow onto the page. The arch: radius half the width (36% of a 0.72-wide case's height) */
+  .hb-case { --hb-arch: 50% 50% 28px 28px / 36% 36% 28px 28px; position: relative; aspect-ratio: 0.72; width: 100%; margin-top: 28px; }
+  .hb-case-shadow, .hb-case-in, .hb-case-rim { position: absolute; inset: 0; border-radius: var(--hb-arch); }
+  .hb-case-shadow { box-shadow: 0 40px 80px rgb(27 33 53 / 0.18), 0 6px 14px rgb(27 33 53 / 0.10); }
+  .hb-case-in { overflow: hidden; isolation: isolate; background-color: var(--deep-band-a);
+    background-image: url("/textures/grain-deep.webp"), linear-gradient(180deg, var(--deep-band-a) 0%, var(--deep-band-b) 100%);
+    background-size: var(--grain-size) var(--grain-size), 100% 100%; }
+  .hb-case-lamp, .hb-case-lift, .hb-case-glass, .hb-pl-lamp, .hb-pl-lift, .hb-pl-glass, .hb-pl-rim { position: absolute; pointer-events: none; }
+  .hb-case-lamp { inset: 0; background: radial-gradient(70% 46% at 50% 0%, var(--hb-lamp), transparent 100%); }
+  .hb-case-lift { inset: 0; background: radial-gradient(62% 52% at 50% 46%, var(--hb-lift), transparent 100%); }
+  .hb-case-glass { inset: 0; background: linear-gradient(90deg, transparent 11%, rgb(255 255 255 / 0.05) 16%, rgb(255 255 255 / 0.05) 23%, transparent 28%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 18%); }
+  .hb-case-rim { box-shadow: inset 0 0 0 1.5px var(--hb-rim); pointer-events: none; }
+  .hb-case-fig { position: absolute; }
+  .hb, [data-theme="day"] .hb { --hb-lamp: rgb(240 196 150 / 0.22); --hb-lift: rgb(150 170 228 / 0.16); --hb-rim: rgb(250 236 216 / 0.78); }
+  [data-theme="night"] .hb { --hb-lamp: rgb(170 190 240 / 0.24); --hb-lift: rgb(74 90 146 / 0.62); --hb-rim: rgb(214 222 244 / 0.42); }
+  html[data-motion="full"] .hb-case-lamp, html[data-motion="full"] .hb-pl-lamp { animation: hb-lamp-in 500ms var(--ease-out) both; }
+  @keyframes hb-lamp-in { from { opacity: 0.5; } to { opacity: 1; } }
+
+  /* ---------- the band (phone first) ---------- */
+  .hb-band { position: relative; z-index: 2; overflow-x: clip; }
+  .hb-band > .hb-seam { position: absolute; left: 0; right: 0; top: 0; margin: 0; translate: 0 -100%; }
+  .hb-shadow, .hb-pl-glass, .hb-pl-rim, .hb-lamp, .hb-pl-lift { display: none; }
+  .hb-plate { position: relative; justify-self: stretch; display: grid; justify-items: center; }
+  .hb-pl-lamp { left: 50%; top: -72px; width: min(900px, 160%); height: 520px; translate: -50% 0;
+    background: radial-gradient(closest-side, var(--hb-lamp), transparent 100%); }
+  .hb-band { display: grid; justify-items: center; padding-inline: var(--hb-side); }
+  .hb-h2 { order: -1; margin: 0; text-align: center; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-section);
+    line-height: var(--lh-head); letter-spacing: var(--tracking-head); color: var(--ink); }
+  .hb-h2 .w-life { color: var(--deep-life); }
+  .hb-h2:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
+  .hb-fig { position: relative; margin-top: 28px; width: 74%; max-width: 360px; }
+  /* the phone crop (chunk 04's): the same files, clipped; the arms and the cut fade into the band */
+  .hb-crop { position: relative; aspect-ratio: var(--hb-crop-ar); overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, #000 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, #000 86%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .hb-crop > .bf { position: absolute; left: var(--hb-crop-l); top: var(--hb-crop-t); width: var(--hb-crop-w); }
+  .hb-frame { width: 100%; max-width: 560px; margin-top: 32px; display: grid; gap: 28px; }
+  .hb-group { display: grid; gap: 12px; justify-items: start; }
+  .hb-head { display: grid; gap: 10px; justify-items: start; }
+  .hb-door { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--deep-ink); text-decoration: none; font-size: var(--fs-ui); font-weight: 600; line-height: 1.25; }
+  .hb-door-go { flex: none; color: var(--deep-link); transition: transform 200ms var(--ease-out); }
+  @media (hover: hover) { .hb-door:hover .hb-door-t { text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; } .hb-door:hover .hb-door-go { transform: translateX(3px); } }
+  .hb-disc { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-family: var(--font-display); font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em; }
+  .hb-group--a .hb-disc { background: var(--hb-a-tint); color: var(--hb-a-ink); }
+  .hb-group--m .hb-disc { background: var(--hb-m-tint); color: var(--hb-m-ink); }
+  .hb-fact { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: var(--r-pill); font-size: var(--fs-small); line-height: 1.25;
+    color: var(--deep-ink-soft); background: rgb(255 255 255 / 0.09); }
+  .hb-fact:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+  .hb-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hb-ls, .hb-more { display: contents; list-style: none; margin: 0; padding: 0; }
+  .hb-l, .hb-m { display: block; }
+  .hb-dot, .hb-ptr, .hb-card { display: none; }
+  /* a glass chip: the doctor's dot, the words; a link to the care page */
+  .hb-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border-radius: 12px;
+    color: var(--deep-ink); text-decoration: none; font-size: var(--fs-chip); font-weight: 500; line-height: 1.2; letter-spacing: var(--tracking-label);
+    background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.10);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out); }
+  .hb-chip:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-chip-hi); }
+  .hb-chip-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+  .hb-group--a .hb-chip-dot { background: var(--hb-a-deep); }
+  .hb-group--m .hb-chip-dot { background: var(--hb-m-deep); }
+  .hb-chip--plain .hb-chip-dot { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.55; }
+  .hb-chip:is(:hover, :focus-visible, .is-near, .is-press) { background: rgb(255 255 255 / 0.20); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.16); }
+  [data-theme="night"] .hb-chip { background: rgb(255 255 255 / 0.15); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.12); }
+  .hb-bf .bf-hits { display: none; }
+
+  /* timeline B: the band arrives on its own (the sheet rises, the figure settles, the chips fade up in reading order) */
+  .hb-band[data-enter].is-pre { opacity: 1; transform: translateY(40px); }
+  .hb-band[data-enter].is-in { opacity: 1; transform: none; transition: transform 600ms var(--ease-out); }
+  .hb-band.is-pre .hb-fig { opacity: 0.6; transform: scale(0.97); }
+  .hb-band.is-in .hb-fig { transition: opacity 700ms var(--ease-out) 100ms, transform 700ms var(--ease-out) 100ms; }
+  .hb-band.is-pre :is(.hb-head, .hb-chip) { opacity: 0.5; transform: translateY(10px); }
+  .hb-band.is-in :is(.hb-head, .hb-chip) { transition: opacity 420ms var(--ease-out) calc(300ms + var(--ci, 0) * 30ms), transform 420ms var(--ease-out) calc(300ms + var(--ci, 0) * 30ms), background-color 200ms, box-shadow 200ms; }
+  /* timeline D (plain layouts): the figure steps back whole as the doctors' sheet rises; the lamp eases */
+  @supports (animation-timeline: view()) {
+    html[data-motion="full"] .hb-band { view-timeline: --hb-band block; }
+    html[data-motion="full"] .hb-band .hb-crop { animation: hb-step linear both; animation-timeline: --hb-band; animation-range: exit 0% exit 100%; }
+    html[data-motion="full"] .hb-band .hb-pl-lamp { animation: hb-lamp-in 500ms var(--ease-out) both, hb-lamp-back linear both; animation-timeline: auto, --hb-band; animation-range: normal, exit 0% exit 100%; }
+  }
+  @keyframes hb-step { from { transform: none; } to { transform: scale(0.98); } }
+  @keyframes hb-lamp-back { from { opacity: 1; } to { opacity: 0.7; } }
+
+  /* ---------- tablets and laptops (≥ 760): the case beside the words ---------- */
+  @media (min-width: 760px) {
+    .hb-hero.va-band { padding-block: 42px 72px; }
+    .hb-hero > .va-living .lg-pool--1 { width: min(1180px, 70%); height: 118%; left: -16%; top: -26%; }
+    .hb-hero > .va-living .lg-pool--2 { width: min(1280px, 76%); height: 124%; right: -18%; left: auto; bottom: -30%; }
+    .hb { --hb-cH: min(860px, 100svh - 200px, (100vw - 2 * var(--hb-side)) * 0.5 / 0.72); }
+    .hb-hero-in { grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; align-items: center; }
+    .hb-case { margin-top: 0; width: calc(var(--hb-cH) * 0.72); height: var(--hb-cH); }
+    .hb-place { margin-top: 28px; gap: 10px; font-size: var(--fs-lead); }
+    .hb-emg { display: none; }
+    .hb-docs { margin-top: 36px; gap: 12px; }
+    .hb-med { width: 48px; height: 48px; font-size: 17px; }
+    .hb-acts { display: flex; }
+  }
+
+  /* ---------- the short laptop's band: the figure on the left half, the doctors' chip lists on the right ---------- */
+  @media (min-width: 760px) {
+    .hb-band { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 48px; align-items: start;
+      width: 100%; padding-inline: max(var(--hb-side), (100% - var(--content)) / 2); justify-items: stretch; }
+    .hb-plate { grid-column: 1; grid-row: 1 / span 2; display: grid; justify-items: center; align-self: center; }
+    .hb-fig { margin: 0; width: auto; max-width: none; height: min(640px, 100svh - 200px); aspect-ratio: 2 / 3; }
+    .hb-crop { aspect-ratio: 2 / 3; height: 100%; -webkit-mask-image: none; mask-image: none; overflow: visible; }
+    .hb-crop > .bf { left: 0; top: 0; width: 100%; }
+    .hb-h2 { grid-column: 2; grid-row: 1; order: 0; text-align: left; align-self: end; }
+    .hb-frame { grid-column: 2; grid-row: 2; max-width: none; margin-top: 36px; align-self: start; }
+  }
+
+  /* ---------- tall laptops (≥ 1200 × 760): the composition of §7.1/§7.2 (both the stage and its plain copy) ---------- */
+  @media (min-width: 1200px) and (min-height: 760px) {
+    .hb { --hb-colW: min(var(--content), 100cqw - 2 * var(--hb-side)); --hb-cH: min(860px, 100cqh - 200px); --hb-cW: calc(var(--hb-cH) * 0.72);
+      --hb-cT: 150px; --hb-cR: calc(50cqw + var(--hb-colW) / 2); --hb-cL: calc(var(--hb-cR) - var(--hb-cW)); --hb-Fb: calc(var(--hb-cH) * var(--hb-kb)); }
+    /* the plain copy: the hero as a section whose case sits 150 px from the page's top */
+    .hb-hero.va-band { padding-block: 42px 96px; }
+    .hb-hero-in { grid-template-columns: minmax(0, 1fr) auto; }
+    .hb-case { width: calc(min(860px, 100svh - 200px) * 0.72); height: min(860px, 100svh - 200px); }
+    /* the words against the case: the space that sat under Book is shared out between the groups (and the doctor rows
+       grow a step), so the column spans the case's height evenly, centred on it (no sub-line, no second button) */
+    .hb-place { margin-top: clamp(28px, 3.4svh, 40px); }
+    .hb-docs { margin-top: clamp(40px, 6.4svh, 76px); gap: clamp(12px, 1.9svh, 20px); }
+    .hb-doc { gap: 16px; }
+    .hb-med { width: 56px; height: 56px; font-size: 19px; }
+    .hb-doc-n { font-size: 1.1875rem; }
+    .hb-doc-r { font-size: var(--fs-ui); }
+    .hb-acts { margin-top: clamp(40px, 6.4svh, 76px); }
+    /* the band: H2 at 132 px, the figure from 220 px, labels at both sides (the side means the doctor) */
+    .hb-band { display: block; height: 100svh; min-height: 760px; padding: 0; container-type: size; }
+    .hb-band > :is(.hb-plate, .hb-h2, .hb-frame) { align-self: normal; justify-self: normal; }
+    .hb-plate { position: absolute; inset: 0; display: block; }
+    .hb-pl-lamp { left: 50cqw; top: -10%; width: min(1100px, 70cqw); height: 70cqh; translate: -50% 0; }
+    .hb-fig { position: absolute; left: calc(50cqw - var(--hb-Fb) / 3); top: 220px; width: calc(var(--hb-Fb) * 2 / 3); height: var(--hb-Fb); margin: 0; max-width: none; }
+    .hb-crop { position: absolute; inset: 0; aspect-ratio: auto; height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .hb-crop > .bf { position: absolute; left: 0; top: 0; width: 100%; }
+    .hb-h2 { position: absolute; left: 0; right: 0; top: 132px; z-index: 3; font-size: var(--fs-section); text-align: center; }
+    .hb-frame { position: absolute; z-index: 3; left: calc(50cqw - var(--hb-Fb) / 3); top: 220px; width: calc(var(--hb-Fb) * 2 / 3); height: var(--hb-Fb);
+      max-width: none; margin: 0; display: block; }
+    .hb-group { position: absolute; inset: 0; display: block; }
+    /* the frame lies over the figure: only its links take the pointer (the organs under it stay pointable) */
+    .hb-frame { pointer-events: none; }
+    .hb-frame a { pointer-events: var(--hb-pe, auto); }
+    .hb-head { position: absolute; top: var(--hy); translate: 0 -100%; width: max-content; max-width: min(460px, calc(var(--hb-colW) / 2 - var(--hb-Fb) / 3 + var(--xc))); }
+    .hb-group--a .hb-head { right: calc(100% - var(--xc)); justify-items: end; }
+    .hb-group--m .hb-head { left: var(--xc); justify-items: start; max-width: min(460px, calc(var(--hb-colW) / 2 + var(--hb-Fb) / 3 - var(--xc))); }
+    .hb-list { display: block; }
+    .hb-ls { display: block; }
+    .hb-l { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+    .hb-l:has(.hb-chip:is(:hover, :focus-visible)) { z-index: 4; }
+    .hb-dot { display: block; position: absolute; left: var(--ax); top: var(--ay); width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+      box-shadow: 0 0 0 2px rgb(255 255 255 / 0.6), 0 1px 3px rgb(10 16 40 / 0.4); }
+    .hb-group--a .hb-dot { background: var(--hb-a-deep); }
+    .hb-group--m .hb-dot { background: var(--hb-m-deep); }
+    /* the pointer: straight and neutral, from the organ's dot to its chip (the one functional line here; D-045) */
+    .hb-ptr { display: block; position: absolute; left: var(--ax); top: var(--ay); width: var(--len); height: 1px; margin-top: -0.5px; transform-origin: 0 50%;
+      transform: rotate(var(--ang)); background: rgb(255 255 255 / 0.62); box-shadow: 0 0 0 0.5px rgb(12 18 40 / 0.22); } /* line-ok: label pointer */
+    .hb-l > .hb-chip { position: absolute; top: var(--y); translate: 0 -50%; white-space: nowrap; }
+    .hb-group--a .hb-l > .hb-chip { right: calc(0px - var(--x)); }
+    .hb-group--m .hb-l > .hb-chip { left: var(--x); }
+    .hb-more { position: absolute; top: var(--my); display: flex; flex-wrap: wrap; gap: 8px; width: min(460px, calc(var(--hb-colW) / 2 - var(--hb-Fb) / 3 + var(--xc))); }
+    .hb-group--a .hb-more { right: calc(100% - var(--xc)); justify-content: flex-end; }
+    /* Dr. Meera's other problems: one per row, straight under her heading (her labels follow lower, at her organs) */
+    .hb-group--m .hb-more { left: var(--xc); width: min(460px, calc(var(--hb-colW) / 2 + var(--hb-Fb) / 3 - var(--xc)));
+      flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+    .hb-m { display: block; }
+    /* the card a label grows into: the condition, the doctor, "See care →"; outward, above its neighbours */
+    .hb-card { display: grid; gap: 3px; position: absolute; top: -9px; min-width: calc(100% + 18px); padding: 9px 13px 12px; border-radius: 14px;
+      background: rgb(27 40 82 / 0.94); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.14), 0 12px 32px -10px rgb(4 8 24 / 0.6);
+      opacity: 0; transform: scale(0.94); pointer-events: none; z-index: 1; transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); white-space: nowrap; }
+    [data-theme="night"] .hb-card { background: rgb(20 28 60 / 0.96); }
+    .hb-group--a .hb-card { right: -9px; transform-origin: 100% 0; text-align: right; justify-items: end; }
+    .hb-group--m .hb-card { left: -9px; transform-origin: 0 0; text-align: left; justify-items: start; }
+    .hb-card-t { font-size: var(--fs-chip); font-weight: 600; color: var(--deep-ink); padding-inline: 20px 0; }
+    .hb-group--a .hb-card-t { padding: 0 0 0 0; }
+    .hb-group--m .hb-card-t { padding-left: 15px; }
+    .hb-group--a .hb-card-t { padding-right: 1px; }
+    .hb-card-d { font-size: var(--fs-small); color: var(--deep-ink-soft); }
+    .hb-card-go { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--deep-link); }
+    .hb-l > .hb-chip:is(:hover, :focus-visible) .hb-card { opacity: 1; transform: none; transition-duration: 220ms; }
+    .hb-bf .bf-hits { display: block; }
+    .hb-bf .bf-hit { pointer-events: var(--hb-pe, auto); }
+    /* the examination lamp follows the pointer across the band (hero-body.ts; fine pointers, full tier) */
+    .hb-lamp { display: block; position: absolute; left: 0; top: 0; z-index: 2; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(closest-side, rgb(255 238 218 / 0.10), rgb(255 238 218 / 0.04) 55%, transparent 100%); mix-blend-mode: plus-lighter; opacity: 0;
+      transition: opacity 400ms var(--ease-out); will-change: transform; }
+    .hb-band.is-lamp .hb-lamp { opacity: 1; }
+    .hb-band > .hb-seam { display: block; }
+  }
+
+  /* ======================================================================================================
+     STAGE (tall laptop, full tier, full motion, scroll-driven animations): one sticky stage (§8 T and D).
+     ====================================================================================================== */
+  /* Every moving part is its own scroll-driven animation on the track's view timeline (--hbt), so the browser runs
+     them off the main thread (transform, opacity, filter); only the plate's clip-path is sampled per frame.
+     Track progress s (screens since the track's top met the screen's top) maps to the cover range as
+     (s + 1) / 3.5:  s 0 = 28.571%,  0.08 = 30.857%,  0.16 = 33.143%,  0.275 = 36.429%,  0.3 = 37.143%,
+     0.45 = 41.429%,  0.57 = 44.857%,  0.58 = 45.143%,  0.62 = 46.286%,  1.5 = 71.429%,  2.5 = 100%.
+     The opening (s 0.08 → 0.58) uses the site's in-out curve; the labels follow, 0.01 screen apart, all in by
+     s 0.76, so a Page Down or Space (about 0.8 screen) lands on the finished band; the hold lasts to s 1.5. */
+  @media (min-width: 1200px) and (min-height: 760px) {
+    .hb[data-mode="stage"] { margin-top: 0; }
+    html:not(:has(.sf-notice)) .hb[data-mode="stage"] { margin-top: -108px; } /* the track starts at the page's top (under the top line and the header) */
+    .hb[data-mode="stage"] .hb-track { height: 250svh; view-timeline: --hbt block; view-timeline-inset: 0; } /* the whole screen (not the page's scroll padding): s 0 is the page's top, so the words rest centred on the case */
+    .hb[data-mode="stage"] .hb-stage { position: sticky; top: 0; height: 100svh; overflow: clip; container-type: size; contain: layout paint; }
+    .hb[data-mode="stage"] :where(.hb-words, .hb-shadow, .hb-plate, .hb-pl-lift, .hb-pl-glass, .hb-pl-rim, .hb-fig, .hb-h2, .hb-head, .hb-more, .hb-dot, .hb-ptr, .hb-l > .hb-chip) {
+      animation-timeline: --hbt; animation-fill-mode: both; animation-timing-function: linear; animation-duration: auto; }
+    /* the hero on the stage: its words scroll away with the page and fade (stage 1); its case is drawn by the band's plate */
+    .hb[data-mode="stage"] .hb-hero.va-band { position: absolute; inset: 0; padding: 0; overflow: clip; }
+    .hb[data-mode="stage"] .hb-hero-in { position: absolute; inset: 0; width: auto; margin: 0; display: block; }
+    .hb[data-mode="stage"] .hb-words { position: absolute; left: calc(50cqw - var(--hb-colW) / 2); top: calc(var(--hb-cT) + var(--hb-cH) / 2);
+      width: min(640px, calc(var(--hb-cL) - 50cqw + var(--hb-colW) / 2 - 64px)); translate: 0 -50%;
+      animation-name: hb-up, hb-out; animation-range: cover 28.571% cover 71.429%, cover 28.571% cover 37.143%; }
+    .hb[data-mode="stage"] .hb-case { display: none; }
+    /* the band on the stage: transparent over the hero; the plate is the case's ground, opened by its clip-path */
+    .hb[data-mode="stage"] .hb-band { position: absolute; inset: 0; height: auto; min-height: 0; background: none; pointer-events: none; }
+    .hb[data-mode="stage"] .hb-band[data-enter] { opacity: 1; transform: none; transition: none; }
+    .hb[data-mode="stage"] .hb-band > .hb-seam { display: none; }
+    .hb[data-mode="stage"] .hb-plate { pointer-events: auto; background-color: var(--deep-band-a);
+      background-image: url("/textures/grain-deep.webp"), linear-gradient(180deg, var(--deep-band-a) 0%, var(--deep-band-b) 100%);
+      background-size: var(--grain-size) var(--grain-size), 100% 100%;
+      animation-name: hb-open; animation-timing-function: var(--ease-inout); animation-range: cover 30.857% cover 45.143%; }
+    /* the case's own light, shadow, glass and rim stay at the case and fade as the plate opens past it */
+    .hb[data-mode="stage"] :is(.hb-shadow, .hb-pl-lift, .hb-pl-glass, .hb-pl-rim) { display: block; position: absolute; left: var(--hb-cL); top: var(--hb-cT); width: var(--hb-cW); height: var(--hb-cH); }
+    .hb[data-mode="stage"] :is(.hb-shadow, .hb-pl-rim) { border-radius: 50% 50% 28px 28px / 36% 36% 28px 28px; }
+    .hb[data-mode="stage"] .hb-shadow { box-shadow: 0 40px 80px rgb(27 33 53 / 0.18), 0 6px 14px rgb(27 33 53 / 0.10); animation-name: hb-out; animation-range: cover 30.857% cover 36.429%; }
+    .hb[data-mode="stage"] .hb-pl-rim { box-shadow: inset 0 0 0 1.5px var(--hb-rim); animation-name: hb-out; animation-range: cover 30.857% cover 33.143%; }
+    .hb[data-mode="stage"] .hb-pl-lift { background: radial-gradient(62% 52% at 50% 46%, var(--hb-lift), transparent 100%); animation-name: hb-out; animation-range: cover 30.857% cover 36.429%; }
+    .hb[data-mode="stage"] .hb-pl-glass { background: linear-gradient(90deg, transparent 11%, rgb(255 255 255 / 0.05) 16%, rgb(255 255 255 / 0.05) 23%, transparent 28%), linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 18%);
+      animation-name: hb-out; animation-range: cover 30.857% cover 36.429%; }
+    /* the lamp: from above the case to above the band's centre, widening; dims as the band steps back (D) */
+    .hb[data-mode="stage"] .hb-band .hb-pl-lamp { left: calc(var(--hb-cL) + var(--hb-cW) / 2); top: calc(var(--hb-cT) - 4px); width: calc(var(--hb-cW) * 1.4); height: calc(var(--hb-cH) * 0.92);
+      translate: -50% 0; transform-origin: 50% 0;
+      animation: hb-lamp-in 500ms var(--ease-out) both, hb-lamp-go var(--ease-inout) both, hb-lamp-dim linear both;
+      animation-timeline: auto, --hbt, --hbt; animation-duration: 500ms, auto, auto; animation-range: normal, cover 30.857% cover 45.143%, cover 71.429% cover 100%; }
+    /* the figure: laid out at the band's size and place, carried from the case (stages 2–3); then steps back (D) */
+    .hb[data-mode="stage"] .hb-fig { transform-origin: 50% 0; animation-name: hb-carry; animation-timing-function: var(--ease-inout); animation-range: cover 30.857% cover 45.143%; }
+    .hb[data-mode="stage"] .hb-band .hb-crop { animation: hb-step linear both; animation-timeline: --hbt; animation-range: cover 71.429% cover 100%; }
+    /* the H2 (stage 4) and the labels (stage 5): each label's range starts 0.01 screen after the one before */
+    .hb[data-mode="stage"] .hb-h2 { animation-name: hb-rise; animation-timing-function: var(--ease-out); animation-range: cover 41.429% cover 44.857%; }
+    .hb[data-mode="stage"] :is(.hb-head, .hb-more, .hb-dot, .hb-ptr, .hb-l > .hb-chip) {
+      animation-range: cover calc(45.143% + var(--li, 0) * 0.2857%) cover calc(46.571% + var(--li, 0) * 0.2857%); }
+    .hb[data-mode="stage"] :is(.hb-head, .hb-more) { animation-name: hb-label; }
+    .hb[data-mode="stage"] .hb-dot { animation-name: hb-dot; }
+    .hb[data-mode="stage"] .hb-ptr { animation-name: hb-ptr; }
+    .hb[data-mode="stage"] .hb-l > .hb-chip { animation-name: hb-chip; }
+    /* the labels and the organs take the pointer once the labels arrive (s 0.62): nothing hovers while the case opens */
+    .hb[data-mode="stage"] .hb-band { animation: hb-pe linear both; animation-timeline: --hbt; animation-range: cover 46.286% cover 46.4%; }
+    .hb[data-mode="stage"] .hb-band.is-pre .hb-fig { opacity: 1; }
+  }
+  @keyframes hb-up { from { transform: none; } to { transform: translateY(-150cqh); } }
+  @keyframes hb-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes hb-open {
+    from { clip-path: inset(var(--hb-cT) calc(100cqw - var(--hb-cR)) calc(100cqh - var(--hb-cT) - var(--hb-cH)) var(--hb-cL) round calc(var(--hb-cW) / 2) calc(var(--hb-cW) / 2) 28px 28px); }
+    to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
+  @keyframes hb-carry {
+    from { transform: translate(calc(var(--hb-cL) + var(--hb-cW) / 2 - 50cqw), calc(var(--hb-cT) + var(--hb-cH) * (var(--hb-hoff) - var(--hb-ht) * var(--hb-kh)) - 220px)) scale(var(--hb-k)); }
+    to { transform: none; } }
+  @keyframes hb-lamp-go { from { transform: none; } to { transform: translateX(calc(50cqw - var(--hb-cL) - var(--hb-cW) / 2)) translateY(-150px) scale(1.7); } }
+  @keyframes hb-lamp-dim { from { filter: opacity(1); } to { filter: opacity(0.7); } }
+  @keyframes hb-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes hb-label { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes hb-dot { from { opacity: 0; } 33% { opacity: 1; } to { opacity: 1; } }
+  @keyframes hb-ptr { from, 15% { transform: rotate(var(--ang)) scaleX(0); } 70%, to { transform: rotate(var(--ang)) scaleX(1); } }
+  @keyframes hb-chip { from, 45% { opacity: 0; } to { opacity: 1; } }
+  @keyframes hb-pe { from { --hb-pe: none; } to { --hb-pe: auto; } }
+
+  html[data-motion="reduce"] .hb-band[data-enter], html[data-motion="reduce"] .hb-band.is-pre :is(.hb-fig, .hb-head, .hb-chip) { transform: none !important; opacity: 1 !important; transition: none !important; }
+  html[data-motion="reduce"] .hb * { animation: none !important; }
+</style>

@@ -1,0 +1,318 @@
+/* finish.css — the satin and porcelain finish: cards (with the live card's one light), glass in its places, and every
+   button with the owner's hover. The look is the round-2 board's (base.css surfaces, controls.css hover), numbers
+   unchanged; the mechanics are rebuilt for the weight rules (S3 common brief):
+   - only transform and opacity ever animate; each shadow state is drawn once on its own layer and the layers
+     cross-fade by opacity; the lift is a transform;
+   - the streak is a small gradient element moved by transform inside the clipped face;
+   - the border light is a conic ring on a statically masked layer, turned by transform (rotate);
+   - the pointer light on a live card is a fixed-size gradient moved by transform (engines: light.ts, track()).
+   Nothing loops: every effect plays once per approach. */
+
+/* =====================================================================
+   Cards
+   Markup (the ui Card component): <article class="va-card va-sq [va-card--live]">
+     [live only] <span class="vc-fx" aria-hidden="true"><i class="vc-sheen"></i><span class="vc-edge"><i></i></span></span>
+     …content…
+   </article>
+   ===================================================================== */
+.va-card {
+  position: relative; border-radius: var(--r-lg); background-color: var(--paper);
+  /* the catch-light (round 2 shine pass): a 1 px specular line along the top edge, brightest in the middle, with a
+     1 px shade under it by day so the lit lip reads on a white face; then the satin face. No grain on cards (rule 17) */
+  background-image: var(--catch-hi), var(--catch-lo), var(--card-face);
+  background-size: 100% 1px, 100% 1px, 100% 100%; background-position: 0 0, 0 1px, 0 0; background-repeat: no-repeat;
+  box-shadow: var(--sh-card); color: var(--ink); isolation: isolate;
+}
+@supports (corner-shape: squircle) { .va-card.va-sq { border-radius: calc(var(--r, var(--r-lg)) * 1.7); } }
+/* the live card's shadow and light layers take the card's own corner shape, so no round shadow peeks out at the corners */
+@supports (corner-shape: squircle) { .va-card::before, .va-card::after, .vc-fx, .vc-edge { corner-shape: inherit; } }
+
+/* The live card: lift −6 px over 320 ms (back in 220 ms); the shadow grows longer and lighter (a pre-drawn
+   lift shadow fades in over the resting one, which fades out); ONE light: a faint vein-tinted pool under the
+   pointer and the nearest edge lit (vein-mid at .45, fading along about 40% of the edge). Three responses at most. */
+.va-card--live { box-shadow: none; transition: transform var(--dur-card-out) var(--ease-out); }
+.va-card--live::before, .va-card--live::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; }
+.va-card--live::before { box-shadow: var(--sh-card); transition: opacity var(--dur-card-out) var(--ease-out); }
+.va-card--live::after { box-shadow: var(--sh-card-lift); opacity: 0; transition: opacity var(--dur-card-out) var(--ease-out); }
+.vc-fx { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
+/* the sheen: 560 px pool, its centre placed on the light by transform (track() writes translate3d) */
+.vc-sheen { position: absolute; left: -280px; top: -280px; width: 560px; height: 560px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--sheen) 0%, var(--sheen) 18%, transparent 72%); }
+/* the nearest edge: a 1.5 px ring masked once (the mask never changes); inside it a 520 px light moves by transform */
+.vc-edge { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.vc-edge > i { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--edge-light) 0%, var(--edge-light) 28%, transparent 78%); }
+.va-card--live > :not(.vc-fx) { position: relative; z-index: 1; }
+/* fix round 1 (P4, and the doctors' cards): while the pointer is inside a live card's section (init.ts sets
+   data-warm on its live cards on the section's pointerenter, and removes it on pointerleave), the card, its two
+   pre-drawn shadow layers and its light layers stay on their own compositor layers. Moving between the cards, and the
+   lift, the shadow cross-fade and the light, then never re-promote or repaint the card (measured on the doctors' cards
+   at 4x slower: paint 255 -> 80 ms over the same pointer path). At rest, and once the pointer leaves the section,
+   nothing is promoted. Only transform and opacity animate. */
+@media (hover: hover) and (pointer: fine) {
+  .va-card--live[data-warm] { will-change: transform; }
+  .va-card--live[data-warm]::before, .va-card--live[data-warm]::after, .va-card--live[data-warm] > .vc-fx { will-change: opacity; }
+  .va-card--live[data-warm] :is(.vc-sheen, .vc-edge > i) { will-change: transform; }
+}
+html:is([data-tier="lite"], [data-motion="reduce"]) .va-card--live[data-warm] { will-change: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .va-card--live:hover { transform: translateY(-6px); transition-duration: var(--dur-card-in); }
+  .va-card--live:hover::before { opacity: 0; transition-duration: var(--dur-card-in); }
+  .va-card--live:hover::after { opacity: 1; transition-duration: var(--dur-card-in); }
+  .va-card--live:hover > .vc-fx { opacity: 1; }
+}
+.va-card--live:focus-within { transform: translateY(-6px); transition-duration: var(--dur-card-in); }
+.va-card--live:focus-within::before { opacity: 0; }
+.va-card--live:focus-within::after { opacity: 1; }
+/* the device asks for less motion, or the lighter tier: no lift and no pointer light; the shadow change stays */
+html[data-motion="reduce"] .va-card--live:is(:hover, :focus-within) { transform: none; }
+html[data-tier="lite"] .vc-fx { display: none; }
+
+/* =====================================================================
+   Glass, in its places only (weight rule 4): .va-glass for the site header once scrolled and the phone action bar;
+   .va-glass--deep for labels over the deep field (phones: solid). Never on cards or moving things. Blur ≤ 14 px.
+   The lighter tier gets solid paper (94%) with no blur.
+   ===================================================================== */
+.va-glass { background-color: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge), var(--sh-contact); }
+.va-glass--deep { background-color: var(--glass-deep-bg); -webkit-backdrop-filter: var(--glass-deep-blur); backdrop-filter: var(--glass-deep-blur); box-shadow: var(--glass-deep-edge); color: var(--deep-ink); }
+@media (max-width: 720px) { .va-glass--deep { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: color-mix(in oklab, var(--deep-ground) 88%, transparent); } }
+html[data-tier="lite"] .va-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: color-mix(in oklab, var(--paper) 94%, transparent); }
+html[data-tier="lite"] .va-glass--deep { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: color-mix(in oklab, var(--deep-ground) 92%, transparent); }
+
+/* =====================================================================
+   Buttons
+   Markup (the ui Button component renders it on the server; a bare .va-btn still looks right at rest):
+   <a class="va-btn [va-btn--quiet|--urgent|--text|--sm|--icon]" href="…">
+     <span class="vb-halo" aria-hidden="true"><i></i></span>          quiet only: the border light's soft glow
+     <span class="vb-sh" aria-hidden="true"><i></i><i></i><i></i></span> shadows: resting, sharper, lifted
+     <span class="vb-fx" aria-hidden="true"><i class="vb-press"></i><i class="vb-streak"></i></span>
+                                                                     the face; the streak on filled buttons only
+     <span class="vb-ring" aria-hidden="true"><i></i></span>          quiet only: the light running round the border
+     <svg class="ico">…</svg>
+     <span class="vb-label" data-text="Book a visit">Book a visit</span>
+   </a>
+   The owner's hover (§7c): 0–160 ms the shadow turns sharper and darker and the button rises 1 px;
+   160–520 ms it lifts to −5 px and grows to 1.045 while the shadow grows larger and lighter.
+   Filled: one streak of window light (46% wide, peak .34) crosses once, the label wearing a soft halo.
+   Quiet (outline): a light runs once round the border (2 px, about 100°, #6F8BD8 → pale vein, gold tip, 800 ms),
+   then the edge stays lit in vein-mid; the face warms to vein tint at 40%. Never both on one button.
+   ===================================================================== */
+:root, [data-theme="day"] {
+  /* the porcelain catch-light on cards and plates (any surface may use the pair as its top two background layers:
+     background-image: var(--catch-hi), var(--catch-lo), <its face>; size 100% 1px each; position 0 0 and 0 1px) */
+  --catch-hi: linear-gradient(90deg, rgb(255 255 255 / 0) 3%, rgb(255 255 255 / 0.9) 18%, #FFFFFF 50%, rgb(255 255 255 / 0.9) 82%, rgb(255 255 255 / 0) 97%);
+  --catch-lo: linear-gradient(90deg, rgb(21 34 43 / 0) 6%, rgb(21 34 43 / 0.05) 30%, rgb(21 34 43 / 0.05) 70%, rgb(21 34 43 / 0) 94%);
+  --vb-streak-peak: rgb(255 250 240 / 0.34);   /* the streak at its brightest: a slightly warm window white */
+  --vb-halo-ink: rgb(13 21 38 / 0.72);         /* the soft dark halo the white label wears while the light passes */
+  --vb-arc-hi: color-mix(in oklab, var(--arc-b) 35%, white);
+  --vb-q-tight: 0.25px 1px 0.5px rgb(13 21 38 / 0.34), 1px 3.5px 2px -1px rgb(13 21 38 / 0.24), 2px 8px 10px -6px rgb(30 43 82 / 0.14);
+  --vb-q-lift: 0.25px 1px 1px rgb(13 21 38 / 0.08), 3px 12px 16px -8px rgb(30 43 82 / 0.20), 6px 24px 34px -16px rgb(30 43 82 / 0.14);
+  --vb-d-rest: 0.25px 1px 1px rgb(0 0 0 / 0.52), 0.75px 3px 2px -1px rgb(0 0 0 / 0.36), 2px 8px 12px -6px rgb(0 0 0 / 0.45);
+  --vb-d-tight: 0.25px 1px 0.5px rgb(0 0 0 / 0.62), 1px 3.5px 2px -1px rgb(0 0 0 / 0.48), 2px 8px 10px -6px rgb(0 0 0 / 0.30);
+  --vb-d-lift: 0.25px 1px 1px rgb(0 0 0 / 0.16), 3px 12px 16px -8px rgb(0 0 0 / 0.38), 6px 24px 34px -16px rgb(0 0 0 / 0.30);
+}
+[data-theme="night"] {
+  --catch-hi: linear-gradient(90deg, rgb(255 255 255 / 0) 3%, rgb(225 234 255 / 0.16) 20%, rgb(240 245 255 / 0.26) 50%, rgb(225 234 255 / 0.16) 80%, rgb(255 255 255 / 0) 97%);
+  --catch-lo: linear-gradient(transparent, transparent);
+  --vb-streak-peak: rgb(255 255 255 / 0.30);
+  --vb-halo-ink: transparent;
+  --vb-arc-hi: color-mix(in oklab, var(--arc-b) 50%, white);
+  --vb-q-tight: 0.25px 1px 0 rgb(0 0 0 / 0.72), 1px 3.5px 2px -1px rgb(0 0 0 / 0.50), 2px 8px 10px -6px rgb(0 0 0 / 0.32);
+  --vb-q-lift: 0.25px 1px 0 rgb(0 0 0 / 0.25), 3px 12px 16px -8px rgb(0 0 0 / 0.42), 6px 24px 34px -16px rgb(0 0 0 / 0.36);
+  --vb-d-rest: 0.25px 1px 0 rgb(0 0 0 / 0.75), 0.75px 3px 2px -1px rgb(0 0 0 / 0.55), 2px 8px 12px -6px rgb(0 0 0 / 0.60);
+  --vb-d-tight: 0.25px 1px 0 rgb(0 0 0 / 0.85), 1px 3.5px 2px -1px rgb(0 0 0 / 0.62), 2px 8px 10px -6px rgb(0 0 0 / 0.45);
+  --vb-d-lift: 0.25px 1px 0 rgb(0 0 0 / 0.35), 3px 12px 16px -8px rgb(0 0 0 / 0.56), 6px 24px 34px -16px rgb(0 0 0 / 0.50);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) { --catch-hi: linear-gradient(90deg, rgb(255 255 255 / 0) 3%, rgb(225 234 255 / 0.16) 20%, rgb(240 245 255 / 0.26) 50%, rgb(225 234 255 / 0.16) 80%, rgb(255 255 255 / 0) 97%); --catch-lo: linear-gradient(transparent, transparent); --vb-streak-peak: rgb(255 255 255 / 0.30); --vb-halo-ink: transparent; --vb-arc-hi: color-mix(in oklab, var(--arc-b) 50%, white); }
+}
+
+.va-btn {
+  /* the kind's values (filled by default) */
+  --vb-face: var(--btn-face); --vb-face-press: var(--btn-face-press);
+  --vb-rest: var(--sh-btn); --vb-tight: var(--sh-btn-sharp); --vb-lift: var(--sh-btn-lift); --vb-press: var(--sh-btn-press);
+  --vb-bevel: var(--btn-bevel); --vb-lit: inset 0 1px 0 var(--top-light-vein-lit);
+  --vb-streak: var(--vb-streak-peak);
+  --fg: var(--on-vein);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 24px; border: 0; border-radius: var(--r-btn);
+  background: var(--vb-face); color: var(--fg); box-shadow: var(--vb-bevel), var(--vb-rest);
+  font-family: var(--font-text); font-size: var(--fs-ui); font-weight: var(--wght-ui); line-height: 1;
+  letter-spacing: 0.005em; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  /* back to rest in 260 ms */
+  transition: translate var(--dur-drop) var(--ease-lift), transform var(--dur-drop) var(--ease-lift);
+}
+@supports (corner-shape: squircle) { .va-btn:not(.va-btn--icon) { corner-shape: squircle; border-radius: calc(var(--r-btn) * 1.7); } }
+.va-btn > svg { width: 20px; height: 20px; flex: none; position: relative; z-index: 2; }
+.vb-label { position: relative; z-index: 2; }
+/* the label's halo: a copy of the words wearing only the soft dark halo, under the label, faded in by opacity.
+   The copy carries empty alternative text ("/ \"\""), so screen readers and voice control hear the label once. */
+.vb-label::before { content: attr(data-text) / ""; position: absolute; inset: 0; z-index: -1; color: transparent; pointer-events: none;
+  text-shadow: 0 0 2px var(--vb-halo-ink), 0 0 6px var(--vb-halo-ink), 0 1px 1px color-mix(in srgb, var(--vb-halo-ink) 70%, transparent);
+  opacity: 0; transition: opacity var(--dur-drop) var(--ease-lift); }
+
+/* With its layers, the face and the shadows move onto them (the button's own background and shadow go). */
+.va-btn:has(> .vb-fx) { background: none; box-shadow: none; }
+.vb-halo, .vb-sh, .vb-fx, .vb-ring { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.vb-halo { z-index: -3; }
+.vb-sh { z-index: -2; }
+.vb-fx { z-index: -1; overflow: hidden; background: var(--vb-face); box-shadow: var(--vb-bevel); }
+.vb-ring { z-index: 1; }
+@supports (corner-shape: squircle) { .vb-halo, .vb-sh, .vb-sh > i, .vb-fx, .vb-fx::before, .vb-fx::after, .vb-press, .vb-ring { corner-shape: inherit; } }
+
+/* shadows: three pre-drawn states, cross-faded by opacity */
+.vb-sh > i { position: absolute; inset: 0; border-radius: inherit; transition: opacity var(--dur-drop) var(--ease-lift); }
+.vb-sh > i:nth-child(1) { box-shadow: var(--vb-rest); }
+.vb-sh > i:nth-child(2) { box-shadow: var(--vb-tight); opacity: 0; }
+.vb-sh > i:nth-child(3) { box-shadow: var(--vb-lift); opacity: 0; }
+/* the face's lit top edge (filled) or vein-tint warmth (quiet), and the settled vein edge (quiet) */
+.vb-fx::before, .vb-fx::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity var(--dur-drop) var(--ease-lift); }
+.vb-fx::after { box-shadow: var(--vb-lit); }
+.vb-press { position: absolute; inset: 0; border-radius: inherit; background: var(--vb-face-press); box-shadow: var(--vb-press); opacity: 0; transition: opacity 160ms var(--ease-out); }
+/* the streak: one band of window light, 46% of the face, under the label */
+.vb-streak { position: absolute; top: -45%; bottom: -45%; left: 0; width: 46%; opacity: 0;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--vb-streak) 30%, transparent) 20%, color-mix(in srgb, var(--vb-streak) 80%, transparent) 38%, var(--vb-streak) 50%, color-mix(in srgb, var(--vb-streak) 80%, transparent) 62%, color-mix(in srgb, var(--vb-streak) 30%, transparent) 80%, transparent 100%);
+  transform: translateX(-140%) skewX(-15deg); }
+@keyframes vb-streak { from { transform: translateX(-140%) skewX(-15deg); opacity: 1; } to { transform: translateX(250%) skewX(-15deg); opacity: 1; } }
+@keyframes vb-sharp { 0% { opacity: 0; } 31% { opacity: 1; } 100% { opacity: 0; } }
+
+/* the border light (quiet buttons): a 2 px ring masked once; inside it a square conic light turned by transform.
+   The arc is about 100°: vein-blue (#6F8BD8 by day) brightening to a pale vein, its leading tip gold. */
+.vb-ring { padding: 2px; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.vb-ring > i, .vb-halo > i { position: absolute; left: 50%; top: 50%; width: calc(100% + 72px); aspect-ratio: 1; translate: -50% -50%; rotate: -90deg; opacity: 0;
+  background: conic-gradient(from 0deg, transparent 0deg 258deg, var(--arc-b) 262deg, var(--vb-arc-hi) 330deg, var(--arc-b) 356.5deg, var(--arc-tip) 357deg 360deg); }
+/* the glow: the same light, softened once by blur and turned by transform; it shows only round the outside of the face */
+/* fix round 1 (craft S2): the glow hugs the rim. It is a 4 px ring of its own (3 px outside the edge, 1 px inside),
+   masked once like the ring, so the travelling light reads as light on the rim, never as a blurred block beside it */
+.vb-halo { inset: -3px; padding: 4px; border-radius: calc(var(--r-btn) + 3px); overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@supports (corner-shape: squircle) { .va-btn:not(.va-btn--icon) > .vb-halo { border-radius: calc(var(--r-btn) * 1.7 + 3px); } }
+.vb-halo > i { filter: blur(2px); --halo-peak: 0.34; }
+[data-theme="night"] .vb-halo > i { --halo-peak: 0.24; }
+@keyframes vb-ring { 0% { rotate: -90deg; opacity: 0; } 10% { opacity: 1; } 84% { opacity: 1; } 100% { rotate: 270deg; opacity: 0; } }
+@keyframes vb-halo { 0% { rotate: -90deg; opacity: 0; } 10% { opacity: var(--halo-peak); } 84% { opacity: var(--halo-peak); } 100% { rotate: 270deg; opacity: 0; } }
+
+/* ---------- The hover (pointer) and keyboard focus: the same sequence ---------- */
+@media (hover: hover) {
+  .va-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+    translate: 0 -1px; transform: translateY(-4px) scale(1.045);
+    transition: translate 160ms var(--ease-lift), transform 360ms var(--ease-lift) 160ms;
+  }
+  .va-btn:not(:disabled):not([aria-disabled="true"]):hover > .vb-sh > i:nth-child(1) { opacity: 0; transition-duration: 160ms; }
+  .va-btn:not(:disabled):not([aria-disabled="true"]):hover > .vb-sh > i:nth-child(2) { animation: vb-sharp 520ms linear 1 both; }
+  .va-btn:not(:disabled):not([aria-disabled="true"]):hover > .vb-sh > i:nth-child(3) { opacity: 1; transition: opacity 360ms var(--ease-lift) 160ms; }
+  .va-btn:not(:disabled):not([aria-disabled="true"]):hover > .vb-fx::after { opacity: 1; transition: opacity 360ms var(--ease-lift) 160ms; }
+  .va-btn:not(:disabled):not([aria-disabled="true"]):hover > .vb-label::before { opacity: 1; transition: opacity 360ms var(--ease-lift) 160ms; }
+  .va-btn:not(:disabled):not([aria-disabled="true"]):hover > .vb-fx > .vb-streak { animation: vb-streak 600ms cubic-bezier(0.45, 0.05, 0.3, 1) 160ms 1 both; }
+  .va-btn--quiet:not(:disabled):not([aria-disabled="true"]):hover > .vb-ring > i { animation: vb-ring 800ms cubic-bezier(0.45, 0.05, 0.35, 1) 120ms 1 both; }
+  .va-btn--quiet:not(:disabled):not([aria-disabled="true"]):hover > .vb-halo > i { animation: vb-halo 800ms cubic-bezier(0.45, 0.05, 0.35, 1) 120ms 1 both; }
+  .va-btn--quiet:not(:disabled):not([aria-disabled="true"]):hover > .vb-fx::before { opacity: 1; transition: opacity 420ms var(--ease-out) 820ms; }
+}
+.va-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 3px;
+  translate: 0 -1px; transform: translateY(-4px) scale(1.045);
+  transition: translate 160ms var(--ease-lift), transform 360ms var(--ease-lift) 160ms;
+}
+.va-btn:focus-visible > .vb-sh > i:nth-child(1) { opacity: 0; transition-duration: 160ms; }
+.va-btn:focus-visible > .vb-sh > i:nth-child(3) { opacity: 1; transition: opacity 360ms var(--ease-lift) 160ms; }
+.va-btn:focus-visible > .vb-fx::after { opacity: 1; transition: opacity 360ms var(--ease-lift) 160ms; }
+.va-btn:focus-visible > .vb-label::before { opacity: 1; transition: opacity 360ms var(--ease-lift) 160ms; }
+.va-btn:focus-visible > .vb-fx > .vb-streak { animation: vb-streak 600ms cubic-bezier(0.45, 0.05, 0.3, 1) 160ms 1 both; }
+.va-btn--quiet:focus-visible > .vb-ring > i { animation: vb-ring 800ms cubic-bezier(0.45, 0.05, 0.35, 1) 120ms 1 both; }
+.va-btn--quiet:focus-visible > .vb-halo > i { animation: vb-halo 800ms cubic-bezier(0.45, 0.05, 0.35, 1) 120ms 1 both; }
+.va-btn--quiet:focus-visible > .vb-fx::before { opacity: 1; transition: opacity 420ms var(--ease-out) 820ms; }
+
+/* ---------- Pressed ---------- */
+.va-btn:not(:disabled):not([aria-disabled="true"]):active, .va-btn[aria-pressed="true"] {
+  translate: none; transform: scale(0.985);
+  transition: translate 90ms var(--ease-out), transform 90ms var(--ease-out);
+}
+.va-btn:not(:disabled):active > .vb-press, .va-btn[aria-pressed="true"] > .vb-press { opacity: 1; transition-duration: 90ms; }
+.va-btn:not(:disabled):active > .vb-sh > i, .va-btn[aria-pressed="true"] > .vb-sh > i { opacity: 0; animation: none; transition-duration: 90ms; }
+.va-btn:not(:disabled):active > .vb-sh > i:nth-child(1) { opacity: 0.35; }
+.va-btn:not(:has(> .vb-fx)):active { background: var(--vb-face-press); box-shadow: var(--vb-press); }
+
+/* ---------- Kinds ---------- */
+.va-btn--urgent {
+  --vb-face: linear-gradient(180deg, color-mix(in oklab, var(--artery-text) 88%, white) 0%, var(--artery-text) 52%, color-mix(in oklab, var(--artery-text) 90%, black) 100%);
+  --vb-face-press: linear-gradient(180deg, var(--artery-press), var(--artery-press));
+  --vb-streak: color-mix(in srgb, var(--streak) 76%, transparent);   /* about .21 on artery keeps the white label above 4.5:1 */
+  --fg: #fff;
+}
+[data-theme="night"] .va-btn--urgent { --fg: #1A0C10; --vb-face: linear-gradient(180deg, color-mix(in oklab, var(--artery-text) 88%, white) 0%, var(--artery-text) 52%, color-mix(in oklab, var(--artery-text) 92%, black) 100%); }
+.va-btn--quiet {
+  --vb-face: var(--quiet-face);
+  --vb-face-press: linear-gradient(180deg, var(--vein-tint), var(--vein-tint));
+  --vb-rest: var(--sh-btn-quiet); --vb-tight: var(--vb-q-tight); --vb-lift: var(--vb-q-lift);
+  --vb-press: inset 0 2px 4px rgb(13 21 38 / 0.14), 0.25px 1px 1px rgb(13 21 38 / 0.18);
+  --vb-bevel: inset 0 0 0 1.5px var(--line-strong), inset 0 1px 0 var(--top-light), var(--card-bevel);
+  --vb-lit: none;
+  --vb-halo-ink: transparent;
+  --fg: var(--vein);
+}
+/* quiet: ::after warms the face to vein tint at 40%; ::before is the edge, lit in vein-mid after the light has passed */
+.va-btn--quiet > .vb-fx::after { box-shadow: none; background: color-mix(in oklab, var(--vein-tint) 40%, transparent); }
+.va-btn--quiet > .vb-fx::before { /* line-ok: lit only while pointed at */ box-shadow: inset 0 0 0 1.5px var(--vein-mid); }
+.va-btn--quiet > .vb-fx > .vb-streak { display: none; }   /* never both lights on one button */
+.va-btn--text { --vb-face: transparent; --vb-rest: none; --vb-bevel: none; --vb-lit: none; --fg: var(--vein); padding: 0 12px; }
+.va-btn--text > .vb-fx::after { box-shadow: none; background: var(--vein-tint); }
+.va-btn--text > :is(.vb-sh, .vb-ring, .vb-halo), .va-btn--text > .vb-fx > .vb-streak, .va-btn--text > .vb-label::before { display: none; }
+@media (hover: hover) { .va-btn--text:hover { translate: none !important; transform: none !important; } }
+.va-btn--text:focus-visible { translate: none; transform: none; }
+.va-btn--sm { min-height: 44px; padding: 0 18px; font-size: var(--fs-small); }
+.va-btn--icon { width: 52px; padding: 0; border-radius: 50%; }
+.va-btn--icon > .vb-fx > .vb-streak { display: none; }   /* three responses at most: lift, shadow, lit edge */
+@media (hover: hover) { .va-btn--icon:not(:disabled):hover { transform: translateY(-4px) scale(1.03); } }
+.va-btn--icon:focus-visible { transform: translateY(-4px) scale(1.03); }
+/* WhatsApp: the speech-bubble icon carries the lymph colour in any quiet button */
+.va-btn--quiet:has(use[href$="#i-whatsapp"]) > svg { color: var(--lymph-text); }
+
+/* ---------- Disabled and sending ---------- */
+.va-btn:disabled, .va-btn[aria-disabled="true"] { --vb-face: linear-gradient(var(--ground-deep), var(--ground-deep)); --vb-bevel: none; --vb-rest: none; --fg: var(--ink-muted); cursor: not-allowed; }
+.va-btn--quiet:disabled, .va-btn--quiet[aria-disabled="true"] { --vb-face: none; --vb-bevel: inset 0 0 0 1px var(--line); }
+.va-btn:is(:disabled, [aria-disabled="true"]) > :is(.vb-sh, .vb-ring, .vb-halo), .va-btn:is(:disabled, [aria-disabled="true"]) > .vb-fx > .vb-streak { display: none; }
+.va-btn[aria-busy="true"] { cursor: progress; }
+
+/* ---------- The device asks for less motion: no lift, growth, streak or running light; the shadow change and a
+   200 ms brightening stay (direction §8) ---------- */
+html[data-motion="reduce"] .va-btn, html[data-motion="reduce"] .va-btn:is(:hover, :focus-visible, :active) { translate: none !important; transform: none !important; }
+html[data-motion="reduce"] .va-btn :is(.vb-sh > i, .vb-fx::before, .vb-fx::after, .vb-label::before) { transition-duration: 200ms !important; transition-delay: 0ms !important; }
+html[data-motion="reduce"] .va-btn > .vb-sh > i:nth-child(2) { animation: none !important; }
+html[data-motion="reduce"] .va-btn :is(.vb-streak, .vb-ring, .vb-halo) { display: none; }
+html[data-motion="reduce"] .va-btn--quiet:is(:hover, :focus-visible) > .vb-fx::before { transition-delay: 0ms; }
+
+/* ---------- The deep field: the filled button turns to paper with vein words (backgrounds.css remaps the face);
+   here the shadows turn black and outline buttons take a light edge and a pale arc ---------- */
+.band--deep .va-btn:not(.va-btn--text) { --vb-rest: var(--vb-d-rest); --vb-tight: var(--vb-d-tight); --vb-lift: var(--vb-d-lift); --vb-halo-ink: transparent; }
+.band--deep .va-btn:not(.va-btn--text):not(.va-btn--quiet):not(.va-btn--urgent) { --vb-streak: var(--streak); --vb-lit: inset 0 1px 0 rgb(255 255 255 / 1); }
+.band--deep .va-btn--quiet {
+  --vb-face: var(--quiet-face);
+  --vb-rest: none;
+  --vb-bevel: inset 0 0 0 1.5px var(--deep-edge), inset 0 1px 0 rgb(255 255 255 / 0.10);
+  --arc-b: var(--vein-light); --vb-arc-hi: var(--deep-ink); --arc-tip: var(--gold-glint);
+  --fg: var(--deep-ink);
+}
+.band--deep .va-btn--quiet > .vb-fx::after { background: color-mix(in oklab, var(--deep-ink) 10%, transparent); }
+.band--deep .va-btn--quiet > .vb-fx::before { box-shadow: inset 0 0 0 1.5px var(--deep-link); }
+.band--deep .va-btn--quiet > .vb-halo { display: none; }   /* the face is see-through here: the glow would show inside */
+
+/* ---------- Phones (chunk 04 §6.2): smaller buttons and cards ----------
+   Primary button 46 px tall, its width the words + 28 px each side (full width only in the phone action bar);
+   secondary (quiet) and small buttons 44 px; icon buttons 44 px; cards 20 px padding where they use --card-pad,
+   radius 20 px as rendered (the squircle multiplies the token, so the token is set to give 20 px on screen). */
+@media (max-width: 720px) {
+  .va-btn { min-height: 46px; padding: 0 28px; gap: 8px; }
+  .va-btn--quiet, .va-btn--sm, .va-btn--text { min-height: 44px; padding: 0 20px; }
+  .va-btn--icon { width: 44px; min-height: 44px; padding: 0; }
+  /* a long label ("Dr. Meera ke saath book karne ke liye call karein") wraps onto a second line inside the button
+     instead of pushing the page sideways; short labels are unchanged */
+  .va-btn:not(.va-btn--icon) { max-width: 100%; white-space: normal; text-align: center; }
+  .va-btn:not(.va-btn--icon) .vb-label { line-height: 1.2; min-width: 0; }
+  .va-card { border-radius: var(--r-card, 20px); }
+  @supports (corner-shape: squircle) { .va-card.va-sq { border-radius: calc(var(--r, var(--r-card, 20px)) * 1.7); } }
+}

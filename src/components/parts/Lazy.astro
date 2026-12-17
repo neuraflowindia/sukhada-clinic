@@ -1,0 +1,8 @@
+---
+/* Lazy — content of a closed panel (the door menus, the phone menu) kept out of the page until it is first opened
+   (weight rule: Home under about 1,500 elements; a closed menu costs nothing). The markup is drawn once by the server
+   and written twice: inside <template data-sf-lazy> (parts.ts moves it into the panel just before the panel first
+   opens) and inside <noscript> (so with scripts off the panel opens with its content as usual). */
+const html = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+---
+<template data-sf-lazy set:html={html}></template><noscript set:html={html}></noscript>

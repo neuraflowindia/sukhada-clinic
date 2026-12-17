@@ -1,0 +1,216 @@
+---
+/* MenuSheet — the phone (and tablet) menu: everything one thumb away, in site map §5's order:
+     1 the language (English · Hinglish · हिंदी)
+     2 today's line (open: each doctor's time; closed: when it opens; the emergency numbers are in row 6)
+     3 the two doors (General medicine, Women's health) as large rows with their small plates; each opens in place to
+       show its care pages (each door is one doctor's, D-043)
+     4 Our doctors: one row per doctor with a small round frame (to each doctor's page)
+     5 Timings (Home's week calendar) · Check-ups, tests and vaccines · Visit us · Questions (Home's questions) ·
+       Health library
+     6 In an emergency (always), with 112 and the ambulance number
+     7 Text size (and Sound while switched on); Day | Night is in the header itself
+     8 pinned at the foot: Call · WhatsApp · Book a visit
+   A modal <dialog> (focus stays inside, Esc and a press on the dim area close it, focus returns to Menu). It opens from
+   the Menu button with no script where the browser has invoker commands (command="show-modal"); parts.ts does the same
+   elsewhere. Phones: a full-height sheet from the bottom; tablets: a 480 px panel at the right. Its inner list may
+   scroll (allowed inside an opened sheet). Every row follows its switch; nothing is hidden with CSS. */
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import StatusCapsule from '../ui/StatusCapsule.astro';
+import PortraitFrame from '../art/PortraitFrame.astro';
+import Mark from '../ui/Mark.astro';
+import MenuPlate from './MenuPlate.astro';
+import Lazy from './Lazy.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+import DisplaySettings from './DisplaySettings.astro';
+import { carePagesFor } from '../../lib/content.ts';
+import { bookControl, checkUpsTitle, doctorName, shownRoles, telHref, whatsappHref } from '../../lib/switches.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+import { DOOR_OF_ROLE } from '../../lib/types.ts';
+
+interface Props {
+  site: SiteState;
+  /** the page key (Home's own sections are reached by #id there, by Home's address elsewhere) */
+  current?: string;
+}
+const { site, current } = Astro.props;
+const s = site.switches;
+const t = site.t;
+const lang = site.lang;
+const roles = shownRoles(site);
+const book = bookControl(site);
+const checkUps = checkUpsTitle(site);
+const doors = roles.map((r) => {
+  const door = site.care.doors.find((d) => d.id === DOOR_OF_ROLE[r])!;
+  return { id: door.id, who: doctorName(site, r), plate: door.plates[0], title: door.title[lang], pages: carePagesFor(site, door.id) };
+});
+const home = site.routes.path('home', lang);
+const homeAt = (id: string) => (current === 'home' ? `#${id}` : `${home}#${id}`);
+const hasDisplay = !!(s.textSize || s.sound);
+const em = site.practice.emergency;
+---
+<dialog class="sf-sheet" id="sf-menu" aria-labelledby="sf-menu-h" closedby="any" data-sf-sheet>
+  <div class="sf-sheet-panel">
+    <div class="sf-sheet-head">
+      <Mark size={24} />
+      <h2 class="sf-sheet-h" id="sf-menu-h">{t('nav.menu')}</h2>
+      <button class="sf-sheet-x" type="button" commandfor="sf-menu" command="close" aria-label={t('nav.closeMenu')} data-sf-sheet-close autofocus>
+        <Icon name="close" />
+      </button>
+    </div>
+
+    <div class="sf-sheet-body" data-sf-sheet-body>
+      <Lazy>
+      <LanguageSwitch site={site} variant="seg" size="sm" full class="sf-sheet-lang" />
+
+      <StatusCapsule site={site} line="topLine" variant="capsule" class="sf-sheet-status" />
+
+      <nav class="sf-sheet-nav" aria-label={t('nav.main')}>
+        <ul class="sf-sheet-doors" role="list">
+          {doors.map((d) => (
+            <li>
+              <details class="sf-sheet-door" name="sf-door">
+                <summary>
+                  {d.plate && <MenuPlate site={site} plate={d.plate} size={52} />}
+                  <span class="sf-sheet-door-t"><b>{d.title}</b><span>{d.who}</span></span>
+                  <Icon name="chevron-down" class="sf-sheet-chev" />
+                </summary>
+                <ul class="sf-sheet-sub" role="list">
+                  {d.pages.map((p) => <li><a href={site.routes.path(`care:${p.id}`, lang)}>{p.menu[lang]}</a></li>)}
+                  <li>
+                    <a class="sf-sheet-all" href={site.routes.path(`door:${d.id}`, lang)}>
+                      <span>{t('nav.everythingDoctor', { doctor: d.who })}</span><Icon name="arrow-right" size="sm" />
+                    </a>
+                  </li>
+                </ul>
+              </details>
+            </li>
+          ))}
+        </ul>
+
+        <ul class="sf-sheet-docs" role="list">
+          {roles.map((r) => (
+            <li>
+              <a class="sf-sheet-doc" href={site.routes.path(`doctor:${r}`, lang)}>
+                <PortraitFrame site={site} role={r} variant="disc" glint={false} class="sf-sheet-disc" />
+                <span><b>{doctorName(site, r, 'full')}</b><span>{t(`doctor.specialty.${r}`)}</span></span>
+                <Icon name="chevron-right" size="sm" class="sf-sheet-go" />
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <ul class="sf-sheet-links" role="list">
+          {roles.length > 0 && <li><a href={homeAt('timings')}>{t('nav.timings')}<Icon name="chevron-right" size="sm" /></a></li>}
+          {checkUps && <li><a href={site.routes.path('checkUps', lang)}>{checkUps}<Icon name="chevron-right" size="sm" /></a></li>}
+          <li><a href={site.routes.path('visit', lang)}>{t('nav.visitUs')}<Icon name="chevron-right" size="sm" /></a></li>
+          <li><a href={homeAt('questions')}>{t('nav.questions')}<Icon name="chevron-right" size="sm" /></a></li>
+          {s.library && <li><a href={site.routes.path('library', lang)}>{t('nav.healthLibrary')}<Icon name="chevron-right" size="sm" /></a></li>}
+        </ul>
+      </nav>
+
+      <div class="sf-sheet-sos">
+        <a class="sf-sheet-sos-link" href={site.routes.path('emergency', lang)}><Icon name="alert" size="sm" />{t('nav.emergencyPage')}</a>
+        <p>
+          <a href={`tel:${em.general}`}>{t('actions.callEmergency')}</a>
+          <span aria-hidden="true"> · </span>
+          <a href={`tel:${em.ambulance}`}>{t('actions.callAmbulance')}</a>
+        </p>
+      </div>
+
+      {hasDisplay && <DisplaySettings site={site} layout="rows" />}
+      </Lazy>
+    </div>
+
+    <div class="sf-sheet-foot">
+      {s.call && <Button href={telHref(site)} kind="quiet" size="sm" icon="phone" label={t('actions.call')} />}
+      {s.whatsapp && <Button href={whatsappHref(site)} kind="quiet" size="sm" icon="whatsapp" label={t('actions.whatsapp')} target="_blank" rel="noopener" />}
+      {book && <Button class="sf-sheet-book" href={book.href} kind={book.kind === 'book' ? 'primary' : 'quiet'} label={book.label} data-book={book.kind === 'book' ? '' : undefined} />}
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  /* the sheet: phones from the bottom, full height; tablets a 480 px panel at the right */
+  .sf-sheet { padding: 0; margin: 0; border: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; overflow: visible;
+    position: fixed; inset: 12px 0 0 0; width: 100%; height: auto;
+    opacity: 1; translate: 0 0; transition: opacity 320ms var(--ease-out), translate 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
+  .sf-sheet:not([open]) { opacity: 0; translate: 0 56px; transition-duration: 240ms; transition-timing-function: var(--ease-in); }
+  @starting-style { .sf-sheet[open] { opacity: 0; translate: 0 56px; } }
+  .sf-sheet::backdrop { background: rgb(13 21 38 / 0.5); opacity: 0; transition: opacity 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
+  .sf-sheet[open]::backdrop { opacity: 1; }
+  @starting-style { .sf-sheet[open]::backdrop { opacity: 0; } }
+  html:has(.sf-sheet[open]) { overflow: hidden; }
+  html[data-motion="reduce"] .sf-sheet { translate: 0 0 !important; transition-duration: 200ms; }
+
+  .sf-sheet-panel { display: flex; flex-direction: column; height: 100%; background: var(--raised); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--sh-overlay), 0 0 0 1px var(--divider); overflow: hidden; }
+  @supports (corner-shape: squircle) { .sf-sheet-panel { corner-shape: squircle; border-radius: 48px 48px 0 0; } }
+  .sf-sheet-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px 20px; }
+  .sf-sheet-h { flex: 1; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); font-variation-settings: 'opsz' 24; }
+  .sf-sheet-x { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer;
+    box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); }
+  .sf-sheet-x:hover { color: var(--vein); }
+  .sf-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 20px; display: grid; align-content: start; grid-auto-rows: max-content; gap: 18px; }
+  /* the status pill takes the row's width, so a wrapped line grows the row (craft M2) */
+  .sf-sheet-status { justify-self: stretch; align-self: start; min-width: 0; height: auto; align-items: flex-start; padding-block: 8px; border-radius: var(--r-md); }
+  .sf-sheet-status .va-status-t { min-width: 0; text-wrap: pretty; }
+  .sf-sheet-status .va-dot { margin-top: 6px; }
+
+  .sf-sheet-nav { display: grid; gap: 18px; }
+  .sf-sheet-doors, .sf-sheet-docs, .sf-sheet-links, .sf-sheet-sub { margin: 0; padding: 0; list-style: none; }
+  .sf-sheet-doors { display: grid; gap: 10px; }
+  .sf-sheet-door { border-radius: var(--r-lg); background: var(--paper); box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light); }
+  .sf-sheet-door > summary { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 14px; list-style: none; cursor: pointer; border-radius: inherit; }
+  .sf-sheet-door > summary::-webkit-details-marker { display: none; }
+  .sf-sheet-door-t { flex: 1; display: grid; gap: 2px; min-width: 0; }
+  .sf-sheet-door-t b { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; font-variation-settings: 'opsz' 24; }
+  .sf-sheet-door-t span { font-size: var(--fs-small); color: var(--ink-soft); }
+  .sf-sheet-chev { flex: none; color: var(--vein); transition: transform var(--dur-2) var(--ease-out); }
+  .sf-sheet-door[open] .sf-sheet-chev { transform: rotate(180deg); }
+  /* a row opens at once; its list fades and rises 8 px (220 ms) */
+  .sf-sheet-door[open] > .sf-sheet-sub { animation: sf-rise 220ms var(--ease-out) both; }
+  @keyframes sf-rise { from { opacity: 0; translate: 0 8px; } }
+  html[data-motion="reduce"] .sf-sheet-door[open] > .sf-sheet-sub { animation-duration: 160ms; animation-name: sf-fade; }
+  @keyframes sf-fade { from { opacity: 0; } }
+  .sf-sheet-door .sf-mplate { width: 52px; display: grid; place-items: center; }
+  .sf-sheet-door .sf-mplate img { max-width: 52px; height: auto; max-height: 52px; }
+  .sf-sheet-sub { display: grid; padding: 0 14px 12px 80px; }
+  .sf-sheet-sub a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; color: var(--ink); text-decoration: none; font-size: var(--fs-ui); border-top: 1px solid var(--divider); }
+  .sf-sheet-sub a:hover { color: var(--vein); }
+  .sf-sheet-all { color: var(--vein) !important; font-weight: 600; }
+
+  .sf-sheet-docs { display: grid; }
+  .sf-sheet-docs li + li { border-top: 1px solid var(--divider); }
+  .sf-sheet-doc { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 4px; color: var(--ink); text-decoration: none; }
+  .sf-sheet-doc > span:nth-child(2) { flex: 1; display: grid; gap: 1px; min-width: 0; }
+  .sf-sheet-doc b { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; font-variation-settings: 'opsz' 24; }
+  .sf-sheet-doc span span { font-size: var(--fs-small); color: var(--ink-soft); }
+  .sf-sheet-disc { width: 44px; flex: none; }
+  .sf-sheet-go { color: var(--vein); flex: none; }
+
+  .sf-sheet-links { display: grid; border-top: 1px solid var(--divider); }
+  .sf-sheet-links a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 4px; border-bottom: 1px solid var(--divider);
+    color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); font-variation-settings: 'opsz' 24; line-height: 1.2; }
+  .sf-sheet-links a svg { color: var(--vein); flex: none; }
+  .sf-sheet-links a:hover, .sf-sheet-doc:hover { color: var(--vein); }
+
+  .sf-sheet-sos { display: grid; gap: 4px; padding: 14px 18px; border-radius: var(--r-lg); background: var(--artery-tint); color: var(--artery-text); }
+  .sf-sheet-sos-link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: inherit; font-weight: 700; font-size: var(--fs-ui); text-decoration: underline 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+  .sf-sheet-sos p { margin: 0; font-size: var(--fs-small); font-weight: 600; }
+  .sf-sheet-sos p a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; text-decoration: underline 1.5px; text-underline-offset: 0.22em; }
+
+  .sf-sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--raised); }
+  .sf-sheet-foot > .va-btn { width: 100%; min-width: 0; }
+  .sf-sheet-foot > .sf-sheet-book { grid-column: 1 / -1; }
+  .sf-sheet-foot > .va-btn:only-child { grid-column: 1 / -1; }
+
+  @media (min-width: 721px) {
+    .sf-sheet { inset: 16px 16px 16px auto; width: min(480px, calc(100vw - 32px)); }
+    .sf-sheet:not([open]) { translate: 40px 0; }
+    @starting-style { .sf-sheet[open] { translate: 40px 0; } }
+    .sf-sheet::backdrop { background: var(--scrim); }
+    .sf-sheet-panel { border-radius: var(--r-xl); }
+    @supports (corner-shape: squircle) { .sf-sheet-panel { border-radius: 48px; } }
+  }
+  @media (min-width: 1360px) { html:not([data-text-size="large"]) .sf-sheet { display: none; } }
+</style>

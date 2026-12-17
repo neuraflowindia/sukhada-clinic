@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "installation_id": "0b46a9e8-1d03-4644-b0a4-ae24b28ff5bc",
+  "environment": "production",
+  "folder": "set-at-drive-connection",
+  "folder_name": "sukhada-clinic-production-backups",
+  "cron": "2 3 * * *",
+  "retention": {
+    "mode": "recent",
+    "recent_copies": 30,
+    "daily_days": 0,
+    "monthly_months": 0
+  }
+}

@@ -1,0 +1,137 @@
+# The two doors and the 15 care pages (website plan §1.3, §1.4, §3.5, §3.6; site map §2; chunk 05 §6.2, D-043).
+# Menus, tiles, the "You are here" line, routes and the finder read this file.
+#   door:     general | women                 (the door page the care page sits under; one doctor each)
+#   lead:     the doctor whose care page it is (the door's doctor); a page is shown while its lead is shown
+#   with:     the other doctor, where a condition plainly involves them as a medical fact (chunk 06 words it;
+#             never a selling line, D-043). It does not keep a page on when its lead is hidden.
+#   plates:   plate keys from plates.yaml (owned by the plates stream); empty = no plate
+#   variant:  standard | twoDoctor | quiet   (chunk 06 decides the care-page layouts)
+#   listed:   false keeps a page out of menus and tiles (reached only by its quiet links)
+# The switch key of each page is `care.<id>`. "Care we share" (/care-we-share) was retired on 16 Dec 2026 (D-043);
+# its five pages are filed under a door each: Thyroid under General medicine; Sugar or BP in pregnancy, PCOS,
+# Trying for a baby and Menopause under Women's health. Hinglish and Hindi titles wait for the native reader.
+
+doors:
+  - id: general
+    path: /general-medicine
+    lead: physician
+    plates: [thermometer, glucometer]
+    title: { en: "General medicine", hinglish: "General medicine", hi: "जनरल मेडिसिन" }
+  - id: women
+    path: /womens-health
+    lead: gynaecologist
+    plates: [uterus-bisque, ovary-bisque]
+    title: { en: "Women’s health", hinglish: "Mahilaon ki sehat", hi: "महिलाओं की सेहत" }
+
+pages:
+  - id: diabetes
+    door: general
+    lead: physician
+    plates: [pancreas]
+    variant: standard
+    title: { en: "Diabetes care", hinglish: "Diabetes (sugar) ki care", hi: "डायबिटीज़ (शुगर) की देखभाल" }
+    menu: { en: "Diabetes", hinglish: "Diabetes (sugar)", hi: "डायबिटीज़ (शुगर)" }
+  - id: heart-and-blood-pressure
+    door: general
+    lead: physician
+    plates: [heart]
+    variant: standard
+    title: { en: "Heart health and blood pressure", hinglish: "Dil ki sehat aur BP", hi: "दिल की सेहत और बीपी" }
+    menu: { en: "Heart health and BP", hinglish: "Dil aur BP", hi: "दिल और बीपी" }
+  - id: fever-and-infections
+    door: general
+    lead: physician
+    plates: [lungs]
+    variant: standard
+    title: { en: "Fever and infections", hinglish: "Bukhaar aur infection", hi: "बुख़ार और संक्रमण" }
+    menu: { en: "Fever and infections", hinglish: "Bukhaar aur infection", hi: "बुख़ार और संक्रमण" }
+  - id: older-parents
+    door: general
+    lead: physician
+    plates: [stethoscope]
+    variant: standard
+    title: { en: "Care for older parents", hinglish: "Bade-buzurgon ki care", hi: "बुज़ुर्ग माता-पिता की देखभाल" }
+    menu: { en: "Older parents", hinglish: "Bade-buzurg", hi: "बुज़ुर्ग माता-पिता" }
+  - id: thyroid
+    door: general
+    lead: physician
+    with: gynaecologist
+    plates: [thyroid]
+    variant: twoDoctor
+    title: { en: "Thyroid", hinglish: "Thyroid", hi: "थायरॉइड" }
+    menu: { en: "Thyroid", hinglish: "Thyroid", hi: "थायरॉइड" }
+  - id: pregnancy
+    door: women
+    lead: gynaecologist
+    plates: [pregnancy]
+    variant: standard
+    title: { en: "Pregnancy care", hinglish: "Pregnancy ki care", hi: "गर्भावस्था की देखभाल" }
+    menu: { en: "Pregnancy care", hinglish: "Pregnancy care", hi: "गर्भावस्था" }
+  - id: periods
+    door: women
+    lead: gynaecologist
+    plates: [uterus]
+    variant: standard
+    title: { en: "Period problems", hinglish: "Periods ki takleef", hi: "पीरियड्स की तकलीफ़" }
+    menu: { en: "Periods", hinglish: "Periods", hi: "पीरियड्स" }
+  - id: contraception
+    door: women
+    lead: gynaecologist
+    plates: [uterus]
+    variant: standard
+    title: { en: "Contraception and family planning", hinglish: "Contraception aur family planning", hi: "गर्भनिरोध और परिवार नियोजन" }
+    menu: { en: "Family planning", hinglish: "Family planning", hi: "परिवार नियोजन" }
+  - id: screening
+    door: women
+    lead: gynaecologist
+    plates: [uterus]
+    variant: standard
+    title: { en: "Screening and prevention", hinglish: "Screening aur bachaav", hi: "जाँच और बचाव" }
+    menu: { en: "Screening", hinglish: "Screening", hi: "जाँच और बचाव" }
+  - id: infections-and-discharge
+    door: women
+    lead: gynaecologist
+    plates: []
+    variant: standard
+    title: { en: "Infections and discharge", hinglish: "Infection aur white discharge", hi: "संक्रमण और सफ़ेद पानी" }
+    menu: { en: "Infections and discharge", hinglish: "Infection aur discharge", hi: "संक्रमण और सफ़ेद पानी" }
+  - id: pregnancy-loss
+    door: women
+    lead: gynaecologist
+    plates: []
+    variant: quiet
+    listed: false
+    title: { en: "After a pregnancy loss", hinglish: "Pregnancy loss ke baad", hi: "गर्भ खोने के बाद" }
+    menu: { en: "After a pregnancy loss", hinglish: "Pregnancy loss ke baad", hi: "गर्भ खोने के बाद" }
+  - id: pregnancy-with-diabetes-or-bp
+    door: women
+    lead: gynaecologist
+    with: physician
+    plates: [pregnancy, pancreas]
+    variant: twoDoctor
+    title: { en: "Pregnancy with diabetes or high BP", hinglish: "Pregnancy mein sugar ya high BP", hi: "गर्भावस्था में शुगर या हाई बीपी" }
+    menu: { en: "Sugar or BP in pregnancy", hinglish: "Pregnancy mein sugar ya BP", hi: "गर्भावस्था में शुगर या बीपी" }
+  - id: pcos
+    door: women
+    lead: gynaecologist
+    with: physician
+    plates: [ovary, pancreas]
+    variant: twoDoctor
+    title: { en: "PCOS", hinglish: "PCOS", hi: "पीसीओएस" }
+    menu: { en: "PCOS", hinglish: "PCOS", hi: "पीसीओएस" }
+  - id: trying-for-a-baby
+    door: women
+    lead: gynaecologist
+    with: physician
+    plates: [uterus, stethoscope]
+    variant: twoDoctor
+    title: { en: "Trying for a baby", hinglish: "Baby plan kar rahe hain", hi: "बच्चे की प्लानिंग" }
+    menu: { en: "Trying for a baby", hinglish: "Baby plan kar rahe hain", hi: "बच्चे की प्लानिंग" }
+  - id: menopause
+    door: women
+    lead: gynaecologist
+    with: physician
+    plates: [uterus]
+    variant: twoDoctor
+    title: { en: "Menopause and midlife health", hinglish: "Menopause aur 45 ke baad ki sehat", hi: "मेनोपॉज़ और 45 के बाद की सेहत" }
+    menu: { en: "Menopause", hinglish: "Menopause", hi: "मेनोपॉज़" }

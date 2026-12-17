@@ -1,0 +1,275 @@
+{
+  "version": 3,
+  "timezone": "Asia/Kolkata",
+  "languages": [
+    "en",
+    "hi",
+    "hi-Latn"
+  ],
+  "provider_word": {
+    "en": "Doctor",
+    "hi": "डॉक्टर",
+    "hi-Latn": "Doctor"
+  },
+  "offer_word": {
+    "en": "Check-up package",
+    "hi": "चेक-अप पैकेज",
+    "hi-Latn": "Check-up package"
+  },
+  "slot_step_minutes": 20,
+  "notice_minutes": 60,
+  "horizon_days": 14,
+  "buffer_before_minutes": 0,
+  "buffer_after_minutes": 0,
+  "meeting": "in_person",
+  "location": {
+    "name": "Sukhada Clinic",
+    "address": "B-1/27 Vipul Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010",
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Sukhada+Clinic+Gomti+Nagar+Lucknow"
+  },
+  "display_duration": true,
+  "appointment_changes": "staff_discretion",
+  "booking_verification": {
+    "email": false,
+    "sms": true
+  },
+  "required_contacts": [
+    "phone"
+  ],
+  "email_budget": {
+    "daily": 100,
+    "rolling": 500,
+    "verification_daily": 0,
+    "verification_rolling": 0
+  },
+  "site": {
+    "online_payment": false,
+    "offers": false,
+    "enquiry": false,
+    "booking_for_someone_else": true,
+    "birth_details": false
+  },
+  "messages": {
+    "channels": {
+      "whatsapp": false,
+      "sms": false,
+      "email": true
+    },
+    "grid": {
+      "booking_confirmation": {
+        "whatsapp": false,
+        "sms": false,
+        "email": true
+      },
+      "booking_new": {
+        "whatsapp": false,
+        "sms": false,
+        "email": true
+      },
+      "booking_changed": {
+        "whatsapp": false,
+        "sms": false,
+        "email": true
+      },
+      "enquiry_new": {
+        "whatsapp": false,
+        "sms": false,
+        "email": false
+      },
+      "enquiry_received": {
+        "whatsapp": false,
+        "sms": false,
+        "email": false
+      },
+      "booking_reminder": {
+        "whatsapp": false,
+        "sms": false,
+        "email": true
+      }
+    },
+    "team_copy": false,
+    "daily_limit": 100,
+    "code_daily_limit": 50,
+    "reminder_hours_before": 24
+  },
+  "providers": [
+    {
+      "id": "physician",
+      "status": "active",
+      "shown": true,
+      "names": {
+        "en": "Dr. Arjun Mehta",
+        "hi": "डॉ. अर्जुन मेहता",
+        "hi-Latn": "Dr. Arjun Mehta"
+      },
+      "booking": true,
+      "payment": {
+        "online": false,
+        "direct_note": {
+          "en": "At the clinic after you are seen: UPI, card or cash",
+          "hi": "डॉक्टर को दिखाने के बाद क्लिनिक पर: यूपीआई, कार्ड या कैश",
+          "hi-Latn": "Doctor ko dikhane ke baad clinic par: UPI, card ya cash"
+        }
+      },
+      "cancellation": {
+        "rule": "talk",
+        "hours": null
+      },
+      "self_service": {
+        "hours_and_leave": true,
+        "contact_lines": true,
+        "see_enquiries": false
+      },
+      "message_language": "en",
+      "seller": {
+        "legal_name": {
+          "en": "Sukhada Clinic",
+          "hi": "सुखदा क्लिनिक",
+          "hi-Latn": "Sukhada Clinic"
+        },
+        "address": {
+          "en": "B-1/27 Vipul Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010",
+          "hi": "बी-1/27 विपुल खंड, गोमती नगर, लखनऊ, उत्तर प्रदेश 226010",
+          "hi-Latn": "B-1/27 Vipul Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010"
+        },
+        "phone": "+915224701928",
+        "email": "care@sukhadaclinic.in",
+        "gstin": null,
+        "receipt_prefix": "SC"
+      }
+    },
+    {
+      "id": "gynaecologist",
+      "status": "active",
+      "shown": true,
+      "names": {
+        "en": "Dr. Meera Mehta",
+        "hi": "डॉ. मीरा मेहता",
+        "hi-Latn": "Dr. Meera Mehta"
+      },
+      "booking": true,
+      "payment": {
+        "online": false,
+        "direct_note": {
+          "en": "At the clinic after you are seen: UPI, card or cash",
+          "hi": "डॉक्टर को दिखाने के बाद क्लिनिक पर: यूपीआई, कार्ड या कैश",
+          "hi-Latn": "Doctor ko dikhane ke baad clinic par: UPI, card ya cash"
+        }
+      },
+      "cancellation": {
+        "rule": "talk",
+        "hours": null
+      },
+      "self_service": {
+        "hours_and_leave": true,
+        "contact_lines": true,
+        "see_enquiries": false
+      },
+      "message_language": "en",
+      "seller": {
+        "legal_name": {
+          "en": "Sukhada Clinic",
+          "hi": "सुखदा क्लिनिक",
+          "hi-Latn": "Sukhada Clinic"
+        },
+        "address": {
+          "en": "B-1/27 Vipul Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010",
+          "hi": "बी-1/27 विपुल खंड, गोमती नगर, लखनऊ, उत्तर प्रदेश 226010",
+          "hi-Latn": "B-1/27 Vipul Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010"
+        },
+        "phone": "+915224701928",
+        "email": "care@sukhadaclinic.in",
+        "gstin": null,
+        "receipt_prefix": "SC"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "physician-clinic",
+      "provider_id": "physician",
+      "enabled": true,
+      "names": {
+        "en": "Visit at the clinic",
+        "hi": "क्लिनिक पर विज़िट",
+        "hi-Latn": "Clinic par visit"
+      },
+      "duration_minutes": 20,
+      "pricing": {
+        "kind": "fixed",
+        "amount_paise": 70000,
+        "maximum_questions": 1
+      },
+      "required_preparation": [],
+      "meetings": [
+        "in_person"
+      ]
+    },
+    {
+      "id": "physician-video",
+      "provider_id": "physician",
+      "enabled": true,
+      "names": {
+        "en": "Video visit",
+        "hi": "वीडियो विज़िट",
+        "hi-Latn": "Video visit"
+      },
+      "duration_minutes": 20,
+      "pricing": {
+        "kind": "fixed",
+        "amount_paise": 50000,
+        "maximum_questions": 1
+      },
+      "required_preparation": [],
+      "meetings": [
+        "google_meet"
+      ]
+    },
+    {
+      "id": "gynaecologist-clinic",
+      "provider_id": "gynaecologist",
+      "enabled": true,
+      "names": {
+        "en": "Visit at the clinic",
+        "hi": "क्लिनिक पर विज़िट",
+        "hi-Latn": "Clinic par visit"
+      },
+      "duration_minutes": 20,
+      "pricing": {
+        "kind": "fixed",
+        "amount_paise": 90000,
+        "maximum_questions": 1
+      },
+      "required_preparation": [],
+      "meetings": [
+        "in_person"
+      ]
+    },
+    {
+      "id": "gynaecologist-video",
+      "provider_id": "gynaecologist",
+      "enabled": true,
+      "names": {
+        "en": "Video visit",
+        "hi": "वीडियो विज़िट",
+        "hi-Latn": "Video visit"
+      },
+      "duration_minutes": 20,
+      "pricing": {
+        "kind": "fixed",
+        "amount_paise": 60000,
+        "maximum_questions": 1
+      },
+      "required_preparation": [],
+      "meetings": [
+        "google_meet"
+      ]
+    }
+  ],
+  "offers": [],
+  "lookup": "code",
+  "ages": {
+    "asked": true,
+    "adult_from": 18
+  }
+}

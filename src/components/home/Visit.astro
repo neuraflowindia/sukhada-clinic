@@ -1,0 +1,281 @@
+---
+/* Home section 5 — "Your visit, step by step" (chunk 05 plan §7.5, §8 timeline V; D-045, D-046).
+   Job: what happens, in four glances. Personality: a calm, ordered display. Ground: blush, with the living light.
+   Layout kind: four rendered objects standing on one porcelain shelf (its neighbours: the week board above, the
+   reviews' carousel below).
+   Laptop (≥ 1024 px): the four objects (phone and card, reports and medicines, BP cuff, prescription pad) stand on ONE
+   long porcelain shelf, drawn as a soft plane (a top face, a front face with its highlight, a wide contact shadow; no
+   drawn line, D-045); objects up to 220 px tall, each as wide as its column allows. Set into the shelf's front, under
+   each object, a porcelain step medallion (1–4); under it the step's title, its one short line (the owner allowed the
+   steps' lines, and only these, D-046) and, on step 3, the "Woman attendant present" chip.
+   Phones and tablets (< 1024 px): a vertical list, the object (96 px wide) on its own small porcelain plinth on the
+   left with its medallion, the words on the right.
+   Under the steps one quiet strip: how to pay, video follow-ups, the check-ups link.
+   Motion (§8 V, tied to the scroll): each object drops 40 px onto the shelf as the shelf passes up the screen —
+   step 1 lands at 10% of its progress, 2 at 25%, 3 at 40%, 4 at 55% (the shelf's view progress: 0 as it meets the
+   bottom of the screen, 1 as it passes 35% from the top; so the last object has landed by the time the shelf
+   reaches the middle of the screen, where a reader stops) — its contact shadow tightens and darkens as it lands, and its
+   medallion fills from porcelain to vein. Leaving (the last 30%): the objects lift 10 px and their shadows soften.
+   Phones: each row runs the same drop on its own as it rises into view. Words are visible from the start and never
+   move. One number drives it all: --hv-p, animated by a scroll-driven animation where the browser has one, or written
+   by the site's one scroll reader (scripts/scroll-progress.ts) where it does not; everything else is worked out from
+   it in CSS (transform and opacity only). Device setting for reduced motion, or no script: settled from the start.
+   Switches (all drawn by the server): `booking` (step 1's line: "… to book" while off), message channels (step 4),
+   `videoAny` (the video item), `packages`/`vaccines`/`homeCollection` (the check-ups link's words, or no link). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { checkUpsTitle, messageChannelsPhrase } from '../../lib/switches.ts';
+import Plate from '../art/Plate.astro';
+import Icon from '../ui/Icon.astro';
+import Link from '../ui/Link.astro';
+import LivingGround from '../parts/LivingGround.astro';
+import Chip from '../ui/Chip.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+
+/* ar: each picture's width / height (src/data/plates.yaml), so every object can stand 220 px tall where its column allows */
+const steps = [
+  { id: 'book', plate: 'phone-and-card', ar: 1496 / 938, line: s.booking ? 'home:visit.steps.book.line' : 'home:visit.steps.book.lineCall', badge: null },
+  { id: 'arrive', plate: 'reports-and-medicines', ar: 1000 / 694, line: 'home:visit.steps.arrive.line', badge: null },
+  { id: 'doctor', plate: 'bp-cuff', ar: 1051 / 669, line: 'home:visit.steps.doctor.line', badge: 'home:visit.steps.doctor.badge' },
+  { id: 'plan', plate: 'prescription-pad', ar: 1312 / 647, line: messageChannelsPhrase(site) ? 'home:visit.steps.plan.line' : 'home:visit.steps.plan.lineNoMessages', badge: null },
+] as const;
+
+const checkUps = checkUpsTitle(site);
+const checkUpsLabel = checkUps === null ? null : s.packages ? site.t('home:visit.checkUpsLink') : checkUps;
+const title = site.rich('home:visit.title');
+---
+<section class="va-section va-band band--blush hv" id="your-visit" aria-labelledby="hv-title">
+  <LivingGround site={site} />
+  <div class="hv-wrap">
+    <h2 class="t-h1 hv-title" id="hv-title" data-reveal="head">
+      {title.map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}
+    </h2>
+
+    <div class="hv-path" data-hv-path>
+      <span class="hv-shelf" aria-hidden="true" data-hv-shelf><i class="hv-shelf-top"></i><i class="hv-shelf-front"></i></span>
+      <ol class="hv-steps" role="list">
+        {steps.map((st, i) => (
+          <li class="hv-step" style={`--n:${i};--ar:${st.ar.toFixed(3)}`} data-hv-step>
+            <div class="hv-art" aria-hidden="true">
+              <span class="hv-plinth"><i class="hv-plinth-top"></i><i class="hv-plinth-front"></i></span>
+              <span class="hv-shadow"></span>
+              <div class="hv-obj">
+                <Plate site={site} plate={st.plate} sizes="(max-width: 1023px) 96px, 320px" enter="none" light={false} tilt={false} life={false} shadow={false} decorative class="hv-plate" />
+              </div>
+              <span class="hv-medal"><b>{i + 1}</b></span>
+            </div>
+            <div class="hv-words">
+              <h3 class="t-h3 hv-step-title"><span class="va-sr">{site.t('home:visit.stepLabel', { n: i + 1 })} </span>{site.t(`home:visit.steps.${st.id}.title`)}</h3>
+              <p class="hv-step-line">{site.t(st.line)}</p>
+              {st.badge && <Chip kind="badge" icon="user" label={site.t(st.badge)} class="hv-badge" />}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <ul class="hv-strip" role="list">
+      <li class="hv-fact">
+        <Icon name="rupee" size="sm" class="hv-fact-ico" />
+        <span>{site.t('home:visit.pay')}</span>
+      </li>
+      {s.videoAny && (
+        <li class="hv-fact">
+          <Icon name="video" size="sm" class="hv-fact-ico" />
+          <span>{site.t('home:visit.video')}</span>
+        </li>
+      )}
+      {checkUpsLabel && (
+        <li class="hv-fact hv-fact--link">
+          <Link href={site.routes.path('checkUps', site.lang)} label={checkUpsLabel} solo />
+        </li>
+      )}
+    </ul>
+  </div>
+</section>
+
+<script>
+  /* Timeline V where the browser has no scroll-driven animation (Safari before 26, Firefox): the site's one scroll
+     reader writes --hv-p (laptop: on the shelf's row, from the shelf's own progress; phone: on each row). With
+     scroll-driven animation, or under the device's reduced-motion setting, nothing runs here. */
+  import { scrollProgress } from '../../scripts/scroll-progress';
+  import { env, onEnvChange } from '../../scripts/env';
+
+  const path = document.querySelector<HTMLElement>('[data-hv-path]');
+  if (path && !CSS.supports('animation-timeline: view()')) {
+    const shelf = path.querySelector<HTMLElement>('[data-hv-shelf]');
+    const rows = Array.from(path.querySelectorAll<HTMLElement>('[data-hv-step]'));
+    const mq = window.matchMedia('(min-width: 1024px)');
+    let live: Array<{ destroy(): void }> = [];
+    const clear = (): void => {
+      live.forEach((x) => x.destroy());
+      live = [];
+      path.style.removeProperty('--hv-p');
+      rows.forEach((r) => r.style.removeProperty('--hv-p'));
+    };
+    const wire = (): void => {
+      clear();
+      if (env.reduce) return;
+      /* until the scroll reader first reports, whatever is still below the screen waits in its starting state */
+      const below = (el: Element): boolean => el.getBoundingClientRect().top > window.innerHeight;
+      if (mq.matches && shelf) {
+        if (below(shelf)) path.style.setProperty('--hv-p', '0');
+        /* the shelf's progress through the screen less its top 35% (as the CSS timeline's inset): rescaled from
+           the scroll reader's full-screen progress; the shelf's height is fixed, so it is read once here */
+        const h = shelf.offsetHeight;
+        live.push(scrollProgress(shelf, (p) => {
+          const vh = window.innerHeight;
+          const q = Math.min(1, Math.max(0, (p * (vh + h)) / (0.65 * vh + h)));
+          path.style.setProperty('--hv-p', q.toFixed(4));
+        }));
+      }
+      else rows.forEach((r) => {
+        if (below(r)) r.style.setProperty('--hv-p', '0');
+        live.push(scrollProgress(r, (p) => r.style.setProperty('--hv-p', p.toFixed(4))));
+      });
+    };
+    wire();
+    mq.addEventListener('change', wire);
+    onEnvChange(wire);
+  }
+</script>
+
+<style>
+  /* the one number the timeline is worked out from (0 → 1 through the view); 0.62 is the settled state (every object
+     landed, none lifted), so without script or under the reduced-motion setting everything rests in place */
+  @property --hv-p { syntax: '<number>'; inherits: true; initial-value: 0.62; }
+
+  /* ---------- the shell: the band (va-band) sets the padding; the seams come from the page ---------- */
+  .hv { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+  .hv-wrap { width: min(100% - 2 * var(--hv-side, 20px), var(--content)); margin-inline: auto; display: grid; gap: var(--gap-head); }
+  @media (max-width: 389px) { .hv-wrap { --hv-side: 20px; } }
+  @media (min-width: 721px) { .hv-wrap { --hv-side: 48px; } }
+  .hv-title { max-width: 18ch; }
+
+  /* ---------- the steps: shared parts ---------- */
+  .hv-path { position: relative; }
+  .hv-steps { position: relative; margin: 0; padding: 0; list-style: none; }
+  .hv-step { position: relative; min-width: 0;
+    /* d: how far the drop has gone (0 → 1), e: the same eased out, u: how far the leaving lift has gone */
+    --d: clamp(0, (var(--hv-p) - var(--s)) / var(--w), 1);
+    --e: calc(1 - (1 - var(--d)) * (1 - var(--d)));
+    --u: clamp(0, (var(--hv-p) - var(--lift)) / 0.3, 1); }
+  .hv-art { position: relative; }
+  .hv-obj { position: relative; z-index: 2; transform-origin: 50% 100%; }
+  .hv-art :global(.hv-plate) { width: 100%; }
+  .hv-words { display: grid; gap: 8px; align-content: start; justify-items: start; }
+  .hv-step-title { font-size: var(--fs-card); }
+  .hv-step-line { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-soft); text-wrap: pretty; max-width: 34ch; font-variant-numeric: lining-nums tabular-nums; }
+  .hv-words :global(.hv-badge) { margin-top: 4px; font-size: var(--fs-label); }
+
+  /* the porcelain: one material for the shelf, the phone plinths and the medallions (day and night) */
+  .hv-path { --pz-top: linear-gradient(180deg, #E6DBD2 0%, #F1EAE3 55%, #FAF6F1 100%);
+    --pz-front: linear-gradient(180deg, #FFFFFF 0%, #F8F3EE 32%, #E3D8CE 100%);
+    --pz-fall: 0 30px 40px -20px rgb(92 52 40 / 0.34), 0 10px 16px -8px rgb(92 52 40 / 0.20);
+    --pz-contact: rgb(60 34 28 / 0.30); }
+  :global([data-theme="night"]) .hv-path { --pz-top: linear-gradient(180deg, #1A2033 0%, #252D44 60%, #2E3750 100%);
+    --pz-front: linear-gradient(180deg, #3A4460 0%, #29314A 40%, #20273C 100%);
+    --pz-fall: 0 22px 34px -18px rgb(0 0 0 / 0.65), 0 8px 14px -8px rgb(0 0 0 / 0.45);
+    --pz-contact: rgb(0 0 0 / 0.55); }
+  /* a soft plane: the top face (back darker, front lighter), then the front face, lit along its upper half */
+  .hv-shelf, .hv-plinth { position: absolute; display: block; pointer-events: none; }
+  .hv-shelf-top, .hv-plinth-top { position: absolute; left: 0; right: 0; top: 0; display: block; background: var(--pz-top); }
+  .hv-shelf-front, .hv-plinth-front { position: absolute; left: 0; right: 0; bottom: 0; display: block; background: var(--pz-front); box-shadow: var(--pz-fall); }
+
+  /* each object's own contact shadow on the shelf: tightens and darkens as it lands, softens as it lifts */
+  .hv-shadow { position: absolute; z-index: 1; left: 50%; bottom: 0; display: block; pointer-events: none;
+    background: radial-gradient(closest-side, var(--pz-contact), transparent);
+    transform: translate(-50%, 50%) scaleX(calc(1.5 - 0.5 * var(--e) + 0.25 * var(--u)));
+    opacity: calc((0.25 + 0.75 * var(--e)) * (1 - 0.45 * var(--u))); }
+
+  /* the step medallion: porcelain, filling with vein as its object lands (the fill is a layer that fades in) */
+  .hv-medal { position: absolute; z-index: 3; display: grid; place-items: center; border-radius: 50%; isolation: isolate;
+    background: var(--card-face); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--line-strong), var(--sh-contact); }
+  .hv-medal::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--vein) 88%, white) 0%, var(--vein) 100%);
+    box-shadow: inset 0 1px 0 var(--top-light-vein); opacity: var(--e); }
+  .hv-medal b { font-family: var(--font-display); font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums;
+    color: color-mix(in oklab, var(--on-vein) calc(var(--e) * 100%), var(--vein)); }
+
+  /* the drop: 40 px onto the shelf, eased out, appearing over its first third; the leaving lift: 10 px */
+  .hv-obj { transform: translate3d(0, calc((1 - var(--e)) * -40px - var(--u) * 10px), 0); opacity: clamp(0, var(--d) * 3, 1); }
+
+  /* ---------- laptops (≥ 1024 px): four objects standing on one long shelf ---------- */
+  @media (min-width: 1024px) {
+    .hv-path { --gap: 32px; --art-h: 220px; --shelf-top: 26px; --shelf-front: 18px; --medal: 40px; }
+    /* landings at 10, 25, 40 and 55% of the shelf's progress; each drop takes the 10% before it */
+    .hv-step { --w: 0.1; --s: calc(var(--n) * 0.15); --lift: 0.7; }
+    .hv-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
+    .hv-step { display: grid; grid-template-rows: calc(var(--art-h) + var(--shelf-top) + var(--shelf-front)) auto; row-gap: 28px; }
+    /* the objects stand on the shelf's top face, a little behind its front edge */
+    .hv-art { display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--shelf-front) + var(--shelf-top) * 0.4); }
+    .hv-obj { width: min(100%, calc(var(--art-h) * var(--ar))); }
+    .hv-shadow { bottom: calc(var(--shelf-front) + var(--shelf-top) * 0.4 + 3px); width: min(92%, calc(var(--art-h) * var(--ar) * 0.9)); height: 22px; }
+    .hv-plinth { display: none; }
+    /* the shelf runs under all four columns, 12 px past them at each end, with rounded ends */
+    .hv-shelf { left: -16px; right: -16px; top: var(--art-h); height: calc(var(--shelf-top) + var(--shelf-front)); }
+    /* the top face recedes: its back edge a little shorter than its front (a plane seen from just above) */
+    .hv-shelf-top { height: var(--shelf-top); clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
+    .hv-shelf-front { height: var(--shelf-front); border-radius: 0 0 10px 10px; }
+    /* the medallion is set into the shelf's front face, under the middle of its object */
+    .hv-medal { left: calc(50% - var(--medal) / 2); bottom: calc(var(--shelf-front) / 2 - var(--medal) / 2); width: var(--medal); height: var(--medal); }
+    .hv-medal b { font-size: 1.125rem; }
+    .hv-words { justify-items: center; text-align: center; }
+    .hv-step-line { margin-inline: auto; }
+  }
+
+  /* ---------- phones and tablets: a vertical list, the object on its own plinth on the left ---------- */
+  @media (max-width: 1023px) {
+    .hv-path { --gap: 28px; --obj: 96px; --pl-top: 10px; --pl-front: 9px; --medal: 28px; }
+    /* each row lands on its own as it rises into view (drop over 2 → 18% of its progress, lift from 75%) */
+    .hv-step { --w: 0.16; --s: 0.02; --lift: 0.75; }
+    .hv-shelf { display: none; }
+    .hv-steps { display: grid; row-gap: var(--gap); }
+    .hv-step { display: grid; grid-template-columns: calc(var(--obj) + 12px) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+    .hv-art { display: flex; align-items: flex-end; justify-content: center; height: calc(var(--obj) * 0.72 + var(--pl-top) + var(--pl-front));
+      padding-bottom: calc(var(--pl-front) + var(--pl-top) * 0.4); }
+    .hv-obj { width: var(--obj); }
+    .hv-plinth { left: 6px; right: 0; bottom: 0; height: calc(var(--pl-top) + var(--pl-front)); }
+    .hv-plinth-top { height: var(--pl-top); border-radius: 10px 10px 0 0; }
+    .hv-plinth-front { height: var(--pl-front); border-radius: 0 0 8px 8px; }
+    .hv-shadow { bottom: calc(var(--pl-front) + var(--pl-top) * 0.4 + 2px); width: calc(var(--obj) * 0.86); height: 12px; }
+    .hv-medal { left: 0; bottom: calc(var(--pl-front) / 2 - var(--medal) / 2); width: var(--medal); height: var(--medal); }
+    .hv-medal b { font-size: 0.9375rem; }
+    .hv-words { padding-top: 4px; gap: 4px; }
+    .hv-step-line { max-width: 40ch; }
+  }
+  @media (min-width: 721px) and (max-width: 1023px) {
+    .hv-path { --obj: 128px; --gap: 32px; }
+  }
+
+  /* ---------- the strip under the steps: one quiet row (laptop), one short list (phone) ---------- */
+  .hv-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin: 0; padding: 0; list-style: none;
+    font-size: var(--fs-body); line-height: 1.5; color: var(--ink-soft); }
+  .hv-fact { display: inline-flex; align-items: center; gap: 10px; font-variant-numeric: lining-nums tabular-nums; }
+  .hv-fact :global(.hv-fact-ico) { flex: none; color: var(--vein-mid); }
+  @media (min-width: 1024px) {
+    .hv-strip { justify-content: center; padding-top: 8px; }
+  }
+  @media (max-width: 1023px) {
+    .hv-strip { display: grid; gap: 12px; }
+    .hv-fact--link { margin-top: 4px; }
+  }
+
+  /* ---------- timeline V's driver: --hv-p from the scroll (laptop: the shelf's own view; phone: each row's) ----------
+     Only under script and without the reduced-motion setting; otherwise --hv-p keeps its settled value. Where the
+     browser has no scroll-driven animation the script above writes it instead. */
+  @keyframes hv-drive { from { --hv-p: 0; } to { --hv-p: 1; } }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 1024px) {
+      :global(html[data-js="on"]:not([data-motion="reduce"])) .hv-path { timeline-scope: --hv-shelf; animation: hv-drive linear both; animation-timeline: --hv-shelf; }
+      :global(html[data-js="on"]:not([data-motion="reduce"])) .hv-shelf { view-timeline: --hv-shelf block; view-timeline-inset: 35% 0%; }
+    }
+    @media (max-width: 1023px) {
+      :global(html[data-js="on"]:not([data-motion="reduce"])) .hv-step { animation: hv-drive linear both; animation-timeline: view(block); }
+    }
+  }
+</style>

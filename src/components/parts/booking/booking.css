@@ -1,0 +1,101 @@
+/* booking.css — the booking panel's own look (loaded with the island, never at page load). The board's drawer
+   (overlays.css "Booking drawer"), rebuilt to the weight rules: only opacity and transform animate, the dim behind is a
+   flat tint (no blur), steps never animate height. Laptops: 480 px at the right, 16 px from the window's edges, 28 px
+   corners (48 px squircle), the overlay shadow; in 320 ms (40 px glide + fade), out 240 ms. Phones: a full-height sheet. */
+.bk-dialog { padding: 0; margin: 0; border: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; overflow: visible;
+  position: fixed; inset: 16px 16px 16px auto; width: min(480px, calc(100vw - 32px)); height: auto;
+  opacity: 1; translate: 0 0; transition: opacity 320ms var(--ease-out), translate 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
+.bk-dialog:not([open]) { opacity: 0; translate: 40px 0; transition-duration: 240ms; transition-timing-function: var(--ease-in); }
+@starting-style { .bk-dialog[open] { opacity: 0; translate: 40px 0; } }
+.bk-dialog::backdrop { background: var(--scrim); opacity: 0; transition: opacity 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
+.bk-dialog[open]::backdrop { opacity: 1; }
+@starting-style { .bk-dialog[open]::backdrop { opacity: 0; } }
+html:has(.bk-dialog[open]) { overflow: hidden; }
+html[data-motion="reduce"] .bk-dialog { translate: 0 0 !important; transition-duration: 200ms; }
+
+.bk-panel { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--r-xl);
+  background: linear-gradient(180deg, var(--raised), color-mix(in oklab, var(--raised) 70%, var(--paper))); box-shadow: var(--sh-overlay), 0 0 0 1px var(--divider); }
+@supports (corner-shape: squircle) { .bk-panel { corner-shape: squircle; border-radius: 48px; } }
+.bk-grab { display: none; }
+.bk-head { display: flex; align-items: flex-start; gap: 12px; padding: 22px 18px 12px 28px; }
+.bk-titles { flex: 1; min-width: 0; }
+.bk-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 36; outline: none; }
+.bk-step { margin: 4px 0 0; font-size: var(--fs-small); color: var(--ink-soft); }
+.bk-x { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); transition: color var(--dur-2) var(--ease-out); }
+.bk-x:hover { color: var(--vein); }
+
+.bk-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 28px 20px; display: grid; align-content: start; gap: 10px; }
+.bk-body > .va-f, .bk-other > .va-f { gap: 10px; }
+.bk-body > .va-f > legend { margin-bottom: 10px; }
+.bk-other { display: grid; gap: 4px; padding: 16px 16px 4px; border-radius: var(--r-lg); background: color-mix(in oklab, var(--paper) 70%, transparent); box-shadow: inset 0 0 0 1px var(--divider);
+  animation: bk-rise 220ms var(--ease-out) both; }
+.bk-age { max-width: 8ch; }
+.bk-body .va-radios { gap: 8px; }
+.bk-body .va-radio { padding: 0 16px 0 12px; gap: 10px; }
+.bk-guardian { gap: 4px; }
+
+/* the doctors: large radio rows (the board's step 1) */
+.bk-doclist { display: grid; gap: 10px; }
+.bk-doc { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; min-height: 72px; padding: 12px 16px 12px 12px;
+  border: 0; border-radius: var(--r-md); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); cursor: pointer; text-align: left; font: inherit; width: 100%; }
+@supports (corner-shape: squircle) { .bk-doc { corner-shape: squircle; border-radius: 26px; } }
+.bk-doc:hover:not(.is-off) { box-shadow: inset 0 0 0 1.5px var(--vein-mid); background: color-mix(in oklab, var(--vein-tint) 30%, var(--paper)); }
+.bk-doc input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.bk-doc.is-chosen, .bk-doc:has(input:checked) { background: color-mix(in oklab, var(--vein-tint) 80%, var(--paper)); box-shadow: inset 0 0 0 2px var(--vein); }
+.bk-doc:has(input:focus-visible), .bk-doc:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.bk-doc-ico { grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); color: var(--vein); box-shadow: 0 0 0 1px var(--line); }
+.bk-doc-name { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; font-variation-settings: 'opsz' 24; }
+.bk-doc-role { grid-column: 2; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.35; }
+.bk-doc-fee { grid-column: 3; grid-row: 1 / span 2; font-size: var(--fs-small); font-weight: 600; color: var(--ink); text-align: right; white-space: nowrap; }
+.bk-doc.is-off { cursor: default; background: var(--ground-deep); box-shadow: inset 0 0 0 1px var(--line); }
+.bk-doc-call { grid-column: 2 / -1; justify-self: start; margin-top: 4px; font-weight: 600; font-size: var(--fs-small); }
+.bk-change { grid-column: 3; grid-row: 1 / span 2; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--vein); font: inherit; font-weight: 600; cursor: pointer; }
+.bk-change:hover { background: color-mix(in oklab, var(--vein-tint) 60%, transparent); }
+.bk-help { grid-template-columns: 44px minmax(0, 1fr) 24px; }
+.bk-help .bk-doc-ico { grid-row: auto; color: var(--ink-soft); }
+.bk-help .bk-doc-name { font-family: var(--font-text); font-size: var(--fs-ui); color: var(--vein); }
+.bk-help-chev { color: var(--vein); transition: transform var(--dur-2) var(--ease-out); }
+.bk-help.is-open .bk-help-chev { transform: rotate(180deg); }
+.bk-helplist { display: grid; gap: 12px; padding: 4px 2px 6px; animation: bk-rise 220ms var(--ease-out) both; }
+.bk-help-lead { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); }
+.bk-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.bk-picked { display: grid; gap: 10px; }
+.bk-picked:empty { display: none; }
+.bk-picked-t { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink); font-weight: 600; }
+.bk-picked-t svg { color: var(--lymph); flex: none; margin-top: 2px; }
+.bk-dangerline { display: flex; gap: 10px; margin: 0; color: var(--artery-text); font-size: var(--fs-small); font-weight: 650; line-height: 1.45; }
+.bk-dangerline svg { width: 20px; height: 20px; flex: none; }
+.bk-danger { display: grid; gap: 10px; padding: 18px; border-radius: var(--r-lg); background: var(--artery-tint); color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--artery-text) 22%, transparent); }
+.bk-danger p { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
+.bk-danger .bk-danger-h { display: flex; gap: 10px; align-items: center; color: var(--artery-text); font-weight: 650; }
+.bk-danger-call { justify-self: start; }
+
+.bk-small { margin: 6px 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.6; }
+.bk-sos { color: var(--artery-text); font-weight: 600; text-decoration: underline 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+
+.bk-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px 18px 28px; border-top: 1px solid var(--line); background: var(--raised); }
+.bk-talk { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.4; }
+.bk-talk a { white-space: nowrap; }
+.bk-foot .bk-next { flex: none; margin-left: auto; }
+
+@keyframes bk-rise { from { opacity: 0; translate: 0 8px; } }
+html[data-motion="reduce"] :is(.bk-other, .bk-helplist) { animation-name: bk-fade; }
+@keyframes bk-fade { from { opacity: 0; } }
+
+@media (max-width: 720px) {
+  .bk-dialog { inset: 12px 0 0 0; width: 100%; }
+  .bk-dialog:not([open]) { translate: 0 56px; }
+  @starting-style { .bk-dialog[open] { translate: 0 56px; } }
+  .bk-dialog::backdrop { background: rgb(13 21 38 / 0.5); }
+  .bk-panel { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+  @supports (corner-shape: squircle) { .bk-panel { border-radius: 48px 48px 0 0; } }
+  .bk-grab { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 10px auto 0; flex: none; }
+  .bk-head { padding: 8px 12px 8px 20px; }
+  .bk-title { font-size: var(--fs-h3); }
+  .bk-body { padding: 4px 16px 20px; }
+  .bk-foot { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .bk-talk { display: none; }
+  .bk-foot .bk-next { width: 100%; }
+}

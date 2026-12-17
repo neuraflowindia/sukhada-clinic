@@ -1,0 +1,10 @@
+---
+/* The clock's input for src/lib/clock-client.ts: one per page, rendered by every template.
+   The browser recomputes every [data-clock] text from it each minute (India time). */
+import type { SiteState } from '../lib/site-state.ts';
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+---
+<script type="application/json" data-clock-input set:html={JSON.stringify(site.clockPayload).replace(/</g, '\\u003c')} />

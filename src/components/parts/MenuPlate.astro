@@ -1,0 +1,29 @@
+---
+/* MenuPlate — the small plate at a menu column's head (door menus, phone menu rows): one still picture in colour,
+   AVIF and WebP at 256 px, loaded lazily (a closed menu never fetches it: the browser loads a lazy picture only
+   once it is displayed). No light, no tilt, no drawing: menus stay quiet and light. Decorative (the words beside it
+   name the door). Props: site, plate (a plates.yaml key), size (displayed height in px, default 64). */
+import { plateFiles, srcset, fallbackSrc } from '../art/plates.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+  plate: string;
+  size?: number;
+  class?: string;
+}
+const { site, plate, size = 64, class: cls } = Astro.props;
+const { picture } = plateFiles(site, plate);
+const width = Math.round((size * picture.w) / picture.h);
+const sizes = `${Math.max(width, size)}px`;
+---
+<picture class:list={['sf-mplate', cls]} style={`--mp-h:${size}px`} aria-hidden="true">
+  <source type="image/avif" srcset={srcset(picture, 'avif')} sizes={sizes} />
+  <img src={fallbackSrc(picture)} srcset={srcset(picture, 'webp')} sizes={sizes} width={picture.w} height={picture.h} alt="" loading="lazy" decoding="async" />
+</picture>
+
+<style is:global>
+  .sf-mplate { display: block; flex: none; height: var(--mp-h); }
+  .sf-mplate img { display: block; height: 100%; width: auto; max-width: none; }
+  [data-theme="night"] .sf-mplate img { opacity: 0.9; }
+</style>

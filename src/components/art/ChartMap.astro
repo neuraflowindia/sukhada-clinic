@@ -1,0 +1,153 @@
+---
+/* ChartMap — the chart map of the streets around the clinic (Home "Visit us"; later the Visit us page), drawn FROM
+   DATA at build or server time as one static SVG in the chart's own ink (the --map-* tokens, day and night):
+   building blocks, parks, water and the river if there is one, the roads by class (a hairline casing under a paper
+   fill), and the way from the landmark to the door. The data is an OpenStreetMap extract around the clinic's pin
+   (src/data/map/around-the-clinic.geojson, made once by scripts/make-map.mjs); a new pin means running that script
+   again, and the drawing follows by itself (nothing here is placed by hand).
+   Weight (rules 8, 16, 22): every layer is ONE <path> (all blocks in one, all streets in one …), so the whole map is
+   about fifteen SVG shapes (budget ≤ 250); no filter.
+   Motion (chunk 05 §8 M): the map draws nothing by itself. The page that holds it may set two numbers, 0 → 1, usually
+   tied to the scroll: --cm-route (how much of the route from the landmark to the door is drawn: one
+   stroke-dashoffset) and --cm-pin (the blue door lights and the pin drops 16 px onto it). Both are 1 when nothing sets
+   them, so the map is complete by default (and under the device's reduced-motion setting, where the page leaves them
+   unset). The labels are words: they are readable from the first frame and never move.
+   The route is a functional line in the chart's own neutral ink (never an artery or vein colour, D-045), on a paper
+   casing; the door keeps its blue (it is the clinic's blue door: a dot, not a line).
+   Words (labels, the description, the credit) come from the page's word files; the labels are HTML laid over the
+   drawing, so they keep their size at every width. The frame holds the live grid (the section's one pointer layer).
+   Phones and tablets: the frame is 4:3 (chunk 04 §0.1 row 16; 328 × 246 at 360 px; the view leaves room for the pin
+   and both labels at that size); a tap opens Google Maps (the Directions button beside it is the keyboard's way
+   there). Laptops: 760 : 560 (chunk 05 §7.7), as wide as the column the page gives it.
+   Props:
+     site    the SiteState
+     class   extra classes on the figure */
+import type { SiteState } from '../../lib/site-state.ts';
+import { directionsHref } from '../../lib/switches.ts';
+import Mark from '../ui/Mark.astro';
+import { chartGeometry, type Side } from './chart-map.ts';
+
+interface Props {
+  site: SiteState;
+  class?: string;
+}
+const { site, class: cls } = Astro.props;
+
+const g = chartGeometry(site.practice.clinic.pin);
+/* a label above or below its point leans inwards near the frame's sides, so it never runs off the map */
+const lean = (side: Side, x: number) => (side === 'up' || side === 'down' ? (x < 32 ? 'lean-r' : x > 68 ? 'lean-l' : '') : '');
+
+const t = (key: string) => site.t(key);
+const labelLandmark = t('home:visitUs.map.landmark');
+const labelDoor = t('home:visitUs.map.door');
+const alt = t('home:visitUs.map.alt');
+const credit = t('home:visitUs.map.credit');
+const clinicShort = site.practice.clinic.short[site.lang];
+---
+{g && (
+  <figure class:list={['cm', cls]} data-art>
+    <div class="cm-pic va-sq bg-grid bg-grid--live" style={`--W:${g.camera.W};--H:${g.camera.H};--OW:${g.camera.OW};--OH:${g.camera.OH};--cx:${g.camera.cx};--cy:${g.camera.cy}`}>
+      <span class="bg-grid-lens" aria-hidden="true"><i></i></span>
+      <div class="cm-zoom">
+        <svg class="cm-svg" viewBox={`0 0 ${g.camera.OW} ${g.camera.OH}`} preserveAspectRatio="none" role="img" aria-label={alt} focusable="false">
+          {g.layers.parks && <path class="cm-park" d={g.layers.parks} />}
+          {g.layers.water && <path class="cm-water" d={g.layers.water} />}
+          {g.layers.river && <path class="cm-river" d={g.layers.river} />}
+          {g.layers.blocks && <path class="cm-block" d={g.layers.blocks} />}
+          {g.layers.lane && <path class="cm-case cm-case--lane" d={g.layers.lane} />}
+          {g.layers.street && <path class="cm-case cm-case--street" d={g.layers.street} />}
+          {g.layers.major && <path class="cm-case cm-case--major" d={g.layers.major} />}
+          {g.layers.lane && <path class="cm-road cm-road--lane" d={g.layers.lane} />}
+          {g.layers.street && <path class="cm-road cm-road--street" d={g.layers.street} />}
+          {g.layers.major && <path class="cm-road cm-road--major" d={g.layers.major} />}
+          {g.routeD && <path class="cm-route-under" d={g.routeD} pathLength="1" />}
+          {g.routeD && <path class="cm-route" d={g.routeD} pathLength="1" />}
+          <circle class="cm-start" cx={g.start[0].toFixed(1)} cy={g.start[1].toFixed(1)} r="7" />
+          <circle class="cm-door" cx={g.door[0].toFixed(1)} cy={g.door[1].toFixed(1)} r="6" />
+        </svg>
+        <span class:list={['cm-label', 'cm-label--start', `is-${g.startSide}`, lean(g.startSide, g.startAt.x)]} style={`--dx:${g.startFrom.dx};--dy:${g.startFrom.dy}`} aria-hidden="true">{labelLandmark}</span>
+        <span class="cm-pin" style={`--dx:${g.doorFrom.dx};--dy:${g.doorFrom.dy}`} aria-hidden="true"><Mark size={26} /></span>
+        <span class:list={['cm-label', 'cm-label--clinic', `is-${g.clinicSide}`, lean(g.clinicSide, g.doorAt.x)]} style={`--dx:${g.doorFrom.dx};--dy:${g.doorFrom.dy}`} aria-hidden="true">
+          <b>{clinicShort}</b><span>{labelDoor}</span>
+        </span>
+      </div>
+      <a class="cm-tap" href={directionsHref(site)} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+    </div>
+    <figcaption class="cm-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">{credit}</a></figcaption>
+  </figure>
+)}
+
+<style>
+  .cm { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  /* the frame is a size container: the drawing is placed in it like a camera (the view always fits, centred) */
+  .cm-pic { --r: var(--r-lg); position: relative; overflow: hidden; aspect-ratio: 4 / 3; container-type: size; background-color: var(--map-land);
+    box-shadow: inset 0 1px 3px color-mix(in oklab, var(--ink) 12%, transparent), 0 0 0 1px var(--line), var(--sh-card); }
+  /* --s: CSS pixels per metre, so that the view (W × H metres) fits the frame; everything else is placed from it */
+  .cm-zoom { position: absolute; inset: 0; --s: min(100cqw / var(--W), 100cqh / var(--H)); }
+  .cm-svg { position: absolute; width: calc(var(--OW) * var(--s)); height: calc(var(--OH) * var(--s));
+    left: calc(50cqw - var(--cx) * var(--s)); top: calc(50cqh - var(--cy) * var(--s)); max-width: none; overflow: hidden; }
+  .cm-label, .cm-pin { left: calc(50cqw + var(--dx) * var(--s)); top: calc(50cqh + var(--dy) * var(--s)); }
+  /* laptops: 760 : 560 (chunk 05 §7.7) */
+  @media (min-width: 1024px) { .cm-pic { aspect-ratio: 760 / 560; } }
+
+  /* the chart's ink (day and night come from the tokens) */
+  .cm-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .cm-svg .cm-block { fill: color-mix(in oklab, var(--ink) 6%, transparent); stroke: color-mix(in oklab, var(--ink) 16%, transparent); stroke-width: 0.8; }
+  .cm-svg .cm-park { fill: var(--map-park); stroke: color-mix(in oklab, var(--lymph) 35%, transparent); stroke-width: 1; }
+  .cm-svg .cm-water { fill: var(--map-water); }
+  .cm-svg .cm-river { stroke: var(--map-water); stroke-width: 26; }
+  .cm-svg .cm-case { stroke: color-mix(in oklab, var(--ink) 22%, transparent); }
+  .cm-svg .cm-road { stroke: var(--map-road); }
+  .cm-svg .cm-case--lane { stroke-width: 6.5; }   .cm-svg .cm-road--lane { stroke-width: 4.5; }
+  .cm-svg .cm-case--street { stroke-width: 11; }  .cm-svg .cm-road--street { stroke-width: 8.5; }
+  .cm-svg .cm-case--major { stroke-width: 20; }   .cm-svg .cm-road--major { stroke-width: 17; }
+  .cm-svg .cm-route-under { stroke: var(--paper); stroke-width: 9; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--cm-route, 1)); }
+  /* the route: a functional line in the chart's neutral ink (line-ok: the map's route, D-045) */
+  .cm-svg .cm-route { stroke: var(--ink-soft); stroke-width: 4.5; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--cm-route, 1)); }
+  .cm-svg .cm-start { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 3; }
+  .cm-svg .cm-door { fill: var(--vein); stroke: var(--paper); stroke-width: 2.5; }
+
+  /* labels: the chart's leader-label type, with a pale halo so they read on any part of the map */
+  /* labels: ink on a crisp 2 px halo of the map's own ground (contrast from the halo, whatever lies under the words);
+     they wrap to a second line rather than run off the map (A+, long Hindi) */
+  .cm-label { --halo: var(--map-land); position: absolute; z-index: 2; display: grid; gap: 0; width: max-content; max-width: 44%; font-size: var(--fs-label); font-weight: 600; line-height: 1.3;
+    letter-spacing: var(--tracking-label); color: var(--ink); white-space: normal; text-wrap: balance; pointer-events: none;
+    text-shadow: 1.5px 0 0 var(--halo), -1.5px 0 0 var(--halo), 0 1.5px 0 var(--halo), 0 -1.5px 0 var(--halo), 1px 1px 0 var(--halo), -1px -1px 0 var(--halo), 1px -1px 0 var(--halo), -1px 1px 0 var(--halo), 0 0 4px var(--halo); }
+  .cm-label:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: var(--lh-deva); }
+  /* phones: the landmark's label keeps to one line, so it never runs under the map's lower edge (final check, e) */
+  @media (max-width: 720px) { .cm-label--start { max-width: 66%; } }
+  .cm-label.is-left { transform: translate(calc(-100% - 14px), -50%); text-align: right; }
+  .cm-label.is-right { transform: translate(14px, -50%); }
+  .cm-label.is-up { transform: translate(-50%, calc(-100% - 14px)); text-align: center; }
+  .cm-label.is-down { transform: translate(-50%, 14px); text-align: center; }
+  .cm-label.is-up.lean-r { transform: translate(-16px, calc(-100% - 14px)); text-align: left; }
+  .cm-label.is-down.lean-r { transform: translate(-16px, 14px); text-align: left; }
+  .cm-label.is-up.lean-l { transform: translate(calc(-100% + 16px), calc(-100% - 14px)); text-align: right; }
+  .cm-label.is-down.lean-l { transform: translate(calc(-100% + 16px), 14px); text-align: right; }
+  .cm-label--clinic b { font-family: var(--font-text); font-size: var(--fs-caption); font-weight: 650; color: var(--ink); }
+  .cm-label--clinic span { color: var(--vein); }
+  .cm-label--clinic.is-right { transform: translate(26px, -30%); }
+  .cm-label--clinic.is-left { transform: translate(calc(-100% - 26px), -30%); }
+  .cm-label--clinic.is-down { transform: translate(-50%, 12px); }
+  .cm-label--clinic.is-up { transform: translate(-50%, calc(-100% - 64px)); }
+  /* the pin: a porcelain disc holding the clinic's mark, standing on the door */
+  .cm-pin { position: absolute; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; margin: -54px 0 0 -22px; border-radius: 50%;
+    background: radial-gradient(120% 100% at 30% 20%, #FFFFFF, #EEF1F4 70%); box-shadow: inset 0 1px 0 #fff, 0 0 0 1.5px var(--porcelain-rim), 0.5px 2px 3px -1px rgb(13 21 38 / 0.25), 3px 12px 18px -8px rgb(30 43 82 / 0.35); }
+  /* the pin's short stem down to the door (line-ok: a pointer, in neutral ink) */
+  .cm-pin::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 10px; margin-left: -0.75px; background: var(--ink-soft); }
+  :global([data-theme="night"]) .cm-pin { background: radial-gradient(120% 100% at 30% 20%, #2A3854, #1A2539 70%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px rgb(157 178 230 / 0.25), 0 6px 14px -6px rgb(0 0 0 / 0.6); }
+
+  /* the door lights and the pin drops 16 px onto it as --cm-pin goes 0 → 1 (eased out); words never move */
+  .cm-svg .cm-door { opacity: var(--cm-pin, 1); }
+  .cm-pin { --pe: calc(1 - (1 - var(--cm-pin, 1)) * (1 - var(--cm-pin, 1)));
+    opacity: clamp(0, var(--cm-pin, 1) * 3, 1); transform: translate3d(0, calc((1 - var(--pe)) * -16px), 0); }
+
+  /* the whole map opens Google Maps (by mouse or finger); keyboard and screen readers use the Directions button */
+  .cm-tap { position: absolute; inset: 0; z-index: 4; border-radius: inherit; }
+  .cm-credit { font-size: var(--fs-label); line-height: 1.4; color: var(--ink-soft); text-align: right; }
+  /* a 44 px hit area round the one-line credit (craft S8); it looks the same */
+  .cm-credit a { display: inline-block; padding-block: 12px; margin-block: -12px; color: inherit; text-decoration: none; }
+  .cm-credit a:hover { text-decoration: underline; }
+
+  @media (max-width: 720px) { .cm-credit { text-align: left; } }
+</style>

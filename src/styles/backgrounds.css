@@ -1,0 +1,161 @@
+/* backgrounds.css — the background system and the bands (chunk 04 §6.4–6.5, D-038). Budget per band: grain plus
+   ONE light layer, the drifting pools of parts/LivingGround.astro (the only thing here that moves, by transform, in
+   motion.css). The older layers stay available for other pages until they move over:
+   1 Paper grain  — a 128 px tile (public/textures/, ~5 KB) in each surface's own background; never a page-wide overlay.
+   2 Chart grid   — .bg-grid (pseudo-element with a static radial fade); .bg-grid--live adds a brighter grid seen
+                    through a fixed-size lens that track() moves by transform. Dropped inside a band with a LivingGround.
+   3 Hatching     — .bg-hatch (0.6 px lines, 5 px apart, 32°). Dropped inside a band with a LivingGround.
+   4 Still pools  — .bg-pools, .band--pool-*: dropped inside a band with a LivingGround. */
+
+.va-section, .bg-grain, .bg-grid, .bg-hatch, .bg-pools, .band--paper, .band--recessed, .band--deep,
+.band--porcelain, .band--sky, .band--blush, .band--sage {
+  background-image: var(--grain), var(--bgL-hatch, none), var(--bgL-pool, none);
+  background-size: var(--grain-size) var(--grain-size), auto, auto;
+  background-repeat: repeat, repeat, no-repeat;
+}
+.va-section { position: relative; background-color: var(--ground); }
+.bg-hatch { --bgL-hatch: repeating-linear-gradient(122deg, var(--hatch) 0 0.6px, transparent 0.6px 5px); }
+.bg-pools {
+  --bgL-pool: radial-gradient(1200px 900px at 22% 18%, var(--pool-a), transparent 70%), radial-gradient(1000px 760px at 84% 78%, var(--pool-b), transparent 70%);
+}
+.bg-pools.bg-hatch { --bgL-pool: none; } /* budget: one layer besides grain */
+
+/* The chart grid: drawn once on a pseudo-element, faded at its edges by a static mask. */
+.bg-grid, .bg-grid--live { position: relative; isolation: isolate; }
+.bg-grid::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; border-radius: inherit;
+  background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+}
+/* The live grid (the section's one pointer layer): markup <span class="bg-grid-lens" aria-hidden="true"><i></i></span>
+   inside a .bg-grid--live element. The lens is a 440 px circle, softened once by a static mask, moved by transform;
+   inside it the brighter grid is moved the opposite way so its lines stay registered with the grid behind. */
+.bg-grid-lens { position: absolute; left: 0; top: 0; width: 440px; height: 440px; margin: -220px 0 0 -220px; border-radius: 50%; overflow: hidden; pointer-events: none; z-index: -1; opacity: 0; transition: opacity var(--dur-3) var(--ease-out);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, transparent 100%); mask-image: radial-gradient(closest-side, #000 0%, transparent 100%); }
+.bg-grid-lens > i { position: absolute; left: 0; top: 0; width: 4000px; height: 4000px;
+  background-image: linear-gradient(var(--grid-major-near) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major-near) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor-near) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor-near) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; background-position: -1px -1px; }
+.bg-grid--live.is-near > .bg-grid-lens { opacity: 1; }
+html[data-motion="reduce"] .bg-grid-lens, html[data-tier="lite"] .bg-grid-lens { display: none; }
+
+/* ---------- Bands: grounds A "warm porcelain" (chunk 04 §6.5, D-038) ----------
+   One section = one band. Markup: <section class="va-section va-band band--porcelain|band--sky|band--blush|
+   band--sage|band--deep">. Each band = its ground colour + grain + ONE light layer: the drifting pools of
+   <LivingGround /> (parts/LivingGround.astro). The old names stay as aliases of porcelain so nothing breaks while the
+   sections move over: band--paper and band--recessed (their hatching, sheet edge and recessed ink are retired; the
+   seams between sections now carry the boundary, parts/Seam.astro). */
+.band--porcelain, .band--paper, .band--recessed { background-color: var(--ground); }
+.band--sky { background-color: var(--ground-sky); }
+.band--blush { background-color: var(--ground-blush); }
+.band--sage { background-color: var(--ground-sage); }
+.band--deep {
+  background-color: var(--deep-band-a);
+  background-image: var(--grain), linear-gradient(180deg, var(--deep-band-a) 0%, var(--deep-band-b) 100%);
+  background-size: var(--grain-size) var(--grain-size), 100% 100%; background-repeat: repeat, no-repeat;
+  color: var(--deep-ink);
+  /* inside the deep field: text, links, edges, cards and buttons take the field's own values */
+  --ink: var(--deep-ink); --ink-soft: var(--deep-ink-soft); --ink-muted: var(--deep-ink-muted);
+  --vein: var(--deep-link); --vein-mid: var(--deep-link); --artery: var(--deep-life); --artery-text: var(--deep-life); --focus-ring: var(--deep-link); --focus-halo: rgb(183 200 240 / 0.22);
+  --line: var(--deep-line); --divider: var(--deep-line); --line-strong: var(--deep-edge);
+  --paper: var(--deep-raised); --raised: var(--deep-raised); --card-face: linear-gradient(180deg, color-mix(in oklab, var(--deep-raised) 92%, white) 0%, var(--deep-raised) 100%);
+  --top-light: rgb(255 255 255 / 0.10); --sheen: rgb(157 178 230 / 0.10); --edge-light: rgb(183 200 240 / 0.45);
+  --sh-card: inset 0 1px 0 rgb(255 255 255 / 0.10), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 0 0 1px rgb(157 178 230 / 0.10), 0.25px 1px 0 rgb(0 0 0 / 0.5), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.35), 2.5px 10px 14px -8px rgb(0 0 0 / 0.45), 5.5px 22px 30px -18px rgb(0 0 0 / 0.35);
+  --sh-card-lift: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 0 0 1px rgb(157 178 230 / 0.14), 0.25px 1px 0 rgb(0 0 0 / 0.25), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.18), 4.5px 18px 24px -10px rgb(0 0 0 / 0.42), 9px 36px 52px -24px rgb(0 0 0 / 0.35);
+  /* the primary button inverts to paper with vein text; its streak becomes vein tint */
+  --btn-face: linear-gradient(180deg, #FFFFFF 0%, #F2F5F8 55%, #E8EDF3 100%);
+  --btn-face-hover: linear-gradient(180deg, #FFFFFF 0%, #F6F8FB 55%, #EDF1F6 100%);
+  --btn-face-press: linear-gradient(180deg, #E3E9F2 0%, #E3E9F2 100%);
+  --btn-bevel: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(30 43 82 / 0.18);
+  --btn-bevel-lit: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -1px 0 rgb(30 43 82 / 0.18);
+  --on-vein: #2B3D70; --streak: var(--streak-paper);
+  --quiet-face: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+  --sh-btn: 0.25px 1px 1px rgb(0 0 0 / 0.48), 0.75px 3px 2px -1px rgb(0 0 0 / 0.34), 2px 8px 12px -6px rgb(0 0 0 / 0.45);
+  --grain: url("/textures/grain-deep.webp");
+  /* cards on the deep field take the night catch-light */
+  --catch-hi: linear-gradient(90deg, rgb(255 255 255 / 0) 3%, rgb(225 234 255 / 0.16) 20%, rgb(240 245 255 / 0.26) 50%, rgb(225 234 255 / 0.16) 80%, rgb(255 255 255 / 0) 97%);
+  --catch-lo: linear-gradient(transparent, transparent);
+}
+[data-theme="night"] .band--deep, .band--deep[data-theme="night"] { --on-vein: #1C2A55; --btn-face: linear-gradient(180deg, #D7E0F4 0%, #C9D6F2 55%, #BDCCEE 100%); }
+
+/* ---------- The section rhythm ----------
+   va-band sets the section padding from the one token (--section-pad: 72 px on phones, 96–120 px on laptops) top and
+   bottom. Two bands of the same ground in a row take --section-seam at the second one's top, so two paddings never
+   stack. A section that must sit flush (the hero under the header) overrides padding-block itself. */
+.va-band { padding-block: var(--section-pad); }
+.va-band.band--porcelain + .va-band.band--porcelain,
+.va-band.band--sky + .va-band.band--sky,
+.va-band.band--blush + .va-band.band--blush,
+.va-band.band--sage + .va-band.band--sage,
+.va-band.band--deep + .va-band.band--deep { padding-top: var(--section-seam); }
+
+/* ---------- The old still pools and the chart grid give way to the living light ----------
+   Budget (D-038): grain plus one light layer per band. A section that holds a <LivingGround /> drops the old still
+   pools (bg-pools, band--pool-left/right), any hatching and the chart grid (bg-grid, bg-grid--live and its lens). */
+:root, [data-theme="day"] { --pool-warm: rgb(255 250 242 / 0.78); --pool-cool: rgb(43 61 112 / 0.06); }
+[data-theme="night"] { --pool-warm: rgb(240 180 142 / 0.075); --pool-cool: rgb(157 178 230 / 0.05); }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) { --pool-warm: rgb(240 180 142 / 0.075); --pool-cool: rgb(157 178 230 / 0.05); } }
+.band--pool-left { --bgL-pool: radial-gradient(1100px 760px at 14% -6%, var(--pool-warm), transparent 72%), radial-gradient(900px 640px at 92% 104%, var(--pool-cool), transparent 70%); }
+.band--pool-right { --bgL-pool: radial-gradient(1100px 760px at 86% -6%, var(--pool-warm), transparent 72%), radial-gradient(900px 640px at 8% 104%, var(--pool-cool), transparent 70%); }
+.va-section:has(> .va-living) { --bgL-pool: none; --bgL-hatch: none; isolation: isolate; }
+.va-section.bg-grid:has(> .va-living)::before, .va-section:has(> .va-living) > .bg-grid-lens { display: none; }
+
+/* ---------- The living light: parts/LivingGround.astro ----------
+   Adapted from the factory's floating mesh gradient (0004-selected-factory-assets/00003-selected-animations/
+   000000-floating-mesh-gradient-background-overlay): its blur filter and colour-dodge blend are replaced by
+   pre-softened radial pools in normal blend, moved by transform only (motion.css: lg-drift-*).
+   Pool colours are written so the RESULT on each ground is known (CIELAB L*):
+     margin pools (--lp-1, --lp-2): centre ≥ 6 L* from the ground (6.1–6.7) at full strength, used only where the
+       margins are ≥ 200 px (viewport ≥ 1,760 beside the 1,360 column); narrower, they run at 0.3 strength (≈ 2 L*);
+     text pool (--lp-t): ≤ 2 L* from the ground (1.5–2.0) behind the content column.
+   Day:   porcelain #FAF7F2 L 97.3 → pools #E0E6EE −6.3, #F2E2D9 −6.4, text #F4F1EE −2.0
+          sky #E4EDF8 L 93.4 → #D1DBEA −6.3, #FEFEFF +6.3, text #DEE8F4 −1.8
+          blush #F5E7E2 L 92.6 → #EDD2C9 −6.4, #D6D6E2 −6.7, text #F7ECE9 +1.6
+          sage #E6F0E8 L 93.9 → #CDE0D2 −6.4, #FFFFFF +6.1, text #EEF4EF +1.8
+          deep #1C2A55 L 18.2 → #283869 +6.5, #4A3252 +6.6, text #202E59 +1.8
+          footer #161C2C L 10.4 → #212940 +6.5, #1F2944 +6.5, text #191F30 +1.5
+   Night: page #14182A L 8.7 → #1E253E +6.5, #262432 +6.2, text #171C2E +1.9
+          sky #1D2742 L 16.0 → #2A3553 +6.5, #283556 +6.5, text #202B46 +1.8
+          blush (rose-indigo) #262338 L 15.0 → #392F41 +6.2, #2F314D +6.4, text #2B263B +1.6
+          sage (teal-navy) #152A34 L 15.8 → #1F383E +6.0, #21374B +6.4, text #182E37 +1.8
+          deep #080B1D L 3.4 → #131A32 +6.5, #271525 +6.4, text #0C1024 +1.8
+          footer #040613 L 1.8 → #0F1428 +5.0, #0E1429 +5.0, text #090B19 +1.5 (its margin pools a little quieter, so
+            the sheet stays the darkest place on the night page)
+   Night rhythm (chunk 04 fix round): neighbouring sections' grounds step by ≥ 5 L*: porcelain 8.7 · sky 16.0 ·
+   porcelain 8.7 · deep 3.4 · blush 15.0 · porcelain 8.7 · sage 15.8 · porcelain 8.7 · footer 1.8. */
+.va-section, .band--porcelain, .band--paper, .band--recessed { --lp-1: rgb(159 185 227 / 0.282); --lp-2: rgb(226 184 170 / 0.341); --lp-t: rgb(43 61 112 / 0.030); }
+.band--sky   { --lp-1: rgb(43 61 112 / 0.105); --lp-2: rgb(255 255 255 / 0.972); --lp-t: rgb(43 61 112 / 0.031); }
+.band--blush { --lp-1: rgb(217 154 138 / 0.279); --lp-2: rgb(159 185 227 / 0.359); --lp-t: rgb(255 255 255 / 0.229); }
+.band--sage  { --lp-1: rgb(111 163 131 / 0.214); --lp-2: rgb(255 255 255 / 1); --lp-t: rgb(255 255 255 / 0.300); }
+.band--deep  { --lp-1: rgb(111 139 216 / 0.149); --lp-2: rgb(194 69 74 / 0.278); --lp-t: rgb(157 178 230 / 0.031); }
+.va-footer-sheet { --lp-1: rgb(111 139 216 / 0.119); --lp-2: rgb(62 85 150 / 0.222); --lp-t: rgb(157 178 230 / 0.023); }
+[data-theme="night"] :is(.va-section, .band--porcelain, .band--paper, .band--recessed) { --lp-1: rgb(111 139 216 / 0.115); --lp-2: rgb(240 180 142 / 0.080); --lp-t: rgb(157 178 230 / 0.023); }
+[data-theme="night"] .band--sky   { --lp-1: rgb(157 178 230 / 0.104); --lp-2: rgb(111 139 216 / 0.135); --lp-t: rgb(157 178 230 / 0.027); }
+[data-theme="night"] .band--blush { --lp-1: rgb(235 167 156 / 0.095); --lp-2: rgb(111 139 216 / 0.130); --lp-t: rgb(235 167 156 / 0.027); }
+[data-theme="night"] .band--sage  { --lp-1: rgb(134 201 167 / 0.094); --lp-2: rgb(111 139 216 / 0.139); --lp-t: rgb(134 201 167 / 0.028); }
+[data-theme="night"] .band--deep  { --lp-1: rgb(111 139 216 / 0.115); --lp-2: rgb(194 69 74 / 0.174); --lp-t: rgb(157 178 230 / 0.033); }
+[data-theme="night"] .va-footer-sheet { --lp-1: rgb(111 139 216 / 0.107); --lp-2: rgb(62 85 150 / 0.172); --lp-t: rgb(157 178 230 / 0.031); }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) :is(.va-section, .band--porcelain, .band--paper, .band--recessed) { --lp-1: rgb(111 139 216 / 0.115); --lp-2: rgb(240 180 142 / 0.080); --lp-t: rgb(157 178 230 / 0.023); }
+  html:not([data-theme]) .band--sky   { --lp-1: rgb(157 178 230 / 0.104); --lp-2: rgb(111 139 216 / 0.135); --lp-t: rgb(157 178 230 / 0.027); }
+  html:not([data-theme]) .band--blush { --lp-1: rgb(235 167 156 / 0.095); --lp-2: rgb(111 139 216 / 0.130); --lp-t: rgb(235 167 156 / 0.027); }
+  html:not([data-theme]) .band--sage  { --lp-1: rgb(134 201 167 / 0.094); --lp-2: rgb(111 139 216 / 0.139); --lp-t: rgb(134 201 167 / 0.028); }
+  html:not([data-theme]) .band--deep  { --lp-1: rgb(111 139 216 / 0.115); --lp-2: rgb(194 69 74 / 0.174); --lp-t: rgb(157 178 230 / 0.033); }
+  html:not([data-theme]) .va-footer-sheet { --lp-1: rgb(111 139 216 / 0.107); --lp-2: rgb(62 85 150 / 0.172); --lp-t: rgb(157 178 230 / 0.031); }
+}
+
+/* The layer sits under the section's content (z-index −1 inside the isolated section) and is clipped to the band. */
+.va-living { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit; contain: strict;
+  --lm: max(20px, (100% - var(--content)) / 2);   /* the margin beside the 1,360 column */
+  --lp-edge: 0.3; }
+@media (min-width: 1760px) { .va-living { --lp-edge: 1; } }
+.lg-pool { position: absolute; display: block; border-radius: 50%; will-change: transform;
+  background: radial-gradient(closest-side, var(--lg-c) 0%, color-mix(in srgb, var(--lg-c) 55%, transparent) 42%, transparent 100%); }
+.lg-pool--1 { --lg-c: var(--lp-1); opacity: var(--lp-edge); width: 620px; height: clamp(420px, 86%, 1040px); left: calc(var(--lm) / 2 - 310px); top: 2%; }
+.lg-pool--2 { --lg-c: var(--lp-2); opacity: var(--lp-edge); width: 620px; height: clamp(420px, 80%, 980px); right: calc(var(--lm) / 2 - 310px); bottom: 0; }
+.lg-pool--t { --lg-c: var(--lp-t); width: min(1180px, 96%); height: 74%; left: 50%; top: 13%; margin-left: max(-590px, -48%); }
+.va-living[data-mirror] .lg-pool--1 { left: auto; right: calc(var(--lm) / 2 - 310px); }
+.va-living[data-mirror] .lg-pool--2 { right: auto; left: calc(var(--lm) / 2 - 310px); }
+/* (The margin art plates were retired on 16 Dec 2026, chunk 05 §6.5; the pools above stay.) */

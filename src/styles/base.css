@@ -1,0 +1,118 @@
+/* base.css — the page base, type roles, the special-word system, links, squircle corners, chips, status capsules,
+   time slots and the screen-reader class. Ported from the round-2 board's base.css (numbers unchanged); the board's
+   own frame (.bd-*) is left behind. Surfaces and buttons are in finish.css, backgrounds and bands in
+   backgrounds.css, entrances in motion.css, the three-language rules in i18n.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  scroll-behavior: smooth; scroll-padding-top: 116px; /* laptops: top line + header; phones below */
+  background-color: var(--ground);
+  hyphens: manual; /* never automatic hyphenation (final check, c) */
+}
+/* Text size A+ (Display settings): the root grows to 112.5%, set before first paint, so nothing shifts later. */
+html[data-text-size="large"] { font-size: 112.5%; }
+html[data-motion="reduce"] { scroll-behavior: auto; }
+body {
+  margin: 0; min-height: 100vh; background-color: var(--ground); color: var(--ink);
+  font-family: var(--font-text); font-size: var(--fs-body); line-height: var(--lh-body);
+  font-weight: var(--wght-text); font-kerning: normal; font-variant-numeric: proportional-nums;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip;
+}
+img, svg, canvas, video, picture { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+::selection { background: var(--vein); color: var(--on-vein); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; box-shadow: 0 0 0 6px var(--focus-halo); }
+html { scrollbar-color: var(--line-strong) var(--ground); scrollbar-width: thin; }
+input, textarea { caret-color: var(--artery); }
+h1, h2, h3, h4, p, figure, blockquote, ul, ol, dl, dd { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+
+/* Cross-document view transitions: a soft cross-fade between pages (no client router; engines start on each load). */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; animation-timing-function: var(--ease-inout); }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* the Day / Night swap (scripts/theme.ts): a 300 ms cross-fade of the whole page */
+html.is-theme-swap::view-transition-old(root), html.is-theme-swap::view-transition-new(root) { animation-duration: 300ms; }
+
+/* ---------- Type roles ---------- */
+.t-display, .t-h1, .t-h2, .t-h3, .t-name { font-family: var(--font-display); color: var(--ink); margin: 0; text-wrap: balance; }
+.t-display { font-size: var(--fs-display); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-weight: var(--wght-display); font-variation-settings: 'opsz' 60; }
+.t-h1 { font-size: var(--fs-h1); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-weight: var(--wght-head); font-variation-settings: 'opsz' 60; }
+.t-h2 { font-size: var(--fs-h2); line-height: 1.18; letter-spacing: var(--tracking-head); font-weight: var(--wght-head); font-variation-settings: 'opsz' 40; }
+.t-h3, .t-name { font-size: var(--fs-h3); line-height: 1.22; font-weight: var(--wght-name); font-variation-settings: 'opsz' 24; }
+.t-lead { font-size: var(--fs-lead); line-height: 1.55; color: var(--ink-soft); max-width: 56ch; margin: 0; text-wrap: pretty; }
+.t-body { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-soft); max-width: var(--measure); margin: 0; text-wrap: pretty; }
+.t-small { font-size: var(--fs-small); line-height: 1.5; color: var(--ink-soft); }
+.t-label { font-size: var(--fs-label); line-height: 1.3; font-weight: 600; letter-spacing: var(--tracking-label); color: var(--ink-soft); }
+.t-num { font-variant-numeric: tabular-nums lining-nums; }
+.t-display, .t-h1, .t-h2, .t-h3, .t-name { font-variant-numeric: lining-nums tabular-nums; }
+.va-num-lg { font-family: var(--font-display); font-weight: var(--wght-head); font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 60; letter-spacing: var(--tracking-head); }
+.va-code { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+
+/* ---------- The special-word system: italic only in the serif, bold only in the sans ---------- */
+.w-life   { font-style: italic; color: var(--artery); font-weight: inherit; }
+.w-term   { font-weight: var(--wght-text-strong); color: var(--ink); }
+.w-key    { font-weight: var(--wght-text-strong); color: var(--ink); }
+.w-time   { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.w-urgent { font-weight: var(--wght-text-strong); color: var(--artery-text); }
+.w-name   { font-family: var(--font-display); font-weight: var(--wght-name); font-variation-settings: 'opsz' 24; color: var(--ink); }
+.w-quote  { font-family: var(--font-display); font-style: italic; font-weight: 400; }
+
+/* ---------- Links: vein; the resting 1.5 px underline never disappears, the 2.5 px line grows over it (§17.10.6) ----------
+   The underline's colour and thickness change on hover: a text decoration repaints only the link's own line box. */
+.va-link { color: var(--vein); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, var(--vein) 45%, transparent); transition: text-decoration-color var(--dur-2) var(--ease-out), text-decoration-thickness var(--dur-2) var(--ease-out); border-radius: 2px; }
+.va-link:hover { text-decoration-color: var(--vein); text-decoration-thickness: 2.5px; }
+
+/* ---------- Squircle corners (Chrome 139+), normal rounding elsewhere ---------- */
+.va-sq { border-radius: var(--r, var(--r-lg)); }
+@supports (corner-shape: squircle) { .va-sq { corner-shape: squircle; border-radius: calc(var(--r, var(--r-lg)) * 1.7); } }
+
+/* ---------- Chips and status capsules ---------- */
+.va-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); background: var(--paper); box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light); font-size: var(--fs-label); font-weight: 600; color: var(--ink-soft); line-height: 1; }
+.va-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; position: relative; }
+.va-status--open { background: var(--lymph-tint); color: var(--lymph-text); box-shadow: none; }
+.va-status--few { background: var(--nerve-tint); color: var(--nerve-text); box-shadow: none; }
+.va-status--urgent { background: var(--artery-tint); color: var(--artery-text); box-shadow: none; }
+/* The open-now dot breathes twice on arrival and once on hover (§17.3). Weight rules: a pre-drawn ring that
+   grows by transform and fades by opacity (the board animated box-shadow). */
+.va-status--open .va-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in oklab, var(--lymph) 50%, transparent); opacity: 0; transform: scale(1); }
+.va-status--open .va-dot::after { animation: va-dot-pulse 2400ms var(--ease-out) 600ms 2; }
+.va-status--open:hover .va-dot::after { animation: va-dot-pulse-h 2400ms var(--ease-out) 1; }
+@keyframes va-dot-pulse { 0% { opacity: 1; transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(2.75); } }
+@keyframes va-dot-pulse-h { 0% { opacity: 1; transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(2.75); } }
+html[data-motion="reduce"] .va-status--open .va-dot::after { animation: none; }
+
+/* ---------- Time slots: a fixed grid; slots never move (§17.10.5); taken times stay as ghost cells ---------- */
+.va-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 12px; }
+.va-slot {
+  min-height: 48px; border: 0; border-radius: var(--r-pill); background: var(--paper); color: var(--vein);
+  font-family: var(--font-text); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact);
+}
+.va-slot:hover { box-shadow: 0 0 0 1.5px var(--vein-mid), inset 0 1px 0 var(--top-light), var(--sh-contact); background: color-mix(in oklab, var(--vein-tint) 40%, var(--paper)); }
+.va-slot[aria-pressed="true"] { background: var(--btn-face); color: var(--on-vein); box-shadow: var(--btn-bevel), inset 0 -10px 14px -10px rgb(255 255 255 / 0.22), var(--sh-contact); }
+.va-slot[aria-disabled="true"] { background: transparent; color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--line); text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--ink-muted) 60%, transparent); cursor: not-allowed; }
+
+/* ---------- Icons (the sprite lives in the ui parts) ---------- */
+.ico { width: 24px; height: 24px; flex: none; display: inline-block; vertical-align: middle; color: inherit; }
+.ico--sm { width: 20px; height: 20px; }
+.ico--lg { width: 32px; height: 32px; }
+
+/* ---------- Screen-reader only, and the skip link ---------- */
+.va-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.va-skip { position: absolute; left: 16px; top: 8px; z-index: var(--z-toast); padding: 12px 18px; border-radius: var(--r-btn); background: var(--raised); color: var(--vein); font-weight: 600; box-shadow: var(--sh-overlay); transform: translateY(-160%); }
+.va-skip:focus-visible { transform: none; }
+
+/* ---------- Phones (chunk 04 §6.1, §6.2): the floors and the rhythm ----------
+   Small text 14.5 px (Devanagari 15.5), floating labels on art 14 px (.t-float), typed text 16 px, body 16 / 1.55.
+   The phone header scrolls away (52 px), so anchors only need room for it. Section rhythm tokens for the sections:
+   --gap-head (heading → content, 40), --gap-group (24), --gap-in (16), --card-pad (20), --card-gap (24). */
+.t-float { font-size: var(--fs-float); line-height: 1.25; font-weight: 600; }
+.t-small:lang(hi):not(:lang(hi-Latn)), .t-label:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+@media (max-width: 720px) {
+  html { scroll-padding-top: 16px; }
+  input, select, textarea { font-size: max(var(--fs-input), 16px); }
+}

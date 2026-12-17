@@ -1,0 +1,129 @@
+---
+/* Base.astro — the HTML shell of every page: <head> (meta, fonts, styles, link previews, structured data), the
+   before-first-paint settings, and <slot />.
+   Props (fixed contract with the lib and ui streams):
+     lang         'en' | 'hinglish' | 'hi' (the address decides it; sets <html lang> to en-IN, hi-Latn or hi)
+     title        the page title
+     description  optional meta description
+     theme        optional 'day' | 'night': forces the look for this page (the review panel, captures, the practice's
+                  `night` switch off); without it the visitor's saved choice, else the visitor's own clock (Night from
+                  19:00 to 06:00, Day otherwise; D-044), decides before first paint. The device's dark setting no
+                  longer decides. With scripts off the page is Day (html[data-theme="day"] from the server).
+     seo          optional { jsonLd, og, canonical?, alternates? } (src/lib/seo.ts builds it): structured data for
+                  Google, and the link preview for WhatsApp and other shares (og:image 1200 × 630)
+   Slots: default (the page), "head" (extra tags inside <head>).
+   Styles are imported once here; src/scripts/init.ts is loaded once here and wires every engine through data-*. */
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/finish.css';
+import '../styles/backgrounds.css';
+import '../styles/motion.css';
+import '../styles/i18n.css';
+import { isHosted, inertScript } from '../lib/hosted.ts';
+
+type Lang = 'en' | 'hinglish' | 'hi';
+interface OpenGraph {
+  title: string;
+  description: string;
+  image: string;
+  locale: string;
+  url?: string;
+  imageAlt?: string;
+  alternateLocales?: string[];
+  siteName?: string;
+  type?: string;
+}
+interface Seo {
+  jsonLd?: object | object[];
+  og?: OpenGraph;
+  canonical?: string;
+  alternates?: Array<{ hreflang: string; href: string }>;
+}
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  theme?: 'day' | 'night';
+  seo?: Seo;
+}
+
+const { lang, title, description, theme, seo } = Astro.props;
+const htmlLang = lang === 'hi' ? 'hi' : lang === 'hinglish' ? 'hi-Latn' : 'en-IN';
+const jsonLd = seo?.jsonLd ? (Array.isArray(seo.jsonLd) ? seo.jsonLd : [seo.jsonLd]) : [];
+/* JSON inside <script>: "<" escaped so no text in the data can close the tag */
+const ldText = (o: object): string => JSON.stringify(o).replace(/</g, '\\u003c');
+const og = seo?.og;
+/* The hosted copy (lib/hosted.ts): not listed by search engines; contact links do nothing when pressed. */
+const hosted = isHosted();
+
+/* Before first paint: theme, text size, sound, motion and the lighter tier, so nothing shifts or flashes.
+   Storage keys site.theme, site.textSize, site.sound. Kept tiny and inline on purpose.
+   The look: a forced look, else the visitor's saved choice, else their clock (Night 19:00–05:59, Day 06:00–18:59);
+   meta color-scheme and theme-color follow it. */
+const firstPaint = `(function(){var d=document.documentElement,n=navigator,m=window.matchMedia;function g(k){try{return localStorage.getItem(k)}catch(e){return null}}var t=d.getAttribute('data-theme-forced')||g('site.theme');if(t!=='day'&&t!=='night'){var h=new Date().getHours();t=h>=19||h<6?'night':'day'}d.setAttribute('data-theme',t);var cs=document.querySelector('meta[name="color-scheme"]');if(cs)cs.setAttribute('content',t==='night'?'dark':'light');d.setAttribute('data-text-size',g('site.textSize')==='large'?'large':'normal');d.setAttribute('data-sound',g('site.sound')==='on'?'on':'off');var r=m('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-motion',r?'reduce':'full');var lo=(n.hardwareConcurrency>0&&n.hardwareConcurrency<=4)||(n.deviceMemory>0&&n.deviceMemory<=4);d.setAttribute('data-tier',r||lo?'lite':'full');d.setAttribute('data-js','on');var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute('content',t==='night'?'#14182A':'#FAF7F2')})();`;
+---
+<!doctype html>
+<html lang={htmlLang} data-theme-forced={theme} data-theme={theme ?? 'day'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content={theme === 'night' ? 'dark' : 'light'} />
+    <meta name="theme-color" content={theme === 'night' ? '#14182A' : '#FAF7F2'} />
+    <script is:inline set:html={firstPaint} />
+    {hosted && <meta name="robots" content="noindex, nofollow" />}
+    {hosted && <script is:inline set:html={inertScript} />}
+    <title>{title}</title>
+    {/* the clinic's mark (ui Mark component; rasters made by scripts/make-favicons.mjs) */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {description && <meta name="description" content={description} />}
+    {seo?.canonical && <link rel="canonical" href={seo.canonical} />}
+    {seo?.alternates?.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+
+    {/* the first screen's faces, per language (fix round 1, P2/P3/P5): English and Hinglish preload the headline's
+        serif and its italic key word, and the body face (Atkinson, 19 KB), so the hero's lines are set in their own
+        fonts from the first frame and never re-wrap (the 0.113 layout shift); Hindi preloads its Devanagari headline serif
+        and the two small Latin faces its first screen sets (Atkinson for Latin words, the digits face for times:
+        24 KB together), so today's line never re-wraps when they arrive; Hindi has no italic, and i18n.css keeps every
+        Hindi page upright, so /hi never downloads the Latin italic. Everything else loads when first used. */}
+    {lang !== 'hi' && <link rel="preload" href="/fonts/source-serif-4-roman-latin.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang !== 'hi' && <link rel="preload" href="/fonts/source-serif-4-italic-latin.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang !== 'hi' && <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang === 'hi' && <link rel="preload" href="/fonts/noto-serif-devanagari.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang === 'hi' && <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang === 'hi' && <link rel="preload" href="/fonts/source-sans-3-digits.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang === 'hi' && <link rel="stylesheet" href="/fonts/fonts-hi.css" />}
+
+    {og && (
+      <>
+        <meta property="og:type" content={og.type ?? 'website'} />
+        <meta property="og:title" content={og.title} />
+        <meta property="og:description" content={og.description} />
+        <meta property="og:image" content={og.image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        {og.imageAlt && <meta property="og:image:alt" content={og.imageAlt} />}
+        <meta property="og:locale" content={og.locale} />
+        {og.alternateLocales?.map((l) => <meta property="og:locale:alternate" content={l} />)}
+        {og.url && <meta property="og:url" content={og.url} />}
+        {og.siteName && <meta property="og:site_name" content={og.siteName} />}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={og.title} />
+        <meta name="twitter:description" content={og.description} />
+        <meta name="twitter:image" content={og.image} />
+        {og.imageAlt && <meta name="twitter:image:alt" content={og.imageAlt} />}
+      </>
+    )}
+    {jsonLd.map((o) => <script type="application/ld+json" set:html={ldText(o)} />)}
+
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '../scripts/init.ts';
+    </script>
+  </body>
+</html>

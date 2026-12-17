@@ -1,0 +1,201 @@
+{
+  "physician": {
+    "hours": [
+      {
+        "weekday": 0,
+        "start": "09:30",
+        "end": "13:30",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 0,
+        "start": "18:00",
+        "end": "21:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 1,
+        "start": "09:30",
+        "end": "13:30",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 1,
+        "start": "18:00",
+        "end": "21:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 2,
+        "start": "09:30",
+        "end": "13:30",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 2,
+        "start": "18:00",
+        "end": "21:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 3,
+        "start": "09:30",
+        "end": "13:30",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 3,
+        "start": "18:00",
+        "end": "21:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 4,
+        "start": "09:30",
+        "end": "13:30",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 4,
+        "start": "18:00",
+        "end": "21:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 5,
+        "start": "09:30",
+        "end": "13:30",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 5,
+        "start": "18:00",
+        "end": "21:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      }
+    ],
+    "contact_hours": [],
+    "contact": {
+      "whatsapp": {
+        "shown": true,
+        "value": "+919415041736"
+      },
+      "phone": {
+        "shown": true,
+        "value": "+915224701928"
+      },
+      "email": {
+        "shown": true,
+        "value": "care@sukhadaclinic.in"
+      },
+      "map": {
+        "shown": true,
+        "kind": "pin",
+        "label": "Sukhada Clinic, Gomti Nagar, Lucknow",
+        "url": "https://www.google.com/maps/search/?api=1&query=Sukhada+Clinic+Gomti+Nagar+Lucknow"
+      }
+    },
+    "answering_phone": true
+  },
+  "gynaecologist": {
+    "hours": [
+      {
+        "weekday": 0,
+        "start": "11:00",
+        "end": "14:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 0,
+        "start": "17:30",
+        "end": "20:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 1,
+        "start": "11:00",
+        "end": "14:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 2,
+        "start": "11:00",
+        "end": "14:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 2,
+        "start": "17:30",
+        "end": "20:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 3,
+        "start": "11:00",
+        "end": "14:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 4,
+        "start": "11:00",
+        "end": "14:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 4,
+        "start": "17:30",
+        "end": "20:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 5,
+        "start": "11:00",
+        "end": "14:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      }
+    ],
+    "contact_hours": [],
+    "contact": {
+      "whatsapp": {
+        "shown": true,
+        "value": "+919415041736"
+      },
+      "phone": {
+        "shown": true,
+        "value": "+915224701928"
+      },
+      "email": {
+        "shown": true,
+        "value": "care@sukhadaclinic.in"
+      },
+      "map": {
+        "shown": true,
+        "kind": "pin",
+        "label": "Sukhada Clinic, Gomti Nagar, Lucknow",
+        "url": "https://www.google.com/maps/search/?api=1&query=Sukhada+Clinic+Gomti+Nagar+Lucknow"
+      }
+    },
+    "answering_phone": true
+  }
+}

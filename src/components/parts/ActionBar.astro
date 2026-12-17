@@ -1,0 +1,196 @@
+---
+/* ActionBar — the phone's one-row action bar, fixed at the bottom from first paint on every page (chunk 04 §6.2 and
+   plan row 14; earlier: website plan §3.1, chunk 03 §4). 56 px plus the safe area, glass (paper 92% on the lite tier).
+     left    the clinic's short status: a dot and a few words from lib/clock.ts barStatus()
+               open "Open · till 9 pm" · closed, opens later today "Opens 6 pm" · closed until another day
+               "Opens Mon 9:30"; the words come from `bar.*` and `days.short.*`.
+             If the words do not fit (360 px with the larger text size), only the time shows ("9 pm"); if even the
+             time does not fit (a long "Call to book" label), the status steps aside rather than being cut. The status
+             shows once per screen: while the page's own open-now line (hero or top line) is on screen, the bar's
+             status steps aside. The `openNow` switch off → no status at all.
+     right   Call and WhatsApp as 44 px round icon buttons (their names are the accessible names), then the one
+             labelled button: Book. Booking off → "Call to book" is the labelled button and the Call icon goes.
+             With call off too, WhatsApp is the labelled one; with nothing else, Directions.
+   It slides away while the booking sheet is open and while the phone's keyboard is up (a field has focus).
+   The status re-renders each minute through clock-hook.ts (registerClock('bar')), from the page's own clock payload
+   (script[data-clock-input]; a fixed review moment there holds still). Drawn by the server; not shown above 720 px. */
+import Button from '../ui/Button.astro';
+import { actionBar } from '../../lib/switches.ts';
+import { barStatus, barTime, type BarTemplates } from '../../lib/clock.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+import type { IconName } from '../ui/icons.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const controls = actionBar(site).filter((c) => c.kind !== 'directions' || !site.switches.call && !site.switches.whatsapp);
+const ICON: Record<string, IconName> = { call: 'phone', whatsapp: 'whatsapp', book: 'calendar', directions: 'directions' };
+/* the one labelled button: Book; with booking off, Call ("Call to book"), else WhatsApp, else Directions */
+const mainKind = (['book', 'call', 'whatsapp', 'directions'] as const).find((k) => controls.some((c) => c.kind === k));
+const main = controls.find((c) => c.kind === mainKind);
+const callToBook = main?.kind === 'call' && !site.switches.booking;
+const mainLabel = callToBook ? site.t('actions.callToBook') : main?.label;
+/* a long "Call to book" (Hinglish, Hindi) that leaves the status no room even for the time gives way to "Call" */
+const mainShort = callToBook ? site.t('actions.call') : undefined;
+const icons = controls.filter((c) => c !== main && (c.kind === 'call' || c.kind === 'whatsapp'));
+
+const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const bar: BarTemplates = {
+  open: site.t('bar.open', { time: '{time}' }),
+  opensToday: site.t('bar.opensToday', { time: '{time}' }),
+  opensOn: site.t('bar.opensOn', { day: '{day}', time: '{time}' }),
+  days: DAYS.map((d) => site.t(`days.short.${d}`)),
+};
+const status = barStatus(site.clockPayload.input, bar, site.now);
+const showStatus = !!status;
+/* the widest time the bar can show ("12:30 pm", "12:30 बजे"): if even this has no room beside "Call to book", the label
+   becomes "Call" for every state, so the label never changes as the hours pass */
+const timeProbe = barTime(12 * 60 + 30, site.lang);
+const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { target: '_blank', rel: 'noopener' } : {});
+---
+{controls.length > 0 && (
+  <div class="sf-bar va-glass" data-sf-bar>
+    <div class="sf-bar-row" data-status={showStatus ? 'on' : 'off'}>
+      {showStatus && (
+        <p class="sf-bar-status" data-state={status!.state} data-bar-templates={JSON.stringify(bar)} data-time-probe={timeProbe}>
+          <i class="sf-bar-dot" aria-hidden="true"></i>
+          <span class="sf-bar-words" data-tick="bar" data-time={status!.time}>{status!.text}</span>
+        </p>
+      )}
+      <div class="sf-bar-actions">
+        {icons.map((c) => (
+          <Button href={c.href} kind="quiet" icon={ICON[c.kind]} label={c.label} iconOnly class:list={['sf-bar-i', `sf-bar-b--${c.kind}`]} {...external(c.kind)} />
+        ))}
+        {main && (
+          <Button
+            href={main.href}
+            kind="primary"
+            icon={main.kind === 'book' ? undefined : ICON[main.kind]}
+            label={mainLabel}
+            class:list={['sf-bar-main', `sf-bar-b--${main.kind}`]}
+            data-book={main.kind === 'book' ? '' : undefined}
+            data-short-label={mainShort !== mainLabel ? mainShort : undefined}
+            {...external(main.kind)}
+          />
+        )}
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  import { registerClock } from '../../scripts/clock-hook';
+  import { barStatus, fromIndiaLocal, type BarTemplates, type ClockInput } from '../../lib/clock';
+
+  const bar = document.querySelector<HTMLElement>('[data-sf-bar]');
+  const statusEl = bar?.querySelector<HTMLElement>('.sf-bar-status');
+  const source = document.querySelector<HTMLScriptElement>('script[data-clock-input]');
+  if (bar && statusEl && source?.textContent) {
+    let input: ClockInput | null = null;
+    let fixedAt: string | undefined;
+    let templates: BarTemplates | null = null;
+    try {
+      const payload = JSON.parse(source.textContent) as { input: ClockInput; fixedAt?: string };
+      input = payload.input;
+      fixedAt = payload.fixedAt;
+      templates = JSON.parse(statusEl.dataset.barTemplates || 'null') as BarTemplates | null;
+    } catch { input = null; }
+
+    /* too long for the row (360 px with the larger text size): the time alone; no room even for that: no status */
+    const over = (words: HTMLElement): boolean => words.scrollWidth > words.clientWidth + 1;
+    const mainBtn = bar.querySelector<HTMLElement>('.sf-bar-main[data-short-label]');
+    const fit = (words: HTMLElement, full: string, time: string): void => {
+      /* first the label: a long "Call to book" that leaves no room even for the widest time becomes "Call" (once) */
+      const label = mainBtn?.querySelector<HTMLElement>('.vb-label');
+      const short = mainBtn?.dataset.shortLabel;
+      if (label && short && label.textContent !== short && statusEl.dataset.timeProbe) {
+        statusEl.dataset.fit = 'full';
+        words.textContent = statusEl.dataset.timeProbe;
+        if (over(words)) { label.textContent = short; label.dataset.text = short; }
+      }
+      statusEl.dataset.fit = 'full';
+      if (words.textContent !== full) words.textContent = full;
+      if (!over(words)) return;
+      statusEl.dataset.fit = 'time';
+      if (words.textContent !== time) words.textContent = time;
+      if (over(words)) statusEl.dataset.fit = 'none';
+    };
+    if (input && templates) {
+      const inp = input;
+      const tpl = templates;
+      registerClock('bar', (el, now) => {
+        const s = barStatus(inp, tpl, fixedAt ? fromIndiaLocal(fixedAt) : now);
+        const full = s?.text ?? '';
+        const time = s?.time ?? '';
+        if (statusEl.dataset.state !== (s?.state ?? 'none')) statusEl.dataset.state = s?.state ?? 'none';
+        statusEl.hidden = !full;
+        el.dataset.time = time;
+        fit(el, full, time);
+      });
+      /* the larger text size or a rotated phone can change the room */
+      if ('ResizeObserver' in window) {
+        let last = 0;
+        new ResizeObserver(() => {
+          const w = statusEl.clientWidth;
+          if (w === last) return;
+          last = w;
+          const words = statusEl.querySelector<HTMLElement>('[data-tick="bar"]');
+          if (!words) return;
+          const s = barStatus(inp, tpl, fixedAt ? fromIndiaLocal(fixedAt) : new Date());
+          fit(words, s?.text ?? '', s?.time ?? '');
+        }).observe(statusEl);
+      }
+    }
+
+    /* once per screen: while the page's own open-now line is visible, the bar's status steps aside */
+    const lines = Array.from(document.querySelectorAll<HTMLElement>('[data-clock="heroLine"], [data-clock="topLine"]'));
+    if (lines.length && 'IntersectionObserver' in window) {
+      const seen = new Set<Element>();
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting && (e.target as HTMLElement).offsetParent !== null) seen.add(e.target); else seen.delete(e.target); });
+        bar.toggleAttribute('data-status-shown', seen.size > 0);
+      }, { rootMargin: '0px 0px -56px 0px' });
+      lines.forEach((l) => io.observe(l));
+    }
+  }
+</script>
+
+<style is:global>
+  .sf-bar { display: none; }
+  @media (max-width: 720px) {
+    .sf-bar { position: fixed; z-index: var(--z-sticky); left: 0; right: 0; bottom: 0; display: block; padding: 0 12px env(safe-area-inset-bottom);
+      overflow-x: clip; /* a fixed bar is not clipped by the page: nothing in it may widen a phone's layout */
+      box-shadow: var(--glass-edge), 0 -1px 0 var(--divider), 0 -12px 28px -16px rgb(30 43 82 / 0.30);
+      transition: transform 280ms var(--ease-out); }
+    [data-theme="night"] .sf-bar { box-shadow: var(--glass-edge), 0 -12px 28px -16px rgb(0 0 0 / 0.6); }
+    .sf-bar.va-glass { background-color: color-mix(in oklab, var(--paper) 90%, transparent); }
+    html[data-tier="lite"] .sf-bar.va-glass { background-color: color-mix(in oklab, var(--paper) 92%, transparent); }
+    .sf-bar-row { display: flex; align-items: center; gap: 6px; height: var(--bar-h, 56px); }
+    .sf-bar-row[data-status="off"] .sf-bar-actions { flex: 1; justify-content: flex-end; }
+    /* the status: dot + words, taking the room the buttons leave */
+    .sf-bar-status { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0;
+      font-size: var(--fs-small); font-weight: 600; line-height: 1.2; color: var(--ink-soft);
+      transition: opacity 240ms var(--ease-out); }
+    .sf-bar-status[hidden] { display: none; }
+    .sf-bar-status[data-fit="none"] { visibility: hidden; }
+    .sf-bar-words { min-width: 0; white-space: nowrap; overflow: hidden; }
+    .sf-bar-status:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+    .sf-bar-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
+    .sf-bar-status[data-state="open"] { color: var(--ink); }
+    .sf-bar-status[data-state="open"] .sf-bar-dot { background: var(--lymph); box-shadow: 0 0 0 3px color-mix(in oklab, var(--lymph) 22%, transparent); }
+    /* once per screen: the page's own open-now line is visible */
+    .sf-bar[data-status-shown] .sf-bar-status { opacity: 0; visibility: hidden; transition: opacity 240ms var(--ease-out), visibility 0s linear 240ms; }
+    .sf-bar-actions { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
+    .sf-bar-actions > .va-btn--icon { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; }
+    .sf-bar-actions > .va-btn--icon > svg { width: 20px; height: 20px; }
+    .sf-bar-main { min-height: 44px; height: 44px; padding: 0 14px; gap: 6px; font-size: var(--fs-ui); min-width: 0; }
+    .sf-bar-main > svg { width: 18px; height: 18px; }
+    .sf-bar-main .vb-label { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .sf-bar-main .vb-label:lang(hi):not(:lang(hi-Latn)) { line-height: 1.25; }
+    /* away while the booking sheet is open or the keyboard is up */
+    html:has(dialog.bk-dialog[open]) .sf-bar,
+    body:has(:is(input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select):focus) .sf-bar { transform: translateY(calc(100% + 8px)); }
+    html[data-motion="reduce"] .sf-bar { transition-duration: 1ms; }
+  }
+</style>

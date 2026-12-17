@@ -1,0 +1,253 @@
+# The practice's facts: the one place names, numbers, fees, timings and registrations live.
+# Every value here is invented until the real practice gives its own (listed in
+# the practice's invented-details list). Words files never repeat these values;
+# they use placeholders such as {physician}, {fee.physician} or {emergency} (see src/lib/i18n.ts).
+#
+# Text that differs by language is written as { en, hinglish, hi }.
+# "Dr." is followed by a no-break space ( ) so a name never breaks across lines.
+# Times are 24-hour "HH:MM" in India time. Weekdays: 0 = Sunday … 6 = Saturday.
+
+clinic:
+  name: { en: "Sukhada Clinic", hinglish: "Sukhada Clinic", hi: "सुखदा क्लिनिक" }
+  short: { en: "Sukhada", hinglish: "Sukhada", hi: "सुखदा" }
+  since: 2014
+  address:
+    line1: { en: "B-1/27 Vipul Khand, Gomti Nagar", hinglish: "B-1/27 Vipul Khand, Gomti Nagar", hi: "बी-1/27 विपुल\u00A0खंड, गोमती\u00A0नगर" }
+    city: { en: "Lucknow", hinglish: "Lucknow", hi: "लखनऊ" }
+    area: { en: "Gomti Nagar", hinglish: "Gomti Nagar", hi: "गोमती\u00A0नगर" }
+    postcode: "226010"
+    state: { en: "Uttar Pradesh", hinglish: "Uttar Pradesh", hi: "उत्तर प्रदेश" }
+    stateCode: "UP"
+    country: "IN"
+  landmark:
+    en: "Two lanes behind the Patrakarpuram crossing: the blue door, first floor, with a lift and a ramp."
+    hinglish: "Patrakarpuram crossing ke peeche do gali: neela darwaza, pehli manzil, lift aur ramp ke saath."
+    hi: "पत्रकारपुरम चौराहे के पीछे दो गलियाँ: नीला दरवाज़ा, पहली मंज़िल, लिफ़्ट और रैंप के साथ।"
+  # The map pin (approximate, invented). A new pin redraws the chart map (src/data/map/).
+  pin: { lat: 26.8549, lng: 81.0035 }
+  phone: { display: "0522 470 1928", international: "+91 522 470 1928", tel: "+915224701928" }
+  whatsapp: { display: "94150 41736", international: "+91 94150 41736", number: "919415041736" }
+  email: "care@sukhadaclinic.in"
+  # Registration under the PC&PNDT Act (the scan law); shown in the footer while the `ultrasound` switch is on.
+  pndtRegistration: "LKO/PNDT/2019/0412"
+  google:
+    rating: 4.8
+    reviewCount: 212
+    url: "https://www.google.com/maps/search/?api=1&query=Sukhada+Clinic+Gomti+Nagar+Lucknow"
+  paymentModes: [upi, card, cash]
+  receiptsForInsurance: true
+  parkingSpaces: 12
+  arriveEarlyMinutes: 10
+  visitMinutes: "15–20"
+  followUpFreeDays: 7
+  # Shown only when real; never invented.
+  accreditation: []
+  facilities:
+    - id: access
+      text:
+        en: "A lift and a ramp to the first floor"
+        hinglish: "Pehli manzil tak lift aur ramp"
+        hi: "पहली मंज़िल तक लिफ़्ट और रैंप"
+    - id: parking
+      text:
+        en: "Parking for 12 cars in front; autos stop at the gate"
+        hinglish: "Saamne 12 gaadiyon ki parking; auto gate par rukte hain"
+        hi: "सामने 12 गाड़ियों की पार्किंग; ऑटो गेट पर रुकते हैं"
+    - id: pharmacy
+      switch: pharmacy
+      text:
+        en: "A chemist counter at the clinic’s gate"
+        hinglish: "Clinic ke gate par chemist counter"
+        hi: "क्लिनिक के गेट पर दवा की दुकान"
+    - id: attendant
+      text:
+        en: "A woman attendant for every examination"
+        hinglish: "Har jaanch mein ek mahila attendant"
+        hi: "हर जाँच में एक महिला सहायक"
+
+# The state's emergency numbers (settings, website plan §5): real for Uttar Pradesh.
+emergency:
+  general: "112"
+  ambulance: "108"
+  pregnancyTransport: "102"
+
+# The two doctors, under their role ids. Keys never use names.
+doctors:
+  physician:
+    order: 1
+    gender: male
+    door: general
+    initials: "AM"
+    # the Hindi pages' monogram (the first name's first letter in Devanagari)
+    initialsHi: "अ"
+    name:
+      full: { en: "Dr. Arjun Mehta", hinglish: "Dr. Arjun Mehta", hi: "डॉ. अर्जुन मेहता" }
+      short: { en: "Dr. Arjun", hinglish: "Dr. Arjun", hi: "डॉ. अर्जुन" }
+      first: { en: "Arjun", hinglish: "Arjun", hi: "अर्जुन" }
+      # Used for the shortcut address /dr-<slug> (site map §11).
+      slug: "arjun"
+    # Degree names as the owner gave them (15 Dec 2026); colleges and years invented. `collegeShort` is the
+    # abbreviation the doctors' quiet line shows ("MD Medicine · KGMU · Since 2009"); Home's
+    # `doctors.degree.<role>` words follow the last degree here (change both together).
+    degrees:
+      - { degree: "MBBS", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: "KGMU", year: 2004 }
+      - { degree: "MD Medicine", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: "KGMU", year: 2008 }
+    council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
+    councilFull: "Uttar Pradesh Medical Council"
+    registration: "61842"
+    inPracticeSince: 2009
+    languages: [en, hi]
+    training:
+      - { title: "Certificate Course in Evidence-Based Diabetes Management (CCEBDM)", issuer: "Public Health Foundation of India", year: 2015 }
+      - { title: "Certificate Course in Management of Hypertension (CCMH)", issuer: "Public Health Foundation of India", year: 2017 }
+    memberships:
+      - "Association of Physicians of India"
+      - "Research Society for the Study of Diabetes in India"
+    # Real photographs only (chunks 04 and 08).
+    certificates: []
+    fee: 700
+    videoFee: 500
+    sessions:
+      - { days: [1, 2, 3, 4, 5, 6], from: "09:30", to: "13:30" }
+      - { days: [1, 2, 3, 4, 5, 6], from: "18:00", to: "21:00" }
+    # Leave: inclusive date ranges in India time, e.g. { from: "2026-12-15", to: "2026-12-20" }.
+    leave: []
+  gynaecologist:
+    order: 2
+    gender: female
+    door: women
+    initials: "MM"
+    initialsHi: "मी"
+    name:
+      full: { en: "Dr. Meera Mehta", hinglish: "Dr. Meera Mehta", hi: "डॉ. मीरा मेहता" }
+      short: { en: "Dr. Meera", hinglish: "Dr. Meera", hi: "डॉ. मीरा" }
+      first: { en: "Meera", hinglish: "Meera", hi: "मीरा" }
+      slug: "meera"
+    degrees:
+      - { degree: "MBBS", college: "Institute of Medical Sciences, Banaras Hindu University, Varanasi", collegeShort: "IMS-BHU", year: 2006 }
+      - { degree: "MS Obstetrics and Gynaecology", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: "KGMU", year: 2010 }
+    council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
+    councilFull: "Uttar Pradesh Medical Council"
+    registration: "73519"
+    inPracticeSince: 2011
+    languages: [en, hi]
+    training:
+      - { title: "Fellowship of the Indian College of Obstetricians and Gynaecologists (FICOG)", issuer: "Indian College of Obstetricians and Gynaecologists", year: 2019 }
+    memberships:
+      - "Federation of Obstetric and Gynaecological Societies of India (FOGSI)"
+      - "Lucknow Obstetric and Gynaecological Society"
+    certificates: []
+    fee: 900
+    videoFee: 600
+    sessions:
+      - { days: [1, 2, 3, 4, 5, 6], from: "11:00", to: "14:00" }
+      - { days: [1, 3, 5], from: "17:30", to: "20:00" }
+    leave: []
+
+# Patients' reviews (chunk 05 §7.6, the carousel, in this order). Invented for the designs; real reviews need
+# each reviewer's consent (website plan §6) and speak about the visit, never about results (India's
+# medical-conduct rules). D-043: each review is about ONE doctor (`mentions`) and never names the other.
+#   quote      the review in each language; `writtenIn` is the language the patient wrote in, the other two
+#              are faithful translations
+#   name       first name and initial; `place` a Lucknow area
+#   care       the topic: a care-page id from care.yaml (its lead is the same doctor as `mentions`)
+reviews:
+  - id: sunita
+    writtenIn: hi
+    quote:
+      en: "Dr. Meera explained every scan in Hindi and never rushed us."
+      hinglish: "Dr. Meera ne har scan Hindi mein samjhaya aur kabhi jaldbaazi nahi ki."
+      hi: "डॉ. मीरा ने हर स्कैन हिंदी में समझाया और कभी जल्दबाज़ी नहीं की।"
+    name: { en: "Sunita K.", hinglish: "Sunita K.", hi: "सुनीता के." }
+    place: { en: "Indira Nagar", hinglish: "Indira Nagar", hi: "इंदिरा नगर" }
+    stars: 5
+    care: pregnancy
+    mentions: [gynaecologist]
+  - id: rahul
+    writtenIn: en
+    quote:
+      en: "I booked at 10 at night on my phone and was seen at 9:40 the next morning. Dr. Arjun wrote my BP plan in plain words."
+      hinglish: "Raat 10 baje phone se book kiya aur agli subah 9:40 par number aa gaya. Dr. Arjun ne mera BP plan seedhe shabdon mein likha."
+      hi: "रात 10 बजे फ़ोन से बुक किया और अगली सुबह 9:40 पर नंबर आ गया। डॉ. अर्जुन ने मेरा बीपी प्लान सीधे शब्दों में लिखा।"
+    name: { en: "Rahul D.", hinglish: "Rahul D.", hi: "राहुल डी." }
+    place: { en: "Mahanagar", hinglish: "Mahanagar", hi: "महानगर" }
+    stars: 5
+    care: heart-and-blood-pressure
+    mentions: [physician]
+  - id: ananya
+    writtenIn: en
+    quote:
+      en: "I was nervous about my first visit for my periods. Nobody judged me, and the attendant stayed in the room the whole time."
+      hinglish: "Periods ke liye meri pehli visit thi aur main ghabra rahi thi. Kisi ne judge nahi kiya, aur attendant poore samay kamre mein rahin."
+      hi: "पीरियड्स के लिए मेरी पहली विज़िट थी और मैं घबरा रही थी। किसी ने जज नहीं किया, और सहायक पूरे समय कमरे में रहीं।"
+    name: { en: "Ananya P.", hinglish: "Ananya P.", hi: "अनन्या पी." }
+    place: { en: "Gomti Nagar", hinglish: "Gomti Nagar", hi: "गोमती नगर" }
+    stars: 5
+    care: periods
+    mentions: [gynaecologist]
+  - id: farhan
+    writtenIn: hinglish
+    quote:
+      en: "Dr. Arjun went through my father’s sugar diary page by page, then wrote his diet chart in Hindi for him."
+      hinglish: "Dr. Arjun ne abbu ki sugar diary ka har page dekha, phir unke liye diet chart Hindi mein likh diya."
+      hi: "डॉ. अर्जुन ने अब्बू की शुगर डायरी का हर पन्ना देखा, फिर उनके लिए डाइट चार्ट हिंदी में लिख दिया।"
+    name: { en: "Farhan A.", hinglish: "Farhan A.", hi: "फ़रहान ए." }
+    place: { en: "Aliganj", hinglish: "Aliganj", hi: "अलीगंज" }
+    stars: 5
+    care: diabetes
+    mentions: [physician]
+  - id: aisha
+    writtenIn: en
+    quote:
+      en: "I am 19 and came with my mother for PCOS. Dr. Meera spoke to me, not over me, and kept everything simple."
+      hinglish: "Main 19 saal ki hoon aur PCOS ke liye maa ke saath aayi thi. Dr. Meera ne mujhse seedhe baat ki, aur sab kuch aasaan rakha."
+      hi: "मैं 19 साल की हूँ और पीसीओएस के लिए माँ के साथ आई थी। डॉ. मीरा ने मुझसे सीधे बात की, और सब कुछ आसान रखा।"
+    name: { en: "Aisha R.", hinglish: "Aisha R.", hi: "आयशा आर." }
+    place: { en: "Nishatganj", hinglish: "Nishatganj", hi: "निशातगंज" }
+    stars: 5
+    care: pcos
+    mentions: [gynaecologist]
+  - id: ramesh
+    writtenIn: hi
+    quote:
+      en: "My mother is 78. The ramp and lift made it easy, and Dr. Arjun answered every one of her questions patiently."
+      hinglish: "Meri maa 78 saal ki hain. Ramp aur lift se aana aasaan raha, aur Dr. Arjun ne unke har sawaal ka aaram se jawaab diya."
+      hi: "मेरी माँ 78 साल की हैं। रैंप और लिफ़्ट से आना आसान रहा, और डॉ. अर्जुन ने उनके हर सवाल का आराम से जवाब दिया।"
+    name: { en: "Ramesh T.", hinglish: "Ramesh T.", hi: "रमेश टी." }
+    place: { en: "Aashiana", hinglish: "Aashiana", hi: "आशियाना" }
+    stars: 5
+    care: older-parents
+    mentions: [physician]
+  - id: kavita
+    writtenIn: hi
+    quote:
+      en: "At 51 I felt nobody took my hot flushes seriously. Dr. Meera listened as long as I needed and explained every option."
+      hinglish: "51 ki umar mein lagta tha ki achaanak garmi lagne ki meri baat koi sun hi nahi raha. Dr. Meera ne jitni der chaha utna suna, aur har option achchhe se samjhaya."
+      hi: "51 की उम्र में लगता था कि अचानक गर्मी लगने की मेरी बात कोई सुन ही नहीं रहा। डॉ. मीरा ने जितनी देर चाहा उतना सुना, और हर ऑप्शन अच्छे से समझाया।"
+    name: { en: "Kavita M.", hinglish: "Kavita M.", hi: "कविता एम." }
+    place: { en: "Alambagh", hinglish: "Alambagh", hi: "आलमबाग" }
+    stars: 5
+    care: menopause
+    mentions: [gynaecologist]
+  - id: pooja
+    writtenIn: hi
+    quote:
+      en: "My six-year-old had fever for three days. Dr. Arjun was gentle with him and told us clearly what to watch for at night."
+      hinglish: "Mere chhe saal ke bete ko teen din se bukhaar tha. Dr. Arjun usse pyaar se mile aur saaf bataya ki raat mein kis baat ka dhyaan rakhna hai."
+      hi: "मेरे छह साल के बेटे को तीन दिन से बुख़ार था। डॉ. अर्जुन उससे प्यार से मिले और साफ़ बताया कि रात में किन बातों का ध्यान रखना है।"
+    name: { en: "Pooja V.", hinglish: "Pooja V.", hi: "पूजा वी." }
+    place: { en: "Jankipuram", hinglish: "Jankipuram", hi: "जानकीपुरम" }
+    stars: 5
+    care: fever-and-infections
+    mentions: [physician]
+  - id: neha
+    writtenIn: en
+    quote:
+      en: "Dr. Arjun explained my thyroid report line by line and told me exactly when and how to take the tablet."
+      hinglish: "Dr. Arjun ne meri thyroid report line by line samjhayi, aur bataya ki goli kab aur kaise leni hai."
+      hi: "डॉ. अर्जुन ने मेरी थायरॉइड रिपोर्ट एक-एक लाइन समझाई, और बताया कि गोली कब और कैसे लेनी है।"
+    name: { en: "Neha S.", hinglish: "Neha S.", hi: "नेहा एस." }
+    place: { en: "Hazratganj", hinglish: "Hazratganj", hi: "हज़रतगंज" }
+    stars: 4
+    care: thyroid
+    mentions: [physician]

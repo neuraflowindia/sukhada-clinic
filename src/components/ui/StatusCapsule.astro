@@ -1,0 +1,82 @@
+---
+/* StatusCapsule — the open-now line as a status pill (or inline, with its dot). The server draws the words from
+   site.clock (no layout shift); in the browser src/lib/clock-client.ts redraws the [data-clock] text at load and at
+   every minute boundary and marks it data-clock-open="true|false", which sets the tone here by CSS alone:
+   open = lymph (its dot rings twice on arrival and once on hover, then rests), closed = artery.
+   With the practice's `openNow` switch off the clock is not live: a still, neutral pill with a clock icon and the
+   plain weekly timings.
+   Props:
+     site     the SiteState (getSiteState)
+     line     which clock text: 'topLine' (default) | 'heroLine' | 'reply' | `row:${role}` | `weekly:${role}`
+     variant  'capsule' (default: tinted pill) | 'inline' (dot and words only, as in the top line and the hero rows)
+     tone     'auto' (default: kept current by the clock: the clinic's open state, or on a doctor's row that doctor's
+              own state) | 'open' | 'closed' | 'neutral' */
+import type { SiteState } from '../../lib/site-state.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  site: SiteState;
+  line?: string;
+  variant?: 'capsule' | 'inline';
+  tone?: 'auto' | 'open' | 'closed' | 'neutral';
+  class?: string;
+}
+const { site, line = 'topLine', variant = 'capsule', tone = 'auto', class: cls } = Astro.props;
+const c = site.clock;
+function textFor(key: string): string {
+  if (key === 'topLine') return c.topLine;
+  if (key === 'heroLine') return c.heroLine;
+  if (key === 'reply') return c.reply ?? '';
+  const [kind, role] = key.split(':');
+  if (kind === 'row') return c.rows[role as keyof typeof c.rows] ?? '';
+  if (kind === 'weekly') return c.weekly[role as keyof typeof c.weekly] ?? '';
+  return '';
+}
+const text = textFor(line);
+/* a doctor's row carries that doctor's own state; the clock keeps both attributes current (clock-client.ts) */
+const rowRole = line.startsWith('row:') ? (line.slice(4) as keyof typeof c.doctors) : null;
+const rowState = rowRole ? c.doctors[rowRole]?.state ?? 'none' : undefined;
+const openAttr = rowRole ? String(c.live && rowState === 'open') : String(c.open);
+const live = c.live && tone !== 'neutral';
+/* 'auto' follows the clock (CSS reads data-clock-open); a fixed tone is set on the pill itself */
+const fixed = tone === 'open' || tone === 'closed' ? tone : null;
+---
+{live ? (
+  <span class:list={['va-status', `va-status--${variant}`, fixed ? `is-${fixed}` : 'is-auto', cls]}>
+    <span class="va-dot" aria-hidden="true"></span>
+    <span class="va-status-t" data-clock={line} data-clock-open={openAttr} data-clock-state={rowState} hidden={text === '' || undefined}>{text}</span>
+  </span>
+) : (
+  <span class:list={['va-status', `va-status--${variant}`, 'is-neutral', cls]}>
+    <Icon name="clock" size="sm" />
+    <span class="va-status-t" data-clock={line} hidden={text === '' || undefined}>{text}</span>
+  </span>
+)}
+
+<style is:global>
+  .va-status { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); line-height: 1.35; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+  .va-status--capsule { min-height: 32px; padding: 5px 14px 5px 12px; border-radius: 16px; background: var(--paper); color: var(--ink-soft); box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light); }
+  .va-status--inline { color: var(--ink-soft); font-weight: 500; }
+  .va-status > svg { width: 18px; height: 18px; color: var(--ink-muted); }
+  .va-status .va-dot { color: var(--ink-muted); }
+  .va-status:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva); }
+  /* the clock emptied the line (for example the reply strip while open): the whole pill goes */
+  .va-status:has(> .va-status-t[hidden]) { display: none; }
+
+  /* the tone: fixed on the pill, or read from the clock's mark on the words (kept current each minute) */
+  .va-status.is-open, .va-status.is-auto:has(> [data-clock-open="true"]) { --st-ink: var(--lymph-text); --st-tint: var(--lymph-tint); --st-dot: var(--lymph); }
+  .va-status.is-closed, .va-status.is-auto:has(> [data-clock-open="false"]) { --st-ink: var(--artery-text); --st-tint: var(--artery-tint); --st-dot: var(--artery-text); }
+  .va-status--capsule:is(.is-open, .is-closed, .is-auto) { background: var(--st-tint, var(--paper)); color: var(--st-ink, var(--ink-soft)); box-shadow: none; }
+  .va-status:is(.is-open, .is-closed, .is-auto) .va-dot { color: var(--st-dot, var(--ink-muted)); }
+  .va-status--inline:is(.is-open, .is-closed, .is-auto) .va-status-t { color: var(--ink-soft); }
+
+  /* only "open" moves: the dot rings twice on arrival and once on hover (a pre-drawn ring grown by transform) */
+  .va-status .va-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in oklab, var(--lymph) 50%, transparent); opacity: 0; }
+  .va-status:is(.is-open, .is-auto:has(> [data-clock-open="true"])) .va-dot::after { animation: va-dot-pulse 2400ms var(--ease-out) 600ms 2; }
+  .va-status:is(.is-open, .is-auto:has(> [data-clock-open="true"])):hover .va-dot::after { animation: va-st-ring 2400ms var(--ease-out) 1; }
+  @keyframes va-st-ring { 0% { opacity: 1; transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(2.75); } }
+  html[data-motion="reduce"] .va-status .va-dot::after { animation: none !important; }
+
+  /* the deep field */
+  .band--deep .va-status--capsule { background: rgb(157 178 230 / 0.10); color: var(--deep-ink-soft); box-shadow: 0 0 0 1px var(--deep-line); }
+</style>

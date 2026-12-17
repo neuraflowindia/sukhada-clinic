@@ -1,0 +1,53 @@
+---
+/* Chip — pills choose (DESIGN.md "The Shape Means Job Rule").
+   Props:
+     kind      'press' (default): a choice the visitor presses (the finder's "What is troubling you?" chips): a 44 px pill,
+                 15 px semibold (16 px in Hindi); it lifts 2 px and grows to 1.02 while its edge turns vein-mid (three
+                 responses, transform and opacity only); chosen: vein tint, vein words, a 1.5 px vein edge. Long words
+                 wrap to two lines, and the pill becomes a softly squared shape (22 px corners) rather than an oval.
+               'label': a still 32 px label (base.css .va-chip)
+               'badge': a vein-tint pill with an icon ("Video visits")
+               'tag': a small link pill (a review's topic tag → its care page); needs href
+     label     the words (or the default slot)
+     icon      a leading icon (badge: 18 px)
+     href      press/tag: renders a link (the finder with no script: "chips become plain links")
+     pressed   press: aria-pressed (a toggle)
+     expanded  press: aria-expanded (opens an answer card); with controls = the card's id
+     …rest     any other attribute (data-chip, data-door, id …) */
+import Icon from './Icon.astro';
+import '../../styles/chips.css';
+import type { IconName } from './icons.ts';
+
+interface Props {
+  kind?: 'press' | 'label' | 'badge' | 'tag';
+  label?: string;
+  icon?: IconName;
+  href?: string;
+  pressed?: boolean;
+  expanded?: boolean;
+  controls?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { kind = 'press', label, icon, href, pressed, expanded, controls, class: cls, ...rest } = Astro.props;
+const words = label ?? (Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '');
+/* press and tag do not carry base.css .va-chip (its 32 px label look), so the two never fight over order */
+const classes = [kind === 'label' || kind === 'badge' ? 'va-chip' : '', `va-chip--${kind}`, cls].filter(Boolean).join(' ');
+const isLink = href !== undefined && (kind === 'press' || kind === 'tag');
+const isButton = kind === 'press' && !isLink;
+const Tag = isLink ? 'a' : isButton ? 'button' : 'span';
+const attrs: Record<string, unknown> = {
+  class: classes,
+  href: isLink ? href : undefined,
+  type: isButton ? 'button' : undefined,
+  'aria-pressed': isButton && pressed !== undefined ? String(pressed) : undefined,
+  'aria-expanded': isButton && expanded !== undefined ? String(expanded) : undefined,
+  'aria-controls': controls,
+  ...rest,
+};
+---
+<Tag {...attrs}>
+  {(kind === 'press' || kind === 'tag') && <span class="va-chip-fx" aria-hidden="true"></span>}
+  {icon && <Icon name={icon} size="sm" />}
+  {label !== undefined ? <span class="va-chip-t">{words}</span> : <span class="va-chip-t" set:html={words} />}
+</Tag>

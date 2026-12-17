@@ -1,0 +1,65 @@
+# Hinglish question bank: text fields only (q and parts; the structure is read from en.yaml).
+# Placeholders as in English.
+
+cost:
+  q: "Visit ki fees kitni hai?"
+  parts:
+    fees: "Visit ki fees {feeList} hai. {followUpDays} din ke andar follow-up ki koi fees nahi."
+    videoFees: "Video visit ki fees {videoFeeList} hai."
+    seeFee: "Book karne se pehle aap fees dekh sakte hain."
+    feeOnBooking: "Book karte samay aapki fees dikh jaati hai, aur aap humse {channels} pooch sakte hain."
+    askFees: "Fees ke baare mein humse {channels} poochhein."
+    pay: "Aap UPI, card ya cash se payment kar sakte hain."
+    payAtClinic: "Doctor ko dikhane ke baad aap clinic par payment karte hain: UPI, card ya cash."
+    receipts: "Insurance claim ke liye hum receipt dete hain."
+
+family:
+  q: "Kya mere pati ya parivaar ke log mere saath andar aa sakte hain?"
+  parts:
+    yes: "Haan, agar aap chahein: pati, maa, beti ya koi dost saath baith sakte hain."
+    attendant: "{gynaecologist} ke saath jaanch ke samay kamre mein hamesha ek mahila attendant rehti hain, aur aap kisi aur ko bahar rukne ke liye keh sakte hain."
+    under18: "18 saal se kam? Please maata-pita ya guardian ke saath aayein."
+
+children:
+  q: "Kya aap bachchon ko dekhte hain?"
+  parts:
+    yes: "Haan. {physician} purush, mahilaon aur {minChildAge} ki umar se bachchon ko bukhaar, khaansi aur loose motion jaisi aam bimaariyon ke liye dekhte hain. Naye janme bachchon aur bachpan ke teekon ke liye, please apne bachche ke paediatrician ko dikhayein."
+    adults: "{physician} sirf badon ke liye hain. Bachchon ke liye, please paediatrician ko dikhayein."
+
+video:
+  q: "Kya video visit hoti hai?"
+  parts:
+    yes: "Haan, follow-up, reports dikhane aur visit ke baad ke sawaalon ke liye. Video visit book karein, hum link {messageChannels} bhejte hain, aur doctor aapke samay par call karte hain. Pregnancy ki pehli visit, aur jismein bhi jaanch zaroori ho, woh clinic par hoti hai."
+    no: "Saari visits clinic par hoti hain."
+
+bring:
+  q: "Kya saath laana hai?"
+  parts:
+    list: "Purani reports aur parche, har dawai ki strip jo aap lete hain, sugar ya BP diary agar rakhte hain, aur pregnancy file agar hai."
+    early: "Please {arriveEarlyMinutes} minute pehle aayein."
+
+emergency:
+  q: "Kya yeh emergency service hai?"
+  parts:
+    no: "Nahi. Emergency mein {emergency} par call karein, ya ambulance ke liye {ambulance} par, ya sabse paas ke hospital jaayein."
+    unsureCall: "Agar pakka nahi pata, toh clinic ke samay mein humein call karein; hum batayenge ki yahan aana hai ya hospital jaana hai."
+    unsureWhatsapp: "Agar pakka nahi pata, toh clinic ke samay mein humein WhatsApp par message karein; hum batayenge ki yahan aana hai ya hospital jaana hai."
+
+walk-in:
+  q: "Kya bina booking ke aa sakte hain?"
+  parts:
+    yes: "Haan. Clinic ke samay mein bina booking ke aa sakte hain. Booking waale patients pehle dekhe jaate hain, isliye bina booking ke intezaar lamba ho sakta hai."
+
+tests:
+  q: "Kya test clinic par hote hain?"
+  parts:
+    here: "ECG aur sugar test yahin, visit ke dauraan ho jaate hain."
+    lab: "Baaki test ke liye sample yahin liya jaata hai, aur Kesar Path Lab usse test karti hai."
+    reports: "Aapki report {messageChannels} aa jaati hai."
+    reportsCollect: "Report aap clinic se le sakte hain."
+
+deliveries:
+  q: "Delivery kahan hoti hai?"
+  parts:
+    hospital: "Vibhuti Khand ke Saanvi Maternity Hospital mein, clinic se das minute door. {gynaecologist} wahan aapki delivery karti hain, aur usse pehle ke check-up yahin hote hain."
+    choose: "{gynaecologist} delivery ke liye hospital chunne mein madad karti hain aur aapke records pehle se bhej deti hain."

@@ -1,0 +1,258 @@
+# Hinglish word list: Hindi in Roman letters, the way people in Lucknow type on WhatsApp. Keys are those of
+# en.yaml; translations carry text only. Placeholders in {braces} and *key word* markers as in English.
+# Fixed spellings: karein, hai, hain, nahi, aap, kya, ke liye, ke saath, mein, par, aur, ya, please.
+# Medical words stay in English (sugar, BP, thyroid, periods, PCOS, check-up, report).
+# The test lines of chunk 03 plan §7 are kept as written there; lines marked † are checked by the
+# native reader first (chunk 08).
+
+nav:
+  generalMedicine: "General medicine"
+  womensHealth: "Mahilaon ki sehat"
+  ourDoctors: "Hamare doctors"
+  checkUps: "Check-up"
+  visitUs: "Clinic aaiye"
+  questions: "Sawaal"
+  healthLibrary: "Sehat ki jaankari"
+  emergencyPage: "Emergency mein"
+  home: "Home"
+  menu: "Menu"
+  language: "Bhasha"
+  skip: "Seedhe main content par jaayein"
+  everythingDoctor: "{doctor} ko kya-kya dikhayein"
+  youAreHere: "Aap yahan hain"
+  main: "Mukhya"
+  closeMenu: "Menu band karein"
+  timings: "Timing"
+  ourDoctor: "Hamare doctor"
+
+actions:
+  book: "Visit book karein"
+  bookShort: "Book karein"
+  call: "Call"
+  whatsapp: "WhatsApp"
+  callWhatsapp: "Call · WhatsApp"
+  callToBook: "Book karne ke liye call karein"
+  whatsappToBook: "Book karne ke liye WhatsApp karein"
+  bookWith: "{doctor} ke saath book karein"
+  callToBookWith: "{doctor} ke saath book karne ke liye call karein"
+  whatsappToBookWith: "{doctor} ke saath book karne ke liye WhatsApp karein"
+  aboutDoctor: "{doctor} ke baare mein"
+  directions: "Raasta dekhein"
+  orCall: "ya {phone} par call karein"
+  continue: "Aage badhein"
+  close: "Band karein"
+  callEmergency: "{emergency} par call karein"
+  callAmbulance: "Ambulance ko call karein, {ambulance}"
+  callClinic: "Clinic ko call karein"
+  callNumber: "{phone} par call karein"
+  back: "Peeche"
+
+status:
+  openNow: "Abhi khula hai"
+  closedNow: "Abhi band hai"
+  doctorTill: "{doctor} {time} tak"
+  doctorFrom: "{doctor} {time} se"
+  doctorAway: "{doctor} aaj chhutti par hain"
+  opensToday: "{time} khulega"
+  opensTomorrow: "kal {time} khulega"
+  opensOn: "{day} {time} khulega"
+  rowOpen: "{doctor} · {time} tak khula"
+  rowLater: "{doctor} · aaj {time} se"
+  rowNext: "{doctor} · {opens}"
+  rowAway: "{doctor} · aaj chhutti par"
+  weekly: "{doctor}: {timings}"
+  atClinic: "Clinic mein: {timings}"
+  dayClosed: "Band"
+  today: "Aaj"
+  replyFrom: "Hum {time} se jawab denge"
+  replyOn: "Hum {day} ko {time} se jawab denge"
+
+# chunk 04, the phone action bar's status (one short line beside the dot; the full status is in the doctors'
+# week strips). {time} is the compact clock time: English and Hinglish "9 pm", "6 pm", "5:30 pm" (":00" dropped);
+# Hindi "9 बजे", "5:30 बजे" (no सुबह/शाम word). In `opensOn`, {time} has no am/pm ("9:30"; Hindi "9:30")
+# and {day} is `days.short.*`. Each fits about 135 px at 15 px on a 360 px phone (counts in
+# 0006-qa/2026-12-15-chunk-04/words-key-list.md).
+bar:
+  open: "{time} tak khula"
+  opensToday: "Aaj {time} se"
+  opensOn: "{day} {time} se"
+
+emergency:
+  short: "Emergency? {emergency} par call karein"
+  withAmbulance: "Emergency? {emergency} par, ya ambulance ke liye {ambulance} par call karein"
+  notService: "Yeh clinic emergency service nahi hai. Emergency mein {emergency} par, ya ambulance ke liye {ambulance} par call karein."
+  dangerHead: "Turant hospital jaayein"
+  # chunk 04, hero (phone): the red chip (see en.yaml)
+  chipLabel: "Emergency"
+  chip: "Emergency {emergency} · {ambulance}"
+
+display:
+  textSize: "Text ka size"
+  sound: "Awaaz"
+  textNormal: "Normal text"
+  textLarge: "Bada text"
+
+theme:
+  label: "Din ya raat"
+  day: "Din"
+  night: "Raat"
+
+notice:
+  closedOn: "{date} ko clinic band rahega."
+  morningOnly: "{date}: sirf subah ka clinic."
+  away: "{doctor} {from} se {to} tak chhutti par hain."
+  awayDay: "{doctor} {date} ko chhutti par hain."
+  otherAsUsual: "{doctor} hamesha ki tarah clinic mein hain."
+  close: "Yeh soochna band karein"
+
+whatsappMessage:
+  question: "Namaste, mera ek sawaal hai."
+  bookWith: "Namaste, mujhe {doctor} ke saath visit book karni hai."
+
+# `{contactUs}` in Home's visit step 1 (booking off) and Home's `share.familyCall`; they start a sentence or clause.
+contactUs:
+  both: "Call ya WhatsApp karein"
+  whatsapp: "WhatsApp karein"
+  call: "Call karein"
+  none: "Humein likhein"
+
+channels:
+  both: "WhatsApp ya phone par"
+  whatsapp: "WhatsApp par"
+  call: "phone par"
+  none: "clinic mein"
+
+messageChannels:
+  whatsapp: "WhatsApp par"
+  sms: "SMS se"
+  email: "email se"
+  or: "ya"
+
+fees:
+  perVisit: "Visit ki fees {fee}"
+  followUp: "{followUpDays} din ke andar follow-up ki koi fees nahi"
+  withDoctor: "{doctor} ke yahan {fee}"
+  followUpSentence: "{followUpDays} din ke andar follow-up ki koi fees nahi."
+  pay: "UPI, card ya cash se payment karein."
+  payAtClinic: "Doctor ko dikhane ke baad clinic par payment karein: UPI, card ya cash."
+  shownWhenBooking: "Book karte samay aapki fees dikh jaati hai, aur aap humse {channels} pooch sakte hain."
+  askUs: "Fees ke baare mein humse {channels} poochhein."
+  receipts: "Insurance claim ke liye hum receipt dete hain."
+
+video:
+  tag: "Video visit"
+  fees: "Video visit ki fees {list} hai."
+
+doctor:
+  registration: "{council} reg. no. {registration}"
+  degrees: "{degrees} · {college}"
+  speaks: "Bhasha: {languages}"
+  inPracticeSince: "{year} se practice mein"
+  portrait: "{doctor} ki photo"
+  specialty:
+    physician: "General physician"
+    gynaecologist: "Obstetrician aur gynaecologist"
+
+languageNames:
+  en: "English"
+  hi: "Hindi"
+  # chunk 04: each language in its own script (the same in every file)
+  own:
+    en: "English"
+    hi: "हिंदी"
+
+# chunk 04: weekday names (the week strips, the bar's `opensOn`). `short` for text; `narrow` where a
+# column is under about 40 px. Home's doctor cards dropped their week strip in the chunk 04 fix round; `narrow` waits
+# for the doctor pages' week strip (chunk 05, parts/WeekStrip.astro), so it is kept.
+days:
+  short:
+    mon: "Som"
+    tue: "Mangal"
+    wed: "Budh"
+    thu: "Guru"
+    fri: "Shukra"
+    sat: "Shani"
+    sun: "Ravi"
+  # † checked first by the native reader
+  narrow:
+    mon: "So"
+    tue: "Ma"
+    wed: "Bu"
+    thu: "Gu"
+    fri: "Shu"
+    sat: "Sha"
+    sun: "Ra"
+
+grammar:
+  year: "{n} saal"
+  years: "{n} saal"
+
+checkUps:
+  all: "Check-up, test aur vaccine"
+  noPackages: "Test aur vaccine"
+  noVaccines: "Check-up aur test"
+  testsOnly: "Test"
+
+rating:
+  summary: "Google par {rating}, {count} reviews mein"
+  stars: "5 mein se {n} star"
+  readOnGoogle: "Google par hamare reviews padhein"
+
+footer:
+  care: "Dekhbhaal"
+  practice: "Hamara clinic"
+  contact: "Sampark karein"
+  visitAndFees: "Clinic ka pata aur fees"
+  myBooking: "Meri booking"
+  reviewsOnGoogle: "Google par hamare reviews"
+  registration: "{doctor}, {council} registration {registration}"
+  scanLaw: "Hum garbh mein baby ka ling na jaanchte hain, na batate hain. Bharat mein yeh kanoon ke khilaaf hai."
+  scanRegistration: "PC&PNDT Act ke tahat registered: {pndt}"
+  since: "{clinic}, {area} · {since} se"
+  copyright: "© {year} {clinic}"
+  privacy: "Privacy"
+  terms: "Istemaal ki sharten"
+  cancellations: "Cancellation aur refund"
+
+notFound:
+  title: "Yeh page nahi mila"
+  everyday: "Ya chuniye, aapko kya takleef hai"
+  bookingOff: "Booking phone aur WhatsApp par hoti hai."
+  careOff: "Yeh care aapko {door} page par milegi."
+  home: "Home par jaayein"
+
+booking:
+  stepWho: "Kiske liye, aur kaun se doctor"
+  whoFor: "Visit kiske liye hai?"
+  me: "Mere liye"
+  someoneElse: "Kisi aur ke liye"
+  theirName: "Unka naam"
+  theirAge: "Unki umar, saal mein"
+  relation: "Woh aapke kya lagte hain?"
+  relationChoose: "Ek chuniye"
+  relations:
+    mother: "Maa"
+    father: "Pita"
+    wife: "Patni"
+    husband: "Pati"
+    daughter: "Beti"
+    son: "Beta"
+    family: "Parivaar ke koi aur"
+    other: "Jinki dekhbhaal mere zimme hai"
+  guardian: "Main maata-pita ya guardian hoon aur is visit ke liye meri sehmati hai"
+  guardianHint: "18 saal se kam umar ke patient ki visit maata-pita ya guardian book karte hain."
+  whichDoctor: "Kaun se doctor?"
+  notSure: "Pakka nahi pata? Chunne mein madad lein"
+  helpLead: "Bataiye aapko kya takleef hai, doctor hum chun denge."
+  picked: "Iske liye {doctor} se milein."
+  change: "Badlein"
+  talk: "Baat karna chahenge?"
+  help: "Madad chahiye? WhatsApp karein"
+  notEmergency: "Emergency ke liye nahi: {emergency} par call karein"
+  errors:
+    who: "Please chuniye ki visit kiske liye hai."
+    name: "Please unka naam likhiye."
+    age: "Please unki umar saal mein likhiye."
+    relation: "Please chuniye ki woh aapke kya lagte hain."
+    guardian: "Please tick karke bataiye ki aap unke maata-pita ya guardian hain."
+    doctor: "Please doctor chuniye, ya bataiye ki aapko kya takleef hai."

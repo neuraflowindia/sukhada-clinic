@@ -1,0 +1,485 @@
+{
+  "version": 1,
+  "installation_id": "0b46a9e8-1d03-4644-b0a4-ae24b28ff5bc",
+  "project_id": "sukhada-clinic",
+  "label": "Sukhada Clinic",
+  "environment": "production",
+  "origin": "https://sukhada-clinic.vercel.app",
+  "aliases": [],
+  "database_targets": {
+    "web": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_web",
+      "port": 5432,
+      "pooling": false
+    },
+    "staff": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_staff",
+      "port": 5432,
+      "pooling": false
+    },
+    "company": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_company",
+      "port": 5432,
+      "pooling": false
+    },
+    "worker": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_worker",
+      "port": 5432,
+      "pooling": false
+    },
+    "maintenance": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_maintenance",
+      "port": 5432,
+      "pooling": false
+    },
+    "backup": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_backup",
+      "port": 5432,
+      "pooling": false
+    },
+    "migration": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "neondb_owner",
+      "port": 5432,
+      "pooling": false
+    },
+    "journal": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_journal",
+      "port": 5432,
+      "pooling": false
+    },
+    "public_read": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_public_read",
+      "port": 5432,
+      "pooling": false
+    },
+    "provider": {
+      "host": "ep-odd-credit-bizjevok.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_provider",
+      "port": 5432,
+      "pooling": false
+    }
+  },
+  "owners": {
+    "client_email": "care@sukhadaclinic.in"
+  },
+  "sender": {
+    "name": "Sukhada Clinic",
+    "email": "bookings@mail.sukhadaclinic.in",
+    "reply_to": "care@sukhadaclinic.in"
+  },
+  "providers": {
+    "payment": "razorpay",
+    "calendar": "google",
+    "email": "resend",
+    "sms": null
+  },
+  "worker": {
+    "name": "sukhada-clinic-booking",
+    "origin": "https://sukhada-clinic-booking.neuraflowindia.workers.dev"
+  },
+  "surfaces": [
+    {
+      "path": "/",
+      "class": "general"
+    },
+    {
+      "path": "/doctors",
+      "class": "general"
+    },
+    {
+      "path": "/doctors/physician",
+      "class": "general"
+    },
+    {
+      "path": "/doctors/gynaecologist",
+      "class": "general"
+    },
+    {
+      "path": "/general-medicine",
+      "class": "general"
+    },
+    {
+      "path": "/womens-health",
+      "class": "general"
+    },
+    {
+      "path": "/care/diabetes",
+      "class": "general"
+    },
+    {
+      "path": "/care/heart-and-blood-pressure",
+      "class": "general"
+    },
+    {
+      "path": "/care/fever-and-infections",
+      "class": "general"
+    },
+    {
+      "path": "/care/older-parents",
+      "class": "general"
+    },
+    {
+      "path": "/care/thyroid",
+      "class": "general"
+    },
+    {
+      "path": "/care/pregnancy",
+      "class": "general"
+    },
+    {
+      "path": "/care/periods",
+      "class": "general"
+    },
+    {
+      "path": "/care/contraception",
+      "class": "general"
+    },
+    {
+      "path": "/care/screening",
+      "class": "general"
+    },
+    {
+      "path": "/care/infections-and-discharge",
+      "class": "general"
+    },
+    {
+      "path": "/care/pregnancy-loss",
+      "class": "general"
+    },
+    {
+      "path": "/care/pregnancy-with-diabetes-or-bp",
+      "class": "general"
+    },
+    {
+      "path": "/care/pcos",
+      "class": "general"
+    },
+    {
+      "path": "/care/trying-for-a-baby",
+      "class": "general"
+    },
+    {
+      "path": "/care/menopause",
+      "class": "general"
+    },
+    {
+      "path": "/check-ups",
+      "class": "general"
+    },
+    {
+      "path": "/visit",
+      "class": "general"
+    },
+    {
+      "path": "/emergency",
+      "class": "general"
+    },
+    {
+      "path": "/questions",
+      "class": "general"
+    },
+    {
+      "path": "/health-library",
+      "class": "general"
+    },
+    {
+      "path": "/privacy",
+      "class": "general"
+    },
+    {
+      "path": "/terms",
+      "class": "general"
+    },
+    {
+      "path": "/cancellations-and-refunds",
+      "class": "general"
+    },
+    {
+      "path": "/book",
+      "class": "booking"
+    },
+    {
+      "path": "/book/confirmed",
+      "class": "booking"
+    },
+    {
+      "path": "/my-booking",
+      "class": "booking"
+    },
+    {
+      "path": "/hinglish",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/doctors",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/doctors/physician",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/doctors/gynaecologist",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/general-medicine",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/womens-health",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/diabetes",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/heart-and-blood-pressure",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/fever-and-infections",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/older-parents",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/thyroid",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/pregnancy",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/periods",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/contraception",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/screening",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/infections-and-discharge",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/pregnancy-loss",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/pregnancy-with-diabetes-or-bp",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/pcos",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/trying-for-a-baby",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/care/menopause",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/check-ups",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/visit",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/emergency",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/questions",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/health-library",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/privacy",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/terms",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/cancellations-and-refunds",
+      "class": "general"
+    },
+    {
+      "path": "/hinglish/book",
+      "class": "booking"
+    },
+    {
+      "path": "/hinglish/book/confirmed",
+      "class": "booking"
+    },
+    {
+      "path": "/hinglish/my-booking",
+      "class": "booking"
+    },
+    {
+      "path": "/hi",
+      "class": "general"
+    },
+    {
+      "path": "/hi/doctors",
+      "class": "general"
+    },
+    {
+      "path": "/hi/doctors/physician",
+      "class": "general"
+    },
+    {
+      "path": "/hi/doctors/gynaecologist",
+      "class": "general"
+    },
+    {
+      "path": "/hi/general-medicine",
+      "class": "general"
+    },
+    {
+      "path": "/hi/womens-health",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/diabetes",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/heart-and-blood-pressure",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/fever-and-infections",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/older-parents",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/thyroid",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/pregnancy",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/periods",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/contraception",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/screening",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/infections-and-discharge",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/pregnancy-loss",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/pregnancy-with-diabetes-or-bp",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/pcos",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/trying-for-a-baby",
+      "class": "general"
+    },
+    {
+      "path": "/hi/care/menopause",
+      "class": "general"
+    },
+    {
+      "path": "/hi/check-ups",
+      "class": "general"
+    },
+    {
+      "path": "/hi/visit",
+      "class": "general"
+    },
+    {
+      "path": "/hi/emergency",
+      "class": "general"
+    },
+    {
+      "path": "/hi/questions",
+      "class": "general"
+    },
+    {
+      "path": "/hi/health-library",
+      "class": "general"
+    },
+    {
+      "path": "/hi/privacy",
+      "class": "general"
+    },
+    {
+      "path": "/hi/terms",
+      "class": "general"
+    },
+    {
+      "path": "/hi/cancellations-and-refunds",
+      "class": "general"
+    },
+    {
+      "path": "/hi/book",
+      "class": "booking"
+    },
+    {
+      "path": "/hi/book/confirmed",
+      "class": "booking"
+    },
+    {
+      "path": "/hi/my-booking",
+      "class": "booking"
+    }
+  ]
+}

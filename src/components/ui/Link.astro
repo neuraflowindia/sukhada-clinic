@@ -1,0 +1,53 @@
+---
+/* Link — vein words with a resting 1.5 px underline that never disappears; a 2.5 px line grows over it on hover
+   (base.css .va-link). A standalone link ("All questions", "More about PCOS", "Read our reviews on Google") adds a
+   chevron that moves 2 px on hover (transform). On the deep field links take deep-link by themselves.
+   Props:
+     href       required
+     label      the words (or the default slot)
+     solo       a standalone link with its chevron (default false: a link inside a sentence)
+     icon       a leading icon (phone, map-pin, whatsapp …) for a standalone link
+     external   opens the other site in a new tab (rel="noopener"), with the external icon instead of the chevron
+     current    aria-current="page"
+     …rest      any other attribute (hreflang, data-* …) */
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
+
+interface Props {
+  href: string;
+  label?: string;
+  solo?: boolean;
+  icon?: IconName;
+  external?: boolean;
+  current?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { href, label, solo = false, icon, external = false, current = false, class: cls, ...rest } = Astro.props;
+const slotHtml = label === undefined && Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+---
+{solo ? (
+  <a class:list={['va-link-solo', cls]} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} aria-current={current ? 'page' : undefined} {...rest}>
+    {icon && <Icon name={icon} size="sm" class="va-link-lead" />}
+    {label !== undefined ? <span class="va-link">{label}</span> : <span class="va-link" set:html={slotHtml} />}
+    <Icon name={external ? 'external' : 'chevron-right'} size="sm" class="va-link-tail" />
+  </a>
+) : (
+  label !== undefined
+    ? <a class:list={['va-link', cls]} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} aria-current={current ? 'page' : undefined} {...rest}>{label}</a>
+    : <a class:list={['va-link', cls]} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} aria-current={current ? 'page' : undefined} {...rest} set:html={slotHtml} />
+)}
+
+<style is:global>
+  .va-link-solo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: var(--fs-ui); color: var(--vein); text-decoration: none; border-radius: var(--r-xs); }
+  .va-link-solo > .va-link { color: inherit; }
+  .va-link-solo:hover > .va-link { text-decoration-color: var(--vein); text-decoration-thickness: 2.5px; }
+  .va-link-solo > .va-link-lead { color: var(--vein-mid); }
+  .va-link-solo > .va-link-tail { transition: transform var(--dur-2) var(--ease-out); }
+  @media (hover: hover) { .va-link-solo:hover > .va-link-tail { transform: translateX(2px); } }
+  .va-link-solo:focus-visible > .va-link-tail { transform: translateX(2px); }
+  .va-link-solo:has(.va-link-tail use[href$="#i-external"]):hover > .va-link-tail { transform: translate(1.5px, -1.5px); }
+  html[data-motion="reduce"] .va-link-solo > .va-link-tail { transform: none !important; }
+  .band--deep .va-link, .band--deep .va-link-solo { color: var(--deep-link); }
+  .band--deep .va-link { text-decoration-color: color-mix(in oklab, var(--deep-link) 50%, transparent); }
+</style>

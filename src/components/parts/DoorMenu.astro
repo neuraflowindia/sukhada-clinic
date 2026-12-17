@@ -1,0 +1,77 @@
+---
+/* DoorMenu — the panel under "General medicine ▾" and "Women's health ▾" (site map §4; chunk 03 §4; chunk 05 §6.2):
+   two columns, the same for both doors so neither specialty looks smaller. Each door is one doctor's (D-043).
+     1  the door's care pages (care.yaml, in order; switched-off pages are simply not drawn), then
+        "Everything Dr. … looks after" (the door page); a small plate at the column head
+     2  the doctor's small card: round frame, name and specialty, today's line (the one clock keeps it current),
+        "Book with Dr. …" (a real link) and "About Dr. …"
+   It is a native popover (popover="auto"): it opens from its button with no script, closes with Esc, a press
+   outside or another menu, and keyboard focus moves into it right after its button.
+   Props: site, door ('general' | 'women'), id. */
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import StatusCapsule from '../ui/StatusCapsule.astro';
+import PortraitFrame from '../art/PortraitFrame.astro';
+import MenuPlate from './MenuPlate.astro';
+import Lazy from './Lazy.astro';
+import { carePagesFor } from '../../lib/content.ts';
+import { bookControl, doctorName } from '../../lib/switches.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+import type { DoorId, Role } from '../../lib/types.ts';
+
+interface Props {
+  site: SiteState;
+  door: DoorId;
+  id: string;
+}
+const { site, door, id } = Astro.props;
+const lang = site.lang;
+const t = site.t;
+const doorDef = site.care.doors.find((d) => d.id === door)!;
+/* the door's colour front plate (D-036, care.yaml plates[0]): the thermometer with the pulse oximeter for general
+   medicine, the uterus and ovaries for women's health; the heart never heads the general menu (it made Dr. Arjun
+   read as a heart doctor) */
+const plate = doorDef.plates[0];
+const role = doorDef.lead as Role;
+const pages = carePagesFor(site, door);
+const book = bookControl(site, role);
+const name = doctorName(site, role);
+const full = doctorName(site, role, 'full');
+---
+<div class="sf-pop sf-door" id={id} popover aria-label={doorDef.title[lang]}>
+  <Lazy>
+  <div class="sf-door-grid sf-door-grid--two">
+    <section class="sf-door-col" aria-labelledby={`${id}-h1`}>
+      <div class="sf-door-head">
+        {plate && <MenuPlate site={site} plate={plate} size={64} />}
+        <div>
+          <h2 class="sf-door-t" id={`${id}-h1`}>{doorDef.title[lang]}</h2>
+          <p class="sf-door-s">{name}</p>
+        </div>
+      </div>
+      <ul class="sf-door-links" role="list">
+        {pages.map((p) => <li><a href={site.routes.path(`care:${p.id}`, lang)}>{p.menu[lang]}</a></li>)}
+      </ul>
+      <a class="sf-door-all" href={site.routes.path(`door:${door}`, lang)}>
+        <span>{t('nav.everythingDoctor', { doctor: name })}</span><Icon name="arrow-right" size="sm" />
+      </a>
+    </section>
+    <section class="sf-door-col sf-door-doc" aria-labelledby={`${id}-h2`}>
+      <div class="sf-door-card va-card va-sq">
+        <div class="sf-door-who">
+          <PortraitFrame site={site} role={role} variant="disc" glint={false} class="sf-door-disc" />
+          <div>
+            <h2 class="sf-door-name" id={`${id}-h2`}><a href={site.routes.path(`doctor:${role}`, lang)}>{full}</a></h2>
+            <p class="sf-door-s">{t(`doctor.specialty.${role}`)}</p>
+          </div>
+        </div>
+        <StatusCapsule site={site} line={`row:${role}`} variant="inline" class="sf-door-status" />
+        {book && (
+          <Button href={book.href} size="sm" kind={book.kind === 'book' ? 'primary' : 'quiet'} icon={book.kind === 'call' ? 'phone' : book.kind === 'whatsapp' ? 'whatsapp' : undefined} label={book.label} full data-book={book.kind === 'book' ? role : undefined} />
+        )}
+        <a class="va-link sf-door-about" href={site.routes.path(`doctor:${role}`, lang)}>{t('actions.aboutDoctor', { doctor: name })}</a>
+      </div>
+    </section>
+  </div>
+</Lazy>
+</div>

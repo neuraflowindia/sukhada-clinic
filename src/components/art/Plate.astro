@@ -1,0 +1,274 @@
+---
+/* Plate — one rendered organ or object plate: a still picture (a plain <picture>: AVIF and WebP made before the build
+   by scripts/make-images.mjs, real `sizes`, width and height; no image function, no PNG shipped), its
+   line drawing registered over it, and the plate's few responses. Never WebGL, never a canvas (weight rule 1).
+   The markup is the plates contract in src/styles/motion.css; src/scripts/plates.ts only switches classes and moves
+   two small layers by transform.
+   Responses (at most three on one plate: the light, the lift-and-tilt, the living glow):
+     - the entrance, once: the ink draws (700 ms) → the porcelain form rises (250 ms) → the colour floods in (400 ms);
+       or, with enter="rise" (the doors, D-036: no outline drawings), the plate rises 14 px into place as porcelain and
+       its colour floods in (a bisque plate is porcelain already) — no line art in the page at all
+     - the examination light: a fixed-size light inside the plate's own outline (masked once to its silhouette),
+       moved by transform; mouse and trackpad only
+     - examined (pointer over it, keyboard focus, or a tap; never by scrolling past): lifts 4 px, tilts at most
+       2.5° on laptops, and its living state runs — opacity glows at the calm breath, the heart's beat and the lungs'
+       breath by a small scale, the stethoscope's glint by transform — only while examined and on screen
+     - regions lit on demand (the finder's chips): lightPlate(el, region | 'all' | null) from src/scripts/init.ts
+   The device's reduced-motion setting: a 200 ms cross-fade, lit and still. The lighter tier: no pointer light, no tilt.
+   Props:
+     site        the SiteState
+     plate       the plate's key in src/data/plates.yaml (heart, pancreas, uterus, ovary, stethoscope, thermometer,
+                 bp-cuff, thyroid, lungs, pregnancy, phone-and-card, reports-and-medicines, prescription-pad, and the
+                 bisque versions pancreas-bisque, ovary-bisque, uterus-bisque: pale porcelain, kind "bisque")
+     sizes       the picture's real displayed width, e.g. "(max-width: 720px) 112px, 220px" (required: no guessing)
+     enter       'draw' (default: plays when first reached) | 'manual' (a section's own choreography calls plateEnter) |
+                 'rise' (rises as porcelain, then colour; entrances.ts data-enter="plate"; no line drawing in the
+                 markup) | 'none' (already in colour)
+     load        the first screen: loads at once with high priority (only the hero's plates); with enter 'draw' it also
+                 draws on load, otherwise the section's own entrance shows it (the hero's "light comes up")
+     delay       ms before the entrance (a pair staggers 90 ms; 160 ms when rising)
+     rest        'colour' (default) | 'line': rests as its line drawing (the doors when the hero carries the colour);
+                 a line plate loads no picture at all
+     light, tilt the examination light and the laptop tilt (default true; ignored for line plates)
+     life        the living state while examined (default true)
+     focusable   a keyboard stop that examines the plate (only where examining it is part of the section's job)
+     lit         a region lit from the first paint ('all' for the whole plate at low strength)
+     shadow      the baked shadow on the chart (default true; never for line plates)
+     alt         overrides the registry's alt text; decorative = alt "" (words beside it already say it)
+     class       extra classes (the section places and sizes the plate: width on the figure) */
+import type { SiteState } from '../../lib/site-state.ts';
+import { fallbackSrc, plateFiles, srcset, SHADOW_PAD } from './plates.ts';
+
+interface Props {
+  site: SiteState;
+  plate: string;
+  sizes: string;
+  enter?: 'draw' | 'manual' | 'rise' | 'none';
+  load?: boolean;
+  delay?: number;
+  rest?: 'colour' | 'line';
+  light?: boolean;
+  tilt?: boolean;
+  life?: boolean;
+  focusable?: boolean;
+  lit?: string;
+  shadow?: boolean;
+  alt?: string;
+  decorative?: boolean;
+  class?: string;
+  style?: string;
+  [attr: string]: unknown;
+}
+const {
+  site, plate, sizes, enter = 'draw', load = false, delay = 0, rest = 'colour', light = true, tilt = true, life = true,
+  focusable = false, lit, shadow = true, alt, decorative = false, class: cls, style: extraStyle, ...restAttrs
+} = Astro.props;
+
+const files = plateFiles(site, plate);
+const { def, picture, silhouetteUrl, shadowUrl } = files;
+/* Home's SVG budget (lead, step 3): at most 40 paths for a plate that rests as its line drawing, 24 for a colour
+   plate's entrance drawing (it shows for under a second) — the outline and the longest contours */
+const MAX_PATHS = rest === 'line' ? 40 : 24;
+const keepIdx = new Set([0, ...files.paths.map((d, i) => ({ i, n: d.length })).slice(1).sort((a, b) => b.n - a.n).slice(0, MAX_PATHS - 1).map((x) => x.i)]);
+const paths = files.paths.filter((_, i) => keepIdx.has(i));
+const lineOnly = rest === 'line';
+const { w, h } = def.size;
+const altText = decorative ? '' : alt ?? def.alt[site.lang] ?? def.alt.en;
+const fx = def.effect ?? { kind: 'still' };
+const glows = !lineOnly && life ? fx.glow ?? [] : [];
+const hasLife = !lineOnly && life && (glows.length > 0 || fx.kind === 'glint' || fx.kind === 'duct');
+const withLight = !lineOnly && light;
+const withTilt = !lineOnly && tilt;
+const withShadow = !lineOnly && shadow && !!shadowUrl;
+const rise = enter === 'rise';
+const bisque = def.kind === 'bisque';
+const showLine = lineOnly || enter === 'draw' || enter === 'manual';
+/* Weight rule 8: only the outline and the 11 longest contours draw by stroke-dashoffset; the finer contours arrive
+   together as one group fading in (one opacity change), so an entrance never animates dozens of paths a frame. */
+const DRAWN = 12;
+const longest = new Set(paths.map((d, i) => ({ i, n: d.length })).slice(1).sort((a, b) => b.n - a.n).slice(0, DRAWN - 1).map((x) => x.i));
+const drawnPaths = paths.filter((_, i) => i === 0 || longest.has(i));
+const finePaths = paths.filter((_, i) => i !== 0 && !longest.has(i));
+const showForm = !lineOnly && (enter === 'draw' || (rise && !bisque));
+const regions = Object.entries(def.regions ?? {});
+const litSet = new Set((lit ?? '').split(/\s+/).filter(Boolean));
+const origin = fx.origin ? `${fx.origin[0]}% ${fx.origin[1]}%` : '50% 58%';
+const pct = (n: number): string => `${+n.toFixed(3)}%`;
+const style = [
+  `--plate-ar:${w} / ${h}`,
+  `--plate-origin:${origin}`,
+  withShadow ? `--shadow:url("${shadowUrl}")` : '',
+  `--shadow-pad:-${SHADOW_PAD}%`,
+  `--sil:url("${silhouetteUrl}")`,
+  rise && delay ? `--pd:${delay}ms` : '',
+  extraStyle ?? '',
+].filter(Boolean).join(';');
+
+---
+<figure
+  class:list={['va-plate', `va-plate--${def.kind}`, lineOnly && 'va-plate--line', cls]}
+  data-plate={plate}
+  data-plate-enter={enter === 'draw' || enter === 'manual' ? enter : undefined}
+  data-enter={rise ? 'plate' : undefined}
+  data-plate-load={(load && enter === 'draw') || undefined}
+  data-plate-delay={(!rise && delay) || undefined}
+  data-plate-rest={lineOnly ? 'line' : undefined}
+  data-plate-light={withLight || undefined}
+  data-plate-tilt={withTilt || undefined}
+  data-lit={litSet.size ? [...litSet].join(' ') : undefined}
+  data-art
+  tabindex={focusable ? 0 : undefined}
+  style={style}
+  {...restAttrs}
+>
+  {withShadow && <span class="va-plate-shadow" aria-hidden="true"></span>}
+  <div class="va-plate-stage">
+    {lineOnly ? (
+      <span class="va-sr">{altText}</span>
+    ) : (
+      <div class="va-plate-colour">
+        <picture>
+          <source type="image/avif" srcset={srcset(picture, 'avif')} sizes={sizes} />
+          <img src={fallbackSrc(picture)} srcset={srcset(picture, 'webp')} sizes={sizes} width={picture.w} height={picture.h} alt={altText}
+            loading={load ? 'eager' : 'lazy'} decoding="async" fetchpriority={load ? 'high' : undefined} />
+        </picture>
+      </div>
+    )}
+    {showForm && (
+      <span class="va-plate-form" aria-hidden="true"></span>
+    )}
+    {showLine && (
+      <svg class="va-plate-line" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
+        {drawnPaths.map((d) => <path pathLength="1" d={d} />)}
+        {finePaths.length > 0 && <g class="va-pl-fine">{finePaths.map((d) => <path d={d} />)}</g>}
+      </svg>
+    )}
+    {withLight && <span class="va-plate-light" aria-hidden="true" style="--mask:var(--sil)"><i></i></span>}
+    {hasLife && (
+      <div class="va-plate-life" aria-hidden="true">
+        {glows.map(([cx, cy, r]) => <i class="va-plate-glow" style={`left:${pct(cx)};top:${pct(cy)};width:${pct(r * 2)}`}></i>)}
+        {fx.kind === 'duct' && fx.duct && (
+          <svg class="va-plate-duct" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path d={fx.duct} /></svg>
+        )}
+      </div>
+    )}
+    {hasLife && fx.kind === 'glint' && fx.glint && (
+      <span class="va-plate-glint" aria-hidden="true" style={`left:${pct(fx.glint[0] - fx.glint[2] / 2)};top:${pct(fx.glint[1] - fx.glint[3] / 2)};width:${pct(fx.glint[2])};height:${pct(fx.glint[3])}`}></span>
+    )}
+    {regions.length > 0 && (
+      <div class="va-plate-regions" aria-hidden="true">
+        <i class:list={['va-plate-region', 'va-plate-region--all', litSet.has('all') && 'is-lit']} data-region="all"></i>
+        {regions.flatMap(([name, ellipses]) => ellipses.map(([cx, cy, rx, ry]) => (
+          <i class:list={['va-plate-region', litSet.has(name) && 'is-lit']} data-region={name} style={`left:${pct(cx - rx)};top:${pct(cy - ry)};width:${pct(rx * 2)};height:${pct(ry * 2)}`}></i>
+        )))}
+      </div>
+    )}
+    {regions.length === 0 && (
+      <div class="va-plate-regions" aria-hidden="true">
+        <i class:list={['va-plate-region', 'va-plate-region--all', litSet.has('all') && 'is-lit']} data-region="all"></i>
+      </div>
+    )}
+  </div>
+</figure>
+
+<style is:global>
+  /* The box: the plate's own proportions, so a line plate (no picture) and a colour plate take the same room. */
+  .va-plate { --plate-shadow-ink: rgb(22 34 66 / 0.26); --plate-glow: rgb(255 206 168); --plate-region: rgb(255 238 205); }
+  [data-theme="night"] .va-plate { --plate-shadow-ink: rgb(0 0 0 / 0.55); --plate-glow: rgb(255 190 150); --plate-region: rgb(255 226 190); }
+  .va-plate > .va-plate-stage { position: relative; z-index: 1; aspect-ratio: var(--plate-ar); }
+  .va-plate .va-plate-stage > .va-plate-colour { position: absolute; inset: 0; }
+  .va-plate .va-plate-colour picture { display: block; width: 100%; height: 100%; }
+  .va-plate .va-plate-colour img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* no CSS filter on the pictures (weight rule 5): night darkens the plate with a still, silhouette-masked veil
+     (luminance about −27%, a little less colour), drawn once */
+  .va-plate .va-plate-colour > *, .va-plate .va-plate-form > * { filter: none; }
+  [data-theme="night"] .va-plate .va-plate-colour::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: rgb(12 18 32 / 0.3); -webkit-mask: var(--sil) center / 100% 100% no-repeat; mask: var(--sil) center / 100% 100% no-repeat; }
+  /* the porcelain form of the entrance: the silhouette in satin porcelain, lit from the window (no picture, no filter) */
+  .va-plate .va-plate-form { position: absolute; inset: 0; display: block;
+    background: radial-gradient(120% 90% at 28% 18%, #FFFFFF 0%, #F4F1EC 42%, #DCD6CC 100%);
+    -webkit-mask: var(--sil) center / 100% 100% no-repeat; mask: var(--sil) center / 100% 100% no-repeat; }
+  [data-theme="night"] .va-plate .va-plate-form { background: radial-gradient(120% 90% at 28% 18%, #E9E5DE 0%, #C9C3B9 45%, #9E988E 100%); }
+  /* the lighter tier and reduced motion: the entrance is one fade (no drawing) */
+  .va-plate.is-fade .va-plate-line path { transition: none !important; stroke-dashoffset: 0 !important; }
+  .va-plate.is-fade:not(.va-plate--line) .va-plate-line { visibility: hidden; }
+  .va-plate.is-fade .va-plate-form { visibility: hidden; }
+  .va-plate--line.is-fade.is-pre .va-plate-line { opacity: 0; }
+  .va-plate--line.is-fade.is-line .va-plate-line { opacity: 1; transition: opacity 500ms var(--ease-out); }
+  .va-plate.is-fade.is-colour .va-plate-colour { transition: opacity 500ms var(--ease-out); }
+  /* enter="rise" (entrances.ts adds .is-pre / .is-in on the figure): the plate rises 14 px as porcelain (its form),
+     then the colour floods in and the form goes; a bisque plate simply rises. Transform and opacity only; the stage
+     (the examined lift and tilt) is never touched, so the hover still lifts afterwards. */
+  .va-plate[data-enter="plate"] { --pd: 0ms; }
+  .va-plate[data-enter="plate"].is-pre { transform: translateY(14px); }
+  .va-plate[data-enter="plate"].is-in { transition: opacity 520ms var(--enter-ease) var(--pd), transform 820ms var(--enter-ease) var(--pd); }
+  .va-plate[data-enter="plate"].is-pre .va-plate-form { visibility: visible; opacity: 1; }
+  .va-plate[data-enter="plate"].is-in .va-plate-colour { transition: opacity 560ms var(--ease-out) calc(var(--pd) + 420ms); }
+  .va-plate[data-enter="plate"].is-in .va-plate-form { transition: opacity 300ms linear calc(var(--pd) + 900ms), visibility 0s linear calc(var(--pd) + 1200ms); }
+  .va-plate--bisque[data-enter="plate"].is-in .va-plate-colour { transition: opacity 420ms var(--ease-out) var(--pd); }
+  .va-plate[data-enter="plate"].is-in .va-plate-shadow { transition: opacity 600ms var(--ease-out) calc(var(--pd) + 250ms); }
+  .va-plate[tabindex] { border-radius: var(--r-md); }
+  .va-plate[tabindex]:focus-visible { outline-offset: 6px; }
+
+  /* Layers that are not playing are not painted at all (visibility), so a resting plate costs one picture. */
+  .va-plate:not(.is-form) .va-plate-form { visibility: hidden; }
+  .va-plate:not(.is-pre):not(.is-line):not(.is-colour):not([data-plate-rest="line"]) .va-plate-line { visibility: hidden; }
+  .va-plate:not(.is-examined) :is(.va-plate-life, .va-plate-glint) { visibility: hidden; }
+  /* the finer contours: no dash, one group fading in after the main lines have started */
+  .va-plate .va-plate-line .va-pl-fine path { stroke-dasharray: none; stroke-width: 1px; }
+  .va-plate.is-pre .va-pl-fine { opacity: 0; }
+  .va-plate.is-line .va-pl-fine { opacity: 1; transition: opacity 420ms var(--ease-out) 280ms; }
+
+  /* the baked shadow on the chart: contact and fall, down and to the right; it deepens a little while examined */
+  .va-plate-shadow { position: absolute; inset: var(--shadow-pad); z-index: 0; pointer-events: none; background: var(--plate-shadow-ink);
+    -webkit-mask: var(--shadow) center / 100% 100% no-repeat; mask: var(--shadow) center / 100% 100% no-repeat;
+    transition: transform var(--dur-lift) var(--ease-lift), opacity var(--dur-2) linear; }
+  .va-plate.is-examined .va-plate-shadow { transform: translate(1px, 5px) scale(1.015); opacity: 0.9; }
+  .va-plate.is-pre .va-plate-shadow { opacity: 0; }
+  .va-plate.is-colour .va-plate-shadow { opacity: 1; transition: opacity 400ms var(--ease-out) 150ms; }
+
+  /* the living state (only while examined, never off screen: plates.ts and CSS) */
+  .va-plate-glow { position: absolute; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--plate-glow) 70%, transparent), color-mix(in srgb, var(--plate-glow) 26%, transparent) 55%, transparent); }
+  .va-plate-duct { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .va-plate-duct path { fill: none; stroke: var(--gold-glint); stroke-width: 2.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .va-plate-colour { transform-origin: var(--plate-origin); }
+  .va-plate[data-plate="lungs"].is-examined .va-plate-colour { animation: va-breathe var(--breath-lungs, 5s) var(--ease-inout) infinite; }
+  @keyframes va-breathe { 0%, 100% { transform: none; } 45% { transform: scale(1.018, 1.025); } }
+  .va-plate-glint { position: absolute; overflow: hidden; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; }
+  .va-plate-glint::before { content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 40%; opacity: 0;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.85) 50%, transparent); transform: translateX(-120%) skewX(-14deg); }
+  .va-plate.is-examined .va-plate-glint::before { animation: va-plate-glint 3400ms var(--ease-inout) 300ms infinite; }
+  @keyframes va-plate-glint { 0% { transform: translateX(-120%) skewX(-14deg); opacity: 0; } 6% { opacity: 1; } 30% { transform: translateX(300%) skewX(-14deg); opacity: 0; } 100% { transform: translateX(300%) skewX(-14deg); opacity: 0; } }
+
+  /* regions lit by the finder's chips: a small warm light over that part (opacity only, 420 ms). The layer is masked
+     once to the plate’s own silhouette (the light never spills onto the chart) and lights the tissue by overlay,
+     so it deepens and warms the part instead of washing it pale. */
+  .va-plate-regions { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; visibility: hidden; transition: visibility 0s linear 420ms;
+    -webkit-mask: var(--sil) center / 100% 100% no-repeat; mask: var(--sil) center / 100% 100% no-repeat; }
+  .va-plate-region { position: absolute; border-radius: 50%; opacity: 0; transition: opacity var(--dur-3) var(--ease-out);
+    background: radial-gradient(closest-side, var(--plate-region) 0%, color-mix(in srgb, var(--plate-region) 85%, transparent) 50%, transparent 100%); }
+  .va-plate-region--all { inset: 0; border-radius: 0; background: color-mix(in srgb, var(--plate-region) 60%, transparent); }
+  .va-plate-region.is-lit { opacity: 1; }
+  .va-plate[data-lit] .va-plate-regions { visibility: visible; transition: none; }
+  /* the whole plate at low strength also brings its examination light up */
+  .va-plate[data-lit~="all"] .va-plate-light { opacity: 0.8; }
+  /* line plates: the light is a tint of the chart's own life colour, laid under the ink */
+  .va-plate--line .va-plate-stage { isolation: isolate; }
+  .va-plate--line .va-plate-regions { mix-blend-mode: normal; z-index: -1; }
+  .va-plate--line .va-plate-region { background: radial-gradient(closest-side, color-mix(in oklab, var(--artery) 26%, transparent), color-mix(in oklab, var(--artery) 12%, transparent) 60%, transparent); }
+  .va-plate--line .va-plate-region--all { background: color-mix(in oklab, var(--vein-tint) 80%, transparent); }
+  /* bisque plates (pale porcelain) and the pale ivory objects: an overlay light would vanish on white, so the lit part
+     warms instead (multiply), as if the colour were coming back into that part of the model; the whole plate at low
+     strength only just warms */
+  .va-plate:is(.va-plate--bisque, .va-plate--object) { --plate-region: rgb(226 150 112); }
+  [data-theme="night"] .va-plate:is(.va-plate--bisque, .va-plate--object) { --plate-region: rgb(214 140 104); }
+  .va-plate:is(.va-plate--bisque, .va-plate--object) .va-plate-regions { mix-blend-mode: multiply; }
+  .va-plate:is(.va-plate--bisque, .va-plate--object) .va-plate-region { background: radial-gradient(closest-side, color-mix(in srgb, var(--plate-region) 72%, transparent) 0%, color-mix(in srgb, var(--plate-region) 40%, transparent) 55%, transparent 100%); }
+  .va-plate:is(.va-plate--bisque, .va-plate--object) .va-plate-region--all { background: color-mix(in srgb, var(--plate-region) 17%, transparent); }
+
+  html[data-motion="reduce"] .va-plate-shadow { transition: none; transform: none !important; }
+  html[data-motion="reduce"] .va-plate-glint { display: none; }
+  html[data-motion="reduce"] .va-plate .va-plate-colour { animation: none !important; }
+  html[data-motion="reduce"] .va-plate-region { transition-duration: 200ms; }
+</style>

@@ -1,0 +1,77 @@
+---
+/* Toggle — the switch: a 56 × 34 px track that floods vein, with a 26 px porcelain bead knob (DESIGN.md "Fields").
+   Weight rules: the flood is a pre-drawn layer faded by opacity, the knob moves by transform (280 ms).
+   Props:
+     label     the words beside it (bold line); text: an optional second line in soft ink
+     as        'button' (default): <button role="switch" aria-checked> — for settings wired by data attributes,
+                 e.g. data-theme-toggle (Day / Night) or data-sound-toggle (theme.ts keeps aria-checked in step)
+               'checkbox': <input type="checkbox" role="switch"> inside a <label> — for forms (name, value)
+     checked   the state drawn by the server
+     hideLabel the words are for screen readers only (a switch sitting next to its own heading)
+     disabled
+     …rest     any other attribute goes on the switch itself (id, name, data-theme-toggle …) */
+interface Props {
+  label: string;
+  text?: string;
+  as?: 'button' | 'checkbox';
+  checked?: boolean;
+  hideLabel?: boolean;
+  disabled?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { label, text, as = 'button', checked = false, hideLabel = false, disabled = false, class: cls, ...rest } = Astro.props;
+const uid = `sw-${Math.random().toString(36).slice(2, 9)}`;
+---
+{as === 'checkbox' ? (
+  <label class:list={['va-switch-row', cls]}>
+    <span class:list={['va-switch-text', hideLabel && 'va-sr']}><b>{label}</b>{text && <span>{text}</span>}</span>
+    <input class="va-switch" type="checkbox" role="switch" checked={checked || undefined} disabled={disabled || undefined} {...rest} />
+  </label>
+) : (
+  <span class:list={['va-switch-row', cls]}>
+    <span class:list={['va-switch-text', hideLabel && 'va-sr']} id={uid}><b>{label}</b>{text && <span>{text}</span>}</span>
+    <button class="va-switch" type="button" role="switch" aria-checked={checked ? 'true' : 'false'} aria-labelledby={uid} disabled={disabled || undefined} {...rest}></button>
+  </span>
+)}
+
+<script>
+  /* A button switch flips itself, unless a settings module owns it (theme.ts keeps data-theme-toggle and
+     data-sound-toggle in step; data-switch-managed marks any other owner). It tells the page with 'site:switch'. */
+  document.addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest('button.va-switch') : null;
+    if (!b || b.hasAttribute('disabled') || b.hasAttribute('data-theme-toggle') || b.hasAttribute('data-sound-toggle') || b.hasAttribute('data-switch-managed')) return;
+    const on = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.dispatchEvent(new CustomEvent('site:switch', { bubbles: true, detail: { on } }));
+  });
+</script>
+
+<style is:global>
+  .va-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 56px; cursor: pointer; }
+  .va-switch-text { display: grid; gap: 2px; }
+  .va-switch-text b { font-weight: 600; font-size: var(--fs-ui); color: var(--ink); }
+  .va-switch-text span { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.45; }
+  .va-switch { --bead: var(--raised); appearance: none; margin: 0; flex: none; position: relative; isolation: isolate; width: 56px; height: 34px; border: 0; padding: 0; border-radius: 17px; cursor: pointer;
+    background: var(--line-strong); box-shadow: inset 0.25px 1px 2px rgb(13 21 38 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.18); }
+  /* the vein flood, drawn once, faded in */
+  .va-switch::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--vein) 88%, white), var(--vein));
+    box-shadow: inset 0.25px 1px 2px rgb(13 21 38 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.18);
+    transition: opacity 280ms var(--ease-inout); }
+  /* the porcelain bead */
+  .va-switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle at 33% 28%, white 0 9%, color-mix(in oklab, var(--bead) 70%, white) 18%, var(--bead) 52%, color-mix(in oklab, var(--bead) 86%, var(--line-strong)) 100%);
+    box-shadow: 0.25px 1px 1px rgb(13 21 38 / 0.30), 1.25px 3px 5px -1px rgb(13 21 38 / 0.28), inset 0 -1px 1px rgb(13 21 38 / 0.10);
+    transition: transform 280ms var(--ease-inout); }
+  .va-switch:is([aria-checked="true"], :checked)::before { opacity: 1; }
+  .va-switch:is([aria-checked="true"], :checked)::after { transform: translateX(22px); }
+  .va-switch-row:hover .va-switch:not([aria-checked="true"]):not(:checked):not(:disabled) { background-color: var(--ink-soft); }
+  .va-switch:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; box-shadow: inset 0.25px 1px 2px rgb(13 21 38 / 0.28), 0 0 0 6px var(--focus-halo); }
+  .va-switch:disabled { background: var(--line); cursor: not-allowed; }
+  .va-switch:disabled::before { display: none; }
+  .va-switch-row:has(.va-switch:disabled) { cursor: not-allowed; }
+  .va-switch-row:has(.va-switch:disabled) .va-switch-text b { color: var(--ink-muted); }
+  [data-theme="night"] .va-switch { --bead: var(--ink); }
+  html[data-motion="reduce"] .va-switch::before, html[data-motion="reduce"] .va-switch::after { transition-duration: 1ms; }
+</style>

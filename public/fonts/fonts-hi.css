@@ -1,0 +1,19 @@
+/* fonts-hi.css — the Devanagari faces, linked only by Hindi pages (/hi …), so English and Hinglish pages never
+   download them. Noto Serif Devanagari (headings, weight 560–700) and Noto Sans Devanagari (text, weight 400–700),
+   subset to the Devanagari block with every layout feature kept (conjuncts and matras), SIL Open Font License 1.1.
+   size-adjust 106% so Hindi sits level with the Latin faces beside it (direction §17.11). The names match the
+   font stacks in tokens.css. */
+@font-face {
+  font-family: 'VA Deva Serif';
+  src: url('/fonts/noto-serif-devanagari.woff2') format('woff2');
+  font-style: normal; font-weight: 560 700; font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A830-A839, U+A8E0-A8FF;
+  size-adjust: 106%;
+}
+@font-face {
+  font-family: 'VA Deva Text';
+  src: url('/fonts/noto-sans-devanagari.woff2') format('woff2');
+  font-style: normal; font-weight: 400 700; font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A830-A839, U+A8E0-A8FF;
+  size-adjust: 106%;
+}

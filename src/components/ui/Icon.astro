@@ -1,0 +1,25 @@
+---
+/* Icon — one icon from the site's sprite (24 px grid, 1.75 px round stroke; base.css .ico).
+   Props:
+     name    an IconName (src/components/ui/icons.ts)
+     size    'sm' 20 px | 'md' 24 px (default) | 'lg' 32 px
+     label   only when the icon says something on its own (no words beside it): it becomes role="img" with that name;
+             otherwise it is hidden from screen readers (the words beside it say it)
+     class   extra classes
+   Colour is currentColor: the icon takes the colour of its text. */
+import { iconHref, type IconName } from './icons.ts';
+
+interface Props {
+  name: IconName;
+  size?: 'sm' | 'md' | 'lg';
+  label?: string;
+  class?: string;
+}
+const { name, size = 'md', label, class: cls } = Astro.props;
+const classes = ['ico', size === 'sm' ? 'ico--sm' : size === 'lg' ? 'ico--lg' : '', cls].filter(Boolean).join(' ');
+---
+{label ? (
+  <svg class={classes} role="img" aria-label={label} focusable="false"><use href={iconHref(name)} /></svg>
+) : (
+  <svg class={classes} aria-hidden="true" focusable="false"><use href={iconHref(name)} /></svg>
+)}

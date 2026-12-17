@@ -1,0 +1,144 @@
+# The everyday-word finder (chunk 03 plan §7's chip table). Home's two doors and the booking panel's
+# "Not sure? Help me choose" both read it.
+#
+# Structure lives in this English file only (the other languages carry text fields only):
+#   doors.<door>: the chips of each door, in order
+#   chips.<id>:
+#     doctors   role ids the card names (first = the one the card books with); two = "Both doctors"
+#     danger    none | line (the "when" line first, then the danger line with Call 112)
+#               | first (the danger-first card: artery ground, two call buttons, then `otherwise`)
+#     care      a care-page id from care.yaml, or `door:<door id>` for the door page
+#     lights    { plate, region? } lights that plate (and region) | { door, strength: low } lights the door's plates softly
+#     under18   true adds the shared under-18 line to the card
+# Text fields (translated): label, when, dangerLine, otherwise, doctorNote, followUp.
+# Plate keys and regions must match plates.yaml (owned by the plates stream).
+
+doors:
+  family: [fever, sugar, bp, chest, tiredness, thyroid, cough, olderParent]
+  women: [periods, discharge, pregnancy, pcos, tryingForBaby, hotFlushes, familyPlanning, womensCheckUp]
+
+ui:
+  under18: "Under 18? Please come with a parent or guardian."
+  careLink: "More about {title}"
+
+chips:
+  fever:
+    doctors: [physician]
+    danger: line
+    care: fever-and-infections
+    lights: { plate: thermometer }
+    label: "Fever"
+    when: "Come today if the fever has lasted more than a day."
+    dangerLine: "Go to hospital now if there is bleeding, a stiff neck, a fit, confusion or severe stomach pain."
+  sugar:
+    doctors: [physician]
+    danger: none
+    care: diabetes
+    lights: { plate: glucometer }
+    label: "Sugar (diabetes)"
+    when: "Come this week with your latest sugar report, if you have one. Looked after visit by visit."
+  bp:
+    doctors: [physician]
+    danger: none
+    care: heart-and-blood-pressure
+    lights: { plate: heart }
+    label: "BP"
+    when: "Come this week, and bring any readings you have taken at home."
+  chest:
+    doctors: [physician]
+    danger: first
+    care: heart-and-blood-pressure
+    lights: { plate: heart }
+    label: "Chest discomfort"
+    dangerLine: "If the pain lasts more than a few minutes, spreads to your arm, jaw or back, or comes with sweating or breathlessness."
+    otherwise: "If it comes and goes and you are otherwise well, see {physician} today."
+  tiredness:
+    doctors: [physician]
+    danger: none
+    care: "door:family"
+    lights: { door: family, strength: low }
+    label: "Tiredness"
+    when: "Come this week; a few simple blood tests often find the reason."
+  thyroid:
+    doctors: [physician]
+    danger: none
+    care: thyroid
+    lights: { door: family, strength: low }
+    label: "Thyroid"
+    when: "Come in the next few weeks with your last thyroid report."
+    doctorNote: "{gynaecologist} too if you are pregnant or trying for a baby."
+  cough:
+    doctors: [physician]
+    danger: line
+    care: fever-and-infections
+    lights: { door: family, strength: low }
+    label: "Cough and cold"
+    when: "Come if it lasts more than a week."
+    dangerLine: "Go to hospital now if you are breathless at rest or your lips turn blue."
+  olderParent:
+    doctors: [physician]
+    danger: none
+    care: older-parents
+    lights: { door: family, strength: low }
+    label: "An older parent’s check-up"
+    when: "Bring every medicine strip they take; you can sit in with them."
+  periods:
+    doctors: [gynaecologist]
+    danger: none
+    care: periods
+    lights: { plate: uterus, region: uterus }
+    under18: true
+    label: "Periods"
+    when: "Come this week if they are very heavy, very painful or late."
+  discharge:
+    doctors: [gynaecologist]
+    danger: none
+    care: infections-and-discharge
+    lights: { plate: uterus, region: cervix }
+    under18: true
+    label: "White discharge"
+    when: "Come this week if the colour or smell has changed, or if it itches or burns. No judgement, married or not."
+  pregnancy:
+    doctors: [gynaecologist]
+    danger: line
+    care: pregnancy
+    lights: { plate: uterus, region: uterus }
+    label: "Pregnancy"
+    when: "Come once your test is positive, ideally between week 6 and week 8. Looked after visit by visit."
+    dangerLine: "Bleeding, severe pain or leaking water: go to hospital now, or call {emergency}."
+  pcos:
+    doctors: [gynaecologist, physician]
+    danger: none
+    care: pcos
+    lights: { plate: ovary }
+    label: "PCOS"
+    when: "{gynaecologist} for periods and hormones, {physician} for weight and sugar."
+  tryingForBaby:
+    doctors: [gynaecologist, physician]
+    danger: none
+    care: trying-for-a-baby
+    lights: { plate: ovary }
+    label: "Trying for a baby"
+    when: "Come together if you have tried for a year, or six months if she is over 35."
+  hotFlushes:
+    doctors: [gynaecologist]
+    danger: none
+    care: menopause
+    lights: { door: women, strength: low }
+    label: "Hot flushes"
+    when: "Come when it suits you; it is common and there is help."
+    doctorNote: "{physician} for heart, bones and sugar after 45."
+  familyPlanning:
+    doctors: [gynaecologist]
+    danger: none
+    care: contraception
+    lights: { plate: uterus, region: uterus }
+    label: "Family planning"
+    when: "Come any time to talk through the choices: pills, Copper-T, injections."
+  womensCheckUp:
+    doctors: [gynaecologist]
+    danger: none
+    care: screening
+    lights: { plate: uterus, region: cervix }
+    label: "A women’s health check-up"
+    when: "Come when it suits you; {gynaecologist} tells you which checks are due at your age."

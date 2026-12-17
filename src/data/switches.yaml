@@ -1,0 +1,97 @@
+# Every control-room switch of the website plan §5, with its default, and the settings.
+# Every switch starts ON, except `sound`, which starts OFF. Keys use role ids, never names.
+# `label` is the control-room label; `off` says, in one line, what visitors see when it is OFF.
+# During design review the dev-only review panel (/_review under `astro dev`) flips these through
+# the `dev-overrides` cookie; chunk 06 moves them to the website's settings, chunk 07 to the booking system.
+
+groups:
+  - label: "Booking and payment"
+    switches:
+      - { key: booking, label: "Online booking", default: true, off: "Every “Book a visit” and every calendar block reads “Call to book” (or “WhatsApp to book” when calls are off); the booking pages show the not-found page." }
+      - { key: booking.physician, label: "Online booking with the physician", default: true, off: "His Book buttons read “Call to book with Dr. Arjun”." }
+      - { key: booking.gynaecologist, label: "Online booking with the gynaecologist", default: true, off: "Her Book buttons read “Call to book with Dr. Meera”." }
+      - { key: payment, label: "Pay online when booking", default: true, off: "Every booking is paid at the clinic; fee lines say so." }
+      - { key: payment.atClinic, label: "Let visitors choose “Pay at the clinic”", default: true, off: "The payment step offers only “Pay now”." }
+      - { key: booking.forOther, label: "Booking for someone else", default: true, off: "Every booking is for the person booking; under-18 patients book by phone or WhatsApp." }
+      - { key: booking.note, label: "The optional “what is it about” note", default: true, off: "The note field leaves the booking." }
+      - { key: booking.family, label: "Book another person straight after", default: true, off: "After a booking, the offer to book another person straight away goes." }
+      - { key: video, label: "Video visits", default: true, off: "Video tags, the video fee and Home’s video line go; questions answer “All visits are at the clinic.”" }
+      - { key: video.physician, label: "Video visits with the physician", default: true, off: "His video tag and video fee go." }
+      - { key: video.gynaecologist, label: "Video visits with the gynaecologist", default: true, off: "Her video tag and video fee go." }
+  - label: "Ways to reach us"
+    switches:
+      - { key: whatsapp, label: "WhatsApp", default: true, off: "WhatsApp buttons leave the action bar, header, footer and Visit us." }
+      - { key: call, label: "Phone calls", default: true, off: "Call buttons and the number go; the emergency numbers stay." }
+      - { key: email, label: "Email", default: true, off: "The email address leaves the footer and Visit us." }
+      - { key: enquiry, label: "“Send us a question” form", default: true, off: "The form leaves Visit us; “Write to us” links become WhatsApp or Call." }
+  - label: "Booking messages"
+    switches:
+      - { key: msg.whatsapp, label: "Messages by WhatsApp", default: true, off: "WhatsApp is never used for booking messages (phone codes are still sent)." }
+      - { key: msg.sms, label: "Messages by SMS", default: true, off: "SMS is never used for booking messages (phone codes are still sent)." }
+      - { key: msg.email, label: "Messages by email", default: true, off: "Email is never used for booking messages." }
+      - { key: msg.reminder, label: "Reminder the day before", default: true, off: "“We will remind you the day before” lines go." }
+  - label: "Doctors"
+    switches:
+      - { key: show.physician, label: "Show the physician", default: true, off: "A one-doctor site: his page, General medicine and its care pages show the not-found page; his card, calendar lane, labels and reviews go." }
+      - { key: show.gynaecologist, label: "Show the gynaecologist", default: true, off: "A one-doctor site: her page, Women’s health and its care pages show the not-found page; her card, calendar lane, labels and reviews go." }
+      - { key: children, label: "Children seen by the physician", default: true, off: "“Adults and children from 1 year” reads “Adults”; “Do you see children?” answers “Dr. Arjun sees adults.”" }
+      - { key: homeVisits, label: "Home visits for older patients", default: true, off: "The home-visits lines go." }
+      - { key: certificates, label: "Doctors’ certificates", default: true, off: "The certificates (real photographs only) leave the doctors’ pages." }
+  - label: "Care pages"
+    switches:
+      - { key: care.diabetes, label: "Diabetes care", default: true, off: "The page shows the not-found page with a link to its door; its menu link and its label on Home go (the organ stays, without a dot)." }
+      - { key: care.heart-and-blood-pressure, label: "Heart health and blood pressure", default: true, off: "As for every care page." }
+      - { key: care.fever-and-infections, label: "Fever and infections", default: true, off: "As for every care page." }
+      - { key: care.older-parents, label: "Care for older parents", default: true, off: "As for every care page." }
+      - { key: care.thyroid, label: "Thyroid", default: true, off: "As for every care page." }
+      - { key: care.pregnancy, label: "Pregnancy care", default: true, off: "As for every care page." }
+      - { key: care.periods, label: "Period problems", default: true, off: "As for every care page." }
+      - { key: care.contraception, label: "Contraception and family planning", default: true, off: "As for every care page." }
+      - { key: care.screening, label: "Screening and prevention", default: true, off: "As for every care page." }
+      - { key: care.infections-and-discharge, label: "Infections and discharge", default: true, off: "As for every care page." }
+      - { key: care.pregnancy-loss, label: "After a pregnancy loss", default: true, off: "As for every care page." }
+      - { key: care.pregnancy-with-diabetes-or-bp, label: "Pregnancy with diabetes or high BP", default: true, off: "As for every care page." }
+      - { key: care.pcos, label: "PCOS", default: true, off: "As for every care page." }
+      - { key: care.trying-for-a-baby, label: "Trying for a baby", default: true, off: "As for every care page." }
+      - { key: care.menopause, label: "Menopause and midlife health", default: true, off: "As for every care page." }
+  - label: "Services"
+    switches:
+      - { key: deliveries, label: "Deliveries at the partner hospital", default: true, off: "“Where your baby is born” becomes “Choosing where to deliver”." }
+      - { key: pregnancyCosts, label: "Pregnancy costs on the site", default: true, off: "The pregnancy page’s “What it costs” section goes." }
+      - { key: ultrasound, label: "Scans at the clinic", default: true, off: "Scans are at a nearby scan centre; the clinic’s scan-law registration line goes." }
+      - { key: unplanned, label: "Advice on an unplanned pregnancy", default: true, off: "The confidential-advice section and its question go." }
+      - { key: packages, label: "Check-up packages", default: true, off: "Packages leave the check-ups page (“Tests and vaccines”)." }
+      - { key: homeCollection, label: "Home sample collection", default: true, off: "Those lines go." }
+      - { key: vaccines, label: "Vaccines", default: true, off: "The vaccines section and the HPV-vaccine lines go." }
+      - { key: pharmacy, label: "Chemist counter at the clinic", default: true, off: "The chemist counter leaves the facilities lists." }
+  - label: "Sections and extras"
+    switches:
+      - { key: reviews, label: "Patient reviews", default: true, off: "Home’s reviews carousel, the doctors’ review blocks and the footer’s Google link go." }
+      - { key: reviews.quotes, label: "Quote reviews on the site", default: true, off: "Only the rating and the link to Google stay." }
+      - { key: library, label: "Health library", default: true, off: "The library pages show the not-found page; its links go." }
+      - { key: tour, label: "Clinic photographs", default: true, off: "“Inside the clinic” leaves the Our doctors page." }
+      - { key: finder, label: "Everyday-word answers on Home", default: true, off: "The care finder’s chips become plain links to the care pages, with no answer card." }
+      - { key: fees, label: "Show fees on the site", default: true, off: "Fee lines leave cards and pages; the wording follows the combination table." }
+      - { key: openNow, label: "Live open-now line", default: true, off: "No “now” mark on the week calendar, no “Today” lines and no open-now or closed-now line; the calendar still shows the week." }
+  - label: "Visitor controls"
+    switches:
+      - { key: night, label: "Night look", default: true, off: "Day only, whatever the hour; the Day / Night switch goes." }
+      - { key: textSize, label: "Text size button", default: true, off: "The button goes." }
+      - { key: sound, label: "Interface sounds", default: false, off: "No sound button and no sound anywhere. When ON, a small speaker button appears beside Text size, off until each visitor turns it on." }
+  - label: "Languages"
+    switches:
+      - { key: lang.hinglish, label: "Hinglish", default: true, off: "Hinglish leaves the language switch; its addresses forward to the English page." }
+      - { key: lang.hindi, label: "Hindi", default: true, off: "Hindi leaves the language switch; its addresses forward to the English page." }
+
+# Settings, not switches (website plan §5). Doctors' timings, fees and leave live in practice.yaml;
+# the state's emergency numbers there too.
+settings:
+  # The youngest age (in years) the physician sees, when `children` is on.
+  minChildAge: 1
+  # Holiday notices: the clinic's closed days, as India-time dates.
+  #   { date: "2026-12-25", kind: closed }   or   { date: "…", kind: morningOnly }
+  holidays: []
+  # The after-hours line (Dr. Meera's pregnancy patients only); used by the emergency page later.
+  afterHours: { display: "94150 41737", tel: "+919415041737" }
+  # The site's own address once online (used for canonical links and structured data).
+  siteUrl: "https://sukhadaclinic.in"

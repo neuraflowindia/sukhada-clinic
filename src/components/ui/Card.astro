@@ -1,0 +1,43 @@
+---
+/* Card — the satin paper card (finish.css .va-card: the card face (no grain of its own: grain lives on the section), the three-layer resting shadow, squircle
+   corners where the browser has them).
+   Props:
+     as       the element: 'article' (default) | 'div' | 'section' | 'li' | 'aside'
+     live     the live card: lifts −6 px on hover or keyboard focus inside it, its shadow grows longer and lighter, and
+              ONE light follows the pointer (a faint sheen and the nearest edge lit). Mouse and trackpad only; touch,
+              the device's reduced-motion setting and the lighter tier keep the still card. Use it only where the card
+              is the section's one pointer-reactive layer (weight rule 6).
+     pad      inner padding: 'none' | 'sm' 24 px | 'md' 32 px (default; 24 px on phones) | 'lg' 40 px (24 px on phones)
+     radius   'lg' 24 px (default; ≈ 40 px squircle) | 'xl' 28 px (tiles, plates and frames)
+     tone     'paper' (default) | 'danger' (the answer card's danger-first version: artery tint ground, still)
+     …rest    any other attribute (id, aria-labelledby, data-* …) */
+interface Props {
+  as?: 'article' | 'div' | 'section' | 'li' | 'aside';
+  live?: boolean;
+  pad?: 'none' | 'sm' | 'md' | 'lg';
+  radius?: 'lg' | 'xl';
+  tone?: 'paper' | 'danger';
+  class?: string;
+  [attr: string]: unknown;
+}
+const { as: Tag = 'article', live = false, pad = 'md', radius = 'lg', tone = 'paper', class: cls, ...rest } = Astro.props;
+---
+<Tag
+  class:list={['va-card', 'va-sq', live && 'va-card--live', `va-card--pad-${pad}`, radius === 'xl' && 'va-card--xl', tone === 'danger' && 'va-card--danger', cls]}
+  {...rest}
+>
+  {live && <span class="vc-fx" aria-hidden="true"><i class="vc-sheen"></i><span class="vc-edge"><i></i></span></span>}
+  <slot />
+</Tag>
+
+<style is:global>
+  .va-card--pad-sm { padding: 24px; }
+  .va-card--pad-md { padding: 32px; }
+  .va-card--pad-lg { padding: 40px; }
+  @media (max-width: 720px) { .va-card--pad-md, .va-card--pad-lg { padding: 24px; } }
+  .va-card--xl { --r: var(--r-xl); border-radius: var(--r-xl); }
+  @supports (corner-shape: squircle) { .va-card--xl.va-sq { border-radius: calc(var(--r-xl) * 1.7); } }
+  /* the danger-first answer card: artery tint ground, artery words where they matter; never animated */
+  .va-card.va-card--danger { background-color: var(--artery-tint); background-image: none;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--artery-text) 22%, transparent), var(--sh-card); }
+</style>

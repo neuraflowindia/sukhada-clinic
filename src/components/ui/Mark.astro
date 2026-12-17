@@ -1,0 +1,49 @@
+---
+/* Mark — the clinic's mark: a heart-and-cross drawn in vein (chunk 05 removed the artery dot and leader line). Inline SVG, so it paints with the page and follows
+   Day / Night through the colour tokens. The favicon set in public/ is the same drawing.
+   Props:
+     size      px, default 28 (the header); the drawing is 28 × 28 units
+     site      with wordmark: the clinic's short name in the page's language (practice.yaml)
+     wordmark  true: the mark with the name (serif 600) beside it; no sub-line (D-046, and D-043: the brand is "Sukhada Clinic" alone)
+     href      makes the whole mark a link (the header: Home); its accessible name is the clinic's full name
+     label     the accessible name when the mark stands alone (otherwise it is hidden: the name beside it says it)
+     class     extra classes */
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  size?: number;
+  site?: SiteState;
+  wordmark?: boolean;
+  href?: string;
+  label?: string;
+  class?: string;
+}
+const { size = 28, site, wordmark = false, href, label, class: cls } = Astro.props;
+const clinic = site?.practice.clinic;
+const name = clinic ? clinic.short[site!.lang] : '';
+const full = clinic ? clinic.name[site!.lang] : label ?? '';
+const Tag = href ? 'a' : 'span';
+const svgA11y = !wordmark && label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
+---
+<Tag class:list={['va-brand', wordmark && 'va-brand--word', cls]} href={href} aria-label={href && !wordmark ? full : undefined}>
+  <svg class="va-mark" width={size} height={size} viewBox="0.2 5 20 20" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false" {...svgA11y}>
+    <path class="va-mark-heart" d="M10.2 22.8C5 19.6 2 16.1 2 12.1 2 9.3 4 7.2 6.6 7.2c1.6 0 2.9.8 3.6 2.1.7-1.3 2-2.1 3.6-2.1 2.6 0 4.6 2.1 4.6 4.9 0 4-3 7.5-8.2 10.7z" stroke-width="2" />
+    <path class="va-mark-heart" d="M10.2 11.9v6.2M7.1 15h6.2" stroke-width="2" />
+  </svg>
+  {wordmark && (
+    <span class="va-brand-name">
+      <span class="va-brand-n">{name}</span>
+    </span>
+  )}
+</Tag>
+
+<style is:global>
+  .va-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; border-radius: var(--r-sm); }
+  .va-mark { flex: none; display: block; }
+  /* the clinic's mark: a care heart with a cross, an icon outline rather than decorative line art (line-ok: the logo; chunk 05 removed its dot-and-line, D-045) */
+  .va-mark-heart { /* line-ok: the logo */ stroke: var(--vein); }
+  .band--deep .va-mark-heart { /* line-ok: the logo */ stroke: var(--deep-link); }
+  .va-brand-name { display: grid; gap: 1px; line-height: 1.05; }
+  .va-brand-n { font-family: var(--font-display); font-weight: 600; font-size: 1.375rem; letter-spacing: -0.005em; font-variation-settings: 'opsz' 24; color: var(--ink); }
+  .va-brand-n:lang(hi):not(:lang(hi-Latn)) { line-height: 1.25; }
+</style>

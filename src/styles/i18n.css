@@ -1,0 +1,25 @@
+/* i18n.css — the three languages (direction §6, §17.11; board base.css). The address decides the language:
+   English lang="en-IN" (unprefixed), Hinglish lang="hi-Latn" (/hinglish: the Latin faces unchanged, the serif italic
+   key word kept), Hindi lang="hi" (/hi: Devanagari, faces from public/fonts/fonts-hi.css with size-adjust 106%).
+   :lang(hi) also matches hi-Latn, so every Devanagari rule excludes it. The faces come from the stacks themselves
+   (tokens.css: Latin first, then Devanagari), so English words and digits inside Hindi stay in the Latin faces. */
+:lang(hi):not(:lang(hi-Latn)) { letter-spacing: 0 !important; font-synthesis: none; line-height: var(--lh-deva); }
+/* headings: line height 1.35–1.4 */
+:is(.t-display, .t-h1, .t-h2, .t-h3, .t-name, .w-name, h1, h2, h3, h4):lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
+.t-lead:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-lead); }
+/* no italic on Hindi pages at all (direction §17.11; fix round 1, P3): Devanagari has none, and an upright page never
+   asks for the Latin serif italic (61 KB), which keeps /hi's fonts within 300 KB. English words inside a Hindi page
+   (the language switch, quoted English reviews) are upright too. */
+html:lang(hi):not(:lang(hi-Latn)), html:lang(hi):not(:lang(hi-Latn)) * { font-style: normal !important; }
+/* the patients' original English words quoted on a Hindi page (reviews) are set in the sans, upright, which the page
+   already has, instead of the Latin serif italic (61.6 KB): /hi stays within its 300 KB of fonts (round 2, speed a) */
+html:lang(hi):not(:lang(hi-Latn)) :is(blockquote, q, .w-quote):lang(en) { font-family: var(--font-text); font-style: normal; font-weight: 400; }
+/* no italic in Devanagari: the key word is artery and 700 */
+.w-life:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-weight: 700; }
+.w-quote:lang(hi):not(:lang(hi-Latn)) { font-style: normal; }
+/* nothing under 15 px in Hindi */
+:is(.va-chip, .t-label, .va-badge):lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+.va-link:lang(hi):not(:lang(hi-Latn)) { text-underline-offset: 0.38em; text-decoration-skip-ink: auto; }
+/* the heading reveal never splits Devanagari (conjuncts must not break across spans) */
+:lang(hi):not(:lang(hi-Latn)) .va-line { overflow: visible; }
+:lang(hi-Latn) { overflow-wrap: break-word; }

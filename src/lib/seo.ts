@@ -1,0 +1,135 @@
+/* seo.ts — the page's head data from practice.yaml: schema.org JSON-LD (a MedicalClinic with its two Physicians),
+   Open Graph fields, the canonical address and the language alternates. Base.astro renders what `seoHead()` returns.
+   Follows the switches: a hidden doctor is left out; the phone and email only while `call` / `email` are on.
+   No aggregate rating is marked up: the rating belongs to Google's own listing. */
+
+import { LANG_META } from './i18n.ts';
+import type { Doctor, Lang } from './types.ts';
+import type { SiteState } from './site-state.ts';
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function hours(doctors: Doctor[]) {
+  return doctors.flatMap((d) =>
+    d.sessions.map((s) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: s.days.map((n) => `https://schema.org/${DAY_NAMES[n]}`),
+      opens: s.from,
+      closes: s.to,
+    })),
+  );
+}
+
+const SPECIALTY: Record<string, string[]> = {
+  physician: ['https://schema.org/PrimaryCare'],
+  gynaecologist: ['https://schema.org/Gynecologic', 'https://schema.org/Obstetric'],
+};
+
+const LANGUAGE_NAMES: Record<string, string> = { en: 'English', hi: 'Hindi' };
+
+function absolute(site: SiteState, path: string): string {
+  return `${site.settings.siteUrl.replace(/\/$/, '')}${path}`;
+}
+
+/** schema.org JSON-LD for every page (the clinic and its doctors). */
+export function buildJsonLd(site: SiteState): Record<string, unknown> {
+  const { clinic } = site.practice;
+  const lang = site.lang;
+  const doctors = site.practice.doctors.filter((d) => site.switches[`show.${d.role}`]);
+  const clinicId = absolute(site, '/#clinic');
+  const physicians = doctors.map((d) => ({
+    '@type': 'Physician',
+    '@id': absolute(site, `/doctors/${d.role}#doctor`),
+    name: d.name.full[lang].replace(/ /g, ' '),
+    url: absolute(site, site.routes.path(`doctor:${d.role}`, lang)),
+    medicalSpecialty: SPECIALTY[d.role],
+    knowsLanguage: d.languages.map((l) => LANGUAGE_NAMES[l]),
+    alumniOf: [...new Set(d.degrees.map((g) => g.college))].map((name) => ({ '@type': 'CollegeOrUniversity', name })),
+    hasCredential: d.degrees.map((g) => ({ '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: g.degree })),
+    memberOf: d.memberships.map((name) => ({ '@type': 'Organization', name })),
+    identifier: { '@type': 'PropertyValue', propertyID: d.councilFull, value: d.registration },
+    openingHoursSpecification: hours([d]),
+    worksFor: { '@id': clinicId },
+  }));
+  const data: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalClinic',
+    '@id': clinicId,
+    name: clinic.name[lang],
+    url: absolute(site, site.routes.path('home', lang)),
+    image: absolute(site, `/og/home-${lang}.png`),
+    foundingDate: String(clinic.since),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: clinic.address.line1[lang],
+      addressLocality: clinic.address.city[lang],
+      addressRegion: clinic.address.state[lang],
+      postalCode: clinic.address.postcode,
+      addressCountry: clinic.address.country,
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: clinic.pin.lat, longitude: clinic.pin.lng },
+    hasMap: `https://www.google.com/maps/search/?api=1&query=${clinic.pin.lat},${clinic.pin.lng}`,
+    medicalSpecialty: [...new Set(doctors.flatMap((d) => SPECIALTY[d.role] ?? []))],
+    openingHoursSpecification: hours(doctors),
+    paymentAccepted: 'UPI, card, cash',
+    currenciesAccepted: 'INR',
+    employee: physicians,
+  };
+  if (site.switches.call) data.telephone = clinic.phone.international;
+  if (site.switches.email) data.email = clinic.email;
+  return data;
+}
+
+export interface OpenGraph {
+  title: string;
+  description: string;
+  url: string;
+  image: string;
+  imageAlt: string;
+  locale: string;
+  alternateLocales: string[];
+  siteName: string;
+  type: 'website';
+}
+
+/** Open Graph fields (the link preview on WhatsApp and elsewhere). `image` defaults to /og/<page>-<lang>.png. */
+export function buildOpenGraph(site: SiteState, opts: { title: string; description: string; imageSlug?: string }): OpenGraph {
+  const lang = site.lang;
+  const others = site.routes.languagesOn().filter((l) => l !== lang);
+  return {
+    title: opts.title,
+    description: opts.description,
+    url: absolute(site, site.currentPath),
+    image: absolute(site, `/og/${opts.imageSlug ?? 'home'}-${lang}.png`),
+    imageAlt: site.practice.clinic.name[lang],
+    locale: LANG_META[lang].ogLocale,
+    alternateLocales: [...new Set(others.map((l) => LANG_META[l].ogLocale).filter((l) => l !== LANG_META[lang].ogLocale))],
+    siteName: site.practice.clinic.name[lang],
+    type: 'website',
+  };
+}
+
+export interface SeoHead {
+  title: string;
+  description: string;
+  canonical: string;
+  /** hreflang alternates, including x-default (English) */
+  alternates: Array<{ hreflang: string; href: string }>;
+  og: OpenGraph;
+  jsonLd: Record<string, unknown>;
+}
+
+/** Everything Base.astro needs in <head> for one page. */
+export function seoHead(site: SiteState, opts: { title: string; description: string; imageSlug?: string }): SeoHead {
+  const alts = site.routes.alternates(site.englishPath);
+  const alternates = (Object.entries(alts) as Array<[Lang, string]>).map(([l, href]) => ({ hreflang: LANG_META[l].htmlLang, href: absolute(site, href) }));
+  if (alts.en) alternates.push({ hreflang: 'x-default', href: absolute(site, alts.en) });
+  return {
+    title: opts.title,
+    description: opts.description,
+    canonical: absolute(site, site.currentPath),
+    alternates,
+    og: buildOpenGraph(site, opts),
+    jsonLd: buildJsonLd(site),
+  };
+}

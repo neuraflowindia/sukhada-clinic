@@ -1,0 +1,117 @@
+---
+/* Button — every button and button-like link of the site, drawn by the server with all of its finish layers, so the
+   owner's hover plays with no script (finish.css holds the look and the timing; weight rules: transform and opacity only).
+   A real <a href> when it goes somewhere (Book controls work with no script), else a real <button>.
+   Props:
+     href       renders <a>; without it, <button type={type}>
+     type       'button' (default) | 'submit' | 'reset'
+     kind       'primary' (default: vein face, the streak of window light) |
+                'quiet'   (outline: the light running round the border) |
+                'urgent'  (artery face: Call 112, never decorative) |
+                'text'    (no lift: a vein-tint wash)
+                On the deep field (.band--deep) a primary turns to paper with vein words by itself.
+     size       'md' 52 px (default) | 'sm' 44 px
+     icon       a leading icon; iconEnd a trailing one (for "→" links)
+     label      the words (or put them in the default slot); with iconOnly they become the accessible name
+     iconOnly   a 52 px round icon button (needs label)
+     disabled   flat and still; an <a> loses its href and carries aria-disabled
+     busy       "sending": the words stay, three dots breathe three times, then rest (aria-busy)
+     pressed    aria-pressed (toggle buttons only)
+     full       full width (phone actions)
+     …rest      any other attribute (id, data-*, aria-*, target, rel, form …) goes on the element */
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
+
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  kind?: 'primary' | 'quiet' | 'urgent' | 'text';
+  size?: 'md' | 'sm';
+  icon?: IconName;
+  iconEnd?: IconName;
+  label?: string;
+  iconOnly?: boolean;
+  disabled?: boolean;
+  busy?: boolean;
+  pressed?: boolean;
+  full?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  href, type = 'button', kind = 'primary', size = 'md', icon, iconEnd, label, iconOnly = false,
+  disabled = false, busy = false, pressed, full = false, class: cls, ...rest
+} = Astro.props;
+
+const slotHtml = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+/* the label's halo copy needs plain words */
+const plain = (label ?? slotHtml.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim()
+  .replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"');
+
+const quiet = kind === 'quiet';
+const filled = kind === 'primary' || kind === 'urgent';
+const classes = [
+  'va-btn',
+  kind === 'quiet' && 'va-btn--quiet',
+  kind === 'urgent' && 'va-btn--urgent',
+  kind === 'text' && 'va-btn--text',
+  size === 'sm' && 'va-btn--sm',
+  iconOnly && 'va-btn--icon',
+  full && 'va-btn--full',
+  cls,
+].filter(Boolean).join(' ');
+
+const isLink = href !== undefined;
+const Tag = isLink ? 'a' : 'button';
+const common: Record<string, unknown> = {
+  class: classes,
+  'aria-label': iconOnly ? label ?? plain : undefined,
+  'aria-busy': busy ? 'true' : undefined,
+  'aria-pressed': pressed === undefined ? undefined : pressed ? 'true' : 'false',
+  ...rest,
+};
+const attrs: Record<string, unknown> = isLink
+  ? { ...common, href: disabled ? undefined : href, 'aria-disabled': disabled ? 'true' : undefined, role: disabled ? 'link' : undefined }
+  : { ...common, type, disabled: disabled || undefined };
+---
+<Tag {...attrs}>
+  {quiet && <span class="vb-halo" aria-hidden="true"><i></i></span>}
+  <span class="vb-sh" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="vb-fx" aria-hidden="true"><i class="vb-press"></i>{filled && !iconOnly && <i class="vb-streak"></i>}</span>
+  {quiet && <span class="vb-ring" aria-hidden="true"><i></i></span>}
+  {icon && <Icon name={icon} />}
+  {iconOnly && !icon && iconEnd && <Icon name={iconEnd} />}
+  {!iconOnly && (
+    label !== undefined
+      ? <span class="vb-label" data-text={plain}>{label}</span>
+      : <span class="vb-label" data-text={plain} set:html={slotHtml} />
+  )}
+  {!iconOnly && iconEnd && <Icon name={iconEnd} class="vb-end" />}
+  {busy && <span class="vb-busy" aria-hidden="true"><i></i><i></i><i></i></span>}
+</Tag>
+
+<style is:global>
+  /* the round icon button's border light and its glow are round too */
+  .va-btn--icon > .vb-halo { border-radius: 50%; }
+  /* full width (phone actions, the danger card's call buttons) */
+  .va-btn--full { display: flex; width: 100%; }
+  /* a full-width button never grows past its box: inside a grid or a narrow card its label may wrap to a second
+     line (balanced, centred) instead of pushing the button over the card's edge (1440 night danger card) */
+  .va-btn.va-btn--full { min-width: 0; max-width: 100%; justify-self: stretch; white-space: normal; padding-block: 8px; line-height: 1.25; }
+  .va-btn--full .vb-label { min-width: 0; text-wrap: balance; }
+  /* labels that may wrap in Hindi stay on one line by design; very long ones shrink the padding, never the type */
+  .va-btn .vb-label { text-align: center; }
+  /* a trailing arrow moves 2 px towards where it leads, with the lift (transform only) */
+  .va-btn > .vb-end { transition: transform var(--dur-2) var(--ease-out); }
+  @media (hover: hover) { .va-btn:hover > .vb-end { transform: translateX(2px); } }
+  .va-btn:focus-visible > .vb-end { transform: translateX(2px); }
+  html[data-motion="reduce"] .va-btn > .vb-end { transform: none !important; }
+  /* sending: the words stay; three 6 px dots breathe three times (about 5 s in all), then rest still */
+  .vb-busy { position: relative; z-index: 2; display: inline-flex; gap: 5px; margin-left: 2px; }
+  .vb-busy > i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.35; animation: vb-busy 1600ms var(--ease-inout) 3 both; }
+  .vb-busy > i:nth-child(2) { animation-delay: 180ms; }
+  .vb-busy > i:nth-child(3) { animation-delay: 360ms; }
+  @keyframes vb-busy { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 45% { opacity: 1; transform: none; } }
+  html[data-motion="reduce"] .vb-busy > i { animation: none; opacity: 0.7; }
+</style>

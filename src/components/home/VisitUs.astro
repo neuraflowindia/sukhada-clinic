@@ -1,0 +1,189 @@
+---
+/* Home section 7 — "Visit us" (chunk 05 plan §7.7, §8 timeline M; D-045, D-046, D-047).
+   Job: find the blue door. Layout kind: a large map beside the address (its neighbours: the reviews' carousel above,
+   the questions' index below). Ground: sage, with the living light.
+   Laptop (≥ 1024 px): the drawn street map on the left, 760 × 560 at full width (the same shape as the column
+   narrows); on the right, centred on the map: the title, any holiday or leave notice, the clinic's name and address,
+   Directions, and three facts with icons (parking, lift and ramp, receipts). The week's timings are not repeated here
+   (the week calendar holds them, D-047); payment methods live in "Your visit"; the emergency sentence in the footer.
+   Phones and tablets: the title, any notice, the map (4:3), the address, Directions, the facts.
+   The hand-over (§8 M, an artwork hand-over; templates/Home.astro draws no plain seam before this section): the sage
+   sheet rises over the reviews on its own curved edge with the map already in it. As the section comes into view
+   (q: 0 as the map's top meets the bottom of the screen, 1 once the whole map is in and 80 px more), over the first
+   60% of q the sheet's crest rises from flat to its full curve and the map rides up with it; the route draws from the
+   landmark to the clinic over the first 85% (stretched from the plan's 60% so that the landmark, near the map's lower
+   edge, is on the screen before the line arrives, on phones and short laptops too); when it arrives, the blue door
+   lights and the pin drops onto it (q 0.85 → 1). Words never move and are readable from the first frame. One number drives it:
+   --hu-q, animated by a scroll-driven animation where the browser has one, or written by the site's one scroll reader
+   (scripts/scroll-progress.ts) where it does not. Reduced motion, or no script: the crest risen, the route drawn, the
+   pin placed. ChartMap reads --cm-route and --cm-pin (both 1 when nothing sets them).
+   Switches and settings: holiday notices and each doctor's leave (the notice lines). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { directionsHref } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import ChartMap from '../art/ChartMap.astro';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const lang = site.lang;
+const c = site.practice.clinic;
+const notices = site.clock.notices;
+---
+<section class="va-section va-band band--sage hu" id="visit-us" aria-labelledby="hu-title" data-hu>
+  <div class="hu-edge" aria-hidden="true"><div class="hu-edge-sheet"></div></div>
+  <LivingGround site={site} />
+  <div class="hu-wrap">
+    <div class="hu-map" data-hu-map>
+      <div class="hu-map-ride"><ChartMap site={site} /></div>
+    </div>
+
+    <div class="hu-side">
+      <h2 class="t-h1 hu-title" id="hu-title" data-reveal="head">{site.t('home:visitUs.title')}</h2>
+      {notices.length > 0 && (
+        <ul class="hu-notices" role="list">
+          {notices.map((n) => <li><Icon name="info" size="sm" />{n}</li>)}
+        </ul>
+      )}
+      <address class="hu-address">
+        <span class="hu-address-ico" aria-hidden="true"><Icon name="map-pin" size="sm" /></span>
+        <span class="hu-address-text">
+          <b>{c.name[lang]}</b>
+          <span>{c.address.line1[lang]}</span>
+          <span>{c.address.city[lang]} {c.address.postcode}</span>
+        </span>
+      </address>
+      <Button href={directionsHref(site)} kind="primary" icon="directions" label={site.t('actions.directions')} target="_blank" rel="noopener" class="hu-directions" />
+      <ul class="hu-facts" role="list">
+        <li><span class="hu-fact-ico" aria-hidden="true"><Icon name="parking" size="sm" /></span>{site.t('home:visitUs.parkingShort')}</li>
+        <li><span class="hu-fact-ico" aria-hidden="true"><Icon name="lift" size="sm" /></span>{site.t('home:visitUs.access')}</li>
+        <li><span class="hu-fact-ico" aria-hidden="true"><Icon name="rupee" size="sm" /></span>{site.t('home:visitUs.receipts')}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Timeline M where the browser has no scroll-driven animation (Safari before 26, Firefox): the site's one scroll
+     reader writes --hu-q from the map's progress, rescaled to the range the CSS uses (0 as the map's top meets the
+     bottom of the screen; 1 once the whole map is in and 80 px more). Nothing runs with scroll-driven animation or
+     under the reduced-motion setting. */
+  import { scrollProgress } from '../../scripts/scroll-progress';
+  import { env, onEnvChange } from '../../scripts/env';
+
+  const sec = document.querySelector<HTMLElement>('[data-hu]');
+  const map = sec?.querySelector<HTMLElement>('[data-hu-map]');
+  if (sec && map && !CSS.supports('animation-timeline: view()')) {
+    let live: { destroy(): void } | null = null;
+    let h = map.offsetHeight;
+    new ResizeObserver(() => { h = map.offsetHeight; }).observe(map);
+    const wire = (): void => {
+      live?.destroy();
+      live = null;
+      sec.style.removeProperty('--hu-q');
+      if (env.reduce) return;
+      /* until the scroll reader first reports, a map still below the screen waits in its starting state */
+      if (map.getBoundingClientRect().top > window.innerHeight) sec.style.setProperty('--hu-q', '0');
+      live = scrollProgress(map, (p) => {
+        const vh = window.innerHeight;
+        const q = Math.min(1, Math.max(0, (p * (vh + h)) / (h + 80)));
+        sec.style.setProperty('--hu-q', q.toFixed(4));
+      });
+    };
+    wire();
+    onEnvChange(wire);
+  }
+</script>
+
+<style>
+  /* the one number the hand-over is worked out from; 1 is the settled state (crest risen, route drawn, pin placed) */
+  @property --hu-q { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+  /* the band (va-band) sets the padding. No content-visibility here: the rising edge paints above the section's box. */
+  .hu {
+    /* r: the sheet's rise (0 → 1 over the first 60% of q), re: r eased out; the route draws over the first 85% of q
+       (so its start, the landmark near the map's lower edge, is on the screen before the line reaches the clinic);
+       k: the door lights and the pin drops over the last 15% */
+    --r: clamp(0, var(--hu-q) / 0.6, 1);
+    --re: calc(1 - (1 - var(--r)) * (1 - var(--r)));
+    --k: clamp(0, (var(--hu-q) - 0.85) / 0.15, 1);
+    --cm-route: clamp(0, var(--hu-q) / 0.85, 1);
+    --cm-pin: var(--k);
+    --drop: 28px; --room: 16px; }
+  @media (min-width: 721px) { .hu { --drop: 56px; } }
+
+  /* ---------- the rising edge: the section's own curved sheet over the reviews ----------
+     A box above the section's top (over the bottom padding of the section before), holding an ellipse 1.5 × the screen
+     wide in the sage ground with a soft shadow along its crest (as parts/Seam.astro); it starts flat (scaled to nothing
+     from the line where its curve meets the screen's edges) and rises to its full curve. By night the shadow gives way to a faint rim light. */
+  .hu-edge { position: absolute; left: 0; right: 0; top: calc(-1 * (var(--drop) + var(--room))); height: calc(var(--drop) + var(--room)); z-index: 0;
+    overflow: hidden; contain: paint; pointer-events: none;
+    --edge-shadow: 0 -6px 18px -8px rgb(30 43 82 / 0.16), 0 -1px 0 rgb(30 43 82 / 0.05); }
+  :global([data-theme="night"]) .hu-edge { --edge-shadow: 0 -8px 22px -8px rgb(0 0 0 / 0.55), 0 -1px 0 rgb(201 214 245 / 0.09); }
+  .hu-edge-sheet { position: absolute; left: -25%; right: -25%; top: var(--room); height: calc(var(--drop) / 0.2546 + 2px);
+    border-radius: 50% 50% 0 0 / calc(var(--drop) / 0.2546) calc(var(--drop) / 0.2546) 0 0;
+    background-color: var(--ground-sage); background-image: var(--grain); background-size: var(--grain-size) var(--grain-size);
+    box-shadow: var(--edge-shadow);
+    /* the crest rises: the curve is scaled up from the flat join at the screen's edges (no kink at its shoulders) */
+    transform-origin: 50% var(--drop); transform: scaleY(max(0.001, var(--re))); }
+
+  .hu-wrap { position: relative; width: min(100% - 2 * var(--hc-side, 20px), var(--content)); margin-inline: auto; display: grid; gap: var(--gap-group); }
+  @media (min-width: 721px) { .hu-wrap { --hc-side: 48px; } }
+  /* the map rides up with the sheet */
+  .hu-map { min-width: 0; }
+  .hu-map-ride { transform: translate3d(0, calc((1 - var(--re)) * var(--drop)), 0); }
+  .hu-side { display: grid; gap: var(--gap-group); justify-items: start; align-content: center; min-width: 0; }
+  .hu-title { margin-bottom: calc(var(--gap-head) - var(--gap-group)); }
+
+  /* notices (holiday, leave): the one live thing this section says, because it changes a visit */
+  .hu-notices { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; justify-self: stretch; }
+  .hu-notices li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 16px; border-radius: var(--r-md);
+    background: var(--nerve-tint); color: var(--nerve-text); font-size: var(--fs-caption); font-weight: 600; line-height: 1.45; }
+  .hu-notices :global(.ico) { margin-top: 1px; }
+
+  /* the address: a pin in a porcelain disc, then the name and two lines */
+  .hu-address { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; font-style: normal; }
+  .hu-address-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--vein);
+    background: var(--card-face); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--divider), var(--sh-contact); }
+  .hu-address-text { display: grid; gap: 2px; font-size: var(--fs-body); line-height: 1.5; color: var(--ink-soft); }
+  .hu-address-text b { font-family: var(--font-display); font-size: var(--fs-card); font-weight: 600; line-height: 1.25; color: var(--ink); margin-bottom: 2px; font-variation-settings: 'opsz' 24; }
+
+  /* icon rows: parking, lift and ramp, receipts */
+  .hu-facts { display: grid; gap: 14px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .hu-facts li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 36px;
+    font-size: var(--fs-body); line-height: 1.45; color: var(--ink); }
+  .hu-fact-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-xs); color: var(--vein-mid);
+    background: color-mix(in oklab, var(--paper) 70%, transparent); box-shadow: 0 0 0 1px var(--divider); }
+
+  /* laptops: the map on the left (up to 760 px wide), the details on the right, centred on it */
+  @media (min-width: 1024px) {
+    .hu-wrap { grid-template-columns: minmax(0, 760fr) minmax(0, 520fr); column-gap: clamp(48px, 5vw, 96px); align-items: center; }
+    .hu-map { max-width: 760px; }
+  }
+  @media (max-width: 1023px) {
+    .hu-wrap { justify-items: start; }
+    .hu-map, .hu-notices { justify-self: stretch; }
+    .hu-side { display: contents; }
+    .hu-title { order: -2; margin-bottom: 0; }
+    .hu-notices { order: -1; }
+    .hu-map { padding-bottom: 4px; }
+  }
+  @media (max-width: 720px) {
+    .hu-address { grid-template-columns: 40px minmax(0, 1fr); gap: 14px; }
+    .hu-address-ico { width: 40px; height: 40px; }
+    .hu-facts li { font-size: var(--fs-caption); grid-template-columns: 32px minmax(0, 1fr); gap: 12px; min-height: 32px; }
+    .hu-fact-ico { width: 32px; height: 32px; }
+  }
+
+  /* ---------- timeline M's driver: --hu-q from the map's entry into view (0 as the map's top meets the bottom of the
+     screen; 1 once the whole map is in and 80 px more). The map's box itself never moves (its ride is on an inner
+     layer), so the timeline is never moved by what it drives. ---------- */
+  @keyframes hu-drive { from { --hu-q: 0; } to { --hu-q: 1; } }
+  @supports (animation-timeline: view()) {
+    :global(html[data-js="on"]:not([data-motion="reduce"])) .hu { timeline-scope: --hu-map; animation: hu-drive linear both; animation-timeline: --hu-map; animation-range: entry 0% contain 80px; }
+    :global(html[data-js="on"]:not([data-motion="reduce"])) .hu-map { view-timeline: --hu-map block; }
+  }
+</style>
