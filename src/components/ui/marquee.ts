@@ -249,12 +249,20 @@ function setup(view: HTMLElement): void {
   measure();
 }
 
-/** Wires every [data-marquee] in scope once. */
+/** Wires every [data-marquee] in scope once, when its section comes within a screen and a half: measuring the row draws
+    all its cards, which would hold up the first screen for nothing. (The section is watched, not the row: a section that is
+    not drawn yet gives its insides no place.) */
 export function setupMarquees(scope: ParentNode = document): void {
   $$('[data-marquee]', scope).forEach((el) => {
     if (el.dataset.mqWired) return;
     el.dataset.mqWired = '1';
-    setup(el);
+    if (typeof IntersectionObserver === 'undefined') { setup(el); return; }
+    const io = new IntersectionObserver((list) => {
+      if (!list.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      setup(el);
+    }, { rootMargin: '150% 0px' });
+    io.observe(el.closest('section') ?? el);
   });
 }
 

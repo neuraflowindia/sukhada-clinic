@@ -121,11 +121,11 @@ const atlasUrl = largest(atlasSet, 'avif');
       </div>
       <picture class="bf-v bf-v--a">
         <source type="image/avif" srcset={srcset(arteries, 'avif')} />
-        <img src={fallbackSrc(arteries)} alt="" width={fig.w} height={fig.h} loading="eager" decoding="async" crossorigin="anonymous" />
+        <img src={fallbackSrc(arteries)} alt="" width={fig.w} height={fig.h} loading="eager" fetchpriority="low" decoding="async" crossorigin="anonymous" />
       </picture>
       <picture class="bf-v bf-v--v">
         <source type="image/avif" srcset={srcset(veins, 'avif')} />
-        <img src={fallbackSrc(veins)} alt="" width={fig.w} height={fig.h} loading="eager" decoding="async" crossorigin="anonymous" />
+        <img src={fallbackSrc(veins)} alt="" width={fig.w} height={fig.h} loading="eager" fetchpriority="low" decoding="async" crossorigin="anonymous" />
       </picture>
       <div class="bf-flow bf-flow--a" aria-hidden="true"><span class="bf-ring" data-ring="arteries"></span></div>
       <div class="bf-flow bf-flow--v" aria-hidden="true"><span class="bf-ring" data-ring="veins"></span></div>
