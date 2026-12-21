@@ -87,11 +87,11 @@ doctors:
       # Used for the shortcut address /dr-<slug> (site map §11).
       slug: "arjun"
     # Degree names as the owner gave them (15 Dec 2026); colleges and years invented. `collegeShort` is the
-    # abbreviation the doctors' quiet line shows ("MD Medicine · KGMU · Since 2009"); Home's
+    # abbreviation the doctors' quiet line shows ("MD Medicine · KGMU · 17 years in practice"); Home's
     # `doctors.degree.<role>` words follow the last degree here (change both together).
     degrees:
-      - { degree: "MBBS", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: "KGMU", year: 2004 }
-      - { degree: "MD Medicine", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: "KGMU", year: 2008 }
+      - { degree: "MBBS", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }, year: 2004 }
+      - { degree: "MD Medicine", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }, year: 2008 }
     council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
     councilFull: "Uttar Pradesh Medical Council"
     registration: "61842"
@@ -124,8 +124,8 @@ doctors:
       first: { en: "Meera", hinglish: "Meera", hi: "मीरा" }
       slug: "meera"
     degrees:
-      - { degree: "MBBS", college: "Institute of Medical Sciences, Banaras Hindu University, Varanasi", collegeShort: "IMS-BHU", year: 2006 }
-      - { degree: "MS Obstetrics and Gynaecology", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: "KGMU", year: 2010 }
+      - { degree: "MBBS", college: "Institute of Medical Sciences, Banaras Hindu University, Varanasi", collegeShort: { en: "IMS-BHU", hinglish: "IMS-BHU", hi: "आईएमएस-बीएचयू" }, year: 2006 }
+      - { degree: "MS Obstetrics and Gynaecology", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }, year: 2010 }
     council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
     councilFull: "Uttar Pradesh Medical Council"
     registration: "73519"
@@ -144,7 +144,8 @@ doctors:
       - { days: [1, 3, 5], from: "17:30", to: "20:00" }
     leave: []
 
-# Patients' reviews (chunk 05 §7.6, the carousel, in this order). Invented for the designs; real reviews need
+# Patients' reviews (chunk 06 §4.3, Home's moving row, in this order: neighbours differ in doctor, topic and length;
+# 13 about the physician, 14 about the gynaecologist). Invented for the designs; real reviews need
 # each reviewer's consent (website plan §6) and speak about the visit, never about results (India's
 # medical-conduct rules). D-043: each review is about ONE doctor (`mentions`) and never names the other.
 #   quote      the review in each language; `writtenIn` is the language the patient wrote in, the other two
@@ -174,6 +175,50 @@ reviews:
     stars: 5
     care: heart-and-blood-pressure
     mentions: [physician]
+  - id: rekha
+    writtenIn: hi
+    quote:
+      en: "What I could not say even at home, I could say here. A woman attendant was with me throughout."
+      hinglish: "Jo baat ghar mein bhi nahi keh paayi, woh yahan aaram se keh di. Mahila attendant poore samay saath thin."
+      hi: "जो बात घर में भी नहीं कह पाई, वह यहाँ आराम से कह दी। महिला सहायक पूरे समय साथ थीं।"
+    name: { en: "Rekha C.", hinglish: "Rekha C.", hi: "रेखा सी." }
+    place: { en: "Daliganj", hinglish: "Daliganj", hi: "डालीगंज" }
+    stars: 5
+    care: infections-and-discharge
+    mentions: [gynaecologist]
+  - id: dinesh
+    writtenIn: hi
+    quote:
+      en: "The prescription was so clear, my mother read it herself."
+      hinglish: "Parcha itna saaf likha tha ki maa ne khud padh liya."
+      hi: "पर्चा इतना साफ़ लिखा था कि माँ ने ख़ुद पढ़ लिया।"
+    name: { en: "Dinesh Y.", hinglish: "Dinesh Y.", hi: "दिनेश वाई." }
+    place: { en: "Chinhat", hinglish: "Chinhat", hi: "चिनहट" }
+    stars: 5
+    care: diabetes
+    mentions: [physician]
+  - id: amit
+    writtenIn: hinglish
+    quote:
+      en: "We both panicked when my wife’s sugar went up in pregnancy. Dr. Meera put it all on one page: what to eat, when to test, when to call."
+      hinglish: "Pregnancy mein wife ki sugar badhi to hum dono ghabra gaye. Dr. Meera ne sab ek page par likh diya: kya khana hai, kab test, kab call."
+      hi: "प्रेगनेंसी में पत्नी की शुगर बढ़ी तो हम दोनों घबरा गए थे। डॉ. मीरा ने एक ही पन्ने पर लिख दिया: क्या खाना है, कब टेस्ट करना है, कब फ़ोन करना है।"
+    name: { en: "Amit R.", hinglish: "Amit R.", hi: "अमित आर." }
+    place: { en: "Gomti Nagar Extension", hinglish: "Gomti Nagar Extension", hi: "गोमती नगर एक्सटेंशन" }
+    stars: 5
+    care: pregnancy-with-diabetes-or-bp
+    mentions: [gynaecologist]
+  - id: tanvi
+    writtenIn: en
+    quote:
+      en: "Fever on a Saturday evening. Booked on my phone at 6, sat with the doctor at 7:15."
+      hinglish: "Saturday shaam ko bukhaar. 6 baje phone par book kiya, 7:15 par doctor ke saamne thi."
+      hi: "शनिवार शाम को बुख़ार। 6 बजे फ़ोन पर बुक किया, 7:15 पर डॉक्टर के सामने थी।"
+    name: { en: "Tanvi G.", hinglish: "Tanvi G.", hi: "तन्वी जी." }
+    place: { en: "Gomti Nagar Extension", hinglish: "Gomti Nagar Extension", hi: "गोमती नगर एक्सटेंशन" }
+    stars: 5
+    care: fever-and-infections
+    mentions: [physician]
   - id: ananya
     writtenIn: en
     quote:
@@ -185,25 +230,25 @@ reviews:
     stars: 5
     care: periods
     mentions: [gynaecologist]
-  - id: farhan
-    writtenIn: hinglish
-    quote:
-      en: "Dr. Arjun went through my father’s sugar diary page by page, then wrote his diet chart in Hindi for him."
-      hinglish: "Dr. Arjun ne abbu ki sugar diary ka har page dekha, phir unke liye diet chart Hindi mein likh diya."
-      hi: "डॉ. अर्जुन ने अब्बू की शुगर डायरी का हर पन्ना देखा, फिर उनके लिए डाइट चार्ट हिंदी में लिख दिया।"
-    name: { en: "Farhan A.", hinglish: "Farhan A.", hi: "फ़रहान ए." }
-    place: { en: "Aliganj", hinglish: "Aliganj", hi: "अलीगंज" }
-    stars: 5
-    care: diabetes
-    mentions: [physician]
-  - id: aisha
+  - id: gurpreet
     writtenIn: en
     quote:
-      en: "I am 19 and came with my mother for PCOS. Dr. Meera spoke to me, not over me, and kept everything simple."
-      hinglish: "Main 19 saal ki hoon aur PCOS ke liye maa ke saath aayi thi. Dr. Meera ne mujhse seedhe baat ki, aur sab kuch aasaan rakha."
-      hi: "मैं 19 साल की हूँ और पीसीओएस के लिए माँ के साथ आई थी। डॉ. मीरा ने मुझसे सीधे बात की, और सब कुछ आसान रखा।"
-    name: { en: "Aisha R.", hinglish: "Aisha R.", hi: "आयशा आर." }
-    place: { en: "Nishatganj", hinglish: "Nishatganj", hi: "निशातगंज" }
+      en: "Straight talk, no scary words. He wrote my BP numbers on a sheet and it is still on our fridge."
+      hinglish: "Seedhi baat, koi daraane waale shabd nahi. BP ke number kaagaz par likh kar diye, aaj bhi fridge par lage hain."
+      hi: "सीधी बात, कोई डराने वाले शब्द नहीं। बीपी के नंबर काग़ज़ पर लिखकर दिए, आज भी फ़्रिज पर लगे हैं।"
+    name: { en: "Gurpreet S.", hinglish: "Gurpreet S.", hi: "गुरप्रीत एस." }
+    place: { en: "Telibagh", hinglish: "Telibagh", hi: "तेलीबाग" }
+    stars: 5
+    care: heart-and-blood-pressure
+    mentions: [physician]
+  - id: nidhi
+    writtenIn: hinglish
+    quote:
+      en: "Months of Googling, and it finally made sense here."
+      hinglish: "Google par mahino padha, samajh yahan aakar aaya."
+      hi: "गूगल पर महीनों पढ़ा, समझ यहाँ आकर आया।"
+    name: { en: "Nidhi S.", hinglish: "Nidhi S.", hi: "निधि एस." }
+    place: { en: "Jankipuram", hinglish: "Jankipuram", hi: "जानकीपुरम" }
     stars: 5
     care: pcos
     mentions: [gynaecologist]
@@ -218,16 +263,82 @@ reviews:
     stars: 5
     care: older-parents
     mentions: [physician]
+  - id: preeti
+    writtenIn: hinglish
+    quote:
+      en: "Even the name Pap test scared me. She explained it first, then asked if I was ready."
+      hinglish: "Pap test ka naam sunkar hi darr lagta tha. Pehle samjhaya, phir poochha ki main ready hoon ya nahi."
+      hi: "पैप टेस्ट का नाम सुनकर ही डर लगता था। पहले समझाया, फिर पूछा कि मैं तैयार हूँ या नहीं।"
+    name: { en: "Preeti A.", hinglish: "Preeti A.", hi: "प्रीति ए." }
+    place: { en: "Vikas Nagar", hinglish: "Vikas Nagar", hi: "विकास नगर" }
+    stars: 5
+    care: screening
+    mentions: [gynaecologist]
+  - id: farhan
+    writtenIn: hinglish
+    quote:
+      en: "Dr. Arjun went through my father’s sugar diary page by page, then wrote his diet chart in Hindi for him."
+      hinglish: "Dr. Arjun ne abbu ki sugar diary ka har page dekha, phir unke liye diet chart Hindi mein likh diya."
+      hi: "डॉ. अर्जुन ने अब्बू की शुगर डायरी का हर पन्ना देखा, फिर उनके लिए डाइट चार्ट हिंदी में लिख दिया।"
+    name: { en: "Farhan A.", hinglish: "Farhan A.", hi: "फ़रहान ए." }
+    place: { en: "Aliganj", hinglish: "Aliganj", hi: "अलीगंज" }
+    stars: 5
+    care: diabetes
+    mentions: [physician]
+  - id: harleen
+    writtenIn: en
+    quote:
+      en: "No pressure, no lectures. Just a calm talk with both of us."
+      hinglish: "Na koi pressure, na lecture. Hum dono se bas aaram se baat ki."
+      hi: "न कोई दबाव, न लेक्चर। हम दोनों से बस आराम से बात की।"
+    name: { en: "Harleen K.", hinglish: "Harleen K.", hi: "हरलीन के." }
+    place: { en: "Alambagh", hinglish: "Alambagh", hi: "आलमबाग" }
+    stars: 5
+    care: trying-for-a-baby
+    mentions: [gynaecologist]
+  - id: joseph
+    writtenIn: en
+    quote:
+      en: "He told me which tests I needed, and which I didn’t. Parking was full when I reached, so come early or take an auto."
+      hinglish: "Saaf bataya ki kaun se test zaroori hain aur kaun se nahi. Parking bhari hui thi, to thoda pehle aaiye ya auto le lijiye."
+      hi: "साफ़ बताया कि कौन से टेस्ट ज़रूरी हैं और कौन से नहीं। पार्किंग भरी हुई थी, तो थोड़ा पहले आइए या ऑटो ले लीजिए।"
+    name: { en: "Joseph D.", hinglish: "Joseph D.", hi: "जोसफ़ डी." }
+    place: { en: "Vikas Nagar", hinglish: "Vikas Nagar", hi: "विकास नगर" }
+    stars: 4
+    care: thyroid
+    mentions: [physician]
   - id: kavita
     writtenIn: hi
     quote:
       en: "At 51 I felt nobody took my hot flushes seriously. Dr. Meera listened as long as I needed and explained every option."
-      hinglish: "51 ki umar mein lagta tha ki achaanak garmi lagne ki meri baat koi sun hi nahi raha. Dr. Meera ne jitni der chaha utna suna, aur har option achchhe se samjhaya."
+      hinglish: "51 ki umar mein achaanak garmi lagti thi aur koi seriously nahi leta tha. Dr. Meera ne poori baat suni, aur har option samjhaya."
       hi: "51 की उम्र में लगता था कि अचानक गर्मी लगने की मेरी बात कोई सुन ही नहीं रहा। डॉ. मीरा ने जितनी देर चाहा उतना सुना, और हर ऑप्शन अच्छे से समझाया।"
     name: { en: "Kavita M.", hinglish: "Kavita M.", hi: "कविता एम." }
     place: { en: "Alambagh", hinglish: "Alambagh", hi: "आलमबाग" }
     stars: 5
     care: menopause
+    mentions: [gynaecologist]
+  - id: imran
+    writtenIn: hinglish
+    quote:
+      en: "The first time anyone put my sugar report in front of me and explained it. He gave us a full 20 minutes."
+      hinglish: "Pehli baar kisi ne sugar ki report saamne rakh kar samjhayi. Poore 20 minute diye."
+      hi: "पहली बार किसी ने शुगर की रिपोर्ट सामने रखकर समझाई। पूरे 20 मिनट दिए।"
+    name: { en: "Imran Q.", hinglish: "Imran Q.", hi: "इमरान क्यू." }
+    place: { en: "Chowk", hinglish: "Chowk", hi: "चौक" }
+    stars: 5
+    care: diabetes
+    mentions: [physician]
+  - id: sneha
+    writtenIn: hi
+    quote:
+      en: "My time was 11:30 and I went in at 11:50. After that, nobody hurried me."
+      hinglish: "Mera time 11:30 ka tha, 11:50 par andar gayi. Uske baad kisi ne jaldi nahi ki."
+      hi: "मेरा समय 11:30 का था, 11:50 पर अंदर गई। उसके बाद किसी ने जल्दी नहीं की।"
+    name: { en: "Sneha J.", hinglish: "Sneha J.", hi: "स्नेहा जे." }
+    place: { en: "Mahanagar", hinglish: "Mahanagar", hi: "महानगर" }
+    stars: 4
+    care: pregnancy
     mentions: [gynaecologist]
   - id: pooja
     writtenIn: hi
@@ -240,6 +351,61 @@ reviews:
     stars: 5
     care: fever-and-infections
     mentions: [physician]
+  - id: sudeshna
+    writtenIn: en
+    quote:
+      en: "She made an awkward topic feel like an ordinary conversation."
+      hinglish: "Jis baat mein jhijhak hoti hai, woh bhi aam baatcheet jaisi lagi."
+      hi: "जिस बात में झिझक होती है, वह भी आम बातचीत जैसी लगी।"
+    name: { en: "Sudeshna B.", hinglish: "Sudeshna B.", hi: "सुदेष्णा बी." }
+    place: { en: "Aliganj", hinglish: "Aliganj", hi: "अलीगंज" }
+    stars: 5
+    care: contraception
+    mentions: [gynaecologist]
+  - id: lakshmi
+    writtenIn: en
+    quote:
+      en: "A reminder on WhatsApp the evening before, a short wait, an unhurried talk. At 63, that is all I ask of a clinic."
+      hinglish: "Ek shaam pehle WhatsApp par reminder, thoda sa intezaar, aur aaram se baat. 63 ki umar mein clinic se bas itna hi chahiye."
+      hi: "एक शाम पहले व्हाट्सऐप पर रिमाइंडर, थोड़ा सा इंतज़ार, और आराम से बात। 63 की उम्र में क्लिनिक से बस इतना ही चाहिए।"
+    name: { en: "Lakshmi N.", hinglish: "Lakshmi N.", hi: "लक्ष्मी एन." }
+    place: { en: "Kaiserbagh", hinglish: "Kaiserbagh", hi: "कैसरबाग" }
+    stars: 5
+    care: heart-and-blood-pressure
+    mentions: [physician]
+  - id: zoya
+    writtenIn: hinglish
+    quote:
+      en: "A reminder comes before every visit, and Dr. Meera remembers what we talked about last time."
+      hinglish: "Har visit se pehle reminder aa jaata hai, aur Dr. Meera ko pichhli baar ki baat yaad rehti hai."
+      hi: "हर विज़िट से पहले रिमाइंडर आ जाता है, और डॉ. मीरा को पिछली बार की बात याद रहती है।"
+    name: { en: "Zoya H.", hinglish: "Zoya H.", hi: "ज़ोया एच." }
+    place: { en: "Thakurganj", hinglish: "Thakurganj", hi: "ठाकुरगंज" }
+    stars: 5
+    care: pregnancy
+    mentions: [gynaecologist]
+  - id: mohan
+    writtenIn: hi
+    quote:
+      en: "We had to wait a little. But Dr. Arjun spoke to Papa slowly and loudly, so he heard every word."
+      hinglish: "Thoda intezaar karna pada. Par Dr. Arjun ne Papa se aaram se, oonchi awaaz mein baat ki, taaki unhe har baat sunai de."
+      hi: "थोड़ा इंतज़ार करना पड़ा। पर डॉ. अर्जुन ने पापा से आराम से, ऊँची आवाज़ में बात की, ताकि उन्हें हर बात सुनाई दे।"
+    name: { en: "Mohan L.", hinglish: "Mohan L.", hi: "मोहन एल." }
+    place: { en: "Rajajipuram", hinglish: "Rajajipuram", hi: "राजाजीपुरम" }
+    stars: 4
+    care: older-parents
+    mentions: [physician]
+  - id: aisha
+    writtenIn: en
+    quote:
+      en: "I am 19 and came with my mother for PCOS. Dr. Meera spoke to me, not over me, and kept everything simple."
+      hinglish: "Main 19 saal ki hoon aur PCOS ke liye maa ke saath aayi thi. Dr. Meera ne mujhse seedhe baat ki, aur sab kuch aasaan rakha."
+      hi: "मैं 19 साल की हूँ और पीसीओएस के लिए माँ के साथ आई थी। डॉ. मीरा ने मुझसे सीधे बात की, और सब कुछ आसान रखा।"
+    name: { en: "Aisha R.", hinglish: "Aisha R.", hi: "आयशा आर." }
+    place: { en: "Nishatganj", hinglish: "Nishatganj", hi: "निशातगंज" }
+    stars: 5
+    care: pcos
+    mentions: [gynaecologist]
   - id: neha
     writtenIn: en
     quote:
@@ -251,3 +417,36 @@ reviews:
     stars: 4
     care: thyroid
     mentions: [physician]
+  - id: fatima
+    writtenIn: hinglish
+    quote:
+      en: "Ammi was with me, but Dr. Meera also asked me on my own if I was all right. That felt good."
+      hinglish: "Ammi saath thin, phir bhi Dr. Meera ne mujhse akele mein poochha ki main theek hoon na. Achchha laga."
+      hi: "अम्मी साथ थीं, फिर भी डॉ. मीरा ने मुझसे अकेले में पूछा कि मैं ठीक हूँ न। अच्छा लगा।"
+    name: { en: "Fatima Z.", hinglish: "Fatima Z.", hi: "फ़ातिमा ज़ेड." }
+    place: { en: "Aminabad", hinglish: "Aminabad", hi: "अमीनाबाद" }
+    stars: 5
+    care: periods
+    mentions: [gynaecologist]
+  - id: shabana
+    writtenIn: hinglish
+    quote:
+      en: "My daughter is scared of doctors. He checked her doll first, then her. She waved at him when we left."
+      hinglish: "Meri beti doctor se bahut darti hai. Pehle uski gudiya ko check kiya, phir usko. Jaate waqt khud bye bola."
+      hi: "मेरी बेटी डॉक्टर से बहुत डरती है। पहले उसकी गुड़िया को चेक किया, फिर उसको। जाते वक़्त ख़ुद बाय बोला।"
+    name: { en: "Shabana N.", hinglish: "Shabana N.", hi: "शबाना एन." }
+    place: { en: "Khurram Nagar", hinglish: "Khurram Nagar", hi: "ख़ुर्रम नगर" }
+    stars: 5
+    care: fever-and-infections
+    mentions: [physician]
+  - id: usha
+    writtenIn: hi
+    quote:
+      en: "There is a lift, so my knees were happy. We talked openly too. I only wish she sat on more evenings."
+      hinglish: "Lift hai, to ghutnon ko aaram raha. Baat bhi khul kar hui. Bas shaam ke din thode aur hote to achchha tha."
+      hi: "लिफ़्ट है, तो घुटनों को आराम रहा। बात भी खुलकर हुई। बस शाम के दिन थोड़े और होते तो अच्छा था।"
+    name: { en: "Usha T.", hinglish: "Usha T.", hi: "ऊषा टी." }
+    place: { en: "Rajajipuram", hinglish: "Rajajipuram", hi: "राजाजीपुरम" }
+    stars: 4
+    care: menopause
+    mentions: [gynaecologist]

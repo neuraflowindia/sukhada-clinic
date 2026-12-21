@@ -6,7 +6,7 @@ export const LANGS: readonly Lang[] = ['en', 'hinglish', 'hi'];
 export type Role = 'physician' | 'gynaecologist';
 export const ROLES: readonly Role[] = ['physician', 'gynaecologist'];
 
-/** The two doors (D-043: one clinic, two separate services): General medicine (Dr. Arjun) and Women's health (Dr. Meera). */
+/** The two doors (D-043: one clinic, two separate services): Internal medicine (Dr. Arjun) and Women's health (Dr. Meera). */
 export type DoorId = 'general' | 'women';
 export const DOOR_OF_ROLE: Record<Role, DoorId> = { physician: 'general', gynaecologist: 'women' };
 
@@ -30,7 +30,7 @@ export interface DateRange {
 export interface Degree {
   degree: string;
   college: string;
-  collegeShort: string;
+  collegeShort: Localized;
   year: number;
 }
 
@@ -73,10 +73,6 @@ export interface Review {
   place: Localized;
   /** the language the patient wrote in (the other two are translations) */
   writtenIn: Lang;
-  /** chunk 04 cards only (the English quote, name and area); removed with those cards */
-  text: string;
-  who: string;
-  area: string;
   stars: number;
   /** care-page id */
   care: string;
@@ -125,7 +121,10 @@ export interface Door {
   path: string;
   lead: Role | null;
   plates: string[];
+  /** the full name: page titles, the footer */
   title: Localized;
+  /** the short name: menus, the figure's heading rows */
+  menu: Localized;
 }
 
 export interface CarePage {
@@ -140,7 +139,7 @@ export interface CarePage {
   menu: Localized;
   /** `care.<id>` */
   switchKey: string;
-  /** `/care/<id>` (English address; routes.ts adds the language prefix) */
+  /** the problem's section of its door's page: `/internal-medicine#thyroid` (D-064; routes.ts adds the language prefix) */
   path: string;
 }
 

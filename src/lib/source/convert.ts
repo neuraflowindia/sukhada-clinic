@@ -14,7 +14,7 @@ export function toCare(raw: unknown): Care {
   const file = careSchema.parse(raw);
   return {
     doors: file.doors,
-    pages: file.pages.map((p) => ({ ...p, switchKey: `care.${p.id}`, path: `/care/${p.id}` })),
+    pages: file.pages.map((p) => ({ ...p, switchKey: `care.${p.id}`, path: `${file.doors.find((d) => d.id === p.door)!.path}#${p.id}` })),
   };
 }
 

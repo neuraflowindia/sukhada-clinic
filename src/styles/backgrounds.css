@@ -149,13 +149,28 @@ html[data-motion="reduce"] .bg-grid-lens, html[data-tier="lite"] .bg-grid-lens {
 /* The layer sits under the section's content (z-index −1 inside the isolated section) and is clipped to the band. */
 .va-living { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit; contain: strict;
   --lm: max(20px, (100% - var(--content)) / 2);   /* the margin beside the 1,360 column */
-  --lp-edge: 0.3; }
+  --lp-edge: 0.5; }
 @media (min-width: 1760px) { .va-living { --lp-edge: 1; } }
 .lg-pool { position: absolute; display: block; border-radius: 50%; will-change: transform;
   background: radial-gradient(closest-side, var(--lg-c) 0%, color-mix(in srgb, var(--lg-c) 55%, transparent) 42%, transparent 100%); }
 .lg-pool--1 { --lg-c: var(--lp-1); opacity: var(--lp-edge); width: 620px; height: clamp(420px, 86%, 1040px); left: calc(var(--lm) / 2 - 310px); top: 2%; }
 .lg-pool--2 { --lg-c: var(--lp-2); opacity: var(--lp-edge); width: 620px; height: clamp(420px, 80%, 980px); right: calc(var(--lm) / 2 - 310px); bottom: 0; }
 .lg-pool--t { --lg-c: var(--lp-t); width: min(1180px, 96%); height: 74%; left: 50%; top: 13%; margin-left: max(-590px, -48%); }
+/* The alcove: the hero's arch again, very pale, tone on tone, standing behind a section's heading and content, so the
+   ground has a shape and a depth of its own where the margins are too narrow for the pools. Still; it fades out
+   before the band's foot. `arch="centre"` or `arch="right"` on LivingGround; laptops only (on a phone the content
+   covers it). */
+.lg-arch { display: none; }
+@media (min-width: 1100px) {
+  .lg-arch { position: absolute; display: block; left: 50%; top: clamp(24px, 4%, 48px); width: min(1240px, 80%); height: 92%; margin-left: calc(min(1240px, 80%) / -2); border-radius: 9999px 9999px 0 0;
+    background: linear-gradient(180deg, var(--la-hi) 0%, var(--la-lo) 46%, transparent 92%); }
+  .lg-arch::before { content: ''; position: absolute; inset: 34px 34px 0; border-radius: inherit; background: linear-gradient(180deg, var(--la-in) 0%, transparent 60%); }
+  .lg-arch[data-at="right"] { left: auto; right: -9%; margin-left: 0; width: min(1180px, 74%); }
+  .va-living { --la-hi: rgb(214 190 168 / 0.30); --la-lo: rgb(226 206 188 / 0.20); --la-in: rgb(255 255 255 / 0.42); }
+  .band--blush > .va-living { --la-hi: rgb(255 255 255 / 0.50); --la-lo: rgb(255 255 255 / 0.30); --la-in: rgb(226 178 166 / 0.16); }
+  [data-theme="night"] .va-living { --la-hi: rgb(157 178 230 / 0.085); --la-lo: rgb(157 178 230 / 0.05); --la-in: rgb(8 11 29 / 0.22); }
+  [data-theme="night"] .band--blush > .va-living { --la-hi: rgb(235 167 156 / 0.085); --la-lo: rgb(235 167 156 / 0.045); --la-in: rgb(20 18 40 / 0.20); }
+}
 .va-living[data-mirror] .lg-pool--1 { left: auto; right: calc(var(--lm) / 2 - 310px); }
 .va-living[data-mirror] .lg-pool--2 { right: auto; left: calc(var(--lm) / 2 - 310px); }
 /* (The margin art plates were retired on 16 Dec 2026, chunk 05 §6.5; the pools above stay.) */

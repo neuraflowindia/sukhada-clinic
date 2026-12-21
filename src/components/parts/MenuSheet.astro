@@ -1,18 +1,19 @@
 ---
-/* MenuSheet — the phone (and tablet) menu: everything one thumb away, in site map §5's order:
-     1 the language (English · Hinglish · हिंदी)
+/* MenuSheet — the menu, on every screen: everything one thumb away, in site map §5's order:
+     1 phones: the language (English · Hinglish · हिंदी) and the text size (wider screens have both in the sticky bar,
+       and each switch stands in one place only)
      2 today's line (open: each doctor's time; closed: when it opens; the emergency numbers are in row 6)
-     3 the two doors (General medicine, Women's health) as large rows with their small plates; each opens in place to
+     3 the two doors (Internal medicine, Women's health) as large rows with their small plates; each opens in place to
        show its care pages (each door is one doctor's, D-043)
      4 Our doctors: one row per doctor with a small round frame (to each doctor's page)
      5 Timings (Home's week calendar) · Check-ups, tests and vaccines · Visit us · Questions (Home's questions) ·
        Health library
      6 In an emergency (always), with 112 and the ambulance number
-     7 Text size (and Sound while switched on); Day | Night is in the header itself
+     7 Sound, while switched on; sun | moon is in the bar itself
      8 pinned at the foot: Call · WhatsApp · Book a visit
    A modal <dialog> (focus stays inside, Esc and a press on the dim area close it, focus returns to Menu). It opens from
    the Menu button with no script where the browser has invoker commands (command="show-modal"); parts.ts does the same
-   elsewhere. Phones: a full-height sheet from the bottom; tablets: a 480 px panel at the right. Its inner list may
+   elsewhere. Phones: a full-height sheet from the bottom; wider screens: a 480 px panel at the right. Its inner list may
    scroll (allowed inside an opened sheet). Every row follows its switch; nothing is hidden with CSS. */
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -42,11 +43,10 @@ const book = bookControl(site);
 const checkUps = checkUpsTitle(site);
 const doors = roles.map((r) => {
   const door = site.care.doors.find((d) => d.id === DOOR_OF_ROLE[r])!;
-  return { id: door.id, who: doctorName(site, r), plate: door.plates[0], title: door.title[lang], pages: carePagesFor(site, door.id) };
+  return { id: door.id, who: doctorName(site, r), plate: door.plates[0], title: door.menu[lang], pages: carePagesFor(site, door.id) };
 });
 const home = site.routes.path('home', lang);
 const homeAt = (id: string) => (current === 'home' ? `#${id}` : `${home}#${id}`);
-const hasDisplay = !!(s.textSize || s.sound);
 const em = site.practice.emergency;
 ---
 <dialog class="sf-sheet" id="sf-menu" aria-labelledby="sf-menu-h" closedby="any" data-sf-sheet>
@@ -61,7 +61,10 @@ const em = site.practice.emergency;
 
     <div class="sf-sheet-body" data-sf-sheet-body>
       <Lazy>
-      <LanguageSwitch site={site} variant="seg" size="sm" full class="sf-sheet-lang" />
+      <div class="sf-sheet-set">
+        <LanguageSwitch site={site} variant="seg" size="sm" full class="sf-sheet-lang" />
+        <DisplaySettings site={site} layout="rows" only="size" />
+      </div>
 
       <StatusCapsule site={site} line="topLine" variant="capsule" class="sf-sheet-status" />
 
@@ -118,7 +121,7 @@ const em = site.practice.emergency;
         </p>
       </div>
 
-      {hasDisplay && <DisplaySettings site={site} layout="rows" />}
+      {s.sound && <DisplaySettings site={site} layout="rows" only="sound" />}
       </Lazy>
     </div>
 
@@ -131,7 +134,7 @@ const em = site.practice.emergency;
 </dialog>
 
 <style is:global>
-  /* the sheet: phones from the bottom, full height; tablets a 480 px panel at the right */
+  /* the sheet: phones from the bottom, full height; wider screens a 480 px panel at the right */
   .sf-sheet { padding: 0; margin: 0; border: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; overflow: visible;
     position: fixed; inset: 12px 0 0 0; width: 100%; height: auto;
     opacity: 1; translate: 0 0; transition: opacity 320ms var(--ease-out), translate 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
@@ -151,10 +154,11 @@ const em = site.practice.emergency;
     box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); }
   .sf-sheet-x:hover { color: var(--vein); }
   .sf-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 20px; display: grid; align-content: start; grid-auto-rows: max-content; gap: 18px; }
+  .sf-sheet-set { display: grid; gap: 6px; }
   /* the status pill takes the row's width, so a wrapped line grows the row (craft M2) */
   .sf-sheet-status { justify-self: stretch; align-self: start; min-width: 0; height: auto; align-items: flex-start; padding-block: 8px; border-radius: var(--r-md); }
   .sf-sheet-status .va-status-t { min-width: 0; text-wrap: pretty; }
-  .sf-sheet-status .va-dot { margin-top: 6px; }
+  .sf-sheet-status .va-dot { margin-top: calc((1lh - 8px) / 2); }
 
   .sf-sheet-nav { display: grid; gap: 18px; }
   .sf-sheet-doors, .sf-sheet-docs, .sf-sheet-links, .sf-sheet-sub { margin: 0; padding: 0; list-style: none; }
@@ -205,6 +209,7 @@ const em = site.practice.emergency;
   .sf-sheet-foot > .va-btn:only-child { grid-column: 1 / -1; }
 
   @media (min-width: 721px) {
+    .sf-sheet-set { display: none; }
     .sf-sheet { inset: 16px 16px 16px auto; width: min(480px, calc(100vw - 32px)); }
     .sf-sheet:not([open]) { translate: 40px 0; }
     @starting-style { .sf-sheet[open] { translate: 40px 0; } }
@@ -212,5 +217,4 @@ const em = site.practice.emergency;
     .sf-sheet-panel { border-radius: var(--r-xl); }
     @supports (corner-shape: squircle) { .sf-sheet-panel { border-radius: 48px; } }
   }
-  @media (min-width: 1360px) { html:not([data-text-size="large"]) .sf-sheet { display: none; } }
 </style>

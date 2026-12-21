@@ -1,13 +1,19 @@
 ---
 /* Home section 4 — "Timings" (chunk 05 plan §7, row 4; §7.4; D-047): when the doctors are here, as a week board.
-   Sky ground with its living light; the H2, then the board (parts/WeekCalendar.astro), nothing else (D-046: no line
+   Sky ground; the H2, then the board (parts/WeekCalendar.astro), nothing else (D-046: no line
    under the heading). The board's entrance is timeline K; the heading reveals like every section title.
    Switches: with no doctor shown the section draws nothing; everything else is the board's (show.<role>, booking,
-   openNow). The header's "Timings" link lands here (#timings). */
+   openNow). The header's "Timings" link lands here (#timings).
+   Its light (chunk 06 plan §5; the section's one light layer, so it stands in place of the drifting pools): one very
+   soft band of daylight where the sun is over the clinic at this hour: from the left and warm in the morning, upright
+   and clear at noon, from the right and warm before sunset, a faint cool moon glow at night (./daylight.ts). It breathes
+   by 6% of opacity over 20 s and otherwise stands; it moves with the hour, once a minute, too slowly to see. By day it is
+   lighter than the ground and by night it keeps clear of the heading, so no word loses contrast. It rests off-screen
+   and on a hidden tab (scripts/living-light.ts), and stands still on the lite tier and under reduced motion. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { shownRoles } from '../../lib/switches.ts';
-import LivingGround from '../parts/LivingGround.astro';
 import WeekCalendar from '../parts/WeekCalendar.astro';
+import { daylight } from './daylight.ts';
 
 interface Props {
   site: SiteState;
@@ -18,7 +24,10 @@ const title = site.rich('home:timings.title');
 ---
 {shown && (
   <section class="va-section va-band band--sky tm" id="timings" aria-labelledby="tm-title">
-    <LivingGround site={site} />
+    <div class="va-living tm-light" aria-hidden="true" data-tick={site.clockPayload.fixedAt ? undefined : 'daylight'} style={daylight(site.now)}>
+      <i class="tm-ray tm-ray--sun"></i>
+      <i class="tm-ray tm-ray--moon"></i>
+    </div>
     <div class="tm-wrap">
       <h2 class="t-h1 tm-title" id="tm-title" data-reveal="head">
         {title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}
@@ -28,7 +37,34 @@ const title = site.rich('home:timings.title');
   </section>
 )}
 
+<script>
+  /* the band follows the clinic's hour (a cached page is put right at once, then once a minute) */
+  import { registerClock } from '../../scripts/clock-hook';
+  import { daylight } from './daylight';
+  if (document.querySelector('[data-tick="daylight"]')) registerClock('daylight', (el, now) => { el.style.cssText = daylight(now); });
+</script>
+
 <style is:global>
+  /* ---------- the light: a tall soft band, leaning with the sun; the colours are the site's own warm and cool tints ---------- */
+  .tm-light { --tm-warm: color-mix(in oklab, var(--nerve-tint) 62%, var(--paper)); --tm-clear: var(--paper); --tm-moon: color-mix(in oklab, var(--vein-tint) 30%, var(--paper));
+    --tm-warm-a: 0.86; --tm-clear-a: 0.62; --tm-moon-a: 0.5;
+    /* the light fades in below the section's top edge, where the sheet above meets it, so it never starts at a line */
+    -webkit-mask-image: linear-gradient(transparent, #000 180px); mask-image: linear-gradient(transparent, #000 180px); }
+  [data-theme="night"] .tm-light { --tm-warm: var(--nerve); --tm-clear: var(--vein-light); --tm-moon: var(--vein-light);
+    --tm-warm-a: 0.11; --tm-clear-a: 0.13; --tm-moon-a: 0.12; }
+  .tm-ray { position: absolute; display: block; left: calc(var(--sun-x) * 100%); top: -30%; width: max(300px, 44%); height: 160%; translate: -50% 0; rotate: calc(var(--sun-tilt) * 1deg);
+    animation: tm-breath 20s var(--ease-inout) infinite both paused; }
+  .va-living[data-live="on"] > .tm-ray { animation-play-state: running; }
+  /* the sun's band: warm and clear share one shape, their shares set by the hour */
+  .tm-ray--sun { background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--tm-warm) calc(var(--sun-warm) * var(--tm-warm-a) * 36%), transparent) 26%, color-mix(in srgb, var(--tm-warm) calc(var(--sun-warm) * var(--tm-warm-a) * 100%), transparent) 50%, color-mix(in srgb, var(--tm-warm) calc(var(--sun-warm) * var(--tm-warm-a) * 36%), transparent) 74%, transparent),
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--tm-clear) calc(var(--sun-clear) * var(--tm-clear-a) * 36%), transparent) 26%, color-mix(in srgb, var(--tm-clear) calc(var(--sun-clear) * var(--tm-clear-a) * 100%), transparent) 50%, color-mix(in srgb, var(--tm-clear) calc(var(--sun-clear) * var(--tm-clear-a) * 36%), transparent) 74%, transparent); }
+  /* the moon's: a wide glow from above, no beam */
+  .tm-ray--moon { width: max(420px, 62%); rotate: none; top: -55%; height: 130%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tm-moon) calc(var(--sun-moon) * var(--tm-moon-a) * 100%), transparent), color-mix(in srgb, var(--tm-moon) calc(var(--sun-moon) * var(--tm-moon-a) * 45%), transparent) 50%, transparent); }
+  @keyframes tm-breath { 0%, 100% { opacity: 1; } 50% { opacity: 0.94; } }
+  html[data-motion="reduce"] .tm-ray, html[data-tier="lite"] .tm-ray { animation: none; }
+
   .tm-wrap { width: min(var(--content), 100% - 96px); margin-inline: auto; }
   .tm-title { margin-bottom: 48px; }
   .tm-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }

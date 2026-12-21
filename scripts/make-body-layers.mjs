@@ -515,7 +515,7 @@ const meta = {
     for (const o of organs) low = Math.max(low, o.box[3]);
     return +Math.min(0.97, (low + 0.012 * H) / H).toFixed(3);
   })(),
-  phoneCrop: { x: fx((cx0 + cx1 + 1) / 2 - 0.2953 * W), y: 0, w: 0.5906, h: 0.84 },   // 72% of chunk 04's 840 px crop
+  phoneCrop: { x: fx((cx0 + cx1 + 1) / 2 - 0.4 * W), y: 0, w: 0.8, h: 0.97 },   // the whole figure with its arms and hands, less the empty sides
   labels: Object.fromEntries(organs.map((o) => [o.name, { doctor: o.doctor, centre: { x: fx(o.centroid[0]), y: fy(o.centroid[1]) }, ...anchors(o) }])),
   layers: ['body-bare.png', 'body-organs.png', 'body-arteries.png', 'body-veins.png'],
 };

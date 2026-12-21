@@ -181,9 +181,8 @@ const sitemap = [
     ['/doctors', 'T3', 'doctors'],
     ['/doctors/physician', 'T2', 'doctor:physician'],
     ['/doctors/gynaecologist', 'T2', 'doctor:gynaecologist'],
-    ['/general-medicine', 'T4', 'door:general'],
+    ['/internal-medicine', 'T4', 'door:general'],
     ['/womens-health', 'T4', 'door:women'],
-    ...care.pages.map((p) => [p.path, 'T5', `care:${p.id}`]),
     ['/check-ups', 'T6', 'checkUps'],
     ['/visit', 'T6', 'visit'],
     ['/emergency', 'T6', 'emergency'],
@@ -201,7 +200,7 @@ for (const [p, t, key] of sitemap) {
     for (const [lang, prefix] of [['en', ''], ['hinglish', '/hinglish'], ['hi', '/hi']]) {
         const path = p === '/' ? prefix || '/' : `${prefix}${p}`;
         const row = expectRoute(path, `${t} ${key} (${lang})`);
-        if (p === '/' || p === '/care/pcos' || p === '/book')
+        if (p === '/' || p === '/womens-health' || p === '/book')
             routeRows.push(row);
         resolved++;
     }
@@ -213,26 +212,26 @@ routeRows.push(expectRoute('/about', '→ /doctors (301)'));
 routeRows.push(expectRoute('/appointments', '→ /book (301)'));
 routeRows.push(expectRoute('/dr-arjun', '→ /doctors/physician (301)'));
 routeRows.push(expectRoute('/hinglish/dr-meera', '→ /hinglish/doctors/gynaecologist (301)'));
-routeRows.push(expectRoute('/womens-health/pcos', '→ /care/pcos (301)'));
-routeRows.push(expectRoute('/general-medicine/thyroid', '→ /care/thyroid (301)'));
+routeRows.push(expectRoute('/womens-health/pcos', '→ /womens-health#pcos (301)'));
+routeRows.push(expectRoute('/hi/internal-medicine/thyroid', '→ /hi/internal-medicine#thyroid (301)'));
+routeRows.push(expectRoute('/general-medicine', '404 unknown (en)'));
 routeRows.push(expectRoute('/care-we-share', '404 unknown (en)'));
 routeRows.push(expectRoute('/together', '404 unknown (en)'));
 routeRows.push(expectRoute('/family-medicine', '404 unknown (en)'));
 routeRows.push(expectRoute('/Visit/', '→ /visit (301)'));
 routeRows.push(expectRoute('/no-such-page', '404 unknown (en)'));
 routeRows.push(expectRoute('/hi/no-such-page', '404 unknown (hi)'));
-routeRows.push(expectRoute('/care/no-such-care', '404 unknown (en)'));
+routeRows.push(expectRoute('/womens-health/no-such-problem', '404 unknown (en)'));
+routeRows.push(expectRoute('/care/pcos', '404 unknown (en)'));
 routeRows.push(expectRoute('/en', '404 unknown (en)'));
 routeRows.push(expectRoute('/_review', 'dev review', defaults, true));
 routeRows.push(expectRoute('/_review', '404 unknown (en)', defaults, false));
 const off = (k) => deriveSwitches({ ...catalogue.defaults, ...k });
 routeRows.push(expectRoute('/book', '404 bookingOff (en)', off({ booking: false })));
-routeRows.push(expectRoute('/care/diabetes', '404 careOff (en)', off({ 'care.diabetes': false })));
 routeRows.push(expectRoute('/doctors/gynaecologist', '404 doctorOff (en)', off({ 'show.gynaecologist': false })));
 routeRows.push(expectRoute('/womens-health', '404 doctorOff (en)', off({ 'show.gynaecologist': false })));
-routeRows.push(expectRoute('/care/pcos', 'T5 care:pcos (en)', off({ 'show.physician': false })));
-routeRows.push(expectRoute('/care/pcos', '404 doctorOff (en)', off({ 'show.gynaecologist': false })));
-routeRows.push(expectRoute('/care/thyroid', '404 doctorOff (en)', off({ 'show.physician': false })));
+routeRows.push(expectRoute('/womens-health', 'T4 door:women (en)', off({ 'show.physician': false })));
+routeRows.push(expectRoute('/internal-medicine', '404 doctorOff (en)', off({ 'show.physician': false })));
 routeRows.push(expectRoute('/hi/visit', '→ /visit (302)', off({ 'lang.hindi': false })));
 routeRows.push(expectRoute('/health-library', '404 sectionOff (en)', off({ library: false })));
 routeRows.push(expectRoute('/check-ups', '404 sectionOff (en)', off({ packages: false, vaccines: false, homeCollection: false })));

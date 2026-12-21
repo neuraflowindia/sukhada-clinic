@@ -1,11 +1,14 @@
 ---
-/* LanguageSwitch — "English · Hinglish · हिंदी" (site map §4, §5, §6). The address decides the language, so every item
+/* LanguageSwitch — the language choice (site map §4, §5, §6; D-067). The address decides the language, so every item
    is a real link to the same page in that language (routes.ts alternates); a language the practice has switched off
    (`lang.hinglish`, `lang.hindi`) is not drawn. Each name is written in its own script and marked with its language.
+   On a press the link takes the reader's place along (parts.ts: the #id of the section in view).
    Props:
      site     the SiteState
-     variant  'text'  (default) the top line's plain links with dots between, the current one underlined in vein
-              'seg'   the segmented track (footer, phone menu): the ui Segmented with links
+     variant  'bar'  (default) the sticky bar: EN | Hing | हि in the switches' shared look (.sf-sw, ThemeSwitch.astro); the
+                     full name is each link's accessible name. The raised face glides to the new language as the next
+                     page opens (a named view transition; browsers without it simply show it there)
+              'seg'  the segmented track with the full names (footer, phone menu): the ui Segmented with links
      size     for 'seg': 'md' | 'sm' (default)
      full     for 'seg': stretch across its row (phone menu) */
 import Segmented from '../ui/Segmented.astro';
@@ -15,21 +18,25 @@ import type { Lang } from '../../lib/types.ts';
 
 interface Props {
   site: SiteState;
-  variant?: 'text' | 'seg';
+  variant?: 'bar' | 'seg';
   size?: 'md' | 'sm';
   full?: boolean;
   class?: string;
 }
-const { site, variant = 'text', size = 'sm', full = false, class: cls } = Astro.props;
+const { site, variant = 'bar', size = 'sm', full = false, class: cls } = Astro.props;
+/* the short names, always in their own script (like LANG_META's labels, the same on every page) */
+const SHORT: Record<Lang, string> = { en: 'EN', hinglish: 'Hing', hi: 'हि' };
 const alternates = site.routes.alternates(site.englishPath);
 const items = (Object.keys(alternates) as Lang[]).map((l) => ({
   lang: l,
   label: LANG_META[l].label,
+  short: SHORT[l],
   href: alternates[l]!,
   htmlLang: LANG_META[l].htmlLang,
   current: l === site.lang,
 }));
 const label = site.t('nav.language');
+const at = Math.max(0, items.findIndex((i) => i.current));
 ---
 {items.length > 1 && (variant === 'seg' ? (
   <Segmented
@@ -39,11 +46,12 @@ const label = site.t('nav.language');
     items={items.map((i) => ({ label: i.label, href: i.href, lang: i.htmlLang, current: i.current }))}
   />
 ) : (
-  <nav class:list={['sf-lang', cls]} aria-label={label}>
+  <nav class:list={['sf-sw', 'sf-lang', cls]} aria-label={label} style={`--at:${at}`}>
+    <span class="sf-sw-face" aria-hidden="true"></span>
     <ul role="list">
       {items.map((i) => (
         <li>
-          <a href={i.href} hreflang={i.htmlLang} lang={i.htmlLang} aria-current={i.current ? 'page' : undefined}>{i.label}</a>
+          <a class="sf-sw-i" href={i.href} hreflang={i.htmlLang} lang={i.htmlLang} aria-label={i.label} title={i.label} aria-current={i.current ? 'page' : undefined}>{i.short}</a>
         </li>
       ))}
     </ul>
@@ -51,15 +59,16 @@ const label = site.t('nav.language');
 ))}
 
 <style is:global>
-  .sf-lang ul { display: flex; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; }
-  .sf-lang li { display: flex; align-items: center; }
-  .sf-lang li + li::before { content: '·'; color: var(--ink-muted); padding: 0 2px; }
-  .sf-lang a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px; border-radius: var(--r-xs);
-    color: var(--ink-soft); font-size: var(--fs-small); font-weight: 600; text-decoration: underline 2px transparent; text-underline-offset: 6px;
-    transition: color var(--dur-2) var(--ease-out), text-decoration-color var(--dur-2) var(--ease-out); }
-  .sf-lang a:hover { color: var(--ink); text-decoration-color: color-mix(in oklab, var(--vein) 45%, transparent); }
-  .sf-lang a[aria-current="page"] { color: var(--ink); text-decoration-color: var(--vein); }
-  .sf-lang a:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); font-size: max(var(--fs-label-hi), var(--fs-small)); }
+  .sf-sw.sf-lang { display: inline-flex; --sw-w: 50px; }   /* one tap for every reader: the language never folds away while the bar shows it */
+  .sf-lang ul { position: relative; z-index: 1; display: flex; margin: 0; padding: 0; list-style: none; }
+  .sf-lang li { display: flex; }
+  .sf-lang .sf-sw-i:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: 1.3; }
+  /* from one language's page to the next, the face glides: pill, face and words are carried over as three layers in
+     their painting order (not during a Day / Night change, nor behind an open menu, where they would stand on top) */
+  html:not(.is-theme-swap):not(:has(.sf-sheet[open])) .sf-lang { view-transition-name: sf-lang; }
+  html:not(.is-theme-swap):not(:has(.sf-sheet[open])) .sf-lang > .sf-sw-face { view-transition-name: sf-lang-face; }
+  html:not(.is-theme-swap):not(:has(.sf-sheet[open])) .sf-lang > ul { view-transition-name: sf-lang-words; }
+  ::view-transition-group(sf-lang-face) { animation-duration: 260ms; animation-timing-function: var(--ease-inout); }
   .sf-lang-seg--full { display: flex; width: 100%; }
   .sf-lang-seg--full .va-seg-i { flex: 1 1 0; padding-inline: 8px; }
 </style>

@@ -1,17 +1,16 @@
 ---
-/* TopLine — the thin line above the header on laptops (36 px; website plan §3.1, site map §4, chunk 03 §4).
+/* TopLine — the thin line above the sticky bar on laptops (36 px; website plan §3.1, site map §4, D-067): what is about
+   today. It scrolls away; the language, sun | moon and A | A+ stand in the sticky bar.
    Left: today's open-now line, drawn by the server from site.clock and kept current by the one clock (data-clock);
    while closed it reads "Closed now · opens 9:30 am tomorrow" with no emergency clause (the right side carries it).
    With `openNow` off: each doctor's plain weekly timings, still and neutral.
-   Right: "Emergency? Call 112" (to the emergency page; always on), the language switch, the Day | Night switch
-   (parts/ThemeSwitch.astro, D-044: always in view), then Text size A · A+ and, only while the practice has switched
-   sound on, the speaker button (parts/DisplaySettings.astro). The controls need the script (.js-only).
-   Not shown below 900 px (the status sits in the hero and the menu; Day | Night moves into the header). */
+   Right: "Emergency? Call 112" (to the emergency page; always on), and the clinic's number in full wherever the bar
+   below shows it as an icon (--sf-top-num, SiteHeader.astro), so the number is read once, never twice (900–1023 px: the icon
+   alone, because the open-now line needs the room).
+   Not shown below 900 px (the status sits in the hero and the menu). */
 import StatusCapsule from '../ui/StatusCapsule.astro';
 import Icon from '../ui/Icon.astro';
-import LanguageSwitch from './LanguageSwitch.astro';
-import DisplaySettings from './DisplaySettings.astro';
-import ThemeSwitch from './ThemeSwitch.astro';
+import { bookControl, telHref } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 interface Props {
@@ -19,29 +18,34 @@ interface Props {
 }
 const { site } = Astro.props;
 const emergencyHref = site.routes.path('emergency', site.lang);
+const phone = site.practice.clinic.phone.display;
+/* with booking off the bar's own button carries the number */
+const showPhone = site.switches.call && bookControl(site)?.kind !== 'call';
 ---
 <div class="sf-top">
   <div class="sf-top-in">
     <StatusCapsule site={site} line="topLine" variant="inline" class="sf-top-status" />
     <div class="sf-top-end">
       <a class="sf-top-sos" href={emergencyHref}><Icon name="alert" size="sm" />{site.t('emergency.short')}</a>
-      <LanguageSwitch site={site} />
-      <ThemeSwitch site={site} variant="bar" />
-      <DisplaySettings site={site} layout="bar" />
+      {showPhone && (
+        <a class="sf-top-tel" href={telHref(site)} aria-label={site.t('actions.callNumber', { phone })}><Icon name="phone" size="sm" /><span class="t-num">{phone}</span></a>
+      )}
     </div>
   </div>
 </div>
 
 <style is:global>
   .sf-top { position: relative; z-index: calc(var(--z-sticky) + 1); height: 36px; border-bottom: 1px solid var(--divider); }
-  .sf-top-in { box-sizing: content-box; max-width: var(--content); height: 100%; margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .sf-top-in { box-sizing: content-box; max-width: calc(var(--sf-bar) - 40px); height: 100%; margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .sf-top-status { min-width: 0; font-size: var(--fs-small); white-space: nowrap; overflow: hidden; }
   .sf-top-status .va-status-t { overflow: hidden; text-overflow: ellipsis; }
-  .sf-top-end { display: flex; align-items: center; gap: 14px; flex: none; }
-  .sf-top-sos { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; border-radius: var(--r-xs);
-    color: var(--artery-text); font-size: var(--fs-small); font-weight: 650; text-decoration: underline 1.5px transparent; text-underline-offset: 0.22em;
+  .sf-top-end { display: flex; align-items: center; gap: 20px; flex: none; }
+  .sf-top-end a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; border-radius: var(--r-xs);
+    font-size: var(--fs-small); font-weight: 650; text-decoration: underline 1.5px transparent; text-underline-offset: 0.22em;
     transition: text-decoration-color var(--dur-2) var(--ease-out); white-space: nowrap; }
-  .sf-top-sos:hover { text-decoration-color: currentColor; }
-  .sf-top-sos svg { width: 18px; height: 18px; }
+  .sf-top-end a:hover { text-decoration-color: currentColor; }
+  .sf-top-end svg { width: 18px; height: 18px; }
+  .sf-top-end > .sf-top-sos { color: var(--artery-text); }
+  .sf-top-end > .sf-top-tel { display: var(--sf-top-num, inline-flex); color: var(--vein); }
   @media (max-width: 899px) { .sf-top { display: none; } }
 </style>

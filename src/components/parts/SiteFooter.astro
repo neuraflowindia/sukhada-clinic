@@ -2,25 +2,22 @@
 /* SiteFooter — the deep closing sheet of every page (chunk 04 §6.8 and §8 row 9; site map §6; chunk 05 §6.6).
    A sheet of the footer colour (#161C2C; by night the darkest place on the night page, its curved top edge catching a
    faint cool rim light) rises over the page with a curved top edge (parts/Seam.astro, to="footer"); nothing is drawn
-   along it (no decorative line art, D-045). Across its lower part the clinic's name is set very large and faint as a watermark (adapted
-   from the factory's oversized watermark footer: 0004-selected-factory-assets/00003-selected-animations/
-   000001-oversized-watermark-footer; the source's 15vw DM Sans light uppercase in #1a1a1a at 3.5% becomes the site's
-   display face in the footer's light ink at 5%, sized to the name so it spans the sheet without clipping words).
+   along it (no decorative line art, D-045). The page ends with the sheet's last row: 48 px under it on laptops, 32 px and
+   the phone action bar's room on phones, and nothing below (chunk 06, N9).
    Light text at 7:1 or more on the sheet (the deep field's values: ink 15.5:1, soft 11.3:1, links 10.9:1).
    Top: the mark and "Sukhada Clinic" with the area under it; the emergency sentence (its one place on the site), its
    numbers the call links.
    Four short columns on laptops, two on phones:
      Visit us         the address in two lines; Directions, phone, WhatsApp, email
-     Care             General medicine, Women's health, Pregnancy care, Diabetes care, Check-ups
+     Care             Internal medicine and diabetes, Women's health, Pregnancy care, Diabetes care, Check-ups
      The practice     Our doctors · each doctor · Visit us and fees · Questions · Health library · In an emergency
      Get in touch     Book a visit · My booking · Our reviews on Google
    (the language switch sits in the bottom row, beside the legal links, so it fits the two phone columns)
    Small print: each doctor's registration; the scan-law line with the PC&PNDT registration (only while scans are
    done at the clinic, `ultrasound`); the legal links; "© 2026 …" (one line). No maker's name or credit of any kind.
-   Entrance (moving-words rule (a)): only the background layer moves: the curved edge rises 24 px over 600 ms, and the
-   watermark rises a further 24 px and fades in as the footer arrives (both tied to the scroll where the browser can;
-   motion.css [data-scroll-rise], a single 600 ms play elsewhere; in place under reduced motion); the words are
-   visible from the first frame. Every item follows its switch; nothing is hidden with CSS. */
+   Entrance (moving-words rule (a)): only the curved edge moves: it opens from flatter to its full curve as it crosses the
+   screen (parts/Seam.astro, lift; at rest where the browser has no scroll-driven animation and under reduced motion). The
+   sheet itself never shifts, so it always ends where the page ends; the words are visible from the first frame. Every item follows its switch; nothing is hidden with CSS. */
 import Icon from '../ui/Icon.astro';
 import Mark from '../ui/Mark.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
@@ -85,10 +82,9 @@ const sos: Array<{ text: string; tel?: string }> = [];
 }
 ---
 <footer class="sf-foot va-footer-sheet" aria-labelledby="sf-foot-h">
-  <div class="sf-foot-ground" aria-hidden="true" data-scroll-rise>
-    <Seam to="footer" class="sf-foot-edge" />
+  <div class="sf-foot-ground" aria-hidden="true">
+    <Seam to="footer" lift class="sf-foot-edge" />
     <LivingGround />
-    <div class="sf-foot-wm-box"><p class="sf-foot-wm" lang={lang === 'hinglish' ? 'en' : lang} data-scroll-rise>{c.name[lang]}</p></div>
   </div>
   <div class="sf-foot-in band--deep">
     <div class="sf-foot-top">
@@ -162,31 +158,18 @@ const sos: Array<{ text: string; tel?: string }> = [];
   /* the footer box starts where the curve meets the screen edges; the curve itself rises above it, over the bottom
      padding of the page's last section (no content-visibility here: its paint containment would clip the edge) */
   .sf-foot { position: relative; z-index: 1; isolation: isolate; padding: calc(var(--section-pad) * 0.75) var(--gutter) 0; color: var(--footer-ink); }
-  /* the background layer: the sheet, its living light and the watermark (the only part that moves) */
+  /* the background layer: the sheet and its living light; its edge is the only part that moves. By night the sheet is
+     the darkest place on the page, and its curved edge takes the seams' faint cool rim light */
   .sf-foot-ground { position: absolute; inset: 0; z-index: -1; isolation: isolate; overflow: visible;
     background-color: var(--footer-sheet); background-image: url("/textures/grain-deep.webp"); background-size: var(--grain-size) var(--grain-size); }
   .sf-foot-ground .va-living { overflow: hidden; }
   .sf-foot .sf-foot-edge { position: absolute; left: 0; right: 0; top: calc(-1 * (var(--drop) + var(--room)) + 1px); margin: 0; }
-  /* night: the sheet is the darkest place on the page; its curved top edge takes the seams' faint cool rim light */
-  .sf-foot-wm-box { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  .sf-foot-wm { position: absolute; left: 0; right: 0; bottom: -0.16em; margin: 0; overflow: hidden; text-align: center; white-space: nowrap; pointer-events: none; user-select: none;
-    font-family: var(--font-display); font-weight: 300; font-size: clamp(56px, 11.5vw, 248px); line-height: 1; letter-spacing: -0.02em;
-    color: var(--footer-ink); opacity: 0.05; }
-  /* the watermark's arrival: a further 24 px rise and a fade from nothing, tied to the scroll (motion.css raises it;
-     this adds the fade); one 600 ms play where scroll timelines are missing; in place under reduced motion */
-  html[data-js="on"]:not([data-motion="reduce"]) .sf-foot-wm[data-scroll-rise]:not(.is-rise) { opacity: 0; }
-  html[data-js="on"]:not([data-motion="reduce"]) .sf-foot-wm[data-scroll-rise].is-rise { opacity: 0.05; transition: transform 600ms var(--ease-out), opacity 600ms var(--ease-out); }
-  @supports (animation-timeline: view()) {
-    html[data-js="on"]:not([data-motion="reduce"]) .sf-foot-wm[data-scroll-rise] { opacity: 0.05; animation: sf-wm-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
-  }
-  @keyframes sf-wm-rise { from { transform: translate3d(0, 24px, 0); opacity: 0; } to { transform: none; opacity: 0.05; } }
-  .sf-foot-wm:lang(hi) { font-size: clamp(48px, 9.5vw, 208px); bottom: -0.06em; }
 
   /* the words: the deep field's values (band--deep) without its own background; light text ≥ 7:1 on the sheet */
   .sf-foot-in.band--deep { background: none; box-shadow: none;
     --ink: var(--footer-ink); --ink-soft: var(--footer-ink-soft); --line: var(--footer-line); --divider: var(--footer-line); }
   .sf-foot-in { position: relative; max-width: var(--content); margin: 0 auto; display: grid; gap: var(--s-9);
-    padding-bottom: clamp(96px, 13vw, 260px); }
+    padding-bottom: var(--s-9); }
 
   .sf-foot-top { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: var(--s-6) var(--s-9); align-items: center; }
   .sf-foot-brand { display: flex; align-items: center; gap: 16px; }
@@ -199,7 +182,7 @@ const sos: Array<{ text: string; tel?: string }> = [];
   .sf-foot-sos a { color: #F2C4BC; font-weight: 700; white-space: nowrap; text-decoration: underline 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 50%, transparent); border-radius: 2px; }
   .sf-foot-sos a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2.5px; }
 
-  .sf-foot-cols { display: grid; grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 3fr)); gap: var(--s-9) var(--s-8); align-items: start; padding-top: var(--s-9); border-top: 1px solid var(--divider); }
+  .sf-foot-cols { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: var(--s-9) var(--s-7); align-items: start; padding-top: var(--s-9); border-top: 1px solid var(--divider); }
   .sf-foot-col { min-width: 0; }
   .sf-foot-h { margin: 0 0 14px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.22; font-variation-settings: 'opsz' 24; color: var(--ink); }
   .sf-foot-addr { display: grid; gap: 2px; font-style: normal; color: var(--ink); font-size: var(--fs-body); line-height: 1.5; max-width: 34ch; margin-bottom: 10px; }
@@ -239,11 +222,11 @@ const sos: Array<{ text: string; tel?: string }> = [];
   @media (max-width: 1100px) {
     .sf-foot-top { grid-template-columns: minmax(0, 1fr); }
     .sf-foot-sos { justify-self: stretch; }
-    .sf-foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sf-foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
   }
   @media (max-width: 720px) {
     .sf-foot { padding: var(--section-pad) 20px calc(var(--bar-h, 56px) + env(safe-area-inset-bottom)); }
-    .sf-foot-in { gap: var(--s-7); padding-bottom: 72px; }
+    .sf-foot-in { gap: var(--s-7); padding-bottom: var(--s-7); }
     .sf-foot-sos { padding: 14px 16px; border-radius: var(--r-md); font-size: var(--fs-small); align-items: start; }
     .sf-foot-cols { gap: 28px 20px; padding-top: var(--s-6); }
     .sf-foot-h { margin-bottom: 6px; }

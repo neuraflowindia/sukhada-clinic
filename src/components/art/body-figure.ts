@@ -53,8 +53,9 @@ export interface SideLayout {
 const TAN30 = Math.tan(Math.PI / 6);
 /** the slope a lifted column aims for (a hair under 30°, so no chip has to step out of line) */
 const TAN_AIM = TAN30 * 0.97;
-/** where the chips end: Dr. Arjun's at 12% of the figure's width, Dr. Meera's from 88% (clear of the arms, on the band) */
-export const COL_A = 0.12;
+/** where the chips end: Dr. Arjun's at 7% of the figure's width (his column runs down past the hand, whose edge is at 10%),
+    Dr. Meera's from 88% (clear of the arms, on the band) */
+export const COL_A = 0.07;
 export const COL_M = 0.88;
 /** the farthest out a lifted column may step (Dr. Meera's side), in figure widths */
 const COL_M_MAX = 0.98;
@@ -223,6 +224,12 @@ const round = (n: number): number => Math.round(n * 10) / 10;
 export interface BodyFigureHandle {
   /** Lights these organs (null: none). The others ease to 80%. */
   light(organs: string[] | null): void;
+  /** Keeps these organs lit while their card is open, whatever the pointer does (null: let go). The others ease to 55%. */
+  pin(organs: string[] | null): void;
+  /** Starts the touch cue, or ends it for good (a card has been opened). */
+  cue(on: boolean): void;
+  /** The organ a finger means: the nearest organ that opens a card, by its centre, inside its box or within `reach` px. */
+  nearest(clientX: number, clientY: number, reach?: number): HTMLElement | null;
   /** One circulation light now (pointing at the heart), on the full tier. */
   flow(): void;
   /** Skips the assembly to its settled state (a mode change mid-way). */
@@ -278,6 +285,7 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
       s.setProperty('--bf-d4', `${d4}ms`);
       s.setProperty('--bf-d5', `${d5}ms`);
       s.setProperty('--bf-d5v', `${d5v}ms`);
+      if (lite()) root.dataset.asmLite = '';   // taken once: a tier change during the run must not restart it
       root.dataset.asm = 'run';
       timers.push(window.setTimeout(settle, d6));
     });
@@ -294,10 +302,56 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
 
   /* ---- organ lighting ---- */
   const organs = Array.from(root.querySelectorAll<HTMLElement>('.bf-o'));
+  let pinned: string[] = [];
   const light = (names: string[] | null): void => {
-    const set = new Set(names ?? []);
+    const set = new Set([...(names ?? []), ...pinned]);
     if (set.size) root.dataset.lit = [...set].join(' '); else delete root.dataset.lit;
     organs.forEach((o) => o.classList.toggle('is-lit', set.has(o.dataset.organ ?? '')));
+  };
+  const pin = (names: string[] | null): void => {
+    pinned = names ?? [];
+    if (pinned.length) root.dataset.pin = pinned.join(' '); else delete root.dataset.pin;
+    organs.forEach((o) => o.classList.toggle('is-pinned', pinned.includes(o.dataset.organ ?? '')));
+    light(null);
+  };
+
+  /* ---- which organ a point means ---- */
+  const hitEls = Array.from(root.querySelectorAll<HTMLElement>('.bf-hit[data-problem]'));
+  const nearest = (x: number, y: number, reach = 36): HTMLElement | null => {
+    let best: HTMLElement | null = null, least = Infinity;
+    for (const h of hitEls) {
+      const r = h.getBoundingClientRect();
+      if (!r.width) continue;
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      if ((inside || d <= reach) && d < least) { least = d; best = h; }
+    }
+    return best;
+  };
+
+  /* ---- the touch cue: at each turn of its loop the ring moves on to the next organ, which warms for a moment ---- */
+  const ring = root.querySelector<HTMLElement>('.bf-cue');
+  const round = (ring?.dataset.round ?? '').split(' ').filter(Boolean).map((s) => s.split(','));
+  let turn = 0, hintOff = 0;
+  const hint = (name: string | null): void => organs.forEach((o) => o.classList.toggle('is-hint', !!name && o.dataset.organ === name));
+  const warm = (): void => {
+    if (reduce() || !ring?.classList.contains('is-on')) return;
+    window.clearTimeout(hintOff);
+    hint(round[turn]?.[0] ?? null);
+    hintOff = window.setTimeout(() => hint(null), 1300);
+  };
+  ring?.addEventListener('animationstart', warm);
+  ring?.addEventListener('animationiteration', () => {
+    turn = (turn + 1) % round.length;
+    const [, x, y] = round[turn]!;
+    ring.style.left = `${x}%`;
+    ring.style.top = `${y}%`;
+    warm();
+  });
+  const cue = (on: boolean): void => {
+    if (!ring || !round.length) return;
+    ring.classList.toggle('is-on', on);
+    if (!on) { window.clearTimeout(hintOff); hint(null); }
   };
   const rings = Array.from(root.querySelectorAll<HTMLElement>('.bf-ring'));
   let flowing = 0;
@@ -316,7 +370,7 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
       );
     });
   };
-  /* pointing at an organ on the figure lights it; the heart also sends one circulation light */
+  /* pointing at an organ on the figure lights it; the heart also sends one circulation light. A pinned organ stays lit */
   root.addEventListener('pointerover', (e) => {
     const o = (e.target as Element).closest<HTMLElement>('.bf-hit');
     if (!o || (e as PointerEvent).pointerType === 'touch') return;
@@ -333,7 +387,7 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
     root.dispatchEvent(new CustomEvent('bf:organ', { bubbles: true, detail: { organs: [] } }));
   });
 
-  const handle: BodyFigureHandle = { light, flow, settle };
+  const handle: BodyFigureHandle = { light, pin, cue, nearest, flow, settle };
   handles.set(root, handle);
   return handle;
 }

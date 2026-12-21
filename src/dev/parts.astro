@@ -53,7 +53,7 @@ const langItems = site.routes.languagesOn().map((l) => ({
       <div class="ps-wrap ps-toprow">
         <Mark site={site} wordmark href="/" />
         <div class="ps-tools">
-          <ThemeSwitch site={site} variant="bar" />
+          <ThemeSwitch site={site} />
           <Segmented label={t('display.textSize')} size="sm" items={[
             { label: 'A', attrs: { 'data-text-size-set': 'normal' }, current: true },
             { label: 'A+', attrs: { 'data-text-size-set': 'large' } },
@@ -113,11 +113,11 @@ const langItems = site.routes.languagesOn().map((l) => ({
       <div class="band--deep ps-deep">
         <div class="ps-wrap ps-row">
           <span class="ps-k">deep field</span>
-          <Button href="/general-medicine" label={t('nav.generalMedicine')} data-live />
-          <Button href="/general-medicine" label={t('nav.generalMedicine')} class="ps-hover" />
+          <Button href="/internal-medicine" label={site.care.doors[0]!.menu[site.lang]} data-live />
+          <Button href="/internal-medicine" label={site.care.doors[0]!.menu[site.lang]} class="ps-hover" />
           <Button kind="quiet" href="/questions" label={t('nav.questions')} data-live />
           <Button kind="quiet" href="/questions" label={t('nav.questions')} class="ps-hover" />
-          <Link href="/womens-health" solo label={t('nav.womensHealth')} />
+          <Link href="/womens-health" solo label={site.care.doors[1]!.menu[site.lang]} />
         </div>
       </div>
     </section>
@@ -176,11 +176,11 @@ const langItems = site.routes.languagesOn().map((l) => ({
         <h2 class="t-h2 ps-h">Cards</h2>
         <div class="ps-cards">
           <Card pad="md">
-            <h3 class="t-h3">{t('nav.generalMedicine')}</h3>
+            <h3 class="t-h3">{site.care.doors[0]!.menu[site.lang]}</h3>
             <p class="t-body">{t('status.atClinic', { timings: site.clock.weekly.physician ?? '' })}</p>
           </Card>
           <Card live pad="md" data-live>
-            <h3 class="t-h3">{t('nav.womensHealth')} (live)</h3>
+            <h3 class="t-h3">{site.care.doors[1]!.menu[site.lang]} (live)</h3>
             <p class="t-body">{t('status.atClinic', { timings: site.clock.weekly.gynaecologist ?? '' })}</p>
             <Button kind="quiet" size="sm" href="/doctors/meera" label={t('actions.aboutDoctor', { doctor: meera.name.short[site.lang] })} />
           </Card>
@@ -229,7 +229,7 @@ const langItems = site.routes.languagesOn().map((l) => ({
           <div class="ps-col ps-stack">
             <Segmented label={t('nav.language')} items={langItems} />
             <Segmented label={t('display.textSize')} items={[{ label: 'A', attrs: { 'data-text-size-set': 'normal' }, current: true }, { label: 'A+', attrs: { 'data-text-size-set': 'large' } }]} />
-            <ThemeSwitch site={site} variant="icons" />
+            <ThemeSwitch site={site} />
           </div>
         </div>
         <div class="ps-acc">
@@ -299,10 +299,10 @@ const langItems = site.routes.languagesOn().map((l) => ({
     <section class="ps-sec va-section band--paper" id="settings">
       <div class="ps-wrap ps-row">
         <span class="ps-k">top line</span>
-        <ThemeSwitch site={site} variant="bar" />
+        <ThemeSwitch site={site} />
         <DisplaySettings site={site} layout="bar" />
         <span class="ps-k">phone header</span>
-        <ThemeSwitch site={site} variant="icons" />
+        <ThemeSwitch site={site} />
       </div>
     </section>
     <Seam to="sky" />

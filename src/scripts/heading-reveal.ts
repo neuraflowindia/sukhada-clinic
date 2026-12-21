@@ -33,7 +33,7 @@ function runHead(h: HTMLElement): void {
   once(h, () => {
     const L = lines(h);
     const life = h.querySelector<HTMLElement>('.w-life');
-    if (life && !life.textContent?.includes(' ')) { life.dataset.text = life.textContent ?? ''; life.classList.add('va-life-pre'); }
+    life?.classList.add('va-life-pre');
     h.classList.add('va-head-go');
     requestAnimationFrame(() => requestAnimationFrame(() => {
       h.classList.remove('va-head-pre');
@@ -46,7 +46,7 @@ function runHead(h: HTMLElement): void {
         L.undo();
       }, Math.max(total, 820) + 60);
     }));
-  }, { threshold: 0.6, rootMargin: '0px 0px -18% 0px' });
+  }, { threshold: 0.3, rootMargin: '0px 0px -4% 0px' });
 }
 
 /** Arms every heading and faded paragraph that is still below the screen. Safe to call again (skips armed ones). */

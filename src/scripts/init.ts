@@ -6,7 +6,7 @@
      [data-reveal="head"|"fade"]           the heading reveal and body fades (heading-reveal.ts)
      .va-plate[data-plate]                 the organ plates (plates.ts)
      [data-theme-toggle] …                 the Display settings (theme.ts)
-     .va-living, [data-scroll-rise]        the living light and the footer ground's scroll-tied rise (living-light.ts)
+     .va-living                            the living light (living-light.ts)
      [data-tick="bar"]                     the phone action bar's short status (ActionBar.astro's own script, clock-hook.ts)
      [data-clock]                          the time lines: ONE clock, src/lib/clock-client.ts startClock(), redraws
                                            them at load and each minute (clock-hook.ts never touches them)

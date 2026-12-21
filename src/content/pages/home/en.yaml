@@ -3,29 +3,31 @@
 # Names, fees, timings and numbers come from practice.yaml through placeholders, never typed here.
 
 meta:
-  title: "{clinic} · General physician and gynaecologist in {area}, {city}"
-  description: "{physician.full}, general physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist, in {area}, {city}. Book a visit online, on WhatsApp or by phone."
+  title: "{clinic} · Physician, diabetologist and gynaecologist in {area}, {city}"
+  description: "{physician.full}, consultant physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist, in {area}, {city}. Book a visit online, on WhatsApp or by phone."
 
 hero:
   # chunk 05 §7.1: the H1 names what the clinic treats and nothing else (D-043). No crimson key word on purpose:
   # marking one service would weigh it above the other.
-  headline: "General medicine, diabetes and women’s health."
+  headline: "Specialist doctors for diabetes, internal medicine and women’s health."
   # One doctor hidden (`show.<role>` off): that doctor's care only, no place and no pair wording (chunk 05 §6.7)
-  headlinePhysician: "General medicine and diabetes."
-  headlineGynaecologist: "Women’s health and pregnancy care."
+  headlinePhysician: "Specialist care for diabetes and internal medicine."
+  headlineGynaecologist: "Specialist care for women’s health and pregnancy."
   # chunk 04, hero: the place line beside the pin icon; chunk 05 §7.1: the location row under the H1
   place: "{area}, {city}"
   # chunk 05 §7.1: the role under each doctor's name in the hero's doctor rows (the owner's role words, 15 Dec 2026)
   role:
-    physician: "Physician · Diabetologist"
+    physician: "Consultant physician · Diabetologist"
     gynaecologist: "Obstetrician · Gynaecologist"
+  # chunk 06 (N7): the line under the role ({degree} = `doctors.degree.<role>`, {year} = inPracticeSince)
+  since: "{degree} · since {year}"
 
 # chunk 05 §7.2: "What is troubling you?", the body band. The side means the doctor: Dr. Arjun's problems on the
 # left, Dr. Meera's on the right. `labels` sit at their organs; `chips` have no single organ. Each label and chip
 # links to its care page (see 0006-qa/2026-12-16-chunk-05/words-keys.md for the page of each).
 body:
   title: "What is *troubling* you?"
-  # each doctor's heading row: "Dr. Arjun · General medicine" ({door} = the door's title from care.yaml)
+  # each doctor's heading row: "Dr. Arjun · Internal medicine" ({door} = the door's short name, `menu` in care.yaml)
   doorRow: "{doctor} · {door}"
   # the one fact chip beside each heading row; `physicianAdults` replaces `physician` while `children` is off
   facts:
@@ -54,8 +56,14 @@ body:
       menopause: "Menopause"
       discharge: "White discharge"
       familyPlanning: "Family planning"
-  # the small card a label grows into (the condition, the doctor's name, then this link)
-  seeCare: "See care"
+  # chunk 06 (N6): the card an organ, a label or a chip opens; its words are in content/problems/. `when` is read by
+  # screen readers only (a clock stands before the line)
+  callout:
+    problems: "People often come for"
+    when: "When to come:"
+    # read by screen readers before the two names under the card's button
+    previous: "Previous:"
+    next: "Next:"
   # the figure's description for screen readers (one figure: the hero's case and the band)
   figureAlt: "A porcelain figure of the body with its arteries and veins, showing the thyroid, lungs, heart, stomach, pancreas, kidneys, womb and ovaries."
 
@@ -63,19 +71,27 @@ doctors:
   title: "Our *doctors*"
   titleOne: "Our *doctor*"
   # chunk 05 §7.3: the fee line ({fee} = "₹700")
-  feeLine: "{fee} · free follow-up in {followUpDays} days"
+  feeLine: "{fee} · free follow-up within {followUpDays} days"
   # chunk 04, doctors: the role line under each name (owner, 15 Dec 2026)
   role:
-    physician: "General physician and diabetologist"
+    physician: "Consultant physician and diabetologist"
     gynaecologist: "Obstetrician and gynaecologist"
   # chunk 04, doctors: the quiet line. {degree} from `doctors.degree.<role>`, {college} = the last degree's
-  # collegeShort (practice.yaml), {year} = inPracticeSince, {languages} = the doctor's `languageNames.own.*`
-  # joined with ", " (words file). Gives "MD Medicine · KGMU · Since 2009 · English, हिंदी".
-  quietLine: "{degree} · {college} · Since {year} · {languages}"
+  # collegeShort (practice.yaml), {years} = this year less inPracticeSince, {languages} = the doctor's languages
+  # joined with ", " (words file). Gives "MD Medicine · KGMU · 17 years in practice · English, हिंदी".
+  quietLine: "{degree} · {college} · {years} years in practice · {languages}"
+  # what each doctor sees most, in the body band's own words
+  sees:
+    physician: "Diabetes · BP · Thyroid · Fever"
+    gynaecologist: "Pregnancy · PCOS · Periods · Menopause"
   # the postgraduate degree as the quiet line shows it; follows practice.yaml `degrees` (change both together)
   degree:
     physician: "MD Medicine"
     gynaecologist: "MS Obs & Gynae"
+  # chunk 06 §4.5: one sentence in each doctor’s own voice (the card adds the quotation marks)
+  quote:
+    physician: "I would rather explain it twice than have you go home guessing."
+    gynaecologist: "Ask me anything. There are no silly questions here."
   # chunk 04, doctors: the registration seal (the one badge); its accessible name is `doctor.registration` (words)
   seal: "UPMC Reg. {registration}"
   # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
@@ -95,8 +111,6 @@ timings:
   onLeave: "On leave"
   # a block's accessible name ({time} = "9:30 am–1:30 pm")
   blockLabel: "{doctor}, {day}, {time}"
-  # phone: a day row's accessible name (one tap shows its times in place)
-  showTimes: "Show the times for {day}"
 
 visit:
   title: "Your *visit*, step by step"
@@ -106,8 +120,8 @@ visit:
     book:
       title: "Book"
       # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
-      line: "Online, {channels} · walk-ins welcome, booked first"
-      lineCall: "{contactUs} to book · walk-ins welcome, booked first"
+      line: "Online, {channels}. Walk-ins welcome."
+      lineCall: "{contactUs} to book. Walk-ins welcome."
     arrive:
       title: "Arrive"
       # chunk 04, your visit
@@ -120,35 +134,37 @@ visit:
     plan:
       title: "Leave with a plan"
       # chunk 04, your visit (`lineNoMessages` while all three message channels are off)
-      line: "Your plan in your language · reminders {messageChannels}"
+      line: "Your plan in your language, reminders {messageChannels}"
       lineNoMessages: "Your plan, explained in your language"
   checkUpsLink: "Health check-ups, with prices"
   # chunk 04, your visit: the strip under the steps (fees live on the doctor cards)
   pay: "UPI · card · cash"
-  video: "Video follow-ups"
+  video: "Video visits"
 
 reviews:
   title: "What *patients* say"
-  # chunk 04, reviews: beside the Google mark, and the link under the cards
-  count: "{reviewCount} reviews"
-  more: "More on Google"
-  # chunk 05 §7.6: the carousel (D-048). The region's name, each card's position, the round buttons and the dots.
+  # chunk 06 §4.3: the one line under the moving row ("4.8 ★ · 212 Google reviews · Read them on Google"; the star is
+  # drawn between the rating and the count, the last part is the link)
+  count: "{reviewCount} Google reviews"
+  more: "Read them on Google"
+  # the row's name for screen readers, and its two round buttons
   region: "Patient reviews"
-  position: "Review {n} of {total}"
   previous: "Previous review"
   next: "Next review"
-  dot: "Show review {n}"
 
 visitUs:
   title: "Visit us"
+  # chunk 06 §4.0: how to find the door (under the address), and the chemist (`pharmacy` switch)
+  find: "Two lanes behind the Patrakarpuram crossing. Look for the blue door."
+  chemist: "Chemist at the gate"
   # chunk 04, visit us: the icon rows (payment methods live in Your visit)
-  parkingShort: "{parkingSpaces} cars · autos to the gate"
+  parkingShort: "Parking for {parkingSpaces} cars · autos to the gate"
   receipts: "Receipts for insurance"
   access: "Lift and ramp to the 1st floor"
   # the chart map (labels on the map, its description for screen readers, the data credit)
   map:
     landmark: "Patrakarpuram crossing"
-    door: "Blue door · 1st floor"
+    door: "Blue\u00A0door · 1st\u00A0floor"
     alt: "Map of the lanes around {clinic}: the way from the Patrakarpuram crossing to the blue door, first floor."
     credit: "Map data © OpenStreetMap contributors"
 

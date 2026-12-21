@@ -1,12 +1,15 @@
 ---
 /* Home section 7 — "Visit us" (chunk 05 plan §7.7, §8 timeline M; D-045, D-046, D-047).
-   Job: find the blue door. Layout kind: a large map beside the address (its neighbours: the reviews' carousel above,
+   Job: find the blue door. Layout kind: a large map beside the address (its neighbours: the reviews' moving row above,
    the questions' index below). Ground: sage, with the living light.
-   Laptop (≥ 1024 px): the drawn street map on the left, 760 × 560 at full width (the same shape as the column
-   narrows); on the right, centred on the map: the title, any holiday or leave notice, the clinic's name and address,
-   Directions, and three facts with icons (parking, lift and ramp, receipts). The week's timings are not repeated here
-   (the week calendar holds them, D-047); payment methods live in "Your visit"; the emergency sentence in the footer.
-   Phones and tablets: the title, any notice, the map (4:3), the address, Directions, the facts.
+   Laptop (≥ 1024 px): the drawn street map on the left, 760 × 560 at full width and a little taller for its width as
+   the column narrows, so it stays level with the words; on the right, centred on the map: the title, any holiday or
+   leave notice, the clinic's name and address with the way to the door by its landmark, the ways in (Directions first,
+   Call and WhatsApp as quiet links beside it, chunk 06 §4.0), and four facts with icons (parking, the chemist, lift and
+   ramp, receipts). Not here, because the page says them elsewhere: hours (the week calendar, D-047), fees (the doctors'
+   cards), ways to pay ("Your visit"), the emergency sentence (the footer).
+   On the map the clinic's label stands on a small paper plate, so it reads over any street.
+   Phones and tablets: the title, any notice, the map (4:3), the address, the ways in, the facts.
    The hand-over (§8 M, an artwork hand-over; templates/Home.astro draws no plain seam before this section): the sage
    sheet rises over the reviews on its own curved edge with the map already in it. As the section comes into view
    (q: 0 as the map's top meets the bottom of the screen, 1 once the whole map is in and 80 px more), over the first
@@ -17,9 +20,10 @@
    --hu-q, animated by a scroll-driven animation where the browser has one, or written by the site's one scroll reader
    (scripts/scroll-progress.ts) where it does not. Reduced motion, or no script: the crest risen, the route drawn, the
    pin placed. ChartMap reads --cm-route and --cm-pin (both 1 when nothing sets them).
-   Switches and settings: holiday notices and each doctor's leave (the notice lines). */
+   Switches and settings: holiday notices and each doctor's leave (the notice lines); `call`, `whatsapp` (the two quiet
+   links); `pharmacy` (the chemist line). */
 import type { SiteState } from '../../lib/site-state.ts';
-import { directionsHref } from '../../lib/switches.ts';
+import { directionsHref, telHref, whatsappHref } from '../../lib/switches.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import ChartMap from '../art/ChartMap.astro';
@@ -32,6 +36,13 @@ const { site } = Astro.props;
 const lang = site.lang;
 const c = site.practice.clinic;
 const notices = site.clock.notices;
+const s = site.switches;
+const facts = [
+  { icon: 'parking' as const, text: site.t('home:visitUs.parkingShort') },
+  ...(s.pharmacy ? [{ icon: 'prescription' as const, text: site.t('home:visitUs.chemist') }] : []),
+  { icon: 'lift' as const, text: site.t('home:visitUs.access') },
+  { icon: 'rupee' as const, text: site.t('home:visitUs.receipts') },
+];
 ---
 <section class="va-section va-band band--sage hu" id="visit-us" aria-labelledby="hu-title" data-hu>
   <div class="hu-edge" aria-hidden="true"><div class="hu-edge-sheet"></div></div>
@@ -54,13 +65,16 @@ const notices = site.clock.notices;
           <b>{c.name[lang]}</b>
           <span>{c.address.line1[lang]}</span>
           <span>{c.address.city[lang]} {c.address.postcode}</span>
+          <span class="hu-find">{site.t('home:visitUs.find')}</span>
         </span>
       </address>
-      <Button href={directionsHref(site)} kind="primary" icon="directions" label={site.t('actions.directions')} target="_blank" rel="noopener" class="hu-directions" />
+      <div class="hu-ways">
+        <Button href={directionsHref(site)} kind="primary" icon="directions" label={site.t('actions.directions')} target="_blank" rel="noopener" class="hu-directions" />
+        {s.call && <a class="hu-way" href={telHref(site)}><Icon name="phone" size="sm" /><span class="va-link">{site.t('actions.call')}</span></a>}
+        {s.whatsapp && <a class="hu-way" href={whatsappHref(site)} target="_blank" rel="noopener"><Icon name="whatsapp" size="sm" /><span class="va-link">{site.t('actions.whatsapp')}</span></a>}
+      </div>
       <ul class="hu-facts" role="list">
-        <li><span class="hu-fact-ico" aria-hidden="true"><Icon name="parking" size="sm" /></span>{site.t('home:visitUs.parkingShort')}</li>
-        <li><span class="hu-fact-ico" aria-hidden="true"><Icon name="lift" size="sm" /></span>{site.t('home:visitUs.access')}</li>
-        <li><span class="hu-fact-ico" aria-hidden="true"><Icon name="rupee" size="sm" /></span>{site.t('home:visitUs.receipts')}</li>
+        {facts.map((f) => <li><span class="hu-fact-ico" aria-hidden="true"><Icon name={f.icon} size="sm" /></span>{f.text}</li>)}
       </ul>
     </div>
   </div>
@@ -151,8 +165,24 @@ const notices = site.clock.notices;
   .hu-address-text { display: grid; gap: 2px; font-size: var(--fs-body); line-height: 1.5; color: var(--ink-soft); }
   .hu-address-text b { font-family: var(--font-display); font-size: var(--fs-card); font-weight: 600; line-height: 1.25; color: var(--ink); margin-bottom: 2px; font-variation-settings: 'opsz' 24; }
 
-  /* icon rows: parking, lift and ramp, receipts */
-  .hu-facts { display: grid; gap: 14px; margin: 8px 0 0; padding: 0; list-style: none; }
+  /* the way to the door, by its landmark: said the way it is told on the phone, set apart from the postal lines */
+  .hu-find { margin-top: 10px; color: var(--ink); text-wrap: pretty; }
+
+  /* the ways in: Directions leads, Call and WhatsApp stand quietly beside it */
+  .hu-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .hu-way { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; color: var(--vein); text-decoration: none; border-radius: var(--r-xs); }
+  .hu-way :global(.ico) { color: var(--vein-mid); }
+  .hu-way:hover .va-link { text-decoration-color: var(--vein); text-decoration-thickness: 2.5px; }
+
+  /* the clinic's label on the map: a clean paper plate, so the name and the door read over the streets */
+  .hu-map :global(.cm-label--clinic) { padding: 8px 14px 9px; border-radius: 12px; background: var(--paper); text-shadow: none; box-shadow: var(--sh-2); }
+  .hu-map :global(.cm-label--clinic b) { line-height: 1.3; }
+  /* phones: two short lines (the door, the floor), and the plate hugs them */
+  @media (max-width: 720px) { .hu-map :global(.cm-label--clinic) { width: min-content; padding: 6px 12px 7px; } }
+  :global([data-theme="night"]) .hu-map :global(.cm-label--clinic) { background: var(--raised); }
+
+  /* icon rows: parking, the chemist, lift and ramp, receipts */
+  .hu-facts { display: grid; gap: 12px; margin: 4px 0 0; padding: 0; list-style: none; }
   .hu-facts li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 36px;
     font-size: var(--fs-body); line-height: 1.45; color: var(--ink); }
   .hu-fact-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-xs); color: var(--vein-mid);
@@ -162,6 +192,10 @@ const notices = site.clock.notices;
   @media (min-width: 1024px) {
     .hu-wrap { grid-template-columns: minmax(0, 760fr) minmax(0, 520fr); column-gap: clamp(48px, 5vw, 96px); align-items: center; }
     .hu-map { max-width: 760px; }
+    /* narrower laptops: the words need more lines, so the map gains height for its width and the two stay level */
+    .hu-map :global(.cm-pic) { aspect-ratio: auto; height: clamp(560px, 760px - 13vw, 600px); }
+    .hu-side { gap: 28px; }
+    .hu-title { margin-bottom: 12px; }
   }
   @media (max-width: 1023px) {
     .hu-wrap { justify-items: start; }
@@ -172,6 +206,8 @@ const notices = site.clock.notices;
     .hu-map { padding-bottom: 4px; }
   }
   @media (max-width: 720px) {
+    .hu-ways { justify-self: stretch; column-gap: 28px; }
+    .hu-ways > :global(.hu-directions) { flex: 1 1 100%; }
     .hu-address { grid-template-columns: 40px minmax(0, 1fr); gap: 14px; }
     .hu-address-ico { width: 40px; height: 40px; }
     .hu-facts li { font-size: var(--fs-caption); grid-template-columns: 32px minmax(0, 1fr); gap: 12px; min-height: 32px; }

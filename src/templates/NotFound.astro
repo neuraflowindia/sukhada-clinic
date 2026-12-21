@@ -19,9 +19,8 @@ const s = site.switches;
 /* the extra helpful line for a switched-off page */
 let extra: { text: string; href?: string; linkText?: string } | null = null;
 if (reason.kind === 'bookingOff') extra = { text: site.t('notFound.bookingOff') };
-if (reason.kind === 'careOff' || (reason.kind === 'doctorOff' && reason.otherDoor)) {
-  const doorId = reason.kind === 'careOff' ? reason.door : reason.otherDoor!;
-  const door = site.care.doors.find((d) => d.id === doorId)!;
+if (reason.kind === 'doctorOff' && reason.otherDoor) {
+  const door = site.care.doors.find((d) => d.id === reason.otherDoor)!;
   extra = { text: site.t('notFound.careOff', { door: door.title[site.lang] }), href: site.routes.path(`door:${door.id}`, site.lang), linkText: door.title[site.lang] };
 }
 

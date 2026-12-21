@@ -1,6 +1,6 @@
 ---
 /* ActionBar — the phone's one-row action bar, fixed at the bottom from first paint on every page (chunk 04 §6.2 and
-   plan row 14; earlier: website plan §3.1, chunk 03 §4). 56 px plus the safe area, glass (paper 92% on the lite tier).
+   plan row 14; earlier: website plan §3.1, chunk 03 §4). 56 px plus the safe area, glass (solid paper on the lite tier).
      left    the clinic's short status: a dot and a few words from lib/clock.ts barStatus()
                open "Open · till 9 pm" · closed, opens later today "Opens 6 pm" · closed until another day
                "Opens Mon 9:30"; the words come from `bar.*` and `days.short.*`.
@@ -165,7 +165,7 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
       transition: transform 280ms var(--ease-out); }
     [data-theme="night"] .sf-bar { box-shadow: var(--glass-edge), 0 -12px 28px -16px rgb(0 0 0 / 0.6); }
     .sf-bar.va-glass { background-color: color-mix(in oklab, var(--paper) 90%, transparent); }
-    html[data-tier="lite"] .sf-bar.va-glass { background-color: color-mix(in oklab, var(--paper) 92%, transparent); }
+    html[data-tier="lite"] .sf-bar.va-glass { background-color: var(--paper); }   /* no blur on this tier, so nothing may read through */
     .sf-bar-row { display: flex; align-items: center; gap: 6px; height: var(--bar-h, 56px); }
     .sf-bar-row[data-status="off"] .sf-bar-actions { flex: 1; justify-content: flex-end; }
     /* the status: dot + words, taking the room the buttons leave */

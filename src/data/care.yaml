@@ -1,5 +1,7 @@
-# The two doors and the 15 care pages (website plan §1.3, §1.4, §3.5, §3.6; site map §2; chunk 05 §6.2, D-043).
-# Menus, tiles, the "You are here" line, routes and the finder read this file.
+# The two doors (condition pages) and their 15 problems (website plan §1.3, §1.4, §3.5, §3.6; site map §2; chunk 05 §6.2, D-043).
+# Menus, tiles, the "You are here" line, routes and the finder read this file. D-064 (chunk 06): a problem is a section of its
+# door's page, not a page of its own; its address is the door's path with "#<id>".
+#   title / menu  a door's full name / its short name for menus and the figure's heading rows (D-072)
 #   door:     general | women                 (the door page the care page sits under; one doctor each)
 #   lead:     the doctor whose care page it is (the door's doctor); a page is shown while its lead is shown
 #   with:     the other doctor, where a condition plainly involves them as a medical fact (chunk 06 words it;
@@ -8,20 +10,22 @@
 #   variant:  standard | twoDoctor | quiet   (chunk 06 decides the care-page layouts)
 #   listed:   false keeps a page out of menus and tiles (reached only by its quiet links)
 # The switch key of each page is `care.<id>`. "Care we share" (/care-we-share) was retired on 16 Dec 2026 (D-043);
-# its five pages are filed under a door each: Thyroid under General medicine; Sugar or BP in pregnancy, PCOS,
+# its five pages are filed under a door each: Thyroid under Internal medicine; Sugar or BP in pregnancy, PCOS,
 # Trying for a baby and Menopause under Women's health. Hinglish and Hindi titles wait for the native reader.
 
 doors:
   - id: general
-    path: /general-medicine
+    path: /internal-medicine
     lead: physician
     plates: [thermometer, glucometer]
-    title: { en: "General medicine", hinglish: "General medicine", hi: "जनरल मेडिसिन" }
+    title: { en: "Internal medicine and diabetes", hinglish: "Medicine aur diabetes", hi: "मेडिसिन और डायबिटीज़" }
+    menu: { en: "Internal medicine", hinglish: "Internal medicine", hi: "मेडिसिन और डायबिटीज़" }
   - id: women
     path: /womens-health
     lead: gynaecologist
     plates: [uterus-bisque, ovary-bisque]
     title: { en: "Women’s health", hinglish: "Mahilaon ki sehat", hi: "महिलाओं की सेहत" }
+    menu: { en: "Women’s health", hinglish: "Mahilaon ki sehat", hi: "महिलाओं की सेहत" }
 
 pages:
   - id: diabetes

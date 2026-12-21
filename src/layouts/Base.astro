@@ -71,6 +71,8 @@ const firstPaint = `(function(){var d=document.documentElement,n=navigator,m=win
     <meta name="color-scheme" content={theme === 'night' ? 'dark' : 'light'} />
     <meta name="theme-color" content={theme === 'night' ? '#14182A' : '#FAF7F2'} />
     <script is:inline set:html={firstPaint} />
+    {/* a change of language cross-fades between pages: the first frame waits for the header, so its raised face glides */}
+    <link rel="expect" href="#sf-head" blocking="render" />
     {hosted && <meta name="robots" content="noindex, nofollow" />}
     {hosted && <script is:inline set:html={inertScript} />}
     <title>{title}</title>

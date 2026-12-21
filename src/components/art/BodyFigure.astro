@@ -5,7 +5,7 @@
    arteries and the veins. The brighter copies (the organ a label points at, the circulation light) are the same files
    drawn again with a blend mode, never a new download.
    Bottom to top: night glow (night only) → bare figure → the heart's glow → organs → lit organs → arteries → veins →
-   the circulation light (the arteries' and veins' shapes as masks over a ring of light) → hit areas (the band only).
+   the circulation light (the arteries' and veins' shapes as masks over a ring of light) → the touch cue → hit areas.
    Every place comes from body-meta.json and body-organs.json (fractions of the figure), so a new body picture with the
    same file names and JSON shapes needs no change here.
 
@@ -15,14 +15,19 @@
               (timeline H). The inline script decides before first paint (the tall-laptop stage needs a tall laptop,
               the full tier and full motion); under reduced motion nothing assembles (the figure is simply there).
      labelled true on the copy that carries the description for screen readers (the band's); the other is hidden
-     hits     true: organ hit areas (pointing at an organ lights it and its labels; the band's copy)
+     hits     organ name → the problem it opens ("physician.heart"): draws that organ's hit area. Pointing at an organ
+              lights it and its labels; a click or a tap opens its card (home/organ-callout.ts). An organ without a
+              problem (its doctor hidden) still lights but opens nothing
      sizes    the bare picture's sizes (both copies must give the same value, so the picture downloads once)
      class    extra classes
 
    Life at rest (CSS loops; body-figure.ts adds .is-alive after the assembly, and .is-off while the figure is off screen or
    the tab is hidden, which pauses them): the heartbeat (the glow peaks at 0.45, the five-second check: never the brightest thing on screen), the
    circulation light once after the assembly and on every third beat, the breath from the pelvis. Lite tier: the
-   heartbeat only. Reduced motion: still. */
+   heartbeat only. Reduced motion: still.
+   The touch cue (chunk 06, N6): a soft ring visits one organ after another, as a fingertip would, and that organ warms for a
+   moment, so a visitor guesses the organs answer. It rests while the pointer is on the figure and ends for good once a
+   card has been opened. Reduced motion: one still ring on the stomach. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { pictureSet, srcset, fallbackSrc, type PictureSet } from './plates.ts';
 import meta from '../../assets/body/body-meta.json';
@@ -32,11 +37,11 @@ interface Props {
   site: SiteState;
   when: 'stage' | 'plain';
   labelled?: boolean;
-  hits?: boolean;
+  hits?: Record<string, string>;
   sizes: string;
   class?: string;
 }
-const { site, when, labelled = false, hits = false, sizes, class: cls } = Astro.props;
+const { site, when, labelled = false, hits, sizes, class: cls } = Astro.props;
 
 const pct = (n: number): string => `${+(n * 100).toFixed(3)}%`;
 const fig = meta.figure;
@@ -68,8 +73,15 @@ const organs = organMap.organs.map((o) => {
       + `background-position:${+bx.toFixed(3)}% ${+by.toFixed(3)}%;transform-origin:${+ox.toFixed(2)}% ${+oy.toFixed(2)}%;--oi:${orderOf(o.name)};`,
   };
 });
-/* hit areas: the heart last, so it wins over the lungs it sits in front of */
-const hitList = [...organs].sort((a, b) => (a.name === 'heart' ? 1 : 0) - (b.name === 'heart' ? 1 : 0));
+/* hit areas, back to front: a small organ comes after the larger one whose box covers it (the ovaries after the womb,
+   the heart after the lungs), so the small one answers */
+const HIT_ORDER = ['lung', 'stomach', 'pancreas', 'kidney', 'thyroid', 'womb', 'ovary', 'heart'];
+const hitList = [...organs].sort((a, b) => HIT_ORDER.indexOf(family(a.name)) - HIT_ORDER.indexOf(family(b.name)));
+/* the touch cue's round: one organ of each kind that opens a card, never two neighbours in a row */
+const CUE = ['stomach', 'thyroid', 'womb', 'lung-r', 'pancreas', 'heart', 'ovary-l', 'kidney-r'];
+const cue = CUE.filter((n) => hits?.[n]).map((n) => organMap.organs.find((o) => o.name === n)).filter((o) => !!o)
+  .map((o) => `${o.name},${+(o.centre.x * 100).toFixed(2)},${+(o.centre.y * 100).toFixed(2)}`);
+const [cueX, cueY] = (cue[0] ?? ',50,50').split(',').slice(1);
 
 const heart = meta.heart;
 const heartOrgan = organMap.organs.find((o) => o.name === 'heart');
@@ -121,7 +133,8 @@ const atlasUrl = largest(atlasSet, 'avif');
   </div>
   {hits && (
     <div class="bf-hits" aria-hidden="true">
-      {hitList.map((o) => <span class="bf-hit" data-organ={o.name} data-organs={o.group} style={o.box}></span>)}
+      {cue.length > 0 && <span class="bf-cue" data-round={cue.join(' ')} style={`left:${cueX}%;top:${cueY}%`}></span>}
+      {hitList.map((o) => <span class="bf-hit" data-organ={o.name} data-organs={o.group} data-problem={hits[o.name]} style={o.box}></span>)}
     </div>
   )}
 </div>
@@ -153,9 +166,17 @@ const atlasUrl = largest(atlasSet, 'avif');
   .bf-organs { position: absolute; inset: 0; }
   .bf-o { position: absolute; background-image: var(--bf-atlas-w); background-repeat: no-repeat; transition: opacity 220ms var(--ease-out); }
   @supports (background-image: image-set(url("a.png") type("image/png"))) { .bf-o { background-image: var(--bf-atlas-s); } }
-  .bf-o--lit { mix-blend-mode: plus-lighter; opacity: 0; transform: scale(1.04); transition: opacity 220ms var(--ease-out); }
-  .bf-o--lit.is-lit { opacity: 0.4; }
+  /* the lit copy lies exactly on its organ: its own colours a little deeper and clearer, with a soft warm light round its
+     edge. Never lighter than the painting: a brighter blend burns the porcelain out and shows the piece's cut edges */
+  .bf-o--lit { opacity: 0; transition: opacity 220ms var(--ease-out);
+    filter: saturate(1.28) contrast(1.08) drop-shadow(0 0 5px rgb(255 238 226 / 0.85)) drop-shadow(0 0 16px rgb(255 196 172 / 0.7)); }
+  .bf-o--lit.is-lit { opacity: 0.85; }
   .bf[data-lit] .bf-o:not(.bf-o--lit):not(.is-lit) { opacity: 0.8; }
+  /* a card is open: its organ stays lit, the others step back; an organ pointed at meanwhile comes forward again */
+  .bf[data-pin] .bf-o:not(.bf-o--lit):not(.is-lit) { opacity: 0.55; }
+  .bf[data-pin] .bf-o--lit.is-pinned { opacity: 1; }
+  /* the touch cue warms the organ it visits */
+  .bf-o--lit.is-hint { opacity: 0.6; transition-duration: 700ms; }
 
   /* the circulation light: a ring of warm light, seen only through the vessels' own shapes, added to them */
   .bf-flow { overflow: hidden; mix-blend-mode: plus-lighter; opacity: 0.35; pointer-events: none;
@@ -171,7 +192,15 @@ const atlasUrl = largest(atlasSet, 'avif');
     transform: scale(0.04); opacity: 0; will-change: transform, opacity; }
 
   .bf-hits { position: absolute; inset: 0; pointer-events: none; }
-  .bf-hit { position: absolute; }
+  .bf-hit { position: absolute; pointer-events: auto; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
+  .bf-hit[data-problem] { cursor: pointer; }
+  /* the touch cue: a ring of light opening on one organ, then the next (body-figure.ts moves it at each turn) */
+  .bf-cue { position: absolute; width: 9.5%; aspect-ratio: 1; margin: -4.75% 0 0 -4.75%; border-radius: 50%; opacity: 0;
+    background: radial-gradient(closest-side, rgb(255 246 240 / 0) 52%, rgb(255 246 240 / 0.38) 82%, rgb(255 246 240 / 0.62) 100%);
+    box-shadow: 0 0 0 1.5px rgb(255 250 246 / 0.94), 0 0 0 2.5px rgb(74 30 34 / 0.24), 0 2px 10px rgb(20 14 30 / 0.30); }
+  .bf-cue::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: rgb(255 250 246 / 0.95); }
+  html[data-motion="full"] .bf.is-alive .bf-cue.is-on { animation: bf-cue 4200ms var(--ease-out) infinite; }
+  @keyframes bf-cue { 0% { opacity: 0; transform: scale(0.42); } 9% { opacity: 1; } 22% { opacity: 0.9; } 44%, 100% { opacity: 0; transform: scale(1.12); } }
 
   /* ---------- timeline H: the body builds itself (data-asm: pre → run → done; body-figure.ts) ---------- */
   .bf[data-asm="pre"] .bf-bare { opacity: 0.001; animation: bf-show 1ms 3500ms both; }
@@ -184,8 +213,9 @@ const atlasUrl = largest(atlasSet, 'avif');
     mask-image: radial-gradient(var(--bf-r) calc(var(--bf-r) * 0.6667) at var(--bf-hx) var(--bf-hy), #000 72%, transparent 100%); }
   .bf[data-asm="run"] .bf-v--a { animation: bf-reveal 1200ms var(--ease-inout) var(--bf-d5, 0ms) both; }
   .bf[data-asm="run"] .bf-v--v { animation: bf-reveal 1200ms var(--ease-inout) var(--bf-d5v, 0ms) both; }
-  /* lite tier: the lamp and the bare figure, then the organs and the vessels fade in together */
-  html[data-tier="lite"] .bf[data-asm="run"] :is(.bf-o:not(.bf-o--lit), .bf-v) { -webkit-mask-image: none; mask-image: none; animation: bf-fade 500ms var(--ease-out) var(--bf-d4, 0ms) both; }
+  /* lite tier: the lamp and the bare figure, then the organs and the vessels fade in together. The choice is taken once, when
+     the run starts (data-asm-lite, body-figure.ts): a frame-rate drop half way must never restart it and hide the organs again */
+  .bf[data-asm="run"][data-asm-lite] :is(.bf-o:not(.bf-o--lit), .bf-v) { -webkit-mask-image: none; mask-image: none; animation: bf-fade 500ms var(--ease-out) var(--bf-d4, 0ms) both; }
   @keyframes bf-show { to { opacity: 1; transform: none; } }
   /* a fade only: the bare figure's first paint is at its full size and place, so it stays the page's largest paint (LCP) */
   @keyframes bf-bare-in { from { opacity: 0.001; } to { opacity: 1; } }
@@ -217,4 +247,5 @@ const atlasUrl = largest(atlasSet, 'avif');
     100% { transform: scale(0.04); opacity: 0; }
   }
   html[data-motion="reduce"] .bf *, html[data-motion="reduce"] .bf { animation: none !important; transition: none !important; }
+  html[data-motion="reduce"] .bf-cue.is-on { opacity: 0.85; transform: scale(0.8); }
 </style>

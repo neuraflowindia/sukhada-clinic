@@ -8,8 +8,6 @@
 # Apostrophes are ’ and quotation marks “ ”.
 
 nav:
-  generalMedicine: "General medicine"
-  womensHealth: "Women’s health"
   ourDoctors: "Our doctors"
   checkUps: "Check-ups"
   visitUs: "Visit us"
@@ -159,7 +157,7 @@ doctor:
   inPracticeSince: "in practice since {year}"
   portrait: "{doctor}’s portrait"
   specialty:
-    physician: "General physician"
+    physician: "Consultant physician and diabetologist"
     gynaecologist: "Obstetrician and gynaecologist"
 
 # Names of languages as written inside a sentence (“Speaks English and Hindi”)

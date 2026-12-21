@@ -6,8 +6,6 @@
 # native reader first (chunk 08).
 
 nav:
-  generalMedicine: "General medicine"
-  womensHealth: "Mahilaon ki sehat"
   ourDoctors: "Hamare doctors"
   checkUps: "Check-up"
   visitUs: "Clinic aaiye"
@@ -150,7 +148,7 @@ doctor:
   inPracticeSince: "{year} se practice mein"
   portrait: "{doctor} ki photo"
   specialty:
-    physician: "General physician"
+    physician: "Consultant physician aur diabetologist"
     gynaecologist: "Obstetrician aur gynaecologist"
 
 languageNames:
@@ -204,7 +202,7 @@ footer:
   contact: "Sampark karein"
   visitAndFees: "Clinic ka pata aur fees"
   myBooking: "Meri booking"
-  reviewsOnGoogle: "Google par hamare reviews"
+  reviewsOnGoogle: "Google par reviews"
   registration: "{doctor}, {council} registration {registration}"
   scanLaw: "Hum garbh mein baby ka ling na jaanchte hain, na batate hain. Bharat mein yeh kanoon ke khilaaf hai."
   scanRegistration: "PC&PNDT Act ke tahat registered: {pndt}"

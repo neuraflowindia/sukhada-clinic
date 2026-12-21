@@ -6,13 +6,12 @@
      nowState(input, now)    where the "now" mark sits and what its chip says (the minute update)
      mountWeekCalendars()    the browser half: re-renders a board whose day differs from the server's (a cached page),
                              moves the "now" mark once a minute through the site's shared minute clock while the board
-                             is on the screen (scripts/clock-hook.ts; it also sleeps on hidden tabs), and the phone
-                             rows' one-tap "show the times" (the board's own click handler).
+                             is on the screen (scripts/clock-hook.ts; it also sleeps on hidden tabs).
    Reusable: Home shows both doctors; a doctor's page (chunk 06) passes one doctor and gets one lane.
    Words arrive already in the page's language (site.t); times are written by lib/clock.ts's formatters, so the
    board, the doctors' cards and the top line say the same thing. Nothing here touches [data-clock] (clock-client's). */
 
-import { barTime, formatDate, formatRange, formatRangeShort, formatTime, fromIndiaLocal, india, sessionsOn, type ClockDoctor } from '../../lib/clock.ts';
+import { barTime, formatDate, formatRange, formatTime, fromIndiaLocal, india, sessionsOn, type ClockDoctor } from '../../lib/clock.ts';
 import type { DateRange, Holiday, Lang, Role, Session } from '../../lib/types.ts';
 
 const DAY_MS = 86_400_000;
@@ -31,8 +30,6 @@ export interface WeekWords {
   dayDate: string;
   /** "{doctor}, {day}, {time}" (a block's readable name) */
   blockLabel: string;
-  /** "Show the times for {day}" (a phone row's button) */
-  showTimes: string;
   /** short day names, index 0 = Sunday */
   days: string[];
 }
@@ -156,18 +153,19 @@ function partTicks(from: number, to: number, gap: { from: number; to: number } |
   return out;
 }
 
-/** A block's own time, short enough for a narrow lane, split where it may wrap: "9:30–" "1:30" (across noon, the
-    axis says which part of the day), "6–" "9 pm"; Hindi "सुबह" "9:30–" "1:30". */
-function blockTime(from: number, to: number, lang: Lang): string[] {
+/** A block's own time as markup, short enough for a narrow lane, split where it may wrap: "9:30–" "1:30" (across noon,
+    the axis says which part of the day), "6–9" "pm", "5:30–" "8 pm". The part of the day is a span of its own (.wk-part): narrow
+    blocks leave it to the axis, so "6–9" keeps to one line; Hindi, whose words for it stand before the hours, always does. */
+function blockTime(from: number, to: number, lang: Lang): string {
+  const span = (words: string, cls = ''): string => `<span${cls ? ` class="${cls}"` : ''}>${words}</span>`;
   const a = barTime(from, lang, false);
   const b = barTime(to, lang, false);
-  if (lang === 'hi') {
-    const short = formatRangeShort(from, to, lang);
-    const word = short.slice(0, short.indexOf(' '));
-    return [word, `${a}–`, b];
-  }
+  if (lang === 'hi') return (a + b).length <= 4 ? span(`${a}–${b}`) : span(`${a}–`) + span(b);
   const pm = (m: number) => Math.floor(m / 60) % 24 >= 12;
-  return pm(from) === pm(to) ? [`${a}–`, `${b}\u00A0${pm(to) ? 'pm' : 'am'}`] : [`${a}–`, b];
+  if (pm(from) !== pm(to)) return span(`${a}–`) + span(b);
+  const part = pm(to) ? 'pm' : 'am';
+  /* whole hours stay together */
+  return (a + b).length <= 4 ? `${span(`${a}–${b}`)} ${span(part, 'wk-part')}` : span(`${a}–`) + span(`${b}${span(`\u00A0${part}`, 'wk-part')}`);
 }
 
 /** The moment the board draws: the dev override when set, otherwise the given instant. */
@@ -251,8 +249,8 @@ export interface NowState {
   at: number;
   /** 0–1 along the laptop's broken axis, clamped */
   cat: number;
-  /** before the first hour or after the last: the chip waits at the edge and the line is not drawn */
-  out: 'before' | 'after' | null;
+  /** a doctor is sitting now: outside the clinic's hours the mark rests unseen (it says nothing useful there) */
+  open: boolean;
   chip: string;
 }
 
@@ -264,7 +262,7 @@ export function nowState(input: WeekInput, model: WeekModel): NowState {
     shown,
     at: Math.min(1, Math.max(0, raw)),
     cat: Math.min(1, Math.max(0, axisShare(model, model.minutes, true))),
-    out: raw < 0 ? 'before' : raw > 1 ? 'after' : null,
+    open: shown && today.lanes.some((l) => l.blocks.some((b) => !b.onLeave && model.minutes >= b.from && model.minutes < b.to)),
     chip: fill(input.words.now, { time: nowTime(model.minutes, input.lang) }),
   };
 }
@@ -281,10 +279,8 @@ function renderBlock(input: WeekInput, model: WeekModel, day: WeekDay, b: WeekBl
       + `<span class="va-sr">${esc(fill(input.words.blockLabel, { doctor: doc.name, day: day.long, time: input.words.onLeave }))}</span></span>`;
   }
   const label = fill(input.words.blockLabel, { doctor: doc.name, day: day.long, time: formatRange(b.from, b.to, input.lang) });
-  /* the short range in unbreakable pieces, so a narrow block wraps only after the dash (or after a Hindi part of the day) */
-  const pieces = blockTime(b.from, b.to, input.lang);
-  const time = pieces.map((h, i) => `${i > 0 && /[\u0900-\u097F]$/.test(pieces[i - 1]!) ? ' ' : ''}<span>${esc(h)}</span>`).join('');
-  const inner = `<span class="wk-fill" aria-hidden="true"></span><span class="wk-time" aria-hidden="true">${time}</span>`;
+  /* the short range in unbreakable pieces, so a narrow block wraps only after the dash (or beside a part of the day) */
+  const inner = `<span class="wk-fill" aria-hidden="true"></span><span class="wk-time" aria-hidden="true">${blockTime(b.from, b.to, input.lang)}</span>`;
   if (!doc.book) return `<span class="${cls}" style="${style}">${inner}<span class="va-sr">${esc(label)}</span></span>`;
   return `<a class="${cls} is-link" style="${style}" href="${esc(doc.book.href)}">${inner}`
     + `<span class="va-sr">${esc(label)}. </span><span class="wk-tip">${esc(doc.book.label)}</span></a>`;
@@ -301,20 +297,20 @@ export function renderWeek(input: WeekInput, now: Date): string {
   const legend = `<ul class="wk-legend" role="list">${input.doctors.map((d) =>
     `<li class="wk-key wk-key--${d.role}"><span class="wk-disc" aria-hidden="true">${esc(d.initials)}</span><span class="wk-key-name">${esc(d.fullName)}</span></li>`).join('')}</ul>`;
 
-  const near = (m: number) => live.shown && Math.abs((m - model.from) / span - live.at) < NEAR;
-  const underL = (m: number) => live.shown && Math.abs(axisShare(model, m, true) - live.cat) < nearL(input.lang);
+  const near = (m: number) => live.open && Math.abs((m - model.from) / span - live.at) < NEAR;
+  const underL = (m: number) => live.open && Math.abs(axisShare(model, m, true) - live.cat) < nearL(input.lang);
   /* one axis for both layouts: each tick says where it sits on the straight axis (--at, phones) and on the broken one
      (--cat, laptops), and which layouts show it */
   const all = [...new Set([...model.ticks, ...model.lapTicks])].sort((x, y) => x - y);
   const gapMark = model.gap
     ? `<span class="wk-break" style="--cat:${num(axisShare(model, (model.gap.from + model.gap.to) / 2, true))}"><i></i><i></i><i></i></span>`
     : '';
-  const axis = `<div class="wk-axis" aria-hidden="true">${all.map((m) => {
+  const axis = `<div class="wk-axis" aria-hidden="true">${all.map((m, i) => {
     const p = model.ticks.includes(m);
     const l = model.lapTicks.includes(m);
     const at = num((m - model.from) / span);
     const cat = num(axisShare(model, m, true));
-    const cls = `wk-tick${p ? '' : ' only-l'}${l ? '' : ' only-p'}${near(m) ? ' is-under' : ''}${underL(m) ? ' is-under-l' : ''}`;
+    const cls = `wk-tick${p ? '' : ' only-l'}${l ? '' : ' only-p'}${i === 0 ? ' is-first' : i === all.length - 1 ? ' is-last' : ''}${near(m) ? ' is-under' : ''}${underL(m) ? ' is-under-l' : ''}`;
     return `<span class="${cls}" style="--at:${at};--cat:${cat}" data-at="${at}" data-cat="${cat}">${tickHtml(tickLabel(m, input.lang))}</span>`;
   }).join('')}${gapMark}</div>`;
   /* the rules inside each day (functional, neutral): the ticks between the ends — straight (phones, --r*) and, on
@@ -330,7 +326,7 @@ export function renderWeek(input: WeekInput, now: Date): string {
     const today = day.offset === 0;
     const pill = today && input.live;
     const head = pill
-      ? `<p class="wk-head"><span class="wk-pill">${esc(input.words.today)}</span><span class="va-sr">, ${esc(day.long)}</span></p>`
+      ? `<p class="wk-head"><span class="wk-pill">${esc(input.words.today)} ${day.date}</span><span class="va-sr">, ${esc(day.long)}</span></p>`
       : `<p class="wk-head"><span class="wk-dd">${esc(day.short)}</span><span class="va-sr">, ${esc(day.long)}</span></p>`;
     let track: string;
     if (day.closed) {
@@ -339,16 +335,12 @@ export function renderWeek(input: WeekInput, now: Date): string {
       const lanes = day.lanes.map((lane) =>
         `<div class="wk-lane wk-lane--${lane.role}${lane.blocks.some((b) => b.onLeave) ? ' has-leave' : ''}">${lane.blocks.map((b) => renderBlock(input, model, day, b, k++)).join('')}</div>`).join('');
       const mark = today && live.shown
-        ? `<div class="wk-now${live.out ? ` is-${live.out}` : ''}" style="--now:${num(live.at)};--cnow:${num(live.cat)}"><span class="wk-now-line" aria-hidden="true"></span><span class="wk-now-chip">${esc(live.chip)}</span></div>`
+        ? `<div class="wk-now${live.open ? '' : ' is-off'}" style="--now:${num(live.at)};--cnow:${num(live.cat)}"><span class="wk-now-line" aria-hidden="true"></span><span class="wk-now-chip">${esc(live.chip)}</span></div>`
         : '';
       track = `<div class="wk-track">${lanes}${mark}</div>`;
     }
-    /* phone: one tap on a row (not today, not closed) writes its times in place */
-    const reveal = !today && !day.closed
-      ? `<button type="button" class="wk-reveal" aria-expanded="false" aria-label="${esc(fill(input.words.showTimes, { day: day.short }))}"></button>`
-      : '';
-    const cls = `wk-day${today ? ' is-today' : ''}${day.closed ? ' is-closed' : ''}${today && input.live ? ' is-live' : ''}`;
-    return `<li class="${cls}" style="--i:${day.offset}" data-date="${day.dateKey}">${head}${track}${reveal}</li>`;
+    const cls = `wk-day${today ? ' is-today' : ''}${day.closed ? ' is-closed' : ''}${today && live.open ? ' is-live' : ''}`;
+    return `<li class="${cls}" style="--i:${day.offset}" data-date="${day.dateKey}">${head}${track}</li>`;
   }).join('');
 
   return `${legend}<div class="wk-grid${one ? ' is-one' : ''}${model.gap ? ' has-gap' : ''}" data-wk-date="${model.dateKey}" style="${rules}">${axis}<ol class="wk-days" role="list">${days}</ol></div>`;
@@ -385,20 +377,20 @@ function moveNow(board: HTMLElement, input: WeekInput, now: Date): void {
   const cat = num(s.cat);
   if (mark.style.getPropertyValue('--now') !== at) mark.style.setProperty('--now', at);
   if (mark.style.getPropertyValue('--cnow') !== cat) mark.style.setProperty('--cnow', cat);
-  mark.classList.toggle('is-before', s.out === 'before');
-  mark.classList.toggle('is-after', s.out === 'after');
+  mark.classList.toggle('is-off', !s.open);
+  mark.closest('.wk-day')?.classList.toggle('is-live', s.open);
   const chip = mark.querySelector<HTMLElement>('.wk-now-chip');
   if (chip && chip.textContent !== s.chip) chip.textContent = s.chip;
   /* laptops: an axis label steps aside exactly when the chip (two or three lines) would cover it, measured from layout
      sizes, so the entrance's movement does not matter; the server's guess (nearL) holds until then */
   const axis = body.querySelector<HTMLElement>('.wk-axis');
-  const lap = window.matchMedia('(min-width: 760px)').matches;
+  const lap = window.matchMedia('(min-width: 1100px)').matches;
   const h = axis?.offsetHeight ?? 0;
   const ch = chip?.offsetHeight ?? 0;
-  const centre = s.out === 'before' ? ch / 2 : s.out === 'after' ? h - ch / 2 : s.cat * h;
+  const centre = s.cat * h;
   body.querySelectorAll<HTMLElement>('.wk-tick').forEach((tick) => {
-    tick.classList.toggle('is-under', Math.abs(Number(tick.dataset.at) - s.at) < NEAR);
-    const under = lap && h && ch
+    tick.classList.toggle('is-under', s.open && Math.abs(Number(tick.dataset.at) - s.at) < NEAR);
+    const under = !s.open ? false : lap && h && ch
       ? Math.abs(Number(tick.dataset.cat) * h - centre) < (ch + tick.offsetHeight) / 2 + 2
       : Math.abs(Number(tick.dataset.cat) - s.cat) < nearL(input.lang);
     tick.classList.toggle('is-under-l', under);
@@ -425,15 +417,5 @@ export function mountWeekCalendars(onMinute: MinuteHook, scope: ParentNode = doc
       else if (!seen && stop) { stop(); stop = null; }
     }, { rootMargin: '120px 0px' });
     io.observe(board);
-
-    /* phone rows: one tap writes that day's times in place; a second tap hides them */
-    board.addEventListener('click', (e) => {
-      const btn = (e.target as Element | null)?.closest<HTMLButtonElement>('.wk-reveal');
-      if (!btn) return;
-      const day = btn.closest('.wk-day');
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', String(open));
-      day?.classList.toggle('is-open', open);
-    });
   });
 }

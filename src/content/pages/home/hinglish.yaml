@@ -3,20 +3,22 @@
 # Placeholders and *key word* markers as in English.
 
 meta:
-  title: "{clinic} · {area}, {city} mein general physician aur gynaecologist"
-  description: "{physician.full}, general physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist, {area}, {city} mein. Visit online, WhatsApp par ya phone se book karein."
+  title: "{clinic} · {area}, {city} mein physician, diabetologist aur gynaecologist"
+  description: "{physician.full}, consultant physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist, {area}, {city} mein. Visit online, WhatsApp par ya phone se book karein."
 
 hero:
   # chunk 05 §7.1 (no key word on purpose, as in English)
-  headline: "General medicine, sugar (diabetes) aur mahilaon ki sehat."
-  headlinePhysician: "General medicine aur sugar (diabetes)."
-  headlineGynaecologist: "Mahilaon ki sehat aur pregnancy care."
+  headline: "Diabetes, internal medicine aur mahilaon ki sehat ke specialist doctors."
+  headlinePhysician: "Diabetes aur internal medicine ke specialist doctor."
+  headlineGynaecologist: "Mahilaon ki sehat aur pregnancy ki specialist doctor."
   # chunk 04, hero: the place line beside the pin icon
   place: "{area}, {city}"
   # chunk 05 §7.1: the role under each doctor's name in the hero's doctor rows
   role:
-    physician: "Physician · Diabetologist"
+    physician: "Consultant physician · Diabetologist"
     gynaecologist: "Obstetrician · Gynaecologist"
+  # chunk 06 (N7): see en.yaml
+  since: "{degree} · {year} se"
 
 # chunk 05 §7.2: the body band (see en.yaml)
 body:
@@ -48,7 +50,12 @@ body:
       menopause: "Menopause"
       discharge: "Safed paani"
       familyPlanning: "Family planning"
-  seeCare: "Jaankari dekhein"
+  # chunk 06 (N6): the organ's card (see en.yaml)
+  callout:
+    problems: "Log aksar inke liye aate hain"
+    when: "Kab aayein:"
+    previous: "Pichhla:"
+    next: "Agla:"
   figureAlt: "Sharir ka porcelain jaisa figure, uski arteries aur veins ke saath, jismein thyroid, phephde, dil, pet, pancreas, kidney, bachchedaani aur ovaries dikhte hain."
 
 doctors:
@@ -58,13 +65,20 @@ doctors:
   feeLine: "{fee} · {followUpDays} din mein follow-up free"
   # chunk 04, doctors: the role line under each name
   role:
-    physician: "General physician aur diabetologist"
+    physician: "Consultant physician aur diabetologist"
     gynaecologist: "Obstetrician aur gynaecologist"
   # chunk 04, doctors: the quiet line (see en.yaml for the values)
-  quietLine: "{degree} · {college} · {year} se · {languages}"
+  quietLine: "{degree} · {college} · {years} saal ka experience · {languages}"
+  sees:
+    physician: "Diabetes · BP · Thyroid · Bukhaar"
+    gynaecologist: "Pregnancy · PCOS · Periods · Menopause"
   degree:
     physician: "MD Medicine"
     gynaecologist: "MS Obs & Gynae"
+  # chunk 06 §4.5: one sentence in each doctor’s own voice
+  quote:
+    physician: "Main do baar samjha dunga, par aapko uljhan mein ghar nahi jaane dunga."
+    gynaecologist: "Jo bhi mann mein ho, poochh lijiye. Yahan koi sawaal bekaar nahi hota."
   # chunk 04, doctors: the registration seal
   seal: "UPMC Reg. {registration}"
   # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
@@ -78,7 +92,6 @@ timings:
   now: "Abhi {time}"
   onLeave: "Chhutti par"
   blockLabel: "{doctor}, {day}, {time}"
-  showTimes: "{day} ki timings dekhein"
 
 visit:
   title: "Aapki *visit*, step by step"
@@ -88,8 +101,8 @@ visit:
     book:
       title: "Book karein"
       # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
-      line: "Online, {channels} bhi · bina booking bhi aayein, booking waale pehle"
-      lineCall: "Book karne ke liye {contactUs} · bina booking bhi aayein, booking waale pehle"
+      line: "Online, {channels}. Bina booking bhi aa sakte hain."
+      lineCall: "Book karne ke liye {contactUs}. Bina booking bhi aa sakte hain."
     arrive:
       title: "Pahunchiye"
       # chunk 04, your visit
@@ -98,38 +111,38 @@ visit:
       title: "Doctor ke saath"
       # chunk 04, your visit: the line and its badge
       line: "{visitMinutes} min · ECG aur sugar test yahin"
-      badge: "Mahila attendant saath rehti hain"
+      badge: "Mahila attendant saath"
     plan:
       title: "Plan lekar jaayein"
       # chunk 04, your visit
-      line: "Plan aapki bhasha mein · reminders {messageChannels}"
+      line: "Plan aapki bhasha mein, reminders {messageChannels}"
       lineNoMessages: "Plan, aapki bhasha mein samjhaya hua"
   checkUpsLink: "Health check-up aur unke daam"
   # chunk 04, your visit: the strip under the steps
   pay: "UPI · card · cash"
-  video: "Video par follow-up"
+  video: "Video visits"
 
 reviews:
   title: "*Patients* kya kehte hain"
-  # chunk 04, reviews
-  count: "{reviewCount} reviews"
-  more: "Google par aur padhein"
-  # chunk 05 §7.6: the carousel
+  # chunk 06 §4.3: the one line under the moving row, the row's name and its two round buttons
+  count: "{reviewCount} Google reviews"
+  more: "Google par padhein"
   region: "Patients ke reviews"
-  position: "{total} mein se review {n}"
   previous: "Pichhla review"
   next: "Agla review"
-  dot: "Review {n} dikhayein"
 
 visitUs:
   title: "Clinic aaiye"
+  # chunk 06 §4.0: how to find the door (under the address), and the chemist (`pharmacy` switch)
+  find: "Patrakarpuram crossing ke peeche do gali. Neela darwaza dekhiye."
+  chemist: "Gate par hi chemist"
   # chunk 04, visit us: the icon rows
-  parkingShort: "{parkingSpaces} gaadiyan · auto gate tak"
+  parkingShort: "{parkingSpaces} gaadiyon ki parking · auto gate tak"
   receipts: "Insurance ke liye receipt"
   access: "1st floor tak lift aur ramp"
   map:
     landmark: "Patrakarpuram crossing"
-    door: "Neela darwaza · 1st floor"
+    door: "Neela\u00A0darwaza · 1st\u00A0floor"
     alt: "{clinic} ke aas-paas ki galiyon ka map: Patrakarpuram crossing se neele darwaze, pehli manzil, tak ka raasta."
     credit: "Map data © OpenStreetMap contributors"
 

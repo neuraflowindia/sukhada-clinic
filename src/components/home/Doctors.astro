@@ -6,22 +6,26 @@
    said once, by the week calendar right below (D-047; the cards no longer carry a "Today …" line).
 
    Layout. Porcelain ground (the living light, no margin art). The H2, then 48 px under it the cards:
-     - laptops (≥ 1,100 px): two cards side by side, 660 px each, 40 px apart, centred (equal space left and right);
-       one doctor hidden → "Our doctor" and one card, centred;
+     - laptops (≥ 1,100 px): two cards side by side, 660 px each at most, 40 px apart, centred; the two cards share one
+       set of rows (subgrid), so quotes, fees and Book buttons stand level; one doctor hidden → "Our doctor" and one
+       card, centred;
      - tablets (721–1,099 px): the cards one above the other, 760 px at most, centred, the same inner layout;
-     - phones: stacked, full width minus 20 px margins; the 112 × 140 emblem beside the name, role, quiet line and
-       seal; the fee and Book run the card's full width under them.
-   Each card (porcelain, radius 28 px, a soft deep shadow; no coloured edge and no stroke, D-045):
-     left   the doctor's emblem (fit review, objection 2: the empty photo slot is gone; the photograph belongs on the
-            doctor's own page): a finished porcelain plate of the doctor's work, the stethoscope for the physician and
-            the womb in pregnancy for the obstetrician-gynaecologist (art/Plate, decorative: the name says who), on a
-            soft lit porcelain tray in the doctor's quiet colour (sky for Dr. Arjun, blush for Dr. Meera, equal
-            weight); no caption, no coin. The tray is as tall as the card's words (≥ 1.1 × its width);
-     right  1. the name (the heading, a link to the doctor's page) and the role;
-            2. the quiet line (degree · college · since · languages) and the gold registration seal, the only badge;
-            3. the fee with the free follow-up (the `fees` switch off → it goes);
-            4. Book with Dr. … (booking off → "Call to book with …", as bookControl decides) and the "Video visit" tag
-               while video visits are on for that doctor (a tag, not a control).
+     - phones: stacked, full width minus 20 px margins, the tray 112 × 140.
+   Each card (porcelain, radius 28 px, a soft deep shadow; no coloured edge and no stroke, D-045), the same at every
+   width (chunk 06 §4.0: the card reads as a head, then the doctor's own words, then what to do):
+     head   left, the doctor's emblem: a finished porcelain plate of the doctor's work, the stethoscope for the
+            physician and the womb in pregnancy for the obstetrician-gynaecologist (art/Plate, decorative: the name
+            says who), on a soft lit 4:5 tray in the doctor's quiet colour (sky for Dr. Arjun, blush for Dr. Meera,
+            equal weight); no caption, no coin. Right: the name (the heading, a link to the doctor's
+            page), the role, the quiet line in two level parts (degree · college / years in practice · languages) and the gold
+            registration seal, the only badge;
+     below, across the full card:
+            0. what this doctor sees most, in four plain words (the body band's own);
+            1. one sentence in the doctor's own voice, in quotation marks, set as the reviews are (serif italic;
+               Devanagari upright);
+            2. the fee with the free follow-up (the `fees` switch off → it goes);
+            3. Book with Dr. … (booking off → "Call to book with …", as bookControl decides) and "Video visit" in
+               plain words while video visits are on for that doctor (a fact, not a control).
 
    Entrance, timeline C (calm on purpose; words readable from the first frame, never faded):
      1. each card rises 16 px while its ground and shadow fade in, cards at 0 and 80 ms, 520 ms --ease-out;
@@ -38,6 +42,7 @@ import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { bookControl, homeKeys, shownRoles, videoTagShown } from '../../lib/switches.ts';
 import { formatRupees } from '../../lib/i18n.ts';
+import { india } from '../../lib/clock.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import Plate from '../art/Plate.astro';
@@ -57,6 +62,15 @@ const emblem: Record<Role, string> = { physician: 'stethoscope', gynaecologist: 
 /* the fee line keeps the fee itself larger: the words around {fee} come from the word list, in any order */
 const [feeBefore = '', feeAfter = ''] = site.t('home:doctors.feeLine', { fee: '{fee}' }).split('{fee}');
 
+/* "degree · college · years · languages" in two level parts (training, then practice), each a list of facts, so no line
+   breaks inside a fact; on a phone the second part's facts take a line each and lose the dot between them */
+function twoLines(line: string): string[][] {
+  const facts = line.split(/\s·\s/);
+  return [facts.slice(0, 2), facts.slice(2)].filter((part) => part.length);
+}
+
+const thisYear = india(site.now).wall.getUTCFullYear();
+
 function doctor(role: Role) {
   const d = site.practice.doctors.find((x) => x.role === role)!;
   const pg = d.degrees[d.degrees.length - 1]!;
@@ -65,12 +79,16 @@ function doctor(role: Role) {
     name: d.name.full[site.lang],
     href: site.routes.path(`doctor:${role}`, site.lang),
     roleLine: site.t(`home:doctors.role.${role}`),
-    quiet: site.t('home:doctors.quietLine', {
+    quiet: twoLines(site.t('home:doctors.quietLine', {
       degree: site.t(`home:doctors.degree.${role}`),
-      college: pg.collegeShort,
-      year: String(d.inPracticeSince),
-      languages: d.languages.map((l) => site.t(`languageNames.own.${l}`)).join(', '),
-    }),
+      college: pg.collegeShort[site.lang],
+      years: String(thisYear - d.inPracticeSince),
+      /* each language in its own script; the Hindi page keeps to one script */
+      languages: d.languages.map((l) => site.t(site.lang === 'hi' ? `languageNames.${l}` : `languageNames.own.${l}`)).join(', '),
+    })),
+    sees: site.t(`home:doctors.sees.${role}`),
+    /* each sentence is its own unit, so a line breaks between two sentences before it breaks inside one */
+    quote: `“${site.t(`home:doctors.quote.${role}`)}”`.split(/(?<=[.।]) /),
     seal: site.t('home:doctors.seal', { registration: d.registration }),
     registration: site.t('doctor.registration', { council: d.council[site.lang], registration: d.registration }),
     plate: emblem[role],
@@ -82,7 +100,7 @@ function doctor(role: Role) {
 const docs = roles.map(doctor);
 ---
 <section class="va-section va-band band--porcelain dc" id="doctors" aria-labelledby="dc-title" data-doctors={docs.length}>
-  <LivingGround site={site} />
+  <LivingGround site={site} arch="centre" />
   <div class="dc-wrap">
     <h2 id="dc-title" class="dc-title">{title.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h2>
 
@@ -92,18 +110,19 @@ const docs = roles.map(doctor);
           <a class={`dc-emblem dc-emblem--${f.plate}`} href={f.href} tabindex="-1" aria-hidden="true" data-dc-emblem>
             <span class="dc-emblem-pool"></span>
             <span class="dc-emblem-art">
-              <Plate site={site} plate={f.plate} sizes="(max-width: 720px) 104px, 240px" enter="none" tilt={false} decorative class="dc-plate" />
+              <Plate site={site} plate={f.plate} sizes="(max-width: 720px) 104px, 200px" enter="none" tilt={false} decorative class="dc-plate" />
             </span>
           </a>
-          <div class="dc-body">
-          <div class="dc-id">
+          <div class="dc-who">
             <h3 id={`dc-${f.role}-name`} class="dc-name"><a href={f.href}>{f.name}</a></h3>
             <p class="dc-role">{f.roleLine}</p>
+            <p class="dc-quiet">
+              {f.quiet.map((part, n) => <span class="dc-quiet-t">{n > 0 && <span class="va-sr">, </span>}{part.map((fact, i) => <>{i > 0 && <span class="dc-dot">{' · '}</span>}<span class="dc-fact">{fact}</span></>)}</span>)}
+              <span class="dc-seal"><span aria-hidden="true">{f.seal}</span><span class="va-sr">{f.registration}</span><span class="va-glint" aria-hidden="true"></span></span>
+            </p>
           </div>
-          <p class="dc-quiet">
-            <span class="dc-quiet-t">{f.quiet}</span>
-            <span class="dc-seal"><span aria-hidden="true">{f.seal}</span><span class="va-sr">{f.registration}</span><span class="va-glint" aria-hidden="true"></span></span>
-          </p>
+          <p class="dc-sees">{f.sees}</p>
+          <blockquote class="dc-quote"><p>{f.quote.map((sentence, n) => <>{n > 0 && ' '}<span class="dc-say">{sentence}</span></>)}</p></blockquote>
           {f.fee && (
             <p class="dc-fee">{feeBefore}<b class="dc-fee-n">{f.fee}</b>{feeAfter}</p>
           )}
@@ -113,7 +132,6 @@ const docs = roles.map(doctor);
               {f.video && <span class="dc-video"><Icon name="video" size="sm" />{f.video}</span>}
             </div>
           )}
-          </div>
         </article>
       ))}
     </div>
@@ -143,16 +161,16 @@ const docs = roles.map(doctor);
 
 <style is:global>
   /* ---------- the section (va-band sets the padding; the living light is its first child) ---------- */
-  .dc { --dc-side: 48px; --dc-pw: clamp(200px, calc(7.94vw + 107.5px), 260px); }
+  .dc { --dc-side: 48px; --dc-pw: 200px; }
   .dc-wrap { width: min(var(--content), 100% - 2 * var(--dc-side)); margin-inline: auto; }
   .dc-title { margin: 0 0 48px; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-section); line-height: 1.12;
     letter-spacing: var(--tracking-head); color: var(--ink); font-variation-settings: 'opsz' 60; text-wrap: balance; }
   .dc-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
 
-  /* ---------- the cards: laptops side by side, one shared row template ---------- */
+  /* ---------- the cards: a head (tray and name), then the quote, the fee and Book across the card ---------- */
   .dc-cards { display: grid; grid-template-columns: minmax(0, 760px); justify-content: center; row-gap: 24px; }
   .dc-card { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--dc-pw) minmax(0, 1fr);
-    column-gap: 32px; align-items: stretch; padding: 36px; border-radius: var(--r-xl); }
+    column-gap: 32px; align-items: start; padding: 36px; border-radius: var(--r-xl); }
   /* the card's ground and shadow on their own layer (the entrance fades it in under words that never fade) */
   .dc-card::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
     background-color: var(--paper); background-image: var(--card-face);
@@ -162,9 +180,10 @@ const docs = roles.map(doctor);
     1px 4px 8px -2px rgb(0 0 0 / 0.4), 4px 20px 32px -12px rgb(0 0 0 / 0.5), 12px 52px 80px -28px rgb(0 0 0 / 0.55); }
   @supports (corner-shape: squircle) { .dc-card, .dc-card::before { corner-shape: squircle; border-radius: calc(var(--r-xl) * 1.6); } }
 
-  /* laptops: side by side, equal heights (the grid stretches both) */
+  /* laptops: side by side on one shared set of rows (head, what they see, quote, fee, Book), so both cards' lines stand level */
   @media (min-width: 1100px) {
-    .dc-cards { grid-template-columns: repeat(2, minmax(0, 660px)); column-gap: 40px; }
+    .dc-cards { grid-template-columns: repeat(2, minmax(0, 660px)); column-gap: 40px; row-gap: 0; }
+    .dc-card { grid-row: span 5; grid-template-rows: subgrid; }
     .dc[data-doctors="1"] .dc-cards { grid-template-columns: minmax(0, 660px); }
   }
 
@@ -172,17 +191,17 @@ const docs = roles.map(doctor);
      The tray's light: the window (upper left), a pool under the plate, and the satin of the glaze; a recessed rim made
      of inset shadow only (no stroke, D-045). */
   .dc-emblem { --dc-tray-hi: #F5F8FD; --dc-tray-lo: #D3DEF0; --dc-pool: rgb(255 255 255 / 0.9); --dc-rim: rgb(30 43 82 / 0.13);
-    grid-column: 1; grid-row: 1; align-self: stretch; position: relative; isolation: isolate; display: block; overflow: hidden;
-    width: var(--dc-pw); min-height: calc(var(--dc-pw) * 1.1); border-radius: 22px; text-decoration: none; cursor: pointer;
+    grid-column: 1; grid-row: 1; position: relative; isolation: isolate; display: block; overflow: hidden;
+    width: var(--dc-pw); aspect-ratio: 4 / 5; border-radius: 22px; text-decoration: none; cursor: pointer;
     background:
       radial-gradient(70% 46% at 24% 10%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 70%),
       linear-gradient(162deg, var(--dc-tray-hi) 0%, var(--dc-tray-lo) 100%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 10px 22px -14px var(--dc-rim), inset 0 -22px 34px -24px var(--dc-rim); }
   .dc-card--gynaecologist .dc-emblem { --dc-tray-hi: #FDF8F8; --dc-tray-lo: #EFD9DF; --dc-rim: rgb(98 40 58 / 0.13); }
-  [data-theme="night"] .dc-emblem { --dc-tray-hi: #2E3A5C; --dc-tray-lo: #1C243B; --dc-pool: rgb(190 208 246 / 0.34); --dc-rim: rgb(0 0 0 / 0.45);
+  [data-theme="night"] .dc-emblem { --dc-tray-hi: #465682; --dc-tray-lo: #2A3557; --dc-pool: rgb(200 216 250 / 0.44); --dc-rim: rgb(0 0 0 / 0.45);
     background: radial-gradient(70% 46% at 24% 10%, rgb(220 230 255 / 0.10), rgb(220 230 255 / 0) 70%), linear-gradient(162deg, var(--dc-tray-hi) 0%, var(--dc-tray-lo) 100%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 10px 22px -14px var(--dc-rim), inset 0 -22px 34px -24px var(--dc-rim); }
-  [data-theme="night"] .dc-card--gynaecologist .dc-emblem { --dc-tray-hi: #3A3150; --dc-tray-lo: #241D33; --dc-pool: rgb(244 196 212 / 0.26); }
+  [data-theme="night"] .dc-card--gynaecologist .dc-emblem { --dc-tray-hi: #54446C; --dc-tray-lo: #362B49; --dc-pool: rgb(244 196 212 / 0.32); }
   @supports (corner-shape: squircle) { .dc-emblem { corner-shape: squircle; border-radius: 34px; } }
   /* the pool of light the plate stands in */
   .dc-emblem-pool { position: absolute; z-index: -1; left: 50%; top: 56%; width: 120%; aspect-ratio: 1.3; transform: translate(-50%, -50%); pointer-events: none;
@@ -192,24 +211,25 @@ const docs = roles.map(doctor);
   .dc-emblem--pregnancy .dc-emblem-art { --dc-art-w: 56%; top: 51%; }
   .dc-emblem-art .dc-plate { width: 100%; }
 
-  .dc-body { grid-column: 2; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-  .dc-body > * { max-width: 100%; }
-  .dc-id { display: grid; gap: 6px; padding-top: 2px; }
-  .dc-quiet { margin-top: 16px; }
-  .dc-fee { margin-top: 20px; }
-  .dc-actions { margin-top: 22px; }
+  .dc-who { grid-column: 2; grid-row: 1; min-width: 0; padding-top: 12px; }
+  :is(.dc-sees, .dc-quote, .dc-fee, .dc-actions) { grid-column: 1 / -1; min-width: 0; }
+  .dc-sees { grid-row: 2; margin-top: 24px; }
+  .dc-quote { grid-row: 3; margin-top: 14px; }
+  .dc-fee { grid-row: 4; margin-top: 18px; }
+  .dc-actions { grid-row: 5; margin-top: 20px; }
+  .dc-sees { font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: balance; }
 
   /* 1: the name and the role */
   .dc-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-card); line-height: 1.22; color: var(--ink); font-variation-settings: 'opsz' 24; text-wrap: balance; }
   .dc-name a { color: inherit; text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-position: 0 100%;
     background-repeat: no-repeat; transition: background-size var(--dur-3) var(--ease-out); }
   @media (hover: hover) { .dc-name a:hover { background-size: 100% 1px; } }
-  .dc-role { margin: 0; font-size: var(--fs-body); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+  .dc-role { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
 
-  /* 2: the quiet line and the seal (the one badge) */
-  .dc-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; font-size: var(--fs-small); line-height: 1.45; color: var(--ink-soft); }
-  .dc-quiet-t { flex: 1 1 100%; text-wrap: pretty; }
-  .dc-seal { display: inline-flex; align-items: center; min-height: 28px; padding: 0 11px 0 26px; position: relative; border-radius: var(--r-pill);
+  /* 2: the quiet line in its two parts, and the seal (the one badge) */
+  .dc-quiet { display: grid; justify-items: start; margin-top: 12px; font-size: var(--fs-small); line-height: 1.45; color: var(--ink-soft); }
+  .dc-fact { display: inline-block; }
+  .dc-seal { margin-top: 12px; display: inline-flex; align-items: center; min-height: 28px; padding: 0 11px 0 26px; position: relative; border-radius: var(--r-pill);
     font-size: var(--fs-label); font-weight: 650; letter-spacing: 0.02em; color: #4B3713; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap;
     background: linear-gradient(180deg, #FBF3DC, #F1E2B8); box-shadow: inset 0 1px 0 rgb(255 252 240 / 0.9), 0 0 0 1px rgb(165 125 53 / 0.45), 0 1px 1.5px rgb(64 42 14 / 0.18); }
   .dc-seal::before { content: ''; position: absolute; left: 7px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%;
@@ -218,18 +238,24 @@ const docs = roles.map(doctor);
   .dc-seal .va-glint::before { width: 45%; }
   .dc-seal:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); letter-spacing: 0; }
 
-  /* 3: the fee with the free follow-up */
-  .dc-fee { margin-bottom: 0; font-size: var(--fs-small); line-height: 1.45; color: var(--ink-soft); }
+  /* 3: the doctor's own words, set as the patients' reviews are; the opening mark hangs, so the words align */
+  .dc-quote { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--fs-lead); line-height: 1.4; color: var(--ink); font-variation-settings: 'opsz' 24; }
+  .dc-quote p { max-width: 19em; text-wrap: balance; }
+  .dc-say { display: inline-block; }
+  .dc-say:first-child { text-indent: -0.44em; }
+  .dc-quote:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-synthesis: none; line-height: 1.65; }
+
+  /* 4: the fee with the free follow-up */
+  .dc-fee { font-size: var(--fs-small); line-height: 1.45; color: var(--ink-soft); }
   .dc-fee-n { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-card); line-height: 1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 
-  /* 4: Book, and the "Video visit" tag (a tag, not a control) */
+  /* 5: Book, and "Video visit" beside it in plain words (nothing to press, so nothing that looks like a button) */
   .dc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
-  .dc-video { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 13px 0 10px; border-radius: var(--r-pill);
-    font-size: var(--fs-label); font-weight: 600; line-height: 1.2; color: var(--ink-soft); white-space: nowrap;
-    background: color-mix(in srgb, var(--ground-sky) 80%, var(--paper)); }
-  .dc-video .ico { flex: none; }
-  [data-theme="night"] .dc-video { color: var(--ink); background: rgb(157 178 230 / 0.13); }
-  :is(.dc-role, .dc-quiet, .dc-fee):lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva); }
+  /* Book takes the row's free width; a label too long for the row (Hinglish, Hindi, A+) wraps inside the button */
+  .dc-book { flex: 1 1 auto; max-width: 100%; }
+  .dc-video { display: inline-flex; align-items: center; gap: 8px; padding: 0 4px; font-size: var(--fs-small); line-height: 1.2; color: var(--ink-soft); white-space: nowrap; }
+  .dc-video .ico { flex: none; color: var(--vein-mid); }
+  :is(.dc-role, .dc-quiet, .dc-sees, .dc-fee):lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva); }
   .dc-video:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
 
   /* ---------- entrance, timeline C: the card rises 16 px (words visible), its ground fades in; the tray comes 10 px
@@ -266,35 +292,43 @@ const docs = roles.map(doctor);
   html[data-motion="reduce"] .dc-cards.is-in .dc-card::before,
   html[data-motion="reduce"] .dc-cards.is-in :is(.dc-emblem-pool, .dc-emblem-art, .dc-plate .va-plate-shadow) { transition: opacity 200ms linear !important; }
 
-  /* ---------- tablets: stacked cards, a narrower tray ---------- */
-  @media (max-width: 1099px) {
-    .dc { --dc-pw: 200px; }
-    .dc-card { padding: 32px; column-gap: 28px; }
+  /* ---------- narrower laptops, the owner's 1,210 px view included: a smaller tray, tighter padding ---------- */
+  @media (min-width: 1100px) and (max-width: 1439px) {
+    .dc { --dc-pw: 168px; }
+    .dc-card { padding: 28px; column-gap: 24px; }
+    .dc-who { padding-top: 0; }
+    .dc-sees { margin-top: 20px; }
+    .dc-quote { margin-top: 12px; }
   }
+  @media (max-width: 1099px) { .dc-card { padding: 32px; column-gap: 28px; } }
 
-  /* ---------- phones: the 112 × 140 tray beside the name, role, quiet line and seal ---------- */
+  /* ---------- phones: the 112 × 140 tray beside the name; the rest runs the card's width ---------- */
   @media (max-width: 720px) {
-    .dc { --dc-side: 20px; --dc-pw: 112px; }
+    .dc { --dc-side: 20px; --dc-pw: clamp(92px, 28.5vw, 112px); }
+    html[data-text-size="large"] .dc { --dc-pw: 92px; }
     .dc-title { margin-bottom: 28px; }
     .dc-cards { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
-    .dc-card { grid-template-columns: var(--dc-pw) minmax(0, 1fr); grid-template-rows: auto auto auto auto; column-gap: 16px; align-items: start; padding: 20px 18px 22px; }
-    .dc-body { display: contents; }
-    .dc-id, .dc-quiet { grid-column: 2; min-width: 0; }
-    .dc-emblem { grid-row: 1 / span 2; align-self: start; min-height: 0; aspect-ratio: 4 / 5; border-radius: 18px; }
+    .dc-card { column-gap: 16px; padding: 20px 18px 22px; }
+    .dc-emblem { border-radius: 18px; }
     @supports (corner-shape: squircle) { .dc-emblem { border-radius: 26px; } }
     .dc-emblem-art { --dc-art-w: 88%; }
     .dc-emblem--pregnancy .dc-emblem-art { --dc-art-w: 66%; }
-    .dc-id { grid-row: 1; gap: 2px; padding-top: 0; }
-    .dc-name { font-size: var(--fs-card); }
-    .dc-role { font-size: var(--fs-small); line-height: 1.35; }
-    .dc-quiet { grid-row: 2; margin-top: 10px; align-self: start; gap: 8px; }
-    .dc-fee, .dc-actions { grid-column: 1 / -1; justify-self: start; }
-    .dc-fee { grid-row: 3; margin-top: 16px; }
-    .dc-actions { grid-row: 4; justify-self: stretch; margin-top: 16px; padding-top: 0; gap: 10px; }
-    .dc-video { order: -1; min-height: 30px; }
+    .dc-who { padding-top: 0; }
+    .dc-role { margin-top: 2px; font-size: var(--fs-small); line-height: 1.35; }
+    .dc-quiet, .dc-seal { margin-top: 8px; }
+    .dc-quiet-t:nth-child(2) .dc-fact, .dc-quiet-t:lang(hi):not(:lang(hi-Latn)) .dc-fact { display: block; }
+    .dc-quiet-t:nth-child(2) .dc-dot, .dc-quiet-t:lang(hi):not(:lang(hi-Latn)) .dc-dot { display: none; }
+    .dc-seal { padding: 0 10px 0 24px; letter-spacing: 0; }
+    .dc-sees { margin-top: 18px; }
+    .dc-quote { margin-top: 10px; }
+    .dc-fee { margin-top: 14px; }
+    .dc-actions { margin-top: 16px; gap: 10px; }
+    .dc-video { order: -1; padding: 0; }
     .dc-book { order: 1; width: 100%; }
   }
   @media (max-width: 389px) {
-    .dc-card { padding: 18px 14px 20px; column-gap: 14px; }
+    .dc { --dc-pw: 88px; }
+    html[data-text-size="large"] .dc { --dc-pw: 76px; }
+    .dc-card { padding: 18px 14px 20px; column-gap: 12px; }
   }
 </style>

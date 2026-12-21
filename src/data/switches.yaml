@@ -32,7 +32,7 @@ groups:
       - { key: msg.reminder, label: "Reminder the day before", default: true, off: "“We will remind you the day before” lines go." }
   - label: "Doctors"
     switches:
-      - { key: show.physician, label: "Show the physician", default: true, off: "A one-doctor site: his page, General medicine and its care pages show the not-found page; his card, calendar lane, labels and reviews go." }
+      - { key: show.physician, label: "Show the physician", default: true, off: "A one-doctor site: his page, Internal medicine shows the not-found page; his card, calendar lane, labels and reviews go." }
       - { key: show.gynaecologist, label: "Show the gynaecologist", default: true, off: "A one-doctor site: her page, Women’s health and its care pages show the not-found page; her card, calendar lane, labels and reviews go." }
       - { key: children, label: "Children seen by the physician", default: true, off: "“Adults and children from 1 year” reads “Adults”; “Do you see children?” answers “Dr. Arjun sees adults.”" }
       - { key: homeVisits, label: "Home visits for older patients", default: true, off: "The home-visits lines go." }
@@ -66,7 +66,7 @@ groups:
       - { key: pharmacy, label: "Chemist counter at the clinic", default: true, off: "The chemist counter leaves the facilities lists." }
   - label: "Sections and extras"
     switches:
-      - { key: reviews, label: "Patient reviews", default: true, off: "Home’s reviews carousel, the doctors’ review blocks and the footer’s Google link go." }
+      - { key: reviews, label: "Patient reviews", default: true, off: "Home’s row of reviews, the doctors’ review blocks and the footer’s Google link go." }
       - { key: reviews.quotes, label: "Quote reviews on the site", default: true, off: "Only the rating and the link to Google stay." }
       - { key: library, label: "Health library", default: true, off: "The library pages show the not-found page; its links go." }
       - { key: tour, label: "Clinic photographs", default: true, off: "“Inside the clinic” leaves the Our doctors page." }

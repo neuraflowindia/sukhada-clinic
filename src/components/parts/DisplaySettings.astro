@@ -1,15 +1,15 @@
 ---
-/* DisplaySettings — "Text size" (A · A+) and, only while the practice has switched `sound` on, its own small speaker
-   button (website plan §3.1, §5 Visitor controls; chunk 05 plan §6.3). A+ = root 112.5%, set before first paint.
-   Sound starts off until the visitor turns it on (decision D-011). Day · Night is no longer here: it has its own
-   switch, always in view at the top (parts/ThemeSwitch.astro, D-044). Never anything about motion (rule 10.9).
+/* DisplaySettings — the text size (A | A+) and, only while the practice has switched `sound` on, the sound row
+   (website plan §3.1, §5 Visitor controls; D-067). A+ = root 112.5%, set before first paint.
+   Sound starts off until the visitor turns it on (decision D-011). Never anything about motion (rule 10.9).
    Each control exists only while its switch is on (`textSize`, `sound`): drawn by the server, never hidden with CSS.
    The controls work through theme.ts's data attributes (data-text-size-set, data-sound-toggle), which keep
-   aria-pressed / aria-checked in step with the page; they need the page's script, so with scripts off the group is
-   left out of view (.js-only).
-   Props: site; layout 'bar' (the laptop top line: a 32 px A · A+ pill and the speaker button) | 'rows' (the phone and
-   tablet menu: one labelled row per setting). */
-import Icon from '../ui/Icon.astro';
+   aria-pressed / aria-checked in step with the page; the folded A+ button (data-text-size-toggle) is parts.ts's. They
+   need the page's script, so with scripts off they are left out of view (.js-only).
+   Props: site;
+     layout  'bar'   the sticky bar: A | A+ in the switches' shared look (.sf-sw, ThemeSwitch.astro); fold: also the
+                     one-button form for the narrower bars
+             'rows'  the menu: a labelled row per setting; only: 'size' or 'sound' draws just that row. */
 import Segmented from '../ui/Segmented.astro';
 import Toggle from '../ui/Toggle.astro';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -17,73 +17,54 @@ import type { SiteState } from '../../lib/site-state.ts';
 interface Props {
   site: SiteState;
   layout?: 'bar' | 'rows';
+  fold?: boolean;
+  only?: 'size' | 'sound';
 }
-const { site, layout = 'bar' } = Astro.props;
+const { site, layout = 'bar', fold = false, only } = Astro.props;
 const s = site.switches;
 const t = site.t;
 const sizes = [
   { value: 'normal', label: 'A', name: t('display.textNormal') },
   { value: 'large', label: 'A+', name: t('display.textLarge') },
 ];
+const showSize = s.textSize && only !== 'sound';
+const showSound = s.sound && only !== 'size';
 ---
-{(s.textSize || s.sound) && (
-  layout === 'bar' ? (
-    <div class="sf-disp sf-disp--bar js-only">
-      {s.textSize && (
-        <div class="sf-tsz" role="group" aria-label={t('display.textSize')}>
-          {sizes.map((z) => (
-            <button class="sf-tsz-i" type="button" lang="en" data-text-size-set={z.value} aria-pressed="false" aria-label={z.name} title={z.name}>{z.label}</button>
-          ))}
-        </div>
-      )}
-      {s.sound && (
-        <button class="sf-snd" type="button" role="switch" aria-checked="false" aria-label={t('display.sound')} title={t('display.sound')} data-sound-toggle>
-          <Icon name="sound-off" size="sm" class="sf-snd-off" />
-          <Icon name="sound-on" size="sm" class="sf-snd-on" />
-        </button>
-      )}
+{layout === 'bar' && s.textSize && (
+  <>
+    <div class="sf-sw sf-tsz js-only" role="group" aria-label={t('display.textSize')}>
+      <span class="sf-sw-face" aria-hidden="true"></span>
+      {sizes.map((z) => (
+        <button class="sf-sw-i" type="button" lang="en" data-text-size-set={z.value} aria-pressed="false" aria-label={z.name} title={z.name}>{z.label}</button>
+      ))}
     </div>
-  ) : (
-    <div class="sf-disp sf-disp--rows js-only">
-      {s.textSize && (
-        <div class="sf-disp-row">
-          <span class="sf-disp-k" aria-hidden="true">{t('display.textSize')}</span>
-          <Segmented
-            label={t('display.textSize')}
-            size="sm"
-            class="sf-disp-size"
-            items={sizes.map((z) => ({ label: z.label, attrs: { 'data-text-size-set': z.value, 'aria-label': z.name, lang: 'en' } }))}
-          />
-        </div>
-      )}
-      {s.sound && <Toggle class="sf-disp-sound" label={t('display.sound')} data-sound-toggle />}
-    </div>
-  )
+    {fold && (
+      <button class="sf-one sf-one--size js-only" type="button" role="switch" lang="en" aria-checked="false" aria-label={t('display.textLarge')} title={t('display.textLarge')} data-text-size-toggle><span>A+</span></button>
+    )}
+  </>
+)}
+{layout === 'rows' && (showSize || showSound) && (
+  <div class="sf-disp sf-disp--rows js-only">
+    {showSize && (
+      <div class="sf-disp-row">
+        <span class="sf-disp-k" aria-hidden="true">{t('display.textSize')}</span>
+        <Segmented
+          label={t('display.textSize')}
+          size="sm"
+          class="sf-disp-size"
+          items={sizes.map((z) => ({ label: z.label, attrs: { 'data-text-size-set': z.value, 'aria-label': z.name, lang: 'en' } }))}
+        />
+      </div>
+    )}
+    {showSound && <Toggle class="sf-disp-sound" label={t('display.sound')} data-sound-toggle />}
+  </div>
 )}
 
 <style is:global>
-  /* the top line: A · A+ as a small pill (the chosen one filled by the page's own size from the first frame) */
-  .sf-disp--bar { display: inline-flex; align-items: center; gap: 8px; }
-  .sf-tsz { display: inline-flex; align-items: stretch; gap: 2px; height: 32px; padding: 2px; border-radius: var(--r-pill); background: var(--ground-deep);
-    box-shadow: inset 0 0 0 1px var(--line), inset 0.25px 1px 2px rgb(21 34 43 / 0.08); }
-  [data-theme="night"] .sf-tsz { box-shadow: inset 0 0 0 1px var(--line), inset 0.25px 1px 2px rgb(0 0 0 / 0.35); }
-  .sf-tsz-i { min-width: 36px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-soft); font: inherit;
-    font-size: var(--fs-small); font-weight: 700; line-height: 1; cursor: pointer; transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
-  .sf-tsz-i + .sf-tsz-i { font-size: calc(var(--fs-small) * 1.12); }
-  html:not([data-text-size="large"]) .sf-tsz-i[data-text-size-set="normal"], html[data-text-size="large"] .sf-tsz-i[data-text-size-set="large"] {
-    background: var(--paper); color: var(--ink); box-shadow: inset 0 1px 0 var(--top-light), var(--sh-contact); cursor: default; }
-  @media (hover: hover) { .sf-tsz-i:hover { color: var(--ink); } }
-  .sf-tsz-i:focus-visible, .sf-snd:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .sf-snd { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--ground-deep); color: var(--ink-soft);
-    cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out); }
-  .sf-snd svg { width: 18px; height: 18px; grid-area: 1 / 1; }
-  .sf-snd .sf-snd-on, html[data-sound="on"] .sf-snd .sf-snd-off { display: none; }
-  html[data-sound="on"] .sf-snd .sf-snd-on { display: block; }
-  html[data-sound="on"] .sf-snd { background: var(--paper); color: var(--ink); box-shadow: inset 0 1px 0 var(--top-light), var(--sh-contact); }
-  @media (hover: hover) { .sf-snd:hover { color: var(--ink); } }
-  /* a 44 px touch target around the 32 px controls, without growing the 36 px line */
-  .sf-tsz-i, .sf-snd { position: relative; }
-  .sf-tsz-i::after, .sf-snd::after { content: ''; position: absolute; inset: -6px -2px; }
+  /* the bar: the face stands under the page's own size from the first frame; the letters show the difference in size */
+  html[data-text-size="large"] .sf-tsz { --at: 1; }
+  .sf-tsz .sf-sw-i[data-text-size-set="normal"] { font-size: 1rem; }
+  .sf-tsz .sf-sw-i[data-text-size-set="large"], .sf-one--size { font-size: 1.1875rem; letter-spacing: -0.02em; }
 
   /* the menu rows */
   .sf-disp--rows { display: grid; gap: 2px; }
@@ -94,5 +75,4 @@ const sizes = [
   .sf-disp-size .va-seg-i:last-child .va-seg-t { font-size: 1.125em; }
   .sf-disp .va-switch-row { min-height: 56px; }
   .sf-disp--rows .sf-disp-row + .sf-disp-sound { border-top: 1px solid var(--divider); }
-  html:not([data-js="on"]) .js-only { display: none !important; }
 </style>

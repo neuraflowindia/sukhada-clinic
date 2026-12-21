@@ -70,5 +70,5 @@ const keepScript = keep.length ? `(function(){var d=document.documentElement;${k
   .sf-sentinel { position: absolute; top: 44px; left: 0; width: 1px; height: 1px; pointer-events: none; }
   .sf-main { display: block; outline: none; }
   html { scroll-padding-top: 88px; }
-  @media (max-width: 720px) { html { scroll-padding-top: 16px; } }
+  @media (max-width: 720px) { html { scroll-padding-top: 16px; scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); } }   /* a focused control stops above the action bar */
 </style>

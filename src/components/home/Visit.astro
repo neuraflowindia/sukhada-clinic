@@ -1,25 +1,26 @@
 ---
-/* Home section 5 — "Your visit, step by step" (chunk 05 plan §7.5, §8 timeline V; D-045, D-046).
-   Job: what happens, in four glances. Personality: a calm, ordered display. Ground: blush, with the living light.
-   Layout kind: four rendered objects standing on one porcelain shelf (its neighbours: the week board above, the
-   reviews' carousel below).
-   Laptop (≥ 1024 px): the four objects (phone and card, reports and medicines, BP cuff, prescription pad) stand on ONE
-   long porcelain shelf, drawn as a soft plane (a top face, a front face with its highlight, a wide contact shadow; no
-   drawn line, D-045); objects up to 220 px tall, each as wide as its column allows. Set into the shelf's front, under
-   each object, a porcelain step medallion (1–4); under it the step's title, its one short line (the owner allowed the
-   steps' lines, and only these, D-046) and, on step 3, the "Woman attendant present" chip.
-   Phones and tablets (< 1024 px): a vertical list, the object (96 px wide) on its own small porcelain plinth on the
-   left with its medallion, the words on the right.
-   Under the steps one quiet strip: how to pay, video follow-ups, the check-ups link.
-   Motion (§8 V, tied to the scroll): each object drops 40 px onto the shelf as the shelf passes up the screen —
-   step 1 lands at 10% of its progress, 2 at 25%, 3 at 40%, 4 at 55% (the shelf's view progress: 0 as it meets the
-   bottom of the screen, 1 as it passes 35% from the top; so the last object has landed by the time the shelf
-   reaches the middle of the screen, where a reader stops) — its contact shadow tightens and darkens as it lands, and its
-   medallion fills from porcelain to vein. Leaving (the last 30%): the objects lift 10 px and their shadows soften.
-   Phones: each row runs the same drop on its own as it rises into view. Words are visible from the start and never
-   move. One number drives it all: --hv-p, animated by a scroll-driven animation where the browser has one, or written
-   by the site's one scroll reader (scripts/scroll-progress.ts) where it does not; everything else is worked out from
-   it in CSS (transform and opacity only). Device setting for reduced motion, or no script: settled from the start.
+/* Home section 5 — "Your visit, step by step" (chunk 06 plan §4.4, §5 timeline V; D-045, D-046).
+   Job: what happens, in four glances. Personality: a calm, ordered walk. Ground: blush, with the living light.
+   Layout kind: four rendered objects along one journey line (its neighbours: the week board above, the reviews below).
+   Laptop (≥ 1024 px): the four objects (phone and card, reports and medicines, BP cuff, prescription pad) stand free on
+   their own soft shadows, sized by visual weight (each its share of the column, so a flat pad and a tall file weigh the
+   same). Under them the journey line: one cord in the doctors' navy with a fine brass edge (2.75 px on 4.25), laid on the
+   ground with a small shadow, running from the first bead to the last and rising 30 px on its way; it passes behind its
+   four beads (40 px, the numbers), so it has no gaps and no loose ends. Each object stands just above its bead, so the group
+   rises with the line; the words under the beads start on one level line. The line has a job, the order of the visit.
+   Phones and tablets (< 1024 px): a vertical list, the object on the left with its bead at its foot, the words on
+   the right; the line is a gentle S running down from bead to bead in its own lane, never across objects or words.
+   Under the steps one quiet strip: video follow-ups, the check-ups link (ways to pay live in Visit us).
+   Motion (timeline V, tied to the scroll): each object drops 40 px and lands at 6, 16, 26 and 36% of the rail's way (the
+   rail: the strip of the row that holds the objects' lower part and the line; 0 as it meets the bottom of the screen, 1
+   as it passes 35% from the top), its shadow gathering under it; the line draws from bead to bead with them; each bead
+   fills from porcelain to vein as its object lands. Leaving: the objects lift 8 px. Phones: each row runs the same drop
+   on its own, then draws the line on to the next bead. Words are visible from the start and never move.
+   Settled, a soft glint travels the line in 1.6 s, every 14 s, only while the line is on screen, the tab is visible, and
+   the tier and motion are full.
+   One number drives it all: --hv-p, animated by a scroll-driven animation where the browser has one, or written by the
+   site's one scroll reader (scripts/scroll-progress.ts) where it does not; everything else is worked out from it in CSS
+   (transform, opacity and a clip on the line only). Reduced motion, or no script: settled from the start, line drawn.
    Switches (all drawn by the server): `booking` (step 1's line: "… to book" while off), message channels (step 4),
    `videoAny` (the video item), `packages`/`vaccines`/`homeCollection` (the check-ups link's words, or no link). */
 import type { SiteState } from '../../lib/site-state.ts';
@@ -36,37 +37,64 @@ interface Props {
 const { site } = Astro.props;
 const s = site.switches;
 
-/* ar: each picture's width / height (src/data/plates.yaml), so every object can stand 220 px tall where its column allows */
+/* ar: the picture's width / height (src/data/plates.yaml). w: the object's share of its column, by visual weight (area and darkness of the picture, not its box) */
 const steps = [
-  { id: 'book', plate: 'phone-and-card', ar: 1496 / 938, line: s.booking ? 'home:visit.steps.book.line' : 'home:visit.steps.book.lineCall', badge: null },
-  { id: 'arrive', plate: 'reports-and-medicines', ar: 1000 / 694, line: 'home:visit.steps.arrive.line', badge: null },
-  { id: 'doctor', plate: 'bp-cuff', ar: 1051 / 669, line: 'home:visit.steps.doctor.line', badge: 'home:visit.steps.doctor.badge' },
-  { id: 'plan', plate: 'prescription-pad', ar: 1312 / 647, line: messageChannelsPhrase(site) ? 'home:visit.steps.plan.line' : 'home:visit.steps.plan.lineNoMessages', badge: null },
+  { id: 'book', plate: 'phone-and-card', ar: 1496 / 938, w: 0.93, line: s.booking ? 'home:visit.steps.book.line' : 'home:visit.steps.book.lineCall', badge: null },
+  { id: 'arrive', plate: 'reports-and-medicines', ar: 1000 / 694, w: 0.83, line: 'home:visit.steps.arrive.line', badge: null },
+  { id: 'doctor', plate: 'bp-cuff', ar: 1051 / 669, w: 0.87, line: 'home:visit.steps.doctor.line', badge: 'home:visit.steps.doctor.badge' },
+  { id: 'plan', plate: 'prescription-pad', ar: 1312 / 647, w: 1, line: messageChannelsPhrase(site) ? 'home:visit.steps.plan.line' : 'home:visit.steps.plan.lineNoMessages', badge: null },
 ] as const;
 
 const checkUps = checkUpsTitle(site);
 const checkUpsLabel = checkUps === null ? null : s.packages ? site.t('home:visit.checkUpsLink') : checkUps;
 const title = site.rich('home:visit.title');
+
+/* The journey line: the middle line of the cord, stroked in CSS. Its box is 1000 units wide (stretched to the row) and
+   ARC_H px high (never stretched), the beads at 125, 375, 625 and 875 (the middles of the four columns). One parabola
+   with its crest just before the last bead: it climbs RISE px from the first bead to the last, flattens and begins to
+   turn over, so it reads as an arc and never as a tilted rule. */
+const RISE = 30, CREST = 800, ARC_TOP = 6, ARC_H = 52;
+const BEADS = [125, 375, 625, 875];
+const arcY = (x: number): number => ARC_TOP + (RISE * (x - CREST) ** 2) / ((125 - CREST) ** 2 - (875 - CREST) ** 2);
+const f1 = (n: number): string => String(+n.toFixed(2));
+const arc = `M${Array.from({ length: 31 }, (_, i) => 125 + i * 25).map((x) => `${x} ${f1(arcY(x))}`).join('L')}`;
+/* how much higher than the first bead each bead sits, in px */
+const rises = BEADS.map((x) => f1(arcY(125) - arcY(x)));
+/* each object's height as a share of its column (phones: where the beads sit, so the S can run between them) */
+const heights = steps.map((st) => +(st.w / st.ar).toFixed(3));
+/* The phone's S: one bow from bead to bead (box 24 px wide, 100 units high, stretched to the row), to the left, then the
+   right, then the left, so the three run on as one curve through the beads. */
+const bow = (side: 1 | -1): string =>
+  `M${Array.from({ length: 25 }, (_, i) => i / 24).map((t) => `${f1(12 + side * 7 * Math.sin(Math.PI * t))} ${f1(t * 100)}`).join('L')}`;
+const bows = [bow(-1), bow(1), bow(-1)];
 ---
 <section class="va-section va-band band--blush hv" id="your-visit" aria-labelledby="hv-title">
-  <LivingGround site={site} />
+  <LivingGround site={site} arch="right" />
   <div class="hv-wrap">
     <h2 class="t-h1 hv-title" id="hv-title" data-reveal="head">
       {title.map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}
     </h2>
 
-    <div class="hv-path" data-hv-path>
-      <span class="hv-shelf" aria-hidden="true" data-hv-shelf><i class="hv-shelf-top"></i><i class="hv-shelf-front"></i></span>
+    <div class="hv-path" data-hv-path style={`--arc-h:${ARC_H}px;${BEADS.map((x, i) => `--y${i + 1}:${f1(arcY(x))}px`).join(';')}`}>
+      <span class="hv-rail" aria-hidden="true" data-hv-rail></span>
+      <span class="hv-line" aria-hidden="true" data-hv-line>
+        <svg class="hv-ink" viewBox={`0 0 1000 ${ARC_H}`} preserveAspectRatio="none" focusable="false"><path class="hv-edge" d={arc} /><path class="hv-cord" d={arc} /></svg>
+        <span class="hv-glint"><svg viewBox={`0 0 1000 ${ARC_H}`} preserveAspectRatio="none" focusable="false"><path d={arc} /></svg></span>
+      </span>
       <ol class="hv-steps" role="list">
         {steps.map((st, i) => (
-          <li class="hv-step" style={`--n:${i};--ar:${st.ar.toFixed(3)}`} data-hv-step>
+          <li class="hv-step" style={`--n:${i};--ow:${st.w};--up:${rises[i]}px;--oh:${heights[i]};--oh2:${heights[i + 1] ?? 0}`} data-hv-step>
+            {i < bows.length && (
+              <span class="hv-link" aria-hidden="true">
+                <svg class="hv-ink" viewBox="0 0 24 100" preserveAspectRatio="none" focusable="false"><path class="hv-edge" d={bows[i]} /><path class="hv-cord" d={bows[i]} /></svg>
+                <span class="hv-glint"><svg viewBox="0 0 24 100" preserveAspectRatio="none" focusable="false"><path d={bows[i]} /></svg></span>
+              </span>
+            )}
             <div class="hv-art" aria-hidden="true">
-              <span class="hv-plinth"><i class="hv-plinth-top"></i><i class="hv-plinth-front"></i></span>
-              <span class="hv-shadow"></span>
               <div class="hv-obj">
-                <Plate site={site} plate={st.plate} sizes="(max-width: 1023px) 96px, 320px" enter="none" light={false} tilt={false} life={false} shadow={false} decorative class="hv-plate" />
+                <Plate site={site} plate={st.plate} sizes="(max-width: 1023px) 128px, 320px" enter="none" light={false} tilt={false} life={false} decorative class="hv-plate" />
               </div>
-              <span class="hv-medal"><b>{i + 1}</b></span>
+              <span class="hv-bead"><b>{i + 1}</b></span>
             </div>
             <div class="hv-words">
               <h3 class="t-h3 hv-step-title"><span class="va-sr">{site.t('home:visit.stepLabel', { n: i + 1 })} </span>{site.t(`home:visit.steps.${st.id}.title`)}</h3>
@@ -78,11 +106,7 @@ const title = site.rich('home:visit.title');
       </ol>
     </div>
 
-    <ul class="hv-strip" role="list">
-      <li class="hv-fact">
-        <Icon name="rupee" size="sm" class="hv-fact-ico" />
-        <span>{site.t('home:visit.pay')}</span>
-      </li>
+    {(s.videoAny || checkUpsLabel) && <ul class="hv-strip" role="list">
       {s.videoAny && (
         <li class="hv-fact">
           <Icon name="video" size="sm" class="hv-fact-ico" />
@@ -94,22 +118,22 @@ const title = site.rich('home:visit.title');
           <Link href={site.routes.path('checkUps', site.lang)} label={checkUpsLabel} solo />
         </li>
       )}
-    </ul>
+    </ul>}
   </div>
 </section>
 
 <script>
   /* Timeline V where the browser has no scroll-driven animation (Safari before 26, Firefox): the site's one scroll
-     reader writes --hv-p (laptop: on the shelf's row, from the shelf's own progress; phone: on each row). With
-     scroll-driven animation, or under the device's reduced-motion setting, nothing runs here. */
+     reader writes --hv-p (laptop: on the row, from the rail's own progress; phone: on each step). With scroll-driven
+     animation, or under the device's reduced-motion setting, that part does not run. */
   import { scrollProgress } from '../../scripts/scroll-progress';
   import { env, onEnvChange } from '../../scripts/env';
 
   const path = document.querySelector<HTMLElement>('[data-hv-path]');
+  const mq = window.matchMedia('(min-width: 1024px)');
   if (path && !CSS.supports('animation-timeline: view()')) {
-    const shelf = path.querySelector<HTMLElement>('[data-hv-shelf]');
+    const rail = path.querySelector<HTMLElement>('[data-hv-rail]');
     const rows = Array.from(path.querySelectorAll<HTMLElement>('[data-hv-step]'));
-    const mq = window.matchMedia('(min-width: 1024px)');
     let live: Array<{ destroy(): void }> = [];
     const clear = (): void => {
       live.forEach((x) => x.destroy());
@@ -122,12 +146,12 @@ const title = site.rich('home:visit.title');
       if (env.reduce) return;
       /* until the scroll reader first reports, whatever is still below the screen waits in its starting state */
       const below = (el: Element): boolean => el.getBoundingClientRect().top > window.innerHeight;
-      if (mq.matches && shelf) {
-        if (below(shelf)) path.style.setProperty('--hv-p', '0');
-        /* the shelf's progress through the screen less its top 35% (as the CSS timeline's inset): rescaled from
-           the scroll reader's full-screen progress; the shelf's height is fixed, so it is read once here */
-        const h = shelf.offsetHeight;
-        live.push(scrollProgress(shelf, (p) => {
+      if (mq.matches && rail) {
+        if (below(rail)) path.style.setProperty('--hv-p', '0');
+        /* the rail's progress through the screen less its top 35% (as the CSS timeline's inset): rescaled from
+           the scroll reader's full-screen progress; the rail's height is fixed, so it is read once here */
+        const h = rail.offsetHeight;
+        live.push(scrollProgress(rail, (p) => {
           const vh = window.innerHeight;
           const q = Math.min(1, Math.max(0, (p * (vh + h)) / (0.65 * vh + h)));
           path.style.setProperty('--hv-p', q.toFixed(4));
@@ -142,6 +166,29 @@ const title = site.rich('home:visit.title');
     mq.addEventListener('change', wire);
     onEnvChange(wire);
   }
+
+  /* The glint: .is-lit only while the settled line is on the screen (laptop: the line above the screen's lowest 30%, where all
+     four objects have landed; phone: nearly the whole list in view), the tab is visible, and the device has the full tier and full motion. The loop itself is CSS. */
+  if (path) {
+    let onScreen = false;
+    const set = (): void => { path.classList.toggle('is-lit', onScreen && !document.hidden && !env.reduce && !env.lite); };
+    let io: IntersectionObserver | null = null;
+    const watch = (): void => {
+      io?.disconnect();
+      const line = path.querySelector('[data-hv-line]');
+      const target = mq.matches && line ? line : path;
+      io = new IntersectionObserver((list) => {
+        const en = list[list.length - 1];
+        onScreen = !!en && en.isIntersecting && en.intersectionRatio >= (mq.matches ? 0.99 : 0.9);
+        set();
+      }, { rootMargin: mq.matches ? '0px 0px -30% 0px' : '0px', threshold: [0, 0.9, 0.99, 1] });
+      io.observe(target);
+    };
+    watch();
+    mq.addEventListener('change', watch);
+    document.addEventListener('visibilitychange', set);
+    onEnvChange(set);
+  }
 </script>
 
 <style>
@@ -150,129 +197,163 @@ const title = site.rich('home:visit.title');
   @property --hv-p { syntax: '<number>'; inherits: true; initial-value: 0.62; }
 
   /* ---------- the shell: the band (va-band) sets the padding; the seams come from the page ---------- */
-  .hv { content-visibility: auto; contain-intrinsic-size: auto 900px; }
-  .hv-wrap { width: min(100% - 2 * var(--hv-side, 20px), var(--content)); margin-inline: auto; display: grid; gap: var(--gap-head); }
-  @media (max-width: 389px) { .hv-wrap { --hv-side: 20px; } }
+  .hv { content-visibility: auto; contain-intrinsic-size: auto 820px; }
+  .hv-wrap { width: min(100% - 2 * var(--hv-side, 20px), var(--content)); margin-inline: auto; }
   @media (min-width: 721px) { .hv-wrap { --hv-side: 48px; } }
   .hv-title { max-width: 18ch; }
 
   /* ---------- the steps: shared parts ---------- */
-  .hv-path { position: relative; }
+  .hv-path { position: relative; container-type: inline-size;
+    /* the cord: navy with a fine brass edge, the colours of the objects standing on it */
+    --hv-cord: #2B3D70; --hv-edge: #C39A55; --hv-cast: rgb(43 30 40 / 0.30); --hv-glint: #F6EBD3; }
+  :global([data-theme="night"]) .hv-path { --hv-cord: #8EA3DC; --hv-edge: #6F5A30; --hv-cast: rgb(0 0 0 / 0.55); --hv-glint: #FFFFFF; }
   .hv-steps { position: relative; margin: 0; padding: 0; list-style: none; }
   .hv-step { position: relative; min-width: 0;
-    /* d: how far the drop has gone (0 → 1), e: the same eased out, u: how far the leaving lift has gone */
-    --d: clamp(0, (var(--hv-p) - var(--s)) / var(--w), 1);
+    /* d: how far the drop has gone (0 → 1), e: the same eased out, f: the bead's fill (the drop's last part),
+       u: how far the leaving lift has gone */
+    --d: clamp(0, (var(--hv-p) - var(--land)) / var(--w) + 1, 1);
     --e: calc(1 - (1 - var(--d)) * (1 - var(--d)));
-    --u: clamp(0, (var(--hv-p) - var(--lift)) / 0.3, 1); }
+    --f: clamp(0, (var(--d) - 0.55) / 0.45, 1);
+    --u: clamp(0, (var(--hv-p) - var(--lift)) / (1 - var(--lift)), 1);
+    --y: calc((1 - var(--e)) * -40px - var(--u) * 8px); }
   .hv-art { position: relative; }
-  .hv-obj { position: relative; z-index: 2; transform-origin: 50% 100%; }
+  .hv-obj { position: relative; z-index: 2; }
   .hv-art :global(.hv-plate) { width: 100%; }
   .hv-words { display: grid; gap: 8px; align-content: start; justify-items: start; }
   .hv-step-title { font-size: var(--fs-card); }
   .hv-step-line { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-soft); text-wrap: pretty; max-width: 34ch; font-variant-numeric: lining-nums tabular-nums; }
-  .hv-words :global(.hv-badge) { margin-top: 4px; font-size: var(--fs-label); }
+  .hv-words :global(.hv-badge) { margin-top: 4px; font-size: var(--fs-label); padding-inline: 10px 12px; border-radius: 18px; text-align: left; }
 
-  /* the porcelain: one material for the shelf, the phone plinths and the medallions (day and night) */
-  .hv-path { --pz-top: linear-gradient(180deg, #E6DBD2 0%, #F1EAE3 55%, #FAF6F1 100%);
-    --pz-front: linear-gradient(180deg, #FFFFFF 0%, #F8F3EE 32%, #E3D8CE 100%);
-    --pz-fall: 0 30px 40px -20px rgb(92 52 40 / 0.34), 0 10px 16px -8px rgb(92 52 40 / 0.20);
-    --pz-contact: rgb(60 34 28 / 0.30); }
-  :global([data-theme="night"]) .hv-path { --pz-top: linear-gradient(180deg, #1A2033 0%, #252D44 60%, #2E3750 100%);
-    --pz-front: linear-gradient(180deg, #3A4460 0%, #29314A 40%, #20273C 100%);
-    --pz-fall: 0 22px 34px -18px rgb(0 0 0 / 0.65), 0 8px 14px -8px rgb(0 0 0 / 0.45);
-    --pz-contact: rgb(0 0 0 / 0.55); }
-  /* a soft plane: the top face (back darker, front lighter), then the front face, lit along its upper half */
-  .hv-shelf, .hv-plinth { position: absolute; display: block; pointer-events: none; }
-  .hv-shelf-top, .hv-plinth-top { position: absolute; left: 0; right: 0; top: 0; display: block; background: var(--pz-top); }
-  .hv-shelf-front, .hv-plinth-front { position: absolute; left: 0; right: 0; bottom: 0; display: block; background: var(--pz-front); box-shadow: var(--pz-fall); }
+  /* the drop: 40 px, eased out, appearing over its first third; the picture's own soft shadow stays on the ground (it
+     moves the other way by as much), wider and paler while the object is in the air. It falls down and slightly right,
+     away from the window's light, so the object stands instead of glowing. */
+  .hv-obj { transform: translate3d(0, var(--y), 0); opacity: clamp(0, var(--d) * 3, 1); }
+  :global([data-theme="day"]) .hv-obj :global(.hv-plate) { --plate-shadow-ink: color-mix(in srgb, var(--vein-deep) 46%, transparent); }
+  .hv-obj :global(.va-plate-shadow) { transform: translate3d(1.5%, calc(5% - var(--y)), 0) scale(calc(1.06 - 0.1 * var(--e) + 0.04 * var(--u)), 0.95);
+    opacity: calc((0.3 + 0.7 * var(--e)) * (1 - 0.35 * var(--u))); }
 
-  /* each object's own contact shadow on the shelf: tightens and darkens as it lands, softens as it lifts */
-  .hv-shadow { position: absolute; z-index: 1; left: 50%; bottom: 0; display: block; pointer-events: none;
-    background: radial-gradient(closest-side, var(--pz-contact), transparent);
-    transform: translate(-50%, 50%) scaleX(calc(1.5 - 0.5 * var(--e) + 0.25 * var(--u)));
-    opacity: calc((0.25 + 0.75 * var(--e)) * (1 - 0.45 * var(--u))); }
+  /* the bead: lit porcelain, filling with vein as its object lands (the fill is a layer that fades in) */
+  .hv-bead { position: absolute; z-index: 3; display: grid; place-items: center; width: var(--bead); height: var(--bead); border-radius: 50%; isolation: isolate;
+    background: var(--card-face); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--line), var(--sh-2); }
+  .hv-bead::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: var(--btn-face); box-shadow: var(--btn-bevel); opacity: var(--f); }
+  .hv-bead b { font-family: var(--font-display); font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums;
+    color: color-mix(in oklab, var(--on-vein) calc(var(--f) * 100%), var(--vein)); }
 
-  /* the step medallion: porcelain, filling with vein as its object lands (the fill is a layer that fades in) */
-  .hv-medal { position: absolute; z-index: 3; display: grid; place-items: center; border-radius: 50%; isolation: isolate;
-    background: var(--card-face); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--line-strong), var(--sh-contact); }
-  .hv-medal::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-    background: linear-gradient(180deg, color-mix(in oklab, var(--vein) 88%, white) 0%, var(--vein) 100%);
-    box-shadow: inset 0 1px 0 var(--top-light-vein); opacity: var(--e); }
-  .hv-medal b { font-family: var(--font-display); font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums;
-    color: color-mix(in oklab, var(--on-vein) calc(var(--e) * 100%), var(--vein)); }
+  /* the journey line: the brass stroke, the navy one on it, and their soft shadow on the ground (a still filter); the
+     wrapper carries the drawing (a clip). It runs behind the beads, so it starts and ends inside them. */
+  .hv-line, .hv-link { position: absolute; z-index: 0; display: block; pointer-events: none; }
+  .hv-line svg, .hv-link svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+  .hv-ink { filter: drop-shadow(1px 3px 2px var(--hv-cast)); }
+  .hv-line path, .hv-link path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .hv-edge { stroke: var(--hv-edge); stroke-width: 4.25px; }
+  .hv-cord { stroke: var(--hv-cord); stroke-width: 2.75px; }
+  /* the glint: a short soft window over a brighter copy of the same line; the window travels and the copy moves back by as
+     much, so the light follows the curve with two transforms and nothing else */
+  .hv-glint { position: absolute; display: block; overflow: hidden; opacity: 0; }
+  .hv-glint svg { max-width: none; max-height: none; }
+  .hv-glint path { stroke: var(--hv-glint); stroke-width: 1.6px; }
 
-  /* the drop: 40 px onto the shelf, eased out, appearing over its first third; the leaving lift: 10 px */
-  .hv-obj { transform: translate3d(0, calc((1 - var(--e)) * -40px - var(--u) * 10px), 0); opacity: clamp(0, var(--d) * 3, 1); }
-
-  /* ---------- laptops (≥ 1024 px): four objects standing on one long shelf ---------- */
+  /* ---------- laptops (≥ 1024 px): four objects along one rising line ---------- */
   @media (min-width: 1024px) {
-    .hv-path { --gap: 32px; --art-h: 220px; --shelf-top: 26px; --shelf-front: 18px; --medal: 40px; }
-    /* landings at 10, 25, 40 and 55% of the shelf's progress; each drop takes the 10% before it */
-    .hv-step { --w: 0.1; --s: calc(var(--n) * 0.15); --lift: 0.7; }
+    .hv-path { margin-top: 56px; --gap: 28px; --bead: 40px; }
+    .hv-steps, .hv-line, .hv-rail { --col: calc((100cqw - 3 * var(--gap)) / 4);
+      /* from the top of the tallest object to the foot of the first: the cuff's height plus its rise, less the empty
+         edge of its picture (the plan's 56 px are measured to what is seen) */
+      --stand: calc(0.534 * var(--col) + 28px);
+      /* the first bead's middle */
+      --low: calc(var(--stand) + 8px + var(--bead) / 2); }
+    /* landings at 6, 16, 26 and 36% of the rail's way; each drop takes the 6% before it */
+    .hv-step { --w: 0.06; --land: calc(0.06 + var(--n) * 0.1); --lift: 0.85; }
     .hv-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
-    .hv-step { display: grid; grid-template-rows: calc(var(--art-h) + var(--shelf-top) + var(--shelf-front)) auto; row-gap: 28px; }
-    /* the objects stand on the shelf's top face, a little behind its front edge */
-    .hv-art { display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--shelf-front) + var(--shelf-top) * 0.4); }
-    .hv-obj { width: min(100%, calc(var(--art-h) * var(--ar))); }
-    .hv-shadow { bottom: calc(var(--shelf-front) + var(--shelf-top) * 0.4 + 3px); width: min(92%, calc(var(--art-h) * var(--ar) * 0.9)); height: 22px; }
-    .hv-plinth { display: none; }
-    /* the shelf runs under all four columns, 12 px past them at each end, with rounded ends */
-    .hv-shelf { left: -16px; right: -16px; top: var(--art-h); height: calc(var(--shelf-top) + var(--shelf-front)); }
-    /* the top face recedes: its back edge a little shorter than its front (a plane seen from just above) */
-    .hv-shelf-top { height: var(--shelf-top); clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
-    .hv-shelf-front { height: var(--shelf-front); border-radius: 0 0 10px 10px; }
-    /* the medallion is set into the shelf's front face, under the middle of its object */
-    .hv-medal { left: calc(50% - var(--medal) / 2); bottom: calc(var(--shelf-front) / 2 - var(--medal) / 2); width: var(--medal); height: var(--medal); }
-    .hv-medal b { font-size: 1.125rem; }
-    .hv-words { justify-items: center; text-align: center; }
-    .hv-step-line { margin-inline: auto; }
+    .hv-art { height: calc(var(--low) + var(--bead) / 2); }
+    .hv-obj { position: absolute; left: 50%; bottom: calc(var(--bead) + 8px + var(--up)); width: calc(var(--col) * var(--ow)); margin-left: calc(var(--col) * var(--ow) / -2); }
+    .hv-bead { left: calc(50% - var(--bead) / 2); bottom: var(--up); }
+    .hv-bead b { font-size: 1.1875rem; }
+    .hv-link { display: none; }
+    /* half a gap past the row at each end, so the beads stand at 12.5, 37.5, 62.5 and 87.5% of it */
+    .hv-line { left: calc(var(--gap) / -2); right: calc(var(--gap) / -2); height: var(--arc-h); top: calc(var(--low) - var(--y1));
+      /* drawn as far as the object that is landing: bead 1 at 6% of the way, then a quarter of the line every 10% */
+      clip-path: inset(-6px calc(100% - clamp(0%, 12.5% + (var(--hv-p) - 0.06) * 250%, 100%)) -10px 0); }
+    .hv-glint { top: 0; bottom: 0; left: 0; width: 14%; transform: translate3d(-100%, 0, 0);
+      mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); }
+    .hv-glint svg { width: calc(100% / 0.14); transform: translate3d(14%, 0, 0); }
+    /* the timeline's strip: the objects' lower part and the line */
+    .hv-rail { position: absolute; left: 0; width: 1px; height: 150px; top: calc(var(--low) - 130px); visibility: hidden; pointer-events: none; }
+    .hv-words { justify-items: center; text-align: center; padding-top: 20px; }
+    .hv-step-line { margin-inline: auto; text-wrap: balance; }
   }
+  @media (min-width: 1440px) { .hv-path { --gap: 40px; } }
+  /* short laptops: the strip starts higher, so all four have still landed when the heading is in the upper third */
+  @media (min-width: 1024px) and (max-height: 760px) { .hv-rail { height: 200px; top: calc(var(--low) - 180px); } }
 
-  /* ---------- phones and tablets: a vertical list, the object on its own plinth on the left ---------- */
+  /* ---------- phones and tablets: a vertical list, the object on the left with its bead at its foot ---------- */
   @media (max-width: 1023px) {
-    .hv-path { --gap: 28px; --obj: 96px; --pl-top: 10px; --pl-front: 9px; --medal: 28px; }
-    /* each row lands on its own as it rises into view (drop over 2 → 18% of its progress, lift from 75%) */
-    .hv-step { --w: 0.16; --s: 0.02; --lift: 0.75; }
-    .hv-shelf { display: none; }
+    /* 32 px from the heading to what is seen of the first object (its picture has 2 px of empty edge; tablets 3) */
+    .hv-path { margin-top: 30px; --gap: 32px; --obj: 94px; --bead: 30px;
+      /* the line's own lane at the left edge: the objects start past it, so the S is never hidden */
+      --lane: 22px; }
+    .hv-rail, .hv-line { display: none; }
+    /* each row lands on its own as it rises into view, then the line runs on to the next */
+    .hv-step { --w: 0.16; --land: 0.18; --lift: 0.75; }
     .hv-steps { display: grid; row-gap: var(--gap); }
-    .hv-step { display: grid; grid-template-columns: calc(var(--obj) + 12px) minmax(0, 1fr); column-gap: 16px; align-items: start; }
-    .hv-art { display: flex; align-items: flex-end; justify-content: center; height: calc(var(--obj) * 0.72 + var(--pl-top) + var(--pl-front));
-      padding-bottom: calc(var(--pl-front) + var(--pl-top) * 0.4); }
-    .hv-obj { width: var(--obj); }
-    .hv-plinth { left: 6px; right: 0; bottom: 0; height: calc(var(--pl-top) + var(--pl-front)); }
-    .hv-plinth-top { height: var(--pl-top); border-radius: 10px 10px 0 0; }
-    .hv-plinth-front { height: var(--pl-front); border-radius: 0 0 8px 8px; }
-    .hv-shadow { bottom: calc(var(--pl-front) + var(--pl-top) * 0.4 + 2px); width: calc(var(--obj) * 0.86); height: 12px; }
-    .hv-medal { left: 0; bottom: calc(var(--pl-front) / 2 - var(--medal) / 2); width: var(--medal); height: var(--medal); }
-    .hv-medal b { font-size: 0.9375rem; }
-    .hv-words { padding-top: 4px; gap: 4px; }
+    .hv-step { display: grid; grid-template-columns: calc(var(--lane) + var(--obj)) minmax(0, 1fr); column-gap: 12px; align-items: start; }
+    .hv-obj { width: calc(var(--obj) * var(--ow)); margin-left: calc(var(--lane) + var(--obj) * (1 - var(--ow)) / 2); }
+    /* the bead at the object's foot, its middle 2 px above the ground the object stands on */
+    .hv-bead { position: relative; margin-top: calc(var(--bead) / -2 - 2px); }
+    .hv-bead b { font-size: 1rem; }
+    /* the S: from this bead's middle to the next one's, past the next object (--oh, --oh2: this and the next object's
+       height as a share of the object column), drawn as the row's last part, after its own object has landed */
+    .hv-link { --g: clamp(0, (var(--hv-p) - 0.16) / 0.2, 1); width: 24px; left: calc(var(--bead) / 2 - 12px);
+      top: calc(var(--obj) * var(--oh) - 2px);
+      bottom: calc(-1 * (var(--gap) + var(--obj) * var(--oh2) - 2px));
+      clip-path: inset(0 -8px calc(100% - var(--g) * 100%) -8px); }
+    .hv-glint { left: -2px; right: -2px; top: 0; height: 40%; transform: translate3d(0, -100%, 0);
+      mask-image: linear-gradient(180deg, transparent, #000 50%, transparent); }
+    .hv-glint svg { left: 2px; right: 2px; width: 24px; height: 250%; transform: translate3d(0, 40%, 0); }
+    .hv-words { gap: 4px; }
+    .hv-words :global(.hv-badge) { gap: 6px; padding-inline: 8px 10px; }
     .hv-step-line { max-width: 40ch; }
   }
   @media (min-width: 721px) and (max-width: 1023px) {
-    .hv-path { --obj: 128px; --gap: 32px; }
+    .hv-path { margin-top: 29px; --obj: 148px; --gap: 40px; --bead: 36px; --lane: 34px; }
+    .hv-step { column-gap: 32px; }
+  }
+
+  /* ---------- the glint's loop: 1.6 s in every 14 s ---------- */
+  @keyframes hv-glint-light { 0% { opacity: 0; } 2.5%, 9% { opacity: 1; } 11.4%, 100% { opacity: 0; } }
+  @keyframes hv-glint-x { 0% { transform: translate3d(-100%, 0, 0); } 11.4%, 100% { transform: translate3d(714.29%, 0, 0); } }
+  @keyframes hv-glint-back-x { 0% { transform: translate3d(14%, 0, 0); } 11.4%, 100% { transform: translate3d(-100%, 0, 0); } }
+  @media (min-width: 1024px) {
+    .hv-path.is-lit .hv-glint { animation: hv-glint-light 14s linear 1.5s infinite both, hv-glint-x 14s var(--ease-inout) 1.5s infinite both; }
+    .hv-path.is-lit .hv-glint svg { animation: hv-glint-back-x 14s var(--ease-inout) 1.5s infinite both; }
+  }
+  /* phones: the same light handed from bow to bow, 0.53 s each */
+  @keyframes hv-glint-light-y { 0% { opacity: 0; } 1%, 3% { opacity: 1; } 4%, 100% { opacity: 0; } }
+  @keyframes hv-glint-y { 0% { transform: translate3d(0, -100%, 0); } 4%, 100% { transform: translate3d(0, 250%, 0); } }
+  @keyframes hv-glint-back-y { 0% { transform: translate3d(0, 40%, 0); } 4%, 100% { transform: translate3d(0, -100%, 0); } }
+  @media (max-width: 1023px) {
+    .hv-path.is-lit .hv-glint { --gd: calc(1.5s + var(--n) * 0.53s); animation: hv-glint-light-y 14s linear var(--gd) infinite both, hv-glint-y 14s linear var(--gd) infinite both; }
+    .hv-path.is-lit .hv-glint svg { animation: hv-glint-back-y 14s linear calc(1.5s + var(--n) * 0.53s) infinite both; }
   }
 
   /* ---------- the strip under the steps: one quiet row (laptop), one short list (phone) ---------- */
-  .hv-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin: 0; padding: 0; list-style: none;
+  .hv-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin: 40px 0 0; padding: 0; list-style: none;
     font-size: var(--fs-body); line-height: 1.5; color: var(--ink-soft); }
   .hv-fact { display: inline-flex; align-items: center; gap: 10px; font-variant-numeric: lining-nums tabular-nums; }
   .hv-fact :global(.hv-fact-ico) { flex: none; color: var(--vein-mid); }
   @media (min-width: 1024px) {
-    .hv-strip { justify-content: center; padding-top: 8px; }
-  }
-  @media (max-width: 1023px) {
-    .hv-strip { display: grid; gap: 12px; }
-    .hv-fact--link { margin-top: 4px; }
+    .hv-strip { justify-content: center; margin-top: 56px; }
   }
 
-  /* ---------- timeline V's driver: --hv-p from the scroll (laptop: the shelf's own view; phone: each row's) ----------
+  /* ---------- timeline V's driver: --hv-p from the scroll (laptop: the rail's own view; phone: each row's) ----------
      Only under script and without the reduced-motion setting; otherwise --hv-p keeps its settled value. Where the
      browser has no scroll-driven animation the script above writes it instead. */
   @keyframes hv-drive { from { --hv-p: 0; } to { --hv-p: 1; } }
   @supports (animation-timeline: view()) {
     @media (min-width: 1024px) {
-      :global(html[data-js="on"]:not([data-motion="reduce"])) .hv-path { timeline-scope: --hv-shelf; animation: hv-drive linear both; animation-timeline: --hv-shelf; }
-      :global(html[data-js="on"]:not([data-motion="reduce"])) .hv-shelf { view-timeline: --hv-shelf block; view-timeline-inset: 35% 0%; }
+      :global(html[data-js="on"]:not([data-motion="reduce"])) .hv-path { timeline-scope: --hv-rail; animation: hv-drive linear both; animation-timeline: --hv-rail; }
+      :global(html[data-js="on"]:not([data-motion="reduce"])) .hv-rail { view-timeline: --hv-rail block; view-timeline-inset: 35% 0%; }
     }
     @media (max-width: 1023px) {
       :global(html[data-js="on"]:not([data-motion="reduce"])) .hv-step { animation: hv-drive linear both; animation-timeline: view(block); }

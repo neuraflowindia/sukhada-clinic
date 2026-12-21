@@ -1,0 +1,69 @@
+---
+/* Marquee — a row of cards that glides by itself, edge to edge (chunk 06 plan §4.3, §5 timeline M).
+   What is written here is a plain list in a row the visitor scrolls sideways (scroll snap, no scrollbar): that is the
+   row with no script and under the device's reduced-motion setting. marquee.ts turns it into the moving row
+   (data-mq="on"): one layer moved by translate3d, with copies of the first cards behind the last so it never ends.
+   The copies are made by the script only (aria-hidden, inert), so a screen reader meets every card once, in order.
+   Props:
+     id       the row's id; the round buttons point at it with aria-controls
+     items    the cards' data, any shape; the default slot is a function (item, index) => the card's inside
+     label    the row's accessible name ("Patient reviews")
+     class    extra classes on the root
+   The buttons live wherever the caller wants them:
+     <Button iconOnly icon="arrow-left" label="…" data-mq-prev aria-controls={id} /> and data-mq-next
+   The script hides them while every card already fits; the caller hides them when there is no script.
+   Sizes (custom properties, overridable by the caller): --mq-w a card's width, --mq-gap the gap, --mq-fade the length of the
+   soft ends, --mq-side the page's side margin (the first card starts on the content column's left edge),
+   --mq-room-t / --mq-room-b the room above and below for the cards' shadows (taken back by negative margins). */
+interface Props {
+  id: string;
+  items: unknown[];
+  label: string;
+  class?: string;
+}
+const { id, items, label, class: cls } = Astro.props;
+const inner: string[] = [];
+for (let i = 0; i < items.length; i++) inner.push(await Astro.slots.render('default', [items[i], i]));
+---
+{items.length > 0 && (
+  <div class:list={['mq', cls]}>
+    <div class="mq-view" id={id} role="region" aria-label={label} tabindex="0" data-marquee>
+      <ul class="mq-track" role="list" data-mq-track>
+        {inner.map((html) => <li class="mq-card" data-mq-card><Fragment set:html={html} /></li>)}
+      </ul>
+    </div>
+  </div>
+)}
+
+<script>
+  import './marquee.ts';
+</script>
+
+<style>
+  .mq { --mq-w: min(82vw, 18.75rem); --mq-gap: 24px; --mq-fade: 24px; --mq-side: 20px; --mq-room-t: 24px; --mq-room-b: 56px;
+    --mq-inset: max(var(--mq-side), calc((100% - var(--content)) / 2)); position: relative; }
+  @media (min-width: 721px) { .mq { --mq-w: 22.5rem; --mq-fade: 72px; --mq-side: 48px; } }
+
+  .mq-view { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: var(--mq-inset);
+    overscroll-behavior-x: contain; padding-block: var(--mq-room-t) var(--mq-room-b); margin-block: calc(-1 * var(--mq-room-t)) calc(-1 * var(--mq-room-b));
+    /* the ends soften into the ground: eased stops, so the fade has no visible start */
+    --mq-ends: linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.36) calc(var(--mq-fade) * 0.3), rgb(0 0 0 / 0.82) calc(var(--mq-fade) * 0.65), #000 var(--mq-fade),
+      #000 calc(100% - var(--mq-fade)), rgb(0 0 0 / 0.82) calc(100% - var(--mq-fade) * 0.65), rgb(0 0 0 / 0.36) calc(100% - var(--mq-fade) * 0.3), transparent 100%);
+    -webkit-mask-image: var(--mq-ends); mask-image: var(--mq-ends); }
+  .mq-view::-webkit-scrollbar { display: none; }
+  /* keyboard focus: the ring is drawn round the row by the root, which the soft ends do not fade */
+  .mq-view:focus-visible { outline: none; box-shadow: none; }
+  .mq:has(.mq-view:focus-visible)::after { content: ''; position: absolute; inset: -12px 8px; border-radius: var(--r-card); pointer-events: none;
+    outline: 2px solid var(--focus-ring); box-shadow: 0 0 0 6px var(--focus-halo); }
+
+  .mq-track { display: flex; gap: var(--mq-gap); width: max-content; min-width: 100%; justify-content: center; box-sizing: border-box; margin: 0;
+    padding: 0 var(--mq-inset); list-style: none; }
+  .mq-card { flex: 0 0 var(--mq-w); width: var(--mq-w); min-width: 0; margin: 0; scroll-snap-align: start; }
+  .mq-track :global([data-mq-copy]) { display: none; }
+
+  /* moving (marquee.ts): the browser keeps up-and-down and pinch, the row takes sideways */
+  .mq-view[data-mq="on"] { overflow: clip; scroll-snap-type: none; touch-action: pan-y pinch-zoom; cursor: grab; -webkit-user-select: none; user-select: none; }
+  .mq-view[data-mq="on"][data-mq-drag] { cursor: grabbing; }
+  .mq-view[data-mq="on"] .mq-track { padding: 0; justify-content: flex-start; will-change: transform; backface-visibility: hidden; }
+  .mq-view[data-mq="on"] .mq-track :global([data-mq-copy]) { display: block; }
+</style>

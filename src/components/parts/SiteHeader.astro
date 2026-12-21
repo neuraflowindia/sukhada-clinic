@@ -1,26 +1,33 @@
 ---
-/* SiteHeader — the bar on every page (website plan §3.1, site map §4–§5, chunk 03 §4; chunk 05 plan §6.2, §6.3, §6.6).
-   Laptops (≥ 1360 px): the mark and "Sukhada Clinic" (the name alone, D-043); General medicine ▾ · Women's health ▾ ·
-   Our doctors · Timings · Check-ups · Visit us · Questions; the phone number; Book a visit. "Our doctors", "Timings"
-   and "Questions" go to Home's sections (#doctors, #timings, #questions), in the page's language, from every page.
-   (Day | Night and Text size sit in the top line, so the seven items fit at 1366 px in all three languages.)
-   72 px; once the page moves it sticks and a 60 px bar appears behind it: solid paper over the plain ground, glass
-   (glass 92% with a 14 px blur, the finish.css cap; the paper plate 97% with a 14 px blur) only while art or a coloured band passes beneath (parts.ts toggles two pre-drawn plates by
-   opacity: nothing animates but opacity and transform). A paper "lens" slides to the item under the pointer (260 ms).
-   Tablets and small laptops (721–1359 px): the mark, the phone number, Book a visit and Menu (the menu sheet carries
-   the rest); below 900 px, where the top line is gone, the Day | Night switch (icons) sits left of Menu.
-   Phones (≤ 720 px): 52 px, the mark and the name, the Day | Night switch (icons, each half 44 × 44) and Menu; below
-   380 px Menu becomes a 44 × 44 icon button so the header fits at 360. It scrolls away with the page (the action bar
-   stays).
-   Switches: `booking` off → "Call to book"; `call` off → the number goes; a hidden doctor's door goes; with one
-   doctor "Our doctors" reads "Our doctor"; `checkUpsPage` false → Check-ups goes; `night` off → no Day | Night switch.
-   Nothing is hidden with CSS.
+/* SiteHeader — the sticky bar on every page (site map §4–§5; chunk 05 plan §6.2, §6.6; chunk 06 plan §4.0, §4.1, D-067).
+   One bar, one copy of each switch, at every scroll position:
+     mark and name · navigation · phone · [EN | Hing | हि] · [sun | moon] · [A | A+] · Book a visit · Menu
+   What shows at which width is set in one block of the styles below ("what shows where"): a few --sf-* display values
+   on <html>, measured for each language (table: 0006-qa/2026-12-21-chunk-06/notes/header.md).
+     Wide (from 1480 px in English, 1536 in Hindi, 1600 in Hinglish; standard text size): five items (Internal medicine ▾ ·
+       Women's health ▾ · Our doctors · Timings · Visit us), the number as an icon, Menu as an icon. Check-ups and
+       Questions are in Menu, which is always there.
+     Below that, and in A+: no items; the number in full where it fits, the three switches, Book, Menu.
+     Tablets: the number as an icon; sun | moon and A | A+ fold to one button each below 1024 px; the mark alone where
+       the name no longer fits.
+     Phones (≤ 720 px): 52 px, the mark and name, sun | moon, Menu (an icon below 390 px, in A+ below 430). The language and the text size
+       are the first rows of the menu. The bar goes away as the reader scrolls down and returns as they scroll up, on a
+       plate (parts.ts, data-phone); without the script it scrolls away with the page.
+   "Our doctors" and "Timings" go to Home's sections (#doctors, #timings), in the page's language, from every page.
+   72 px; once the page moves it sticks and a 60 px plate appears behind it: solid paper over the plain ground, glass
+   (glass 92% with a 14 px blur, the finish.css cap; the paper plate 97% with a 14 px blur) only while art or a coloured
+   band passes beneath (parts.ts toggles two pre-drawn plates by opacity: nothing animates but opacity and transform).
+   A paper "lens" slides to the item under the pointer (260 ms).
+   Switches: `booking` off → the button calls and shows the number (or opens WhatsApp); `call` off → the number goes; a hidden doctor's door goes; with one
+   doctor "Our doctors" reads "Our doctor"; `night` off → no sun | moon; `textSize` off → no A | A+.
    Props: site; current (the page key whose item carries aria-current, e.g. 'visit'). */
 import Mark from '../ui/Mark.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import DoorMenu from './DoorMenu.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
+import DisplaySettings from './DisplaySettings.astro';
 import { bookControl, shownRoles, telHref } from '../../lib/switches.ts';
 import { DOOR_OF_ROLE, type DoorId } from '../../lib/types.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -40,18 +47,27 @@ const onHome = current === 'home';
 /* Home's own sections: a plain #id on Home (no reload), Home's address with the #id from any other page */
 const homeAt = (id: string) => (onHome ? `#${id}` : `${home}#${id}`);
 const doors: DoorId[] = roles.map((r) => DOOR_OF_ROLE[r]);
-const doorLabel: Record<DoorId, string> = { general: t('nav.generalMedicine'), women: t('nav.womensHealth') };
+const doorLabel = Object.fromEntries(site.care.doors.map((d) => [d.id, d.menu[lang]])) as Record<DoorId, string>;
 const isCurrent = (key: string) => (current === key ? 'page' : undefined);
 const doorCurrent = (door: string) => current === `door:${door}` || site.care.pages.some((p) => p.door === door && current === `care:${p.id}`);
 const bookIcon = book?.kind === 'call' ? 'phone' : book?.kind === 'whatsapp' ? 'whatsapp' : undefined;
 const name = site.practice.clinic.name[lang];
+const phone = site.practice.clinic.phone.display;
+/* booking off: the one button is the call itself, so it shows the number (as long as "Book a visit" in every language)
+   and the separate number goes; or, with `call` off too, WhatsApp */
+const bookLabel = book?.kind === 'call' ? phone : book?.kind === 'whatsapp' ? t('actions.whatsapp') : book?.label;
+const bookName = book?.kind === 'call' ? t('actions.callNumber', { phone }) : book?.kind === 'whatsapp' ? book.label : undefined;
+/* arriving at a place on the page (an address with a #id, or a change of language half-way down): draw every section
+   from the start and open there at once (parts.ts, setupJumps and setupLanguagePlace); runs before the page's content */
+const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.langPlace')}catch(e){}if(p||location.hash.length>1)document.documentElement.classList.add('sf-jump','sf-arrive')})();";
 ---
-<header class="sf-head" data-sf-head>
+<script is:inline set:html={arriveScript} />
+<header class="sf-head" id="sf-head" data-sf-head>
   <div class="sf-head-bar">
     <span class="sf-head-plate sf-head-plate--paper" aria-hidden="true"></span>
     <span class="sf-head-plate sf-head-plate--glass va-glass" aria-hidden="true"></span>
     <div class="sf-head-in">
-      <a class="va-brand va-brand--word sf-brand" href={home}>
+      <a class="va-brand va-brand--word sf-brand" href={home} aria-label={name}>
         <Mark />
         <span class="va-brand-name"><span class="va-brand-n">{name}</span></span>
       </a>
@@ -69,22 +85,24 @@ const name = site.practice.clinic.name[lang];
           ))}
           {roles.length > 0 && <li><a class="sf-nav-i" href={homeAt('doctors')}>{roles.length > 1 ? t('nav.ourDoctors') : t('nav.ourDoctor')}</a></li>}
           {roles.length > 0 && <li><a class="sf-nav-i" href={homeAt('timings')}>{t('nav.timings')}</a></li>}
-          {s.checkUpsPage && <li><a class="sf-nav-i" href={site.routes.path('checkUps', lang)} aria-current={isCurrent('checkUps')}>{t('nav.checkUps')}</a></li>}
           <li><a class="sf-nav-i" href={site.routes.path('visit', lang)} aria-current={isCurrent('visit')}>{t('nav.visitUs')}</a></li>
-          <li><a class="sf-nav-i" href={homeAt('questions')}>{t('nav.questions')}</a></li>
         </ul>
       </nav>
 
       <div class="sf-head-end">
-        {s.call && (
-          <a class="sf-phone" href={telHref(site)} aria-label={t('actions.callNumber', { phone: site.practice.clinic.phone.display })}>
-            <Icon name="phone" size="sm" /><span class="t-num">{site.practice.clinic.phone.display}</span>
+        {s.call && book?.kind !== 'call' && (
+          <a class="sf-phone" href={telHref(site)} aria-label={t('actions.callNumber', { phone })}>
+            <Icon name="phone" size="sm" /><span class="t-num">{phone}</span>
           </a>
         )}
+        <div class="sf-switches">
+          <LanguageSwitch site={site} />
+          <ThemeSwitch site={site} fold />
+          <DisplaySettings site={site} fold />
+        </div>
         {book && (
-          <Button class="sf-head-book" href={book.href} size="sm" kind={book.kind === 'book' ? 'primary' : 'quiet'} icon={bookIcon} label={book.label} data-book={book.kind === 'book' ? '' : undefined} />
+          <Button class="sf-head-book" href={book.href} size="sm" kind={book.kind === 'book' ? 'primary' : 'quiet'} icon={bookIcon} label={bookLabel} aria-label={bookName} data-book={book.kind === 'book' ? '' : undefined} />
         )}
-        <ThemeSwitch site={site} variant="icons" class="sf-head-ts" />
         <Button class="sf-menu-btn" kind="quiet" size="sm" icon="menu" label={t('nav.menu')} commandfor="sf-menu" command="show-modal" aria-haspopup="dialog" data-sf-menu-open />
       </div>
     </div>
@@ -92,10 +110,32 @@ const name = site.practice.clinic.name[lang];
 </header>
 
 <style is:global>
+  /* ---------- what shows where (read by the bar, its switches and the top line; every width measured) ----------
+       --sf-nav, --sf-num, --sf-top-num, --sf-pill, --sf-one   display values: the items, the number in the bar, the
+                                    number in the top line, the two-part switches, their one-button form
+       --sf-nav-from, --sf-nav-pad  the items' first width, and their side padding once there is room (6 px at first)
+       --sf-end-gap                 the space between the groups at the right (14 px; 10 with the items)
+       --sf-bar                     the bar's greatest width: the page's column + 40 px; with the items, 1560 px
+     A+ (root 112.5%) keeps the bar without items at every width: they no longer fit. */
+  :root { --sf-nav: none; --sf-num: inline; --sf-top-num: none; --sf-pill: inline-flex; --sf-one: none; --sf-bar: calc(var(--content) + 40px); }
+  @media (max-width: 1199px) { :root { --sf-num: none; --sf-top-num: inline-flex; } }
+  @media (max-width: 1023px) { :root { --sf-top-num: none; --sf-pill: none; --sf-one: grid; } }
+  @media (max-width: 720px) { :root { --sf-pill: inline-flex; --sf-one: none; } }
+  @media (min-width: 1480px) { html[lang="en-IN"]:not([data-text-size="large"]) { --sf-nav: block; --sf-nav-from: 1480px; --sf-nav-pad: 10px; --sf-num: none; --sf-top-num: inline-flex; --sf-bar: 1560px; --sf-end-gap: 10px; } }
+  @media (min-width: 1536px) { html[lang="hi"]:not([data-text-size="large"]) { --sf-nav: block; --sf-nav-from: 1536px; --sf-nav-pad: 9px; --sf-num: none; --sf-top-num: inline-flex; --sf-bar: 1560px; --sf-end-gap: 10px; } }
+  @media (min-width: 1600px) { html[lang="hi-Latn"]:not([data-text-size="large"]) { --sf-nav: block; --sf-nav-from: 1600px; --sf-nav-pad: 8px; --sf-num: none; --sf-top-num: inline-flex; --sf-bar: 1560px; --sf-end-gap: 10px; } }
+
+  /* ---------- landing on a place (parts.ts, setupJumps) ---------- */
+  html.sf-jump main > * { content-visibility: visible !important; }
+  html.sf-arrive { scroll-behavior: auto; }
+
   /* ---------- the bar ---------- */
   .sf-head { position: sticky; top: 0; z-index: var(--z-sticky); height: 72px; pointer-events: none; }
-  .sf-head-bar { position: relative; box-sizing: content-box; max-width: calc(var(--content) + 40px); height: 100%; margin: 0 auto; padding: 0 max(calc(var(--gutter) - 20px), 8px); }
-  .sf-head-in { position: relative; z-index: 1; height: 100%; display: flex; align-items: center; gap: 14px; padding: 0 14px; pointer-events: auto; }
+  /* the bar stands inside the page's scroll padding, which the browser counts as out of view: without this, every Tab
+     through the bar would scroll the page up */
+  .sf-head :is(a, button) { scroll-margin: -88px 0 88px; }
+  .sf-head-bar { position: relative; box-sizing: content-box; max-width: var(--sf-bar); height: 100%; margin: 0 auto; padding: 0 max(calc(var(--gutter) - 20px), 8px); }
+  .sf-head-in { position: relative; z-index: 1; height: 100%; display: flex; align-items: center; gap: 10px; padding: 0 14px; pointer-events: auto; }
   /* the two pre-drawn plates behind the bar once the page moves: paper over the plain ground, glass over art and bands */
   .sf-head-plate { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: max(calc(var(--gutter) - 20px), 8px); right: max(calc(var(--gutter) - 20px), 8px);
     border-radius: var(--r-lg); opacity: 0; pointer-events: none; transition: opacity 320ms var(--ease-out), visibility 0s linear 320ms; visibility: hidden; }
@@ -127,10 +167,10 @@ const name = site.practice.clinic.name[lang];
   .sf-brand .va-brand-n { font-size: 1.375rem; }
 
   /* ---------- the main navigation and its lens ---------- */
-  .sf-nav { position: relative; flex: none; margin-inline: auto; isolation: isolate; }
-  .sf-nav-list { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
-  .sf-nav-i { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-pill);
-    background: transparent; color: var(--ink-soft); font: inherit; font-size: var(--fs-ui); font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  .sf-nav { position: relative; display: var(--sf-nav); flex: none; margin-inline: auto; isolation: isolate; }
+  .sf-nav-list { display: flex; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .sf-nav-i { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 clamp(6px, calc(6px + (100vw - var(--sf-nav-from)) * 0.05), var(--sf-nav-pad)); border: 0; border-radius: var(--r-pill);
+    background: transparent; color: var(--ink-soft); font: inherit; font-size: var(--fs-label); font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer;
     text-decoration: underline 2px transparent; text-underline-offset: 9px; }
   /* (no colour transition: the words change at once while the lens glides by transform, so the pointer's path across
      the bar costs no per-frame style work: fix round 1, C6) */
@@ -148,42 +188,32 @@ const name = site.practice.clinic.name[lang];
   .sf-lens.is-on { opacity: 1; }
   html[data-motion="reduce"] .sf-lens { transition: opacity 120ms linear; }
 
-  /* ---------- the end: phone number, Book, Day | Night (below 900 px), Menu ---------- */
-  .sf-head-end { display: flex; align-items: center; gap: 10px; flex: none; margin-left: auto; }
-  .sf-nav + .sf-head-end { margin-left: 0; }
-  /* without the six items (tablets, A+), the end goes back to the right */
-  @media (max-width: 1359px) { .sf-head-in > .sf-head-end { margin-left: auto; } }
-  html[data-text-size="large"] .sf-head-in > .sf-head-end { margin-left: auto; }
-  .sf-phone { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border-radius: var(--r-xs); color: var(--vein); font-size: var(--fs-small); font-weight: 650; white-space: nowrap;
+  /* ---------- the end: phone number, the three switches, Book, Menu ---------- */
+  .sf-head-end { display: flex; align-items: center; gap: var(--sf-end-gap, 14px); flex: none; margin-left: auto; }
+  .sf-switches { display: flex; align-items: center; gap: 8px; flex: none; }
+  .sf-phone { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; border-radius: var(--r-pill); color: var(--vein); font-size: var(--fs-label); font-weight: 650; white-space: nowrap;
     text-decoration: underline 1.5px transparent; text-underline-offset: 0.22em; transition: text-decoration-color var(--dur-2) var(--ease-out); }
+  .sf-phone > .t-num { display: var(--sf-num); }
   .sf-phone:hover { text-decoration-color: currentColor; }
   .sf-phone svg { color: var(--vein-mid); }
-  .sf-head-end > .sf-head-book { flex: none; padding-inline: 16px; }
-  .sf-head-end > .sf-menu-btn { display: none; }
-  /* Day | Night lives in the top line from 900 px; below it (no top line) it sits here, left of Menu */
-  .sf-head-end > .sf-head-ts { display: none; }
-  @media (max-width: 899px) { .sf-head-end > .sf-head-ts { display: inline-flex; } }
-  /* 721–899 px: with Day | Night in the bar, the number shows as its phone icon (44 × 44; its name stays the number),
-     so Hinglish's longer Book label still fits at 721 */
-  @media (max-width: 899px) and (min-width: 721px) {
-    .sf-head-end > .sf-phone { width: 44px; justify-content: center; padding: 0; border-radius: 50%; }
-    .sf-head-end > .sf-phone > .t-num { display: none; }
-  }
+  /* the bar's own compact buttons: its words are all one size */
+  .sf-head-end > .va-btn { flex: none; padding-inline: 16px; font-size: var(--fs-label); }
 
   /* ---------- popovers (the door menus) ---------- */
   /* panels open at once; their content fades and rises 8 px (opacity and transform, 220 ms); they close at once */
   .sf-pop { margin: 0; padding: 0; border: 0; color: var(--ink); background: var(--raised); border-radius: var(--r-xl); box-shadow: var(--sh-overlay), 0 0 0 1px var(--divider);
-    position-anchor: --sf-bar; inset: auto; top: anchor(bottom); justify-self: anchor-center; position-try-fallbacks: none; }
+    position-anchor: --sf-bar; inset: auto; top: anchor(bottom); left: calc(anchor(--sf-items left) - 12px); position-try-fallbacks: none; }
   .sf-pop:popover-open > * { opacity: 1; translate: 0 0; transition: opacity 220ms var(--ease-out), translate 220ms var(--ease-out); }
   @starting-style { .sf-pop:popover-open > * { opacity: 0; translate: 0 8px; } }
   @supports (corner-shape: squircle) { .sf-pop { corner-shape: squircle; border-radius: 48px; } }
   html[data-motion="reduce"] .sf-pop:popover-open > * { translate: 0 0; transition-duration: 160ms; }
   .sf-head-in { anchor-name: --sf-bar; }
-  @supports not (anchor-name: --a) { .sf-pop { position: fixed; top: var(--sf-pop-top, 116px); left: 50%; translate: -50% 0; } }
+  .sf-nav { anchor-name: --sf-items; }   /* both panels open under the items they belong to, at the same place */
+  @supports not (anchor-name: --a) { .sf-pop { position: fixed; top: var(--sf-pop-top, 116px); left: var(--sf-pop-left, 24px); } }
   .sf-pop-h { margin: 0 0 4px; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); font-variation-settings: 'opsz' 24; }
 
   /* door menus */
-  .sf-door { margin-top: 8px; width: min(760px, calc(100vw - 48px)); padding: 28px; }
+  .sf-door { margin-top: 8px; width: min(760px, calc(100vw - 48px)); max-height: calc(100dvh - 124px); padding: 28px; }
   .sf-door-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
   .sf-door-col { display: grid; align-content: start; gap: 14px; min-width: 0; }
   .sf-door-head { display: flex; align-items: center; gap: 14px; min-height: 72px; padding-bottom: 12px; border-bottom: 1px solid var(--divider); }
@@ -207,50 +237,81 @@ const name = site.practice.clinic.name[lang];
   .sf-door-status { justify-self: start; }
   .sf-door-about { justify-self: start; font-size: var(--fs-small); font-weight: 600; }
 
-  /* 1360–1599 px: the seven items sit closer so the longest language (Hinglish) fits beside the name, the number and
-     Book at 1360 (measured: 59 px short at 1366 with the roomier spacing) */
-  @media (max-width: 1599px) {
-    .sf-head-in { gap: 8px; }
-    .sf-nav-list { gap: 0; }
-    .sf-nav-i { padding: 0 5px; }
-    .sf-head-end { gap: 8px; }
-    .sf-head-end > .sf-head-book { padding-inline: 12px; }
+  /* ---------- with the five items, and on tablets, Menu is an icon (its word stays its accessible name) ---------- */
+  @media (min-width: 721px) and (max-width: 899px) {
+    .sf-head-end > .sf-menu-btn { width: 44px; padding: 0; border-radius: 50%; }
+    .sf-head-end > .sf-menu-btn > .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  @media (min-width: 1480px) {
+    html[lang="en-IN"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn { width: 44px; padding: 0; border-radius: 50%; }
+    html[lang="en-IN"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn > .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  @media (min-width: 1536px) {
+    html[lang="hi"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn { width: 44px; padding: 0; border-radius: 50%; }
+    html[lang="hi"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn > .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  @media (min-width: 1600px) {
+    html[lang="hi-Latn"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn { width: 44px; padding: 0; border-radius: 50%; }
+    html[lang="hi-Latn"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn > .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
 
-  /* ---------- tablets and phones ---------- */
-  @media (max-width: 1359px) {
-    .sf-nav { display: none; }
-    .sf-head-end > .sf-menu-btn { display: inline-flex; }
-  }
-  /* A+ (root 112.5%): the six items no longer fit beside the name and Book in every language, so the header keeps the
-     mark, the number, Book and Menu at every width, and the menu carries the rest (no overflow, no smaller words) */
-  html[data-text-size="large"] .sf-nav { display: none; }
-  html[data-text-size="large"] .sf-head-end > .sf-menu-btn { display: inline-flex; }
+  /* ---------- tablets: closer together; the mark stands without the name only where the name no longer fits ---------- */
+  @media (max-width: 899px) { .sf-head-end { gap: 8px; } }
+  @media (min-width: 721px) and (max-width: 767px) { .sf-brand > .va-brand-name { display: none; } }
+  @media (min-width: 721px) and (max-width: 799px) { html:is([lang="hi-Latn"], [data-text-size="large"]) .sf-brand > .va-brand-name { display: none; } }
+  @media (min-width: 721px) and (max-width: 819px) { html[lang="hi-Latn"][data-text-size="large"] .sf-brand > .va-brand-name { display: none; } }
+
+  /* ---------- phones ---------- */
   @media (max-width: 720px) {
     /* chunk 04 §6.2: 52 px, the mark 26 px high, Menu 40 px to see (44 px to tap) */
     .sf-head { position: relative; height: var(--header-h, 52px); }
     .sf-head-bar { padding: 0; }
-    .sf-head-in { gap: 10px; padding: 0 14px; }
-    .sf-head-plate, .sf-head::before { display: none; }
-    .sf-head-end > :is(.sf-phone, .sf-head-book) { display: none; }
+    .sf-head-in { gap: 10px; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); }
+    .sf-head-end > :is(.sf-phone, .sf-head-book), .sf-head .sf-switches > :is(.sf-lang, .sf-tsz) { display: none; }
     .sf-brand .va-brand-n { font-size: 1.25rem; }
     .sf-brand .va-brand-n:lang(hi):not(:lang(hi-Latn)) { font-size: 1.1875rem; line-height: 1.2; }
     .sf-brand .va-mark { width: 26px; height: 26px; }
-    .sf-head-end { gap: 6px; }
+    .sf-head-end { gap: 8px; }
     .sf-head-end > .sf-menu-btn { min-height: 40px; height: 40px; padding: 0 12px 0 10px; gap: 6px; }
     .sf-head-end > .sf-menu-btn::after { content: ''; position: absolute; inset: -2px 0; }
+
+    /* The bar returns when the reader scrolls up. parts.ts sets data-phone, only when it changes:
+         flow   at the top of the page: part of the page, no plate
+         off    scrolled past: waiting above the screen (it left with the page, so nothing moved)
+         back   the reader scrolled up: slides in on its plate, 220 ms
+         away   the reader scrolls down again: slides out, 180 ms
+       Keyboard focus inside always brings it back. */
+    .sf-head:is([data-phone="off"], [data-phone="back"], [data-phone="away"]) { position: sticky; }
+    .sf-head:is([data-phone="off"], [data-phone="away"]) .sf-head-bar { transform: translateY(-120%); }
+    .sf-head[data-phone="back"] .sf-head-bar { transition: transform 220ms var(--ease-out); }
+    .sf-head[data-phone="away"] .sf-head-bar { transition: transform 180ms var(--ease-in); }
+    .sf-head[data-phone] .sf-head-bar:has(:focus-visible) { transform: none; }
+    html[data-motion="reduce"] .sf-head .sf-head-bar { transition: none; }
+    /* its plate: the full width of the screen, solid paper, so it reads over any ground */
+    .sf-head-plate--glass, .sf-head::before { display: none; }
+    .sf-head .sf-head-plate--paper { inset: 0; border-radius: 0; background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none;
+      box-shadow: 0 1px 0 var(--divider), 2px 8px 22px -12px rgb(30 43 82 / 0.28); opacity: 0; visibility: hidden; transition: opacity 180ms var(--ease-out), visibility 0s linear 180ms; }
+    [data-theme="night"] .sf-head .sf-head-plate--paper { box-shadow: 0 1px 0 var(--divider), 2px 8px 22px -12px rgb(0 0 0 / 0.6); }
+    .sf-head:is([data-phone="off"], [data-phone="back"], [data-phone="away"]) .sf-head-plate--paper { opacity: 1; visibility: visible; transition: none; }
+    /* a heading reached by a link stands clear of the bar while it can return (the page's own padding is set in SiteFrame) */
+    html[data-js="on"]:has(.sf-head) { scroll-padding-top: 68px; }
   }
-  /* 380–399 px: a touch smaller name and closer spacing, so the name, Day | Night and the worded Menu fit */
+  /* up to 399 px: a touch smaller name and closer spacing, so the name, sun | moon and the worded Menu fit */
   @media (max-width: 399px) {
     .sf-head-in { gap: 8px; padding: 0 12px 0 14px; }
     .sf-brand .va-brand-n { font-size: 1.1875rem; }
     .sf-brand .va-brand-n:lang(hi):not(:lang(hi-Latn)) { font-size: 1.125rem; }
   }
-  /* below 380 px: Menu becomes a 44 × 44 icon button (its word stays its accessible name) so the name, Day | Night
+  /* the narrowest phones, and a page zoomed to 400% */
+  @media (max-width: 359px) { .sf-head-in { gap: 4px; padding: 0 6px 0 8px; } .sf-brand { gap: 6px; padding-right: 0; } .sf-head-end { gap: 4px; } .sf-brand .va-brand-n { font-size: 1.0625rem; } }
+  /* A+ on phones up to 429 px: the larger name takes the room of the word "Menu", which stays its accessible name */
+  @media (max-width: 429px) {
+    html[data-text-size="large"] .sf-head-end > .sf-menu-btn { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; border-radius: 50%; }
+    html[data-text-size="large"] .sf-head-end > .sf-menu-btn .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  /* below 390 px: Menu becomes a 44 × 44 icon button (its word stays its accessible name) so the name, sun | moon
      and Menu fit at 360 in every language */
-  @media (max-width: 379px) {
-    .sf-head-in { gap: 8px; }
-    .sf-head-end { gap: 8px; }
+  @media (max-width: 389px) {
     .sf-head-end > .sf-menu-btn { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; border-radius: 50%; }
     .sf-head-end > .sf-menu-btn .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }

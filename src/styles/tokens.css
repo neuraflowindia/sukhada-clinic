@@ -77,23 +77,23 @@
   --font-deva-text: 'VA Deva Text', 'Noto Sans Devanagari', sans-serif;
   --font-display-hi: 'Source Serif 4', 'Source Serif 4 Fallback', 'VA Deva Serif', 'Noto Serif Devanagari', Georgia, serif;
   --font-text-hi: 'VA Figures', 'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'VA Deva Text', 'Noto Sans Devanagari', system-ui, sans-serif;
-  /* ---- Type scale: chunk 03 §5; phones re-set by chunk 04 §6.1 (headings, buttons and boxes 15–20% smaller on
-     phones; body 16 / 1.55; small 14.5, Devanagari 15.5; floating labels 14; typed text 16). Phones are the base
-     values; tablets and laptops are in the media blocks below. rem-based, so A+ grows them. ---- */
-  --fs-display: clamp(1.625rem, calc(1.625rem + (100vw - 360px) * 0.0333), 1.6875rem); /* 26 → 27 phones; 60 at 1920 */
-  --fs-h1: 1.5rem;           /* 24 phones; 44 laptops: section title */
-  --fs-h2: 1.25rem;          /* 20 phones; 30 laptops: door title, sub-heading */
-  --fs-h3: 1.09375rem;       /* 17.5 phones; 23 laptops: card title */
-  --fs-lead: 1.03125rem;     /* 16.5 phones; 21 laptops */
-  --fs-body: 1rem;           /* 16 phones; 18 from tablets up */
-  --fs-ui: 0.96875rem;       /* 15.5 phones; 17 from tablets up: buttons, navigation, field labels */
-  --fs-input: 1rem;          /* 16 phones (the zoom floor); 18 from tablets up */
-  --fs-small: 0.90625rem;    /* 14.5 phones; 15.5 from tablets up */
-  --fs-label: 0.90625rem;    /* 14.5 phones; 15 from tablets up: chips, badges */
-  --fs-label-hi: 0.96875rem; /* 15.5 phones; 16 from tablets up: Devanagari labels (the Devanagari floor) */
+  /* ---- Type scale: chunk 06 plan §4.1 (D-066: the owner reads everything as too small; laptops up by about 15%,
+     phones by a small step). Phones are the base values; tablets (721 px up) and laptops (1,100 px up) are in the
+     media blocks below. rem-based, so A+ grows them. ---- */
+  --fs-display: clamp(1.625rem, calc(1.625rem + (100vw - 360px) * 0.0333), 1.6875rem); /* 26 → 27 phones; 51 → 60 laptops */
+  --fs-h1: 1.5rem;           /* 24 phones; 44 → 50 laptops: section title */
+  --fs-h2: 1.25rem;          /* 20 phones; 31 → 34 laptops: door title, sub-heading */
+  --fs-h3: 1.09375rem;       /* 17.5 phones; 24.5 → 26 laptops: card title */
+  --fs-lead: 1.0625rem;      /* 17 phones; 22.5 → 24 laptops */
+  --fs-body: 1.0625rem;      /* 17 phones; 19.5 tablets; 21 laptops */
+  --fs-ui: 1rem;             /* 16 phones; 18.5 tablets; 19.5 laptops: buttons, field labels */
+  --fs-input: 1.0625rem;     /* 17 phones (never under 16, the zoom floor); 21 laptops */
+  --fs-small: 0.9375rem;     /* 15 phones; 17 tablets; 18 laptops */
+  --fs-label: 0.9375rem;     /* 15 phones; 16.5 tablets; 17.5 laptops: chips, badges */
+  --fs-label-hi: 1rem;       /* 16 phones; 17.5 tablets; 18.5 laptops: Devanagari labels */
   /* sections use the role names: --fs-hero, --fs-section, --fs-door, --fs-card, --fs-lead, --fs-body, --fs-ui,
      --fs-caption, --fs-chip (the same values) */
-  --fs-float: 0.875rem;      /* 14 phones; 15 from tablets up: floating labels on art (the floor) */
+  --fs-float: 0.90625rem;    /* 14.5 phones; 16 tablets; 17 laptops: floating labels on art */
   --fs-hero: var(--fs-display); --fs-section: var(--fs-h1); --fs-door: var(--fs-h2); --fs-card: var(--fs-h3);
   --fs-caption: var(--fs-small); --fs-chip: var(--fs-label); --fs-chip-hi: var(--fs-label-hi);
   --lh-tight: 1.08; --lh-head: 1.12; --lh-body: 1.55; --lh-ui: 1.2;
@@ -246,23 +246,27 @@
 @media (min-width: 721px) and (max-height: 800px) { :root { --section-pad: clamp(56px, 9vh, 112px); --section-seam: 44px; } }
 @media (min-width: 721px) {
   :root {
-    --fs-display: clamp(2rem, calc(2rem + (100vw - 721px) * 0.0310), 3.25rem);
-    --fs-h1: clamp(1.875rem, calc(1.875rem + (100vw - 721px) * 0.0186), 2.625rem);
-    --fs-h2: clamp(1.5rem, calc(1.5rem + (100vw - 721px) * 0.0062), 1.75rem);
-    --fs-h3: clamp(1.3125rem, calc(1.3125rem + (100vw - 721px) * 0.0016), 1.375rem);
-    --fs-lead: clamp(1.125rem, calc(1.125rem + (100vw - 721px) * 0.0031), 1.25rem);
-    --fs-body: 1.125rem; --lh-body: 1.6;
-    --fs-ui: 1.0625rem; --fs-input: 1.125rem; --fs-small: 0.96875rem;
-    --fs-label: 0.9375rem; --fs-label-hi: 1rem; --fs-float: 0.9375rem;
+    --fs-display: clamp(2rem, calc(2rem + (100vw - 721px) * 0.0396), 3rem);
+    --fs-h1: clamp(2.03125rem, calc(2.03125rem + (100vw - 721px) * 0.0200), 2.5rem);
+    --fs-h2: clamp(1.625rem, calc(1.625rem + (100vw - 721px) * 0.0086), 1.8125rem);
+    --fs-h3: 1.4375rem;
+    --fs-lead: 1.25rem;
+    --fs-body: 1.21875rem; --lh-body: 1.55;
+    --fs-ui: 1.15625rem; --fs-input: 1.21875rem; --fs-small: 1.0625rem;
+    --fs-label: 1.03125rem; --fs-label-hi: 1.09375rem; --fs-float: 1rem;
   }
 }
-@media (min-width: 1366px) {
+/* laptops, his 1,210 px view included: each pair is the size at 1,210 → at 1,920 */
+@media (min-width: 1100px) {
   :root {
-    --fs-display: clamp(3.25rem, calc(3.25rem + (100vw - 1366px) * 0.01444), 3.75rem); /* 52 at 1366 → 60 at 1920 (§6.3) */
-    --fs-h1: clamp(2.625rem, calc(2.625rem + (100vw - 1366px) * 0.0270), 2.75rem);
-    --fs-h2: clamp(1.75rem, calc(1.75rem + (100vw - 1366px) * 0.0270), 1.875rem);
-    --fs-h3: clamp(1.375rem, calc(1.375rem + (100vw - 1366px) * 0.0135), 1.4375rem);
-    --fs-lead: clamp(1.25rem, calc(1.25rem + (100vw - 1366px) * 0.0135), 1.3125rem);
+    --fs-display: clamp(3.0625rem, calc(3.1875rem + (100vw - 1210px) * 0.01268), 3.75rem); /* 51 → 60 */
+    --fs-h1: clamp(2.6875rem, calc(2.75rem + (100vw - 1210px) * 0.00845), 3.125rem);       /* 44 → 50 */
+    --fs-h2: clamp(1.90625rem, calc(1.9375rem + (100vw - 1210px) * 0.00423), 2.125rem);    /* 31 → 34 */
+    --fs-h3: clamp(1.515625rem, calc(1.53125rem + (100vw - 1210px) * 0.00211), 1.625rem);  /* 24.5 → 26 */
+    --fs-lead: clamp(1.390625rem, calc(1.40625rem + (100vw - 1210px) * 0.00211), 1.5rem);  /* 22.5 → 24 */
+    --fs-body: 1.3125rem; --fs-input: 1.3125rem;                                           /* 21 */
+    --fs-ui: 1.21875rem; --fs-small: 1.125rem;                                             /* 19.5, 18 */
+    --fs-label: 1.09375rem; --fs-label-hi: 1.15625rem; --fs-float: 1.0625rem;              /* 17.5, 18.5, 17 */
   }
 }
 

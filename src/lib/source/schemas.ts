@@ -19,7 +19,7 @@ const doctor = z.object({
   initials: z.string().min(1),
   initialsHi: z.string().min(1).optional(),
   name: z.object({ full: localized, short: localized, first: localized, slug: z.string().regex(/^[a-z][a-z-]*$/) }),
-  degrees: z.array(z.object({ degree: z.string(), college: z.string(), collegeShort: z.string(), year: z.number().int() })).min(1),
+  degrees: z.array(z.object({ degree: z.string(), college: z.string(), collegeShort: localized, year: z.number().int() })).min(1),
   council: localized,
   councilFull: z.string(),
   registration: z.string().min(1),
@@ -36,9 +36,7 @@ const doctor = z.object({
 
 /* A patient's review (chunk 05 §7.6; D-043: each review is about one doctor, named in `mentions`, and never names
    the other). `quote`, `name` (first name and initial) and `place` (a Lucknow area) are written in each language;
-   `writtenIn` is the language the patient wrote in (the other two are faithful translations).
-   `text`, `who` and `area` are the English values, derived here only for the chunk 04 cards
-   (components/home/Reviews.astro) until the carousel replaces them; they go with those cards. */
+   `writtenIn` is the language the patient wrote in (the other two are faithful translations). */
 const review = z
   .object({
     id: z.string(),
@@ -49,8 +47,7 @@ const review = z
     stars: z.number().int().min(1).max(5),
     care: z.string(),
     mentions: z.array(role).length(1),
-  })
-  .transform((r) => ({ ...r, text: r.quote.en, who: r.name.en, area: r.place.en }));
+  });
 
 export const practiceSchema = z.object({
   clinic: z.object({
@@ -103,7 +100,7 @@ export const switchesSchema = z.object({
 });
 
 export const careSchema = z.object({
-  doors: z.array(z.object({ id: door, path: z.string().startsWith('/'), lead: role.nullable(), plates: z.array(z.string()), title: localized })),
+  doors: z.array(z.object({ id: door, path: z.string().startsWith('/'), lead: role.nullable(), plates: z.array(z.string()), title: localized, menu: localized })),
   pages: z.array(
     z.object({
       id: z.string().regex(/^[a-z0-9-]+$/),

@@ -63,7 +63,6 @@ export const REQUIRED_EVERYWHERE: Record<string, string[]> = {
   home: [
     'hero.headline',
     'body.title',
-    'body.seeCare',
     'doctors.title',
     'timings.title',
     'visit.title',
@@ -92,8 +91,6 @@ export const REQUIRED_EVERYWHERE: Record<string, string[]> = {
     'status.replyFrom',
     'emergency.short',
     'emergency.dangerHead',
-    'nav.generalMedicine',
-    'nav.womensHealth',
     'nav.ourDoctors',
     'nav.checkUps',
     'nav.visitUs',

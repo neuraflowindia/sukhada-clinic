@@ -1,75 +1,83 @@
 ---
-/* ThemeSwitch — Day | Night, always in view at the top of every page (D-044; chunk 05 plan §6.3).
-   A two-part pill; the chosen half is filled (vein by day, porcelain by night), each half a real button with
-   aria-pressed (theme.ts keeps it in step; data-theme-set does the work).
-     variant 'bar'    the laptop top line, right of the language choice: sun icon + "Day" | moon icon + "Night", 32 px tall
-     variant 'icons'  the phone and small-tablet header (no top line there), left of Menu: the icons only, each half
-                      44 × 44 px (the words become each button's accessible name)
+/* ThemeSwitch — sun | moon, in the sticky bar at every scroll position on every screen (D-044, D-067).
+   It also carries the one look the bar's three switches share (.sf-sw: language, sun | moon, A | A+):
+     a recessed pill 40 px high, parts 44 px wide (44 × 44 to tap), and one raised paper face under the chosen part.
+     The face glides to the other part when the choice changes (240 ms, transform only); --at is the chosen part's place.
+     .sf-one is the same switch folded to one 44 px button for the narrower bars: recessed while off, raised while on.
+   Which of the two shows at which width is decided in one place, SiteHeader.astro (--sf-pill, --sf-one).
    The look opens by the visitor's own clock (Night 19:00–06:00, Day otherwise), decided before first paint in
    layouts/Base.astro; a visitor's own choice is remembered on their device (site.theme) and wins over the clock.
    Changing look cross-fades the page once (300 ms, View Transitions where the browser has them; instant elsewhere).
-   The filled half follows html[data-theme] in CSS, so it is right from the first frame, before any script.
-   States: rest; hover (the other half tints); the site's focus ring; pressed (a 1 px press).
+   The face follows html[data-theme] in CSS, so it is right from the first frame; theme.ts keeps aria-pressed and
+   aria-checked in step and does the work (data-theme-set, data-theme-toggle).
    Needs the page's script, so it is left out of view with scripts off (.js-only). Drawn only while the practice keeps
    the night look on (`night`); with it off the page is Day only and there is nothing to choose.
-   Props: site, variant, class. */
+   Props: site, class; fold: also draw the one-button form. */
 import Icon from '../ui/Icon.astro';
 import type { SiteState } from '../../lib/site-state.ts';
 
 interface Props {
   site: SiteState;
-  variant?: 'bar' | 'icons';
+  fold?: boolean;
   class?: string;
 }
-const { site, variant = 'bar', class: cls } = Astro.props;
+const { site, fold = false, class: cls } = Astro.props;
 const t = site.t;
-const icons = variant === 'icons';
 const items = [
   { value: 'day', icon: 'sun', label: t('theme.day') },
   { value: 'night', icon: 'moon', label: t('theme.night') },
 ] as const;
 ---
 {site.switches.night && (
-  <div class:list={['sf-ts', `sf-ts--${variant}`, 'js-only', cls]} role="group" aria-label={t('theme.label')}>
-    {items.map((it) => (
-      <button class="sf-ts-i" type="button" data-theme-set={it.value} aria-pressed="false" aria-label={icons ? it.label : undefined}>
-        <Icon name={it.icon} size="sm" />
-        {!icons && <span class="sf-ts-t">{it.label}</span>}
+  <>
+    <div class:list={['sf-sw', 'sf-ts', 'js-only', cls]} role="group" aria-label={t('theme.label')}>
+      <span class="sf-sw-face" aria-hidden="true"></span>
+      {items.map((it) => (
+        <button class="sf-sw-i" type="button" data-theme-set={it.value} aria-pressed="false" aria-label={it.label} title={it.label}>
+          <Icon name={it.icon} size="sm" />
+        </button>
+      ))}
+    </div>
+    {fold && (
+      <button class="sf-one sf-one--theme js-only" type="button" role="switch" aria-checked="false" aria-label={t('theme.night')} title={t('theme.night')} data-theme-toggle>
+        <Icon name="moon" size="sm" />
       </button>
-    ))}
-  </div>
+    )}
+  </>
 )}
 
 <style is:global>
-  .sf-ts { --ts-h: 32px; --ts-on: var(--vein); --ts-on-ink: var(--on-vein); --ts-tint: color-mix(in oklab, var(--vein-tint) 75%, transparent);
-    display: inline-flex; flex: none; align-items: stretch; gap: 2px; height: var(--ts-h); padding: 2px; border-radius: var(--r-pill);
-    background: var(--ground-deep); box-shadow: inset 0 0 0 1px var(--line), inset 0.25px 1px 2px rgb(21 34 43 / 0.08); }
-  [data-theme="night"] .sf-ts { --ts-on: #EDE6DA; --ts-on-ink: #15222B; --ts-tint: rgb(255 255 255 / 0.08);
-    box-shadow: inset 0 0 0 1px var(--line), inset 0.25px 1px 2px rgb(0 0 0 / 0.35); }
-  .sf-ts-i { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 12px 0 10px; border: 0;
-    border-radius: var(--r-pill); background: transparent; color: var(--ink-soft); font: inherit; font-size: var(--fs-small); font-weight: 600; line-height: 1;
-    cursor: pointer; white-space: nowrap; transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
-  .sf-ts-i svg { width: 18px; height: 18px; flex: none; }
-  .sf-ts-t:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: 1.2; }
-  /* the chosen half: filled from the first frame by the page's look (theme.ts keeps aria-pressed in step) */
-  [data-theme="day"] .sf-ts-i[data-theme-set="day"], [data-theme="night"] .sf-ts-i[data-theme-set="night"] {
-    background: var(--ts-on); color: var(--ts-on-ink); box-shadow: inset 0 1px 0 var(--top-light-vein), var(--sh-contact); cursor: default; }
-  [data-theme="night"] .sf-ts-i[data-theme-set="night"] { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), var(--sh-contact); }
-  @media (hover: hover) {
-    [data-theme="day"] .sf-ts-i[data-theme-set="night"]:hover, [data-theme="night"] .sf-ts-i[data-theme-set="day"]:hover { background: var(--ts-tint); color: var(--ink); }
-  }
-  .sf-ts-i:active { translate: 0 1px; transition-duration: 90ms; }
-  .sf-ts-i:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; z-index: 1; }
+  /* ---------- the shared look of the bar's switches ---------- */
+  .sf-sw, .sf-one { --sw-well: inset 0 0 0 1px var(--line), inset 0.25px 1px 2px rgb(21 34 43 / 0.10);
+    --sw-raised: inset 0 1px 0 var(--top-light), var(--sh-contact), 0 0 0 1px var(--divider);
+    flex: none; background: var(--ground-deep); box-shadow: var(--sw-well); }
+  [data-theme="night"] :is(.sf-sw, .sf-one) { --sw-well: inset 0 0 0 1px var(--line), inset 0.25px 1px 2px rgb(0 0 0 / 0.4); }
+  /* by night the face is lifted a little above the plate, so the chosen part reads as raised, not only as coloured */
+  .sf-sw, .sf-one { --sw-face: var(--card-face); }
+  [data-theme="night"] :is(.sf-sw, .sf-one) { --sw-face: color-mix(in oklab, var(--raised) 88%, white); }
+  .sf-sw { --sw-w: 44px; --at: 0; position: relative; display: var(--sf-pill, inline-flex); height: 40px; border-radius: var(--r-pill); }
+  .sf-sw-face { position: absolute; z-index: 0; left: 3px; top: 3px; bottom: 3px; width: calc(var(--sw-w) - 6px); border-radius: var(--r-pill); pointer-events: none;
+    background: var(--sw-face); box-shadow: var(--sw-raised); transform: translateX(calc(var(--at) * var(--sw-w))); transition: transform 240ms var(--ease-inout); }
+  .sf-sw-i { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: var(--sw-w); height: 40px; padding: 0; border: 0;
+    border-radius: var(--r-pill); background: transparent; color: var(--ink-soft); font: inherit; font-size: var(--fs-label); font-weight: 650; line-height: 1; text-decoration: none;
+    white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+  /* 44 px to tap, 40 px to see */
+  .sf-sw-i::after { content: ''; position: absolute; inset: -2px 0; }
+  .sf-sw-i svg, .sf-one svg { width: 20px; height: 20px; }
+  .sf-sw-i:is([aria-pressed="true"], [aria-current]) { color: var(--vein); cursor: default; }
+  @media (hover: hover) { .sf-sw-i:not([aria-pressed="true"], [aria-current]):hover, .sf-one:hover { color: var(--ink); } }
+  .sf-sw-i:focus-visible, .sf-one:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; box-shadow: none; }
 
-  /* icons only (phone header): each half 44 × 44 */
-  .sf-ts--icons { --ts-h: 44px; gap: 0; padding: 0; background: color-mix(in oklab, var(--ground-deep) 80%, transparent); }
-  .sf-ts--icons .sf-ts-i { width: 44px; padding: 0; }
-  .sf-ts--icons .sf-ts-i svg { width: 20px; height: 20px; }
-  /* the chosen half sits inside the 44 px target with 4 px of track around it */
-  .sf-ts--icons .sf-ts-i::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; z-index: -1; }
-  .sf-ts--icons .sf-ts-i { isolation: isolate; }
-  [data-theme="day"] .sf-ts--icons .sf-ts-i[data-theme-set="day"], [data-theme="night"] .sf-ts--icons .sf-ts-i[data-theme-set="night"] { background: transparent; box-shadow: none; }
-  [data-theme="day"] .sf-ts--icons .sf-ts-i[data-theme-set="day"]::before, [data-theme="night"] .sf-ts--icons .sf-ts-i[data-theme-set="night"]::before {
-    background: var(--ts-on); box-shadow: inset 0 1px 0 var(--top-light-vein), var(--sh-contact); }
-  html[data-motion="reduce"] .sf-ts-i:active { translate: none; }
+  .sf-one { position: relative; display: var(--sf-one, none); place-items: center; width: 40px; height: 40px; margin: 0 2px; padding: 0; border: 0; border-radius: 50%; color: var(--ink-soft);
+    font: inherit; font-size: var(--fs-label); font-weight: 650; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sf-one::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--sw-face); box-shadow: var(--sw-raised); opacity: 0; transition: opacity 180ms var(--ease-out); }
+  .sf-one::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; }
+  .sf-one > * { position: relative; z-index: 1; }
+  .sf-one[aria-checked="true"] { color: var(--vein); }
+  .sf-one[aria-checked="true"]::before { opacity: 1; }
+  html[data-motion="reduce"] :is(.sf-sw-face, .sf-one::before) { transition: none; }
+
+  /* ---------- sun | moon: the face stands under the page's own look from the first frame ---------- */
+  [data-theme="night"] .sf-ts { --at: 1; }
+  html:not([data-js="on"]) .js-only { display: none !important; }
 </style>

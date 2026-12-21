@@ -1,18 +1,24 @@
 /* parts.ts — the small behaviours of the parts on every page (loaded once by SiteFrame.astro). Everything here
-   follows the weight rules (S3 common brief): no scroll handlers, no layout reads in a frame loop, nothing written on
-   html, body or a section per frame; only transform and opacity animate.
+   follows the weight rules (S3 common brief): no layout reads in a frame loop, nothing written on html, body or a
+   section per frame; only transform and opacity animate. One scroll listener, on phones only and passive: the bar's
+   return needs the direction of the scroll, which no observer tells; it reads one number and writes one attribute on
+   the header, only when the answer changes.
      - the header: "scrolled" from an IntersectionObserver on a sentinel at the top of the page; "over art" from an
        IntersectionObserver whose root is the header's own 72 px strip, watching the art and the coloured bands
        (glass only there; solid paper over the plain ground). Two classes on the header, changed only when they flip.
+     - phones: the bar goes away on the way down and returns on the way up (data-phone; the motion is in SiteHeader).
+     - links to a place on a page land on it, whatever is not drawn yet.
+     - the language links take the reader's place to the same page in the other language.
+     - the folded A+ button (the pill's own buttons are theme.ts's).
      - the lens: slides to the item under the pointer or the keyboard (rectangles cached on entering the bar and on
        resize; the width is set once per item, the move plays as a transform from the last item's place and size).
-     - popovers (door menus, Our doctors, Display): aria-expanded kept on their buttons; where the browser has no anchor
-       positioning, the panel's top is set once when it opens.
+     - popovers (door menus): aria-expanded kept on their buttons; where the browser has no anchor
+       positioning, the panel's place is set once when it opens.
      - the menu sheet: opened with showModal() where the browser lacks invoker commands; a press on the dim area closes it
        where the browser lacks closedby="any".
      - the notice strip: closed for this visit (sessionStorage). */
 
-import { sync } from '../../scripts/theme';
+import { setTextSize, settings, sync } from '../../scripts/theme';
 
 const root = document.documentElement;
 
@@ -39,7 +45,7 @@ function setupHeader(): void {
     io?.disconnect();
     under.clear();
     head.classList.remove('is-over-art');
-    if (window.matchMedia('(max-width: 720px)').matches) return;   // phones: the header scrolls away, no glass
+    if (window.matchMedia('(max-width: 720px)').matches) return;   // phones: always the paper plate, no glass
     const strip = 72;
     io = new IntersectionObserver((entries) => {
       for (const e of entries) { if (e.isIntersecting) under.add(e.target); else under.delete(e.target); }
@@ -53,6 +59,93 @@ function setupHeader(): void {
   watch();
   let t = 0;
   window.addEventListener('resize', () => { window.clearTimeout(t); t = window.setTimeout(watch, 200); });
+}
+
+/* ---------- phones: away on the way down, back on the way up ---------- */
+function setupReturn(): void {
+  const head = document.querySelector<HTMLElement>('[data-sf-head]');
+  if (!head) return;
+  const phone = window.matchMedia('(max-width: 720px)');
+  const UP = 12, DOWN = 8;                     // px in one direction before the bar answers (a resting thumb is no direction)
+  let turn = 0;                                // where the scroll last turned
+  const set = (state: string): void => { if (head.dataset.phone !== state) head.dataset.phone = state; };
+  const step = (): void => {
+    const y = Math.max(0, window.scrollY);     // iOS reports negative values while the page bounces at its top
+    const state = head.dataset.phone;
+    if (y === 0) set('flow');
+    else if (state === 'flow') { if (y > 64) { set('off'); turn = y; } }
+    else if (state === 'back') { turn = Math.min(turn, y); if (y - turn > DOWN) { set('away'); turn = y; } }
+    else { turn = Math.max(turn, y); if (turn - y > UP) { set('back'); turn = y; } }
+  };
+  const wire = (): void => {
+    window.removeEventListener('scroll', step);
+    if (!phone.matches) { delete head.dataset.phone; return; }
+    head.dataset.phone = 'flow';
+    step();
+    window.addEventListener('scroll', step, { passive: true });
+  };
+  wire();
+  phone.addEventListener('change', wire);
+}
+
+/* ---------- the language links keep the reader's place ----------
+   The link takes the #id of the section in view, so the next page opens there with its heading clear of the bar
+   (scroll-padding-top). A part of the page without an id (Home's opening and body band) hands over how far down it the
+   reader was, for this one page load. At the top of the page nothing is added. */
+const PLACE = 'site.langPlace';               // also read by SiteHeader's inline script, before the page is drawn
+function setupLanguagePlace(): void {
+  const parts = (): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>('main > *')).filter((el) => el.offsetHeight > 80);
+  try {
+    const kept = sessionStorage.getItem(PLACE);
+    sessionStorage.removeItem(PLACE);
+    if (kept && !location.hash) {
+      const [i, down] = kept.split(':').map(Number);
+      const el = parts()[i ?? -1];
+      if (el && down) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + down * el.offsetHeight, behavior: 'instant' });
+    }
+  } catch { /* storage blocked: the page opens at its top */ }
+
+  const take = (e: Event): void => {
+    const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[hreflang]') : null;
+    if (!a) return;
+    if (a.hasAttribute('aria-current')) { e.preventDefault(); return; }   // already here: nothing to open
+    a.hash = '';
+    if (window.scrollY < 120) return;
+    const line = window.innerHeight * 0.4;     // what stands at the reader's eye, not what is leaving at the top
+    const all = parts();
+    let i = all.findIndex((el) => el.getBoundingClientRect().bottom > line);
+    if (i < 0) i = all.length - 1;             // in the footer: the page's last section
+    const el = all[i];
+    if (!el) return;
+    if (el.id) { a.hash = el.id; return; }
+    const r = el.getBoundingClientRect();
+    try { sessionStorage.setItem(PLACE, `${i}:${(-r.top / r.height).toFixed(4)}`); } catch { /* storage blocked */ }
+  };
+  document.addEventListener('click', take);
+  document.addEventListener('auxclick', take);
+}
+
+/* ---------- links to a place land on it ----------
+   Sections far below the screen are not drawn yet and only guess their height (content-visibility), so a jump past them
+   would land short or long. The first jump on a page draws them (html.sf-jump, SiteHeader.astro); an arrival by an
+   address with a #id has them drawn from the start and opens there at once, without gliding down the page (sf-arrive). */
+function setupJumps(): void {
+  document.addEventListener('click', (e) => {
+    const a = e.target instanceof Element ? e.target.closest('a') : null;
+    if (a && samePage(a)) root.classList.add('sf-jump');
+  }, true);
+  const arrived = (): void => { requestAnimationFrame(() => root.classList.remove('sf-arrive')); };
+  if (document.readyState === 'complete') arrived(); else window.addEventListener('load', arrived, { once: true });
+}
+
+/* ---------- the folded A+ button ---------- */
+function setupTextToggle(): void {
+  const all = Array.from(document.querySelectorAll<HTMLElement>('[data-text-size-toggle]'));
+  if (!all.length) return;
+  const show = (): void => all.forEach((b) => b.setAttribute('aria-checked', settings.textSize === 'large' ? 'true' : 'false'));
+  all.forEach((b) => b.addEventListener('click', () => setTextSize(settings.textSize === 'large' ? 'normal' : 'large')));
+  document.addEventListener('site:settings', show);
+  show();
 }
 
 /* ---------- the lens ---------- */
@@ -118,7 +211,10 @@ function setupLens(): void {
   nav.addEventListener('focusout', () => { requestAnimationFrame(() => { if (!nav.contains(document.activeElement) || !document.activeElement?.matches('.sf-nav-i')) { lens.classList.remove('is-on'); lit?.classList.remove('is-lensed'); lit = null; } }); });
 }
 
-/* ---------- popovers: aria-expanded, and a top for browsers without anchor positioning ---------- */
+/* a link to a place on the page being read */
+const samePage = (a: HTMLAnchorElement): boolean => a.hash !== '' && a.origin === location.origin && a.pathname === location.pathname;
+
+/* ---------- popovers: aria-expanded, and a place for browsers without anchor positioning ---------- */
 function setupPopovers(): void {
   const anchors = CSS.supports('anchor-name: --a');
   document.querySelectorAll<HTMLElement>('.sf-pop[popover]').forEach((pop) => {
@@ -130,6 +226,8 @@ function setupPopovers(): void {
       if (open && !anchors) {
         const bar = document.querySelector<HTMLElement>('.sf-head-in');
         if (bar) pop.style.setProperty('--sf-pop-top', `${Math.round(bar.getBoundingClientRect().bottom)}px`);
+        const nav = document.querySelector<HTMLElement>('[data-sf-nav]');
+        if (nav) pop.style.setProperty('--sf-pop-left', `${Math.round(nav.getBoundingClientRect().left) - 12}px`);
       }
     });
     pop.addEventListener('toggle', (e) => {
@@ -137,11 +235,12 @@ function setupPopovers(): void {
       buttons.forEach((b) => b.setAttribute('aria-expanded', open ? 'true' : 'false'));
     });
   });
-  /* a door menu closes when the visitor follows one of its links to a place on the same page */
+  /* a door menu closes when the visitor follows one of its links to a place on the same page (a problem's link is its
+     service page's section, so on that page it only scrolls) */
   document.addEventListener('click', (e) => {
     const a = e.target instanceof Element ? e.target.closest('a') : null;
     const pop = a?.closest<HTMLElement>('.sf-pop[popover]');
-    if (pop && a && a.getAttribute('href')?.startsWith('#')) pop.hidePopover();
+    if (pop && a && samePage(a)) pop.hidePopover();
   });
 }
 
@@ -163,10 +262,8 @@ function setupSheet(): void {
   /* a link inside the sheet to a place on this page closes it */
   sheet.addEventListener('click', (e) => {
     const a = e.target instanceof Element ? e.target.closest('a') : null;
-    if (a && a.getAttribute('href')?.startsWith('#')) sheet.close();
+    if (a && samePage(a)) sheet.close();
   });
-  /* the sheet belongs to narrower screens: close it if the window grows past them */
-  window.matchMedia('(min-width: 1360px)').addEventListener('change', (m) => { if (m.matches && sheet.open && root.dataset.textSize !== 'large') sheet.close(); });
 }
 
 /* ---------- the notice strip ---------- */
@@ -180,7 +277,11 @@ function setupNotice(): void {
 }
 
 function start(): void {
+  setupLanguagePlace();
+  setupJumps();
   setupHeader();
+  setupReturn();
+  setupTextToggle();
   setupLens();
   setupPopovers();
   setupSheet();

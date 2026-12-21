@@ -1,0 +1,253 @@
+---
+/* OrganCallout — the card an organ, a label or a chip of the body opens (chunk 06 plan §4.0, §4.2, §5 O; the owner's
+   note N6). The feeling: touching the figure, and a page of a beautiful medical book opens beside it.
+   One <dialog> for all problems, drawn once outside the hero's stage. Each problem's words wait in a <template>, so no
+   picture loads before its card is asked for. organ-callout.ts opens, places, swaps and closes it; HeroBody.astro
+   decides which problems exist (the switches) and hands them over.
+   Two forms, chosen by the script:
+     card    laptops from 1,100 px: always at the figure's left, one leader from the organ to the card's edge; not modal, so
+             the other labels stay usable and swap the card in place
+     sheet   phones and tablets: a modal sheet from the bottom with a grab handle; a swipe down closes it
+   The card, top to bottom: the organ's own picture standing in a small lit tray in its doctor's quiet colour, the
+   everyday name and the medical name; the overview; up to four common problems in two columns; when to come;
+   the danger line where there is one (its number is a call link); Book with that doctor (or the call button while
+   booking is off); and, because the card stands on that doctor's list, the problem before and the one after it in the
+   same list, by name. Without scripts nothing here shows and the labels stay links. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookControl, telHref } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+export interface CalloutItem {
+  /** the word key inside content/problems: "physician.heart" */
+  id: string;
+  role: Role;
+  /** the everyday name, as its label or chip says it */
+  name: string;
+  /** the picture's key in the plate registry */
+  picture: string;
+  /** the organs that stay lit while the card is open (none: a problem without one organ) */
+  organs: string[];
+  /** where the leader starts on the figure (fractions of it), or null: no leader */
+  at: { x: number; y: number } | null;
+}
+interface Props {
+  site: SiteState;
+  items: CalloutItem[];
+  /** the figure's left edge (the arm), as a fraction of its width: the card keeps clear of it */
+  arm: number;
+}
+const { site, items, arm } = Astro.props;
+const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+const roles = [...new Set(items.map((i) => i.role))];
+const books = roles.map((role) => ({ role, book: bookControl(site, role) })).filter((b) => !!b.book);
+const num = site.practice.emergency.general;
+const cards = items.map((i) => {
+  const key = `problems:${i.id}`;
+  const pic = pictureSet('plates', i.picture);
+  return {
+    ...i,
+    medical: site.t(`${key}.medical`),
+    about: site.t(`${key}.about`),
+    problems: ['p1', 'p2', 'p3', 'p4'].filter((p) => site.has(`${key}.${p}`)).map((p) => site.t(`${key}.${p}`)),
+    when: site.t(`${key}.when`),
+    /* the danger line, split round its number so the number can be a call link */
+    danger: site.has(`${key}.danger`) ? site.t(`${key}.danger`, { emergency: '{emergency}' }).split('{emergency}') : null,
+    pic,
+    shape: pic.w > pic.h * 1.15 ? 'wide' : pic.h > pic.w * 1.15 ? 'tall' : 'even',
+  };
+});
+---
+<div class="oc" data-oc data-state="shut" data-arm={arm}>
+  <span class="oc-lead" aria-hidden="true" data-oc-lead><span class="oc-line"></span><span class="oc-bead"></span><span class="oc-pin"></span></span>
+  <dialog class="oc-card" id="organ-card" aria-labelledby="oc-h" data-oc-card>
+    <span class="oc-paper" aria-hidden="true" data-oc-paper></span>
+    <span class="oc-grip" aria-hidden="true" data-oc-grip></span>
+    <div class="oc-body" data-oc-body></div>
+    <div class="oc-foot" data-oc-foot>
+      {books.map(({ role, book }) => (
+        <Button href={book!.href} label={book!.label} icon={book!.kind === 'book' ? undefined : icons[book!.kind]} full class="oc-book" data-oc-book={role} hidden />
+      ))}
+      <div class="oc-steps">
+        <button type="button" class="oc-step oc-step--prev" data-oc-step="-1"><Icon name="chevron-right" size="sm" /><span><span class="va-sr">{site.t('home:body.callout.previous')} </span><span data-oc-step-name></span></span></button>
+        <button type="button" class="oc-step oc-step--next" data-oc-step="1"><span><span class="va-sr">{site.t('home:body.callout.next')} </span><span data-oc-step-name></span></span><Icon name="chevron-right" size="sm" /></button>
+      </div>
+      <span class="va-sr" aria-live="polite" data-oc-say></span>
+    </div>
+    <button class="oc-x" type="button" aria-label={site.t('actions.close')} data-oc-close><Icon name="close" /></button>
+  </dialog>
+  {cards.map((c) => (
+    <template data-oc-tpl={c.id} data-name={c.name} data-organs={c.organs.join(' ')} data-at={c.at ? `${c.at.x},${c.at.y}` : undefined} data-role={c.role}>
+      <div class="oc-panel">
+        <div class="oc-top">
+          <span class={`oc-tray oc-tray--${c.shape}`} aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset={srcset(c.pic, 'avif')} sizes="88px" />
+              <img src={fallbackSrc(c.pic)} srcset={srcset(c.pic, 'webp')} sizes="88px" alt="" width={c.pic.w} height={c.pic.h} decoding="async" />
+            </picture>
+          </span>
+          <div class="oc-names">
+            <h3 class="oc-h" id="oc-h" tabindex="-1">{c.name}</h3>
+            <p class="oc-med">{c.medical}</p>
+          </div>
+        </div>
+        <p class="oc-about">{c.about}</p>
+        <div class="oc-probs">
+          <p id="oc-p">{site.t('home:body.callout.problems')}</p>
+          <ul role="list" aria-labelledby="oc-p">{c.problems.map((p) => <li>{p}</li>)}</ul>
+        </div>
+        <p class="oc-when"><Icon name="clock" size="sm" /><span><span class="va-sr">{site.t('home:body.callout.when')} </span>{c.when}</span></p>
+        {c.danger && (
+          <p class="oc-danger"><Icon name="alert" size="sm" /><span>{c.danger.map((part, n) => <>{n > 0 && <a href={telHref(site, num)}>{num}</a>}{n < c.danger!.length - 1 ? part.replace(/ $/, '\u00A0') : part}</>)}</span></p>
+        )}
+      </div>
+    </template>
+  ))}
+</div>
+
+<style is:global>
+  .oc { --oc-pad: 22px; --oc-sky-hi: #F5F8FD; --oc-sky-lo: #D3DEF0; --oc-blush-hi: #FDF8F8; --oc-blush-lo: #EFD9DF; }
+  [data-theme="night"] .oc { --oc-sky-hi: #2E3A5C; --oc-sky-lo: #1C243B; --oc-blush-hi: #3A3150; --oc-blush-lo: #241D33; }
+  .oc-card { --oc-hi: var(--oc-sky-hi); --oc-lo: var(--oc-sky-lo); }
+  .oc-card[data-role="gynaecologist"] { --oc-hi: var(--oc-blush-hi); --oc-lo: var(--oc-blush-lo); }
+
+  /* ---------- the card: porcelain paper on its own layer (a swap glides the paper under still words) ---------- */
+  .oc-card { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible; max-width: none; max-height: none; box-sizing: border-box; }
+  .oc-card[open] { display: flex; flex-direction: column; }
+  .oc-paper { position: absolute; inset: 0; z-index: -1; border-radius: var(--r-xl); transform-origin: 0 0; box-shadow: var(--sh-overlay);
+    background-color: var(--raised);
+    background-image: radial-gradient(130% 230px at 0% 0%, color-mix(in srgb, var(--oc-lo) 62%, transparent), transparent 78%), var(--card-face); }
+  .oc-card { isolation: isolate; }
+  @supports (corner-shape: squircle) { .oc-paper { corner-shape: squircle; border-radius: 48px; } }
+  .oc-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: var(--oc-pad) var(--oc-pad) 0; }
+  .oc-card[data-more] .oc-body { -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+  .oc-panel { display: grid; gap: 12px; padding-bottom: 16px; }
+  .oc-foot { flex: none; position: relative; z-index: 1; padding: 0 var(--oc-pad) var(--oc-pad); }
+  .oc-book[hidden] { display: none; }
+
+  /* the head: the organ stands in its lit tray, a little taller than it, so it reads as an object and not an icon */
+  .oc-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; min-height: 72px; }
+  .oc-tray { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 18px;
+    background: radial-gradient(76% 56% at 26% 12%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 72%), linear-gradient(162deg, var(--oc-hi) 0%, var(--oc-lo) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 8px 16px -12px rgb(30 43 82 / 0.16), inset 0 -16px 22px -18px rgb(30 43 82 / 0.20), 0 0 0 1px rgb(30 43 82 / 0.05); }
+  [data-theme="night"] .oc-tray { background: radial-gradient(76% 56% at 26% 12%, rgb(220 230 255 / 0.14), rgb(220 230 255 / 0) 72%), linear-gradient(162deg, var(--oc-hi) 0%, var(--oc-lo) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), inset 0 -16px 22px -18px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(157 178 230 / 0.10); }
+  @supports (corner-shape: squircle) { .oc-tray { corner-shape: squircle; border-radius: 30px; } }
+  .oc-tray picture { display: contents; }
+  .oc-tray img { position: absolute; left: 50%; top: 50%; width: 62px; height: 54px; max-width: none; object-fit: contain; translate: -50% -50%;
+    filter: var(--plate-filter) drop-shadow(1px 5px 5px rgb(30 43 82 / 0.26)); transition: opacity 200ms var(--ease-out); }
+  .oc-tray--tall img { width: 60px; height: 84px; top: 46%; }
+  .oc-tray--even img { width: 66px; height: 68px; }
+  .oc-tray img.is-waiting { opacity: 0; }
+  .oc-names { display: grid; gap: 2px; min-width: 0; }
+  .oc-h { margin: 0; padding-right: 36px; outline: none; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h3) * 1.1); line-height: 1.12; letter-spacing: var(--tracking-head);
+    font-variation-settings: 'opsz' 40; color: var(--ink); text-wrap: balance; box-shadow: none; }
+  .oc-h:lang(hi):not(:lang(hi-Latn)) { line-height: 1.3; }
+  .oc-med { margin: 0; font-family: var(--font-display); font-style: italic; font-size: var(--fs-small); line-height: 1.3; color: var(--ink-soft); text-wrap: balance; }
+  .oc-med:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-family: var(--font-text); line-height: 1.5; }
+
+  .oc-about { margin: 0; font-size: var(--fs-body); line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+  .oc-probs, .oc-when, .oc-danger { margin: 0; font-size: var(--fs-ui); line-height: 1.38; color: var(--ink-soft); }
+  .oc-probs p { margin: 0 0 3px; font-weight: var(--wght-text-strong); color: var(--ink); }
+  .oc-probs ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 16px; margin: 0; padding: 0; list-style: none; }
+  .oc-probs li { position: relative; padding-left: 13px; text-wrap: pretty; }
+  .oc-probs li::before { content: ''; position: absolute; left: 0; top: 0.58em; width: 5px; height: 5px; border-radius: 50%; background: var(--vein); opacity: 0.75; }
+  .oc-when, .oc-danger { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }
+  .oc-when > span, .oc-danger > span { text-wrap: pretty; }
+  .oc-when > .ico, .oc-danger > .ico { margin-top: 0.14em; }
+  .oc-when > .ico { color: var(--vein); }
+  .oc-danger { padding: 9px 12px 10px 12px; border-radius: 14px; background: var(--artery-tint); color: var(--artery-text); font-weight: 500; }
+  @supports (corner-shape: squircle) { .oc-danger { corner-shape: squircle; border-radius: 24px; } }
+  .oc-danger a { position: relative; color: inherit; font-weight: 750; text-decoration: underline 1.5px; text-underline-offset: 0.18em; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+  .oc-danger a::after { content: ''; position: absolute; inset: -12px -10px; }
+  :is(.oc-about, .oc-probs, .oc-when, .oc-danger):lang(hi):not(:lang(hi-Latn)) { line-height: 1.52; }
+
+  /* the neighbours in the same doctor's list, which the card stands on */
+  .oc-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; margin: 6px -8px -10px; }
+  .oc-step { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 12px; background: transparent; color: var(--ink-soft); cursor: pointer;
+    font: inherit; font-size: var(--fs-small); font-weight: 550; line-height: 1.2; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), scale 140ms var(--ease-out); }
+  .oc-step[hidden] { display: none; }
+  .oc-step--next { justify-content: flex-end; text-align: right; }
+  .oc-step > span { min-width: 0; text-wrap: balance; }
+  .oc-step .ico { flex: none; color: var(--vein); transition: translate 200ms var(--ease-out); }
+  .oc-step--prev .ico { scale: -1 1; }
+  .oc-step:active { scale: 0.98; }
+  .oc-step:lang(hi):not(:lang(hi-Latn)) { line-height: 1.35; }
+  @media (hover: hover) and (pointer: fine) {
+    .oc-step:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+    .oc-step--prev:hover .ico { translate: -3px 0; }
+    .oc-step--next:hover .ico { translate: 3px 0; }
+  }
+
+  .oc-x { position: absolute; right: 10px; top: 10px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), scale 140ms var(--ease-out); }
+  .oc-x:active { scale: 0.94; }
+  @media (hover: hover) and (pointer: fine) { .oc-x:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); } }
+  .oc-grip { display: none; }
+  /* the words a swap leaves behind, fading where they stood */
+  .oc-ghost { position: absolute; left: 0; right: 0; top: 0; padding: var(--oc-pad) var(--oc-pad) 0; pointer-events: none; }
+
+  /* ---------- form: card (laptops) ---------- */
+  .oc-card[data-form="card"] { z-index: 18; opacity: 0; transform: translateX(14px) scale(0.97); transform-origin: 100% var(--oc-oy, 50%);
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+  .oc[data-state="open"] .oc-card[data-form="card"] { opacity: 1; transform: none; transition: opacity 260ms var(--ease-out) 80ms, transform 320ms var(--ease-out) 80ms; }
+  .oc[data-state="closing"] .oc-card { pointer-events: none; }
+  @media (min-width: 1100px) {
+    .oc-about { font-size: var(--fs-ui); }
+    .oc-probs, .oc-when, .oc-danger { font-size: var(--fs-small); }
+  }
+  /* very low windows: no picture, smaller gaps */
+  @media (min-width: 1100px) and (max-height: 699px) {
+    .oc { --oc-pad: 20px; }
+    .oc-top { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .oc-tray { display: none; }
+    .oc-panel { gap: 11px; padding-bottom: 14px; }
+  }
+
+  /* the leader: from a ring round the organ's edge to a bead on the card's edge; it draws from the organ */
+  .oc-lead { position: fixed; z-index: 17; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; }
+  .oc[data-form="card"]:is([data-state="open"], [data-state="closing"]) .oc-lead { visibility: visible; }
+  .oc-line { position: absolute; left: 0; top: -0.75px; width: var(--len, 0px); height: 1.5px; transform-origin: 0 50%; transform: rotate(var(--ang, 180deg)) scaleX(0);
+    background: rgb(255 255 255 / 0.92); box-shadow: 0 0 0 0.5px rgb(12 18 40 / 0.25), 0 1px 3px rgb(8 12 30 / 0.35); transition: transform 160ms var(--ease-out); } /* line-ok: the organ's pointer to its card */
+  .oc-pin, .oc-bead { position: absolute; border-radius: 50%; opacity: 0; transition: opacity 160ms var(--ease-out), scale 160ms var(--ease-out); }
+  .oc-pin { left: -8px; top: -8px; width: 16px; height: 16px; scale: 0.5; background: radial-gradient(circle, #FFFFFF 0 3.2px, rgb(255 255 255 / 0.22) 3.8px); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.95), 0 0 0 2.5px rgb(12 18 40 / 0.22), 0 2px 8px rgb(8 12 30 / 0.45); }
+  .oc-bead { left: calc(var(--bx, 0px) - 5px); top: calc(var(--by, 0px) - 5px); width: 10px; height: 10px; background: #FFFFFF; box-shadow: 0 0 0 1px rgb(30 43 82 / 0.10), 0 1px 3px rgb(8 12 30 / 0.4); }
+  [data-theme="night"] .oc-bead { background: #DCE4F5; }
+  .oc[data-state="open"][data-lead="on"] .oc-line { transform: rotate(var(--ang, 180deg)) scaleX(1); transition: transform 240ms var(--ease-out) 40ms; }
+  .oc[data-state="open"][data-lead="on"] .oc-pin { opacity: 1; scale: 1; transition: opacity 160ms var(--ease-out), scale 240ms var(--ease-out); }
+  .oc[data-state="open"][data-lead="on"] .oc-bead { opacity: 1; transition: opacity 160ms var(--ease-out) 200ms; }
+
+  /* ---------- form: sheet (phones, tablets) ---------- */
+  .oc-card[data-form="sheet"] { inset: auto 0 0; margin-inline: auto; width: 100%; max-width: 640px; max-height: 86dvh; --oc-pad: 20px;
+    transform: translateY(100%); transition: transform 240ms var(--ease-out); touch-action: manipulation; }
+  .oc[data-state="open"] .oc-card[data-form="sheet"] { transform: translateY(var(--oc-drag, 0px)); transition-duration: 380ms; }
+  .oc .oc-card[data-form="sheet"].is-drag { transition: none; }
+  .oc-card[data-form="sheet"]::backdrop { background: rgb(13 21 38 / 0.5); opacity: 0; transition: opacity 240ms var(--ease-out); }
+  .oc-card[data-form="sheet"][data-lit]::backdrop { opacity: var(--oc-dim, 1); transition-duration: 380ms; }
+  .oc-card[data-form="sheet"].is-drag::backdrop { transition: none; }
+  .oc-card[data-form="sheet"] .oc-paper { bottom: -60px; border-radius: var(--r-xl) var(--r-xl) 0 0; }
+  @supports (corner-shape: squircle) { .oc-card[data-form="sheet"] .oc-paper { border-radius: 48px 48px 0 0; } }
+  .oc-card[data-form="sheet"] .oc-grip { display: block; flex: none; height: 26px; touch-action: none; }
+  .oc-card[data-form="sheet"] .oc-grip::before { content: ''; display: block; width: 40px; height: 5px; margin: 10px auto 0; border-radius: 3px; background: color-mix(in oklab, var(--ink) 26%, transparent); }
+  .oc-card[data-form="sheet"] .oc-body { padding-top: 6px; }
+  .oc-card[data-form="sheet"] .oc-x { top: 14px; background: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .oc-card[data-form="sheet"] .oc-h { padding-right: 44px; font-size: calc(var(--fs-h2) * 1.12); }
+  .oc-card[data-form="sheet"] .oc-foot { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.oc-card[data-form="sheet"][open]) { overflow: hidden; }
+  /* low phones: the groups move a little closer, so the danger line and its number show without scrolling */
+  @media (max-width: 1099px) and (max-height: 700px) {
+    .oc-card[data-form="sheet"] .oc-panel { gap: 9px; padding-bottom: 12px; }
+    .oc-card[data-form="sheet"] .oc-body { padding-top: 0; }
+    .oc-card[data-form="sheet"] .oc-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  }
+
+  /* the device asks for less motion: a plain fade, no travel */
+  html[data-motion="reduce"] .oc .oc-card { transform: none; transition: opacity 160ms linear; }
+  html[data-motion="reduce"] .oc .oc-card[data-form="sheet"] { opacity: 0; }
+  html[data-motion="reduce"] .oc[data-state="open"] .oc-card { opacity: 1; transition: opacity 160ms linear; }
+  html[data-motion="reduce"] .oc-line { transform: rotate(var(--ang, 180deg)) scaleX(1); opacity: 0; transition: opacity 160ms linear; }
+  html[data-motion="reduce"] .oc[data-state="open"][data-lead="on"] :is(.oc-line, .oc-pin, .oc-bead) { opacity: 1; transition: opacity 160ms linear; }
+  html[data-motion="reduce"] :is(.oc-pin, .oc-bead) { scale: 1; }
+</style>

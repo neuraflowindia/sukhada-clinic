@@ -5,8 +5,6 @@
 # are kept as written there; the native reader checks every line before launch (chunk 08).
 
 nav:
-  generalMedicine: "जनरल मेडिसिन"
-  womensHealth: "महिलाओं की सेहत"
   ourDoctors: "हमारे डॉक्टर"
   checkUps: "चेक-अप"
   visitUs: "क्लिनिक आइए"
@@ -149,7 +147,7 @@ doctor:
   inPracticeSince: "{year} से प्रैक्टिस में"
   portrait: "{doctor} की तस्वीर"
   specialty:
-    physician: "जनरल फ़िज़िशियन"
+    physician: "कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ"
     gynaecologist: "स्त्री एवं प्रसूति रोग विशेषज्ञ"
 
 languageNames:

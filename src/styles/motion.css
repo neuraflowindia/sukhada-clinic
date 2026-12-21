@@ -92,12 +92,12 @@ html[data-js="on"] [data-enter-load]:is([data-art], [aria-hidden="true"]):not(.i
 .va-line-in { display: block; }
 .va-head-go .va-line-in { transform: translateY(calc(100% + 0.3em)); }
 .va-head-run .va-line-in { transform: none; transition: transform 700ms var(--ease-out) calc(var(--i, 0) * 80ms); }
-/* the key word, shown in ink from the first frame, is flooded with crimson left to right (500 ms): a crimson copy over it
-   revealed by a clip on one word only. The word is an inline-block while it runs, so the copy's line box is the word's own
-   (as a plain inline box the copy sat half a leading lower, a misaligned crimson double for 500 ms). */
-.va-life-pre { color: var(--ink) !important; position: relative; display: inline; } /* inline, not inline-block: no line break before punctuation that follows the key word */
-.va-life-pre::after { content: attr(data-text) / ""; position: absolute; left: 0; top: 0; line-height: inherit; white-space: nowrap; color: var(--artery); clip-path: inset(-0.3em 100% -0.3em -0.1em); }
-.va-life-run::after { clip-path: inset(-0.3em -0.4em -0.3em -0.1em); transition: clip-path 500ms var(--ease-out); }
+/* the key word, shown in ink from the first frame, is flooded with crimson left to right (500 ms): one set of letters,
+   painted by a two-colour ground that slides, so there is never a second copy to sit out of line. The padding (taken
+   back by the margin) gives the italic's overhang its colour too. */
+.va-life-pre { color: transparent !important; padding-inline: 0.12em; margin-inline: -0.12em;
+  background: linear-gradient(90deg, var(--artery) 50%, var(--ink) 50%) 100% 0 / 200% 100% no-repeat; -webkit-background-clip: text; background-clip: text; }
+.va-life-run { background-position: 0 0; transition: background-position 500ms var(--ease-out); }
 /* body text marked data-reveal="fade": opacity only, 240 ms */
 .va-fade-pre { opacity: 0; }
 .va-fade-run { opacity: 1; transition: opacity 240ms var(--ease-out); }
@@ -192,19 +192,4 @@ html[data-tier="lite"] .va-plate.is-examined .va-plate-stage { transform: none; 
 @keyframes lg-drift-b { from { transform: translate3d(4cqw, 5cqh, 0) scale(1.04); } to { transform: translate3d(-5cqw, -6cqh, 0) scale(0.98); } }
 @keyframes lg-drift-t { from { transform: translate3d(-2cqw, -2cqh, 0); } to { transform: translate3d(2cqw, 3cqh, 0); } }
 html[data-motion="reduce"] .va-living .lg-pool, html[data-tier="lite"] .va-living .lg-pool { animation: none; transform: none; will-change: auto; }
-
-/* ---------- Scroll-tied rise (chunk 04 §6.9; used by the footer's ground) ----------
-   [data-scroll-rise]: a background layer that rises 24 px into place as it enters (moving-words rule (a): the words
-   above it never move), tied to the scroll where the browser has scroll-driven animation (animation-timeline: view(),
-   entry 0% → entry 90%). Without scroll timelines living-light.ts adds .is-rise once as it comes into view and it plays
-   once over 600 ms. A fast flick jumps to the end state. Reduced motion: in place from the start. */
-[data-scroll-rise] { transform: none; }
-html[data-js="on"]:not([data-motion="reduce"]) [data-scroll-rise]:not(.is-rise) { transform: translate3d(0, 24px, 0); }
-html[data-js="on"]:not([data-motion="reduce"]) [data-scroll-rise].is-rise { transform: none; transition: transform 600ms var(--ease-out); }
-@supports (animation-timeline: view()) {
-  html[data-js="on"]:not([data-motion="reduce"]) [data-scroll-rise] {
-    transform: translate3d(0, 24px, 0); transition: none;
-    animation: va-scroll-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-}
-@keyframes va-scroll-rise { from { transform: translate3d(0, 24px, 0); } to { transform: none; } }
 

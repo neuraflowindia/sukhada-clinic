@@ -1,6 +1,7 @@
 ---
 /* Accordion — questions and answers as native <details>, so they open with no script, by keyboard, and in the
-   browser's own find-in-page. Each closed row is 64 px; the question in 19 px sans 600 (18 px on phones); a round
+   browser's own find-in-page. Each closed row is 64 px; the question in sans 600 at the lead size (the card-title size on
+   phones, a step over the answer); a round
    button whose plus turns into a minus (its upright stroke turns 90° in 220 ms). Several can be open at once, so
    nothing closes under the reader.
    Weight rules (they win over the board's "opens by height"): the answer opens at once and its words arrive with
@@ -47,8 +48,8 @@ const paras = (a: string): string[] => a.split(/\n\s*\n/).map((p) => p.trim()).f
   .va-q-rule { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--divider); pointer-events: none; }
   .va-q summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 12px 4px; cursor: pointer; list-style: none; border-radius: var(--r-sm); color: var(--ink); }
   .va-q summary::-webkit-details-marker { display: none; }
-  .va-q-h { margin: 0; font-family: var(--font-text); font-size: 1.1875rem; font-weight: 600; line-height: 1.35; color: inherit; text-wrap: pretty; }
-  @media (max-width: 720px) { .va-q-h { font-size: 1.125rem; } }
+  .va-q-h { margin: 0; font-family: var(--font-text); font-size: var(--fs-lead); font-weight: 600; line-height: 1.35; color: inherit; text-wrap: pretty; }
+  @media (max-width: 720px) { .va-q-h { font-size: var(--fs-h3); } }
   .va-q-h:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-lead); }
   @media (hover: hover) { .va-q summary:hover { color: var(--vein); } }
   .va-q summary:focus-visible { outline-offset: 2px; }

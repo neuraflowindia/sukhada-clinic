@@ -19,6 +19,7 @@
      art      retired 16 Dec 2026 (chunk 05 §6.5: the margin art is gone); still accepted so older callers compile,
               and ignored
      mirror   optional: swap the sides (first pool on the right)
+     arch     optional: 'centre' or 'right': the hero's arch, very pale, behind the section (laptops; backgrounds.css)
      class    extra classes on the layer
 
    Colours come from the band class (backgrounds.css: --lp-1, --lp-2, --lp-t per ground, day and night), written as
@@ -29,11 +30,13 @@ interface Props {
   site?: SiteState;
   art?: string | string[];
   mirror?: boolean;
+  arch?: 'centre' | 'right';
   class?: string;
 }
-const { mirror = false, class: extra } = Astro.props;
+const { mirror = false, arch, class: extra } = Astro.props;
 ---
 <div class:list={['va-living', extra]} aria-hidden="true" data-mirror={mirror ? '' : undefined}>
+  {arch && <i class="lg-arch" data-at={arch}></i>}
   <i class="lg-pool lg-pool--1"></i>
   <i class="lg-pool lg-pool--2"></i>
   <i class="lg-pool lg-pool--t"></i>

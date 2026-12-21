@@ -1,31 +1,28 @@
 ---
-/* Home — "What patients say" (chunk 05 plan §7.6, D-048: the reviews move; §8 timeline R; D-043, D-045, D-046).
-   Job: others like me trusted this doctor, within India's rules (the Google rating with its link; short, consented
-   reviews about the experience; first name and area only; no praise words of our own). Each review is about one
-   doctor (D-043).
-   Ground: porcelain with the living light. Head: the H2 alone (no sub-line, D-046), the rating summary across from it
-   (4.8, five stars filling to the rating, the Google mark and the review count). Under it the carousel
-   (ui/Carousel.astro + carousel.ts): the current card in the middle, lifted, one equal glimpse each side; each card
-   stays 5 s + 0.2 s a word (at least 8 s), then the row glides one card (900 ms, --ease-inout); it waits while the
-   pointer is over it, while anything in it has focus, for 10 s after a touch or a press, off the screen and on a
-   hidden tab; phones swipe; under reduced motion it never moves by itself and the buttons cross-fade. "More on
-   Google" under it.
-   Each card: the stars; the topic chip (a link to the care page) with the doctor's initials disc in that doctor's
-   quiet colour (Dr. Arjun vein-blue, Dr. Meera rose, equal weight; never the only cue: the quote names the doctor);
-   the quote (Source Serif 4 italic, 20 px laptop / 17 px phone; Devanagari upright, never a slanted fake); the name
-   and the area. No line or dot before the name and no coloured card edge (D-045).
-   Entrance R: the three visible cards fade up together, 16 px, 480 ms --ease-out (the row's own layer; the cards'
-   places are the carousel's); the stars fill left to right (600 ms). Reduced motion: settled at once.
-   Switches: `reviews` off → nothing is drawn; `reviews.quotes` off → the rating and the link only. A review about a
-   hidden doctor drops out (and with it its dot); a review whose care page is switched off keeps its quote without
-   the chip. */
+/* Home — "What patients say" (chunk 06 plan §4.3, §5 timeline M; the owner's notes of 16 December 2026: at least 20 to 30
+   cards, narrower, three full ones on his screen, a moving row that stops only while the mouse is over a card).
+   Job: others like me trusted this doctor, within India's rules (short, consented reviews about the visit, never a
+   result; first name and area only). Each review is about one doctor (D-043).
+   Head: the H2 alone (D-046) and, across from it, two round buttons (not on phones: a swipe is enough there). Then the row
+   (ui/Marquee.astro + marquee.ts), edge to edge of the screen with soft ends. Under it one line: the Google rating, the
+   number of reviews and the link; the rating is said nowhere else in the section.
+   Each card: the stars; the quote (Source Serif 4 italic; Devanagari upright, never a slanted fake), one size for
+   all, so the row reads as one voice after another; the free space sits in one place, between the quote and its
+   signature: the name and area, then the doctor's initials disc in that doctor's quiet colour (Dr. Arjun
+   vein-blue, Dr. Meera rose, equal weight) with the doctor and the topic in words (not a link: the row is for reading).
+   No coloured card edge, no line (D-045).
+   Ground: porcelain with two warm pools of light behind the row, drifting 24 px over 28 s (LivingGround's own two margin
+   pools, placed and paced here); still on the lite tier, off-screen, on a hidden tab and under reduced motion.
+   Entrance: the row fades up once, 16 px, 480 ms.
+   Switches: `reviews` off → nothing is drawn; `reviews.quotes` off → the one line only. A hidden doctor's reviews drop
+   out; a review whose topic is switched off keeps its quote and names the doctor alone. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { reviewsMode } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import Link from '../ui/Link.astro';
-import Carousel from '../ui/Carousel.astro';
+import Marquee from '../ui/Marquee.astro';
 import LivingGround from '../parts/LivingGround.astro';
-import '../../styles/chips.css';
 
 interface Props {
   site: SiteState;
@@ -36,6 +33,9 @@ const g = site.practice.clinic.google;
 const title = site.rich('home:reviews.title');
 const lang = site.lang;
 
+/* topics a patient would rather not see beside a name: the card says only which part of the clinic it was */
+const PRIVATE = new Set(['infections-and-discharge', 'pregnancy-loss', 'trying-for-a-baby', 'contraception']);
+
 const cards = mode === 'full'
   ? site.practice.reviews
       .map((r) => {
@@ -44,7 +44,7 @@ const cards = mode === 'full'
         if (r.mentions.some((role) => site.switches[`show.${role}`] === false)) return null;
         const role = r.mentions[0];
         const doc = site.practice.doctors.find((d) => d.role === role);
-        const tagOn = !!page && site.switches[`care.${page.id}`] !== false;
+        const topicOn = !!page && site.switches[`care.${page.id}`] !== false;
         return {
           quote: r.quote[lang],
           name: r.name[lang],
@@ -52,178 +52,138 @@ const cards = mode === 'full'
           stars: r.stars,
           role,
           initials: doc?.initials ?? '',
+          doctor: doc?.name.short[lang] ?? '',
           /* the care page's own title ("Period problems"), or its short menu title when the title is long */
-          tag: tagOn && page ? { label: page.title[lang].length <= 24 ? page.title[lang] : page.menu[lang], href: site.routes.path(`care:${page.id}`, lang) } : null,
+          topic: !topicOn || !page ? '' : PRIVATE.has(page.id) ? site.care.doors.find((x) => x.id === page.door)!.menu[lang]
+            : page.title[lang].length <= 18 ? page.title[lang] : page.menu[lang],
         };
       })
       .filter((r): r is NonNullable<typeof r> => !!r)
   : [];
 type CardData = (typeof cards)[number];
-const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(n));
-/* the gold fill of the large stars, as a share of the row (5 stars of 20 px, 2 px apart): 4.8 fills four stars and
-   80% of the fifth */
-const STAR = 20;
-const GAP = 2;
-const fill = ((Math.floor(g.rating) * (STAR + GAP) + (g.rating % 1) * STAR) / (5 * STAR + 4 * GAP)) * 100;
+const ROW = 'reviews-row';
 ---
 {mode !== 'off' && (
-  <section class:list={['va-section', 'va-band', 'band--porcelain', 'hr', mode === 'rating' && 'hr--rating']} id="reviews" aria-labelledby="hr-title">
-    <LivingGround site={site} mirror />
-    <div class="hr-wrap">
-      <div class="hr-head">
-        <h2 class="t-h1 hr-title" id="hr-title" data-reveal="head">
-          {title.map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}
-        </h2>
-        <p class="hr-rating">
-          <span class="hr-score" aria-hidden="true">{g.rating.toFixed(1)}</span>
-          <span class="hr-stars hr-stars--lg" role="img" aria-label={site.t('rating.stars', { n: g.rating.toFixed(1) })} data-enter="stars" style={`--fill:${fill.toFixed(2)}%`}>
-            <span class="hr-stars-row hr-stars-base" aria-hidden="true">{stars(5).map(() => <Icon name="star" size="sm" />)}</span>
-            <span class="hr-stars-row hr-stars-gold" aria-hidden="true">{stars(5).map(() => <Icon name="star" size="sm" />)}</span>
-          </span>
-          <span class="hr-count">
-            <svg class="hr-g" viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false">
-              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-            </svg>
-            {site.t('home:reviews.count')}
-          </span>
-        </p>
-      </div>
-
+  <section class:list={['va-section', 'va-band', 'band--porcelain', 'hr', cards.length === 0 && 'hr--rating']} id="reviews" aria-labelledby="hr-title">
+    <LivingGround site={site} class="hr-light" />
+    <div class="hr-head">
+      <h2 class="t-h1 hr-title" id="hr-title" data-reveal="head">
+        {title.map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}
+      </h2>
       {cards.length > 0 && (
-        <div class="hr-row" data-enter="row">
-          <Carousel
-            items={cards}
-            texts={cards.map((c) => c.quote)}
-            label={site.t('home:reviews.region')}
-            cardLabel={(n, total) => site.t('home:reviews.position', { n, total })}
-            prevLabel={site.t('home:reviews.previous')}
-            nextLabel={site.t('home:reviews.next')}
-            dotLabel={(n) => site.t('home:reviews.dot', { n })}
-            class="hr-carousel"
-          >
-            {(item: unknown) => {
-              const r = item as CardData;
-              return (
-                <figure class:list={['hr-card', `hr-card--${r.role}`]}>
-                  <span class="hr-face" aria-hidden="true"></span>
-                  <div class="hr-card-top">
-                    <span class="hr-stars" role="img" aria-label={site.t('rating.stars', { n: r.stars })}>
-                      {stars(r.stars).map((on) => <Icon name={on ? 'star' : 'star-line'} size="sm" />)}
-                    </span>
-                    {r.tag && (
-                      <a class="va-chip--tag hr-tag" href={r.tag.href}>
-                        <span class="va-chip-fx" aria-hidden="true"></span>
-                        <span class="hr-ini" aria-hidden="true">{r.initials}</span>
-                        <span class="va-chip-t">{r.tag.label}</span>
-                      </a>
-                    )}
-                  </div>
-                  <blockquote class="hr-quote">
-                    <p><span class="hr-hang">“</span>{r.quote}”</p>
-                  </blockquote>
-                  <figcaption class="hr-who"><b>{r.name}</b><span>{r.place}</span></figcaption>
-                </figure>
-              );
-            }}
-          </Carousel>
+        <div class="hr-nav">
+          <Button kind="quiet" size="sm" iconOnly icon="arrow-left" label={site.t('home:reviews.previous')} class="hr-btn" data-mq-prev aria-controls={ROW} />
+          <Button kind="quiet" size="sm" iconOnly icon="arrow-right" label={site.t('home:reviews.next')} class="hr-btn" data-mq-next aria-controls={ROW} />
         </div>
       )}
-
-      <div class="hr-more">
-        <Link href={g.url} label={site.t('home:reviews.more')} solo external />
-      </div>
     </div>
+
+    {cards.length > 0 && (
+      <div class="hr-row" data-enter="row">
+        <Marquee id={ROW} items={cards} label={site.t('home:reviews.region')}>
+          {(item: unknown) => {
+            const r = item as CardData;
+            return (
+              <figure class={`hr-card hr-card--${r.role}`}>
+                <span class="hr-stars" role="img" aria-label={site.t('rating.stars', { n: r.stars })}>
+                  {[1, 2, 3, 4, 5].map((i) => <Icon name={i <= r.stars ? 'star' : 'star-line'} size="sm" />)}
+                </span>
+                <blockquote class="hr-quote"><p><span class="hr-hang">“</span>{r.quote}”</p></blockquote>
+                <figcaption class="hr-sign">
+                  <span class="hr-who"><b>{r.name}</b> <span>{r.place}</span></span>
+                  <span class="hr-doc"><span class="hr-ini" aria-hidden="true">{r.initials}</span><span class="hr-for">{r.doctor}{r.topic && <><span class="va-sr">, </span><span class="hr-topic">{r.topic}</span></>}</span></span>
+                </figcaption>
+              </figure>
+            );
+          }}
+        </Marquee>
+      </div>
+    )}
+
+    <p class="hr-line">
+      <span class="hr-score" role="img" aria-label={site.t('rating.stars', { n: g.rating.toFixed(1) })}>{g.rating.toFixed(1)} <Icon name="star" size="sm" /></span>
+      <span class="hr-dot" aria-hidden="true">·</span>
+      <span>{site.t('home:reviews.count')}</span>
+      <span class="hr-dot hr-dot--last" aria-hidden="true">·</span>
+      <Link href={g.url} label={site.t('home:reviews.more')} solo external class="hr-more" />
+    </p>
   </section>
 )}
 
 <style>
-  /* ---------- the shell: the band (va-band) sets the padding; the seams come from the page ---------- */
-  .hr { content-visibility: auto; contain-intrinsic-size: auto 760px; }
-  .hr-wrap { width: min(100% - 2 * var(--hr-side, 20px), var(--content)); margin-inline: auto; display: grid; gap: var(--gap-head); }
-  @media (max-width: 389px) { .hr-wrap { --hr-side: 16px; } }
-  @media (min-width: 721px) { .hr-wrap { --hr-side: 48px; } }
-  .hr-row { min-width: 0; }
+  /* ---------- the shell: the band (va-band) sets the padding; the row runs the whole width ---------- */
+  .hr { --hr-side: 20px; content-visibility: auto; contain-intrinsic-size: auto 780px; }
+  @media (max-width: 389px) { .hr { --hr-side: 16px; } }
+  @media (min-width: 721px) { .hr { --hr-side: 48px; } }
+  .hr-head { width: min(100% - 2 * var(--hr-side), var(--content)); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .hr-row { margin-top: var(--gap-head); }
+  .hr-row :global(.mq) { --mq-side: var(--hr-side); }
+  /* narrower laptops: 312 px at 1210, so three whole cards stand between the soft ends; 360 px from 1390 */
+  @media (min-width: 1100px) { .hr-row :global(.mq) { --mq-w: clamp(19rem, calc(19.5rem + (100vw - 1210px) * 0.27), 22.5rem); --mq-fade: 56px; } }
+  .hr-nav { display: none; }
+  @media (min-width: 721px) { :global(html[data-js="on"]) .hr-nav { display: flex; gap: 12px; } }
+  .hr-nav :global(.hr-btn.va-btn--icon) { flex: none; width: 44px; height: 44px; min-height: 44px; }
+  .hr-nav :global(.hr-btn[hidden]) { display: none; }
 
-  /* ---------- the head: the title, then the rating line (one row across on laptops) ---------- */
-  .hr-head { display: grid; gap: 16px; }
-  .hr-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
-  .hr-score { font-family: var(--font-display); font-weight: 600; font-size: 1.75rem; line-height: 1; letter-spacing: -0.01em;
-    color: var(--ink); font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 60; }
-  .hr-stars { display: inline-flex; gap: 2px; color: var(--nerve); }
-  .hr-stars :global(.ico) { width: 16px; height: 16px; }
-  /* the large stars: a pale row, and the gold row over it revealed left to right to the rating (clip-path) */
-  .hr-stars--lg { position: relative; display: inline-grid; }
-  .hr-stars-row { grid-area: 1 / 1; display: inline-flex; gap: 2px; }
-  .hr-stars-base { color: color-mix(in srgb, var(--nerve) 24%, transparent); }
-  .hr-stars-gold { color: var(--nerve); clip-path: inset(-2px calc(100% - var(--fill)) -2px -2px); }
-  .hr-count { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); font-variant-numeric: tabular-nums lining-nums; }
-  .hr-g { flex: none; width: 16px; height: 16px; }
-  @media (min-width: 721px) {
-    .hr-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; }
-    .hr-rating { gap: 12px 20px; }
-    .hr-score { font-size: var(--fs-hero); }
-    .hr-stars--lg :global(.ico) { width: 20px; height: 20px; }
-    .hr-count { padding-left: 20px; border-left: 1px solid var(--divider); }
-  }
-
-  /* ---------- a card: a satin paper face (its own layer) under the words; the current card is lifted ---------- */
-  .hr-card { position: relative; isolation: isolate; height: 100%; margin: 0; display: flex; flex-direction: column; gap: 16px;
-    padding: var(--card-pad); border-radius: var(--r-card); color: var(--ink);
-    /* each doctor's quiet colour, for the initials disc only (plan §4): equal weight */
+  /* ---------- a card: satin paper under the words, a soft shadow, no edge ---------- */
+  .mq-card, .hr-card { height: 100%; }
+  .hr-card { box-sizing: border-box; margin: 0; display: flex; flex-direction: column; padding: 24px 22px 22px; border-radius: var(--r-card); color: var(--ink);
+    background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card);
+    --hr-q: 1.09375rem;                              /* the quote's size: 17.5 px on phones */
+    /* each doctor's quiet colour, for the initials disc only: equal weight */
     --hr-ini-bg: #DCE4F5; --hr-ini-ink: #1F2F5E; }
   .hr-card--gynaecologist { --hr-ini-bg: #F6DDE3; --hr-ini-ink: #7A2F42; }
   :global([data-theme="night"]) .hr-card { --hr-ini-bg: #9DB2E6; --hr-ini-ink: #10131F; }
   :global([data-theme="night"]) .hr-card--gynaecologist { --hr-ini-bg: #F0A9B8; --hr-ini-ink: #10131F; }
-  .hr-face { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-    background-color: var(--paper); background-image: var(--catch-hi), var(--catch-lo), var(--card-face);
-    background-size: 100% 1px, 100% 1px, 100% 100%; background-position: 0 0, 0 1px, 0 0; background-repeat: no-repeat; }
-  /* two shadows drawn once and cross-faded by opacity: the resting one, and the lifted one on the current card */
-  .hr-face::before, .hr-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-  .hr-face::before { box-shadow: var(--sh-card); }
-  .hr-face::after { box-shadow: var(--sh-card-lift); opacity: 0; transition: opacity 900ms var(--ease-inout); }
-  :global(.is-current) > .hr-card .hr-face::after { opacity: 1; }
-  @supports (corner-shape: squircle) { .hr-card, .hr-face, .hr-face::before, .hr-face::after { corner-shape: squircle; border-radius: calc(var(--r-card) * 1.7); } }
+  @supports (corner-shape: squircle) { .hr-card { corner-shape: squircle; border-radius: calc(var(--r-card) * 1.7); } }
+  @media (min-width: 721px) { .hr-card { padding: 26px 26px 24px; --hr-q: 1.25rem; } }
+  @media (min-width: 1100px) { .hr-card { --hr-q: clamp(1.34375rem, calc(1.34375rem + (100vw - 1210px) * 0.00211), 1.4375rem); } }  /* 21.5 at 1210, 23 at 1920 */
 
-  .hr-card-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px; min-height: 32px; }
-  /* the topic chip: the doctor's initials disc, then the care page's name; 32 px look, 44 px hit area */
-  .hr-tag { position: relative; gap: 8px; padding: 0 12px 0 4px; max-width: 100%; }
-  .hr-tag::after { content: ''; position: absolute; inset: -6px -2px; }
-  .hr-tag .va-chip-t { min-width: 0; overflow-wrap: anywhere; }
-  .hr-ini { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-    background: var(--hr-ini-bg); color: var(--hr-ini-ink); font-family: var(--font-text); font-size: 0.6875rem; font-weight: 700;
-    letter-spacing: 0.02em; line-height: 1; font-variant-numeric: lining-nums; }
+  .hr-stars { display: inline-flex; gap: 3px; color: var(--nerve); }
+  .hr-stars :global(.ico) { width: 17px; height: 17px; }
 
-  .hr-quote { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 1.0625rem; line-height: 1.5;
-    color: var(--ink); font-variation-settings: 'opsz' 24; text-wrap: pretty; }
-  .hr-quote p { margin: 0; }
+  .hr-quote { margin: 14px 0 22px; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--hr-q); line-height: 1.4;
+    color: var(--ink); font-variation-settings: 'opsz' 24; }
+  .hr-quote p { margin: 0; text-wrap: pretty; }
   .hr-hang { margin-left: -0.42em; }
-  /* Devanagari has no italic in these fonts: upright, a touch larger and looser, never a slanted fake */
-  .hr-quote:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-synthesis: none; font-size: 1.0625rem; line-height: 1.7; }
-  .hr-who { margin-top: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
-  .hr-who b { color: var(--ink); font-weight: 650; }
+  /* Devanagari has no italic in these fonts: upright, looser, never a slanted fake */
+  .hr-quote:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-synthesis: none; line-height: 1.65; }
 
-  .hr-more { display: flex; justify-content: center; }
+  /* the signature stays at the foot: the free space is always the one gap above it */
+  .hr-sign { margin-top: auto; display: grid; gap: 10px; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-soft); }
+  .hr-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .hr-who b { font-size: var(--fs-ui); color: var(--ink); font-weight: 650; }
+  .hr-doc { display: flex; align-items: center; gap: 10px; }
+  .hr-for { display: grid; line-height: 1.3; }          /* the doctor, and under the name the topic: no line ends on a loose dot */
+  .hr-ini { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--hr-ini-bg); color: var(--hr-ini-ink);
+    font-family: var(--font-text); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1; }
 
-  @media (min-width: 721px) {
-    .hr-quote { font-size: 1.125rem; }
-    .hr-quote:lang(hi):not(:lang(hi-Latn)) { font-size: 1.125rem; }
+  /* ---------- the one line ---------- */
+  .hr-line { position: relative; z-index: 1;   /* above the strip's shadow room, which reaches down over this line and would take its clicks */
+    width: min(100% - 2 * var(--hr-side), var(--content)); margin: var(--gap-group) auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 0 10px; font-size: var(--fs-ui); line-height: 1.4; color: var(--ink-soft); font-variant-numeric: tabular-nums lining-nums; text-align: center; }
+  .hr-score { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; color: var(--ink); }
+  .hr-score :global(.ico) { width: 18px; height: 18px; color: var(--nerve); }
+  @media (max-width: 720px) {
+    .hr-line { gap: 0 5px; font-size: var(--fs-small); }
+    :global(html[data-text-size="large"]) .hr-dot--last:not(:lang(hi)), :global(html[data-text-size="large"]) .hr-dot--last:lang(hi-Latn) { display: none; }   /* the link takes its own line: no dot left hanging */
+    .hr-line :global(.hr-more) { font-size: inherit; }
+    .hr-line :global(.hr-more .va-link-tail) { display: none; }     /* one line on a phone: the words already say where it leads */
   }
-  @media (min-width: 1101px) {
-    .hr-card { gap: 24px; padding: 36px 40px 32px; }
-    /* the narrower card (560–680 px, ui/Carousel) carries the quote a step larger */
-    .hr-quote { font-size: 1.25rem; line-height: 1.55; }
-    .hr-quote:lang(hi):not(:lang(hi-Latn)) { font-size: 1.25rem; line-height: 1.75; }
-    .hr-who { display: grid; gap: 1px; }
-  }
+  @media (max-width: 385px) { .hr-dot--last:not(:lang(hi)), .hr-dot--last:lang(hi-Latn) { display: none; } }
+  .hr--rating .hr-head { justify-content: center; }
 
-  /* ---------- motion. Words and "4.8" are visible from the first frame (the row fades up within 480 ms) ---------- */
-  .hr-stars--lg:global(.is-pre) { opacity: 1; }
-  :global(html[data-js="on"]:not([data-motion="reduce"])) .hr-stars--lg:global(.is-pre) .hr-stars-gold { clip-path: inset(-2px 100% -2px -2px); }
-  :global(html[data-js="on"]:not([data-motion="reduce"])) .hr-stars--lg:global(.is-in) .hr-stars-gold { transition: clip-path 600ms var(--ease-inout) 120ms; }
-  /* timeline R: the three visible cards fade up together (the row's own layer) */
+  /* ---------- the warm light: two pools behind the row (LivingGround's two; its middle one rests) ---------- */
+  .hr :global(.hr-light .lg-pool--t) { display: none; }
+  .hr :global(.hr-light .lg-pool--1), .hr :global(.hr-light .lg-pool--2) { opacity: 1; width: min(1080px, 120%); height: 92%; bottom: auto; top: 8%;
+    animation-name: hr-drift; animation-duration: 14s; animation-delay: -4s; animation-timing-function: ease-in-out; }
+  .hr :global(.hr-light .lg-pool--1) { --lg-c: color-mix(in srgb, var(--nerve) var(--hr-sun, 17%), transparent); left: -8%; right: auto; }
+  .hr :global(.hr-light .lg-pool--2) { --lg-c: var(--lp-2); right: -6%; left: auto; top: 16%; animation-direction: alternate-reverse; animation-delay: -9s; }
+  :global([data-theme="night"]) .hr { --hr-sun: 9%; }
+  :global(html:is([data-tier="lite"], [data-motion="reduce"])) .hr :global(.hr-light .lg-pool:nth-child(n)) { animation: none; transform: none; will-change: auto; }
+  @keyframes hr-drift { from { transform: translate3d(12px, 0, 0); } to { transform: translate3d(-12px, 6px, 0); } }
+
+  /* ---------- entrance: the row's own layer fades up once ---------- */
   :global(html[data-js="on"]:not([data-motion="reduce"])) .hr-row:global(.is-pre) { opacity: 0; transform: translate3d(0, 16px, 0); }
   :global(html[data-js="on"]:not([data-motion="reduce"])) .hr-row:global(.is-in) { opacity: 1; transform: none;
     transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out); }

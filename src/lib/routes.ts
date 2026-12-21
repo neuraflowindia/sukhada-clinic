@@ -1,15 +1,16 @@
-/* routes.ts — every address of the site (site map §2, §7, §10, §11), for 39 pages × 3 languages.
+/* routes.ts — every address of the site (site map §2, §7, §10, §11), for 24 pages × 3 languages.
    The single catch-all page (src/pages/[...path].astro) asks `resolve()` which page and language an address is;
    everything else asks `path()` for an address (links to pages not built yet already carry their final addresses)
    and `alternates()` for the language switch and, later, hreflang. Pure: no Astro imports.
 
-   Page keys: home · doctors · doctor:<role> · door:<general|women> · care:<id> · checkUps · visit · emergency ·
-   questions · library · article:<slug> · book · bookConfirmed · myBooking · privacy · terms · cancellations */
+   Page keys: home · doctors · doctor:<role> · door:<general|women> · checkUps · visit · emergency ·
+   questions · library · article:<slug> · book · bookConfirmed · myBooking · privacy · terms · cancellations
+   `care:<id>` is not a page (D-064): `path()` answers with that problem's section of its door's page. */
 
 import { LANG_META } from './i18n.ts';
 import { DOOR_OF_ROLE, LANGS, ROLES, type Care, type DoorId, type Lang, type Practice, type Role, type Switches } from './types.ts';
 
-export type Template = 'T1' | 'T2' | 'T3' | 'T4' | 'T5' | 'T6' | 'T7' | 'T8' | 'T9' | 'T10' | 'T11';
+export type Template = 'T1' | 'T2' | 'T3' | 'T4' | 'T6' | 'T7' | 'T8' | 'T9' | 'T10' | 'T11';
 
 export interface RouteContext {
   care: Care;
@@ -21,7 +22,6 @@ export interface RouteContext {
 export type NotFoundReason =
   | { kind: 'unknown' }
   | { kind: 'bookingOff' }
-  | { kind: 'careOff'; door: DoorId }
   | { kind: 'doctorOff'; otherDoor: DoorId | null }
   | { kind: 'sectionOff'; switchKey: string };
 
@@ -59,7 +59,6 @@ export function allPages(ctx: RouteContext): PageDef[] {
     ...STATIC_PAGES,
     ...ROLES.map((r) => ({ key: `doctor:${r}`, englishPath: `/doctors/${r}`, template: 'T2' as const })),
     ...ctx.care.doors.map((d) => ({ key: `door:${d.id}`, englishPath: d.path, template: 'T4' as const })),
-    ...ctx.care.pages.map((p) => ({ key: `care:${p.id}`, englishPath: p.path, template: 'T5' as const })),
     ...(ctx.articles ?? []).map((a) => ({ key: `article:${a}`, englishPath: `/health-library/${a}`, template: 'T8' as const })),
   ];
 }
@@ -70,11 +69,13 @@ function withPrefix(englishPath: string, lang: Lang): string {
   return englishPath === '/' ? prefix : `${prefix}${englishPath}`;
 }
 
-/** A page's address in a language: path('care:diabetes', 'hi') → "/hi/care/diabetes"; path('home', 'hinglish') → "/hinglish". */
+/** A page's address in a language: path('care:diabetes', 'hi') → "/hi/internal-medicine#diabetes"; path('home', 'hinglish') → "/hinglish". */
 export function path(ctx: RouteContext, pageKey: string, lang: Lang): string {
-  const page = allPages(ctx).find((p) => p.key === pageKey);
-  if (!page) throw new Error(`routes: no page "${pageKey}"`);
-  return withPrefix(page.englishPath, lang);
+  const englishPath = pageKey.startsWith('care:')
+    ? ctx.care.pages.find((p) => p.id === pageKey.slice(5))?.path
+    : allPages(ctx).find((p) => p.key === pageKey)?.englishPath;
+  if (!englishPath) throw new Error(`routes: no page "${pageKey}"`);
+  return withPrefix(englishPath, lang);
 }
 
 /** The same page in each language that is switched on (the language switch; later hreflang). */
@@ -91,7 +92,7 @@ export function languagesOn(switches: Switches): Lang[] {
   });
 }
 
-/** Splits "/hi/care/diabetes" → { lang: 'hi', rest: '/care/diabetes' }. */
+/** Splits "/hi/womens-health" → { lang: 'hi', rest: '/womens-health' }. */
 export function splitLang(pathname: string): { lang: Lang; rest: string } {
   for (const lang of LANGS) {
     const prefix = LANG_META[lang].prefix;
@@ -124,8 +125,9 @@ function shortcut(rest: string, ctx: RouteContext): string | null {
     const doc = ctx.practice.doctors.find((d) => d.name.slug === dr[1]);
     return doc ? `/doctors/${doc.role}` : null;
   }
-  const doorPage = /^\/(?:general-medicine|womens-health)\/([a-z0-9-]+)$/.exec(rest);
-  if (doorPage && ctx.care.pages.some((p) => p.id === doorPage[1])) return `/care/${doorPage[1]}`;
+  /* a problem typed as an address of its own: /womens-health/pcos → /womens-health#pcos (under either door) */
+  const typed = /^\/([a-z-]+)\/([a-z0-9-]+)$/.exec(rest);
+  if (typed && ctx.care.doors.some((d) => d.path === `/${typed[1]}`)) return ctx.care.pages.find((p) => p.id === typed[2])?.path ?? null;
   return null;
 }
 
@@ -176,12 +178,6 @@ function switchedOff(key: string, ctx: RouteContext, s: Switches): NotFoundReaso
     case 'door': {
       const r = (Object.keys(DOOR_OF_ROLE) as Role[]).find((x) => DOOR_OF_ROLE[x] === param)!;
       return shown(r) ? null : { kind: 'doctorOff', otherDoor: otherDoor(r) };
-    }
-    case 'care': {
-      /* a care page belongs to its door's doctor (D-043): hidden with that doctor, whoever else it mentions */
-      const page = ctx.care.pages.find((p) => p.id === param)!;
-      if (!shown(page.lead)) return { kind: 'doctorOff', otherDoor: otherDoor(page.lead) };
-      return s[`care.${page.id}`] === false ? { kind: 'careOff', door: page.door } : null;
     }
     case 'book':
     case 'bookConfirmed':
