@@ -1,0 +1,109 @@
+# The terms of use (English). Words for src/content/pages/terms/en.yaml.
+# `layout` is structure and stands in this file only; how to read it is written at the top of privacy.en.yaml.
+# `to: cancellations`: after the sentence stands the link to that page, under its own name (`footer.cancellations`).
+# The person to write to comes from the privacy words (`privacy:person.*`): written once, shown on all three pages.
+layout:
+  - id: short
+    blocks:
+      - s1
+      - s2
+      - { b: s3, when: "booking" }
+      - { b: s4, when: "videoAny" }
+      - s5
+  - id: advice
+    blocks: [p1, { b: p2, when: "numberCheck" }, p3]
+  - id: emergency
+    blocks: [p1]
+  - id: booking
+    when: "booking"
+    blocks: [[l1, l2, { b: l3, when: "booking.forOther" }, l4, l5], p1]
+  - id: video
+    when: "videoAny"
+    blocks: [[l1, l2, l3, l4], p1]
+  - id: fees
+    blocks:
+      - { b: p1, when: "booking" }
+      - { b: p1Off, when: "!booking" }
+      - { b: p2, when: "!payment" }
+      - { b: p2Video, when: "!payment & videoAny" }
+      - { b: p2Online, when: "payment & payment.atClinic" }
+      - { b: p2OnlineOnly, when: "payment & !payment.atClinic" }
+      - { b: p3, to: cancellations }
+  - id: site
+    blocks: [p1, p2, p3]
+  - id: pictures
+    blocks: [p1, p2]
+  - id: law
+    blocks: [p1, p2]
+  - id: person
+    blocks: [contacts, p1]
+
+meta:
+  title: "Terms of use, {clinic}"
+  description: "The terms for using the website of {clinic}: health information, booking, video visits, fees, and whom to write to."
+title: "Terms of *use*"
+changed: "Last changed on 22 December 2026"
+changedOn: "2026-12-22"
+prevails: "If the languages differ, the English text applies."
+
+contents:
+  label: "On this page"
+  others: "Our other two pages"
+
+short:
+  title: "In short"
+  s1: "What you read here helps you understand. It *does not take the place of seeing a doctor*."
+  s2: "This is *not an emergency service*. In an emergency, call {emergency}."
+  s3: "A visit is booked once you have a *booking number*."
+  s4: "In a video visit, *the doctor decides* whether video is enough."
+  s5: "*Your rights* as a patient and a customer stay as the law gives them."
+
+sections:
+  advice:
+    title: "Health information"
+    p1: "These pages explain problems, tests and treatments. They do not know you, your history or your medicines."
+    p2: "Our sugar and BP charts tell you what a number usually means. They do not tell you what illness you have."
+    p3: "Please do not start, stop or change a medicine, or wait to see a doctor, because of something you read here."
+  emergency:
+    title: "In an emergency"
+    p1: "Call {emergency}, or {ambulance} for an ambulance, or go to the nearest hospital. Do not book, message or email us and wait for an answer."
+  booking:
+    title: "Booking a visit"
+    l1: "Your visit is booked once you see a booking number."
+    l2: "Give the patient’s real name and age, and a mobile number we can reach."
+    l3: "Book for someone else only if they know about it and agree."
+    l4: "For a patient under 18, a parent or guardian books and comes along."
+    l5: "One booking is for one patient."
+    p1: "We keep to your time as well as we can. If someone before you is very ill, you may have to wait. We may cancel a booking made with false details."
+  video:
+    title: "Video visits"
+    l1: "Booking a video visit means you agree to be seen by video."
+    l2: "The doctor first checks your name and age. With a child, an adult stays on the call."
+    l3: "If you need to be examined, the doctor asks you to come to the clinic. Some medicines cannot be prescribed by video."
+    l4: "You or the doctor can stop the call at any time. We do not record it, and ask you not to."
+    p1: "Our video visits follow India’s Telemedicine Practice Guidelines, 2020. The doctors’ registration numbers are at the foot of this page."
+  fees:
+    title: "Fees and payment"
+    p1: "You see the fee before you book. Tests are extra, and we tell you the price before any test."
+    p1Off: "Ask us the fee before you come. Tests are extra, and we tell you the price before any test."
+    p2: "You pay at the clinic after you are seen, by UPI, card or cash, and we give a receipt."
+    p2Video: "A video visit is paid by UPI, before the call. We send you the details when you book."
+    p2Online: "You can pay online when you book, or at the clinic by UPI, card or cash. We give a receipt."
+    p2OnlineOnly: "You pay online when you book, and we give a receipt."
+    p3: "Changing, cancelling and money back are explained on their own page."
+  site:
+    title: "This website"
+    p1: "It belongs to {clinic}, {address}. Its words and pictures were made for us. Print them or send them to your family; please do not use them for a business."
+    p2: "We keep it correct and working as well as we can. If you find a mistake, please tell us. Booking does not work? {contactUs}."
+    p3: "Links to other services, such as Google Maps and WhatsApp, open under those services’ own terms."
+  pictures:
+    title: "Pictures made by computer"
+    p1: "The pictures on this website are made by computer, with artificial intelligence (AI). They are not photographs of our clinic, our doctors or our patients."
+    p2: "Where we show a photograph, it is a real one."
+  law:
+    title: "The law, and changes"
+    p1: "Indian law applies, and the courts in {city} decide. Nothing here takes away a right the law gives you, such as going to the consumer commission where you live."
+    p2: "When these terms change, so does the date at the top. A visit already booked keeps the terms it was booked under."
+  person:
+    title: "The person to write to"
+    p1: "For any question or complaint about this website, your visit or these terms."

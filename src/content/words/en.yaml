@@ -11,7 +11,7 @@ nav:
   ourDoctors: "Our doctors"
   checkUps: "Check-ups"
   visitUs: "Visit us"
-  questions: "Questions"
+  questions: "Frequently asked questions"
   healthLibrary: "Health library"
   emergencyPage: "In an emergency"
   home: "Home"
@@ -60,11 +60,15 @@ status:
   opensToday: "opens {time}"
   opensTomorrow: "opens {time} tomorrow"
   opensOn: "opens {time} {day}"
-  # One row per doctor (the hero, the menu, the doctor cards)
-  rowOpen: "{doctor} · open till {time}"
-  rowLater: "{doctor} · today from {time}"
-  rowNext: "{doctor} · {opens}"
-  rowAway: "{doctor} · away today"
+  # When a doctor is here. The clinic opens; a doctor never does: a doctor is here "from" and "till". `row` joins the name
+  # and these words on cards and in menus, `line` in the top line of that doctor's pages ("Dr. Meera: tomorrow from 11:00 am").
+  hereTill: "here till {time}"
+  hereToday: "today from {time}"
+  hereTomorrow: "tomorrow from {time}"
+  hereOn: "{day} from {time}"
+  hereAway: "away today"
+  row: "{doctor} · {when}"
+  line: "{doctor}: {when}"
   # When the live line is switched off (`openNow`): plain weekly timings
   weekly: "{doctor}: {timings}"
   atClinic: "At the clinic {timings}"
@@ -73,25 +77,31 @@ status:
   replyFrom: "We reply from {time}"
   replyOn: "We reply on {day} from {time}"
 
-# chunk 04, the phone action bar's status (one short line beside the dot; the full status is in the doctors'
-# week strips). {time} is the compact clock time: English and Hinglish "9 pm", "6 pm", "5:30 pm" (":00" dropped);
-# Hindi "9 बजे", "5:30 बजे" (no सुबह/शाम word). In `opensOn`, {time} has no am/pm ("9:30"; Hindi "9:30")
-# and {day} is `days.short.*`. Each fits about 135 px at 15 px on a 360 px phone (counts in
-# 0006-qa/2026-12-15-chunk-04/words-key-list.md).
+# The phone action bar's status. `open`, `opensToday`, `opensOn`: the clinic's, one short line beside the dot. The `here…`
+# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Meera" / "tomorrow 11 am"). {time} is compact (":00"
+# dropped): English "9 pm", "5:30 pm"; Hindi "शाम 6 बजे" and Hinglish "shaam 6 baje" for a start, "9 बजे" / "9 baje" for an
+# end. In `opensOn`, {time} is the bare "9:30" and {day} is `days.short.*`; in `hereOn`, {day} is the short name too.
+# Each fits about 135 px at 15 px on a 360 px phone.
 bar:
   open: "Open · till {time}"
   opensToday: "Opens {time}"
   opensOn: "Opens {day} {time}"
+  hereTill: "here till {time}"
+  hereToday: "today from {time}"
+  hereTomorrow: "tomorrow {time}"
+  hereOn: "{day} {time}"
+  hereAway: "away today"
 
 emergency:
   short: "Emergency? Call {emergency}"
   withAmbulance: "Emergency? Call {emergency} or the ambulance on {ambulance}"
   notService: "This clinic is not an emergency service. In an emergency call {emergency}, or the ambulance on {ambulance}."
   dangerHead: "Go to hospital now"
-  # chunk 04, hero (phone): the red chip under the place line. The component draws the ⚠ icon and makes
-  # {emergency} and {ambulance} call links (accessible names `actions.callEmergency`, `actions.callAmbulance`).
-  chipLabel: "Emergency"
-  chip: "Emergency {emergency} · {ambulance}"
+  # The thin line at the top of every page: `ask` leads to the emergency page, then `callShort` and
+  # `ambulanceShort`, both call links
+  ask: "Emergency?"
+  callShort: "Call {emergency}"
+  ambulanceShort: "Ambulance {ambulance}"
 
 display:
   textSize: "Text size"
@@ -144,7 +154,7 @@ fees:
   withDoctor: "{fee} with {doctor}"
   followUpSentence: "No fee for a follow-up within {followUpDays} days."
   pay: "Pay by UPI, card or cash."
-  payAtClinic: "Pay at the clinic after you are seen: UPI, card or cash."
+  payAtClinic: "Pay after you are seen: cash, UPI or card."
   shownWhenBooking: "Your fee is shown when you book, and you can ask us {channels}."
   askUs: "Please ask us about fees {channels}."
   receipts: "We give receipts for insurance claims."
@@ -220,6 +230,8 @@ footer:
   scanRegistration: "Registered under the PC&PNDT Act: {pndt}"
   since: "{clinic}, {area} · since {since}"
   copyright: "© {year} {clinic}"
+  # the mark the National Medical Commission asks for (guidelines of 6 October 2026, 7.2)
+  pictures: "Pictures made with AI"
   privacy: "Privacy"
   terms: "Terms of use"
   cancellations: "Cancellations and refunds"

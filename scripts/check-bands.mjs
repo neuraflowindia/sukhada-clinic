@@ -1,6 +1,7 @@
-/* check-bands.mjs — proves the two number charts of the condition page (src/data/number-bands.ts): every edge of every row,
+/* check-bands.mjs — proves the number charts of the condition pages (src/data/number-bands.ts, and for pregnancy src/data/women-bands.ts): every edge of every row,
    mixed BP pairs, impossible numbers, and that the printed rows leave no gap and never overlap.
    Run from the website folder:  node scripts/check-bands.mjs   (exits with code 1 if anything is wrong) */
+import { BP_PREGNANCY } from '../src/data/women-bands.ts';
 import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, SUGAR_KINDS, bpBand, depth, sugarBand } from '../src/data/number-bands.ts';
 
 let bad = 0, n = 0;
@@ -25,11 +26,23 @@ const PAIRS = [
 for (const [u, l, band, by] of PAIRS) { const r = bpBand(u, l); is(`${u}/${l}`, r?.band, band); is(`${u}/${l} decided by`, r?.by, by); }
 for (const [u, l] of [[80, 120], [100, 100], [12, 8], [1200, 80], [120, 200], [NaN, 80]]) is(`${u}/${l}`, bpBand(u, l), null);
 
+/* BP in pregnancy: three rows, other limits (src/data/women-bands.ts) */
+const PREGNANT = [
+  [118, 76, 'inRange'], [139, 89, 'inRange'], [80, 50, 'inRange'],
+  [140, 89, 'high', 'upper'], [139, 90, 'high', 'lower'], [159, 109, 'high', 'upper'], [120, 95, 'high', 'lower'],
+  [160, 90, 'veryHigh', 'upper'], [150, 110, 'veryHigh', 'lower'], [159, 110, 'veryHigh', 'lower'], [160, 110, 'veryHigh', 'upper'], [200, 80, 'veryHigh', 'upper'],
+];
+for (const [u, l, band, by = 'upper'] of PREGNANT) { const r = bpBand(u, l, BP_PREGNANCY); is(`pregnant ${u}/${l}`, r?.band, band); is(`pregnant ${u}/${l} decided by`, r?.by, by); }
+for (const [u, l] of [[80, 120], [100, 100], [12, 8], [1200, 80], [NaN, 80]]) is(`pregnant ${u}/${l}`, bpBand(u, l, BP_PREGNANCY), null);
+
 /* the printed rows: each begins where the one before ends */
 const chain = (what, ranges) => ranges.slice(1).forEach((r, i) => is(`${what}: row ${i + 2} begins where row ${i + 1} ends`, r[0], ranges[i][1]));
 for (const kind of SUGAR_KINDS) chain(`sugar, ${kind}`, SUGAR_BANDS.map((b) => SUGAR[b][kind]).filter(Boolean));
 chain('BP, lower', BP_BANDS.map((b) => BP[b].lower).filter(Boolean));
 chain('BP, upper', BP_BANDS.filter((b) => b !== 'low').map((b) => BP[b].upper));
+const pregnant = BP_BANDS.map((b) => BP_PREGNANCY[b]).filter(Boolean);
+chain('BP in pregnancy, lower', pregnant.map((r) => r.lower));
+chain('BP in pregnancy, upper', pregnant.map((r) => r.upper));
 is('depth, middle', depth(113, [100, 126], [20, 900]), 0.5);
 is('depth, beyond', depth(2000, [250, null], [20, 900]), 1);
 

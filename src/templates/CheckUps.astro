@@ -1,0 +1,44 @@
+---
+/* T6 Check-ups, tests and vaccines (/check-ups; chunk 16 plan; order of the fit review, 22 December 2026): who it is for → what is in it
+   and what it costs → the tests and when the result comes → samples from home → vaccines → the tests that may not be needed →
+   questions → the chosen check-up once more, with Book. What stands on the page follows the switches: lib/checkups.ts counts,
+   the parts under components/checkups draw. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import Seam from '../components/parts/Seam.astro';
+import QuestionsSection from '../components/parts/QuestionsSection.astro';
+import ClockData from './ClockData.astro';
+import CheckupHead from '../components/checkups/CheckupHead.astro';
+import CheckupSheet from '../components/checkups/CheckupSheet.astro';
+import LeftOut from '../components/checkups/LeftOut.astro';
+import TestList from '../components/checkups/TestList.astro';
+import HomeSamples from '../components/checkups/HomeSamples.astro';
+import Vaccines from '../components/checkups/Vaccines.astro';
+import CheckupNext from '../components/checkups/CheckupNext.astro';
+import { checkups, meta } from '../lib/checkups.ts';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+const list = checkups(site);
+const { title, description } = meta(site);
+const questions = [...(list.length ? ['checkup-how-often'] : []), 'single-test', 'insurance', 'whatsapp-reports', 'home-visit'];
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })}>
+  <div class="cu">
+    <CheckupHead site={site} list={list}>{list.length > 0 && <CheckupSheet site={site} list={list} />}</CheckupHead>
+    <Seam to="sky" shape="arc" />
+    <TestList site={site}>{s.homeCollection && <HomeSamples site={site} />}</TestList>
+    {s.vaccines && <><Seam to="sage" shape="sweep" lift /><Vaccines site={site} /></>}
+    <Seam to="deep" shape="dip" />
+    <LeftOut site={site} />
+    <Seam to="porcelain" shape="arc" />
+    <QuestionsSection site={site} ids={questions} />
+    <Seam to="blush" shape="sweep-left" lift />
+    <CheckupNext site={site} list={list} />
+  </div>
+  <ClockData site={site} />
+</SiteFrame>

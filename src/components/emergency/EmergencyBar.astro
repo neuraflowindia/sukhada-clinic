@@ -1,0 +1,30 @@
+---
+/* EmergencyBar — kept in reach of the thumb once the plates have left the screen: 112, 108, one that follows the clock (the
+   clinic while it is open and takes calls, a hospital nearby when it is not: a phone that rings in an empty clinic costs
+   minutes), and the way back to all the signs. A strip over the whole lower edge, so that a line of first aid is either read
+   whole or not seen (a sheet in the middle hid the half of a line that said when not to); on wide screens the four stand in the
+   empty margin. Without scripts it always stands there. The order never changes. */
+import Icon from '../ui/Icon.astro';
+import { telHref } from '../../lib/switches.ts';
+import { FIND_ID, hospitalHref } from './signs.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const { general, ambulance } = site.practice.emergency;
+const s = site.switches;
+const live = s.openNow !== false && site.clock.live;
+const clinic = !!s.call && live;
+const open = clinic && site.clock.open;
+---
+<nav class="em-bar" aria-label={site.t('nav.emergencyPage')} data-em-bar>
+  <div class="em-bar-in">
+    <a class="em-b em-b--any" href={telHref(site, general)} aria-label={site.t('actions.callEmergency')}><Icon name="phone" size="sm" /><b>{general}</b></a>
+    <a class="em-b em-b--ambulance" href={telHref(site, ambulance)} aria-label={site.t('actions.callAmbulance')}><Icon name="ambulance" size="sm" /><b>{ambulance}</b></a>
+    {clinic && <a class="em-b" href={telHref(site)} aria-label={site.t('actions.callClinic')} data-em-open="true" hidden={!open}><Icon name="phone" size="sm" /><span>{site.t('emergency:bar.clinic')}</span></a>}
+    <a class="em-b" href={hospitalHref(site)} target="_blank" rel="noopener" aria-label={site.t('emergency:head.hospital')} data-em-open={clinic ? 'false' : undefined} hidden={open}><Icon name="map-pin" size="sm" /><span>{site.t('emergency:bar.hospital')}</span></a>
+    <a class="em-b em-b--all" href={`#${FIND_ID}`}><Icon name="menu" size="sm" /><span>{site.t('emergency:bar.all')}</span></a>
+  </div>
+</nav>

@@ -1,0 +1,87 @@
+---
+/* TrayWomen — Dr. Meera's three things: a month in dots, the pregnancy wheel and a BP monitor (chunk 16 plan §5.1, §7
+   timeline V). Each counts one of this page's clocks, or guards the most dangerous number on it. Places come from
+   tray-women-meta.json in the source's own pixels. Drawn live over the picture: the wheel's scale with its pearl on week 8,
+   the light through the month's 28 dots, and a reading that is in range on this page's own chart (118 / 76).
+
+   Timeline V, on arrival, once: the tray settles (TrayFrame) → wheel, calendar, monitor are set down one after another
+   (180, 300, 420 ms; 560 each) → the pearl runs from the top to week 8, a little past it, and settles (760 ms, 1,100), the
+   passed weeks filling behind it → a light goes from dot to dot through the month (900 ms, 700) and "28 days" stands under
+   it (1,300 ms, 260) → the monitor lights (1,160 ms, 300). At rest its heart beats three times, then rests three seconds. */
+import type { SiteState } from '../../lib/site-state.ts';
+import TrayFrame from './TrayFrame.astro';
+import TrayThing from './TrayThing.astro';
+import WeekWheel from './WeekWheel.astro';
+import { placer, stand } from './tray.ts';
+import meta from '../../assets/tray/tray-women-meta.json';
+
+interface Props {
+  site: SiteState;
+  /** the page's words: "condition:women" */
+  w: string;
+  /** each problem's place on this page */
+  open: Map<string, string>;
+}
+const { site, w, open } = Astro.props;
+const at = placer(103, 171);
+/* the three stand further forward than in the picture, the calendar and the monitor in front of the wheel, so that no half of
+   the tray is bare; each is a little larger for standing nearer. Its foot in the picture → its foot here. */
+const wheel = stand({ x: 894, y: 648 }, { x: 838, y: 684 }, 1.07);
+const month = stand({ x: 538, y: 577 }, { x: 372, y: 716 }, 1.3);
+const monitor = stand({ x: 1228, y: 725 }, { x: 1222, y: 748 }, 1.1);
+const things = {
+  wheel: { to: open.get('pregnancy'), label: site.t(`${w}.head.toWheel`), hit: wheel({ x: 682, y: 183, w: 425, h: 466 }) },
+  calendar: { to: open.get('periods'), label: site.t(`${w}.head.toCalendar`), hit: month({ x: 423, y: 332, w: 229, h: 245 }) },
+  monitor: { to: open.get('pregnancyNumbers'), label: site.t(`${w}.head.toMonitor`), hit: monitor({ x: 1105, y: 509, w: 246, h: 217 }) },
+};
+const face = { x: meta.wheel.cx - meta.wheel.rx, y: meta.wheel.cy - meta.wheel.ry, w: meta.wheel.rx * 2, h: meta.wheel.ry * 2 };
+/* the month: its four weeks of dots, and the blank band under them */
+const page = { x: meta.band.x, y: meta.dots.y[0]! - 20, w: meta.band.w, h: meta.band.y + meta.band.h - meta.dots.y[0]! + 20 };
+const dots = meta.dots.y.flatMap((y) => meta.dots.x.map((x) => [Math.round((x - page.x) * 10) / 10, Math.round((y - page.y) * 10) / 10] as const));
+---
+<TrayFrame picture="tray-women" place={at(meta.tray)} w={1349} h={674}>
+  <TrayThing name="wheel" picture="tray-women-wheel" box={wheel(meta.pieces.wheel)} at={at} {...things.wheel} main>
+    <WeekWheel days={56} big="8" small={site.t(`${w}.head.weeksWord`)} class="cnh-dial cnh-dial--wheel" style={at(wheel(face))} />
+  </TrayThing>
+  <TrayThing name="calendar" picture="tray-women-calendar" box={month(meta.pieces.calendar)} at={at} {...things.calendar}>
+    <svg class="cnh-dial cnh-month" style={at(month(page))} viewBox={`0 0 ${page.w} ${page.h}`} aria-hidden="true">
+      {dots.map(([x, y], i) => <circle cx={x} cy={y} r={meta.dots.r + 2.4} style={`--i:${i}`} />)}
+      <text x={page.w / 2} y={page.h - 17}>{site.t(`${w}.head.daysWord`, { n: String(dots.length) })}</text>
+    </svg>
+  </TrayThing>
+  <TrayThing name="monitor" picture="tray-women-monitor" box={monitor(meta.pieces.monitor)} at={at} {...things.monitor}>
+    <span class="cnh-screen cnh-screen--monitor" lang="en" style={at(monitor(meta.monitorScreen))} aria-hidden="true">
+      <svg viewBox="0 0 24 22"><path d="M12 21C5.2 16 1 12.2 1 7.4 1 3.9 3.7 1.4 6.9 1.4c2 0 3.9 1 5.1 2.7 1.2-1.7 3.1-2.7 5.1-2.7C20.3 1.4 23 3.9 23 7.4 23 12.2 18.8 16 12 21Z" /></svg>
+      <b>118<br />76</b>
+    </span>
+  </TrayThing>
+</TrayFrame>
+
+<style is:global>
+  .cnh-thing--wheel { --rise: -40; --d: 180ms; } .cnh-thing--calendar { --rise: -44; --d: 300ms; } .cnh-thing--monitor { --rise: -40; --tilt: 1.5deg; --d: 420ms; transform-origin: 90% 70%; }
+  .cnh-tray .cnh-thing--wheel .cnh-hit { border-radius: 212em 212em 120em 120em; }
+  .cnh-tray .cnh-thing--calendar .cnh-hit { border-radius: 26em; }
+
+  /* phones and tablets: the five small numbers would be too small to read, so the week stands alone */
+  @media (max-width: 1099px) { .cnh-tray .ww-numbers { display: none; } .cnh-tray .ww .ww-small { font-size: 42px; } .cnh-tray .ww .ww-big { font-size: 100px; } }
+
+  /* the numbers on the porcelain dim with it at night */
+  [data-theme="night"] .cnh-tray :is(.cnh-dial--wheel, .cnh-month) { filter: brightness(0.8); }
+  .cnh-month circle { fill: #FFF6DC; opacity: 0; }
+  .cnh-month text { font-family: var(--font-text); font-weight: 600; font-size: 36px; text-anchor: middle; fill: #6B2F3C; font-variant-numeric: lining-nums; }
+  .cnh-tray .cnh-screen--monitor { display: flex; align-items: center; justify-content: center; gap: 14em; }
+  .cnh-screen--monitor svg { display: block; width: 30em; height: 28em; fill: #F2A9A4; }
+  .cnh-screen--monitor b { font-size: 43em; line-height: 0.98; text-align: right; }
+
+  @keyframes cnh-pearl { 0% { transform: rotate(0deg); } 72% { transform: rotate(75.5deg); } 100% { transform: rotate(72deg); } }
+  @keyframes cnh-weeks { 0% { stroke-dashoffset: 280; } 72% { stroke-dashoffset: 221.3; } 100% { stroke-dashoffset: 224; } }
+  @keyframes cnh-dot { 0%, 100% { opacity: 0; } 40% { opacity: 0.95; } }
+  html[data-motion="full"] .cnh-tray .ww-at { animation: cnh-pearl 1100ms cubic-bezier(0.35, 0.1, 0.3, 1) 760ms backwards; }
+  html[data-motion="full"] .cnh-tray .ww-done { animation: cnh-weeks 1100ms cubic-bezier(0.35, 0.1, 0.3, 1) 760ms backwards; }
+  html[data-motion="full"] .cnh-month circle { animation: cnh-dot 300ms ease-in-out calc(900ms + var(--i) * 18ms) both; }
+  html[data-motion="full"] .cnh-month text { animation: cnh-lit 260ms var(--ease-out) 1300ms backwards; }
+  html[data-motion="full"] .cnh-screen--monitor > * { animation: cnh-lit 300ms var(--ease-out) 1160ms backwards; }
+  /* at rest: three beats, then three quiet seconds */
+  @keyframes cnh-beat { 0%, 7%, 14%, 21%, 28%, 35%, 42%, 100% { transform: scale(1); } 3.5%, 17.5%, 31.5% { transform: scale(1.22); } }
+  .cnh-picture.is-live .cnh-screen--monitor svg path { animation: cnh-beat 5.4s ease-in-out 1800ms infinite; transform-box: fill-box; transform-origin: 50% 60%; }
+</style>

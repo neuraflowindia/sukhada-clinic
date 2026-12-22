@@ -1,0 +1,10 @@
+{
+  "entrance-room": [1100, 1640],
+  "entrance-room-phone": [860],
+  "entrance-auto": [170, 290],
+  "entrance-chemist": [230, 409],
+  "entrance-lift": [110],
+  "entrance-door": [138],
+  "entrance-leaf": [120],
+  "entrance-glow": [138]
+}

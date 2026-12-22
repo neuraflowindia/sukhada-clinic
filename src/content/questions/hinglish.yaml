@@ -1,43 +1,322 @@
 # Hinglish question bank: text fields only (q and parts; the structure is read from en.yaml).
-# Placeholders as in English.
+# Placeholders as in English. Same order and groups as en.yaml.
+
+# ---------- Booking and video visits ----------
+
+how-to-book:
+  q: "Appointment kaise lein?"
+  parts:
+    online: "Online, isi site par, lagbhag ek minute mein: doctor, din aur time chunein, phir naam, umar aur mobile number likhein."
+    onlinePhysician: "{physician} ke liye online, isi site par, lagbhag ek minute mein: din aur time chunein, phir naam, umar aur mobile number likhein."
+    onlineGynaecologist: "{gynaecologist} ke liye online, isi site par, lagbhag ek minute mein: din aur time chunein, phir naam, umar aur mobile number likhein."
+    also: "Aap {channels} bhi book kar sakte hain."
+    contact: "{contactUs}, hum aapke liye time nikaal denge."
+
+walk-in:
+  q: "Kya bina booking ke aa sakte hain?"
+  parts:
+    yes: "Haan. Booking karein, ya jab aapke doctor yahan hon, seedhe aa jaayein. Booking walon ko pehle dekha jaata hai."
+
+for-someone-else:
+  q: "Kya maa ke liye, ya kisi aur ke liye book kar sakte hain?"
+  parts:
+    online: "Haan. Book karte samay “Kisi aur ke liye” chunein, aur unka naam aur umar likhein. Unhe is appointment ka pata ho, aur unki haan ho."
+    contact: "Haan. {contactUs} aur unka naam aur umar batayein, hum time nikaal denge."
+    under18: "18 saal se kam ho, toh maata-pita ya guardian book karte hain."
+
+change-cancel:
+  q: "Appointment badalna ya cancel karna ho toh?"
+  parts:
+    contact: "Jitni jaldi ho sake, humein {channels} batayein, taaki woh time kisi aur ko mil jaaye."
+    charge: "Iska koi charge nahi."
+    money: "Video appointment ke paise de chuke hain? Woh 7 working days ke andar usi tarah wapas aate hain, jaise aapne diye the."
+    look: "Apna appointment dekhne ke liye “Meri booking” kholein, ya humse poochhein."
+    noEmail: "Bina email ke book kiya tha? Humse {channels} poochhein."
+
+video:
+  q: "Kya video appointment bhi hota hai?"
+  parts:
+    yes: "Haan, follow-up ke liye, report dikhane ke liye, ya baad mein koi sawaal ho toh."
+    onlyPhysician: "Video appointment sirf {physician} ke saath hota hai."
+    onlyGynaecologist: "Video appointment sirf {gynaecologist} ke saath hota hai."
+    how: "Hum email par link bhejte hain; apne time par kholein, doctor phone par saamne honge."
+    ask: "{contactUs}, hum book kar denge."
+    clinic: "Jaanch ke liye clinic aana hoga."
+    pregnancy: "Pregnancy ka pehla check-up bhi wahin hota hai."
+    no: "Nahi. Doctor ko dikhane clinic aana hota hai, taaki woh aapki jaanch kar sakein."
+
+video-medicines:
+  q: "Kya video par dawai likhwa sakte hain?"
+  parts:
+    yes: "Haan, kai aam dawaiyan. Hum doctor ka sign kiya parcha bhejte hain, jo kisi bhi chemist par chalta hai."
+    clinicFirst: "Kuch dawaiyon ke liye pehle clinic aana padta hai."
+    never: "Morphine jaisi dard ki tez dawaiyan aur neend ki kai goliyan video par kabhi nahi likhi jaatin; kanoon yahi hai."
+
+# ---------- Fees and payment ----------
 
 cost:
-  q: "Visit ki fees kitni hai?"
+  q: "Doctor ko dikhane ki fees kitni hai?"
   parts:
-    fees: "Visit ki fees {feeList} hai. {followUpDays} din ke andar follow-up ki koi fees nahi."
-    videoFees: "Video visit ki fees {videoFeeList} hai."
-    seeFee: "Book karne se pehle aap fees dekh sakte hain."
-    feeOnBooking: "Book karte samay aapki fees dikh jaati hai, aur aap humse {channels} pooch sakte hain."
+    fees: "{feeList}."
+    videoFees: "Video appointment ki fees {videoFeeList} hai."
+    followUp: "{followUpDays} din ke andar, usi doctor ko dobara dikhane ki koi fees nahi, clinic par ho ya video par."
+    followUpClinic: "{followUpDays} din ke andar, usi doctor ko dobara dikhane ki koi fees nahi."
+    feeOnBooking: "Book karte samay aapki fees dikh jaati hai, aur aap humse {channels} poochh sakte hain."
     askFees: "Fees ke baare mein humse {channels} poochhein."
-    pay: "Aap UPI, card ya cash se payment kar sakte hain."
-    payAtClinic: "Doctor ko dikhane ke baad aap clinic par payment karte hain: UPI, card ya cash."
-    tests: "Test ke paise alag hain, aur har test se pehle hum price bataate hain."
-    receipts: "Insurance claim ke liye hum receipt dete hain."
+    tests: "Test ke paise alag hain, aur har test se pehle hum daam bata dete hain."
+
+follow-up:
+  q: "Report dikhane ke liye kya phir se fees lagegi?"
+  parts:
+    no: "Doctor ko dikhane ke {followUpDays} din ke andar nahi, clinic par ho ya video par, agar doctor wahi hon."
+    noClinic: "Doctor ko dikhane ke {followUpDays} din ke andar nahi, agar doctor wahi hon."
+    after: "Uske baad fees lagti hai."
+
+how-to-pay:
+  q: "Payment kab aur kaise karna hai?"
+  parts:
+    atClinic: "Clinic par, doctor ko dikhane ke baad: cash, UPI ya card."
+    nothingNow: "Book karte samay kuch nahi dena hota."
+    canAtClinic: "Doctor ko dikhane ke baad aap clinic par cash, UPI ya card se payment kar sakte hain."
+    modes: "Aap cash, UPI ya card se payment kar sakte hain."
+    receipt: "Aapko receipt milti hai."
+    video: "Video appointment ho, toh call se pehle, UPI se. Book karne par hum poori jaankari bhej dete hain."
+
+insurance:
+  q: "Kya yahan insurance ya Ayushman card chalta hai?"
+  parts:
+    no: "Yahan cashless nahi hai. Payment aap karte hain, aur claim ke liye hum receipt aur parcha dete hain."
+    check: "Insurance company se pehle poochh lein ki aapki policy mein clinic par dikhane ka kharcha milta hai ya nahi."
+    ayushman: "Ayushman card hospital ke ilaaj ke liye hai, isliye yahan nahi chalta."
+
+# ---------- Coming to the clinic ----------
+
+timings:
+  q: "Kya clinic shaam ko aur Sunday ko khula rehta hai?"
+  parts:
+    open: "Shaam ko haan, Sunday ko nahi."
+    physician: "{physician} Monday se Saturday, subah aur shaam milte hain."
+    gynaecologist: "{gynaecologist} Monday se Saturday dopahar mein milti hain, aur kuch din shaam ko bhi."
+    calendar: "Poora time hafte ke calendar mein hai."
+
+getting-here:
+  q: "Clinic kahan hai? Kya parking aur lift hai?"
+  parts:
+    address: "{address}. {landmark}"
+    parking: "Saamne {parkingSpaces} gaadiyon ki parking hai, aur auto gate par rukte hain."
+
+bring:
+  q: "Kya saath laana hai?"
+  parts:
+    list: "Purani reports aur parche, jo bhi dawai lete hain uska patta, aur sugar ya BP ki diary agar rakhte hain."
+    pregnancy: "Pregnant hain, toh pregnancy file bhi laayein."
+    early: "Please {arriveEarlyMinutes} minute pehle aayein."
+
+wait:
+  q: "Kitna intezaar karna padega?"
+  parts:
+    booked: "Booking ho toh aksar kuch hi minute; bheed wali shaam ko zyada lag sakta hai."
+    withDoctor: "Doctor aapko {visitMinutes} minute dete hain."
+    unwell: "Tabiyat bahut kharaab ho, ya der tak baithna mushkil ho? Aate hi desk par batayein."
+
+medicines:
+  q: "Kya dawaiyan clinic par mil jaati hain?"
+  parts:
+    counter: "Haan, clinic ke gate par chemist ka counter hai; aap kisi aur chemist se bhi le sakte hain."
+    any: "Nahi, par kisi bhi chemist par mil jaati hain."
+    written: "Parche par likha hota hai ki dawai kitni, kab aur kitne din leni hai."
+
+home-visit:
+  q: "Kya {physician} maata-pita ko ghar aakar dekh sakte hain?"
+  parts:
+    yes: "Haan, {area} mein, agar woh buzurg hain aur clinic nahi aa sakte."
+    ask: "{contactUs}, time tay kar lenge; fees hum pehle bata dete hain."
+
+# ---------- The doctors ----------
+
+who-to-see:
+  q: "PCOS, thyroid ya pregnancy mein sugar ke liye kisko dikhayein?"
+  parts:
+    gynaecologist: "PCOS aur pregnancy mein sugar ke liye {gynaecologist} ko."
+    thyroid: "Thyroid ke liye {physician} ko; pregnant hain, toh {gynaecologist} ko bhi iske baare mein batayein."
+    unsure: "Samajh na aaye? Humse {channels} poochhein."
+
+first-diabetes-visit:
+  q: "Diabetes ke liye pehli baar aane par kya hota hai?"
+  parts:
+    visit: "{physician} aapki reports, dawaiyan aur din bhar ka khaana dekhte hain. BP, wazan aur pairon ki jaanch karte hain, aur sugar test yahin ho jaata hai."
+    plan: "Aap khaane, exercise aur dawaiyon ka plan aur agle test ki date lekar jaate hain."
+
+heart-specialist:
+  q: "Kya {physician} heart specialist hain?"
+  parts:
+    no: "Nahi, woh physician hain. High BP aur dil ki aam takleefon ka ilaaj karte hain, aur ECG yahin karte hain. Cardiologist ki zaroorat ho, toh unke paas bhejte hain."
+    now: "Abhi seene mein dard hai ya saans lene mein takleef, chahe halki hi ho? {emergency} par call karein."
+
+children:
+  q: "Kya aap bachchon ko dekhte hain?"
+  parts:
+    yes: "Haan, {minChildAge} ki umar se. {physician} unhe bukhaar, khaansi aur dast jaisi aam bimaariyon ke liye dekhte hain."
+    paediatrician: "Isse chhote bachchon ke liye, aur bachchon ki vaccine ke liye, bachchon ke doctor ko dikhayein."
+    adults: "Nahi, {physician} sirf badon ko dekhte hain. Bachchon ke liye bachchon ke doctor ko dikhayein."
+
+second-opinion:
+  q: "Kya yahan second opinion le sakte hain?"
+  parts:
+    yes: "Haan. Apni reports aur pehle doctor ka parcha laayein; hum sab kuch naye sire se dekhte hain."
+    copies: "Humein dikhane ke baad kisi aur doctor ki raay leni ho, toh hum aapke kaagazon ki copy dete hain."
+
+medical-certificate:
+  q: "Kya medical certificate mil sakta hai?"
+  parts:
+    yes: "Haan, bimaari ki chhutti, fitness ya safar ke liye, agar jaanch ke baad {physician} ko medically sahi lage."
+    visit: "Bina dikhaye, ya pichhli date ka certificate woh nahi dete."
+
+# ---------- Women's health ----------
+
+lady-doctor:
+  q: "Kya yahan lady doctor hain?"
+  parts:
+    yes: "Haan, {gynaecologist.full}: periods, pregnancy, menopause aur mahilaon ki baaki takleefon ke liye."
+    attendantEither: "Jaanch koi bhi doctor karein, kamre mein ek mahila attendant rehti hain."
+    attendant: "Har jaanch ke samay kamre mein ek mahila attendant rehti hain."
+
+unmarried:
+  q: "Kya gynaecologist ko dikhane ke liye shaadishuda hona zaroori hai?"
+  parts:
+    no: "Nahi. {gynaecologist} sabhi ladkiyon aur mahilaon ko dekhti hain, shaadi hui ho ya nahi, aur yahan koi aapko judge nahi karega."
+    personal: "Woh koi personal sawaal poochhein, toh sirf isliye ki usse ilaaj badalta hai."
+    alone: "18 ke baad akele bhi aa sakti hain."
+    under18: "18 saal se kam? Please maata-pita ya guardian ke saath aayein."
+
+first-gyn-visit:
+  q: "Kya pehli baar mein andar ki jaanch hogi?"
+  parts:
+    often: "Aksar nahi. {gynaecologist} pehle aapse baat karti hain; kai baar blood test ya pet ke upar se scan kaafi hota hai."
+    consent: "Andar ki jaanch zaroori lage, toh pehle wajah batakar aapse poochhti hain. Aap mana kar sakti hain, ya kabhi bhi rukwa sakti hain."
+    period: "Periods mein bhi aa sakti hain."
+
+unplanned:
+  q: "Yeh pregnancy maine plan nahi ki thi. Kya {gynaecologist} se baat ho sakti hai?"
+  parts:
+    yes: "Haan, akele mein, bina judge kiye. Woh har raasta samjhati hain, abortion bhi, jiski ijaazat kanoon tay samay tak deta hai."
+    decision: "18 ke baad faisla aapka hai; pati ya maata-pita ke sign nahi chahiye."
+    soon: "Jaldi aayein; khud se koi goli na lein."
+    under18: "18 saal se kam? Please maata-pita ya guardian ke saath aayein."
+
+# ---------- Pregnancy ----------
+
+first-pregnancy-visit:
+  q: "Pregnancy mein pehli baar kab aana chahiye?"
+  parts:
+    soon: "Test positive aate hi, ho sake toh 6 se 8 hafte ke beech. Usse zyada ho gaya? Isi hafte aayein."
+    visit: "{gynaecologist} hafte ginti hain, BP, blood test aur dawaiyan dekhti hain, aur aage ke check-up tay karti hain."
+    danger: "Bleeding ya tez dard: turant hospital jaayein, ya {emergency} par call karein."
+
+pregnancy-cost:
+  q: "Pregnancy ki dekhbhaal mein kitna kharcha aata hai?"
+  parts:
+    checkUps: "Har check-up ki fees {fee.gynaecologist} hai, wahi jo aam appointment ki hoti hai."
+    checkUpsNoFee: "Har check-up ki fees wahi hai jo aam appointment ki hoti hai."
+    extras: "Blood test aur scan ke paise alag hain, aur har ek se pehle hum daam bata dete hain."
+    hospital: "Delivery ka bill hospital alag se deta hai; unse kharche ka estimate pehle hi likhwa lein."
+    ask: "Humse {channels} poochhein; check-up, test aur scan ka kharcha hum bata denge."
+
+deliveries:
+  q: "Delivery kahan hoti hai?"
+  parts:
+    hospital: "Vibhuti Khand ke Saanvi Maternity Hospital mein, clinic se das minute door. {gynaecologist} wahan aapki delivery karti hain, aur usse pehle ke check-up yahin hote hain."
+    choose: "{gynaecologist} delivery ke liye hospital chunne mein madad karti hain aur aapke records pehle se bhej deti hain."
+
+sex-of-baby:
+  q: "Kya aap batayenge ki ladka hai ya ladki?"
+  parts:
+    no: "Nahi. Hum na yeh pata karte hain, na batate hain. India mein yeh kanoon ke khilaaf hai."
+    why: "Scan baby ki growth aur sehat dekhne ke liye hota hai."
+
+# ---------- Your privacy ----------
+
+private:
+  q: "Kya meri baat private rahegi, ghar walon se bhi?"
+  parts:
+    yes: "Haan, 18 saal ki umar se. Pati, maata-pita ya kisi aur ko hum aapki haan ke bina kuch nahi batate."
+    law: "Kanoon mein kuch hi maamle alag hain, jaise kisi ko bade khatre se bachana."
+    ownNumber: "Number apna dein: hum usi par baat karte hain."
+    under18: "18 se kam ho, toh ilaaj mein maata-pita ya guardian saath rehte hain."
+    harmed: "Kisi bachche ke saath sexual abuse hua ho, toh kanoon ke hisaab se humein police ko batana hota hai."
 
 family:
   q: "Kya mere pati ya parivaar ke log mere saath andar aa sakte hain?"
   parts:
     yes: "Haan, agar aap chahein: pati, maa, beti ya koi dost saath baith sakte hain."
-    attendant: "{gynaecologist} ke saath jaanch ke samay kamre mein hamesha ek mahila attendant rehti hain, aur aap kisi aur ko bahar rukne ke liye keh sakte hain."
+    alone: "Aap doctor se akele mein baat karne ke liye bhi keh sakte hain."
     under18: "18 saal se kam? Please maata-pita ya guardian ke saath aayein."
 
-children:
-  q: "Kya aap bachchon ko dekhte hain?"
+teenage-daughter:
+  q: "Kya meri teenage beti {gynaecologist} ko dikha sakti hai?"
   parts:
-    yes: "Haan. {physician} purush, mahilaon aur {minChildAge} ki umar se bachchon ko bukhaar, khaansi aur loose motion jaisi aam bimaariyon ke liye dekhte hain. Naye janme bachchon aur bachpan ke teekon ke liye, please apne bachche ke paediatrician ko dikhayein."
-    adults: "{physician} sirf badon ke liye hain. Bachchon ke liye, please paediatrician ko dikhayein."
+    yes: "Haan. 18 saal se kam ho, toh maata-pita ya guardian book karein aur saath aayein."
+    gentle: "{gynaecologist} seedhe usi se baat karti hain, aur is umar mein andar ki jaanch kam hi zaroori hoti hai."
+    alone: "Beti doctor se kuch minute akele mein baat karna chahe, toh kar sakti hai."
 
-video:
-  q: "Kya video visit hoti hai?"
+collect-report:
+  q: "Kya meri report koi aur le sakta hai?"
   parts:
-    yes: "Haan, follow-up, reports dikhane aur visit ke baad ke sawaalon ke liye. Video visit book karein, hum link {messageChannels} bhejte hain, aur doctor aapke samay par call karte hain. Pregnancy ki pehli visit, aur jismein bhi jaanch zaroori ho, woh clinic par hoti hai."
-    no: "Saari visits clinic par hoti hain."
+    yes: "Haan, agar aap bata dein ki kaun aayega."
+    how: "{contactUs}, apne hi number se, aur unka naam batayein."
+    write: "Unke aane se pehle humein unka naam likhkar bhejein."
+    otherwise: "Warna report hum sirf aapko dete hain."
 
-bring:
-  q: "Kya saath laana hai?"
+# ---------- Tests and reports ----------
+
+tests:
+  q: "Kya test clinic par hote hain?"
   parts:
-    list: "Purani reports aur parche, har dawai ki strip jo aap lete hain, sugar ya BP diary agar rakhte hain, aur pregnancy file agar hai."
-    early: "Please {arriveEarlyMinutes} minute pehle aayein."
+    here: "ECG aur sugar test yahin, doctor ko dikhate samay ho jaate hain."
+    scans: "Pregnancy ke scan bhi yahin hote hain."
+    lab: "Baaki test ke liye sample yahin liya jaata hai, aur test Kesar Path Lab mein hota hai."
+    reports: "Report {messageChannels} aa jaati hai, aksar agle din."
+    reportsCollect: "Report aap clinic se le sakte hain, aksar agle din."
+
+single-test:
+  q: "Kya bina check-up ke sirf ek test karwa sakte hain?"
+  parts:
+    yes: "Haan, doctor ke parche ke saath, hamara ho ya kisi aur doctor ka."
+    without: "Parcha na ho, toh pehle {physician} ko dikhayein: ho sakta hai test ki zaroorat hi na ho."
+    scan: "Pregnancy scan ke liye doctor ka likha hua parcha hamesha chahiye."
+
+checkup-how-often:
+  q: "Check-up kitni baar karwana chahiye?"
+  parts:
+    well: "Tabiyat theek ho aur report normal, toh 30 ke baad BP aur sugar saal mein ek baar, aur poora check-up har teen saal mein."
+    yearly: "Diabetes ho, ya umar 60 se upar ho: har saal."
+    cervix: "Pap test har 3 saal mein, ya HPV test har 5 saal mein."
+
+fasting:
+  q: "Kya khaali pet aana hai?"
+  parts:
+    no: "Nahi. Roz ki tarah khaakar aayein, aur apni roz ki dawaiyan lein."
+    test: "Khaali pet wala test ho, toh hum uske liye subah ka time dete hain: 8 se 10 ghante pehle se sirf paani."
+    sugarMedicine: "Sugar ki dawai ya insulin lete hain, toh us subah kaise leni hai, yeh pehle humse poochh lein."
+
+home-sample:
+  q: "Kya blood sample ghar par diya ja sakta hai?"
+  parts:
+    yes: "Haan, {area} aur aas-paas, subah ke samay; khaali pet wale test mein aasaani rehti hai."
+    ask: "Ek din pehle {channels} batayein; charge hum pehle hi bata dete hain."
+
+whatsapp-reports:
+  q: "Kya reports WhatsApp par bhej sakte hain?"
+  parts:
+    yes: "Haan, {whatsapp} par, apne naam aur umar ke saath."
+    reads: "Yeh messages hamara front desk padhta hai."
+    email: "Nahi, par aap {email} par email kar sakte hain, apne naam aur umar ke saath."
+    no: "Nahi, jab dikhane aayein tab saath laayein."
+    explain: "Doctor report aapke saamne samjhate hain, message par nahi."
+    explainVideo: "Doctor report clinic mein ya video par samjhate hain, message par nahi."
+    urgent: "Tabiyat bahut kharaab hai? Jawab ka intezaar na karein: {emergency} par call karein."
+
+# ---------- Emergencies ----------
 
 emergency:
   q: "Kya yeh emergency service hai?"
@@ -46,50 +325,25 @@ emergency:
     unsureCall: "Agar pakka nahi pata, toh clinic ke samay mein humein call karein; hum batayenge ki yahan aana hai ya hospital jaana hai."
     unsureWhatsapp: "Agar pakka nahi pata, toh clinic ke samay mein humein WhatsApp par message karein; hum batayenge ki yahan aana hai ya hospital jaana hai."
 
-walk-in:
-  q: "Kya bina booking ke aa sakte hain?"
+closed:
+  q: "Raat ko ya Sunday ko tabiyat kharaab ho jaaye toh?"
   parts:
-    yes: "Haan. Clinic ke samay mein bina booking ke aa sakte hain. Booking waale patients pehle dekhe jaate hain, isliye bina booking ke intezaar lamba ho sakta hai."
+    danger: "Seene mein dard, saans lene mein takleef, behki-behki baatein, daura ya bahut khoon behna: turant {emergency} par call karein."
+    hospital: "Koi aur takleef, jismein der nahi kar sakte: hospital ki emergency mein jaayein."
+    book: "Intezaar kar sakte hon, toh sabse pehla khaali time book karein."
+    come: "Intezaar kar sakte hon, toh clinic khulne par aayein."
 
-tests:
-  q: "Kya test clinic par hote hain?"
+worse:
+  q: "Doctor ko dikhane ke baad tabiyat aur bigad jaaye toh?"
   parts:
-    here: "ECG aur sugar test yahin, visit ke dauraan ho jaate hain."
-    lab: "Baaki test ke liye sample yahin liya jaata hai, aur Kesar Path Lab usse test karti hai."
-    reports: "Aapki report {messageChannels} aa jaati hai."
-    reportsCollect: "Report aap clinic se le sakte hain."
+    contact: "Usi din {channels} batayein; agli date tak na rukein."
+    closed: "Clinic band ho aur tabiyat bahut kharaab ho, toh hospital jaayein."
+    reaction: "Dawai ke baad saans lene mein takleef, ya chehre ya hothon par soojan: turant {emergency} par call karein."
+    daily: "BP, sugar ya dil ki roz ki dawai humse poochhe bina band na karein."
 
-deliveries:
-  q: "Delivery kahan hoti hai?"
+pregnancy-at-night:
+  q: "Main pregnant hoon. Kya raat ko call kar sakti hoon?"
   parts:
-    hospital: "Vibhuti Khand ke Saanvi Maternity Hospital mein, clinic se das minute door. {gynaecologist} wahan aapki delivery karti hain, aur usse pehle ke check-up yahin hote hain."
-    choose: "{gynaecologist} delivery ke liye hospital chunne mein madad karti hain aur aapke records pehle se bhej deti hain."
-
-heart-specialist:
-  q: "Kya {physician} heart specialist hain?"
-  parts:
-    no: "Nahi, woh physician hain. High BP aur dil ki aam takleefon ka ilaaj karte hain, aur ECG yahin karte hain. Cardiologist ki zaroorat ho, toh aapko unke paas bhejte hain."
-
-first-diabetes-visit:
-  q: "Diabetes ki pehli visit mein kya hota hai?"
-  parts:
-    visit: "{physician} aapki reports, dawaiyan aur din bhar ka khaana dekhte hain. BP, wazan aur pairon ki jaanch karte hain, aur sugar test yahin ho jaata hai."
-    plan: "Aap khaane, kasrat aur dawaiyon ka plan aur agle test ki tareekh lekar jaate hain."
-
-home-visit:
-  q: "Kya {physician} mere maata-pita ko ghar aakar dekh sakte hain?"
-  parts:
-    yes: "Haan, {area} mein, un buzurg patients ke liye jo clinic nahi aa sakte."
-    ask: "Samay poochhne ke liye {contactUs}."
-
-medical-certificate:
-  q: "Kya medical certificate mil sakta hai?"
-  parts:
-    yes: "Haan, bimaari ki chhutti, fitness ya safar ke liye. {physician} pehle aapki jaanch karte hain, aur medically sahi ho tabhi dete hain."
-    visit: "Bina visit ke certificate nahi milta."
-
-fasting:
-  q: "Kya khaali pet aana hai?"
-  parts:
-    no: "Nahi. Roz ki tarah khaakar aayein. Khaali pet wala test chahiye ho, toh hum uske liye subah ka time dete hain."
-    medicines: "Apni roz ki dawaiyan waise hi lein, aur unke patte saath laayein."
+    yes: "Haan. {gynaecologist} pehle check-up mein aapko raat ka number deti hain."
+    danger: "Bleeding, tez dard ya sar dard, paani girna, ya baby kam hile: phone ka intezaar na karein. Turant hospital jaayein, ya {emergency} par call karein."
+    transport: "Pregnant mahilaon ki ambulance ka number {pregnancyTransport} hai."

@@ -1,6 +1,6 @@
 /* number-bands.ts — the limits of the condition page's two charts (chunk 08 plan §4.4, D-083): the one place they are
    written. The chart prints them, and the same numbers decide which row a typed reading belongs to.
-   For adults who are not pregnant. Sources: 0006-qa/2026-12-22-chunk-08/sources.md (ICMR's treatment workflows first).
+   For adults who are not pregnant (pregnancy has its own rows: data/women-bands.ts). Sources: 0006-qa/2026-12-22-chunk-08/sources.md (ICMR's treatment workflows first).
    A range is [from, below]: from this number up to, but not including, that one; null = no limit on that side.
    Changing a limit is a medical decision: the doctor's, never the website's. */
 
@@ -55,16 +55,20 @@ export function sugarBand(kind: SugarKind, n: number): SugarBand | null {
   return SUGAR_BANDS.find((b) => { const r = SUGAR[b][kind]; return !!r && within(n, r); }) ?? null;
 }
 
+/** a BP chart's rows: every one, or only those its readers need (pregnancy has three) */
+export type BpLimits = Partial<Record<BpBand, BpRow>> & { inRange: BpRow };
+
 /** The row a BP reading belongs to and the number that decides it: the worse of the two. Null when it cannot be right. */
-export function bpBand(upper: number, lower: number): { band: BpBand; by: 'upper' | 'lower' } | null {
+export function bpBand(upper: number, lower: number, limits: BpLimits = BP): { band: BpBand; by: 'upper' | 'lower' } | null {
   if (!possible('upper', upper) || !possible('lower', lower) || upper <= lower) return null;
   const high: BpBand[] = ['veryHigh', 'high', 'raised'];
   for (const band of high) {
-    const r = BP[band];
+    const r = limits[band];
+    if (!r) continue;
     if (within(upper, r.upper)) return { band, by: 'upper' };
     if (r.lower && within(lower, r.lower)) return { band, by: 'lower' };
   }
-  return within(upper, BP.low.upper) ? { band: 'low', by: 'upper' } : { band: 'inRange', by: 'upper' };
+  return limits.low && within(upper, limits.low.upper) ? { band: 'low', by: 'upper' } : { band: 'inRange', by: 'upper' };
 }
 
 /** How far into its range a number lies, 0 to 1 (an open end is closed by what is possible). */

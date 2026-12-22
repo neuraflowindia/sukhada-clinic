@@ -1,0 +1,34 @@
+---
+/* CalmDay — before it happens: send the page to the family, print it for the fridge, keep three things ready.
+   The message carries both numbers itself, so it helps even if the link is never opened. "Print" needs a script and is drawn
+   only where scripts run (emergency.css). Outlined buttons: the bar's red may stand on the same screen. */
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { shareHref } from '../../lib/switches.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const t = (k: string, v?: Record<string, string>) => site.t(`emergency:calm.${k}`, v);
+const url = `${site.settings.siteUrl.replace(/\/$/, '')}${site.routes.path('emergency', site.lang)}`;
+const title = site.rich('emergency:calm.title');
+---
+<section class="va-section va-band band--blush em-calm" aria-labelledby="em-calm">
+  <div class="em-in">
+    <div class="em-send">
+      <h2 class="t-h1 em-h" id="em-calm">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+      <div class="em-acts">
+        <Button href={shareHref(t('sendMessage', { url }))} kind="quiet" icon="whatsapp" label={t('send')} target="_blank" rel="noopener" />
+        <Button kind="quiet" icon="printer" label={t('print')} class="em-print" data-em-print />
+      </div>
+    </div>
+    <div class="em-ready">
+      <h3 class="t-h3">{t('ready')}</h3>
+      <ul class="em-do">
+        {['hospital', 'folder', 'address'].map((k) => <li><span class="em-tick" aria-hidden="true"><Icon name="check" size="sm" /></span><span>{t(k)}</span></li>)}
+      </ul>
+    </div>
+  </div>
+</section>

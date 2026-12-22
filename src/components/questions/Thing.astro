@@ -1,0 +1,37 @@
+---
+/* Thing — a subject's small rendered object (the diary, the slip, the blue door …), standing in a square of `size` pixels.
+   Decorative: the subject's name stands beside it. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import type { Thing } from './book.ts';
+
+interface Props {
+  thing: Thing;
+  /** the square's side in pixels, and on phones where it differs: what the browser needs to choose a file */
+  size: number;
+  phone?: number;
+  eager?: boolean;
+  class?: string;
+}
+const { thing, size, phone = size, eager = false, class: cls } = Astro.props;
+/** indigo things, which would sink into the indigo page at night */
+const dark = ['diary', 'door', 'stethoscope-gold', 'key'].includes(thing.key);
+const p = pictureSet(thing.folder, thing.key);
+/* the width it is really drawn at: a tall thing (the door) is narrower than its square */
+const wide = (side: number): number => Math.round(side * Math.min(1.18, p.w / p.h));
+const sizes = phone === size ? `${wide(size)}px` : `(max-width: 720px) ${wide(phone)}px, ${wide(size)}px`;
+---
+<picture class:list={['qt', dark && 'qt--dark', cls]} style={`--qt:${size}px;--qt-phone:${phone}px`} aria-hidden="true">
+  <source type="image/avif" srcset={srcset(p, 'avif')} sizes={sizes} />
+  <img src={fallbackSrc(p)} srcset={srcset(p, 'webp')} sizes={sizes} width={p.w} height={p.h} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</picture>
+
+<style>
+  .qt { flex: none; display: grid; grid-template: 100% / 100%; place-items: center; width: var(--qt); height: var(--qt); }
+  @media (max-width: 720px) { .qt { width: var(--qt-phone); height: var(--qt-phone); } }
+  .qt source { display: none; }
+  /* a lying thing (the slip, the stethoscope) may reach a little past its square, so all nine look equally large */
+  .qt img { display: block; width: auto; height: auto; max-width: 118%; max-height: 100%; object-fit: contain; filter: drop-shadow(0.75px 3px 2px rgb(30 43 82 / 0.24)); }
+  /* at night a thin rim of light stands on every thing; the indigo ones are lit up, with a rim all the way round */
+  :global([data-theme="night"]) .qt img { filter: brightness(0.9) saturate(1.05) drop-shadow(0 -0.6px 0.4px rgb(186 202 246 / 0.55)) drop-shadow(0.75px 3px 3px rgb(0 0 0 / 0.5)); }
+  :global([data-theme="night"]) .qt--dark img { filter: brightness(1.42) saturate(0.92) drop-shadow(0 0 0.7px rgb(214 224 255 / 0.85)) drop-shadow(0 -0.7px 0.4px rgb(226 234 255 / 0.7)) drop-shadow(0.75px 3px 3px rgb(0 0 0 / 0.45)); }
+</style>

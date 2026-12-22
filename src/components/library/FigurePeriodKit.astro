@@ -1,0 +1,157 @@
+---
+/* FigurePeriodKit — "Be ready, at home and at school" (chunk 13 plan §5.5): she packs the pouch herself. An open pouch on rose
+   cloth and seven things around it. Pressing a thing slips it into the pouch, where it stays in sight; its place keeps a faint
+   print, its name and line stay where they are, its check fills and the count goes up. Pressing again takes it out. On phones the
+   pouch passes with the page and a slim strip with the count stays at the top while the seven rows go by.
+   Every thing is a real checkbox and the packed pouch follows them in CSS, so it packs without scripts too; period-kit.ts adds
+   the flight and the count. Nothing is stored or sent. Order, pictures and places: figure-data-period-kit.ts. */
+import type { SiteState } from '../../lib/site-state.ts';
+import Icon from '../ui/Icon.astro';
+import FigureBoard from './FigureBoard.astro';
+import Still from './Still.astro';
+import { articleWords, boardTitle } from './figure.ts';
+import { FRONT, THINGS } from './figure-data-period-kit.ts';
+
+interface Props {
+  site: SiteState;
+  slug: string;
+}
+const { site, slug } = Astro.props;
+const w = `${articleWords(slug)}:figure`;
+const t = (key: string) => site.t(`${w}.${key}`);
+/* the pouch follows each checkbox by its place in the list, and "All packed" follows all of them */
+const on = (i: number) => `:has(.pk-thing:nth-child(${i + 1}) :checked)`;
+const full = `.pk${THINGS.map((_, i) => on(i)).join('')}`;
+const follow = `${THINGS.map((_, i) => `.pk${on(i)} .pk-in--${i + 1}{opacity:1}`).join('')}${full} .pk-n{visibility:hidden}${full} .pk-all{visibility:visible}`;
+const SMALL = '(max-width: 720px) 90px, 150px';
+---
+<FigureBoard site={site} label={t('alt')} title={boardTitle(site, slug)} ground="cloth" light class="pk" data-period-kit>
+  <style is:inline set:html={follow}></style>
+  <div class="pk-board">
+    <div class="pk-pouch">
+      <div class="pk-bag" aria-hidden="true">
+        <Still name="kit-pouch" sizes="(max-width: 720px) 150px, 380px" />
+        {THINGS.map(({ pic, in: at }, i) => (
+          <span class={`pk-in pk-in--${i + 1}`} style={`left:${at.x}%;top:${at.y}%;width:${at.w}%;z-index:${at.z};--turn:${at.turn}deg`}><Still name={pic} stand="top" sizes={SMALL} /></span>
+        ))}
+        <span class="pk-front" style={`clip-path:${FRONT}`}><Still name="kit-pouch" stand="top" sizes="(max-width: 720px) 150px, 380px" /></span>
+      </div>
+      <div class="pk-words">
+        <h3>{t('pouch.name')}</h3>
+        <p class="pk-line">{t('pouch.line')}</p>
+      </div>
+    </div>
+    <div class="pk-strip">
+      <span class="pk-mini" aria-hidden="true"><Still name="kit-pouch" stand="top" sizes="40px" /></span>
+      <p class="pk-count" role="status">
+        <span class="pk-n" data-pk-count={site.t('figures:kit.packed', { n: '{n}' })}>{site.t('figures:kit.packed', { n: 0 })}</span>
+        <span class="pk-all" data-pk-all>{site.t('figures:kit.allPacked')}</span>
+      </p>
+    </div>
+    <p class="pk-tick" id={`${slug}-tick`}>{site.t('figures:kit.tick')}</p>
+    <ul class="pk-things" role="list" aria-labelledby={`${slug}-tick`}>
+      {THINGS.map(({ id, pic }, i) => (
+        <li class="pk-thing" data-pk={i + 1}>
+          <label>
+            <span class="pk-pic"><Still name={pic} stand="top" drop="enter" style={`--d:${i * 40}`} sizes={id === 'number' ? '(max-width: 720px) 104px, 190px' : SMALL} /></span>
+            <b class="pk-name" id={`${slug}-${id}`}>{t(`${id}.name`)}</b>
+            <span class="pk-line" id={`${slug}-${id}-line`}>{t(`${id}.line`)}</span>
+            <span class="pk-check"><input type="checkbox" autocomplete="off" aria-labelledby={`${slug}-${id}`} aria-describedby={`${slug}-${id}-line`} /><Icon name="check" size="sm" /></span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  </div>
+</FigureBoard>
+
+<script>
+  import { $$, ready } from '../../scripts/env';
+  import { setupPeriodKit } from './period-kit';
+  ready(() => $$('[data-period-kit]').forEach(setupPeriodKit));
+</script>
+
+<style is:global>
+  .pk-board { display: grid; }
+  [data-theme="day"] .pk .still { --still-ink: 92 34 58; }
+
+  /* ---------- the pouch ---------- */
+  .pk-bag { position: relative; transform-origin: 50% 100%; }
+  .pk-bag > .still { z-index: 0; }
+  /* what is packed lies between the pouch's back and its front edge */
+  .pk-in { position: absolute; translate: -50% -50%; opacity: 0; pointer-events: none; }
+  .pk-in .still { rotate: var(--turn); }
+  .pk-in.is-flying { opacity: 1; will-change: transform; }
+  .pk-in .still-pic img, [data-theme="day"] .pk-in .still-pic img { filter: var(--plate-filter) drop-shadow(1px 3px 3px rgb(60 20 30 / 0.42)); }
+  .pk-front { position: absolute; z-index: 4; inset: 0; pointer-events: none; }
+  .pk-front .still-pic img, [data-theme] .pk-front .still-pic img { filter: var(--plate-filter-alone); }
+  .pk-words h3 { margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.2; }
+  .pk-line { display: block; margin: 0; font-size: var(--fs-small); line-height: 1.38; text-wrap: pretty; }
+  .pk-count { display: grid; margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); line-height: 1.22; text-wrap: balance; }
+  html:not([data-js="on"]) .pk-n { display: none; }   /* only the script can count */
+  .pk-count > * { grid-area: 1 / 1; } .pk-all { visibility: hidden; }
+
+  .pk-tick { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.35; }
+
+  /* ---------- the seven things: each circle stands at its thing's name ---------- */
+  .pk-things { position: relative; display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .pk-thing { min-width: 0; }
+  .pk-thing label { position: relative; display: grid; cursor: pointer; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
+  .pk-thing label:has(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+  .pk-pic { display: block; transition: transform 220ms var(--ease-out), opacity 260ms var(--ease-out); }
+  .pk-name { display: block; font-family: var(--font-display); font-weight: var(--wght-name); line-height: 1.2; text-wrap: balance; }
+  @media (hover: hover) { .pk-thing label:hover .pk-pic { transform: translate3d(0, -5px, 0); } }
+  .pk-thing label:active .pk-pic { transform: scale(0.96); transition-duration: 90ms; }
+  /* packed: only a faint print of it stays on the cloth */
+  .pk-thing:has(:checked) .pk-pic, .pk-thing.is-flying .pk-pic { opacity: 0.2; transform: none; }
+
+  .pk-check { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--on-vein); }
+  /* line-ok: the rim of an empty checkbox */
+  .pk-check input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 50%; cursor: pointer; outline: none; background: linear-gradient(180deg, #FFFFFF, #FBF3F2); box-shadow: inset 0 0 0 2px var(--vein), 0.5px 1.5px 2px rgb(60 20 34 / 0.24); transition: background-color 140ms var(--ease-out); }
+  .pk-check input:checked { background: var(--btn-face); box-shadow: var(--btn-bevel), 0.5px 1.5px 2px rgb(60 20 34 / 0.3); }
+  [data-theme="night"] .pk-check input:not(:checked) { background: rgb(20 12 26 / 0.45); }
+  .pk-check .va-icon, .pk-check svg { position: relative; pointer-events: none; opacity: 0; transform: scale(0.6); transition: transform 200ms var(--ease-out), opacity 120ms var(--ease-out); }
+  .pk-check:has(:checked) :is(.va-icon, svg) { opacity: 1; transform: none; }
+  .pk :is(.pk-line, .pk-name, .pk-words h3, .pk-count, .pk-tick):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+  html[data-motion="reduce"] .pk :is(.pk-pic, .pk-check input, .pk-check svg) { transition: none; }
+
+  /* ---------- phones: the pouch, then a slim strip that stays at the top while the seven rows pass ---------- */
+  @container fb (max-width: 619px) {
+    .pk-pouch { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 16px; }
+    .pk-words h3 { font-size: var(--fs-lead); } .pk-words .pk-line { margin-top: 2px; }
+    .pk-strip { position: sticky; z-index: 3; top: 6px; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 48px; margin: 18px -8px 0; padding: 4px 14px 4px 12px; border-radius: 16px; background: var(--grain) 0 0 / var(--grain-size), linear-gradient(160deg, var(--pk-a), var(--pk-b)); box-shadow: inset 0 0 0 1px var(--pk-rim), 0.5px 1.5px 2px rgb(80 30 46 / 0.2), 2px 8px 14px -8px rgb(80 30 46 / 0.4); }
+    .pk-count { font-size: var(--fs-ui); align-items: center; }
+    .pk-tick { margin: 18px 0 2px; }
+    .pk-thing label { grid-template: auto auto / 32px 92px minmax(0, 1fr); align-items: center; align-content: center; gap: 0 14px; min-height: 100px; padding: 6px 0; }
+    .pk-check { grid-area: 1 / 1 / 3 / 2; } .pk-pic { grid-area: 1 / 2 / 3 / 3; } .pk-name { grid-area: 1 / 3; align-self: end; } .pk-thing .pk-line { grid-area: 2 / 3; align-self: start; }
+    .pk-name { font-size: var(--fs-lead); }
+  }
+  html:has(.sf-head[data-phone="back"]) .pk-strip { top: calc(var(--header-h, 64px) + 6px); }
+  @media (max-width: 389px) { .pk .pk-pouch { grid-template-columns: 126px minmax(0, 1fr); } }
+  @media (max-height: 420px) { .pk .pk-strip { position: relative; top: 0; } }
+  .pk { --pk-a: #FBEEEF; --pk-b: #F2D8DD; --pk-rim: rgb(255 255 255 / 0.5); } [data-theme="night"] .pk { --pk-a: #573650; --pk-b: #442A41; --pk-rim: rgb(255 255 255 / 0.09); }
+
+  /* ---------- tablets: the pouch above, the things in rows of four ---------- */
+  @container fb (min-width: 620px) {
+    .pk-mini { display: none; }
+    .pk-pouch { z-index: 3; grid-column: 1 / -1; display: grid; grid-template-columns: 280px 1fr; align-items: center; gap: 30px; }
+    .pk-words .pk-line { margin-top: 6px; font-size: var(--fs-ui); }
+    .pk-board { grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; }
+    .pk-strip, .pk-tick { margin: 26px 0 22px; } .pk-tick { align-self: center; }
+    .pk-count { font-size: var(--fs-h3); }
+    .pk-things { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
+    .pk-thing label { grid-template: clamp(108px, 11cqw, 132px) auto auto / 32px minmax(0, 1fr); gap: 5px 10px; height: 100%; align-content: start; }
+    .pk-pic { grid-area: 1 / 1 / 2 / 3; display: grid; align-items: end; justify-items: start; margin-bottom: 7px; } .pk-pic .still { width: min(84%, 150px); }
+    .pk-check { grid-area: 2 / 1; align-self: start; } .pk-name { grid-area: 2 / 2; align-self: center; font-size: var(--fs-ui); } .pk-thing .pk-line { grid-area: 3 / 1 / 4 / 3; }
+    .pk-thing:last-child { grid-column: span 2; }
+    .pk-thing:last-child .pk-pic .still { width: min(56%, 210px); }
+  }
+  /* ---------- laptops: the pouch and its count at the left, the things at the right ---------- */
+  @container fb (min-width: 1000px) {
+    .pk-board { grid-template: auto 1fr auto auto 1fr / clamp(312px, 30cqw, 380px) minmax(0, 1fr); column-gap: clamp(32px, 3.6cqw, 56px); }
+    .pk-tick { grid-area: 1 / 2; margin: 0 0 18px; }
+    .pk-things { grid-area: 2 / 2 / 6 / 3; }
+    .pk-pouch { grid-area: 3 / 1; display: block; margin: 0; } .pk-words { margin-top: 26px; }
+    .pk-strip { grid-area: 4 / 1; margin: 14px 0 0; }
+    .pk-name { font-size: var(--fs-lead); }
+  }
+</style>

@@ -1,0 +1,10 @@
+---
+/* T8 The health library: the articles on their doctors' desks, English (why its own route file: src/lib/open-page.ts). */
+import { openPage } from '../../lib/open-page.ts';
+import Library from '../../templates/Library.astro';
+import NotFound from '../../templates/NotFound.astro';
+
+const { site, response, reason } = await openPage(Astro);
+if (response) return response;
+---
+{reason ? <NotFound site={site} reason={reason} /> : <Library site={site} />}

@@ -26,7 +26,7 @@ plates:
     alt:
       en: "Drawing of a human heart"
       hinglish: "Insaan ke dil ka chitra"
-      hi: "मानव हृदय का चित्र"
+      hi: "इंसान के दिल का चित्र"
     effect:
       kind: beat
       note: "one soft beat: scale 1 -> 0.978 -> 1 (transform) about the origin, with a warm glow layer fading in and out (opacity)"
@@ -48,7 +48,7 @@ plates:
     alt:
       en: "Drawing of the pancreas, with the first part of the small intestine curving around it"
       hinglish: "Pancreas ka chitra, uske paas mudi hui chhoti aant ke saath"
-      hi: "अग्न्याशय (पैंक्रियाज़) का चित्र, उसके पास मुड़ी हुई छोटी आँत के साथ"
+      hi: "पैंक्रियास का चित्र, उसके पास मुड़ी हुई छोटी आँत के साथ"
     effect:
       kind: duct
       note: "when examined: one soft gold dash travels the pancreatic duct into the duodenum (3.6 s a pass), with a slow inner glow (opacity)"
@@ -71,7 +71,7 @@ plates:
     alt:
       en: "Drawing of the womb, the fallopian tubes and the ovaries"
       hinglish: "Bachchedani, fallopian tubes aur ovaries ka chitra"
-      hi: "गर्भाशय, फ़ैलोपियन ट्यूब और अंडाशय का चित्र"
+      hi: "बच्चेदानी, फ़ैलोपियन ट्यूब और ओवरी का चित्र"
     effect:
       kind: glow
       note: "a slow warm glow (opacity) over the womb and both ovaries"
@@ -95,7 +95,7 @@ plates:
     alt:
       en: "Close-up drawing of an ovary and the end of its fallopian tube"
       hinglish: "Ovary aur fallopian tube ke sire ka paas se chitra"
-      hi: "अंडाशय और फ़ैलोपियन ट्यूब के सिरे का पास से चित्र"
+      hi: "ओवरी और फ़ैलोपियन ट्यूब के सिरे का पास से चित्र"
     effect:
       kind: glow
       note: "a slow warm glow (opacity) over the follicles, strongest on the large follicle"
@@ -154,8 +154,8 @@ plates:
     source: plate-reports-v1.png
     alt:
       en: "Drawing of a folder of medical reports with a strip of tablets"
-      hinglish: "Medical reports ki file aur dawai ki patti ka chitra"
-      hi: "मेडिकल रिपोर्ट की फ़ाइल और दवा की पत्ती का चित्र"
+      hinglish: "Medical reports ki file aur dawai ke patte ka chitra"
+      hi: "मेडिकल रिपोर्ट की फ़ाइल और दवा के पत्ते का चित्र"
     effect:
       kind: still
       note: "no loop; it takes the section's window-light sweep"
@@ -244,7 +244,7 @@ plates:
     alt:
       en: "Porcelain model of the womb, the fallopian tubes and the ovaries"
       hinglish: "Bachchedani, fallopian tubes aur ovaries ka porcelain model"
-      hi: "गर्भाशय, फ़ैलोपियन ट्यूब और अंडाशय का पोर्सिलेन मॉडल"
+      hi: "बच्चेदानी, फ़ैलोपियन ट्यूब और ओवरी का पोर्सिलेन मॉडल"
     effect:
       kind: still
       note: "pale porcelain; the chip lighting lights its regions"
@@ -265,7 +265,7 @@ plates:
     alt:
       en: "Porcelain model of an ovary and the end of its fallopian tube"
       hinglish: "Ovary aur fallopian tube ke sire ka porcelain model"
-      hi: "अंडाशय और फ़ैलोपियन ट्यूब के सिरे का पोर्सिलेन मॉडल"
+      hi: "ओवरी और फ़ैलोपियन ट्यूब के सिरे का पोर्सिलेन मॉडल"
     effect:
       kind: still
       note: "pale porcelain; the chip lighting lights its regions"
@@ -286,7 +286,7 @@ plates:
     alt:
       en: "Porcelain model of the pancreas, with the first part of the small intestine curving around it"
       hinglish: "Pancreas ka porcelain model, uske paas mudi hui chhoti aant ke saath"
-      hi: "अग्न्याशय (पैंक्रियाज़) का पोर्सिलेन मॉडल, उसके पास मुड़ी हुई छोटी आँत के साथ"
+      hi: "पैंक्रियास का पोर्सिलेन मॉडल, उसके पास मुड़ी हुई छोटी आँत के साथ"
     effect:
       kind: still
       note: "pale porcelain; the chip lighting lights its regions"
@@ -306,7 +306,7 @@ plates:
     alt:
       en: "Drawing of the thyroid gland on the windpipe"
       hinglish: "Saans ki nali par thyroid gland ka chitra"
-      hi: "श्वास नली पर थायरॉइड ग्रंथि का चित्र"
+      hi: "साँस की नली पर थायरॉइड का चित्र"
     effect:
       kind: glow
       note: "a slow warm glow (opacity) over the two lobes and the isthmus"
@@ -325,7 +325,7 @@ plates:
     alt:
       en: "Drawing of the lungs and the windpipe"
       hinglish: "Phephdon aur saans ki nali ka chitra"
-      hi: "फेफड़ों और श्वास नली का चित्र"
+      hi: "फेफड़ों और साँस की नली का चित्र"
     effect:
       kind: breath
       note: "a calm breath (transform scale x +1.8%, y +2.5% about the windpipe, 12 a minute) with a glow over each lung (opacity)"
@@ -345,7 +345,7 @@ plates:
     alt:
       en: "Drawing of the womb during pregnancy, seen from the side"
       hinglish: "Pregnancy mein bachchedani ka chitra, bagal se"
-      hi: "गर्भावस्था में गर्भाशय का चित्र, बगल से"
+      hi: "प्रेगनेंसी में बच्चेदानी का चित्र, बगल से"
     effect:
       kind: warmth
       note: "a slow warmth (opacity 0.20 -> 0.75) over the womb; no beating light"

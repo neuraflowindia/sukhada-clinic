@@ -1,0 +1,58 @@
+---
+/* DotMonth — her month in dots (chunk 16 plan §6.1): the desk calendar of the head's tray with an empty page
+   (0003-generated-assets/…/processed/blank-month.py), six rows of seven dots drawn live on it. It rests on the usual
+   pattern: five rose days, then the first day of the next period 28 days later, both first days ringed, so she sees how
+   the days are counted; the ring's name stands once under the page, clear of its rings and beads. period-check.ts redraws it as she answers: `data-s` on a dot says what it is
+   (day · next · then · spot), `data-flow` on the page how fast a pad fills. Hidden from screen readers: the questions
+   say all of it in words. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import { MONTH_AT_REST, monthOf } from './period-month.ts';
+
+interface Props {
+  /** what a ringed dot is, said once under the page */
+  first: string;
+}
+const { first } = Astro.props;
+const pic = pictureSet('tray', 'month-blank');
+/* the dots' places on the page, which leans back a little: the first and the last dot of the top and the bottom row */
+const W = 703, H = 766, TOP = 206, BOTTOM = 652, ROWS = 6;
+const spot = (i: number) => {
+  const row = Math.floor(i / 7), t = row / (ROWS - 1);
+  const x0 = 111 - 15 * t, x1 = 560 - 8 * t;
+  return { x: ((x0 + ((x1 - x0) * (i % 7)) / 6) / W) * 100, y: ((TOP + (BOTTOM - TOP) * t) / H) * 100 };
+};
+const states = monthOf(MONTH_AT_REST);
+const at = (i: number) => { const p = spot(i); return `--x:${Math.round(p.x * 100) / 100}%;--y:${Math.round(p.y * 100) / 100}%`; };
+---
+<div class="dm" aria-hidden="true" data-dm>
+  <picture>
+    <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 1500px) 250px, 330px" />
+    <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 1500px) 250px, 330px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+  </picture>
+  {states.map((s, i) => <span class="dm-dot" data-s={s ?? undefined} style={`${at(i)};--k:${i % 7}`}></span>)}
+</div>
+<p class="dm-key" aria-hidden="true"><i></i>{first}</p>
+
+<style is:global>
+  .dm { --dot: 5.8cqw; --day: #B24E63; position: relative; container-type: inline-size; aspect-ratio: 703 / 766; }
+  .dm[data-flow="padFast"] { --day: #96304A; } .dm[data-flow="padHour"] { --day: #6F1730; }
+  .dm img { display: block; width: 100%; height: 100%; filter: var(--plate-filter) drop-shadow(2px 9px 9px rgb(30 43 82 / 0.22)) drop-shadow(6px 26px 26px rgb(30 43 82 / 0.15)); }
+  /* a raised porcelain dot; the rose lies over it, so a change of colour is only a change of light */
+  .dm-dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2); border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #FFFBF4 0 14%, #F1E4D3 52%, #D9C6B0 100%); box-shadow: 0.4cqw 0.7cqw 1.1cqw rgb(122 88 58 / 0.38), -0.2cqw -0.2cqw 0.5cqw rgb(255 252 246 / 0.9); }
+  .dm-dot::before { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity 260ms var(--ease-out) calc(var(--k) * 12ms), background-color 260ms var(--ease-out);
+    background-color: var(--day); background-image: radial-gradient(circle at 36% 28%, rgb(255 255 255 / 0.62) 0 8%, rgb(255 255 255 / 0.10) 46%, rgb(60 8 20 / 0.30) 100%); }
+  .dm-dot[data-s="day"]::before, .dm-dot[data-s="next"]::before, .dm-dot[data-s="spot"]::before { opacity: 1; }
+  /* the next period's other days: she cannot know them yet, so they are only hinted at */
+  .dm-dot[data-s="then"]::before { opacity: 0.34; }
+  .dm-dot[data-s="spot"]::before { inset: 14%; }
+  /* the ring round a first day */
+  .dm-dot::after { content: ''; position: absolute; inset: -1.5cqw; border-radius: 50%; /* line-ok: the ring that marks a first day */ border: 0.62cqw solid #7A3444; opacity: 0; transition: opacity 200ms var(--ease-out); }
+  .dm-dot:nth-child(2)::after, .dm-dot[data-s="next"]::after { opacity: 1; }
+  /* under the page: the same ringed dot, small, and its name */
+  .dm-key { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 8px 0 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ink); }
+  .dm-key i { flex: none; width: 13px; height: 13px; margin: 4px; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #E9B6BF 0 8%, #B8596D 46%, #8A2F47 100%); /* line-ok: the ring that marks a first day */ box-shadow: 0 0 0 2.5px var(--ground), 0 0 0 4px #7A3444; }
+  [data-theme="night"] .dm-key i { /* line-ok: the same */ box-shadow: 0 0 0 2.5px var(--ground), 0 0 0 4px #D08A98; }
+  [data-theme="night"] .dm .dm-dot { filter: brightness(0.86); }
+  html[data-motion="reduce"] .dm :is(.dm-dot::before, .dm-dot::after) { transition: none; }
+</style>

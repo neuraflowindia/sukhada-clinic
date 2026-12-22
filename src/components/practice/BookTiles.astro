@@ -1,0 +1,114 @@
+---
+/* Our doctors, the last section (chunk 10 plan §4.5, §6 timeline F): "Book a visit". Two wide satin tiles, one in each doctor's
+   colour, and each is one large link that opens the booking with that doctor chosen, with today's line under it (without the
+   name: the label has it). That doctor's own thing rests over the tile's upper right corner, never over the words: his gold stethoscope,
+   her period calendar. Under them the other ways: call, WhatsApp, the way.
+   Timeline F, once, as the tiles are reached: both things are set down at the same moment (560 ms, the shadow last). Under the
+   pointer the tile lifts 4 px and the thing 8.
+   Switches: a doctor's booking off → that tile calls (then: opens WhatsApp), and the row below does not say the same again; one
+   doctor shown → one tile, centred. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookControl, directionsHref, shownRoles, telHref, whatsappHref } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import LivingGround from '../parts/LivingGround.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import StatusCapsule from '../ui/StatusCapsule.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+
+const THING: Record<Role, [folder: string, picture: string]> = { physician: ['plates', 'stethoscope-gold'], gynaecologist: ['tray', 'tray-women-calendar'] };
+const tiles = shownRoles(site).flatMap((role) => {
+  const control = bookControl(site, role);
+  return control ? [{ role, control, thing: pictureSet(...THING[role]) }] : [];
+});
+const kinds = new Set(tiles.map((t) => t.control.kind));
+const title = kinds.has('book') ? site.rich('practice:close.title') : kinds.has('call') ? site.rich('practice:close.titleCall') : kinds.has('whatsapp') ? site.rich('practice:close.titleWhatsapp') : [{ text: site.t('practice:close.find'), key: false }];
+const ways = [
+  ...(s.call && !kinds.has('call') ? [{ href: telHref(site), label: site.t('actions.call'), icon: 'phone' as const }] : []),
+  ...(s.whatsapp && !kinds.has('whatsapp') ? [{ href: whatsappHref(site), label: site.t('actions.whatsapp'), icon: 'whatsapp' as const }] : []),
+  /* no way to book at all: the heading says "How to find us", so the button opens the map */
+  kinds.size ? { href: site.routes.path('visit', site.lang), label: site.t('practice:close.find'), icon: 'map-pin' as const } : { href: directionsHref(site), label: site.t('actions.directions'), icon: 'directions' as const },
+];
+---
+<section class="va-section va-band band--porcelain bt" aria-labelledby="bt-title">
+  <LivingGround site={site} />
+  <div class="bt-in">
+    <h2 class="bt-title" id="bt-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    {tiles.length > 0 && (
+      <ul class="bt-tiles" role="list" data-count={tiles.length} data-enter="bt-tiles">
+        {tiles.map((t) => (
+          <li>
+            <a class={`bt-tile bt-tile--${t.role}`} href={t.control.href}>
+              <picture class="bt-thing" aria-hidden="true"><source type="image/avif" srcset={srcset(t.thing, 'avif')} sizes="(max-width: 720px) 128px, 230px" /><img src={fallbackSrc(t.thing)} srcset={srcset(t.thing, 'webp')} sizes="(max-width: 720px) 128px, 230px" width={t.thing.w} height={t.thing.h} alt="" loading="lazy" decoding="async" /></picture>
+              <span class="bt-words"><span class="bt-label">{t.control.label}<Icon name="chevron-right" /></span>{s.openNow && <StatusCapsule site={site} line={`when:${t.role}`} variant="inline" />}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <div class="bt-ways">{ways.map((x) => <Button href={x.href} label={x.label} icon={x.icon} kind="quiet" />)}</div>
+  </div>
+</section>
+
+<style>
+  .bt { --side: 20px; }
+  .bt-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
+  .bt-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h1); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-align: center; text-wrap: balance; }
+  .bt-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+  .bt-tiles { margin: 40px 0 0; padding: 0; list-style: none; display: grid; gap: 38px; }
+
+  .bt-tile { position: relative; display: flex; align-items: flex-end; min-height: 128px; padding: 18px 106px 18px 20px; border-radius: 24px; text-decoration: none; color: var(--words);
+    background: radial-gradient(120% 160% at 8% -30%, rgb(255 255 255 / 0.72), transparent 56%), var(--satin);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), inset 0 -8px 16px -12px rgb(30 43 82 / 0.22), 0.5px 2px 3px rgb(30 43 82 / 0.16), 4px 16px 24px -10px rgb(30 43 82 / 0.30), 10px 34px 54px -24px rgb(30 43 82 / 0.34); transition: transform var(--dur-2) var(--ease-lift); }
+  .bt-tile--physician { --satin: linear-gradient(172deg, #D9E3F8 0%, #BCCCF0 100%); --words: #1F2F5E; --ink-soft: var(--words); }
+  .bt-tile--gynaecologist { --satin: linear-gradient(172deg, #FADFE5 0%, #EDBFCB 100%); --words: #6F2839; --ink-soft: var(--words); }
+  :global([data-theme="night"]) .bt-tile { background: radial-gradient(120% 160% at 8% -30%, rgb(255 255 255 / 0.16), transparent 56%), var(--satin);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0.5px 2px 3px rgb(0 0 0 / 0.4), 4px 16px 24px -10px rgb(0 0 0 / 0.5), 10px 34px 54px -24px rgb(0 0 0 / 0.6); }
+  :global([data-theme="night"]) .bt-tile--physician { --satin: linear-gradient(172deg, #3E5085 0%, #2F406D 100%); --words: #EEF3FF; }
+  :global([data-theme="night"]) .bt-tile--gynaecologist { --satin: linear-gradient(172deg, #753F58 0%, #592E45 100%); --words: #FFF0F3; }
+
+  .bt-words { position: relative; z-index: 1; display: grid; gap: 6px; justify-items: start; }
+  .bt-label { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h2); line-height: 1.16; font-variation-settings: 'opsz' 40; text-wrap: balance; }
+  .bt-label:lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
+  .bt-label :global(.ico) { display: inline-block; margin-left: 5px; width: 0.8em; height: 0.8em; vertical-align: -0.08em; transition: translate var(--dur-2) var(--ease-out); }
+  .bt-tile :global(.va-status) { align-items: baseline; color: var(--words); font-weight: 600; }
+  .bt-tile :global(.va-dot) { translate: 0 -0.12em; }
+
+  /* the doctor's own thing, resting over the corner */
+  .bt-thing { position: absolute; right: 4px; top: -26px; width: 122px; height: 122px; transition: transform var(--dur-2) var(--ease-lift); }
+  .bt-thing img { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 100% 50%; filter: drop-shadow(3px 9px 8px rgb(30 34 60 / 0.30)); }
+
+  .bt-ways { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+  @media (min-width: 721px) {
+    .bt { --side: 28px; }
+    .bt-tiles { margin-top: 62px; }
+    .bt-tiles[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+    .bt-tiles[data-count="1"] { max-width: 760px; margin-inline: auto; }
+    .bt-tile { min-height: 214px; padding: 26px 26px 26px 28px; border-radius: 28px; }
+    .bt-thing { right: 14px; top: -44px; width: 176px; height: 152px; }
+    .bt-ways { margin-top: 40px; }
+  }
+  @media (min-width: 1100px) { .bt { --side: 48px; } .bt-tile { min-height: 196px; padding: 26px 200px 28px 30px; } .bt-thing { width: 206px; height: 190px; } }
+  /* both Hindi labels on one line beside their things */
+  @media (min-width: 1100px) and (max-width: 1399px) { .bt-label:lang(hi):not(:lang(hi-Latn)) { font-size: calc(var(--fs-h2) * 0.9); } }
+  @media (min-width: 1400px) { .bt-tile { padding-right: 236px; } .bt-thing { width: 236px; height: 206px; } }
+
+  .bt-tile:active { transform: scale(0.985); transition-duration: 90ms; }
+  @media (hover: hover) {
+    .bt-tile:hover { transform: translateY(-4px); }
+    .bt-tile:hover .bt-thing { transform: translateY(-8px); }
+    .bt-tile:hover .bt-label :global(.ico) { translate: 4px 0; }
+  }
+
+  /* ---------- timeline F ---------- */
+  :global(html[data-motion="full"]) .bt-tiles:global(.is-in) .bt-thing img { animation: bt-set 560ms var(--ease-out) 120ms both; }
+  :global(html[data-motion="full"]) .bt-tiles:global(.is-pre) .bt-thing img { opacity: 0; }
+  @keyframes bt-set { from { opacity: 0; transform: translateY(-22px) rotate(2deg); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+</style>

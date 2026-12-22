@@ -6,6 +6,9 @@
 import { getCollection, getEntry } from 'astro:content';
 import type { Care, Lang, Practice } from '../types.ts';
 import { splitWordsId } from '../words-check.ts';
+import { articlesSchema, type Article } from './articles.ts';
+import { checkupsSchema, type CheckupsFile } from './checkups.ts';
+import { questionGroupsSchema, type QuestionGroups } from './question-groups.ts';
 import { toCare, toPractice, toSwitchCatalogue, type SwitchCatalogue } from './convert.ts';
 
 export type { SwitchCatalogue } from './convert.ts';
@@ -32,6 +35,23 @@ export async function readCare(): Promise<Care> {
 export async function readPlates(): Promise<Record<string, unknown>> {
   const entry = await getEntry('siteData', 'plates');
   return (entry?.data as Record<string, unknown> | undefined) ?? {};
+}
+
+/** articles.yaml: the health library's articles in their order; none until the file exists. */
+export async function readArticles(): Promise<Article[]> {
+  const entry = await getEntry('siteData', 'articles');
+  return entry ? articlesSchema.parse(entry.data).articles : [];
+}
+
+/** checkups.yaml: the check-ups page's prices and contents; null until the file exists. */
+export async function readCheckups(): Promise<CheckupsFile | null> {
+  const entry = await getEntry('siteData', 'checkups');
+  return entry ? checkupsSchema.parse(entry.data) : null;
+}
+
+/** question-groups.yaml: the groups of /questions and the words its find box looks in. */
+export async function readQuestionGroups(): Promise<QuestionGroups> {
+  return questionGroupsSchema.parse(await dataFile('question-groups'));
 }
 
 /** Every word file, nested as written: bundles[namespace][lang]. Namespaces: words, finder, questions, home, … */

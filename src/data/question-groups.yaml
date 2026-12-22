@@ -1,0 +1,157 @@
+# The groups of the page /questions, in order, each with its questions in order (ids of src/content/questions/en.yaml;
+# every question stands in exactly one group). A question or a whole group hidden by its switches is left out.
+# The groups' names are words, so they stand in the page's own word file.
+#   find   everyday words people type for this question, in English, Hinglish and Hindi, with the usual misspellings.
+#          Before the "/" stand its own words: who types one of them alone means this question. After it, phrases and words
+#          that only touch it; two that stand side by side there count more when they are typed side by side ("neend ki
+#          goli"). They are never shown.
+#   go     the one next step under the answer: a page (lib/routes.ts), `book` or `directions`; left out where its page or switch is off
+# Below the groups: the typed words that bring a warning before every answer (`chest`, `danger`, `poison`, `low`) or the quiet row
+# (`loss`), which the doctors read before the site opens, and what hurts, by care page (`problems`).
+# After a change run  node scripts/check-find.mjs : it types several hundred real searches and prints what goes wrong.
+
+groups:
+  - id: booking
+    questions:
+      - { id: how-to-book, find: "book booking appointment apointment slot register helpline बुक बुकिंग अपॉइंटमेंट contact number नंबर संपर्क / number lagana online contact visit kaise time phone number baat doctor se milna hai नंबर लगाना ऑनलाइन कैसे संपर्क फ़ोन डॉक्टर से मिलना है kal ka number kal ka appointment tomorrow कल का", go: book }
+      - { id: walk-in, find: "walkin today aaj seedhe direct आज सीधे / walk in without booking without appointment bina appointment same day turant abhi बिना अपॉइंटमेंट उसी दिन अभी" }
+      - { id: for-someone-else, find: "mother father parents wife mummy papa pitaji biwi patni maa माँ पापा पिता मम्मी पत्नी / someone else kisi aur ke liye booking ke liye appointment ke liye number ko dikhana hai son husband family child किसी और के लिए को दिखाना है परिवार" }
+      - { id: change-cancel, find: "change cancel cancle reschedule postpone radd refund रद्द कैंसिल रिफ़ंड बदलना / time badalna paise wapas my booking move code otp slip parchi find समय बदलना पैसे वापस मेरी बुकिंग कोड पर्ची", go: myBooking }
+      - { id: video, find: "video vedio online teleconsultation वीडियो ऑनलाइन / video call online consultation online doctor phone par baat ghar baithe ghar se door कॉल डॉक्टर फ़ोन घर बैठे घर से" }
+      - { id: video-medicines, find: "prescription parcha पर्चा / online prescription video prescription neend ki goli sleeping tablet pills parchi medicine dawai chemist नींद की गोली दवा दवाई वीडियो ऑनलाइन" }
+  - id: fees
+    questions:
+      - { id: cost, find: "fees fee feez fess kharcha cost price charge paisa rate daam फीस खर्च ख़र्चा पैसे दाम रेट discount छूट / kitna kharcha kitna lagega how much consultation doctor ki fees discount free senior citizen कितना खर्च कितना लगेगा छूट", go: "visit#fees" }
+      - { id: follow-up, find: "followup dobara दोबारा / follow up again phir se aana dobara dikhana report dikhane ke paise second visit fees free 7 days saat din फॉलो अप फिर से रिपोर्ट दिखाना पैसे सात दिन" }
+      - { id: how-to-pay, find: "pay payment upi card cash gpay phonepe paytm nakad receipt bill पेमेंट भुगतान यूपीआई कार्ड कैश नकद रसीद बिल / google pay advance एडवांस" }
+      - { id: insurance, find: "insurance bima mediclaim cashless claim tpa ayushman aayushman pmjay cghs इंश्योरेंस बीमा क्लेम कैशलेस आयुष्मान / ayushman card receipt raseed कार्ड रसीद" }
+  - id: coming
+    questions:
+      - { id: timings, find: "timing time samay hours khula khulta sunday itvaar ravivar evening shaam holiday chhutti schedule समय टाइम टाइमिंग खुला खुलता रविवार इतवार शाम छुट्टी kab कब when open close / open close when kab khula hai band kitne baje kab tak aaj doctor kab baithte baithenge hain कितने बजे कब तक बंद आज बैठते", go: "visit#timings" }
+      - { id: getting-here, find: "address location map direction rasta kahan kidhar parking lift ramp stairs seedhi wheelchair पता कहाँ रास्ता पार्किंग लिफ्ट सीढ़ी रैंप व्हीलचेयर where metro bus / where pata raasta gomti nagar patrakarpuram गोमती नगर पत्रकारपुरम kaise pahunche reach metro bus bhejo location bhejo कैसे पहुँचें building", go: directions }
+      - { id: bring, find: "bring documents papers काग़ज़ / kya lana what to bring carry purane papers purani report old report file saath medicine strip patta क्या लाना पुराने पुरानी रिपोर्ट फाइल साथ पत्ते" }
+      - { id: wait, find: "wait waiting intezaar line queue bheed late der इंतज़ार लाइन भीड़ देर देरी / how long kitni der intzaar rush कितनी देर" }
+      - { id: medicines, find: "medicine medicines dawai dawa dawaiyan chemist pharmacy दवा दवाई दवाएँ केमिस्ट फार्मेसी / medical store buy मेडिकल स्टोर" }
+      - { id: home-visit, find: "bedridden बिस्तर / home visit dadi dada nani nana दादी दादा नानी नाना ghar par doctor ghar aakar ghar aa sakte doctor at home chal nahi sakte cannot walk old parents buzurg घर पर डॉक्टर घर आकर चल नहीं सकते बुज़ुर्ग" }
+  - id: doctors
+    questions:
+      - { id: who-to-see, find: "pcos pcod पीसीओएस पीसीओडी doctor डॉक्टर / which doctor kaun se doctor konse doctor kis doctor kisko dikhaye thyroid sugar pregnancy gestational diabetes कौन से डॉक्टर किस डॉक्टर किसको दिखाएँ थायरॉइड शुगर प्रेगनेंसी" }
+      - { id: first-diabetes-visit, find: "sugar diabetes diabetic madhumeh insulin शुगर डायबिटीज़ मधुमेह इंसुलिन / sugar badh gayi first visit pehli baar diet khana control बढ़ गई पहली बार खाना", go: "care:diabetes" }
+      - { id: heart-specialist, find: "heart hart cardiologist specialist bp ecg हार्ट दिल कार्डियोलॉजिस्ट बीपी ईसीजी {physician.first} / dil ka doctor blood pressure chest pain chhati mein dard seene mein dard bp high low का डॉक्टर ब्लड प्रेशर छाती में दर्द सीने में दर्द {physician}", go: "care:heart-and-blood-pressure" }
+      - { id: children, find: "child children kids baby bachcha bacha paediatrician pediatrician newborn vaccine teeka बच्चा शिशु नवजात टीका bachche bachchon बच्चे बच्चों / bachche ka doctor बच्चों के डॉक्टर" }
+      - { id: second-opinion, find: "opinion operation surgery राय सलाह ऑपरेशन / second opinion doosri raay dusri salah another doctor doosre doctor old report purani report दूसरी राय दूसरे डॉक्टर पुरानी रिपोर्ट" }
+      - { id: medical-certificate, find: "certificate leave fitness सर्टिफिकेट फिटनेस / medical certificate sick leave praman patra chhutti office college school travel मेडिकल प्रमाण पत्र छुट्टी ऑफिस कॉलेज" }
+  - id: women
+    questions:
+      - { id: lady-doctor, find: "lady ladies female woman gynaecologist gynecologist gynae mahila लेडी महिला गायनेकोलॉजिस्ट {gynaecologist.first} / lady doctor mahila doctor attendant nurse डॉक्टर स्त्री रोग सहायक नर्स {gynaecologist}", go: "doctor:gynaecologist" }
+      - { id: unmarried, find: "unmarried single married shaadi kunwari sharam शादी शादीशुदा अविवाहित कुँवारी शर्म झिझक / girlfriend judge embarrassed gynaecologist" }
+      - { id: first-gyn-visit, find: "internal virgin अंदर / internal examination internal checkup pv exam andar se jaanch checkup pain dard first time pehli baar period mein mc mahwari अंदर की जाँच दर्द पहली बार पीरियड माहवारी" }
+      - { id: unplanned, find: "unplanned unwanted abortion mtp garbhpat girana अनचाही अबॉर्शन गर्भपात गिराना / unwanted pregnancy bachcha girana garbhpat karana karwana ki goli kit pill missed period प्रेगनेंसी बच्चा गर्भपात कराना की गोली पीरियड मिस" }
+  - id: pregnancy
+    questions:
+      - { id: first-pregnancy-visit, find: "pregnancy pregnant garbhvati garbh प्रेगनेंसी प्रेगनेंट गर्भवती गर्भ / positive test pregnancy test kab dikhaye first checkup hafte week month mahina कब दिखाएँ पहला चेकअप हफ़्ता महीना main pregnant hoon", go: "care:pregnancy" }
+      - { id: pregnancy-cost, find: "package पैकेज / pregnancy cost pregnancy package pregnancy ka kharcha delivery charge scan price paise fees sonography ultrasound प्रेगनेंसी का खर्च डिलीवरी स्कैन ख़र्चा पैसे सोनोग्राफी अल्ट्रासाउंड" }
+      - { id: deliveries, find: "delivery dilivery caesarean cesarean c-section birth janm prasav डिलीवरी सिजेरियन प्रसव जन्म / normal delivery hospital operation kahan नॉर्मल अस्पताल ऑपरेशन कहाँ" }
+      - { id: sex-of-baby, find: "gender boy ladka ladki beta ling लड़का लड़की बेटा लिंग / sex girl boy or girl beta ya beti jaanch scan sonography baby बेटी जाँच स्कैन" }
+  - id: privacy
+    questions:
+      - { id: private, find: "private privacy secret confidential gupt raaz प्राइवेट गोपनीय गुप्त राज़ gharwale gharwalon domestic maarta marpeet maar peet beats beating violence abuse hinsa मारता मारते मारपीट मार पीट हिंसा / kisi ko pata chalega chupana husband pati parents family gharwale gharwalon batayenge batana पता चलेगा पति घरवाले बताना" }
+      - { id: family, find: "husband pati akele alone पति अकेले / with me saath andar akele milna friend dost family mother maa साथ अंदर मिलना दोस्त परिवार माँ" }
+      - { id: teenage-daughter, find: "daughter beti teenager teenage minor बेटी किशोरी नाबालिग / girl under 18 first period pehla period school 18 साल से कम पहला पीरियड saal ki ladki साल की लड़की beti ko dikhana hai" }
+      - { id: collect-report, find: "collect / collect report report lena report kaun le jana someone else kisi aur ko dena son driver रिपोर्ट लेना कौन ले जाना किसी और को बेटा" }
+  - id: tests
+    questions:
+      - { id: tests, find: "test tests lab ultrasound sonography xray mri ct ecg urine laboratory jaanch टेस्ट जाँच लैब अल्ट्रासाउंड एक्स-रे ईसीजी यूरिन report रिपोर्ट / blood test khoon ki jaanch report kab sugar scan vaccine teeka ख़ून की जाँच रिपोर्ट कब शुगर टीका injection इंजेक्शन blood report", go: checkUps }
+      - { id: single-test, find: "/ single test one test only sirf ek test bina parche checkup without prescription khud se direct सिर्फ़ एक टेस्ट बिना पर्चे" }
+      - { id: checkup-how-often, find: "checkup चेकअप / checkup full body health package poore sharir kitni baar kab yearly every year saal पूरे शरीर पैकेज कितनी बार हर साल" }
+      - { id: fasting, find: "fasting bhookhe भूखे / khali pet empty stomach paani pi sakte kitne ghante hours water sugar cholesterol insulin ख़ाली पेट पानी पी सकते कितने घंटे" }
+      - { id: home-sample, find: "sample सैंपल / home collection home sample ghar se sample blood sample ghar par test khoon lene boy घर से घर पर टेस्ट ख़ून लेना" }
+      - { id: whatsapp-reports, find: "whatsapp email photo व्हाट्सऐप व्हाट्सएप वॉट्सऐप फ़ोटो ईमेल / send report report bhejna share report dikhana रिपोर्ट भेजना" }
+  - id: urgent
+    questions:
+      - { id: emergency, find: "emergency imergency urgent turant ambulance 112 108 accident injury chot burn fracture haddi इमरजेंसी आपातकाल तुरंत एम्बुलेंस चोट हड्डी cut / dog bite kutta kutte ne kaata haath jal gaya hospital कुत्ते ने काटा हाथ जल गया अस्पताल", go: emergency }
+      - { id: closed, find: "night raat late closed रात / band hone ke baad sunday itvaar ravivar holiday chhutti fever bukhar achanak tabiyat kharab bimar बंद होने के बाद रविवार इतवार छुट्टी बुख़ार अचानक तबीयत ख़राब बीमार" }
+      - { id: worse, find: "worse aaram reaction allergy आराम रिएक्शन एलर्जी / not better aaram nahi theek nahi side effect suit nahi medicine dawa rash soojan आराम नहीं ठीक नहीं साइड इफ़ेक्ट सूट नहीं दवा सूजन dawa se khujli dawa band kar du stop medicine दवा बंद" }
+      - { id: pregnancy-at-night, find: "/ pregnancy mein pet dard pregnant night raat bleeding pain water breaking paani girna baby not moving 102 प्रेगनेंसी में पेट दर्द रात ब्लीडिंग पानी गिरना बच्चा हिलना कम labour pain water broke" }
+
+# The five lists below hold whole words. Every word of an entry has to be typed, in any order; `a|b` means one of them, and a
+# word after `!` must not be there ("khoon ki jaanch" is a blood test). Longer forms of a word count ("breathing", "bleed").
+
+# chest pain, a heart attack, trouble breathing: a line of their own ("even mild"), because a heart attack can feel mild
+chest:
+  - "chest|seene|sine|chhati|chati|सीने|छाती pain|pian|hurts|hurting|discomfort|tight|tightness|heavy|heaviness|pressure|dard|dabav|jakdan|bhari|bhaari|bharipan|bhaaripan|takleef|दर्द|दबाव|जकड़न|भारी|भारीपन|तकलीफ़"
+  - "heart|hart|dil|हार्ट|दिल attack|atack|daura|pain|pian|dard|अटैक|दौरा|दर्द"
+  - "breath|breathe|breathless|saans|sans|suffocating|suffocation|साँस|सांस"
+  - "dam|दम ghut|ghutna|ghutan|phool|phoolna|घुट|घुटना|घुटन|फूल|फूलना"
+
+# the other signs of danger: the emergency line stands first
+danger:
+  - "unconscious|behosh|behoshi|faint|fainted|collapsed|बेहोश|बेहोशी"
+  - "chakkar|dizzy|dizziness|giddy|चक्कर gir|gire|gira|giri|fell|गिर|गिरे|गिरा|गिरी"
+  - "stroke|lakwa|laqwa|paralysis|लकवा|स्ट्रोक"
+  - "munh|muh|chehra|face|मुँह|मुंह|चेहरा tedha|droop|drooping|टेढ़ा"
+  - "aadha|adha|haath|hath|side|आधा|हाथ sunn|numb|सुन्न"
+  - "seizure|seizures|daura|daure|jhatke|mirgi|epilepsy|दौरा|दौरे|झटके|मिर्गी"
+  - "speech slurred|slurring"
+  - "zubaan|zuban|zabaan|awaaz|aawaz|ज़ुबान|ज़बान|आवाज़ ladkhada|ladkhadana|ladkhadati|लड़खड़ा|लड़खड़ाना|लड़खड़ाती"
+  - "choking|choked"
+  - "bleeding|bleed|haemorrhage|ब्लीडिंग"
+  - "khoon|khun|blood|ख़ून|खून aa|aana|aane|aata|aati|aaya|beh|bah|behna|bahna|nikal|nikla|nikalna|gir|band|bahut|zyada|jyada|ulti|vomit|vomiting|vomited|आ|आना|आने|आता|आया|बह|बहना|निकल|निकला|गिर|बहुत|ज़्यादा|उल्टी !jaanch|jaach|janch|test|report|sample|kami|pressure|group|dene|donate|donation|lab|जाँच|जांच|टेस्ट|रिपोर्ट|सैंपल|कमी"
+  - "black|kala|kaala|kali|काला|काली stool|stools|motion|potty|mal|latrine|मल|पॉटी"
+  - "accident|एक्सीडेंट|दुर्घटना"
+  - "snake|saanp|sanp|saap|scorpion|bichhu|bichu|साँप|सांप|बिच्छू"
+  - "current|karant|electric|करंट laga|lag|lagi|shock|लगा|लग"
+  - "baby|bachcha|baccha|bacha|bachche|बच्चा|बच्चे hil|hilna|moving|movement|हिल|हिलना nahi|nahin|not|no|less|kam|band|नहीं|कम|बंद"
+  - "pregnancy|pregnant|garbhvati|प्रेगनेंसी|प्रेग्नेंसी|प्रेगनेंट|प्रेग्नेंट|गर्भवती paani|pani|water|पानी gir|gira|girna|toot|toota|broke|breaking|leaking|गिर|गिरा|गिरना"
+  - "water broke|breaking|breaks"
+  - "labour|labor|prasav|प्रसव pain|pains|dard|peeda|दर्द|पीड़ा"
+  - "papa|pitaji|mummy|maa|dadi|dada|nani|nana|bachcha|baccha|bacha|पापा|पिताजी|मम्मी|माँ|दादी|दादा|नानी|बच्चा gir|gire|fell|गिर|गिरे gaya|gya|gaye|gye|gayi|gyi|pada|pade|fell|गया|गए|गई|पड़ा|पड़े"
+
+# poison: the free poison line stands under the emergency line
+poison:
+  - "poison|poisoning|zeher|zehar|zahar|zahr|ज़हर|जहर !food|फ़ूड|फूड"
+  - "overdose|ओवरडोज़"
+  - "phenyl|phenol|harpic|acid|tezaab|tezab|kerosene|फिनाइल|तेज़ाब pi|pee|piya|kha|nigal|drank|drink|swallowed|पी|पिया|खा|निगल"
+  - "galat|wrong|गलत|ग़लत dawa|dawai|goli|medicine|tablet|दवा|दवाई|गोली kha|khaya|khayi|le|nigal|took|swallowed|खा|ले|निगल"
+  - "bachche|bacche|bache|bachcha|baccha|baby|child|बच्चे ne|ने|swallowed|ate|drank dawa|dawai|goli|goliyan|tablet|tablets|medicine|दवा|दवाई|गोली kha|khali|nigal|swallowed|ate|drank|pi|खा|निगल|पी"
+  - "zyada|jyada|bahut|saari|many|ज़्यादा|बहुत|सारी goli|goliyan|tablets|pills|गोली|गोलियाँ kha|khali|nigal|took|taken|खा|निगल"
+
+# someone in despair: the free line for mental health stands above everything else
+low:
+  - "suicide|suicidal|khudkushi|khudkhushi|aatmahatya|atmahatya|सुसाइड|आत्महत्या|ख़ुदकुशी|खुदकुशी"
+  - "kill|hurt|harm myself|self"
+  - "want|wanna|going die|dying"
+  - "end|ending my|this|the|own life"
+  - "marna|marne|mar|मरना|मरने|मर chahta|chahti|chahte|mann|man|dil|jana|jaana|jaun|jau|jaaun|चाहता|चाहती|मन|जाना|जाऊँ|जाऊं"
+  - "jeena|jina|jeene|jine|जीना|जीने nahi|nahin|nhi|नहीं"
+  - "zindagi|jindagi|ज़िंदगी|जिंदगी|ज़िन्दगी khatam|khatm|khtam|tang|pareshan|bekar|ख़त्म|खत्म|तंग|परेशान"
+  - "jaan|जान dena|dene|dedu|dedun|doon|dun|देना|देने|दूँ|दे"
+  - "depression|depressed|dipression|udaas|udas|डिप्रेशन|उदास"
+
+# the loss of a pregnancy (D-073): one quiet row, nothing else; the words after `!` speak of ending one
+loss:
+  - "miscarriage|miscarrige|miscarrage|miscarry|miscarried|मिसकैरेज|मिसकैरिज|मिस्कैरेज"
+  - "garbhpat|garbhpaat|गर्भपात !karana|karwana|karwani|karane|karwane|kaise|girana|goli|kit|pill|dawa|dawai|legal|kanoon|kharcha|fees|cost|कराना|करवाना|कराने|करवाने|कैसे|गोली|दवा|खर्च|ख़र्च|कानून"
+  - "pregnancy|baby|bachcha|baccha|प्रेगनेंसी|बच्चा loss|lost|kho|losing|खो"
+  - "bachcha|baccha|bacha|बच्चा gir|गिर gaya|gya|raha|गया|रहा"
+
+# what hurts: a match shows that problem's row (a page or switch that is off takes it away). After a loss is never listed (D-073).
+problems:
+  diabetes: "sugar diabetes madhumeh शुगर डायबिटीज़ मधुमेह / sugar badh gayi insulin बढ़ गई"
+  heart-and-blood-pressure: "bp heart dil dhadkan chakkar dizzy बीपी दिल धड़कन चक्कर ghabrahat घबराहट / blood pressure high low sar ghoomna ब्लड प्रेशर सिर घूमना"
+  thyroid: "thyroid thairoid थायरॉइड थायराइड / gala गला"
+  fever-and-infections: "fever bukhar viral dengue malaria typhoid बुख़ार डेंगू मलेरिया टाइफ़ाइड वायरल throat gala गला / infection throat gala kharab गला ख़राब"
+  cough-and-breathing: "cough khansi asthma dama cold sardi zukam balgam खाँसी दमा सर्दी ज़ुकाम बलगम throat gala गला / sore throat gala kharab गला ख़राब"
+  kidney-and-urine: "kidney gurda urine peshab uti stone pathri किडनी गुर्दा पेशाब पथरी / peshab mein jalan में जलन"
+  acidity-and-stomach: "acidity gas stomach pet kabz dast ulti vomiting एसिडिटी गैस पेट क़ब्ज़ दस्त उल्टी constipation / pet mein dard loose motion food poisoning jalan पेट में दर्द सीने में जलन"
+  tiredness: "tired thakan weakness kamzori anaemia hemoglobin haemoglobin hb chakkar dizzy थकान कमज़ोरी हीमोग्लोबिन चक्कर neend नींद / khoon ki kami khoon kam sar ghoomna ख़ून की कमी सिर घूमना"
+  older-parents: "buzurg bhoolna yaddasht बुज़ुर्ग भूलना याददाश्त / older parents maa papa girna gir gaye माता पिता गिरना"
+  pregnancy: "pregnancy pregnant garbhvati प्रेगनेंसी गर्भवती"
+  periods: "period periods mc mahwari पीरियड माहवारी / period mein dard heavy late irregular पीरियड में दर्द"
+  contraception: "contraception condom garbhnirodhak गर्भनिरोधक / family planning copper t goli कॉपर टी"
+  screening: "pap screening breast lump gaanth cancer पैप गाँठ स्क्रीनिंग कैंसर / pap smear पैप स्मीयर"
+  infections-and-discharge: "discharge khujli itching खुजली / white discharge safed paani infection सफ़ेद पानी इंफ़ेक्शन"
+  pregnancy-with-diabetes-or-bp: "gestational गर्भावस्था / pregnancy mein sugar pregnancy mein bp प्रेगनेंसी में शुगर प्रेगनेंसी में बीपी"
+  pcos: "pcos pcod पीसीओएस पीसीओडी / facial hair chehre par baal irregular muhase चेहरे पर बाल अनियमित"
+  trying-for-a-baby: "conceive infertility बांझपन गर्भधारण / bachcha nahi ho raha trying बच्चा नहीं हो रहा"
+  menopause: "menopause मेनोपॉज़ रजोनिवृत्ति hot flush / hot flush"

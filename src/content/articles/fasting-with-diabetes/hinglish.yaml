@@ -1,0 +1,89 @@
+# Health library: "Fasting with diabetes in Navratri and Ramzan", Hinglish: the same keys as en.yaml (text only), written
+# as the doctor would say it. Placeholders and the *key word* marker as in English.
+
+meta:
+  title: "Diabetes mein Navratri ka vrat aur Ramzan ka roza · {physician.full}"
+  description: "Diabetes mein kaun vrat ya roza rakh sakta hai, kaunsi dawai badalti hai, sugar kab naapein aur kab khol lein. {physician.full}, {clinic}, {city}."
+
+title: "Navratri aur Ramzan: *diabetes* mein vrat aur roza"
+card: "Kaun rakhe, kab rukna hai"
+
+short:
+  s1: "Type 2 diabetes wale kai log vrat ya roza safely rakh sakte hain, agar dawaiyan pehle uske hisaab se badal di jaayein."
+  s2: "Pehle vrat ya roze se 6 hafte pehle aa jaayein. Koi dawai apne aap aadhi ya band na karein."
+  s3: "Sugar 70 se neeche ya 300 se upar jaaye, ya tabiyat bigde, toh vrat ya roza usi samay khol lein."
+
+sections:
+  who:
+    title: "Kya aap is saal vrat ya roza rakh sakte hain?"
+    p1: "Vrat ya roza rakhna hai ya nahi, yeh faisla aapka hai. Mera kaam hai ki aap ise safe tareeke se rakh sakein, ya saaf bata doon ki is baar yeh theek nahi rahega."
+    p2: "Agar sugar parhez, walk ya metformin se tiki hui hai, toh aam taur par aap rakh sakte hain. Par pichhla saal theek gaya, isse is saal ka faisla nahi hota. Kidney, dawaiyan aur umar, sab badalte rehte hain."
+    p3: "Main kahunga ki aap vrat ya roza na rakhein, agar:"
+    l1: "aap pregnant hain ya doodh pilati hain, ya aapko type 1 diabetes hai"
+    l2: "pichhle 3 mahine mein sugar itni giri ki kisi ko sambhaalna pada, ya itni badhi ki hospital jaana pada"
+    l3: "aap din mein kai baar insulin lagaate hain, ya sugar kai mahine se badhi hui hai"
+    l4: "aapki sugar bina kisi ishaare ke gir jaati hai"
+    l5: "kidney kamzor hai, ya haal mein dil ki koi takleef hui hai"
+    l6: "sharir bahut kamzor hai, ya yaad nahi rehta ki dawai li thi ya nahi"
+    l7: "aaj bukhaar, ulti ya dast hai"
+    p4: "Is saal na rakh paayein, toh apne maulana sahab ya pandit ji se poochhein ki yeh din aur kaise nibhaye ja sakte hain."
+  medicines:
+    title: "Dawaiyan pehle din se pehle badlengi"
+    p1: "Jo goli dopahar ke khaane wale din theek rehti hai, wahi bina khaane wale din zyada pad sakti hai. Isiliye main aapko pehle se dekhna chahta hoon."
+    p2: "Insulin, aur glimepiride, gliclazide ya glibenclamide jaisi goliyan, sugar ko bahut neeche la sakti hain. Aksar inki dose bhi badalti hai aur time bhi."
+    p3: "Jin goliyon ke naam ke aakhir mein “gliflozin” likha hota hai, unse peshaab zyada aata hai. Umar zyada hai, sharir kamzor hai ya peshaab badhane wali goli chal rahi hai, toh main inhe kuch din rok sakta hoon."
+    p4: "Jo bhi dawai lete hain, sabke patte, pichhla HbA1c aur kidney ki report saath laayein. Aap ek parcha lekar jaayenge: kaunsi dawai, kitni aur kab, vrat ya roze ke dinon ke liye bhi aur uske baad ke liye bhi."
+  festivals:
+    title: "Do tyohaar, do alag tareeke"
+    p1: "Roze mein subah se sooraj doobne tak kuch nahi lete, paani bhi nahi. Shaam hote-hote sugar gir sakti hai, aur bhaari iftar ke baad ekdum chadh sakti hai."
+    p2: "Ramzan har saal lagbhag 11 din pehle aata hai. Din chhota ya lamba ho jaata hai, isliye pichhle saal ka plan is baar shaayad na chale."
+    p3: "Navratri mein zyadatar log khaate-peete rehte hain. Nau din tak sabudana, aloo aur tali hui cheezein chalein, toh sugar ulta badh sakti hai. Nirjala ya bina kuch khaaye vrat rakhte hain, toh mujhe batayein. Uska plan alag banta hai."
+    p4: "Sendha namak mein bhi sodium lagbhag aam namak jitna hi hota hai. BP hai, toh ise bhi utna hi kam lein."
+  day:
+    title: "Vrat ya roze ka ek din, *subah* se raat tak"
+    p1: "Ungli se khoon lekar sugar naapne se roza nahi tootta, aur insulin lagane se bhi nahi. Muslim aalimon ke saath bani international guidance yahi kehti hai. Mann mein shak ho, toh mahina shuru hone se pehle apne maulana sahab se poochh lein."
+    p2: "Sabse mushkil samay woh hota hai jab shaam ke 4 baje reading 65 aati hai aur iftar mein 2 ghante baaki hote hain. Tab bhi roza khol lein. Intezaar mein sugar aur gir sakti hai."
+  after:
+    title: "Vrat ya roza beech mein kholna pade, aur aakhri din ke baad"
+    p1: "Khol lene ke baad kuch khaayein, aaram karein aur sugar phir se naapein. *Humse baat hone tak agle din vrat ya roza na rakhein.*"
+    p2: "Aakhri vrat ya roze ke baad dawaiyan phir pehle jaisi hoti hain. Isi hafte purani aur nayi dose mein gadbad hoti hai. Parcha dawai ke patton ke saath hi rakhein."
+
+figure:
+  unit: "mg/dL"
+  eat: "Khaana-peena"
+  test: "Sugar naapein"
+  next: { about: "Aage {fast} hai, lagbhag {date} se.", from: "Aage {fast} hai, {date} se.", on: "Abhi {fast} ke din hain.", comeBy: "{date} tak aa jaayein.", comeNow: "Isi hafte aa jaayein." }
+  ramzan:
+    name: "Ramzan"
+    m1: { time: "Subah hone se pehle", eat: "Sehri jitni der se ho sake: roti, dal, anda ya dahi, aur paani", test: "Sehri se pehle" }
+    m2: { time: "Subah", eat: "Khaana-paani nahi", test: "Ek baar" }
+    m3: { time: "Dopahar", eat: "Khaana-paani nahi; garmi mein aaram", test: "Ek baar" }
+    m4: { time: "Shaam hone se pehle", eat: "Khaana-paani nahi; bhaari kaam nahi", test: "Ek baar; ab sugar sabse neeche ho sakti hai" }
+    m5: { time: "Sooraj doobne par", eat: "Iftar: paani aur 1 ya 2 khajoor, phir roti, dal aur sabzi. Sharbat nahi, tali cheezein kam", test: "Iftar se theek pehle" }
+    m6: { time: "Iftar ke 2 ghante baad", eat: "Raat tak thoda-thoda paani", test: "Ek baar" }
+    m7: { time: "Sone se pehle", eat: "Paani; chai-coffee bas thodi", test: "Tabiyat theek na lage toh" }
+  navratri:
+    name: "Navratri"
+    m1: { time: "Subah", eat: "Doodh ya dahi, thode mewe, ek poora phal", test: "Uthte hi" }
+    m2: { time: "Dopahar", eat: "Paneer ya dahi, saath mein lauki ya koi aur sabzi", test: "Khaane se pehle" }
+    m3: { time: "Dopahar ke baad", eat: "Paani ya saada chaach, aur thoda bhuna hua naashta", test: "Tabiyat theek na lage toh" }
+    m4: { time: "Shaam", eat: "Thoda sa: kuttu ya singhare ki roti, poori nahi, saath mein sabzi", test: "Khaane se pehle" }
+    m5: { time: "Shaam ke khaane ke 2 ghante baad", eat: "Paani", test: "Ek baar" }
+    m6: { time: "Sone se pehle", eat: "Paani", test: "Tabiyat theek na lage toh" }
+  limits:
+    title: "Sugar ka number kya kehta hai"
+    low: { when: "70 se neeche", do: "Vrat ya roza khol lein. Chai wale 3 chammach glucose powder ya 6 chammach cheeni paani mein gholkar piyein. 15 minute baad phir naapein.", again: "Phir bhi 70 se neeche: utna hi dobara lein aur humein call karein. Hum band hon, toh {emergency} ya {ambulance} par call karein.", never: "Bahut neend mein hon, ya nigal na paayein: munh se kuch na dein. {emergency} ya {ambulance} par call karein." }
+    near: { when: "70 se 90", do: "Ek ghante ke andar phir naapein" }
+    morning: { when: "250 ya zyada", do: "Subah uthte hi: usi din aayein" }
+    high: { when: "300 se upar", do: "Vrat ya roza khol lein, paani piyein aur aaj hi aayein. Hum band hon, toh hospital jaayein." }
+    unwell: { when: "Kapkapi, pasina, behki-behki baatein, bahut pyaas ya ji machalna", do: "Vrat ya roza khol lein, number chahe jo ho" }
+
+come:
+  c1: "Pehle vrat ya roze se lagbhag 6 hafte pehle, chahe pichhla saal theek gaya ho."
+  c2: "Usi din, agar vrat ya roza beech mein kholna pada, ya subah ki reading 250 ya usse zyada aayi."
+  c3: "Aakhri vrat ya roze ke 2 hafte ke andar, yeh dekhne ke liye ki roz wali dose ab bhi theek hai."
+
+now:
+  n1: "Bahut zyada neend, behki-behki baatein, behoshi, ya kapkapi jo cheeni lene se na ruke: {emergency} ya {ambulance} par call karein. Jo nigal na paaye, use munh se kuch na dein."
+  n2: "Sugar zyada ho aur saath mein ulti, pet dard ya tez saans ho: turant hospital jaayein. “Gliflozin” wali goli lete hain, toh reading theek dikhe tab bhi jaayein."
+  n3: "Sugar 300 se upar ho aur clinic band ho: hospital jaayein. Subah ka intezaar na karein."

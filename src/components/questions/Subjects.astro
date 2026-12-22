@@ -1,0 +1,153 @@
+---
+/* Subjects — all questions by subject (chunk 12 plan §4.1, §4.2). Laptops with scripts: the right page of the book, one
+   subject at a time. Phones and tablets with scripts: one sheet with the nine subjects as closed rows, each with its picture;
+   one is open at a time, with its first answer. Without scripts everything stands open, one subject after another.
+   Every question is a native <details>; "/questions#cost" opens its answer, "/questions#g-fees" its subject. Which subject
+   stands there before the script has run is decided by CSS alone (the address's own; else the first on laptops, none on
+   phones), so nothing jumps. Behaviour: questions.ts. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { AskGroup } from './book.ts';
+import { shownRoles } from '../../lib/switches.ts';
+import type { NumberLink } from './numbers.ts';
+import Accordion from '../ui/Accordion.astro';
+import Icon from '../ui/Icon.astro';
+import StatusCapsule from '../ui/StatusCapsule.astro';
+import DoctorLine from '../parts/DoctorLine.astro';
+import Thing from './Thing.astro';
+
+interface Props {
+  site: SiteState;
+  groups: AskGroup[];
+  numbers: NumberLink[];
+}
+const { site, groups, numbers } = Astro.props;
+const first = groups[0]?.questions[0]?.id;
+/* the doctor whose subject it is; her words are her own page's, so the line stands once that page does */
+const who = (role: string): boolean => site.has(`doctor:${role}.head.years`);
+/* today's hours, kept current by the page's clock; the weekly words where the clock is off */
+const line = (role: string): string => (site.switches.openNow ? `row:${role}` : `weekly:${role}`);
+---
+<div class="qs" data-ask-subjects>
+  {groups.map((g, i) => {
+    const fees = g.questions.find((q) => q.fees)?.fees;
+    return (
+    <section class:list={['qs-g', i === 0 && 'is-now']} id={`g-${g.id}`} aria-labelledby={`gh-${g.id}`} data-ask-group={g.id}>
+      <header class="qs-head">
+        <Thing thing={g.thing} size={64} phone={48} eager={i < 4} class="qs-thing" />
+        <h2 class="qs-h" id={`gh-${g.id}`} tabindex="-1">
+          <span class="qs-name" data-ask-name>{g.name}</span>
+          <button type="button" class="qs-fold" aria-expanded="false" aria-controls={`gb-${g.id}`} data-ask-fold>{g.name}<Icon name="chevron-down" /></button>
+        </h2>
+      </header>
+      <div class="qs-body" id={`gb-${g.id}`} data-ask-body>
+      <Accordion items={g.questions.map((q) => ({ ...q, a: q.fees ? '' : q.a, anchor: q.id }))} open={first && i === 0 ? [first] : []} numbers={numbers}>
+        {g.questions.some((q) => q.id === 'timings') && (
+          <div class="qs-clocks" slot="after-timings">{shownRoles(site).map((role) => <span class="qs-clock">{!site.switches.openNow && <b>{site.practice.doctors.find((d) => d.role === role)!.name.short[site.lang]}</b>}<StatusCapsule site={site} line={line(role)} /></span>)}</div>
+        )}
+        {fees && (
+          <Fragment slot="after-cost">
+            <table class="qs-fees">
+              <thead><tr><td></td><th scope="col">{site.t('ask:fees.clinic')}</th>{fees.video && <th scope="col">{site.t('ask:fees.video')}</th>}</tr></thead>
+              <tbody>{fees.rows.map((d) => <tr><th scope="row">{d.doctor}</th><td>{d.clinic}</td>{fees.video && <td>{d.video}</td>}</tr>)}</tbody>
+            </table>
+            <p>{fees.rest}</p>
+          </Fragment>
+        )}
+      </Accordion>
+      {g.who && who(g.who) && <DoctorLine site={site} role={g.who} class="qs-who" />}
+      </div>
+    </section>
+    );
+  })}
+</div>
+
+<style is:global>
+  .qs-head { display: flex; align-items: center; gap: 16px; padding-inline: 4px; }
+  .qs-h { margin: 0; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: var(--wght-head); line-height: 1.18; letter-spacing: var(--tracking-head); text-wrap: balance; outline: none; }
+  .qs-h:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+  .qs-clock { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-ui); }
+  .qs-clock b { font-weight: 650; color: var(--ink); }
+  .qs-clocks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+  /* the fees: a table that is read across, on its own pale ground */
+  .qs-fees { width: 100%; max-width: 30rem; margin: 2px 0 16px; border-collapse: separate; border-spacing: 0; border-radius: 18px; background: color-mix(in srgb, var(--ground) 82%, transparent); box-shadow: inset 0 0 0 1px var(--divider); color: var(--ink); font-size: var(--fs-body); line-height: 1.3; }
+  @supports (corner-shape: squircle) { .qs-fees { corner-shape: squircle; border-radius: 30px; } }
+  [data-theme="night"] .qs-fees { background: rgb(255 255 255 / 0.05); }
+  .qs-fees :is(th, td) { padding: 7px 0 7px 12px; text-align: end; white-space: nowrap; }
+  html[data-text-size="large"] .qs-fees thead th { white-space: normal; }
+  .qs-fees :is(th, td):first-child { padding-left: 18px; text-align: start; }
+  .qs-fees :is(th, td):last-child { padding-right: 18px; }
+  .qs-fees thead :is(th, td) { padding-top: 14px; padding-bottom: 4px; font-size: var(--fs-small); font-weight: 500; color: var(--ink-soft); }
+  .qs-fees tbody th { font-weight: 600; white-space: nowrap; }
+  .qs-fees tbody td { font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+  .qs-fees tbody tr:last-child > * { padding-bottom: 15px; }
+  .qs-who { margin-top: 24px; padding: 18px 20px; border-radius: 18px; background: color-mix(in srgb, var(--ground) 82%, transparent); box-shadow: inset 0 0 0 1px var(--divider); }
+  [data-theme="night"] .qs-who { background: rgb(255 255 255 / 0.04); }
+  html:not([data-js="on"]) .qs-g:has(.qs-who) ~ .qs-g .qs-who { display: none; }   /* without scripts every subject stands open: her line once */
+  .qs-fold { display: none; }
+  /* the book's rows: the answer opens with its height where the browser can do it */
+  .qd .va-acc { interpolate-size: allow-keywords; }
+  /* an answer that comes with its page (the first one, a chosen subject's, a search's best) is there at once; only one that is
+     opened by hand fades in */
+  html .qs-g:nth-of-type(1) .va-q:first-child > .va-q-a, html .qd .va-q[data-with] > .va-q-a { animation: none; }
+  .qs .va-q-a { scroll-margin-top: 180px; }   /* the browser's own jump to an answer shows its question too */
+  /* arriving by a link: the row's ground warms once */
+  .va-q.is-here::before { content: ''; position: absolute; z-index: -1; inset: 0 -14px; border-radius: 16px; background: #F4E7C5; opacity: 0; animation: qs-here 1400ms var(--ease-out); }
+  [data-theme="night"] .va-q.is-here::before { background: rgb(214 172 84 / 0.26); }
+  .qs-g .va-q { isolation: isolate; }
+  @keyframes qs-here { 0% { opacity: 0; } 18%, 45% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* ---------- laptops with scripts: one subject at a time ---------- */
+  @media (min-width: 1100px) {
+    .qs-g + .qs-g { margin-top: 56px; }
+    .qs-head { margin-bottom: 18px; }
+    .qs-g .va-q:first-child { border-top-color: transparent; }
+    html[data-js="on"] .qs-g { margin-top: 0; }
+    html[data-js="on"] .qs:not([data-set]):not(:has(:target)) .qs-g:not(.is-now),
+    html[data-js="on"] .qs:not([data-set]):has(:target) .qs-g:not(:target):not(:has(:target)),
+    html[data-js="on"] .qs[data-set] .qs-g:not(.is-now) { content-visibility: hidden; height: 0; margin: 0; overflow: hidden; }
+    html[data-motion="full"] .qs-g.is-turned .va-acc, html[data-motion="full"] .qs-g.is-turned .qs-head { animation: qs-turn 200ms var(--ease-out); }
+    @keyframes qs-turn { from { opacity: 0; transform: translateX(8px); } }
+  }
+
+  /* ---------- phones and tablets: one sheet, nine closed rows ---------- */
+  @media (max-width: 1099px) {
+    .qs { overflow-anchor: none; padding: 10px 12px; border-radius: var(--r-xl); background-color: var(--page); background-image: var(--page-face); box-shadow: var(--page-sh); }
+    @supports (corner-shape: squircle) { .qs { corner-shape: squircle; border-radius: 44px; } }
+    .qs .va-q-a { scroll-margin-top: 240px; }   /* the script's own place is a little further down: going up would call the header back over it */
+    .qs-g, .qs-g .va-q { scroll-margin-top: 14px; }   /* under the box: the page itself keeps 68 px free on phones, 88 px on tablets */
+    .qs-head { position: relative; isolation: isolate; gap: 14px; min-height: 64px; padding: 6px 12px 6px 10px; }
+    .qs-h { flex: 1; min-width: 0; font-size: var(--fs-h3); line-height: 1.24; }
+    /* the chosen subject's pale blue face, the same as beside the laptop's page */
+    .qs-head::before { content: ''; position: absolute; z-index: -1; inset: 2px 0; border-radius: 16px; background: var(--vein-tint); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px color-mix(in srgb, var(--vein) 14%, transparent), 0 1px 2px rgb(13 21 38 / 0.10); opacity: 0; }
+    @supports (corner-shape: squircle) { .qs-head::before { corner-shape: squircle; border-radius: 28px; } }
+    [data-theme="night"] .qs-head::before { background: #4A5B95; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 1px 2px rgb(0 0 0 / 0.4); }
+    html[data-motion="full"] .qs-head::before { transition: opacity 160ms var(--ease-out); }
+    .qs-body { padding: 2px 10px 18px; }
+    .qs-body[hidden] { padding: 0; }
+    .qs-g:last-child .qs-body:not([hidden]) { padding-bottom: 8px; }
+    .qs-g .va-q:first-child { border-top-color: transparent; }
+    .qs-g .va-q:last-child { border-bottom-color: transparent; }
+    .qs-who { margin-top: 8px; }
+
+    html[data-js="on"] .qs-name { display: none; }
+    html[data-js="on"] .qs-fold { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; text-wrap: balance; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .qs-fold::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }   /* the whole row is the button */
+    .qs-fold .ico { flex: none; color: var(--vein); }
+    html[data-motion="full"] .qs-fold .ico { transition: rotate 220ms var(--ease-out); }
+    .qs-fold:focus-visible { outline: none; }
+    .qs-fold:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: -2px; }
+    .qs-head:active::before { opacity: 0.6; }
+    .qs-g[data-open] .qs-head::before, html[data-js="on"] .qs:not([data-set]) .qs-g:is(:target, :has(:target)) .qs-head::before { opacity: 1; }
+    .qs-g[data-open] .qs-fold .ico { rotate: 180deg; }
+    /* closed until the script or the address opens one */
+    html[data-js="on"] .qs:not([data-set]) .qs-g:not(:target):not(:has(:target)) .qs-body { display: none; }
+    html[data-motion="full"] .qs-g.is-turned .qs-body { animation: qs-drop 220ms var(--ease-out); }
+    @keyframes qs-drop { from { opacity: 0; transform: translateY(-8px); } }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) {
+    .qs { padding: 14px 20px; }
+    .qs-head { gap: 20px; padding-inline: 18px 16px; }
+    .qs-body { padding-inline: 18px; }
+    .qs-g, .qs-g .va-q { scroll-margin-top: calc(var(--header-h) - 14px); }
+  }
+</style>

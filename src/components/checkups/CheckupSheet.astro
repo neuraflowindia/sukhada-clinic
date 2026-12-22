@@ -1,0 +1,187 @@
+---
+/* CheckupSheet — the paper under the tray (chunk 16 plan §5.2, §5.3): for the chosen check-up its name, its doctor, its price and Book;
+   what is in it, each line with the thing that does it; and what to know before coming. Under that, for all of them, what
+   follows afterwards. One sheet per check-up lies in the page; the choice shows one (data-for, CheckupHead).
+   Every line has a thing of its own beside it, never a letter (fit review, 22 December 2026).
+   Under the paper: the way for somebody who is not well, and beside it the call for an emergency.
+   Switches: `fees` (no price: "we tell you before any test"), `booking` and `booking.note` (bookWay in lib/checkups.ts),
+   `vaccines`, `homeCollection`, the message channels (the report is sent, or collected). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { bookControl, doctorName, messageChannelsPhrase, telHref } from '../../lib/switches.ts';
+import { bookWay, type Checkup } from '../../lib/checkups.ts';
+import DoctorLine from '../parts/DoctorLine.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Thing from './Thing.astro';
+import '../../styles/danger.css';
+
+interface Props {
+  site: SiteState;
+  list: Checkup[];
+}
+const { site, list } = Astro.props;
+const s = site.switches;
+const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+const PREPARE = { minutes: 'clock', eat: 'meal', clothes: 'user', bring: 'report', days: 'calendar', before: 'info', never: 'info', attendant: 'users', come: 'users', hpv: 'rupee', repeat: 'report' } as const;
+const reported = messageChannelsPhrase(site) ? 'report' : 'reportCollect';
+const step = (id: string, vars = {}) => ({ name: site.t(`checkups:sheet.steps.${id}.t`), line: site.t(`checkups:sheet.steps.${id}.d`, vars) });
+const atHome = s.homeCollection ? site.rich('checkups:sheet.atHome') : null;
+const visit = bookControl(site);
+const e = site.practice.emergency;
+const unwell = visit ? site.rich(`checkups:sheet.${{ book: 'unwell', call: 'unwellCall', whatsapp: 'unwellWhatsapp' }[visit.kind as 'book']}`) : null;
+---
+<div class="cs" data-cs>
+  {list.map((c, i) => {
+    const way = bookWay(site, c);
+    return (
+      <article class:list={['cs-one', c.prepare.length > 6 && 'cs-one--long']} data-for={i + 1} aria-labelledby={`cs-${c.id}`}>
+        <header class="cs-head">
+          <div class="cs-who">
+            <h2 class="cs-name" id={`cs-${c.id}`}>{c.name}</h2>
+            <DoctorLine site={site} role={c.doctor} class="cs-doctor" />
+          </div>
+          <div class="cs-cost">
+            {c.price ? <p class="cs-price"><b>{c.price}</b><span>{c.split}</span></p> : <p class="cs-noprice">{site.t('checkups:sheet.noPrice')}</p>}
+            {way && <Button href={way.href} label={way.label} icon={icons[way.kind]} class="cs-book" target={way.kind === 'whatsapp' ? '_blank' : undefined} rel={way.kind === 'whatsapp' ? 'noopener' : undefined}
+              data-book={way.kind === 'book' ? c.doctor : undefined} data-book-for={way.kind === 'book' && c.forOther ? 'other' : undefined} data-book-checkup={way.kind === 'book' ? c.id : undefined} />}
+            {way?.say && <p class="cs-say">{way.say}</p>}
+          </div>
+        </header>
+        <div class="cs-body">
+          <div class="cs-holds">
+            <h3 class="va-sr">{site.t('checkups:sheet.holds')}</h3>
+            <ul class="cs-rows" role="list">
+              {c.rows.map((r) => (
+                <li data-things={r.things.join(' ')}>
+                  <span class="cs-thing" aria-hidden="true"><Thing name={r.things[0]!} sizes="60px" /></span>
+                  <span class="cs-line"><b>{r.name}</b><span>{r.line.map((x) => (x.key ? <a class="va-link" href="#vaccines">{x.text}</a> : x.text))}</span></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="cs-before">
+            <h3>{site.t('checkups:sheet.prepare')}</h3>
+            <ul role="list">{c.prepare.map((p) => <li><Icon name={PREPARE[p.id as keyof typeof PREPARE]} size="sm" /><span>{p.text}</span></li>)}</ul>
+          </div>
+        </div>
+      </article>
+    );
+  })}
+  <div class="cs-after">
+    <h3>{site.t('checkups:sheet.after')}</h3>
+    <ol role="list">
+      {[step(reported)].map((x) => <li><b>{x.name}</b><span>{x.line}</span></li>)}
+      <li>
+        <b>{site.t('checkups:sheet.steps.explained.t')}</b>
+        {list.map((c, i) => <span data-for={i + 1}>{step(s.fees ? 'explained' : 'explainedNoFee', { doctor: doctorName(site, c.doctor) }).line}</span>)}
+      </li>
+      {[step('plan')].map((x) => <li><b>{x.name}</b><span>{x.line}</span></li>)}
+    </ol>
+    {atHome && <p class="cs-home">{atHome.map((x) => (x.key ? <a class="va-link" href="#home-samples">{x.text}</a> : x.text))}</p>}
+  </div>
+</div>
+<div class="cs-else">
+  {unwell && <p class="cs-unwell">{unwell.map((x) => (x.key ? <a class="va-link" href={visit!.href} data-book={visit!.kind === 'book' ? '' : undefined}>{x.text}</a> : x.text))}</p>}
+  <p class="pc-danger cs-now">
+    <Icon name="alert" size="sm" /><span>{site.t('checkups:sheet.now')}</span>
+    <span class="cs-calls">
+      <a class="pc-call" href={telHref(site, e.general)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency')}</a>
+      <span>{site.rich('checkups:sheet.nowOr').map((x) => (x.key ? <a class="cs-108" href={telHref(site, e.ambulance)} aria-label={site.t('actions.callAmbulance')}>{x.text}</a> : x.text))}</span>
+    </span>
+  </p>
+</div>
+
+<style is:global>
+  .cs { position: relative; border-radius: var(--r-xl); color: var(--ink); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); overflow: clip; }
+  @supports (corner-shape: squircle) { .cs { corner-shape: squircle; border-radius: 46px; } }
+  .cs-one { padding: 20px 18px 24px; }
+  .cs-head { display: grid; gap: 14px; }
+  .cs-name { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h2) * 1.12); line-height: 1.18; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 40; text-wrap: balance; }
+  .cs-doctor { margin-top: 6px; }
+  .cs-price { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
+  .cs-price b { font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h1) * 1.1); line-height: 1.1; letter-spacing: var(--tracking-head); font-variant-numeric: lining-nums; }
+  .cs-price span { font-size: var(--fs-small); font-weight: 500; line-height: 1.35; color: var(--ink-soft); }
+  .cs-noprice { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+  .cs-say { margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
+  .cs-cost { display: grid; gap: 12px; }
+
+  /* what is in it */
+  .cs-body { display: grid; gap: 24px; margin-top: 22px; }
+  .cs-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+  .cs-rows li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .cs-thing { display: grid; place-items: center; width: 56px; height: 56px; }
+  .cs-thing .ckt { width: min(56px, 52px * var(--ratio)); }
+  .cs-line { display: grid; gap: 1px; }
+  .cs-line b { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; }
+  .cs-line span { font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+
+  /* before you come */
+  .cs-before { align-self: start; padding: 18px 18px 20px; border-radius: 20px; background: var(--note-tint); }
+  @supports (corner-shape: squircle) { .cs-before { corner-shape: squircle; border-radius: 34px; } }
+  :is(.cs-before, .cs-after) h3 { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.22; }
+  .cs-before ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 11px; }
+  .cs-before li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+  .cs-before li .ico { margin-top: 0.18em; color: var(--ink-soft); }
+
+  /* afterwards: the same for all */
+  .cs-after { padding: 20px 18px 22px; background: color-mix(in srgb, var(--vein-tint) 62%, var(--paper)); }
+  .cs-after ol { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  .cs-after li { display: grid; gap: 1px; align-content: start; }
+  .cs-after li b { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; }
+  .cs-after li span { font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+  .cs-home { margin: 16px 0 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+  .cs-else { margin-top: 22px; display: grid; gap: 16px; }
+  .cs-unwell { margin: 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+  .cs-now { column-gap: 12px; }
+  .cs-calls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .cs-calls > * { white-space: nowrap; }
+  .cs-108 { position: relative; color: var(--artery-text); font-weight: 750; font-variant-numeric: tabular-nums lining-nums; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
+  :is(.cs-home, .cs-unwell, .cs-line) a { position: relative; white-space: nowrap; }
+  :is(.cs-home, .cs-unwell, .cs-line) a::after, .cs-108::after { content: ''; position: absolute; inset: -12px -6px; /* a finger's width */ }
+  :is(.cs-line span, .cs-before li, .cs-after li span, .cs-home, .cs-unwell):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  :is(.cs-line b, .cs-after li b, .cs-name):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
+
+  @media (max-width: 720px) {
+    .cs { margin-top: 14px; }
+    /* name, price and Book come first: they share the screen with the four answers and the tray */
+    .cs-one { padding-top: 17px; }
+    .cs-head { gap: 0; }
+    .cs-who { display: contents; }
+    .cs-cost { order: 1; margin-top: 7px; }
+    .cs-doctor { order: 2; margin-top: 18px; }
+    .cs-book { justify-self: stretch; }
+    .cs-now { grid-template-columns: auto minmax(0, 1fr); row-gap: 10px; padding: 13px 14px 14px; }
+    .cs-calls { grid-column: 2; }
+  }
+  @media (max-width: 389px) { .cs-one, .cs-after { padding-inline: 16px; } }
+  @media (min-width: 721px) {
+    .cs { margin-top: 26px; }
+    .cs-one { padding: 28px 34px 32px; }
+    .cs-head { grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: start; }
+    .cs-name { font-size: var(--fs-h1); line-height: 1.12; }
+    .cs-cost { justify-items: end; text-align: right; }
+    .cs-price { justify-content: flex-end; gap: 2px 14px; }
+    .cs-price b { order: 2; font-size: var(--fs-h1); }
+    .cs-noprice, .cs-say { max-width: 22em; }
+    .cs-body { margin-top: 28px; }
+    .cs-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+    .cs-rows li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .cs-after { padding: 24px 34px 28px; }
+    .cs-after ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+    .cs-else { margin-top: 28px; }
+    .cs-now { padding: 10px 14px 10px 18px; }
+  }
+  @media (min-width: 1100px) {
+    .cs, .cs-else { grid-column: 1 / -1; }
+    /* side by side while there is room for both */
+    .cs-else { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 48px; padding-inline: 34px 0; }
+    .cs-unwell { flex: 1 1 16em; }
+    .cs-else .cs-now > .ico { align-self: center; margin-top: 0; /* one line beside the button */ }
+    .cs-body { grid-template-columns: minmax(0, 1fr) minmax(0, 0.46fr); gap: 40px; }
+    .cs-before { padding: 22px 24px 26px; }
+    /* much to know beforehand: it lies under the rows, its heading in the first of its places */
+    .cs-one--long .cs-body { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .cs-one--long .cs-before { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 32px; padding: 24px 28px; }
+    .cs-one--long .cs-before ul { display: contents; }
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+/* Elsewhere — the last card, for whoever did not find their sign: the other reasons to go now, and beside them the answer for
+   whoever still cannot tell. One of four answers stands there:
+     open    the clinic is open and takes calls: call us, we tell you where to go
+     closed  do not wait for us: a hospital, or 112 or 108
+     both    the practice keeps its open-now line off: both answers in one, both buttons
+     noCall  the clinic takes no calls: a hospital, or 112 or 108
+   The server chooses from the clock; the browser turns `open` and `closed` over at the right minute (client.ts, [data-em-open]).
+   Below, on its own quiet panel: danger to life first, then someone to talk to. */
+import Button from '../ui/Button.astro';
+import StatusCapsule from '../ui/StatusCapsule.astro';
+import Say from './Say.astro';
+import { telHref } from '../../lib/switches.ts';
+import { DESPAIR_ID, hospitalHref, OTHER_ID, OTHER_LINES } from './signs.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const { talkLine } = site.practice.emergency;
+const s = site.switches;
+const live = s.openNow !== false && site.clock.live;
+const states = !s.call ? ['noCall'] : live ? ['open', 'closed'] : ['both'];
+const now = !s.call ? 'noCall' : live ? (site.clock.open ? 'open' : 'closed') : 'both';
+const phone = site.practice.clinic.phone;
+const other = site.rich('emergency:other.title');
+const despair = site.rich('emergency:despair.title');
+---
+<section class="va-section va-band band--porcelain em-else" aria-labelledby="em-other">
+  <div class="em-in">
+    <div class="em-sign em-other" id={OTHER_ID}>
+      <div>
+        <h2 class="t-h1 em-h" id="em-other">{other.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+        <p class="em-see"><Say site={site} k="other.go" /></p>
+        <ul class="em-list">{OTHER_LINES.map((k) => <li>{site.t(`emergency:other.${k}`)}</li>)}</ul>
+      </div>
+      {states.map((state) => (
+        <div class="em-answer" data-em-open={state === 'open' ? 'true' : state === 'closed' ? 'false' : undefined} hidden={state !== now}>
+          <p><Say site={site} k={`other.${state}`} asked /></p>
+          {(state === 'open' || state === 'both') && (
+            <div class="em-clinic">
+              <Button href={telHref(site)} icon="phone" label={site.t('actions.callClinic')} aria-label={`${site.t('actions.callClinic')}, ${phone.display}`} />
+              <span class="em-phone" aria-hidden="true">{phone.display}</span>
+              {state === 'open' && <StatusCapsule site={site} variant="inline" />}
+            </div>
+          )}
+          {state !== 'open' && <Button href={hospitalHref(site)} kind={state === 'both' ? 'quiet' : 'primary'} icon="map-pin" label={site.t('emergency:head.hospital')} target="_blank" rel="noopener" />}
+        </div>
+      ))}
+    </div>
+    <div class="em-talk" id={DESPAIR_ID}>
+      <div>
+        <h2 class="t-h2" id="em-despair">{despair.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+        <p class="em-see"><Say site={site} k="despair.now" /></p>
+      </div>
+      <div>
+        <p>{site.t('emergency:despair.talk')}</p>
+        <a class="em-line" href={telHref(site, talkLine)}>{talkLine}</a>
+      </div>
+      <p class="em-near">{site.t('emergency:despair.someone')}</p>
+    </div>
+  </div>
+</section>

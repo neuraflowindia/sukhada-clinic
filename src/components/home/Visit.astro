@@ -46,7 +46,7 @@ const steps = [
 ] as const;
 
 const checkUps = checkUpsTitle(site);
-const checkUpsLabel = checkUps === null ? null : s.packages ? site.t('home:visit.checkUpsLink') : checkUps;
+const checkUpsLabel = checkUps === null ? null : s.packages ? site.t(s.fees ? 'home:visit.checkUpsLink' : 'home:visit.checkUpsLinkNoPrices') : checkUps;
 const title = site.rich('home:visit.title');
 
 /* The journey line: the middle line of the cord, stroked in CSS. Its box is 1000 units wide (stretched to the row) and

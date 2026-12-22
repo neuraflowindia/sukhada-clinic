@@ -21,6 +21,7 @@ import '../styles/backgrounds.css';
 import '../styles/motion.css';
 import '../styles/i18n.css';
 import { isHosted, inertScript } from '../lib/hosted.ts';
+import { plain } from '../lib/i18n.ts';
 
 type Lang = 'en' | 'hinglish' | 'hi';
 interface OpenGraph {
@@ -52,7 +53,7 @@ const { lang, title, description, theme, seo } = Astro.props;
 const htmlLang = lang === 'hi' ? 'hi' : lang === 'hinglish' ? 'hi-Latn' : 'en-IN';
 const jsonLd = seo?.jsonLd ? (Array.isArray(seo.jsonLd) ? seo.jsonLd : [seo.jsonLd]) : [];
 /* JSON inside <script>: "<" escaped so no text in the data can close the tag */
-const ldText = (o: object): string => JSON.stringify(o).replace(/</g, '\\u003c');
+const ldText = (o: object): string => plain(JSON.stringify(o)).replace(/</g, '\\u003c');
 const og = seo?.og;
 /* The hosted copy (lib/hosted.ts): not listed by search engines; contact links do nothing when pressed. */
 const hosted = isHosted();
@@ -75,25 +76,27 @@ const firstPaint = `(function(){var d=document.documentElement,n=navigator,m=win
     <link rel="expect" href="#sf-head" blocking="render" />
     {hosted && <meta name="robots" content="noindex, nofollow" />}
     {hosted && <script is:inline set:html={inertScript} />}
-    <title>{title}</title>
+    <title>{plain(title)}</title>
     {/* the clinic's mark (ui Mark component; rasters made by scripts/make-favicons.mjs) */}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    {description && <meta name="description" content={description} />}
+    {description && <meta name="description" content={plain(description)} />}
     {seo?.canonical && <link rel="canonical" href={seo.canonical} />}
     {seo?.alternates?.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
     {/* the first screen's faces, per language (fix round 1, P2/P3/P5): English and Hinglish preload the headline's
         serif and the body face (Atkinson, 13 KB), so the hero's lines are set in their own fonts from the first frame and
         never re-wrap (the 0.113 layout shift). The italic (44 KB) is not preloaded: no first screen has an italic word, and
-        it would hold back the figure, the page's largest paint; Hindi preloads its Devanagari headline serif
+        it would hold back the figure, the page's largest paint; Hindi preloads its Devanagari headline serif and text face
+        (the text face too since 22 December 2026: first paint half a second sooner)
         and the two small Latin faces its first screen sets (Atkinson for Latin words, the digits face for times:
         18 KB together), so today's line never re-wraps when they arrive; Hindi has no italic, and i18n.css keeps every
         Hindi page upright, so /hi never downloads the Latin italic. Everything else loads when first used. */}
     {lang !== 'hi' && <link rel="preload" href="/fonts/source-serif-4-roman-latin-core.woff2" as="font" type="font/woff2" crossorigin />}
     {lang !== 'hi' && <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-core.woff2" as="font" type="font/woff2" crossorigin />}
     {lang === 'hi' && <link rel="preload" href="/fonts/noto-serif-devanagari.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang === 'hi' && <link rel="preload" href="/fonts/noto-sans-devanagari.woff2" as="font" type="font/woff2" crossorigin />}
     {lang === 'hi' && <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-core.woff2" as="font" type="font/woff2" crossorigin />}
     {lang === 'hi' && <link rel="preload" href="/fonts/source-sans-3-digits.woff2" as="font" type="font/woff2" crossorigin />}
     {lang === 'hi' && <link rel="stylesheet" href="/fonts/fonts-hi.css" />}
@@ -101,8 +104,8 @@ const firstPaint = `(function(){var d=document.documentElement,n=navigator,m=win
     {og && (
       <>
         <meta property="og:type" content={og.type ?? 'website'} />
-        <meta property="og:title" content={og.title} />
-        <meta property="og:description" content={og.description} />
+        <meta property="og:title" content={plain(og.title)} />
+        <meta property="og:description" content={plain(og.description)} />
         <meta property="og:image" content={og.image} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -112,8 +115,8 @@ const firstPaint = `(function(){var d=document.documentElement,n=navigator,m=win
         {og.url && <meta property="og:url" content={og.url} />}
         {og.siteName && <meta property="og:site_name" content={og.siteName} />}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={og.title} />
-        <meta name="twitter:description" content={og.description} />
+        <meta name="twitter:title" content={plain(og.title)} />
+        <meta name="twitter:description" content={plain(og.description)} />
         <meta name="twitter:image" content={og.image} />
         {og.imageAlt && <meta name="twitter:image:alt" content={og.imageAlt} />}
       </>

@@ -21,6 +21,12 @@ general:
   contents:
     # the list's accessible name; the phone bar's button
     label: "Problems on this page"
+  # said once, above the first problem: what is true at every visit
+  every:
+    title: "At every visit"
+    e1: "Bring every medicine you take: he checks them all."
+    e2: "You hear the price before any test."
+    e3: "You leave with the next step written down."
   chapters:
     number: "A number on your report"
     week: "It started this week"
@@ -48,12 +54,14 @@ general:
     water: "If a doctor has limited your water for your heart or kidneys, keep to that limit."
   problems:
     sugar:
+      # the short line under the name of a closed row (phones)
+      row: "What the number on your report means"
       more: "Most people feel nothing at first, so a report is often the first sign."
       when: "Very thirsty, passing urine often, or losing weight without trying? Come this week, whatever your number."
+      checkup: "The yearly diabetes check-up and its price"
       visit:
         v1: "BP, feet and kidneys checked, not only sugar."
         v2: "A food and medicine plan you can follow at home."
-        v3: "The date of your next test."
       chart:
         title: "What does your sugar number mean?"
         field: "Your number"
@@ -66,19 +74,19 @@ general:
         borderline: "Borderline"
         diabetes: "Diabetes range"
         veryHigh: "Very high"
-        lowDo: "If this is now: 3 teaspoons of sugar in water, check again in 15 minutes, then eat. Too drowsy to swallow: nothing by mouth. {call}"
+        lowDo: "If this is now: 3 teaspoons of glucose powder, or 6 of sugar, in water. Check again in 15 minutes: still low, once more; then eat. Too drowsy to swallow: nothing by mouth. {call}"
         inRangeDo: "Test again in a year."
         borderlineDo: "Come within a month. Food and walking matter most now."
         diabetesDo: "One report is not the last word. Come this week and bring it."
         veryHighDo: "With vomiting, drowsiness or fast breathing: {call} Otherwise come today; if we are closed, go to a hospital."
         adults: "For adults who are not pregnant. Pregnant? Call us with your reading."
     heart:
+      row: "What your reading means, and when it is urgent"
       more: "One high reading is not an illness; a few readings on different days tell the truth."
       when: "Breathless on walking, swollen feet or an uneven heartbeat? Come this week, whatever your reading."
       visit:
-        v1: "BP in both arms, and an ECG at the clinic."
-        v2: "Blood tests for cholesterol, sugar and kidneys, sent to the laboratory."
-        v3: "If you need an echo or a treadmill test, {physician} sends you to a heart specialist."
+        v1: "BP in both arms and an ECG here; blood tests for cholesterol, sugar and kidneys."
+        v2: "If you need an echo or a treadmill test, {physician} sends you to a heart specialist."
       chart:
         title: "What does your BP reading mean?"
         field: "Your reading"
@@ -102,10 +110,10 @@ general:
         m3: "Take two readings, one minute apart, and write both down."
         m4: "At home, 135/85 already counts as high."
     thyroid:
+      row: "TSH high or low, and what comes next"
       visit:
-        v1: "Your neck and your pulse examined."
-        v2: "TSH and T4, sent to the laboratory."
-        v3: "A repeat test about six weeks after a medicine starts or changes."
+        v1: "Your neck and your pulse examined; TSH and T4 sent to the laboratory."
+        v2: "A repeat test about six weeks after a medicine starts or changes."
       chart:
         title: "What does your TSH mean?"
         high: "TSH high"
@@ -117,6 +125,7 @@ general:
         range: "Every laboratory prints its own range beside the number. A T4 test confirms what the TSH suggests."
         pregnant: "Pregnant or trying for a baby? The range is different: call us."
     fever:
+      row: "Stay home, come to us or go to hospital"
       more: "By mouth, 100.4 °F or more is a fever; under the arm, 99 °F."
       visit:
         v1: "Which fever it is: a blood count, and tests for dengue, malaria or typhoid when they fit."
@@ -126,14 +135,15 @@ general:
       clinicMore: "Come today, too, if it reaches 103 °F."
       hospitalMore: "Fever just gone, but feeling worse, vomiting or bleeding: go now."
     lungs:
+      row: "Cough, wheezing, breathlessness"
       visit:
-        v1: "Your chest, and the oxygen in your blood with a clip on the finger."
+        v1: "Your chest, the oxygen in your blood with a clip on the finger, and how to use an inhaler if you need one."
         v2: "A chest X-ray, or a sputum test for TB when a cough has lasted two weeks."
-        v3: "How to use an inhaler properly, if you need one."
       home1: "Rest, warm drinks, and no smoke in the house."
       home2: "Keep using your inhaler as you were shown."
       hospitalMore: "Coughing up blood while we are closed: go now."
     kidneys:
+      row: "Burning, stones, swollen feet"
       visit:
         v1: "A urine test and a kidney blood test, sent to the laboratory."
         v2: "An ultrasound when needed."
@@ -143,6 +153,7 @@ general:
       clinicMore: "A high creatinine on your report: come this week."
       hospitalMore: "Fever with back pain while we are closed: go now."
     stomach:
+      row: "Burning, gas, pain after meals"
       notes:
         title: "What often sets it off"
         n1: "Late, heavy dinners"
@@ -154,6 +165,7 @@ general:
         v1: "Every medicine you take: some of them hurt the stomach."
         v2: "A test for infection, or a camera test, only when needed."
     tiredness:
+      row: "The blood tests that find the reason"
       notes:
         title: "What a blood test can show"
         n1: "Low iron"
@@ -164,6 +176,7 @@ general:
         v1: "Sleep, mood, food and medicines first."
         v2: "Then only the tests that fit."
     olderParent:
+      row: "Nine checks in one visit"
       list:
         title: "One visit, nine checks"
         c1: "BP, sitting and standing"
@@ -175,9 +188,9 @@ general:
         c7: "Weight"
         c8: "Mood and sleep"
         c9: "Every medicine"
+      checkup: "The older parent’s check-up and its price"
       visit:
         v1: "One clear list of medicines, with duplicates removed."
-        v2: "The date of the next check-up."
       book: "Book for your parent"
   also:
     title: "Also *ask us* about"
@@ -191,3 +204,311 @@ general:
     a8: "Medicines you may no longer need"
   # shown only when care.yaml gives the door an `approved` date: the doctor has read and approved every line of the page
   approved: "Read and approved by {physician.full} on {date}."
+
+women:
+  meta:
+    title: "Women’s health in {area}, {city} · {gynaecologist.full}"
+    description: "Periods, pregnancy, PCOS, white discharge and more: what is usual, when to book and when to go to hospital. {gynaecologist.full}, {clinic}, {city}."
+  head:
+    title: "Women’s *health*"
+    private: "Married or not. Private. A woman attendant in the room."
+    fee: "{fee} at the clinic"
+    videoFee: "{fee} by video"
+    # the picture's three links, for screen readers
+    toWheel: "Pregnancy wheel: go to Pregnancy"
+    toCalendar: "Calendar: go to Periods"
+    toMonitor: "BP monitor: go to Sugar or BP in pregnancy"
+    # what the instruments show once they wake (hidden from screen readers): the number stands above the word
+    weeksWord: "weeks"
+    daysWord: "{n} days"
+  contents:
+    label: "On this page"
+  # said once, above the first problem: what is true at every visit
+  every:
+    title: "At every visit"
+    e1: "You are examined only after your yes."
+    e2: "A woman attendant is in the room."
+    e3: "At the desk, say only that you have come to see {gynaecologist}. Nobody asks why."
+  chapters:
+    month: "Every month"
+    nine: "Nine months, and before"
+    years: "Through the years"
+  visit: "At your visit"
+  when: "When to come"
+  chart:
+    yours: "{number}: {band}."
+    check: "Please check the number."
+    treated: "Already on treatment? Your own target may be different: ask {gynaecologist}."
+    or: "or"
+    and: "and"
+    under: "under {n}"
+    range: "{a} to {b}"
+    from: "{n} or more"
+  problems:
+    # ---------- Every month
+    periods:
+      # the short line under the name of a closed row (phones)
+      row: "Heavy, painful, late or missed"
+      when: "Pain that stops your day, or a change that worries you: come this week, with the dates of your last few periods."
+      # the numbers come from src/data/women-bands.ts
+      check:
+        title: "Is my period in the usual range?"
+        usual: "usual"
+        gap: "From the first day of one period to the first day of the next"
+        gapShort: "Less than {n} days"
+        gapUsual: "{a} to {b} days"
+        gapLong: "More than {n} days"
+        gapNone: "None for {n} months"
+        days: "Days of bleeding"
+        daysUsual: "Up to {n} days"
+        daysLong: "{n} days or more"
+        daysBetween: "Also between periods"
+        pad: "On the heaviest day, a pad is full in"
+        padUsual: "{n} hours or more"
+        padFast: "{a} to {b} hours"
+        padHour: "1 hour, again and again"
+        # the timing in small words under every answer
+        atBook: "book a visit"
+        atTest: "test, then book"
+        atWeek: "this week"
+        atHospital: "hospital now"
+        # the answer: what to do (the most urgent choice decides), then why
+        doUsual: "This is the usual range."
+        doBook: "Book a visit, on a day that suits you."
+        doTest: "Do a pregnancy test, then book."
+        doWeek: "Come this week."
+        doHospital: "Go to hospital now."
+        whyUsual: "Nothing to do, unless your periods stop you from living your day."
+        whyShort: "Periods this close together can leave you low on iron."
+        whyLong: "Long gaps are common in the first years of periods and near menopause. At other ages, let us look."
+        whyNone: "No period for so long needs a look, even when the test says no."
+        whyTest: "No period for {n} months: do a pregnancy test first."
+        whyDays: "More than {n} days is longer than usual."
+        whyBetween: "Bleeding between periods, or after sex, needs a look."
+        whyFast: "This is heavy bleeding. We test for low iron too."
+        whyHour: "Bleeding this heavy should not wait for the clinic."
+        # her month in dots: what the ringed dot is, under the page
+        first: "First day"
+        pregnant: "Pregnant, or it could be? Any bleeding: go to hospital now."
+        young: "In the first three years of periods, {a} to {b} days is usual. Under 18? Please come with a parent or guardian."
+      visit:
+        v1: "Your dates, your story and a blood test for low iron."
+        v2: "Never had sex? Tell her. She will explain what can be checked from outside, and asks you first."
+    pcos:
+      row: "Late periods, acne, extra hair"
+      more: "Newer reports may call it PMOS."
+      notes:
+        title: "What you may notice"
+        n1: "Periods far apart, or missing"
+        n2: "Hair on the face, or thinning on the head"
+        n3: "Acne that stays"
+        n4: "Weight that is hard to lose"
+      try: "No period for three months? Do a pregnancy test, then book: long gaps should not be left alone."
+      visit:
+        v1: "BP, weight, sugar and cholesterol, not only hormones."
+        v2: "Food, sleep and movement first; a tablet when you need regular periods."
+    discharge:
+      row: "What is usual and what is not"
+      rows:
+        title: "What has changed?"
+        what: "What you see"
+        know: "What it often is"
+        r1: "Clear or white, no itch"
+        r1Know: "Usual. There is more of it mid-month and in pregnancy."
+        r2: "Thick and white like paneer, with itching"
+        r2Know: "Thrush, a common yeast infection. Medicine clears it."
+        r3: "Grey or thin, with a fishy smell"
+        r3Know: "The natural balance has changed. It is not a sign of being unclean."
+        r4: "Yellow, green or frothy"
+        r4Know: "It may be an infection passed in sex. Your partner is treated too, or it comes back."
+        r5: "Pink or brown, not in your period"
+        r5Know: "Come this week. If you are pregnant, go to hospital now."
+      visit:
+        v1: "A swab or urine test when needed, and sugar if it keeps coming back."
+    # ---------- Nine months, and before
+    tryingForBaby:
+      row: "What helps, and when to come"
+      notes:
+        title: "What helps from today"
+        n1: "Folic acid every day, before you conceive"
+        n2: "Sex every two or three days, all month"
+        n3: "No tobacco or alcohol, for both of you"
+        n4: "Old reports in one file, his and yours"
+      try: "Over 40, irregular periods, or a past infection or operation? Do not wait: come now."
+      visit:
+        v1: "Your dates, blood tests and a scan; for him, a semen test at the start."
+        v2: "If a fertility centre is the better place, {gynaecologist} tells you early."
+    pregnancy:
+      row: "Your weeks, visits and danger signs"
+      weeks:
+        title: "How many weeks am I, and what comes next?"
+        field: "First day of your last period"
+        day: "Day"
+        month: "Month"
+        # after a day that the chosen month does not have, or that has not come yet
+        dayAgain: "Please pick the day again."
+        private: "This page does not keep your date."
+        unsure: "Not sure of the date, or periods not regular? The first scan tells your weeks."
+        # the table's heads, for screen readers
+        headWeeks: "Weeks"
+        headWhat: "What happens"
+        headDates: "Your dates"
+        # the small word on the row she is in, and on the one after it
+        tagNow: "Now"
+        tagNext: "Next"
+        # the six stops, always printed; their weeks come from src/data/women-bands.ts
+        window: "Weeks {a} to {b}"
+        s1: "First visit"
+        s1What: "BP, and blood tests: group, haemoglobin, sugar, thyroid, infections. An early scan settles the date."
+        s2: "Early screening"
+        s2What: "A scan and a blood test. You choose whether to have them."
+        s3: "The full scan"
+        s3What: "Growth, organs and where the placenta lies."
+        s4: "Sugar again"
+        s4What: "Sugar and haemoglobin; an injection if your blood group is negative. Not felt the baby move by now? Call us the same day; if we are closed, go to a hospital."
+        s5: "Growth and plans"
+        s5What: "BP, growth, and the hospital chosen for the birth."
+        s6: "Every week"
+        s6What: "BP, urine and growth, each week until the birth."
+        # with her date: "12 to 25 January"
+        dates: "{from} to {to}"
+        # the answer; {time} is "9 weeks and 3 days"
+        weeksDays: "{w} weeks and {d} days"
+        weeksDay: "{w} weeks and 1 day"
+        weeksOnly: "{w} weeks"
+        weeksWord: "weeks"
+        early: "It is early to say."
+        earlyNext: "If your period is late, do a home test. If it is positive, come between {from} and {to}."
+        today: "You are {time} today. Due around {due}."
+        now: "Now: {stop}, until {to}."
+        next: "Next: {stop}, {from} to {to}."
+        unseen: "Not seen a doctor yet? Come this week."
+        late: "You are past 41 weeks. Call us today; if we are closed, go to your hospital."
+      visit:
+        v1: "Folic acid, then iron and calcium, and the tetanus and diphtheria injection."
+        v2: "A phone number for the night, for our pregnancy patients."
+    pregnancyNumbers:
+      row: "What your reading means now"
+      chart:
+        title: "What does your BP reading mean now?"
+        field: "Your reading"
+        upper: "Upper number"
+        lower: "Lower number"
+        inRange: "Usual"
+        high: "High in pregnancy"
+        veryHigh: "Very high"
+        inRangeDo: "We measure it again at every visit."
+        highDo: "Call us the same day, even if you feel well. If we are closed, go to a hospital."
+        veryHighDo: "Go to hospital now, even if you feel well. {call}"
+        adults: "For pregnancy, and for six weeks after the birth."
+      measure:
+        title: "Sugar in pregnancy"
+        fasting: "Fasting"
+        after: "2 hours after food"
+        high: "High"
+        highDo: "Two high readings: come this week."
+        low: "Low"
+        lowDo: "3 teaspoons of glucose powder, or 6 of sugar, in water, now. Test again in 15 minutes: better, then eat; still low, the same once more, and call us. Drowsy, or cannot swallow: nothing by mouth. {call}"
+      visit:
+        v1: "Food and walking first; tablets or insulin only if they are not enough."
+        v2: "More checks of your baby’s growth, and a sugar test six weeks after the birth, then every year."
+    # ---------- Through the years
+    familyPlanning:
+      row: "Six methods, side by side"
+      rows:
+        title: "Your choices, side by side"
+        what: "Method"
+        often: "What you do"
+        lasts: "It lasts"
+        know: "Good to know"
+        r1: "Condom"
+        r1Often: "Use one every time"
+        r1Lasts: "That time only"
+        r1Know: "The only one that also protects against infections."
+        r2: "Daily pill"
+        r2Often: "One a day"
+        r2Lasts: "While you take it"
+        r2Know: "Often lighter periods. Not with high BP, a past blood clot, migraine with flashing lights, tobacco (above all after 35), or a baby under 6 months at the breast."
+        r3: "Weekly pill (Chhaya)"
+        r3Often: "Twice a week for 3 months, then weekly"
+        r3Lasts: "While you take it"
+        r3Know: "No hormones. Safe while breastfeeding."
+        r4: "Injection (Antara)"
+        r4Often: "One every 3 months"
+        r4Lasts: "3 months"
+        r4Know: "Periods change or stop. After the last one, a pregnancy can take 7 to 10 months."
+        r5: "Copper-T"
+        r5Often: "Fitted once"
+        r5Lasts: "5 or 10 years"
+        r5Know: "Heavier periods at first. It comes out the day you want."
+        r6: "Permanent operation"
+        r6Often: "Once, for him or for you"
+        r6Lasts: "For life"
+        r6Know: "His is the smaller operation. It counts only after a test at 3 months."
+      # said here instead of the card's line: "come today" stands in the next one
+      when: "Come any time, alone or with your partner."
+      failed: "A method failed, or none was used? Come today. The emergency pill works up to {pill} days after, a Copper-T up to {copper}: the sooner, the better. If we are closed, a chemist gives the pill without a prescription."
+      # shown while the switch `unplanned` is on
+      unplanned: "An unplanned pregnancy can be talked about here in confidence. {gynaecologist} explains every choice the law allows, and from 18 the decision is yours."
+      visit:
+        v1: "BP and your history, to see which methods are safe for you."
+        v2: "The good and the bad of each, and time to think."
+    screening:
+      row: "Which test, at what age"
+      rows:
+        title: "Which test, at what age?"
+        what: "Age"
+        often: "Test"
+        know: "Good to know"
+        r1: "Girls, 9 to 14"
+        r1Often: "HPV vaccine"
+        r1Know: "Protects against most cervical cancer. Free at government centres at 14."
+        r2: "30 to 65"
+        r2Often: "Cervix test"
+        r2Know: "An HPV test every 5 years, or a Pap test every 3. Never had sex? The risk is low, but not zero: ask the doctor."
+        r3: "From 30"
+        r3Often: "Breast check"
+        r3Know: "By the doctor, with a woman attendant beside you."
+        r4: "From 40"
+        r4Often: "Mammogram"
+        r4Know: "When the doctor advises it, at an imaging centre."
+      checkup: "The women’s check-up and its price"
+      visit:
+        v1: "The cervix test takes a few minutes."
+        v2: "What the result means, in plain words, and when the next one is due."
+    menopause:
+      row: "Hot flushes, sleep, mood"
+      notes:
+        title: "What can be treated"
+        n1: "Hot flushes and broken sleep"
+        n2: "Dryness, or pain during sex"
+        n3: "Low mood and forgetting things"
+        n4: "Leaking urine"
+      try: "Walking and lifting light weights keep bones strong. Periods that end before 40 are too early: come and ask."
+      visit:
+        v1: "What hormone treatment can do for you, and its risks."
+        v2: "BP, breasts and bones, and the cervix test if it is due."
+  # ---------- the quiet section: the last line of the two lists of topics, never in a menu or a search; its title names it everywhere
+  loss:
+    title: "After a pregnancy *loss*"
+    sorry: "We are sorry. It is very unlikely that anything you did caused it."
+    body: "Your body"
+    body1: "Bleeding can go on for up to two weeks, and up to four after a later loss. Longer than that: call us. No period after eight weeks: do a pregnancy test and call us."
+    body2: "If your blood group is negative, call us within three days: you may need an injection."
+    body3: "A pad full every hour, fever, fainting or strong pain: go to hospital, or call {emergency}."
+    feel: "How you feel"
+    feel1: "Sadness, anger or feeling nothing are all usual, for your partner too. There is no right time to feel better."
+    feel2: "If dark thoughts stay, someone listens free, day and night, in your language: Tele-MANAS, {talkLine}."
+    again: "Trying again"
+    again1: "When the bleeding and pain are over and you feel ready. If it has happened before, see the doctor first."
+    talk: "Write to {gynaecologist} on WhatsApp"
+    talkCall: "Call the clinic, {phone}"
+    talkMessage: "Namaste {gynaecologist}. I would like a quiet visit."
+    quiet: "You can ask for the first visit of the day, when the waiting room is empty."
+  also:
+    title: "Also *ask us* about"
+    a1: "Something coming down below"
+    a2: "Fibroids and cysts"
+    a3: "Breast pain"
+    a4: "The check-up after a birth"
+  approved: "Read and approved by {gynaecologist.full} on {date}."

@@ -1,0 +1,147 @@
+---
+/* PeriodCheck — "Is my period in the usual range?" (chunk 16 plan §6.1, timeline K). Three questions, each a row of printed
+   answers, and every answer already says how soon it asks her to come, so the card is complete without a touch and without
+   scripts. One tap on an answer: her month in dots changes with it (DotMonth) and the card says what to do and why, right
+   under the row she has just pressed, never over the next question; a second tap takes it back. Any order, one is enough, nothing to type, so there is no wrong input. The most urgent answer
+   decides. Never a diagnosis; nothing is kept or sent, and the card is empty again when she leaves the page.
+   Limits and rule: src/data/women-bands.ts. Behaviour: period-check.ts. Switch `numberCheck` off → a printed card. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { telHref } from '../../lib/switches.ts';
+import { PERIOD, PERIOD_ANSWERS, PERIOD_ASKS, TIMINGS, type PeriodAnswerId, type Timing } from '../../data/women-bands.ts';
+import Icon from '../ui/Icon.astro';
+import DotMonth from './DotMonth.astro';
+
+interface Props {
+  site: SiteState;
+  /** the problem's own words: "condition:women.problems.periods" */
+  own: string;
+}
+const { site, own } = Astro.props;
+const t = (key: string, vars?: Record<string, string>) => site.t(`${own}.check.${key}`, vars);
+const live = !!site.switches.numberCheck;
+const num = site.practice.emergency.general;
+const n = String;
+const { gap, pad } = PERIOD;
+const TEXT: Record<PeriodAnswerId, string> = {
+  gapShort: t('gapShort', { n: n(gap.from) }), gapUsual: t('gapUsual', { a: n(gap.from), b: n(gap.to) }), gapLong: t('gapLong', { n: n(gap.to) }), gapNone: t('gapNone', { n: n(PERIOD.none) }),
+  daysUsual: t('daysUsual', { n: n(PERIOD.days) }), daysLong: t('daysLong', { n: n(PERIOD.days + 1) }), daysBetween: t('daysBetween'),
+  padUsual: t('padUsual', { n: n(pad.usual) }), padFast: t('padFast', { a: n(pad.fast[0]), b: n(pad.fast[1]) }), padHour: t('padHour'),
+};
+const SOON: Record<Timing, string> = { usual: t('usual'), book: t('atBook'), test: t('atTest'), week: t('atWeek'), hospital: t('atHospital') };
+const DO: Record<Timing, string> = { usual: t('doUsual'), book: t('doBook'), test: t('doTest'), week: t('doWeek'), hospital: t('doHospital') };
+const asks = PERIOD_ASKS.map((ask) => ({ ask, text: t(ask), answers: PERIOD_ANSWERS.filter((a) => a.ask === ask) }));
+const say = live ? { does: Object.fromEntries(TIMINGS.map((x) => [x, DO[x]])), why: Object.fromEntries([...new Set([...PERIOD_ANSWERS.map((a) => a.why), 'whyTest'])].map((k) => [k, t(k, { n: n(k === 'whyDays' ? PERIOD.days : PERIOD.none) })])) } : null;
+---
+<div class="pk" data-pk={live ? '' : undefined} data-say={say ? JSON.stringify(say) : undefined} data-enter="pk" role="group" aria-labelledby="pk-t">
+  <div class="pk-side"><DotMonth first={t('first')} /></div>
+  <div class="pk-main">
+    <h4 class="pk-title" id="pk-t">{t('title')}</h4>
+    <form class="pk-paper" data-pk-form novalidate autocomplete="off">
+      {asks.map((q) => {
+        const Row = live ? 'fieldset' : 'div', Head = live ? 'legend' : 'p';
+        return (
+          <Row class="pk-ask" data-n={q.answers.length}>
+            <Head class="pk-q">{q.text}</Head>
+            <div class="pk-answers">
+              {q.answers.map((a) => {
+                const Key = live ? 'label' : 'p';
+                return (
+                  <Key class="pk-a" data-timing={a.timing}>
+                    {live && <input type="radio" name={`pk-${q.ask}`} value={a.id} autocomplete="off" />}
+                    <span>{TEXT[a.id]}</span><small>{SOON[a.timing]}</small>
+                  </Key>
+                );
+              })}
+            </div>
+          </Row>
+        );
+      })}
+      {live && (
+        <div class="pk-answer" data-pk-answer hidden>
+          <p class="pk-out" aria-hidden="true" data-pk-out></p>
+          <a class="pc-call pk-call" href={telHref(site, num)} hidden data-pk-call><Icon name="phone" size="sm" />{site.t('actions.callEmergency', { emergency: num })}</a>
+        </div>
+      )}
+      {live && <p class="va-sr" role="status" data-pk-status></p>}
+    </form>
+  </div>
+  <div class="pk-notes">
+    <p class="pk-pregnant"><Icon name="alert" size="sm" /><span>{t('pregnant')}</span></p>
+    <p><Icon name="info" size="sm" /><span>{t('young', { a: n(PERIOD.young.from), b: n(PERIOD.young.to) })}</span></p>
+  </div>
+</div>
+
+<script>
+  import { ready, $$ } from '../../scripts/env';
+  import { setupPeriodCheck } from './period-check';
+  ready(() => $$('[data-pk]').forEach(setupPeriodCheck));
+</script>
+
+<style is:global>
+  .pk { --pk-usual: #6FA383; --pk-book: #E0B44E; --pk-week: #DB8C60; --pk-hospital: #C2454A; display: grid; gap: 18px; }
+  [data-theme="night"] .pk { --pk-hospital: #D9686A; }
+  .pk [data-timing="usual"] { --tone: var(--pk-usual); } .pk :is([data-timing="book"], [data-timing="test"]) { --tone: var(--pk-book); } .pk [data-timing="week"] { --tone: var(--pk-week); } .pk [data-timing="hospital"] { --tone: var(--pk-hospital); }
+  .pk-side .dm { width: min(100%, 236px); margin-inline: auto; }
+  .pk-main { min-width: 0; }
+  .pk .pk-title { margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); text-wrap: balance; }
+  .pk-paper { position: relative; display: grid; gap: 18px; padding: 18px 14px 14px; border-radius: var(--r-lg); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); color: var(--ink); }
+  @supports (corner-shape: squircle) { .pk-paper { corner-shape: squircle; border-radius: 42px; } }
+  .pk-ask { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .pk-q.pk-q { margin: 0 0 9px; padding: 0 4px; font-size: var(--fs-ui); font-weight: 650; line-height: 1.3; color: var(--ink); text-wrap: balance; }
+  .pk-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pk-ask[data-n="3"] .pk-a:last-child { grid-column: 1 / -1; }
+
+  /* an answer: a raised porcelain key; how soon to come stands under it, with the same colour as on a chart's scale */
+  .pk-a { position: relative; display: grid; align-content: center; gap: 2px; min-height: 60px; margin: 0; padding: 8px 12px 9px 22px; border-radius: 15px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.22; color: var(--ink);
+    background: linear-gradient(180deg, #FFFFFF, #F6F1EC); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line-strong) 46%, transparent), 0 1px 2px rgb(13 21 38 / 0.08); }
+  [data-theme="night"] .pk-a { background: linear-gradient(180deg, #2E395B, #263050); }
+  .pk-a::before { content: ''; position: absolute; left: 9px; top: 11px; bottom: 11px; width: 5px; border-radius: 5px; background: var(--tone); }
+  .pk-a span { text-wrap: balance; }
+  .pk-a small { font-size: var(--fs-small); font-weight: 500; line-height: 1.25; color: var(--ink-soft); }
+  .pk-a[data-timing="hospital"] small { font-weight: 700; color: var(--artery-text); }
+  label.pk-a { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), scale 140ms var(--ease-out), color 160ms; }
+  .pk-a input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  label.pk-a:active { scale: 0.975; }
+  @media (hover: hover) and (pointer: fine) { label.pk-a:hover { box-shadow: inset 0 0 0 1.5px var(--vein-mid), 0 2px 6px rgb(30 43 82 / 0.14); } }
+  label.pk-a:has(input:checked) { color: var(--on-vein); background: var(--btn-face); box-shadow: var(--btn-bevel), var(--sh-btn); }
+  label.pk-a:has(input:checked) small { color: inherit; opacity: 0.92; }
+  label.pk-a:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  /* without scripts the answers are print, not keys */
+  html:not([data-js="on"]) .pk-a input { display: none; } html:not([data-js="on"]) label.pk-a { cursor: auto; }
+  .pk :is(.pk-q, .pk-a, .pk-a small, .pk-out, .pk-notes):lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+
+  .pk-answer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 13px 16px 14px; border-radius: 18px; color: var(--ink);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 30%, var(--paper)), color-mix(in srgb, var(--tone) 13%, var(--paper)) 70%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 60%, transparent), var(--sh-contact); }
+  .pk .pk-answer[hidden], .pk .pk-call[hidden] { display: none; }
+  @supports (corner-shape: squircle) { .pk-answer { corner-shape: squircle; border-radius: 30px; } }
+  .pk-out { flex: 1 1 280px; margin: 0; font-size: var(--fs-ui); line-height: 1.42; text-wrap: pretty; }
+  .pk-out b { font-weight: 700; }
+  @keyframes pk-face { from { background-size: 0 0; box-shadow: none; } }
+  html[data-motion="full"] .pk-answer { animation: pk-face 200ms var(--ease-out); }
+  .pk-notes { display: grid; gap: 8px; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink); }
+  .pk-notes p { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 0; text-wrap: pretty; }
+  .pk-notes .ico { margin-top: 0.14em; color: var(--vein); }
+  .pk-pregnant { font-weight: 650; color: var(--artery-text); } .pk-pregnant .ico.ico { color: inherit; }
+
+  @media (max-width: 720px) {
+    .pk-main { display: contents; } .pk .pk-title { order: -1; margin: 0; }
+    .pk-call { flex: 1 1 auto; }
+  }
+  @media (min-width: 721px) {
+    .pk { grid-template-columns: clamp(200px, 20.6vw, 330px) minmax(0, 1fr); column-gap: clamp(28px, 3vw, 52px); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
+    .pk-side { grid-area: 1 / 1; padding-top: 8px; } .pk-side .dm { width: 100%; }
+    .pk-main { grid-area: 1 / 2 / 3 / 3; }
+    .pk-notes { grid-area: 2 / 1; font-size: var(--fs-small); }
+    .pk-paper { gap: 20px; padding: 22px 20px 20px; }
+    .pk-ask[data-n="4"] .pk-answers { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pk-ask[data-n="3"] .pk-answers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pk-ask[data-n="3"] .pk-a:last-child { grid-column: auto; }
+    .pk-a { min-height: 76px; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .pk-ask[data-n="4"] .pk-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pk-a { min-height: 60px; } }
+
+  .pk[data-enter].is-pre, .pk[data-enter].is-in { opacity: 1; }
+  html:not([data-motion="reduce"]) .pk.is-pre .pk-paper { transform: translate3d(0, 16px, 0); }
+  html:not([data-motion="reduce"]) .pk.is-in .pk-paper { transform: none; transition: transform 600ms var(--ease-out); }
+  html:not([data-motion="reduce"]) .pk.is-pre .dm { transform: translate3d(0, -22px, 0) rotate(-1.5deg); }
+  html:not([data-motion="reduce"]) .pk.is-in .dm { transform: none; transition: transform 640ms var(--ease-out) 90ms; }
+</style>

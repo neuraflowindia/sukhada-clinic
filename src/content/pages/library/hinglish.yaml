@@ -1,0 +1,29 @@
+# The health library's own words, Hinglish: the same keys as en.yaml (text only), as people in Lucknow say them.
+
+list:
+  meta:
+    title: "Sehat ki jaankari · {clinic}, {area}, {city}"
+    description: "Diabetes mein vrat aur roza, dengue mein platelets, badon ki vaccine, iron, pehla period, pregnancy mein khaana: har baat us doctor se, jo iska ilaaj karte hain."
+  title: "*Sehat* ki jaankari"
+  shelf: "{doctor} ke articles"
+  ask:
+    title: "Yahan nahi mila? Humse *poochhiye*"
+    questions: "Logon ke aam sawaal dekhein"
+    whatsapp: "WhatsApp par poochhein"
+
+article:
+  minutes: "{n} minute mein padhein"
+  short: "Short mein"
+  contents: "Is page par"
+  come: "Clinic aayein"
+  share: "Ghar walon ko WhatsApp par bhejein"
+  shareText: "{title}. {doctor}, {clinic}:"
+  more: "{doctor} ke *aur* articles"
+  all: "Saare articles"
+
+desk:
+  title: "{doctor} ki *kalam* se"
+
+figure:
+  fast: "Vrat ya roza?"
+  day: "Bukhaar ka kaunsa din hai?"

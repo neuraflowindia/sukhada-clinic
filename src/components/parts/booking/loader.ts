@@ -5,7 +5,7 @@
    load, simply follows the link.
    A Book control is any link marked data-book, or any link to this language's /book address (so sections need no extra
    attribute). The doctor comes from data-book="physician|gynaecologist" or the link's ?doctor= value; data-book-for="other"
-   opens the booking for someone else. */
+   opens the booking for someone else; the link's ?checkup= value names a check-up, whose name and price then stand in the note. */
 
 import panelCss from './panel.css?url';
 import type { Panels } from './island';
@@ -49,9 +49,11 @@ function load(role: Role | null): Promise<Panels> {
   return panels;
 }
 
+function asked(a: HTMLAnchorElement, name: string): string | null {
+  try { return new URL(a.href, location.href).searchParams.get(name); } catch { return null; }
+}
 function doctorOf(a: HTMLAnchorElement): Role | null {
-  let d = a.getAttribute('data-book');
-  if (!d) { try { d = new URL(a.href, location.href).searchParams.get('doctor'); } catch { d = null; } }
+  const d = a.getAttribute('data-book') || asked(a, 'doctor');
   return d === 'physician' || d === 'gynaecologist' ? d : null;
 }
 
@@ -64,7 +66,7 @@ document.addEventListener('click', (e) => {
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   load(doctorOf(a)).then(
-    (p) => p.open(doctorOf(a), a, a.dataset.bookFor === 'other'),
+    (p) => p.open(doctorOf(a), a, a.dataset.bookFor === 'other', asked(a, 'checkup')),
     () => { panels = null; location.href = a.href; },
   );
 });

@@ -1,0 +1,179 @@
+---
+/* Visit us, section 4: fees and payment (chunk 11 plan §4.4, §6 timeline C; the anchor #fees is linked from the whole site).
+   The feeling: "No surprise at the desk." The fee stands on the paper she will really take home: one receipt for each doctor,
+   lying side by side with nothing joining them. Cream paper like the driver's card, its lower edge torn in small scallops, the
+   clinic's mark pressed into it. Rows are told apart by space and a pale tint, never by rules or leaders. The two receipts lie
+   on one level and their rows on one line, so that the prices compare at a glance; each ends with its doctor's own Book button.
+   Beside them how to pay (at the clinic, by video), tests and insurance, and the way to the check-up packages.
+     laptops (from about 1,200 px; with larger text from about 1,330)  receipt, receipt, words
+     tablets                the receipts side by side, the words in three columns under them
+     phones                 one under another
+   Timeline C, once, as the receipts come into view: they slide up 20 px, 100 ms apart, 420 ms; every word stands readable.
+   Switches: `fees` off → no receipt: the heading stays (links lead here) with one sentence, then the three paragraphs ·
+   `video` or one doctor's off → no "By video" row, and the follow-up says only the days; no doctor by video → no line on paying
+   for a call · a doctor not shown has no receipt · `payment` on → the site's one line on paying online or here ·
+   `booking` off → the button calls · `packages` off → no link. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { bookControl, channelsPhrase, shownRoles } from '../../lib/switches.ts';
+import { formatRupees } from '../../lib/i18n.ts';
+import Button from '../ui/Button.astro';
+import Mark from '../ui/Mark.astro';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const lang = site.lang;
+const s = site.switches;
+const t = (k: string) => site.t(`visit:fees.${k}`);
+const title = site.rich('visit:fees.title');
+const roles = shownRoles(site);
+const receipts = s.fees
+  ? site.practice.doctors.filter((d) => roles.includes(d.role)).map((d) => ({
+      name: d.name.full[lang],
+      role: site.t(`home:doctors.role.${d.role}`),
+      fee: formatRupees(d.fee),
+      video: s[`videoFor.${d.role}`] ? formatRupees(d.videoFee) : null,
+      book: bookControl(site, d.role),
+    }))
+  : [];
+const channels = channelsPhrase(site);
+const without = s.fees ? null : site.t(s.booking ? 'fees.shownWhenBooking' : 'fees.askUs', { channels });
+const facts = [
+  { name: t('payName'), lines: s.payment ? [site.t('fees.pay')] : s.videoAny ? [t('payClinic'), t('payVideo')] : [t('payClinic')] },
+  { name: t('testsName'), lines: [t('tests')] },
+  { name: t('insuranceName'), lines: [t('insurance')] },
+];
+---
+<section class="va-section va-band band--blush vf" id="fees" aria-labelledby="vf-title">
+  <LivingGround site={site} />
+  <div class="vf-hold"><div class="vf-wrap" data-receipts={receipts.length}>
+    <h2 class="t-h1 vf-title" id="vf-title" data-reveal="head">{title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}</h2>
+    {receipts.length > 0 && (
+      <ul class="vf-receipts" role="list" data-enter="vf-lay">
+        {receipts.map((r) => (
+          <li class="vf-lie" data-enter-item>
+            <article class="vf-paper">
+              <header class="vf-head">
+                <div>
+                  <h3 class="vf-name">{r.name}</h3>
+                  <p class="vf-role">{r.role}</p>
+                </div>
+                <span class="vf-press" aria-hidden="true"><Mark size={52} /></span>
+              </header>
+              <dl class="vf-rows">
+                <div class="vf-row vf-row--first"><dt>{t('atClinic')}</dt><dd>{r.fee}</dd></div>
+                {r.video && <div class="vf-row"><dt>{t('byVideo')}</dt><dd>{r.video}</dd></div>}
+                <div class="vf-row vf-row--again"><dt>{t(r.video ? 'followUp' : 'followUpClinic')}</dt><dd>{t('noFee')}</dd></div>
+              </dl>
+              {r.book && <div class="vf-book"><Button href={r.book.href} label={r.book.label} full /></div>}
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+    <div class="vf-side">
+      {without && <p class="vf-without">{without}</p>}
+      <dl class="vf-facts">
+        {facts.map((f) => <div><dt>{f.name}</dt>{f.lines.map((x) => <dd>{x}</dd>)}</div>)}
+      </dl>
+      {s.packages && <div class="vf-more"><Button href={site.routes.path('checkUps', lang)} kind="quiet" label={t('packages')} iconEnd="arrow-right" /></div>}
+    </div>
+  </div></div>
+</section>
+
+<style>
+  .vf { position: relative; }
+  /* the column measures itself in its own letters (1em = the running text), so larger text gets the roomier layout sooner */
+  .vf-hold { position: relative; z-index: 1; container: fees / inline-size; width: min(100% - 40px, var(--content)); margin-inline: auto; font-size: var(--fs-body); }
+  .vf-wrap { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .vf-title { margin: 0; text-wrap: balance; }
+  .vf-receipts { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+
+  /* the paper: cream, its lower edge in scallops; the shadow lies on a parent, so it follows the scallops */
+  .vf-lie { min-width: 0; filter: drop-shadow(0 1px 1px rgb(70 48 26 / 0.22)) drop-shadow(3px 14px 16px rgb(70 48 30 / 0.2)); }
+  .vf-paper { --paper-ink: #1B2740; --paper-soft: #46403A; --cut: 7px; height: 100%; padding: 20px 0 calc(var(--cut) + 14px); border-radius: 8px 8px 0 0; color: var(--paper-ink);
+    background:
+      linear-gradient(180deg, transparent calc(100% - 46px), rgb(255 253 246 / 0.75) calc(100% - 26px), rgb(196 168 120 / 0.2) 100%),
+      radial-gradient(110% 70% at 0% 0%, rgb(255 255 255 / 0.92), transparent 64%),
+      linear-gradient(180deg, #FDF8EC 0%, #F6ECD9 100%);
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--cut)) no-repeat, radial-gradient(circle at 50% 0, #000 calc(var(--cut) - 0.6px), transparent var(--cut)) 0 100% / calc(var(--cut) * 2) var(--cut) round no-repeat;
+    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--cut)) no-repeat, radial-gradient(circle at 50% 0, #000 calc(var(--cut) - 0.6px), transparent var(--cut)) 0 100% / calc(var(--cut) * 2) var(--cut) round no-repeat; }
+  :global([data-theme="night"]) .vf-paper { background:
+      linear-gradient(180deg, transparent calc(100% - 46px), rgb(255 244 222 / 0.3) calc(100% - 26px), rgb(110 84 44 / 0.28) 100%),
+      radial-gradient(110% 70% at 0% 0%, rgb(255 246 226 / 0.5), transparent 64%),
+      linear-gradient(180deg, #EADFC8 0%, #DDCFB3 100%); }
+  :global([data-theme="night"]) .vf-lie { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)) drop-shadow(3px 14px 16px rgb(0 0 0 / 0.42)); }
+  .vf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 0 18px 0 20px; }
+  .vf-name { margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 650; line-height: 1.25; text-wrap: balance; }
+  .vf-role { margin: 3px 0 0; font-size: var(--fs-small); line-height: 1.4; color: var(--paper-soft); text-wrap: balance; }
+  /* the clinic's mark, pressed into the paper without ink */
+  .vf-press { display: block; margin-top: -2px; }
+  .vf-press :global(.va-mark) { display: block; width: 46px; height: 46px; filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.95)) drop-shadow(0 -0.6px 0 rgb(140 108 58 / 0.5)); }
+  .vf-press :global(.va-mark-heart) { stroke: #E3D3B3; }
+  :global([data-theme="night"]) .vf-press :global(.va-mark-heart) { stroke: #C9B68F; }
+  :global([data-theme="night"]) .vf-press :global(.va-mark) { filter: drop-shadow(0 1px 0 rgb(255 248 230 / 0.6)) drop-shadow(0 -0.6px 0 rgb(90 66 30 / 0.55)); }
+
+  .vf-rows { margin: 14px 0 0; }
+  .vf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-items: center; padding: 10px 20px; }
+  .vf-row:nth-child(even) { background: linear-gradient(90deg, rgb(188 140 48 / 0.17), rgb(188 140 48 / 0.1)); }
+  .vf-row dt { font-size: var(--fs-body); line-height: 1.4; text-wrap: balance; }
+  .vf-row dd { margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .vf-row--first dt { font-weight: 650; }
+  .vf-row--first dd { font-size: var(--fs-display); letter-spacing: -0.01em; color: #24386E; }
+  .vf-row--again { padding-block: 12px; }
+  .vf-book { padding: 14px 20px 6px; }
+  .vf-book :global(.va-btn) { min-height: 52px; }
+  /* the paper stays light at night, so its button keeps the day's own ink */
+  :global([data-theme="night"]) .vf-book :global(.va-btn) { --fg: #FFFFFF; --vb-face: linear-gradient(180deg, #3E5596 0%, #2F4379 55%, #2B3D70 100%); }
+
+  .vf-side { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
+  .vf-without { margin: 0; max-width: 34em; font-size: var(--fs-lead); line-height: 1.5; color: var(--ink); text-wrap: balance; }
+  .vf-facts { margin: 0; display: grid; gap: 20px; }
+  .vf-facts dt { font-size: var(--fs-body); font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .vf-facts dd + dd { margin-top: 6px; }
+  .vf-facts dd { margin: 2px 0 0; max-width: 34em; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); text-wrap: pretty; }
+  .vf-more { margin-top: 4px; }
+  .vf-more :global(.va-btn) { max-width: 100%; min-height: 60px; padding-block: 14px; white-space: normal; text-wrap: balance; line-height: 1.3; }
+
+  @media (min-width: 721px) {
+    .vf-hold { width: min(100% - 96px, var(--content)); }
+    .vf-wrap { row-gap: 44px; }
+    .vf-receipts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+    [data-receipts="1"] .vf-receipts { grid-template-columns: minmax(0, 420px); }
+    .vf-paper { --cut: 8px; padding-top: 28px; padding-bottom: calc(var(--cut) + 20px); }
+    .vf-head { padding: 0 24px 0 28px; }
+    .vf-press :global(.va-mark) { width: 54px; height: 54px; }
+    .vf-rows { margin-top: 20px; }
+    .vf-row { padding: 14px 28px; }
+    .vf-row--first { padding-block: 10px 16px; }
+    .vf-row--first dd { font-size: var(--fs-h1); }
+    .vf-row--again { padding-block: 16px; }
+    .vf-book { padding: 18px 28px 6px; }
+    /* side by side the two papers share their rows: head, prices, button (each name and price on one line with the other's) */
+    .vf-receipts { row-gap: 0; }
+    .vf-lie, .vf-paper { display: grid; grid-template-rows: subgrid; grid-row: span 3; align-content: start; }
+    [data-receipts="2"] .vf-role { min-height: 2lh; }
+    .vf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  }
+  @container fees (min-width: 52.5em) {
+    .vf-wrap { grid-template-columns: minmax(0, 708fr) minmax(0, 350fr); column-gap: clamp(56px, 3.8vw, 72px); row-gap: var(--gap-head); }
+    .vf-title { grid-column: 1 / -1; }
+    .vf-receipts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 1.7vw, 32px); align-items: start; }
+    .vf-row--again dd { max-width: 5.4em; white-space: normal; text-align: right; text-wrap: balance; }
+    [data-receipts="1"].vf-wrap { grid-template-columns: 420px minmax(0, 620px); }
+    [data-receipts="0"].vf-wrap { grid-template-columns: minmax(0, 1fr); }
+    .vf-facts { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    [data-receipts="0"] .vf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+    .vf-side { gap: 28px; }
+  }
+  :is(.vf-name, .vf-role, .vf-row dt):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+
+  /* timeline C: the receipts are laid down one after the other; nothing on them waits */
+  .vf-receipts:global([data-enter].is-pre) { opacity: 1; transform: none; }
+  .vf-receipts:global([data-enter].is-pre) .vf-lie { transform: translate3d(0, 20px, 0); }
+  .vf-receipts:global([data-enter].is-in) { opacity: 1; transform: none; }
+  .vf-receipts:global([data-enter].is-in) .vf-lie { opacity: 1; transform: none; transition: transform 420ms var(--ease-out) calc(var(--i, 0) * 100ms); }
+  :global(html[data-motion="reduce"]) .vf-lie { transform: none !important; transition: none !important; }
+</style>

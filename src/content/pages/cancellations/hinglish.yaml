@@ -1,0 +1,59 @@
+# Cancellations and refunds (Hinglish). Words for src/content/pages/cancellations/hinglish.yaml. The structure is in the English file.
+meta:
+  title: "Cancellation aur refund, {clinic}"
+  description: "{clinic} mein appointment kaise badlein ya cancel karein, appointment chhoot jaaye toh kya hota hai, aur paise kaise wapas milte hain."
+title: "Cancellation aur *refund*"
+changed: "Aakhri badlaav: 22 December 2026"
+changedOn: "2026-12-22"
+prevails: "Bhashaon mein farq ho, toh English wali baat maani jaayegi."
+
+contents:
+  label: "Is page par"
+  others: "Hamare do aur page"
+
+short:
+  title: "Short mein"
+  s1: "Appointment badalne ya cancel karne ke *koi paise nahi lagte*."
+  s2: "*{contactUs}*, baaki hum kar denge."
+  s3: "Clinic par payment *doctor ko dikhane ke baad* hota hai, pehle nahi."
+  s3Video: "Video appointment shuru hone se pehle cancel ho, toh *poore paise wapas*."
+  s3Online: "Apne time se pehle cancel karein, toh *poore paise wapas*."
+  s4: "Paise usi tarah wapas aate hain jaise aapne diye the, aam taur par *5 se 7 working days* mein."
+  s5: "Galti se paise kat gaye? 7 working days mein *poore wapas*."
+
+sections:
+  change:
+    title: "Badalna ya cancel karna ho"
+    p1: "Apne time se pehle humein batayein. Booking number, ya jis mobile number se book kiya tha, woh paas rakhein."
+    p2: "Doosre phone se, ya apni maa ya papa ke liye badalna hai? Booking number kaafi hai."
+  missed:
+    title: "Der ho jaaye ya na aa paayein"
+    p1: "Der ho rahi hai? Humein bata dein. 20 minute se zyada der ho, toh doctor pehle se baithe patients ke baad aapko dekhte hain."
+    p2: "Clinic ka appointment chhoot jaaye, toh kuch dena nahi hai. Jab theek lage, phir se book karein."
+    p2Online: "Payment kar diya tha aur appointment chhoot gaya? 7 din ke andar batayein, hum ek baar bina paise liye naya time dete hain. Uske baad fees wapas nahi hoti."
+  us:
+    title: "Agar humein aapka appointment badalna pade"
+    p1: "Doctor ko kahin jaana pade, toh pata chalte hi hum aapko batate hain aur agla khaali time dete hain."
+    p2: "Woh time aapko theek na lage, toh poore paise wapas."
+  video:
+    title: "Video appointment"
+    p1: "Payment UPI se, call se pehle hota hai. Book karne par hum aapko payment ki details bhejte hain."
+    p2: "Call shuru hone se pehle aap ya hum cancel karein, ya hamari taraf se call na ho paaye, toh poore paise wapas."
+    p3: "Call chhoot gayi? 7 din ke andar batayein, hum ek baar bina paise liye naya time dete hain. Uske baad fees wapas nahi hoti."
+  back:
+    title: "Online payment kab wapas hota hai"
+    l1: "Poora, agar aap apne time se pehle cancel karein, hum cancel karein, ya hamari taraf se video call na ho paaye."
+    l2: "Jo paise do baar ya zyada kat gaye hon, woh sab."
+    l3: "Video par dikhana kaafi na ho aur clinic aana pade, toh video ki fees clinic ki fees mein se kam ho jaati hai."
+  after:
+    title: "Doctor ko dikhane ke baad"
+    p1: "Doctor ko dikha chuke hain, toh uski fees wapas nahi hoti. Kisi baat se khush na hon, toh humein batayein."
+    p2: "Zyada paise le liye gaye, ya aise test ke paise lage jo hua hi nahi? Receipt dikhaiye, woh paise poore wapas milenge."
+  how:
+    title: "Refund aap tak kaise aata hai"
+    p0: "7 working days mein, usi tarah jaise aapne diye the."
+    p1: "Hum 2 working days ke andar refund bhejte hain, usi UPI, card ya bank account mein, cash mein kabhi nahi. Aam taur par 5 se 7 working days lagte hain, kuch banks mein 12 tak."
+    p2: "Paise kat gaye, par booking number nahi aaya? Aam taur par bank ek hafte mein khud lauta deta hai. Na aayein, toh humein date, time aur amount bhejein."
+  person:
+    title: "Kisko likhein"
+    p1: "Appointment ya payment ke baare mein koi sawaal ya shikayat ho, toh inhe likhein."

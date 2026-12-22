@@ -1,0 +1,95 @@
+---
+/* CheckupNext — the page's one ending (chunk 16 plan §5.8): a centred card that carries the check-up the visitor chose at the top
+   (data-for, CheckupHead), so nobody has to scroll back: its name and price, its doctor and when they are in next (kept current
+   by the page's clock), Book, then call, WhatsApp and the way to the clinic (Home's "Visit us", with its map).
+   Over the corner lies the pad on which the next steps are written down.
+   Motion: the pad is set down as the card is reached.
+   Switches: `packages` off → "Come in for a test" with the doctor who is shown; `booking` → the main button calls or writes, and is
+   not said twice; `fees`, `openNow`, `call`, `whatsapp`. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookWay, type Checkup } from '../../lib/checkups.ts';
+import { bookControl, shownRoles, telHref, whatsappHref } from '../../lib/switches.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import DoctorLine from '../parts/DoctorLine.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import StatusCapsule from '../ui/StatusCapsule.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  site: SiteState;
+  list: Checkup[];
+}
+const { site, list } = Astro.props;
+const s = site.switches;
+const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+const pad = pictureSet('plates', 'prescription-pad');
+const title = site.rich(list.length ? 'checkups:next.title' : 'checkups:next.titleTests');
+const role = shownRoles(site)[0]!;
+/* one card's middle per check-up; a single one for the tests */
+const cards: { id?: string; name?: string; price?: string | null; doctor: Role; forOther?: boolean; way: { kind: keyof typeof icons; href: string; label: string; say?: string | null } | null }[] = list.length
+  ? list.map((c) => ({ id: c.id, name: c.name, price: c.price, doctor: c.doctor, forOther: c.forOther, way: bookWay(site, c) }))
+  : [{ doctor: role, way: bookControl(site, role) }];
+const main = cards[0]!.way?.kind;
+const ways = [
+  ...(s.call && main !== 'call' ? [{ icon: 'phone' as const, href: telHref(site), text: site.t('actions.call'), out: false }] : []),
+  ...(s.whatsapp && main !== 'whatsapp' ? [{ icon: 'whatsapp' as const, href: whatsappHref(site), text: site.t('actions.whatsapp'), out: true }] : []),
+  { icon: 'map-pin' as const, href: `${site.routes.path('home', site.lang)}#visit-us`, text: site.t('checkups:next.find'), out: false },
+];
+---
+<section class="va-section va-band band--blush cn" aria-labelledby="cn-title">
+  <LivingGround site={site} mirror />
+  <div class="cn-card" data-enter="cn">
+    <picture class="cn-pad" aria-hidden="true">
+      <source type="image/avif" srcset={srcset(pad, 'avif')} sizes="(max-width: 720px) 170px, 330px" />
+      <img src={fallbackSrc(pad)} srcset={srcset(pad, 'webp')} sizes="(max-width: 720px) 170px, 330px" width={pad.w} height={pad.h} alt="" loading="lazy" decoding="async" />
+    </picture>
+    <h2 class="t-h1 cn-title" id="cn-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    {cards.map((c, i) => (
+      <div class="cn-one" data-for={c.id ? i + 1 : undefined}>
+        {c.name && <p class="cn-what"><span>{c.name}</span>{c.price && <b>{c.price}</b>}</p>}
+        <DoctorLine site={site} role={c.doctor} class="cn-doctor" />
+        <StatusCapsule site={site} line={`row:${c.doctor}`} tone="neutral" class="cn-in" />
+        {c.way && <Button href={c.way.href} label={c.way.label} icon={icons[c.way.kind]} class="cn-book" target={c.way.kind === 'whatsapp' ? '_blank' : undefined} rel={c.way.kind === 'whatsapp' ? 'noopener' : undefined}
+          data-book={c.way.kind === 'book' ? c.doctor : undefined} data-book-for={c.way.kind === 'book' && c.forOther ? 'other' : undefined} data-book-checkup={c.way.kind === 'book' ? c.id : undefined} />}
+        {c.way?.say && <p class="cn-say">{c.way.say}</p>}
+      </div>
+    ))}
+    <ul class="cn-ways" role="list">
+      {ways.map((x) => <li><a href={x.href} target={x.out ? '_blank' : undefined} rel={x.out ? 'noopener' : undefined}><Icon name={x.icon} size="sm" /><span class="va-link">{x.text}</span></a></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cn-card { position: relative; width: min(100% - 40px, 760px); margin: 52px auto 0; padding: 40px 20px 22px; border-radius: var(--r-xl); display: grid; justify-items: center; gap: 16px; text-align: center; color: var(--ink);
+    background-color: var(--raised); background-image: var(--card-face); box-shadow: var(--sh-overlay); }
+  @supports (corner-shape: squircle) { .cn-card { corner-shape: squircle; border-radius: 48px; } }
+  .cn-title { margin: 0; }
+  .cn-one { display: grid; justify-items: center; gap: 16px; }
+  .cn-what { margin: 0; display: grid; gap: 4px; justify-items: center; }
+  .cn-what span { font-size: var(--fs-lead); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+  .cn-what b { font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h1) * 1.1); line-height: 1.1; letter-spacing: var(--tracking-head); font-variant-numeric: lining-nums; }
+  .cn-card :global(.cn-doctor) { justify-items: center; }
+  .cn-card :global(.cn-doctor .dl-name) { justify-self: center; }
+  .cn-card :global(.cn-book) { min-width: min(100%, 300px); }
+  .cn-say { margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); text-wrap: balance; }
+  .cn-ways { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; }
+  .cn-ways a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; color: var(--vein); text-decoration: none; }
+  .cn-what:lang(hi):not(:lang(hi-Latn)) { gap: 8px; }
+
+  /* the pad over the card's corner */
+  .cn-pad { position: absolute; right: 0; top: -46px; width: 142px; pointer-events: none; filter: drop-shadow(3px 9px 7px rgb(46 32 30 / 0.30)); }
+  .cn-pad img { display: block; width: 100%; height: auto; }
+  :global([data-theme="night"]) .cn-pad img { filter: var(--plate-filter-alone); }
+  @media (min-width: 721px) {
+    .cn-card { padding: 48px 56px 32px; gap: 20px; margin-top: 60px; }
+    .cn-one { gap: 20px; }
+    .cn-pad { width: 330px; right: -120px; top: -76px; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .cn-pad { width: 230px; right: -8px; top: -72px; } }
+  .cn-card:global([data-enter].is-pre), .cn-card:global([data-enter].is-in) { opacity: 1; transition: none; }
+  :global(html:not([data-motion="reduce"])) .cn-card:global(.is-pre) .cn-pad { opacity: 0; transform: translate3d(8px, -20px, 0); }
+  :global(html:not([data-motion="reduce"])) .cn-card:global(.is-in) .cn-pad { transition: opacity 220ms var(--ease-out) 140ms, transform 460ms var(--ease-lift) 140ms; }
+</style>

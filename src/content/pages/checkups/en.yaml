@@ -1,0 +1,275 @@
+# Check-ups, tests and vaccines (/check-ups), English. hinglish.yaml and hi.yaml hold the same keys.
+# Read with site.t('checkups:…'). *one word* in a heading is the crimson italic word.
+# Prices, ages, minutes, days and the areas for home samples are numbers and lists, not words: src/data/checkups.yaml.
+# Fees, names and channels come through the braces: {fee.physician}, {gynaecologist}, {followUpDays}, {messageChannels}, {contactUs},
+# {channels}, {area}, {city}, {clinic}, {emergency}. New braces this page fills itself: {price}, {visit}, {tests}, {minutes}, {n}, {name},
+# {doctor}, {areas}, {from}, {till}, {time}.
+# {contactUs} starts with a capital: it stands at the start of a sentence only.
+# Every medical line is sourced in 0006-qa/2026-12-22-chunk-16-checkups/sources.md and waits for the doctors' approval.
+
+meta:
+  # the page's name follows the switches (checkUpsTitle)
+  title: "{name} in {area}, {city}, with prices · {clinic}"
+  # `fees` off
+  titleNoPrices: "{name} in {area}, {city} · {clinic}"
+  # the search engine's description: only the sentences whose switches are on
+  description:
+    checkups: "Check-ups with the price, what is in each and how to prepare."
+    checkupsNoPrices: "Check-ups: what is in each and how to prepare."
+    tests: "Tests at the clinic, and when the result comes."
+    home: "Samples taken at home."
+    vaccines: "Vaccines for adults."
+
+head:
+  title:
+    all: "Check-ups, tests and *vaccines*"
+    noPackages: "Tests and *vaccines*"
+    noVaccines: "Check-ups and *tests*"
+    testsOnly: "*Tests* and prices"
+  # the label of the four choices
+  choose: "Who is it for?"
+  # the three ways down the page, under the choices
+  toTests: "Test prices"
+  toHome: "Home samples"
+  toVaccines: "Vaccines"
+
+# ---------------------------------------------------------------- the four check-ups
+# `choice`: the choice's own words; `name`: the check-up's name, on the sheet, in the visit's note and in the WhatsApp message.
+checkups:
+  well:
+    choice: "Feeling well"
+    when: "From {n}"
+    name: "Heart and sugar check-up"
+    rows:
+      bp: { t: "BP", d: "High BP can go for years without a sign." }
+      waist: { t: "Weight and waist", d: "Fat around the middle strains the heart and raises sugar." }
+      sugar: { t: "Sugar over three months", d: "The HbA1c test finds diabetes, and the stage before it." }
+      cholesterol: { t: "Cholesterol", d: "Too much of it slowly narrows the arteries." }
+      mouth: { t: "Mouth", d: "White or red patches are found early, above all if you use tobacco or supari." }
+      risk: { t: "Your heart risk", d: "Worked out from your age, BP, cholesterol, smoking and your parents’ health." }
+      habits: { t: "Daily habits", d: "Tobacco, alcohol, sleep, stress and exercise." }
+    prepare:
+      eat: "Eat, drink and take your medicines as usual."
+      clothes: "Wear a sleeve that rolls up easily."
+      bring: "Bring any reports from the last year."
+  diabetes:
+    choice: "With diabetes"
+    when: "Once a year"
+    name: "Diabetes yearly check-up"
+    rows:
+      sugar: { t: "Sugar", d: "HbA1c for the last three months, and your meter checked against ours." }
+      bp: { t: "BP, sitting and standing", d: "High BP harms the same eyes and kidneys as high sugar." }
+      kidneys: { t: "Kidneys", d: "A blood test and a urine test show harm long before you feel it." }
+      feet: { t: "Feet", d: "Skin, pulse and feeling, so that a small wound is not missed." }
+      heart: { t: "Heart", d: "An ECG, once a year." }
+      cholesterol: { t: "Cholesterol", d: "Keeping it low protects the heart and the brain." }
+      food: { t: "Weight and food", d: "What you eat in a day, and the one thing to change first." }
+      medicines: { t: "Every medicine", d: "What to keep, what to change and what to stop." }
+      eyes: { t: "Eyes", d: "We send you to an eye doctor for the yearly retina test, charged there." }
+    prepare:
+      eat: "Eat, and take your tablets and insulin, as usual."
+      bring: "Bring your sugar meter, your diary and the strip of every medicine."
+      clothes: "Wear a loose top for the ECG, and shoes that come off easily."
+  women:
+    choice: "For women"
+    when: "From {n}"
+    name: "Women’s check-up"
+    rows:
+      bp: { t: "BP and weight", d: "If your BP was high in a pregnancy, it can rise again years later." }
+      blood: { t: "Haemoglobin", d: "More than half of the women in India are anaemic." }
+      sugar: { t: "Sugar over three months", d: "Above all after sugar in pregnancy, or with PCOS." }
+      cholesterol: { t: "Cholesterol", d: "Heart risk rises after menopause." }
+      cervix: { t: "Cervix", d: "A Pap test finds changes years before they could become cancer." }
+      breasts: { t: "Breasts", d: "{gynaecologist} examines you, and shows you what to look for." }
+      periods: { t: "Periods, bladder, menopause", d: "Ask about anything, however small it seems." }
+    prepare:
+      days: "Choose a day when you are not bleeding."
+      before: "For two days before: no sex, and no cream, tablet or wash inside the vagina."
+      eat: "Eat, drink and take your medicines as usual."
+      never: "Pregnant, or never had sex? Tell {gynaecologist} first: the two of you decide about the Pap test."
+      attendant: "A woman attendant is in the room throughout."
+  parent:
+    choice: "For an older parent"
+    when: "From {n}"
+    name: "Older parent’s check-up"
+    rows:
+      # the nine checks of Internal medicine ("One visit, nine checks"), in the same order and by the same names
+      bp: { t: "BP, sitting and standing", d: "A sudden drop on standing up causes giddiness and falls." }
+      sugar: { t: "Sugar", d: "HbA1c, with haemoglobin and kidneys from the same blood sample." }
+      heart: { t: "Heart", d: "An ECG can show an uneven beat, which raises the risk of a stroke." }
+      balance: { t: "Balance", d: "Getting up from a chair and a short walk, timed." }
+      memory: { t: "Memory", d: "A few gentle questions." }
+      senses: { t: "Eyes and ears", d: "Can they read small print, and hear a whisper?" }
+      weight: { t: "Weight", d: "Losing weight without trying always needs a reason." }
+      mood: { t: "Mood and sleep", d: "Low mood is common in later life, and it can be treated." }
+      medicines: { t: "Every medicine", d: "Duplicates, doses, the ones no longer needed, and any vaccine that is due." }
+    # `vaccines` off: the last row
+    medicinesNoVaccines: "Duplicates, doses, and the ones no longer needed."
+    prepare:
+      eat: "Let them eat and take every medicine as usual."
+      bring: "Bring all the strips, their glasses and their hearing aid."
+      come: "Come with them: you can tell what they forget or hide."
+      clothes: "A loose top helps with the ECG."
+
+sheet:
+  # the list's heading, for screen readers
+  holds: "What is in it"
+  # the last row of every check-up that holds it (`vaccines` on); the key words lead down to the vaccines
+  vaccines: { t: "Vaccines you are due", d: "We tell you which; *prices below*." }
+  book: "Book this check-up"
+  # under the price: "₹700 visit + ₹850 tests"
+  split: "{visit} visit + {tests} tests"
+  # `fees` off, in place of the price
+  noPrice: "We tell you the price before any test."
+  prepare: "Before you come"
+  # first line of "Before you come"
+  minutes: "Allow about {minutes} minutes."
+  # last line of "Before you come"
+  repeat: "A test from the last three months is not repeated if the doctor agrees it still holds, and its price comes off."
+  repeatNoPrice: "A test from the last three months is not repeated if the doctor agrees it still holds."
+  # only for women's check-up, `fees` on: "An HPV test instead of the Pap test adds ₹1,300."
+  hpv: "An HPV test instead of the Pap test adds {price}."
+  # `booking.note` off, or booking by phone: the name to say
+  say: "Ask for the “{name}”."
+  after: "After the check-up"
+  steps:
+    report: { t: "Your report", d: "Usually the next day: {messageChannels}, or printed at the desk." }
+    # all three message channels off
+    reportCollect: { t: "Your report", d: "Usually the next day, printed at the desk." }
+    explained: { t: "Explained to you", d: "{doctor} goes through it with you, with no second fee within {followUpDays} days." }
+    explainedNoFee: { t: "Explained to you", d: "{doctor} goes through it with you." }
+    plan: { t: "Written down", d: "What to do now, and the date of your next check-up." }
+  # `homeCollection` on
+  atHome: "Give the *sample at home* a day or two before, and your report is ready at the visit itself."
+  unwell: "Something already troubling you? *Book a visit* instead, and only the tests you need are added."
+  # online booking off
+  unwellCall: "Something already troubling you? *Call us* instead, and only the tests you need are added."
+  unwellWhatsapp: "Something already troubling you? *WhatsApp us* instead, and only the tests you need are added."
+  # beside it; after it stand the two calls: "Call 112" (actions.callEmergency) and `nowOr`
+  now: "Chest pain or trouble breathing now, even mild?"
+  nowOr: "or *{ambulance}*"
+
+# What the clinic reads. `note` stands in the visit's note, already written; the visitor can change it.
+booking:
+  note: "{name} ({price})"
+  noteNoPrice: "{name}"
+  whatsapp: "Hello, I would like to book the {name} with {doctor}."
+  whatsappSample: "Hello, I would like a sample taken at home. My area, and the day that suits me:"
+  whatsappTest: "Hello, what does this test cost:"
+
+# ---------------------------------------------------------------- what we leave out (the deep band)
+leave:
+  title: "Tests you may *not* need"
+  count:
+    # {n}: the three groups added up (24 + 24 + 10)
+    title: "What “{n} tests” means"
+    text: "Three reports. Some price lists count every line as a test."
+    blood: "Blood count"
+    urine: "Urine test"
+    cholesterol: "Cholesterol"
+    # under each name, its own number
+    lines: "{n} lines"
+  # the two columns' headings; on a phone `when` is what opens its line
+  why: "Why we leave it out"
+  when: "When we do it"
+  rows:
+    scan: { t: "Whole-body scan", why: "It often shows harmless spots, and more scans and worry follow.", when: "A symptom points to one place: the doctor may order a scan of that part." }
+    markers: { t: "Blood tests for cancer", why: "They can be high without cancer, and normal with it.", when: "To follow a cancer being treated, or when the doctor has a reason to look for one." }
+    ecg: { t: "ECG or treadmill test", why: "At low risk, it raises more false alarms than it finds disease.", when: "The doctor decides: with symptoms, or when your risk is raised." }
+    vitamins: { t: "Vitamin D and B12", why: "In a healthy adult, the result rarely changes what to do.", when: "With bone pain, tingling, a vegetarian diet with little milk or curd, or after years on metformin or acidity tablets." }
+    thyroid: { t: "Thyroid", why: "Without symptoms, a small change may settle by itself.", when: "With tiredness, weight change or irregular periods, and before or during pregnancy." }
+
+# ---------------------------------------------------------------- tests
+tests:
+  title: "Tests, and when you get the *result*"
+  bands:
+    now: "Before you leave"
+    day: "The next day"
+    days: "In about {n} days"
+  names:
+    fingerSugar: { t: "Sugar, finger prick" }
+    ecg: { t: "ECG", d: "Ten minutes. Wear a loose top, and no cream on the chest." }
+    pregnancy: { t: "Pregnancy test, urine", d: "Your first urine of the morning is best." }
+    scan: { t: "Ultrasound", d: "Of a pregnancy, or of the womb and ovaries, by {gynaecologist}." }
+    hba1c: { t: "HbA1c", d: "Sugar over three months. No fasting." }
+    fastingSugar: { t: "Fasting sugar", d: "Only water for 8 to 10 hours before. On sugar medicine or insulin, ask us first." }
+    cholesterol: { t: "Cholesterol", d: "Fasting only if we ask you to." }
+    bloodCount: { t: "Blood count", d: "With haemoglobin." }
+    kidneyBlood: { t: "Kidneys: creatinine" }
+    kidneyUrine: { t: "Kidneys: urine protein" }
+    thyroid: { t: "Thyroid: TSH" }
+    urine: { t: "Urine, routine", d: "The middle of the stream, in the cup we give you." }
+    pap: { t: "Pap test", d: "Every 3 years, from 30 to 65." }
+    hpv: { t: "HPV test", d: "Every 5 years, from 30 to 65." }
+  from: "from {price}"
+  # `ultrasound` off
+  scanAway: "Scans are done at a nearby scan centre, and {gynaecologist} explains the report."
+  # `ultrasound` on; the law's line, in the footer's own words (words: footer.scanLaw)
+  # the key words open WhatsApp (`whatsapp` off: a call; both off: plain words)
+  other: "Need another test? *Ask us its price*."
+  noPrices: "*Ask us the price* of any test."
+
+home:
+  title: "Samples from *home*"
+  where: { t: "Where", d: "{areas}" }
+  when: { t: "When", d: "Monday to Saturday, {from} to {till} in the morning." }
+  ask: { t: "How", d: "WhatsApp any time before {time} the evening before." }
+  # `whatsapp` off
+  askCall: { t: "How", d: "{contactUs} before {time} the evening before." }
+  who: { t: "Who comes", d: "A trained technician from Kesar Path Lab, with a photo card and a new, sealed set for you." }
+  fee: { t: "Charge", d: "{price} a visit, for everyone at that address. Tests cost the same as here." }
+  feeOff: { t: "Charge", d: "We tell you before we come." }
+  not: "Blood and urine only. The ECG and the examination are at the clinic."
+  whatsapp: "Ask on WhatsApp"
+  call: "Call us"
+
+# ---------------------------------------------------------------- vaccines
+vaccines:
+  title: "Vaccines for *adults*"
+  # the columns
+  who: "Who needs it"
+  often: "How often"
+  price: "Price a dose"
+  # the same vaccines, ages and names as the card of the library article vaccines-for-grown-ups
+  rows:
+    flu: { t: "Flu", who: "Every adult. Above all from 50, with a long illness such as diabetes or asthma, and in pregnancy.", often: "Every year" }
+    pneumonia: { t: "Pneumonia (PCV20)", who: "From 50. From 18 with diabetes, or heart, lung or kidney disease.", often: "Once. Had one before? Tell us." }
+    tdap: { t: "Tetanus, diphtheria, whooping cough", who: "Every adult, and in every pregnancy, in weeks 27 to 36.", often: "Once, then a booster every 10 years", booster: "booster {price}" }
+    hepatitisB: { t: "Hepatitis B", who: "Any adult not vaccinated before.", often: "3 doses in 6 months" }
+    shingles: { t: "Shingles", who: "From 50.", often: "2 doses, 2 to 6 months apart" }
+    typhoid: { t: "Typhoid", who: "From 18 to 45, and from 50.", often: "Once" }
+    hepatitisA: { t: "Hepatitis A", who: "Before a journey, a month ahead.", often: "1 or 2 doses" }
+  # on a phone, where the columns have no headings; *the price* is set large
+  dose: "*{price}* a dose"
+  # under the price where more than one dose is needed: the page adds them up
+  course: "{n} doses: {price}"
+  yellow: "Yellow fever: only at centres the government approves. In Lucknow, KGMU."
+  # shown only when the article exists and `library` is on
+  card: "Which ones are due at your age?"
+  hpv:
+    title: "HPV, against cervical cancer"
+    free: { t: "Girls aged 14", d: "Free, one dose, at government health centres." }
+    girls: { t: "Girls and women, 9 to 26", d: "Here, with {gynaecologist}. It works best before any sexual contact." }
+    older: { t: "Women, 27 to 45", d: "It helps less by then. {gynaecologist} decides it with you." }
+    price: "{price} a dose. {gynaecologist} tells you how many doses."
+    pap: "Vaccinated? From 30 you still need the Pap or HPV test."
+  before:
+    title: "Before you come for one"
+    includes: "The price includes the injection. A doctor first checks that it suits you."
+    # `fees` off
+    suits: "A doctor first checks that it suits you."
+    ready: "Tell us the day before, so that it is ready."
+    wait: "Afterwards you sit with us for half an hour."
+    fever: "High fever or very unwell? Come when it has passed."
+    allergy: "An allergy, or a bad reaction to an earlier dose? Tell us first."
+    pregnant: "Pregnant, or trying for a baby? Say so first: the HPV and some other vaccines have to wait."
+  # WhatsApp (or Call; both off: Book a visit)
+  ask: "Ask for a vaccine"
+  whatsapp: "Hello, I would like a vaccine. My age, and which one:"
+
+# ---------------------------------------------------------------- the closing card
+next:
+  title: "Your *check-up*"
+  # `packages` off
+  titleTests: "Come in for a *test*"
+  find: "Find the clinic"

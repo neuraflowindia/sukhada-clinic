@@ -1,0 +1,98 @@
+# Article "Eating in pregnancy: common advice, checked", by the gynaecologist. English; hinglish.yaml and hi.yaml carry the same keys.
+# The baby's sex is never named, hinted at or linked with any food, not even to call the saying untrue (PCPNDT Act; website plan §2).
+# The source of every line: 0006-qa/2026-12-22-chunk-13-library/sources-meera.md. Values in braces come from the data.
+# `layout` is structure and stands in this file only.
+layout:
+  - { id: said, blocks: [p1, figure, { note: p2 }] }
+  - { id: day, blocks: [p1, p2, p3] }
+  - { id: tablets, blocks: [p1, [l1, l2, l3], p2, p3] }
+  - { id: clean, blocks: [p1, [l1, l2, l3, l4], p2] }
+  - { id: fast, blocks: [p2, { note: p1 }, p3] }
+  - { id: leave, blocks: [p1, p2, p3] }
+
+meta:
+  title: "Eating in pregnancy: common advice, checked · {gynaecologist.full}"
+  description: "Papaya, chai, ghee, kesar milk, fasting: what is true in pregnancy, what is not, and which tablets you need. By {gynaecologist.full}, {clinic}, {city}."
+
+title: "Eating in *pregnancy*: common advice, checked"
+card: "What is true, what is not"
+
+short:
+  s1: "Fresh, hot, home-cooked food is right for you. Very little has to change."
+  s2: "Leave out alcohol, tobacco, raw milk, raw papaya, and half-cooked eggs, meat or fish."
+  s3: "Food cannot replace three tablets: folic acid, iron and calcium."
+
+sections:
+  said:
+    title: "What people at home say"
+    p1: "This advice is given with love, and some of it is right. I have checked each one against what we know today."
+    p2: "If a food is safe but you cannot face it, leave it. You may say the doctor told you it can wait."
+  day:
+    title: "What to eat in a day"
+    p1: "Keep the meals you know: roti or rice, dal, a green vegetable, dahi and fruit. Have eggs, fish or chicken if you eat them."
+    p2: "If you feel sick in the early weeks, keep a dry toast or biscuit by the bed. Eat it before you get up. Cold food smells less than hot. Ginger helps some women."
+    p3: "Drink at least two litres of water a day, and more in the heat."
+  tablets:
+    title: "Three tablets food cannot replace"
+    p1: "Government health centres give all three free."
+    l1: "Folic acid: every day until the twelfth week, and best started before pregnancy. It protects the baby’s brain and spine."
+    l2: "Iron: one a day from the fourth month, for six months. You need more if your haemoglobin is low."
+    l3: "Calcium: twice a day with food, from the fourth month. Never together with iron."
+    p2: "*They do not make the baby too big, or the birth harder.*"
+    p3: "If you have diabetes or take medicine for fits, tell me now, or before you plan a baby. You may need a stronger folic acid."
+  clean:
+    title: "Clean matters more than ‘garam’ or ‘thanda’"
+    p1: "Germs in food can make you far more ill in pregnancy, and some can reach the baby. So I ask less about ‘garam’ and ‘thanda’, and more about how the food was made."
+    l1: "Paneer and dahi: from boiled milk, or from a sealed pack."
+    l2: "Fruit and salad: washed well, and cut just before you eat."
+    l3: "Street food: only what is cooked hot in front of you. Leave the water of batashe (golgappa), raw chutney and cut fruit."
+    l4: "Meat and chicken: cooked until no pink is left. Leave out liver (kaleji), which has too much vitamin A."
+    p2: "Dirty water can carry hepatitis E, a jaundice that is far more serious in pregnancy. Carry your own bottle from home."
+  fast:
+    title: "If you want to keep a fast"
+    p1: "Talk to me before the fast, not after it. In Ramzan, if fasting could harm you or the baby, the days can be kept later."
+    p2: "In Navratri or on Karwa Chauth, do not go without water. Take milk, fruit or nuts every two or three hours."
+    p3: "Please do not fast if you have diabetes, high blood pressure, low haemoglobin or twins. The same is true if the baby is small. Break the fast if you feel dizzy, your head aches, or your urine turns dark."
+  leave:
+    title: "What to leave out completely"
+    p1: "Alcohol, in any amount. Tobacco in any form: cigarettes, bidi, khaini, gutka or zarda."
+    p2: "If you had some before you knew, please tell me. I will not scold you. Stopping today still helps your baby."
+    p3: "Bring me the packet of any herbal powder or kadha before you take it."
+
+# The figure: common advice as people say it, each with a verdict and one line why.
+# `verdict` is a code (right / partly / wrong), the same in all three languages; its words are under `verdicts`.
+# stomach  NIN 2024: four to six small meals; NHS: small, frequent meals for nausea.
+# coconut  NIN 2024: a good drink for the heat, not with kidney or heart disease (potassium).
+# papaya   Adebiyi 2002 (PubMed 12144723) and MedlinePlus 488: ripe is fine; latex of the raw fruit tightened the womb in animals.
+# chai     NHS, ACOG: at most 200 mg of caffeine a day; NIN 2024: one 150 ml cup of tea has 30–65 mg, and none for an hour around meals.
+# two      NIN 2024: about 350 kcal more a day from the second trimester; NHS: no need to eat for two.
+# pineapple NIN 2024 lists it among the fruits that help iron; no study found shows harm from a normal helping.
+# eggs     NIN 2024 (eggs and fish are advised); NHS, ACOG: cooked through; no shark, swordfish or king mackerel (surmai), for mercury.
+# milk     NHS: no unpasteurised milk; NIN 2024: boiled or pasteurised. Boiling keeps the protein and calcium.
+# kesar    IJCMPH 2026 review: no evidence; skin colour is inherited.
+# ghee     no study shows an effect on birth; NIN 2024: at most one or two teaspoons a day.
+figure:
+  alt: "Ten pieces of common advice on eating in pregnancy, each marked true, partly true or not true."
+  verdicts: { right: "True", partly: "Partly true", wrong: "Not true" }
+  stomach: { says: "Never stay on an empty stomach.", verdict: "right", why: "A small meal every two or three hours eases nausea and acidity." }
+  coconut: { says: "Drink nariyal pani.", verdict: "right", why: "A good drink in the heat. With kidney or heart disease, ask me first." }
+  papaya: { says: "Do not touch papaya.", verdict: "partly", why: "Ripe papaya is fine. Leave raw or half-ripe papaya: its milky juice may tighten the womb." }
+  chai: { says: "No chai for nine months.", verdict: "partly", why: "Two small cups a day are fine, an hour away from meals. Count coffee and cola too." }
+  two: { says: "Now you must eat for two.", verdict: "wrong", why: "From the fourth month, one small extra meal a day is enough." }
+  pineapple: { says: "Pineapple is harmful.", verdict: "wrong", why: "A normal helping is fine, and its vitamin C helps your body take in iron." }
+  eggs: { says: "Eggs and fish are too ‘garam’.", verdict: "wrong", why: "Well cooked, they are among your best foods. Leave only shark, swordfish and surmai." }
+  milk: { says: "Fresh raw milk gives more strength.", verdict: "wrong", why: "Boiling removes the germs, not the strength." }
+  kesar: { says: "Kesar milk makes the baby fair.", verdict: "wrong", why: "Skin colour comes from both parents, and every colour is a good one. Add a few strands if you like the taste." }
+  ghee: { says: "Ghee makes the birth easy.", verdict: "wrong", why: "It does not change the birth. One or two teaspoons a day in food is enough." }
+
+come:
+  c1: "Your pregnancy test is positive: come between week 6 and week 8, with the date of your last period."
+  c2: "You plan to fast, or you have diabetes, high blood pressure or a thyroid problem: come before you change what you eat."
+  c3: "You want to eat clay, chalk or raw rice: come this week. It can mean low iron."
+  c4: "You vomit most of what you eat, or you are losing weight: come today."
+
+now:
+  n1: "You have bleeding, severe pain or headache, or leaking water, or the baby is moving less."
+  n2: "Not even water stays down for a day, or you have passed no urine for eight hours."
+  n3: "You have yellow eyes, or fever with vomiting or loose motions."
+  n4: "Go to a hospital with a maternity ward, day or night, even if we are closed. Call {emergency} or {ambulance}; {pregnancyTransport} is the free ambulance for pregnant women."

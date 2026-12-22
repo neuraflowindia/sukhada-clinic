@@ -1,0 +1,126 @@
+---
+/* Shelf — articles as things standing on one thin ledge (chunk 13 plan §6; the ledge after the review of 22 December 2026:
+   "that marble kind of a slab … is not looking elegant"): the still life, under it the article's title, which is the link and
+   carries the arrow, and one short line. The whole card opens it (the title's link lies over it). The ledge is a sliver of
+   porcelain: its top edge is straight, so every thing stands on one line; its underside curves away to both ends. It runs
+   under a whole row, also past its last thing.
+     three or more   rows of three, words under the ledge
+     one or two      wide: the thing on the left, its words beside it, above the ledge
+     phones          one under the other: a short ledge under each thing, its words on the right
+   Callers: templates/Library.astro (the two desks), templates/Article.astro (the doctor's other articles),
+   doctor/DoctorDesk.astro (a doctor's own page).
+   Props:
+     articles   in order; none: nothing is drawn
+     label      the list's name for screen readers
+     load       true on the first screen: the things are set down as the page opens, one after another; otherwise when reached
+     h          the heading level of the titles (default 3) */
+import type { SiteState } from '../../lib/site-state.ts';
+import { articlePath, wordsOf, type Article } from '../../lib/articles.ts';
+import { pictureSet } from '../art/plates.ts';
+import Icon from '../ui/Icon.astro';
+import Still from './Still.astro';
+
+interface Props {
+  site: SiteState;
+  articles: Article[];
+  label: string;
+  load?: boolean;
+  h?: 2 | 3;
+  class?: string;
+}
+const { site, articles, label, load = false, h = 3, class: cls } = Astro.props;
+const H = `h${h}` as 'h2' | 'h3';
+const wide = articles.length < 3;
+const per = wide ? articles.length : 3;
+const rows = Array.from({ length: Math.ceil(articles.length / (per || 1)) }, (_, i) => articles.slice(i * per, i * per + per));
+/* the same visual mass for a tall thing and a low one: its share of a box of 100 × 80 */
+const share = (key: string) => { const p = pictureSet('articles', key), r = p.w / p.h; return Math.round(Math.min(100, 80 * r, Math.sqrt(6700 * r))); };
+/* the arrow never stands alone on a line: it is tied to the title's last word */
+const parted = (t: string) => { const i = t.lastIndexOf(' ') + 1; return [t.slice(0, i), t.slice(i)] as const; };
+let n = 0;
+---
+{articles.length > 0 && (
+  <div class:list={['shelf', wide && 'shelf--wide', cls]} role="list" aria-label={label} style={`--per:${per}`} data-enter={load ? undefined : 'shelf'}>
+    {rows.map((row) => (
+      <div class="shelf-row">
+        {row.map((a) => { const [begin, last] = parted(site.t(`${wordsOf(a.slug)}:title`)); return (
+          <div class="shelf-card" role="listitem">
+            <span class="shelf-thing"><Still name={a.picture} drop={load ? 'load' : 'enter'} load={load && n < 3} sizes="(max-width: 720px) 104px, 250px" style={`--share:${share(a.picture)};--d:${(n++ % 3) * 60}`} /></span>
+            <span class="shelf-words">
+              <H class="t-h3 shelf-title"><a href={articlePath(site, a)}>{begin}<span class="shelf-last">{last}<Icon name="arrow-right" size="sm" /></span></a></H>
+              <span class="shelf-line">{site.t(`${wordsOf(a.slug)}:card`)}</span>
+            </span>
+          </div>
+        ); })}
+      </div>
+    ))}
+  </div>
+)}
+
+<style is:global>
+  .shelf { --ledge-a: #FFFFFF; --ledge-b: #EFE7DD; --ledge-c: #CDBFB0; --ledge-fall: 84 62 48; --ledge-a1: 0.3; display: grid; row-gap: 48px; }
+  [data-theme="night"] .shelf { --ledge-a: #A39AA6; --ledge-b: #6C6374; --ledge-c: #453D4C; --ledge-fall: 0 0 0; --ledge-a1: 0.62; }
+  .shelf-row { position: relative; display: grid; }
+  .shelf-card { position: relative; color: var(--ink); }
+  .shelf-thing { position: relative; z-index: 1; pointer-events: none; }
+  .shelf-thing .still { width: calc(var(--share) * var(--box) / 100); transition: translate 220ms var(--ease-out); }
+  /* on a ledge a thing's shadow is a thin dark line where it touches and a little on either side */
+  .shelf-thing .still-shadow { left: 3%; right: -3%; bottom: -6px; height: 13px; transition: opacity 220ms var(--ease-out), scale 220ms var(--ease-out); }
+  .shelf-title { font-size: var(--fs-h3); text-wrap: balance; }
+  .shelf-title a { color: var(--vein); text-decoration: underline transparent; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; transition: text-decoration-color 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  .shelf-last { white-space: nowrap; }
+  .shelf-last .ico { display: inline-block; vertical-align: -0.1em; margin-left: 0.4em; transition: translate 220ms var(--ease-out); }
+  .shelf-title a::after { content: ''; position: absolute; z-index: 2; inset: -10px -12px; border-radius: 22px; }
+  .shelf-title a:focus-visible { outline: none; box-shadow: none; }
+  .shelf-title a:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: 0; }
+  .shelf-line { font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+  .shelf :is(.shelf-title, .shelf-line):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+  .shelf-words { display: grid; align-content: start; gap: 6px; }
+
+  /* the ledge: a straight, lit top edge; the underside curves up to a point at both ends; below it, its own soft shadow */
+  .shelf-row::before, .shelf-thing::before { content: ''; position: absolute; z-index: 0; height: var(--ledge); border-radius: 3px 3px 50% 50% / 2px 2px 100% 100%;
+    background: linear-gradient(180deg, var(--ledge-a) 0, var(--ledge-a) 2px, var(--ledge-b) 3px, var(--ledge-c) 100%);
+    box-shadow: 0 1px 1px rgb(var(--ledge-fall) / calc(var(--ledge-a1) * 0.7)), 0 7px 9px -5px rgb(var(--ledge-fall) / var(--ledge-a1)), 0 20px 22px -14px rgb(var(--ledge-fall) / calc(var(--ledge-a1) * 0.9)); }
+
+  /* ---------- phones: each thing on its own short ledge ---------- */
+  @media (max-width: 720px) {
+    .shelf { row-gap: 18px; --ledge: 9px; }
+    .shelf-row { gap: 18px; }
+    .shelf-row::before { display: none; }
+    .shelf-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 124px; }
+    .shelf-thing { --box: 104px; display: grid; justify-items: center; align-items: end; align-self: center; height: 116px; padding-bottom: 14px; isolation: isolate; }
+    .shelf-thing::before { left: 0; right: 0; bottom: 7px; z-index: -1; }
+    .shelf-thing .still-shadow { bottom: -4px; height: 9px; }
+    .shelf-words { gap: 4px; }
+    .shelf-title { font-size: 1.125rem; }
+  }
+
+  /* ---------- from tablets on: one ledge under the whole row ---------- */
+  @media (min-width: 721px) {
+    .shelf { --box: 236px; --stand: 192px; --ledge: 14px; }
+    .shelf-row { grid-template-columns: repeat(var(--per), minmax(0, 1fr)); column-gap: clamp(24px, 3vw, 44px); }
+    .shelf-row::before { left: -14px; right: -14px; top: calc(var(--stand) - 3px); }
+    .shelf-thing::before { content: none; }
+    .shelf-card { display: grid; grid-template-rows: var(--stand) auto; row-gap: 34px; }
+    .shelf-thing { display: grid; justify-items: center; align-items: end; }
+    /* one or two: the words stand beside the thing, above the ledge; a long text makes the row taller, never runs onto it */
+    .shelf--wide .shelf-card { grid-template: minmax(var(--stand), auto) / minmax(0, 0.9fr) minmax(0, 1fr); column-gap: 26px; margin-bottom: calc(var(--ledge) + 26px); }
+    .shelf--wide .shelf-row::before { top: auto; bottom: 29px; }
+    .shelf--wide .shelf-words { align-content: center; padding-block: 12px 26px; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .shelf { --box: 196px; --stand: 160px; } }
+  @media (min-width: 721px) and (max-width: 1180px) { .shelf:not(.shelf--wide) .shelf-line { margin-right: -14px; font-size: var(--fs-small); } }
+  @media (min-width: 1600px) { .shelf { --box: 276px; --stand: 226px; --ledge: 16px; } }
+
+  /* under the pointer the thing is lifted a little; a press sets it back */
+  @media (hover: hover) and (pointer: fine) {
+    .shelf-card:hover .still { translate: 0 -6px; }
+    .shelf-card:hover .still-shadow { opacity: 0.6; scale: 1.05 1.15; }
+    .shelf-card:hover .shelf-last .ico { translate: 4px 0; }
+    .shelf-card:hover .shelf-title a { text-decoration-color: color-mix(in srgb, currentColor 60%, transparent); }
+  }
+  .shelf-card:active .still { translate: 0 1px; transition-duration: 90ms; }
+  html[data-motion="reduce"] .shelf-card .still { translate: none; }
+
+  .shelf[data-enter].is-pre, .shelf[data-enter].is-in { opacity: 1; }
+</style>

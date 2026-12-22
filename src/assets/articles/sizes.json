@@ -1,0 +1,19 @@
+{
+  "article-dengue": [180, 380, 560, 843],
+  "article-fasting": [180, 380, 560, 657],
+  "article-first-period": [180, 380, 560, 876],
+  "article-iron": [180, 380, 560, 876],
+  "article-pregnancy": [180, 380, 560, 870],
+  "article-vaccines": [180, 380, 560, 714],
+  "iron-chai": [240, 420],
+  "iron-lemon": [120, 210],
+  "iron-plate": [480, 780],
+  "kit-calendar": [150, 270],
+  "kit-dupatta": [150, 270],
+  "kit-number": [190, 340],
+  "kit-pads": [150, 270],
+  "kit-paper": [150, 270],
+  "kit-pouch": [340, 567],
+  "kit-soap": [150, 270],
+  "kit-underwear": [150, 270]
+}

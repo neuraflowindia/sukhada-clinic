@@ -1,0 +1,99 @@
+# Health library: "The platelet count in dengue: what the numbers mean", in {physician}'s voice (step 13, 22 December
+# 2026). hinglish.yaml and hi.yaml hold the same keys. `layout` and `curve` are structure and stand here only: the
+# sections in order (an inner list is a bullet list; `figure` is where the figure stands), and the shape of the three
+# lines. Sources and the points a doctor must decide: 0006-qa/2026-12-22-chunk-13-library/sources-arjun.md.
+
+layout:
+  - { id: count, blocks: [p1, p2, { note: p3 }] }
+  - { id: haematocrit, blocks: [p1, p2, p3] }
+  - { id: days, blocks: [figure, p2, { note: p1 }] }
+  - { id: transfusion, blocks: [p1, p2, p3, p4] }
+  - { id: home, blocks: [p1, p2, p3, p4] }
+
+meta:
+  title: "The platelet count in dengue: what the numbers mean · {physician.full}"
+  description: "What a falling platelet count says in dengue, the days to watch closest, when platelets are given and what helps at home. {physician.full}, {clinic}, {city}."
+
+title: "The *platelet* count in dengue: what the numbers mean"
+card: "What to watch, day by day"
+
+short:
+  s1: "The platelet count usually falls in dengue, and rises again by itself. The number alone does not decide."
+  s2: "Watch closest in the two days after the fever goes. Feeling worse then means hospital."
+  s3: "Paracetamol for the fever and plenty to drink. No ibuprofen, diclofenac or aspirin."
+
+sections:
+  count:
+    title: "What the count is telling you"
+    p1: "Platelets help blood to clot. The usual count is 1.5 to 4.5 lakh. In dengue it often drops below 1 lakh for a few days."
+    p2: "The drop says the illness is entering its important days. It does not say how ill you are."
+    p3: "One person can sit up and eat at 40,000. Another can need a drip at 90,000. So I look first at the person, the pulse, the BP and the urine. The paper comes after."
+  haematocrit:
+    title: "The number beside it: haematocrit"
+    p1: "The same report carries the haematocrit, also printed as PCV. It shows how thick the blood is."
+    p2: "What makes dengue serious is mostly not bleeding. It is water leaking out of the smallest blood vessels. Then the haematocrit climbs while the platelets fall."
+    p3: "So keep every report and lay it beside the last one. If a count does not fit the patient, I ask the lab to look under the microscope. Platelets can clump in the tube and fool the machine."
+  days:
+    title: "Ten *days* of dengue"
+    p1: "When the fever goes, the family relaxes. I look harder. Feeling better without fever is recovery. Feeling worse without fever is the warning."
+    p2: "A dengue test can be negative in the first days and still be wrong. If the illness looks like dengue, I count the days all the same."
+  transfusion:
+    title: "When platelets are given"
+    p1: "For real bleeding, or before an operation. *A low number alone is rarely the reason.*"
+    p2: "A trial of 372 adults at 20,000 or below gave half of them platelets early. They did not bleed clearly less than the others, and a few reacted to the transfusion."
+    p3: "Doctors in India may still give them under 10,000 without bleeding. The WHO’s guideline of 2025 is stricter. Under 20,000 I want you in a hospital bed, to be watched. That is not the same as needing platelets."
+    p4: "If you are asked to arrange platelets, ask what they are for: bleeding, an operation, or the number."
+  home:
+    title: "What helps at home"
+    p1: "Drink a little, often: water, ORS, coconut water, dal ka paani, chaach. Passing urine at least four times a day is a good sign. With a weak heart or kidneys, ask me how much."
+    p2: "For an adult’s fever, paracetamol only: one tablet of 500 or 650 mg. Leave at least six hours between two, and take no more than four in a day. With liver trouble, ask me first."
+    p3: "Say no to a painkiller injection for the body ache. It is often diclofenac, and many pain tablets are ibuprofen. Both can make bleeding worse."
+    p4: "Papaya leaf juice? In small trials the count rose a little sooner. Nobody has shown that fewer people fall seriously ill, and it can bring on vomiting. I would give that stomach ORS."
+
+# The shape of the three lines, day 1 to day 10, for drawing only (never shown as somebody's report): fever in °F, platelets
+# in thousands, haematocrit in %. Drawn from figure 2-1 of the WHO guideline 2025 (fever leaves about day 4 to 5, platelets
+# lowest about day 6 and near normal about day 10, haematocrit highest just before that) and from a study in which the mean
+# lowest count was about 69,000 on day 6 (PMC6114047).
+curve:
+  fever: [102, 103, 102.6, 101, 98.8, 98.4, 98.4, 98.4, 98.4, 98.4]
+  platelets: [210, 185, 150, 110, 82, 69, 80, 105, 135, 160]
+  haematocrit: [40, 40, 41, 43, 45, 46, 43, 41, 40, 40]
+
+# The figure's words. Days and phases: WHO 2025 (critical days around the fever's end, about day 4 to 6), CDC (the leak
+# settles about 48 hours after the fever leaves) and India's dengue programme (haematocrit every day from day 3 until the
+# temperature has been normal for one or two days). Recovery rash with itching: MSF. Tiredness for some weeks: WHO.
+figure:
+  fever: "Fever"
+  platelets: "Platelets"
+  haematocrit: "Haematocrit"
+  usual: "Usual: 1.5 lakh and above"
+  lowest: "Lowest count"
+  feverGoes: "The fever goes"
+  note: "Your days may differ. Count the two days from when your own fever goes."
+  phases:
+    fever: { name: "Fever", days: "Days 1 to 3" }
+    watch: { name: "Watch closest", days: "Days 4 to 6" }
+    recovery: { name: "Recovery", days: "Days 7 to 10" }
+  days:
+    d1: { name: "Day 1", watch: "High fever, headache, body ache. Rest and drink" }
+    d2: { name: "Day 2", watch: "Drink a little every hour. Is urine passing well?" }
+    d3: { name: "Day 3", watch: "First blood count today" }
+    d4: { name: "Day 4", watch: "The fever begins to go. Better, or worse?" }
+    d5: { name: "Day 5", watch: "No fever, but see the doctor today as well" }
+    d6: { name: "Day 6", watch: "Stomach pain, vomiting, bleeding, cold hands?" }
+    d7: { name: "Day 7", watch: "Two days without fever, and hungry again?" }
+    d8: { name: "Day 8", watch: "Platelets are rising. A rash may itch now" }
+    d9: { name: "Day 9", watch: "Eating well, and passing urine well" }
+    d10: { name: "Day 10", watch: "Count near normal. Tiredness can last some weeks" }
+
+come:
+  c1: "The same day, if a fever lasts more than a day during the rains or just after them."
+  c2: "Every day from day 3 until two days after the fever has gone, for a check and a blood count."
+  c3: "The same day, if platelets are under 1 lakh, or the haematocrit is higher than in the last report. If we are closed, show the report at a hospital."
+  c4: "On the first day of fever, if you are pregnant, over 65, or have diabetes, heart or kidney disease. Also if you take aspirin or a blood thinner. Do not stop it before we speak."
+
+now:
+  n1: "Strong stomach pain, or vomiting that does not stop: go to a hospital now."
+  n2: "Bleeding from the gums or nose, blood in vomit or urine, black stools, or a much heavier period: go to a hospital now."
+  n3: "Cold, damp hands, faintness, restlessness, unusual sleepiness, hard breathing, or no urine for six hours: call {emergency} or {ambulance}."
+  n4: "Do not wait for a report, or for the clinic to open. These signs count more than any number."

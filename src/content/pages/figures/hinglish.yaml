@@ -1,0 +1,16 @@
+# Hinglish. Same keys as en.yaml.
+iron:
+  chai: "Aapki chai"
+  chaiWith: "Khaane ke saath"
+  chaiLater: "Ek ghante baad"
+  hour: "1 ghanta"
+  nimbu: "Khaane par nimbu nichodein"
+  low: "Thoda hi iron milta hai"
+  more: "Zyada iron milta hai"
+  most: "Sabse zyada iron milta hai"
+  onPlate: { saag: "Saag", rajma: "Rajma", roti: "Ragi roti", til: "Til" }
+
+kit:
+  packed: "Pack hui: 7 mein se {n}"
+  tick: "Jo pack ho gaya, us par tick lagayein"
+  allPacked: "Sab pack ho gaya. Ab ise school bag mein rakh lein."

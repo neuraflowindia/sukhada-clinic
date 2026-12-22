@@ -2,16 +2,19 @@
 /* A doctor's page, section 4 — the doctor's own words (chunk 07 plan §5.4).
    The one quiet, deep moment of the page: a single sentence in the doctor's own voice, set large as the section's heading,
    and beside it a sheet from the desk pad of the first screen (the clinic's mark at its head) that says how a visit goes,
-   signed with the disc and the name. Words from pages/doctor (`words.title`, `words.note`); the page adds the quotation
+   signed with the disc and the name, or with the name and a keepsake: a thing from the doctor's desk laid across the
+   sheet's corner (KEEPSAKE; hers is the tuberose of her vase). Words from pages/doctor (`words.title`, `words.note`); the page adds the quotation
    marks. Invented until the doctor approves or replaces them (invented-details list).
    Laptops: the sentence left, the sheet right, a second one turned under it. Below 1,024 px: one under the other.
    Motion: as the section is reached the sheet settles onto the ground (24 px, 2.4° → level, 620 ms) and a second sheet under
-   it slides into its place (120 ms later). Words are never faded. */
+   it slides into its place (120 ms later); the keepsake is laid down last (16 px, 480 ms, 200 ms after the sheet).
+   Words are never faded. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import Mark from '../ui/Mark.astro';
 import PortraitFrame from '../art/PortraitFrame.astro';
 import LivingGround from '../parts/LivingGround.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 
 interface Props {
   site: SiteState;
@@ -21,6 +24,9 @@ interface Props {
 const { site, role, w } = Astro.props;
 const d = site.practice.doctors.find((x) => x.role === role)!;
 const title = site.rich(`${w}.words.title`);
+/** a thing from the doctor's desk that lies on the sheet, in place of the initials disc (a key of the plate registry) */
+const KEEPSAKE: Partial<Record<Role, string>> = { gynaecologist: 'tuberose' };
+const keepsake = KEEPSAKE[role] ? pictureSet('plates', KEEPSAKE[role]) : null;
 ---
 <section class="va-section va-band band--deep dw" aria-labelledby="dw-title">
   <LivingGround site={site} />
@@ -33,17 +39,23 @@ const title = site.rich(`${w}.words.title`);
       <div class="dw-note">
         <span class="dw-head" aria-hidden="true"><Mark size={30} /></span>
         <p class="dw-text">{site.t(`${w}.words.note`)}</p>
-        <figcaption class="dw-sign">
-          <PortraitFrame site={site} role={role} variant="disc" glint={false} class="dw-disc" />
+        <figcaption class:list={['dw-sign', keepsake && 'dw-sign--plain']}>
+          {!keepsake && <PortraitFrame site={site} role={role} variant="disc" glint={false} class="dw-disc" />}
           <span><b>{d.name.full[site.lang]}</b><span>{site.t(`home:doctors.role.${role}`)}</span></span>
         </figcaption>
       </div>
+      {keepsake && (
+        <picture class="dw-keep" aria-hidden="true">
+          <source type="image/avif" srcset={srcset(keepsake, 'avif')} sizes="(max-width: 720px) 120px, 240px" />
+          <img src={fallbackSrc(keepsake)} srcset={srcset(keepsake, 'webp')} sizes="(max-width: 720px) 120px, 240px" width={keepsake.w} height={keepsake.h} alt="" loading="lazy" decoding="async" />
+        </picture>
+      )}
     </div>
   </figure>
 </section>
 
 <style>
-  .dw { --side: 20px; }
+  .dw { --side: 20px; overflow-x: clip; }
   @media (min-width: 721px) { .dw { --side: 48px; } }
   .dw-in { position: relative; margin: 0 auto; width: min(100% - 2 * var(--side), var(--content)); display: grid; gap: 34px; }
   .dw-say { display: grid; justify-items: start; align-content: start; gap: 16px; }
@@ -79,10 +91,20 @@ const title = site.rich(`${w}.words.title`);
     .dw-sign :global(.dw-disc) { width: 60px; }
   }
 
+  /* the keepsake: across the sheet's lower right corner, beside the signature, never over a word */
+  .dw-sign--plain { grid-template-columns: minmax(0, 1fr); padding-right: 140px; }
+  .dw-keep { position: absolute; right: 18px; bottom: -62px; width: 120px; pointer-events: none; transform: rotate(56deg); filter: drop-shadow(1px 3px 2px rgb(40 26 14 / 0.34)) drop-shadow(5px 9px 9px rgb(40 26 14 / 0.26)); }
+  .dw-keep img { display: block; width: 100%; height: auto; filter: var(--plate-filter-alone); }
+  @media (min-width: 721px) { .dw-sign--plain { padding-right: 186px; } .dw-keep { width: 190px; right: 23px; bottom: -101px; } }
+  @media (min-width: 1024px) { .dw-sign--plain:lang(hi):not(:lang(hi-Latn)) { padding-right: 240px; } }
+  @media (min-width: 1600px) { .dw-sign--plain { padding-right: 280px; } .dw-keep { width: 240px; right: 31px; bottom: -128px; } }
+
   /* the sheet settles */
   .dw-sheets:global([data-enter].is-pre), .dw-sheets:global([data-enter].is-in) { opacity: 1; }
   :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-pre) .dw-note { transform: translate3d(0, 24px, 0) rotate(2.4deg); }
   :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-in) .dw-note { transition: transform 620ms var(--ease-out); }
   :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-pre) .dw-under { transform: rotate(0.6deg) translate(6px, 24px); }
   :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-in) .dw-under { transition: transform 760ms var(--ease-out) 120ms; }
+  :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-pre) .dw-keep { opacity: 0; transform: translate3d(0, -16px, 0) rotate(56deg); }
+  :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-in) .dw-keep { transition: opacity 200ms var(--ease-out) 200ms, transform 480ms var(--ease-out) 200ms; }
 </style>

@@ -1,0 +1,36 @@
+---
+/* SignCard — one sign, one card. It reads in one order: its name; who to call; what you see; what it looks like, where a picture
+   helps; what to do, numbered; what not to do, with a cross; what else belongs to it. Which lines: signs.ts.
+   On paper (emergency.css, print) the card falls away and the signs run on in two columns, their pictures on white. */
+import Icon from '../ui/Icon.astro';
+import Say from './Say.astro';
+import Aid from './Aid.astro';
+import { nightNumber, type Sign } from './signs.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+  sign: Sign;
+}
+const { site, sign: s } = Astro.props;
+const w = `signs.${s.key}`;
+const t = (k: string) => site.t(`emergency:${w}.${k}`);
+const notes = (s.notes ?? []).filter((l) => l.key !== 'night' || nightNumber(site));
+---
+<article class:list={['em-sign', s.cases && 'em-sign--wide']} id={s.id} aria-labelledby={`${s.id}-n`}>
+  <h2 class="t-h2" id={`${s.id}-n`}>{t('name')}</h2>
+  {s.call && <p class="em-go"><Icon name="phone" size="sm" /><span><Say site={site} k={s.call === 'own' ? `${w}.call` : s.call} /></span></p>}
+  {s.see !== false && <p class="em-see">{t('sign')}</p>}
+  {s.also?.map((l) => <p class="em-more"><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></p>)}
+  {s.picture && <Aid picture={s.picture} alt={t('picture')} />}
+  {s.cases && <div class="em-cases">{s.cases.map((x) => (
+    <div class="em-one">
+      <Aid picture={x.picture} alt={t(`${x.key}Picture`)} title={t(`${x.key}Case`)} />
+      <p>{t(x.key)}</p>
+    </div>
+  ))}</div>}
+  {s.steps && <ol class="em-do" role="list">{s.steps.map((l, i) => <li><span class="em-n" aria-hidden="true">{i + 1}</span><span><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></span></li>)}</ol>}
+  {s.dos && <ul class="em-do" role="list">{s.dos.map((l) => <li><span class="em-tick" aria-hidden="true"><Icon name="check" size="sm" /></span><span><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></span></li>)}</ul>}
+  {s.nots && <ul class="em-do em-nots" role="list">{s.nots.map((k) => <li><span class="em-tick" aria-hidden="true"><Icon name="close" size="sm" /></span><span><Say site={site} k={`${w}.${k}`} /></span></li>)}</ul>}
+  {notes.length > 0 && <div class="em-notes">{notes.map((l) => <p><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></p>)}</div>}
+</article>

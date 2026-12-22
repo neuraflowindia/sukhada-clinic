@@ -1,0 +1,43 @@
+---
+/* Our doctors, section 3 while the picture of the rooms is switched off (`tour`; chunk 10 plan §4.3): "How you are treated
+   here", the same five promises on the same evening ground, each with the room it belongs to. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { shownRoles } from '../../lib/switches.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import { ROOMS } from './clinic-rooms.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const title = site.rich('practice:treated.title');
+const hidden = (['physician', 'gynaecologist'] as string[]).filter((r) => !(shownRoles(site) as string[]).includes(r));
+const rooms = ROOMS.filter((r) => !hidden.includes(r.id));
+---
+<section class="va-section va-band band--deep pr" aria-labelledby="pr-title">
+  <LivingGround site={site} />
+  <div class="pr-in">
+    <h2 class="pr-title" id="pr-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    <ul class="pr-list" role="list">
+      {rooms.map((r) => (
+        <li>
+          <h3 class="pr-name">{site.t(`practice:rooms.${r.id}.name`)}</h3>
+          <p class="pr-promise">{site.t(`practice:rooms.${r.id}.promise`)}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .pr { --side: 20px; }
+  .pr-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; gap: 28px; }
+  .pr-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h1); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .pr-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+  .pr-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 26px 72px; }
+  .pr-name { margin: 0; font-family: var(--font-body); font-size: var(--fs-ui); font-weight: 650; line-height: 1.35; letter-spacing: 0; color: var(--deep-link); }
+  .pr-promise { margin: 4px 0 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h2); line-height: 1.22; font-variation-settings: 'opsz' 40; color: var(--deep-ink); text-wrap: balance; }
+  .pr-promise:lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+  @media (min-width: 721px) { .pr { --side: 28px; } .pr-in { gap: 40px; } .pr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; } .pr-list li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  @media (min-width: 1100px) { .pr { --side: 48px; } .pr-in { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+</style>

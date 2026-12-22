@@ -1,0 +1,88 @@
+# Article "A first-period guide for mothers and daughters", by the gynaecologist. English; hinglish.yaml and hi.yaml carry the same keys.
+# "You" is the daughter, except in the section `mother`. A 12-year-old must be able to read all of it.
+# The source of every line: 0006-qa/2026-12-22-chunk-13-library/sources-meera.md. Values in braces come from the data.
+# `layout` is structure and stands in this file only.
+layout:
+  - { id: what, blocks: [p2, { note: p1 }, p3] }
+  - { id: signs, blocks: [p1, [l1, l2, l3, l4], p2] }
+  - { id: ready, blocks: [figure, p1, [l1, l2, l3], p2] }
+  - { id: normal, blocks: [p2, { note: p1 }, p3] }
+  - { id: people, blocks: [p1, [l1, l2, l3, l4]] }
+  - { id: mother, blocks: [p1, { note: p2 }, p3] }
+
+meta:
+  title: "A first-period guide for mothers and daughters · {gynaecologist.full}"
+  description: "When the first period comes, what to keep ready, what is normal in the first years, and when to see a doctor. By {gynaecologist.full}, {clinic}, {city}."
+
+title: "A *first-period* guide for mothers and daughters"
+card: "Read together, from age 8"
+
+short:
+  s1: "Most girls get their first period between 11 and 14. Some start as early as 8, some as late as 15."
+  s2: "In the first two or three years, periods may come early, come late, or skip a month."
+  s3: "A period is not an illness, and it is not dirty. School, play and bathing all go on."
+
+sections:
+  what:
+    title: "What a period is"
+    p1: "In my room I speak to the daughter first, with her mother beside her. I will do the same here."
+    p2: "Every month, your womb (uterus) grows a soft lining. When your body does not need it, it comes out through the vagina as a little blood. That is a period."
+    p3: "It means you are growing as you should. It does not mean you are ready for marriage or a baby. *You are the same girl you were yesterday.*"
+  signs:
+    title: "How you will know it is near"
+    p1: "Every girl has her own time. Your friend may start at 10 and you at 14. These signs come first:"
+    l1: "your breasts began to grow, about two years before"
+    l2: "hair comes under your arms and between your legs"
+    l3: "you grow taller quickly"
+    l4: "you see a clear or white wetness on your underwear"
+    p2: "The first time is often just a brown or red stain, for two or three days."
+  ready:
+    title: "Be *ready*, at home and at school"
+    p1: "Pads are the easiest to begin with. Cloth and cups are good choices too. What matters is that they are clean and changed on time."
+    l1: "Pad: change it every four to six hours, even if it is not full."
+    l2: "Cloth: use soft cotton. Wash it with soap and dry it fully in the sun. Damp cloth can give you a rash."
+    l3: "Cup: a small soft cup worn inside for up to eight hours. It takes practice, so ask me to explain it first."
+    p2: "Bathe every day. Wash only the outside, from front to back. A used pad goes in the dustbin, never in the toilet."
+  normal:
+    title: "What is normal in the first years"
+    p1: "Your next period may come after three weeks, or after six. Your body is still learning."
+    p2: "Bleeding lasts two to seven days. It looks like a lot, but in all it is only a few spoons."
+    p3: "Cramps low in the tummy are common on the first two days. A hot water bottle, a warm bath or a walk helps. If that is not enough, ask me which painkiller suits you, and how much."
+  people:
+    title: "What people may tell you"
+    p1: "Elders say these things because they care. Some of the rules may come from a time without pads or enough water. This is what I know as a doctor:"
+    l1: "You can bathe and wash your hair on any day."
+    l2: "Pickle does not spoil from your touch, and the kitchen is open to you."
+    l3: "Running, cycling, dancing and sports are all safe."
+    l4: "Going to the temple is for you and your family to decide. Your body is not impure on any day."
+  mother:
+    title: "For the mother"
+    p1: "Tell her from eight, before it comes. A girl who knows is not frightened by the blood."
+    p2: "Many small talks are easier than one big one. You need not know every answer. Write down the hard questions and bring them, and her, to me."
+    p3: "She needs more iron now, so give her greens, dal and chana, and eggs if you eat them. And ask her before you tell the rest of the family."
+
+# The figure: a small kit for the school bag. Each thing: its name and one line.
+# Pouch, pads, spare underwear, tissues: UNICEF 2026 ("period pouch"). Three pads: one school day at a change every four to six hours,
+# with one to spare. Paper for wrapping: MoHFW peer educator book, UNICEF. Jacket or dupatta round the waist: UNICEF.
+# Marking the dates: ACOG, "Your first period". Soap: hands before and after (UNICEF). The phone number: for a girl without a phone.
+figure:
+  alt: "A small first-period kit for the school bag, with each thing named."
+  pouch: { name: "A small pouch", line: "Pick one you like. Nobody can tell what is inside." }
+  pads: { name: "Three pads", line: "Enough for one school day." }
+  underwear: { name: "Spare underwear", line: "For the day it comes without telling you." }
+  paper: { name: "Old newspaper", line: "To wrap a used pad." }
+  soap: { name: "Paper soap and tissues", line: "For clean hands, before and after." }
+  dupatta: { name: "A dupatta or sweater", line: "Tie it round your waist if there is a stain." }
+  calendar: { name: "A small calendar", line: "Mark the first day. It is the first thing I will ask you." }
+  number: { name: "Mummy’s number", line: "On a slip of paper. A teacher can call her for you." }
+
+come:
+  c1: "No period by 15, or no breast growth by 13."
+  c2: "Breast growth or a period before 8."
+  c3: "Bleeding that goes on beyond seven days, or fills a pad within two hours."
+  c4: "Pain that keeps you home from school, or no period for three months after they had begun."
+
+now:
+  n1: "You soak a pad every hour, feel faint, or your heart is racing."
+  n2: "You have sudden, very strong tummy pain, or pain with fever and vomiting."
+  n3: "Tell an adult at once and go to a hospital, day or night, or call {emergency} or {ambulance}. Do not wait for the clinic to open."

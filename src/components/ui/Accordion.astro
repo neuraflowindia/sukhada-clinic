@@ -11,28 +11,44 @@
                paragraphs separated by a blank line
      open      ids open at first
      headingLevel  the question's heading level inside the summary (default 3), so the page outline stays right
-     enter     true: the rules between questions draw across as the list arrives (motion.css "rules") */
-interface Item { id: string; q: string; a: string; }
+     enter     true: the rules between questions draw across as the list arrives (motion.css "rules")
+     numbers   numbers and addresses that become links wherever an answer names them (questions/numbers.ts)
+   For the page /questions an item may also carry
+     anchor    an id for its answer, so that "/questions#cost" opens it (the browser opens a <details> round its target)
+     find      what the page's find box needs to know about it
+     go        the one next step, a link under the answer
+   and a slot named "after-<id>" stands between the answer and that link. */
+import Link from './Link.astro';
+import type { IconName } from './icons.ts';
+import { withNumbers, type NumberLink } from '../questions/numbers.ts';
+
+interface Item { id: string; q: string; a: string; anchor?: string; find?: string; go?: { label: string; href: string; icon: string; book?: boolean; external?: boolean } | null; }
 interface Props {
   items: Item[];
   open?: string[];
   headingLevel?: 2 | 3 | 4;
   enter?: boolean;
+  numbers?: NumberLink[];
   class?: string;
   [attr: string]: unknown;
 }
-const { items, open = [], headingLevel = 3, enter = false, class: cls, ...rest } = Astro.props;
+const { items, open = [], headingLevel = 3, enter = false, numbers = [], class: cls, ...rest } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+const after = new Map(await Promise.all(items.map(async (it) => [it.id, Astro.slots.has(`after-${it.id}`) ? await Astro.slots.render(`after-${it.id}`) : ''] as const)));
 const paras = (a: string): string[] => a.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 ---
 <div class:list={['va-acc', cls]} data-enter={enter ? 'rules' : undefined} {...rest}>
   {items.map((it) => (
-    <details class="va-q" id={`q-${it.id}`} open={open.includes(it.id) || undefined}>
+    <details class="va-q" id={`q-${it.id}`} open={open.includes(it.id) || undefined} data-find={it.find}>
       <summary>
         <H class="va-q-h">{it.q}</H>
         <span class="va-q-ico" aria-hidden="true"><i></i><i></i></span>
       </summary>
-      <div class="va-q-a">{paras(it.a).map((p) => <p>{p}</p>)}</div>
+      <div class="va-q-a" id={it.anchor}>
+        {paras(it.a).map((p) => <p>{numbers.length ? withNumbers(p, numbers).map((x) => (typeof x === 'string' ? x : <a class:list={['va-link', 'va-q-n', x.urgent && 'is-urgent']} href={x.href} target={x.out ? '_blank' : undefined} rel={x.out ? 'noopener' : undefined}>{x.text}</a>)) : p}</p>)}
+        {after.get(it.id) && <Fragment set:html={after.get(it.id)} />}
+        {it.go && <Link solo href={it.go.href} label={it.go.label} icon={it.go.icon === 'arrow-right' ? undefined : (it.go.icon as IconName)} external={it.go.external} data-book={it.go.book ? '' : undefined} class="va-q-go" />}
+      </div>
       {enter && <span class="va-q-rule" data-enter-item aria-hidden="true"></span>}
     </details>
   ))}
@@ -66,6 +82,10 @@ const paras = (a: string): string[] => a.split(/\n\s*\n/).map((p) => p.trim()).f
   .va-q-a p { margin: 0 0 10px; max-width: 60ch; text-wrap: pretty; }
   .va-q-a p:last-child { margin-bottom: 0; }
   @media (max-width: 720px) { .va-q-a { padding-right: 8px; } }
+  .va-q-n { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+  .va-q-n.is-urgent { color: var(--artery-text); text-decoration-color: color-mix(in oklab, var(--artery-text) 45%, transparent); font-weight: 700; }
+  .va-q-n.is-urgent:hover { text-decoration-color: var(--artery-text); }
+  .va-q-go { margin-top: 2px; }
   html[data-motion="reduce"] .va-q-ico i { transition-duration: 1ms; }
   html[data-motion="reduce"] .va-q[open] .va-q-a { animation: va-q-fade 200ms linear both; }
   @keyframes va-q-fade { from { opacity: 0; } }

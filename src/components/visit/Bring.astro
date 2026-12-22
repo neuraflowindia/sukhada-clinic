@@ -1,0 +1,136 @@
+---
+/* Visit us, section 6: what to bring (chunk 11 plan §4.6, §6 timeline D; the owner's review of 22 December 2026).
+   The feeling: the evening before, everything put ready in one place. Four things stand on one thin curved line of brass, with
+   nothing under it but its shadow; each has its words directly under it. Loose reports lie fanned out, as they come home.
+   The line is crisp and has no thickness to see: no plank, no slab, no table edge.
+     tablets, laptops       one line, the four things on it, their words following its curve
+     phones                 two lines, two things on each
+   The pictures: medicines, diary and pregnancy file are cut by scripts/make-entrance-layers.mjs, the reports drawn by
+   scripts/make-report-papers.py; bring-meta.json holds their sizes and how much of each shadow lies below the thing's foot.
+   `--s` is the size of one of their pixels on the screen, `--bow` the line's rise in the middle.
+   Timeline D, once: the line is drawn from the left (700 ms) while the things are set down on it, 90 ms apart. At rest the
+   leaves' light sways on the wall behind; by night a lamp hangs over the line.
+   Switches: without the gynaecologist no pregnancy file, in the picture and in words. */
+import type { SiteState } from '../../lib/site-state.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import meta from '../../assets/bring/bring-meta.json';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+const t = (k: string) => site.t(`visit:bring.${k}`);
+const title = site.rich('visit:bring.title');
+const pregnancy = s['show.gynaecologist'] !== false;
+const names = (['reports', 'medicines', 'diary', 'pregnancy'] as const).filter((n) => n !== 'pregnancy' || pregnancy);
+const k = names.length;
+/* how far below the line's crown a thing stands, 0 in the middle, 1 at the ends (the line is a parabola) */
+const fall = (i: number, of: number) => (((2 * (i + 0.5)) / of - 1) ** 2).toFixed(4);
+const things = names.map((n, i) => ({ n, words: t(n), set: pictureSet('bring', `bring-${n}`), box: meta.pieces[n],
+  place: `--c:${i + 1};--y:${fall(i, k)};--c2:${(i % 2) + 1};--r2:${Math.floor(i / 2) * 2 + 1}` }));
+const light = pictureSet('desk', 'desk-light');
+const arc = 'M0 1Q500 -1 1000 1';
+---
+<section class="va-section va-band band--porcelain vb" aria-labelledby="vb-title">
+  <LivingGround site={site} mirror />
+  <div class="vb-wrap">
+    <h2 class="t-h1 vb-title" id="vb-title" data-reveal="head">{title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}</h2>
+    <div class="vb-set" role="group" aria-label={t(pregnancy ? 'picture' : 'pictureNoPregnancy')}>
+      <div class="vb-air" aria-hidden="true" data-live>
+        <span class="vb-leaves"><picture><source type="image/avif" srcset={light.avif['420']} /><img src={fallbackSrc(light)} alt="" width={light.w} height={light.h} loading="lazy" decoding="async" /></picture></span>
+      </div>
+      <ul class="vb-things" role="list" style={`--k:${k}`} data-enter="vb-down">
+        {things.map((x) => (
+          <li class={`vb-item vb-item--${x.n}`} style={x.place} data-enter-item>
+            <picture class="vb-thing" style={`--w:${x.box.w};--foot:${x.box.foot}`}>
+              <source type="image/avif" srcset={srcset(x.set, 'avif')} sizes={`(max-width: 720px) 150px, ${Math.round(x.box.w * 0.92)}px`} />
+              <img src={fallbackSrc(x.set)} srcset={srcset(x.set, 'webp')} sizes={`(max-width: 720px) 150px, ${Math.round(x.box.w * 0.92)}px`} width={x.set.w} height={x.set.h} alt="" loading="lazy" decoding="async" />
+            </picture>
+            <p class="vb-words">{x.words}</p>
+          </li>
+        ))}
+        {[0, 1].map((i) => (
+          <li class={`vb-line vb-line--${i + 1}`} role="presentation" aria-hidden="true">
+            {/* line-ok: the shelf the things stand on */}
+            <svg viewBox="0 -1 1000 2" preserveAspectRatio="none" focusable="false"><defs><linearGradient id={`vb-f${i}`} gradientUnits="userSpaceOnUse" x1="0" x2="1000" y1="0" y2="0"><stop offset="0" stop-color="var(--brass)" stop-opacity="0" /><stop offset=".1" stop-color="var(--brass)" /><stop offset=".9" stop-color="var(--brass)" /><stop offset="1" stop-color="var(--brass)" stop-opacity="0" /></linearGradient><linearGradient id={`vb-g${i}`} gradientUnits="userSpaceOnUse" x1="0" x2="1000" y1="0" y2="0"><stop offset="0.04" stop-color="var(--gleam)" stop-opacity="0" /><stop offset=".3" stop-color="var(--gleam)" /><stop offset=".6" stop-color="var(--gleam)" /><stop offset=".96" stop-color="var(--gleam)" stop-opacity="0" /></linearGradient></defs><path class="vb-brass" stroke={`url(#vb-f${i})`} d={arc} /><path class="vb-gleam" stroke={`url(#vb-g${i})`} d={arc} /></svg>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="vb-with"><p>{t('eat')}</p><p>{t('family')}</p><p>{t('under18')}</p></div>
+  </div>
+</section>
+
+<style>
+  .vb { position: relative; overflow: clip; --brass: #B5883A; --gleam: #EBD094; --cast: rgb(66 42 22 / 0.34); --bow: 9px; }
+  :global([data-theme="night"]) .vb { --brass: #A9813A; --gleam: #F0D9A2; --cast: rgb(0 0 0 / 0.6); }
+  .vb-wrap { position: relative; z-index: 1; width: min(100% - 40px, var(--content)); margin-inline: auto; }
+  .vb-title { position: relative; z-index: 2; margin: 0; text-wrap: balance; }
+  .vb-set { position: relative; margin-top: 20px; }
+
+  /* the wall behind: a pool of the window's light with the leaves moving in it; by night the lamp's */
+  .vb-air { position: absolute; z-index: 0; inset: -80px -20px 0; pointer-events: none;
+    background: radial-gradient(closest-side, rgb(255 250 238 / 0.95), rgb(255 246 228 / 0.5) 52%, transparent 100%); }
+  .vb-leaves { position: absolute; left: 8%; top: 0; width: 66%; height: 100%; opacity: 0.55; mix-blend-mode: multiply;
+    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent); }
+  .vb-leaves img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  :global([data-theme="night"]) .vb-air { background: radial-gradient(closest-side, rgb(255 206 140 / 0.25), rgb(255 190 120 / 0.1) 52%, transparent 100%); }
+  :global([data-theme="night"]) .vb-leaves { display: none; }
+
+  /* the things and their words share the rows, so every word starts at the same distance under the line */
+  .vb-things { --s: calc((100vw - 60px) / 800); --row: calc(284 * var(--s)); position: relative; z-index: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: var(--row) auto var(--row) auto; column-gap: 20px; }
+  .vb-item { grid-column: var(--c2); grid-row: var(--r2) / span 2; min-width: 0; display: grid; grid-template-rows: subgrid; justify-items: center; translate: 0 calc(var(--bow) * 0.25); }
+  .vb-thing { align-self: end; display: block; width: min(calc(var(--w) * var(--s)), 100%); margin-bottom: calc((-1 * var(--foot) - 1) * var(--s)); }
+  .vb-item--reports .vb-thing { --s2: 0.92; width: calc(var(--w) * var(--s) * 0.92); }
+  .vb-thing img { display: block; width: 100%; height: auto; }
+  .vb-words { margin: 0; padding: 22px 0 26px; text-align: center; font-size: var(--fs-body); font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: balance; }
+  .vb-words:lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+
+  /* the line: brass, a hair's breadth, lit on its upper side; it fades out at both ends */
+  .vb-line { position: relative; z-index: -1; grid-column: 1 / -1; align-self: end; height: 0; pointer-events: none; }
+  .vb-line--1 { grid-row: 1; } .vb-line--2 { grid-row: 3; }
+  .vb-line svg { position: absolute; left: 0; top: calc(-1 * var(--bow)); width: 100%; height: calc(2 * var(--bow)); overflow: visible; filter: drop-shadow(0 7px 4px var(--cast)); }
+  .vb-line path { fill: none; vector-effect: non-scaling-stroke; }
+  .vb-brass { stroke-width: 2.5px; }
+  .vb-gleam { stroke-width: 0.8px; }
+
+  .vb-with { position: relative; z-index: 1; margin-top: 8px; display: grid; gap: 12px; }
+  .vb-with p { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); text-wrap: balance; }
+  .vb-with p:first-child { font-weight: 600; }
+
+  @media (min-width: 721px) {
+    .vb-wrap { width: min(100% - 96px, var(--content)); }
+    .vb-set { margin-top: 36px; }
+    .vb-air { inset: -130px -48px -60px; }
+    .vb { --bow: 15px; }
+    .vb-things { --s: calc((100vw - 96px) / (var(--k) * 402)); grid-template-columns: repeat(var(--k), minmax(0, 1fr)); grid-template-rows: var(--row) auto; column-gap: 0; }
+    .vb-item { grid-column: var(--c); grid-row: 1 / span 2; translate: 0 calc(var(--bow) * var(--y)); }
+    .vb-line--2 { display: none; }
+    .vb-words { max-width: 15em; padding: 26px 14px 0; font-size: var(--fs-lead); }
+    .vb-with { grid-template-columns: 1.35fr 1fr 1fr; gap: 40px; margin-top: calc(var(--bow) + 40px); }
+    .vb-with p { text-align: center; }
+  }
+  @media (min-width: 1100px) {
+    .vb-set { margin-top: 24px; }
+    .vb { --bow: 20px; }
+    .vb-things { --s: clamp(0.7px, calc(0.7px + (100vw - 1210px) * 0.00036), 0.9px); --row: calc(290 * var(--s)); }
+    .vb-words { padding-top: 30px; }
+    .vb-with { gap: 56px; margin-top: calc(var(--bow) + 44px); }
+  }
+
+  :global([data-theme="night"]) .vb-thing img { filter: brightness(0.9); }
+
+  /* timeline D: the line is drawn, the things are set down on it from left to right; the words stand from the first frame */
+  .vb-things:global([data-enter]:is(.is-pre, .is-in)) { opacity: 1; transform: none; }
+  .vb-things:global([data-enter].is-pre) .vb-item { opacity: 1; transform: none; }
+  .vb-things:global([data-enter].is-pre) .vb-thing { opacity: 0; transform: translate3d(0, -30px, 0); }
+  .vb-things:global([data-enter].is-in) .vb-thing { opacity: 1; transform: none; transition: transform 620ms var(--ease-out) calc(var(--i, 0) * 90ms), opacity 220ms linear calc(var(--i, 0) * 90ms); }
+  .vb-things:global([data-enter].is-pre) .vb-line { clip-path: inset(-60px 100% -60px 0); }
+  .vb-things:global([data-enter].is-in) .vb-line { clip-path: inset(-60px 0 -60px 0); transition: clip-path 700ms var(--ease-inout); }
+  :global(html[data-motion="reduce"]) :is(.vb-thing, .vb-line) { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }
+
+  @keyframes vb-sway { 0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); } 36% { transform: translate3d(1.6%, 1%, 0) skewX(-1.4deg); } 70% { transform: translate3d(-1.2%, 0.5%, 0) skewX(1deg); } }
+  .vb-air:global(.is-live) .vb-leaves img { animation: vb-sway 14s ease-in-out infinite; }
+</style>

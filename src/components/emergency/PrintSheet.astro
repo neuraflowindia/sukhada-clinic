@@ -1,0 +1,20 @@
+---
+/* PrintSheet — side 1 of the page on paper, drawn only when it is printed: the three numbers large enough to read from across
+   a kitchen, and three lines to fill in by hand. The signs that follow are the page's own (SignChart), set for paper. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const { general, ambulance, pregnancyTransport } = site.practice.emergency;
+const t = (k: string) => site.t(`emergency:${k}`);
+const { clinic } = site.practice;
+---
+<div class="em-paper" aria-hidden="true">
+  <p class="em-p em-p--any"><b>{general}</b><span>{t('head.any')}</span></p>
+  <p class="em-p"><b>{ambulance}</b><span>{t('head.ambulance')}</span></p>
+  <p class="em-p"><b>{pregnancyTransport}</b><span>{t('sheet.labour')}</span></p>
+  {['address', 'hospital', 'medicines'].map((k) => <p class="em-fill">{t(`sheet.${k}`)}</p>)}
+  <p class="em-from">{clinic.name[site.lang]}{site.switches.call && ` · ${clinic.phone.display}`}</p>
+</div>

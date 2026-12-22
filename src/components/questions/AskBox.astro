@@ -1,0 +1,40 @@
+---
+/* AskBox — "What would you like to know?" (chunk 12 plan §4.3): one clear box, no button beside it, since answers come while
+   the person types. Before it lie the nine subjects: beside the right page on laptops, as closed rows below it on phones.
+   The site's own field (styles/fields.css), without its message line. Drawn only with scripts. */
+import type { SiteState } from '../../lib/site-state.ts';
+import Icon from '../ui/Icon.astro';
+import '../../styles/fields.css';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+---
+<form class="qa" role="search" data-ask-form>
+  <div class="va-f qa-f">
+    <label for="ask-box">{site.t('ask:box.label')}</label>
+    <div class="va-f-box">
+      <Icon name="search" class="qa-lens" />
+      <input class="va-f-input" id="ask-box" data-ask-box type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="240" placeholder={site.t('ask:box.example')} aria-describedby="ask-follows" />
+      <button type="button" class="qa-clear" data-ask-clear aria-label={site.t('ask:box.clear')} hidden><Icon name="close" /></button>
+    </div>
+    <span class="va-sr" id="ask-follows">{site.t('ask:box.follows')}</span>
+  </div>
+</form>
+
+<style>
+  .qa { margin: 0; }
+  :global(html:not([data-js="on"])) .qa-f { display: none; }
+  .qa-f { position: relative; gap: 10px; }
+  .qa :global(.qa-lens) { flex: none; margin-left: 16px; color: var(--ink-soft); }
+  .qa .va-f-input { padding: 0 10px 0 12px; }
+  /* on phones it stands at the very top of the screen while it is used: the room the page keeps for its header there would push
+     the page down with the first letter */
+  @media (max-width: 1099px) { :global(html[data-js="on"]:has(.sf-head):has(#ask-box:focus)) { scroll-padding-top: 0; } }
+  .qa-clear { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-right: 4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms var(--ease-out), scale 140ms var(--ease-out); }
+  .qa-clear[hidden] { display: none; }
+  .qa-clear:active { scale: 0.92; background: var(--vein-tint); }
+  .qa-clear:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+  @media (hover: hover) and (pointer: fine) { .qa-clear:hover { background: var(--vein-tint); } }
+</style>

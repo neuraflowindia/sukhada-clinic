@@ -1,0 +1,30 @@
+---
+/* LibraryAsk — the end of the health library (chunk 13 plan §6): "Not here? Ask us" and two ways to do it: the clinic's
+   WhatsApp, which is the strong one, and the questions people ask (the strong one while `whatsapp` is off). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { whatsappHref } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+---
+<section class="va-section va-band band--sage lk" aria-labelledby="lk-title">
+  <LivingGround site={site} />
+  <div class="lk-in">
+    <h2 class="t-h1 lk-title" id="lk-title">{site.rich('library:list.ask.title').map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    <div class="lk-ways">
+      {site.switches.whatsapp && <Button href={whatsappHref(site)} icon="whatsapp" label={site.t('library:list.ask.whatsapp')} target="_blank" rel="noopener" />}
+      <Button kind={site.switches.whatsapp ? 'quiet' : 'primary'} href={site.routes.path('questions', site.lang)} label={site.t('library:list.ask.questions')} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .lk-in { width: min(100% - 40px, var(--content)); margin-inline: auto; display: grid; justify-items: center; gap: 26px; text-align: center; }
+  .lk-title { margin: 0; }
+  .lk-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; }
+  @media (max-width: 720px) { .lk-ways { display: grid; width: min(100%, 340px); } }
+</style>

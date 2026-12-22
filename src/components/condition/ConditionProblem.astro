@@ -1,10 +1,15 @@
 ---
 /* ConditionProblem — one problem, always in the same order (chunk 08 plan §4.3): its name; what it is, in its card's own
    sentence and at most one more; its own tool; when to come (the card's line, or this page's own where the chart has already said it) and the danger line with its 112 button; what happens at
-   the visit; Book. A problem is written once (D-085): its name is Home's, its sentence, "when" and danger lines are
+   the visit; Book; its article in the health library, where it has one. A problem is written once (D-085): its name is Home's, its sentence, "when" and danger lines are
    content/problems, and this page's words file adds only what the card does not say.
-   Tools: NumberChart (sugar, BP, thyroid) · ThreeSteps (fever, cough, kidney: "when" and danger stand inside it) ·
-   NamedNotes (stomach, tiredness) · ParentChecklist (an older parent). */
+   Tools: NumberChart (sugar, BP, thyroid; BP in pregnancy, with SugarRows under it) · ThreeSteps (fever, cough, kidney: "when" and danger stand
+   inside it) · NamedNotes (stomach, tiredness; PCOS, trying for a baby, menopause) · ParentChecklist (an older parent) ·
+   PeriodCheck (periods) · WeekFinder (pregnancy) · CompareRows (white discharge, family planning, tests).
+   Three problems of hers carry a line or a quiet link of their own (`under`, `quiet` below).
+   What is true at every visit is said once, above the first problem (EveryVisit); a problem's own list has two lines at most.
+   Phones: a problem is one closed row (name, one short line, its picture, a chevron) and opens in its place, one at a time:
+   condition-rows.ts. Laptops, tablets and a page without scripts show everything open. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Section } from '../../lib/condition.ts';
 import { bookControl, telHref } from '../../lib/switches.ts';
@@ -15,6 +20,14 @@ import NumberChart from './NumberChart.astro';
 import ThreeSteps from './ThreeSteps.astro';
 import NamedNotes from './NamedNotes.astro';
 import ParentChecklist from './ParentChecklist.astro';
+import PeriodCheck from './PeriodCheck.astro';
+import WeekFinder from './WeekFinder.astro';
+import CompareRows from './CompareRows.astro';
+import ArticleRow from '../library/ArticleRow.astro';
+import SugarRows from './SugarRows.astro';
+import { BP_PREGNANCY, FAILED } from '../../data/women-bands.ts';
+import { quietOf } from '../../lib/condition.ts';
+import { DOOR_OF_ROLE } from '../../lib/types.ts';
 import '../../styles/danger.css';
 
 interface Props {
@@ -31,58 +44,81 @@ const card = `problems:${role}.${section.key}`;
 const own = `${w}.problems.${section.key}`;
 const num = site.practice.emergency.general;
 const danger = site.has(`${card}.danger`) ? site.t(`${card}.danger`, { emergency: '{emergency}' }).split('{emergency}') : null;
-const visit = ['v1', 'v2', 'v3'].filter((v) => site.has(`${own}.visit.${v}`)).map((v) => site.t(`${own}.visit.${v}`));
-const measure = tool === 'bpChart' ? ['m1', 'm2', 'm3', 'm4'].map((m) => site.t(`${own}.measure.${m}`)) : [];
+const visit = ['v1', 'v2'].filter((v) => site.has(`${own}.visit.${v}`)).map((v) => site.t(`${own}.visit.${v}`));
+const pregnant = section.key === 'pregnancyNumbers';
+/* how to measure BP at home (his page); hers has the sugar rows in its place */
+const measure = tool === 'bpChart' && !pregnant ? ['m1', 'm2', 'm3', 'm4'].map((m) => site.t(`${own}.measure.${m}`)) : [];
 const book = bookControl(site, role);
 const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 /* one strong Book in each view: the header's (laptops), the bar's (phones); a problem's own is the quiet one */
 const forParent = tool === 'checklist' && book?.kind === 'book';
 const steps = tool === 'steps';
-const beside = steps || tool === 'checklist';
-const pic = beside ? pictureSet('plates', section.picture) : null;
+const beside = steps || tool === 'checklist' || tool === 'rows';
+const pic = pictureSet('plates', section.picture);
+/* what must be said right under the tool: the law about scans (always, whatever the switches), a method that failed today */
+const under = [
+  ...(tool === 'weekFinder' ? [{ icon: 'info' as const, text: site.t('footer.scanLaw') }] : []),
+  ...(site.has(`${own}.failed`) ? [{ icon: 'clock' as const, text: site.t(`${own}.failed`, { pill: String(FAILED.pill), copper: String(FAILED.copper) }) }] : []),
+  ...(site.has(`${own}.unplanned`) && site.switches.unplanned ? [{ icon: 'info' as const, text: site.t(`${own}.unplanned`) }] : []),
+];
+/* one quiet link under "At your visit": after a loss (Pregnancy), or the check-up made for it (women, diabetes, an older parent) */
+const CHECKUP_OF: Record<string, string> = { sugar: 'diabetes', olderParent: 'older-parent' };
+const loss = quietOf(site, DOOR_OF_ROLE[role]);
+const quiet = tool === 'weekFinder' && loss ? { href: `#${loss.id}`, text: loss.name }
+  : site.has(`${own}.checkup`) && site.switches.checkUpsPage && site.switches.packages ? { href: `${site.routes.path('checkUps', site.lang)}#${CHECKUP_OF[section.key] ?? 'women'}`, text: site.t(`${own}.checkup`) } : null;
 const chart = ({ sugarChart: 'sugar', bpChart: 'bp', tshRows: 'tsh' } as const)[tool as 'sugarChart'];
 ---
-<article class:list={['cnp', `cnp--${tool}`]} id={id} aria-labelledby={`${id}-h`} tabindex="-1">
+<article class:list={['cnp', `cnp--${tool}`]} id={id} aria-labelledby={`${id}-h`} tabindex="-1" data-cnp>
   <div class:list={['cnp-top', beside && 'cnp-top--beside']}>
     <div class="cnp-words">
       <h3 class="cnp-h" id={`${id}-h`}>{site.t(section.name)}</h3>
-      <p class="cnp-about">{site.t(`${card}.about`)}{site.has(`${own}.more`) && ` ${site.t(`${own}.more`)}`}</p>
-      {steps && first && <p class="cnp-water"><Icon name="info" size="sm" /><span>{site.t(`${w}.steps.water`)}</span></p>}
+      <p class="cnp-line" id={`${id}-l`}>{site.t(`${own}.row`)}</p>
+      <div class="cnp-about" data-cnp-part>
+        <p>{site.t(`${card}.about`)}{site.has(`${own}.more`) && ` ${site.t(`${own}.more`)}`}</p>
+        {steps && first && site.has(`${w}.steps.water`) && <p class="cnp-water"><Icon name="info" size="sm" /><span>{site.t(`${w}.steps.water`)}</span></p>}
+      </div>
     </div>
-    {pic && (
-      <picture class="cnp-thing" aria-hidden="true" data-shape={pic.w > pic.h * 1.15 ? 'wide' : pic.h > pic.w * 1.15 ? 'tall' : 'even'}>
-        <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 720px) 110px, 240px" />
-        <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 720px) 110px, 240px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
-      </picture>
-    )}
+    <picture class:list={['cnp-thing', !beside && 'cnp-thing--row']} aria-hidden="true" data-shape={pic.w > pic.h * 1.15 ? 'wide' : pic.h > pic.w * 1.15 ? 'tall' : 'even'}>
+      <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 720px) 64px, 240px" />
+      <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 720px) 64px, 240px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+    </picture>
+    <Icon name="chevron-down" class="cnp-chev" />
+    <button type="button" class="cnp-tap" aria-expanded="false" aria-controls={`${id}-more`} aria-labelledby={`${id}-h`} aria-describedby={`${id}-l`} data-cnp-tap></button>
   </div>
 
-  {chart && <NumberChart site={site} chart={chart} w={w} picture={section.picture} />}
-  {steps && <ThreeSteps site={site} section={section} w={w} />}
-  {tool === 'notes' && <NamedNotes site={site} section={section} w={w} />}
-  {tool === 'checklist' && <ParentChecklist site={site} section={section} w={w} />}
+  <div class="cnp-more" id={`${id}-more`} data-cnp-part>
+    {chart && <NumberChart site={site} chart={chart} w={w} problem={section.key} picture={section.picture} limits={pregnant ? BP_PREGNANCY : undefined} />}
+    {steps && <ThreeSteps site={site} section={section} w={w} />}
+    {tool === 'notes' && <NamedNotes site={site} section={section} w={w} />}
+    {tool === 'checklist' && <ParentChecklist site={site} section={section} w={w} />}
+    {tool === 'periodCheck' && <PeriodCheck site={site} own={own} />}
+    {tool === 'weekFinder' && <WeekFinder site={site} own={own} />}
+    {tool === 'rows' && <CompareRows site={site} own={own} id={id} />}
+    {under.length > 0 && <div class="cnp-under">{under.map((x) => <p><Icon name={x.icon} size="sm" /><span>{x.text}</span></p>)}</div>}
 
-  {measure.length > 0 && (
-    <div class="cnp-measure">
-      <h4>{site.t(`${own}.measure.title`)}</h4>
-      <ol role="list">{measure.map((m) => <li>{m}</li>)}</ol>
-    </div>
-  )}
-
-  <div class:list={['cnp-foot', steps && 'cnp-foot--short']}>
-    {!steps && (
-      <div class="cnp-when">
-        <p class="cnp-come"><Icon name="clock" size="sm" /><span><b class="va-sr">{site.t(`${w}.when`)}: </b>{site.t(site.has(`${own}.when`) ? `${own}.when` : `${card}.when`)}</span></p>
-        {danger && (
-          <p class="pc-danger cnp-danger"><Icon name="alert" size="sm" /><span>{danger.map((part, n) => <>{n > 0 && <b>{num}</b>}{n < danger.length - 1 ? part.replace(/ $/, '\u00A0') : part}</>)}</span><a class="pc-call" href={telHref(site, num)} aria-label={site.t('actions.callEmergency', { emergency: num })}><Icon name="phone" size="sm" />{num}</a></p>
-        )}
+    {pregnant && <SugarRows site={site} w={w} own={own} />}
+    {measure.length > 0 && (
+      <div class="cnp-measure">
+        <h4>{site.t(`${own}.measure.title`)}</h4>
+        <ol role="list">{measure.map((m) => <li>{m}</li>)}</ol>
       </div>
     )}
-    <div class="cnp-visit">
-      <h4>{site.t(`${w}.visit`)}</h4>
-      <ul role="list">{visit.map((v) => <li><Icon name="check" size="sm" /><span>{v}</span></li>)}</ul>
+
+    <div class:list={['cnp-foot', steps && 'cnp-foot--short']}>
+      {!steps && danger && (
+        <p class:list={['pc-danger cnp-danger', danger.join('').length > 170 && 'cnp-danger--long']}><Icon name="alert" size="sm" /><span>{danger.map((part, n) => <>{n > 0 && <b>{num}</b>}{n < danger.length - 1 ? part.replace(/ $/, '\u00A0') : part}</>)}</span><a class="pc-call" href={telHref(site, num)} aria-label={site.t('actions.callEmergency', { emergency: num })}><Icon name="phone" size="sm" />{num}</a></p>
+      )}
+      <div class="cnp-when">
+        {!steps && <p class="cnp-come"><Icon name="clock" size="sm" /><span><b class="va-sr">{site.t(`${w}.when`)}: </b>{site.t(site.has(`${own}.when`) ? `${own}.when` : `${card}.when`)}</span></p>}
+        {book && <Button kind={forParent ? 'primary' : 'quiet'} href={book.href} label={forParent ? site.t(`${own}.book`) : book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} data-book-for={forParent ? 'other' : undefined} class={forParent ? 'cnp-book' : 'cnp-book cnp-book--again'} />}
+      </div>
+      <div class="cnp-visit">
+        <h4>{site.t(`${w}.visit`)}</h4>
+        <ul role="list">{visit.map((v) => <li><Icon name="check" size="sm" /><span>{v}</span></li>)}</ul>
+        {quiet && <a class="cnp-quiet va-link" href={quiet.href}>{quiet.text}</a>}
+      </div>
     </div>
-    {book && <Button kind={forParent ? 'primary' : 'quiet'} href={book.href} label={forParent ? site.t(`${own}.book`) : book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} data-book-for={forParent ? 'other' : undefined} class={forParent ? 'cnp-book' : 'cnp-book cnp-book--again'} />}
+    <ArticleRow site={site} problem={`${role}.${section.key}`} class="cnp-read" />
   </div>
 </article>
 
@@ -93,21 +129,29 @@ const chart = ({ sugarChart: 'sugar', bpChart: 'bp', tshRows: 'tsh' } as const)[
   .cnp + .cnp { margin-top: 30px; }
   .cnp-h { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h2) * 1.1); line-height: 1.12; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 40; color: var(--ink); text-wrap: balance; }
   .cnp-h:lang(hi):not(:lang(hi-Latn)) { line-height: 1.35; }
-  .cnp-about { margin: 8px 0 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink); text-wrap: pretty; max-width: 72ch; }
-  .cnp-water { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 14px 0 0; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink-soft); max-width: 60ch; }
+  .cnp-about { margin-top: 8px; }
+  .cnp-about > p { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink); text-wrap: pretty; max-width: 72ch; }
+  .cnp-about > .cnp-water { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 14px 0 0; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink-soft); max-width: 60ch; }
   .cnp-water .ico { margin-top: 0.12em; color: var(--vein); }
   .cnp h4 { margin: 0; font-family: var(--font-text); font-size: var(--fs-body); font-weight: 650; line-height: 1.3; letter-spacing: 0; color: var(--ink); }
   .cnp ul[role="list"], .cnp ol[role="list"] { margin: 0; padding: 0; list-style: none; }
 
+  .cnp-more:not([hidden]) { display: grid; gap: 22px; }
+  /* the closed row's own parts: phones only (below) */
+  .cnp-line, .cnp-chev, .cnp-tap, .cnp-thing--row { display: none; }
+
   /* its picture, standing beside the words */
-  .cnp-thing { display: grid; place-items: center; }
+  .cnp-thing:not(.cnp-thing--row) { display: grid; place-items: center; }
   .cnp-thing img { display: block; width: 100%; height: 100%; object-fit: contain; filter: var(--plate-filter) drop-shadow(2px 8px 8px rgb(30 43 82 / 0.24)) drop-shadow(5px 22px 24px rgb(30 43 82 / 0.16)); }
   .cnp-top--beside { display: grid; grid-template-columns: minmax(0, 1fr) 92px; column-gap: 14px; align-items: start; }
   .cnp-top--beside .cnp-thing { width: 92px; height: 92px; }
   .cnp-top--beside .cnp-words { display: contents; }
   .cnp-top--beside .cnp-h { align-self: center; }
-  .cnp-top--beside :is(.cnp-about, .cnp-water) { grid-column: 1 / -1; }
+  .cnp-top--beside .cnp-about { grid-column: 1 / -1; }
   .cnp-top--beside .cnp-thing { grid-area: 1 / 2; }
+  /* beside a printed table: tall or wide, the picture keeps inside its place */
+  .cnp--rows .cnp-top--beside .cnp-thing { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .cnp--rows .cnp-thing img { grid-area: 1 / 1; }
 
   .cnp-measure { padding: 16px 18px 18px; border-radius: 22px; background: color-mix(in srgb, var(--paper) 62%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 12%, transparent); }
   [data-theme="night"] .cnp-measure { background: rgb(157 178 230 / 0.08); }
@@ -115,8 +159,14 @@ const chart = ({ sugarChart: 'sugar', bpChart: 'bp', tshRows: 'tsh' } as const)[
   .cnp-measure li { counter-increment: m; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; font-size: var(--fs-ui); line-height: 1.4; color: var(--ink); text-wrap: pretty; }
   .cnp-measure li::before { content: counter(m); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: var(--fs-small); font-weight: 700; line-height: 1; color: var(--vein); background: var(--paper); box-shadow: var(--sh-contact); }
 
+  .cnp-under { display: grid; gap: 12px; padding: 16px 18px 17px; border-radius: 22px; background: color-mix(in srgb, var(--paper) 62%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 12%, transparent); }
+  [data-theme="night"] .cnp-under { background: rgb(157 178 230 / 0.08); }
+  .cnp-under p { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 0; font-size: var(--fs-body); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  .cnp-under .ico { margin-top: 0.2em; color: var(--vein); }
+  .cnp-quiet { display: inline-flex; align-items: center; min-height: 48px; margin-top: 6px; font-size: var(--fs-body); font-weight: 550; }
+
   .cnp-foot { display: grid; gap: 18px; }
-  .cnp-when { display: grid; gap: 12px; align-content: start; min-width: 0; }
+  .cnp-when { display: grid; gap: 16px; align-content: start; min-width: 0; }
   .cnp-come { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 0; font-size: var(--fs-body); font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
   .cnp-come .ico { margin-top: 0.18em; color: var(--vein); }
   .cnp-danger.cnp-danger { font-size: var(--fs-ui); padding: 12px 12px 12px 14px; }
@@ -127,9 +177,8 @@ const chart = ({ sugarChart: 'sugar', bpChart: 'bp', tshRows: 'tsh' } as const)[
   .cnp-visit li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; font-size: var(--fs-body); line-height: 1.4; color: var(--ink); text-wrap: pretty; }
   .cnp-visit li .ico { margin-top: 0.2em; color: var(--lymph-text); }
   .cnp-foot .cnp-book { justify-self: stretch; }
-  /* the phone's own bar below has Book all the way */
-  @media (max-width: 720px) { html[data-js="on"] .cnp-book--again { display: none; } }
-  .cnp :is(.cnp-about, .cnp-water, .cnp-come, .cnp-visit li, .cnp-measure li, h4):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  .cnp-foot--short .cnp-when:not(:has(*)) { display: none; }
+  .cnp :is(.cnp-about > p, .cnp-come, .cnp-visit li, .cnp-measure li, .cnp-under p, h4):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
 
   /* timeline L: arrived from a link, its name's ground warms once */
   .cnp-h { position: relative; }
@@ -142,17 +191,58 @@ const chart = ({ sugarChart: 'sugar', bpChart: 'bp', tshRows: 'tsh' } as const)[
     .cnp { padding-top: 48px; gap: 28px; }
     .cnp + .cnp { margin-top: 48px; }
     .cnp-about { margin-top: 10px; }
+    .cnp-more:not([hidden]) { gap: 28px; }
     .cnp-top--beside { grid-template-columns: minmax(0, 1fr) clamp(160px, 16.5vw, 250px); column-gap: 36px; align-items: center; }
     .cnp-top--beside .cnp-words { display: block; }
     .cnp-top--beside .cnp-thing { width: 100%; height: clamp(140px, 13vw, 200px); }
+    .cnp--rows .cnp-top--beside .cnp-thing { height: clamp(168px, 15.4vw, 236px); }
     .cnp-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 3.6vw, 64px); row-gap: 24px; align-items: start; }
-    .cnp-foot .cnp-book { grid-column: 1; justify-self: start; }
+    .cnp-danger { grid-column: 1 / -1; }
+    .cnp-foot .cnp-book { justify-self: start; }
     .cnp-foot--short { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-    .cnp-foot--short .cnp-book { grid-column: 2; justify-self: end; }
+    .cnp-foot--short .cnp-visit { grid-area: 1 / 1; }
+    .cnp-under { padding: 18px 26px 20px; }
     .cnp-measure { padding: 20px 26px 22px; }
     .cnp-measure ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 36px; }
     .cnp-measure li { font-size: var(--fs-small); }
   }
+  /* ---------- phones: nine closed rows; the one that is tapped opens in its place ---------- */
+  @media (max-width: 720px) {
+    html[data-js="on"] .cnp { padding-top: 0; gap: 0; scroll-margin-top: var(--cnp-land, -14px); }   /* on top of the page's own 68px: just under the contents bar */
+    html[data-js="on"] .cnp + .cnp { margin-top: 12px; }
+    html[data-js="on"] .cnp[data-open] + .cnp { margin-top: 40px; }
+    html[data-js="on"] .cnp-top { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) 60px 24px; column-gap: 12px; align-items: center; min-height: 88px; padding: 14px 14px 14px 18px; border-radius: 22px; background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); }
+    @supports (corner-shape: squircle) { html[data-js="on"] .cnp-top { corner-shape: squircle; border-radius: 38px; } }
+    html[data-js="on"] .cnp-words { display: contents; }
+    html[data-js="on"] .cnp-h { grid-area: 1 / 1; align-self: end; }
+    html[data-js="on"] .cnp-line { display: block; grid-area: 2 / 1; align-self: start; margin: 3px 0 0; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-soft); text-wrap: pretty; }
+    html[data-js="on"] .cnp-line:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+    html[data-js="on"] .cnp .cnp-thing { display: grid; grid-area: 1 / 2 / 3 / 3; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 60px; height: 64px; }
+    html[data-js="on"] .cnp .cnp-thing img { grid-area: 1 / 1; }
+    html[data-js="on"] .cnp-chev { display: block; grid-area: 1 / 3 / 3 / 4; color: var(--vein); }
+    html[data-js="on"] .cnp-tap { display: block; position: relative; z-index: 1; grid-area: 1 / 1 / 3 / 4; align-self: stretch; margin: -14px -14px -14px -18px; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms var(--ease-out); }
+    html[data-js="on"] .cnp-tap:active { background: color-mix(in srgb, var(--vein) 9%, transparent); }
+    html[data-js="on"] .cnp-tap:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+    html[data-js="on"] .cnp-about { grid-column: 1 / -1; }
+    html[data-js="on"] .cnp-more { padding-top: 22px; }
+    /* closed: from the first paint, before the script has run; its words are still found by the browser's own search */
+    html[data-js="on"] .cnp:not([data-open]) .cnp-about { margin: 0; }
+    html[data-js="on"] .cnp:not([data-open]) .cnp-more { padding: 0; }
+    html[data-js="on"] .cnp:not([data-open]) :is(.cnp-about, .cnp-more):not([hidden]) { display: none; }
+    /* open: the sentence takes the short line's place, and the tool below shows the picture large */
+    html[data-js="on"] .cnp[data-open] .cnp-line { display: none; }
+    html[data-js="on"] .cnp[data-open] .cnp-h { grid-row: 1 / 3; align-self: center; }
+    html[data-js="on"] .cnp[data-open] .cnp-thing--row { visibility: hidden; height: 34px; }
+    html[data-js="on"] .cnp[data-open] .cnp-chev { rotate: 180deg; }
+    html[data-motion="full"] .cnp-chev { transition: rotate 220ms var(--ease-out); }
+    html[data-motion="full"] .cnp[data-open] :is(.cnp-about, .cnp-more) { animation: cnp-open 220ms var(--ease-out) both; }
+    /* a long danger line takes the whole width, its call button under it */
+    .cnp-danger--long { grid-template-columns: auto minmax(0, 1fr); row-gap: 10px; }
+    .cnp-danger--long .pc-call { grid-column: 2; justify-self: start; }
+    /* the phone's own bar below has Book all the way */
+    html[data-js="on"] .cnp-book--again { display: none; }
+  }
+  @keyframes cnp-open { from { opacity: 0; transform: translateY(-8px); } }
   @media (min-width: 721px) and (max-width: 1099px) { .cnp { scroll-margin-top: 130px; } }
   @media (min-width: 1100px) { .cnp { scroll-margin-top: calc(var(--header-h) - 20px); } }
 </style>

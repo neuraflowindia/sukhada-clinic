@@ -27,7 +27,7 @@ const facts = [
 <div class:list={['dl', cls]}>
   {name && <a class="dl-name" href={site.routes.path(`doctor:${role}`, site.lang)}><span class="va-link">{d.name.full[site.lang]}</span><Icon name="arrow-right" size="sm" /></a>}
   <p>{site.t(`home:doctors.role.${role}`)}</p>
-  <p class="dl-facts">{facts.map((f, i) => <>{i > 0 && ' · '}<span>{f}</span></>)}</p>
+  <p class="dl-facts">{facts.map((f, i) => <>{i > 0 && <i class="dl-dot">{' · '}</i>}<span>{f}</span></>)}</p>
 </div>
 
 <style>
@@ -39,5 +39,6 @@ const facts = [
   @media (hover: hover) and (pointer: fine) { .dl-name:hover :global(.ico) { translate: 4px 0; } }
   .dl-facts { color: var(--ink-soft); font-weight: 500; }
   .dl-facts span { white-space: nowrap; }
+  .dl-dot { font-style: normal; }
   .dl :is(p, a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
 </style>

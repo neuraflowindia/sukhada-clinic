@@ -1,0 +1,15 @@
+---
+/* SignChart — one band of cards. Its ground has no title: the names on the cards are the titles, and the index above names them all. */
+import SignCard from './SignCard.astro';
+import type { Band } from './signs.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+  band: Band;
+}
+const { site, band } = Astro.props;
+---
+<div class={`va-section va-band band--${band.ground} em-chart`}>
+  <div class="em-in em-cards">{band.signs.map((s) => <SignCard site={site} sign={s} />)}</div>
+</div>

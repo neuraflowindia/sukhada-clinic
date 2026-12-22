@@ -5,12 +5,16 @@
    On a press the link takes the reader's place along (parts.ts: the #id of the section in view).
    Props:
      site     the SiteState
-     variant  'bar'  (default) the sticky bar: EN | Hing | हि in the switches' shared look (.sf-sw, ThemeSwitch.astro); the
+     variant  'bar'  (default) the sticky bar: EN | Hing | हिं in the switches' shared look (.sf-sw, ThemeSwitch.astro); the
                      full name is each link's accessible name. The raised face glides to the new language as the next
                      page opens (a named view transition; browsers without it simply show it there)
-              'seg'  the segmented track with the full names (footer, phone menu): the ui Segmented with links
+              'one'  phones: one button with the page's language ("EN", "Hin", "हिं") and a small chevron; it opens a small
+                     sheet right under it with the three full names. A native popover: it works without a script, and a
+                     tap outside, Escape and the phone's Back close it
+              'seg'  the segmented track with the full names (footer): the ui Segmented with links
      size     for 'seg': 'md' | 'sm' (default)
-     full     for 'seg': stretch across its row (phone menu) */
+     full     for 'seg': stretch across its row */
+import Icon from '../ui/Icon.astro';
 import Segmented from '../ui/Segmented.astro';
 import { LANG_META } from '../../lib/i18n.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -18,14 +22,16 @@ import type { Lang } from '../../lib/types.ts';
 
 interface Props {
   site: SiteState;
-  variant?: 'bar' | 'seg';
+  variant?: 'bar' | 'one' | 'seg';
   size?: 'md' | 'sm';
   full?: boolean;
   class?: string;
 }
 const { site, variant = 'bar', size = 'sm', full = false, class: cls } = Astro.props;
 /* the short names, always in their own script (like LANG_META's labels, the same on every page) */
-const SHORT: Record<Lang, string> = { en: 'EN', hinglish: 'Hing', hi: 'हि' };
+const SHORT: Record<Lang, string> = { en: 'EN', hinglish: 'Hing', hi: 'हिं' };
+/* the phone's button has room for one letter less */
+const BUTTON: Record<Lang, string> = { ...SHORT, hinglish: 'Hin' };
 const alternates = site.routes.alternates(site.englishPath);
 const items = (Object.keys(alternates) as Lang[]).map((l) => ({
   lang: l,
@@ -45,6 +51,19 @@ const at = Math.max(0, items.findIndex((i) => i.current));
     class:list={['sf-lang-seg', full && 'sf-lang-seg--full', cls]}
     items={items.map((i) => ({ label: i.label, href: i.href, lang: i.htmlLang, current: i.current }))}
   />
+) : variant === 'one' ? (
+  <>
+    <button class="sf-lang-one" type="button" popovertarget="sf-langs" aria-label={`${label}: ${items[at]!.label}`}>
+      <span lang={items[at]!.htmlLang}>{BUTTON[items[at]!.lang]}</span><Icon name="chevron-down" size="sm" />
+    </button>
+    <div class="sf-pop sf-langs" id="sf-langs" popover role="navigation" aria-label={label}>
+      <ul role="list">
+        {items.map((i) => (
+          <li><a href={i.href} hreflang={i.htmlLang} lang={i.htmlLang} aria-current={i.current ? 'page' : undefined}><span>{i.label}</span>{i.current && <Icon name="check" size="sm" />}</a></li>
+        ))}
+      </ul>
+    </div>
+  </>
 ) : (
   <nav class:list={['sf-sw', 'sf-lang', cls]} aria-label={label} style={`--at:${at}`}>
     <span class="sf-sw-face" aria-hidden="true"></span>
@@ -69,6 +88,28 @@ const at = Math.max(0, items.findIndex((i) => i.current));
   html:not(.is-theme-swap):not(:has(.sf-sheet[open])) .sf-lang > .sf-sw-face { view-transition-name: sf-lang-face; }
   html:not(.is-theme-swap):not(:has(.sf-sheet[open])) .sf-lang > ul { view-transition-name: sf-lang-words; }
   ::view-transition-group(sf-lang-face) { animation-duration: 260ms; animation-timing-function: var(--ease-inout); }
+  /* phones: the one button, in the switches' look, and its sheet */
+  .sf-lang-one { position: relative; flex: none; display: none; align-items: center; gap: 1px; height: 40px; padding: 0 7px 0 11px; border: 0; border-radius: var(--r-pill); anchor-name: --sf-langs;
+    background: var(--ground-deep); box-shadow: inset 0 0 0 1px var(--line), inset 0.25px 1px 2px rgb(21 34 43 / 0.10); color: var(--ink-soft); font: inherit; font-size: var(--fs-label); font-weight: 650; line-height: 1;
+    white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+  [data-theme="night"] .sf-lang-one { box-shadow: inset 0 0 0 1px var(--line), inset 0.25px 1px 2px rgb(0 0 0 / 0.4); }
+  .sf-lang-one::after { content: ''; position: absolute; inset: -2px 0; }
+  .sf-lang-one > span:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: 1.3; }
+  .sf-lang-one svg { width: 15px; height: 15px; transition: transform 180ms var(--ease-out); }
+  .sf-lang-one:active { transform: scale(0.97); }
+  .sf-lang-one[aria-expanded="true"] { color: var(--vein); }
+  .sf-lang-one[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .sf-lang-one:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .sf-pop.sf-langs { position-anchor: --sf-langs; top: calc(anchor(bottom) + 6px); left: auto; right: anchor(right); width: 196px; padding: 6px; border-radius: var(--r-lg); }
+  @supports (corner-shape: squircle) { .sf-pop.sf-langs { border-radius: 30px; } }
+  @supports not (anchor-name: --a) { .sf-pop.sf-langs { top: var(--sf-pop-top, 82px); left: auto; right: 12px; } }
+  @starting-style { .sf-pop.sf-langs:popover-open > * { opacity: 0; translate: 0 -6px; } }   /* it comes down from its button */
+  .sf-pop.sf-langs:popover-open > * { transition-duration: 160ms; }
+  .sf-langs ul { margin: 0; padding: 0; list-style: none; }
+  .sf-langs a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 14px; color: var(--ink); font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; text-decoration: none; }
+  .sf-langs a:is(:hover, :active) { background: color-mix(in oklab, var(--vein-tint) 55%, transparent); }
+  .sf-langs a[aria-current] { color: var(--vein); }
+  @media (max-width: 720px) { .sf-lang-one { display: inline-flex; } }
   .sf-lang-seg--full { display: flex; width: 100%; }
   .sf-lang-seg--full .va-seg-i { flex: 1 1 0; padding-inline: 8px; }
 </style>

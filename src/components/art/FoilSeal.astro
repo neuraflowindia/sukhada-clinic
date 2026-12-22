@@ -5,6 +5,7 @@
      kind="gold"     a scalloped gold foil seal: a pleated rim, a raised ring, the embossed rosette
      kind="indigo"   a pleated indigo ribbon rosette with a gold button at its centre
      ribbon          two indigo ribbon tails hang from under it
+                     Another silk: the section around the `defs` sets --fs-silk-1 to -3, --fs-tail-1 to -4, --fs-fold, --fs-deep.
      kind="weave"    the soft woven rosette printed on the papers (overlapping petals of one faint ink; `color` sets it)
    The shapes are drawn once per page: put <FoilSeal defs /> before the first use; each seal is then a small <use>.
    Sizes: the caller gives a width (24 px and up); the drawing scales. Always decorative. */
@@ -82,13 +83,13 @@ const weave = woven(51, 27, 20);
         <stop offset="0" stop-color="#FFF9E2" /><stop offset="0.45" stop-color="#E6C679" /><stop offset="1" stop-color="#8C6524" />
       </radialGradient>
       <linearGradient id="fs-silk" x1="0.1" y1="0.05" x2="0.9" y2="0.95">
-        <stop offset="0" stop-color="#6D83C4" /><stop offset="0.4" stop-color="#3B4F8E" /><stop offset="1" stop-color="#1B2750" />
+        <stop offset="0" style="stop-color: var(--fs-silk-1, #6D83C4)" /><stop offset="0.4" style="stop-color: var(--fs-silk-2, #3B4F8E)" /><stop offset="1" style="stop-color: var(--fs-silk-3, #1B2750)" />
       </linearGradient>
       <linearGradient id="fs-tail" x1="0" y1="0" x2="1" y2="0.12">
-        <stop offset="0" stop-color="#2A3A70" /><stop offset="0.32" stop-color="#5A70B4" /><stop offset="0.55" stop-color="#3A4D8B" /><stop offset="1" stop-color="#1E2B57" />
+        <stop offset="0" style="stop-color: var(--fs-tail-1, #2A3A70)" /><stop offset="0.32" style="stop-color: var(--fs-tail-2, #5A70B4)" /><stop offset="0.55" style="stop-color: var(--fs-tail-3, #3A4D8B)" /><stop offset="1" style="stop-color: var(--fs-tail-4, #1E2B57)" />
       </linearGradient>
       <linearGradient id="fs-tail-shade" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="66">
-        <stop offset="0" stop-color="#0B1230" stop-opacity="0.75" /><stop offset="1" stop-color="#0B1230" stop-opacity="0" />
+        <stop offset="0" style="stop-color: var(--fs-deep, #0B1230)" stop-opacity="0.75" /><stop offset="1" style="stop-color: var(--fs-deep, #0B1230)" stop-opacity="0" />
       </linearGradient>
       <radialGradient id="fs-shine" cx="0.3" cy="0.2" r="0.6">
         <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.62" /><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.12" /><stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
@@ -117,11 +118,11 @@ const weave = woven(51, 27, 20);
       </symbol>
       <symbol id="fs-indigo" viewBox="-52 -52 104 104" overflow="visible">
         <path d={scallop(48, 2.2, 24)} fill="url(#fs-silk)" />
-        <path d={pleats(24, 49, 24, 0.5)} fill="#C3D0F6" fill-opacity="0.26" />
-        <path d={pleats(24, 48, 24, 0, 0.28)} fill="#0C1434" fill-opacity="0.42" />
+        <path d={pleats(24, 49, 24, 0.5)} style="fill: var(--fs-fold, #C3D0F6)" fill-opacity="0.26" />
+        <path d={pleats(24, 48, 24, 0, 0.28)} style="fill: var(--fs-deep, #0C1434)" fill-opacity="0.42" />
         <path d={scallop(33, 1.6, 24)} transform="translate(0.8 1.6)" fill="#0A102A" fill-opacity="0.5" />
         <path d={scallop(33, 1.6, 24)} fill="url(#fs-silk)" />
-        <path d={pleats(18, 33.6, 24, 0, 0.46)} fill="#D2DCF8" fill-opacity="0.24" />
+        <path d={pleats(18, 33.6, 24, 0, 0.46)} style="fill: var(--fs-fold, #D2DCF8)" fill-opacity="0.24" />
         <circle r="21.4" cx="0.8" cy="1.8" fill="#080D24" fill-opacity="0.55" />
         <circle r="20.6" fill="url(#fs-foil)" />
         <circle r="17.6" fill="url(#fs-foil-in)" />

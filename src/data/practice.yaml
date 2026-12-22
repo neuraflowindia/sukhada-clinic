@@ -20,9 +20,9 @@ clinic:
     stateCode: "UP"
     country: "IN"
   landmark:
-    en: "Two lanes behind the Patrakarpuram crossing: the blue door, first floor, with a lift and a ramp."
-    hinglish: "Patrakarpuram crossing ke peeche do gali: neela darwaza, pehli manzil, lift aur ramp ke saath."
-    hi: "पत्रकारपुरम चौराहे के पीछे दो गलियाँ: नीला दरवाज़ा, पहली मंज़िल, लिफ़्ट और रैंप के साथ।"
+    en: "Two lanes behind the Patrakarpuram crossing. Look for the blue signboard; we are on the first floor, with a lift and a ramp."
+    hinglish: "Patrakarpuram chaurahe se do gali peeche. Neela signboard dekhiye; clinic pehli manzil par hai, lift aur ramp ke saath."
+    hi: "पत्रकारपुरम चौराहे के पीछे, दो गली छोड़कर। नीला साइनबोर्ड देखिए; क्लिनिक पहली मंज़िल पर है, लिफ़्ट और रैंप हैं।"
   # The map pin (approximate, invented). A new pin redraws the chart map (src/data/map/).
   pin: { lat: 26.8549, lng: 81.0035 }
   phone: { display: "0522 470 1928", international: "+91 522 470 1928", tel: "+915224701928" }
@@ -30,6 +30,8 @@ clinic:
   email: "care@sukhadaclinic.in"
   # Registration under the PC&PNDT Act (the scan law); shown in the footer while the `ultrasound` switch is on.
   pndtRegistration: "LKO/PNDT/2019/0412"
+  # Registration of the clinic itself with the district's Chief Medical Officer (Our doctors).
+  clinicRegistration: "RMEE2214386"
   google:
     rating: 4.8
     reviewCount: 212
@@ -65,11 +67,14 @@ clinic:
         hinglish: "Har jaanch mein ek mahila attendant"
         hi: "हर जाँच में एक महिला सहायक"
 
-# The state's emergency numbers (settings, website plan §5): real for Uttar Pradesh.
+# The state's emergency numbers (settings, website plan §5): real for Uttar Pradesh. `poisonLine` (National Poisons Information
+# Centre, AIIMS) and `talkLine` (Tele-MANAS, the government's free line for mental health) are real for all of India, day and night.
 emergency:
   general: "112"
   ambulance: "108"
   pregnancyTransport: "102"
+  poisonLine: "1800 116 117"
+  talkLine: "14416"
 
 # The two doctors, under their role ids. Keys never use names.
 doctors:
@@ -111,10 +116,12 @@ doctors:
       - id: diabetes
         title: { en: "Certificate Course in Evidence-Based Diabetes Management (CCEBDM)", hinglish: "Certificate Course in Evidence-Based Diabetes Management (CCEBDM)", hi: "सर्टिफ़िकेट कोर्स इन एविडेंस-बेस्ड डायबिटीज़ मैनेजमेंट (सीसीईबीडीएम)" }
         issuer: { en: "Public Health Foundation of India", hinglish: "Public Health Foundation of India", hi: "पब्लिक हेल्थ फ़ाउंडेशन ऑफ़ इंडिया" }
+        issuerShort: { en: "PHFI", hinglish: "PHFI", hi: "पीएचएफ़आई" }
         year: 2015
       - id: hypertension
         title: { en: "Certificate Course in Management of Hypertension (CCMH)", hinglish: "Certificate Course in Management of Hypertension (CCMH)", hi: "सर्टिफ़िकेट कोर्स इन मैनेजमेंट ऑफ़ हाइपरटेंशन (सीसीएमएच)" }
         issuer: { en: "Public Health Foundation of India", hinglish: "Public Health Foundation of India", hi: "पब्लिक हेल्थ फ़ाउंडेशन ऑफ़ इंडिया" }
+        issuerShort: { en: "PHFI", hinglish: "PHFI", hi: "पीएचएफ़आई" }
         year: 2017
     # Where he has worked, newest first; the present post has no `to`. The doctor's page shows it beside the certificates.
     experience:
@@ -172,10 +179,32 @@ doctors:
     inPracticeSince: 2011
     languages: [en, hi]
     training:
+      # The certificate's own title: "Certificate Course in Gestational Diabetes Mellitus". `issuerShort` (new, optional)
+      # is what the paper on the wall shows on phones and in Hindi, where the full name would push the seal out of the frame.
+      - id: gdm
+        title: { en: "Certificate Course in Gestational Diabetes Mellitus (CCGDM)", hinglish: "Certificate Course in Gestational Diabetes Mellitus (CCGDM)", hi: "सर्टिफ़िकेट कोर्स इन जेस्टेशनल डायबिटीज़ मेलिटस (सीसीजीडीएम)" }
+        issuer: { en: "Public Health Foundation of India", hinglish: "Public Health Foundation of India", hi: "पब्लिक हेल्थ फ़ाउंडेशन ऑफ़ इंडिया" }
+        issuerShort: { en: "PHFI", hinglish: "PHFI", hi: "पीएचएफ़आई" }
+        year: 2016
       - id: ficog
         title: { en: "Fellowship of the Indian College of Obstetricians and Gynaecologists (FICOG)", hinglish: "Fellowship of the Indian College of Obstetricians and Gynaecologists (FICOG)", hi: "फ़ेलोशिप ऑफ़ द इंडियन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स (एफ़आईसीओजी)" }
         issuer: { en: "Indian College of Obstetricians and Gynaecologists", hinglish: "Indian College of Obstetricians and Gynaecologists", hi: "इंडियन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स" }
-        year: 2019
+        issuerShort: { en: "Indian College of Obs and Gynae", hinglish: "Indian College of Obs and Gynae", hi: "इंडियन कॉलेज ऑफ़ ऑब्स-गायनी" }
+        # the college asks for ten years after the postgraduate degree (hers is 2010)
+        year: 2021
+    # Where she has worked, newest first; the present post has no `to`. The doctor's page shows it beside the certificates.
+    experience:
+      - from: 2014
+        role: { en: "Consultant obstetrician and gynaecologist", hinglish: "Consultant obstetrician aur gynaecologist", hi: "कंसल्टेंट स्त्री एवं प्रसूति रोग विशेषज्ञ" }
+        place: { en: "Sukhada Clinic, Gomti Nagar", hinglish: "Sukhada Clinic, Gomti Nagar", hi: "सुखदा क्लिनिक, गोमती नगर" }
+      - from: 2013
+        to: 2014
+        role: { en: "Consultant obstetrician", hinglish: "Consultant obstetrician", hi: "कंसल्टेंट प्रसूति रोग विशेषज्ञ" }
+        place: { en: "Harsingar Women’s Hospital, Lucknow: pregnancy clinic, labour ward and operations", hinglish: "Harsingar Women’s Hospital, Lucknow: pregnancy clinic, labour ward aur operations", hi: "हरसिंगार विमेंस हॉस्पिटल, लखनऊ: प्रेगनेंसी क्लिनिक, लेबर वार्ड और ऑपरेशन" }
+      - from: 2011
+        to: 2013
+        role: { en: "Senior resident, Obs and Gynae", hinglish: "Senior resident, Obs and Gynae", hi: "सीनियर रेज़िडेंट, स्त्री एवं प्रसूति रोग" }
+        place: { en: "KGMU, Lucknow: labour room, high-risk pregnancy and gynaecology wards", hinglish: "KGMU, Lucknow: labour room, high-risk pregnancy aur gynaecology wards", hi: "केजीएमयू, लखनऊ: लेबर रूम, हाई-रिस्क प्रेगनेंसी और स्त्री रोग वार्ड" }
     memberships:
       - { en: "Federation of Obstetric and Gynaecological Societies of India (FOGSI)", hinglish: "Federation of Obstetric and Gynaecological Societies of India (FOGSI)", hi: "फ़ेडरेशन ऑफ़ ऑब्स्टेट्रिक एंड गायनेकोलॉजिकल सोसाइटीज़ ऑफ़ इंडिया (फ़ॉग्सी)" }
       - { en: "Lucknow Obstetric and Gynaecological Society", hinglish: "Lucknow Obstetric and Gynaecological Society", hi: "लखनऊ ऑब्स्टेट्रिक एंड गायनेकोलॉजिकल सोसाइटी" }
@@ -212,7 +241,7 @@ reviews:
     quote:
       en: "I booked at 10 at night on my phone and was seen at 9:40 the next morning. Dr. Arjun wrote my BP plan in plain words."
       hinglish: "Raat 10 baje phone se book kiya aur agli subah 9:40 par number aa gaya. Dr. Arjun ne mera BP plan seedhe shabdon mein likha."
-      hi: "रात 10 बजे फ़ोन से बुक किया और अगली सुबह 9:40 पर नंबर आ गया। डॉ. अर्जुन ने मेरा बीपी प्लान सीधे शब्दों में लिखा।"
+      hi: "रात 10 बजे फ़ोन से बुक किया और अगली सुबह 9:40 पर नंबर आ गया। डॉ. अर्जुन ने मेरा बीपी प्लान आसान शब्दों में लिखा।"
     name: { en: "Rahul D.", hinglish: "Rahul D.", hi: "राहुल डी." }
     place: { en: "Mahanagar", hinglish: "Mahanagar", hi: "महानगर" }
     stars: 5
@@ -244,7 +273,7 @@ reviews:
     writtenIn: hinglish
     quote:
       en: "We both panicked when my wife’s sugar went up in pregnancy. Dr. Meera put it all on one page: what to eat, when to test, when to call."
-      hinglish: "Pregnancy mein wife ki sugar badhi to hum dono ghabra gaye. Dr. Meera ne sab ek page par likh diya: kya khana hai, kab test, kab call."
+      hinglish: "Pregnancy mein wife ki sugar badhi toh hum dono ghabra gaye. Dr. Meera ne sab ek page par likh diya: kya khaana hai, kab test, kab call."
       hi: "प्रेगनेंसी में पत्नी की शुगर बढ़ी तो हम दोनों घबरा गए थे। डॉ. मीरा ने एक ही पन्ने पर लिख दिया: क्या खाना है, कब टेस्ट करना है, कब फ़ोन करना है।"
     name: { en: "Amit R.", hinglish: "Amit R.", hi: "अमित आर." }
     place: { en: "Gomti Nagar Extension", hinglish: "Gomti Nagar Extension", hi: "गोमती नगर एक्सटेंशन" }
@@ -266,8 +295,8 @@ reviews:
     writtenIn: en
     quote:
       en: "I was nervous about my first visit for my periods. Nobody judged me, and the attendant stayed in the room the whole time."
-      hinglish: "Periods ke liye meri pehli visit thi aur main ghabra rahi thi. Kisi ne judge nahi kiya, aur attendant poore samay kamre mein rahin."
-      hi: "पीरियड्स के लिए मेरी पहली विज़िट थी और मैं घबरा रही थी। किसी ने जज नहीं किया, और सहायक पूरे समय कमरे में रहीं।"
+      hinglish: "Periods ke liye main pehli baar aayi thi aur ghabra rahi thi. Kisi ne judge nahi kiya, aur attendant poore samay kamre mein rahin."
+      hi: "पीरियड्स के लिए मैं पहली बार आई थी और घबरा रही थी। किसी ने जज नहीं किया, और सहायक पूरे समय कमरे में रहीं।"
     name: { en: "Ananya P.", hinglish: "Ananya P.", hi: "अनन्या पी." }
     place: { en: "Gomti Nagar", hinglish: "Gomti Nagar", hi: "गोमती नगर" }
     stars: 5
@@ -288,7 +317,7 @@ reviews:
     writtenIn: hinglish
     quote:
       en: "Months of Googling, and it finally made sense here."
-      hinglish: "Google par mahino padha, samajh yahan aakar aaya."
+      hinglish: "Google par mahinon padha, samajh yahan aakar aaya."
       hi: "गूगल पर महीनों पढ़ा, समझ यहाँ आकर आया।"
     name: { en: "Nidhi S.", hinglish: "Nidhi S.", hi: "निधि एस." }
     place: { en: "Jankipuram", hinglish: "Jankipuram", hi: "जानकीपुरम" }
@@ -299,7 +328,7 @@ reviews:
     writtenIn: hi
     quote:
       en: "My mother is 78. The ramp and lift made it easy, and Dr. Arjun answered every one of her questions patiently."
-      hinglish: "Meri maa 78 saal ki hain. Ramp aur lift se aana aasaan raha, aur Dr. Arjun ne unke har sawaal ka aaram se jawaab diya."
+      hinglish: "Meri maa 78 saal ki hain. Ramp aur lift se aana aasaan raha, aur Dr. Arjun ne unke har sawaal ka aaram se jawab diya."
       hi: "मेरी माँ 78 साल की हैं। रैंप और लिफ़्ट से आना आसान रहा, और डॉ. अर्जुन ने उनके हर सवाल का आराम से जवाब दिया।"
     name: { en: "Ramesh T.", hinglish: "Ramesh T.", hi: "रमेश टी." }
     place: { en: "Aashiana", hinglish: "Aashiana", hi: "आशियाना" }
@@ -343,7 +372,7 @@ reviews:
     writtenIn: en
     quote:
       en: "He told me which tests I needed, and which I didn’t. Parking was full when I reached, so come early or take an auto."
-      hinglish: "Saaf bataya ki kaun se test zaroori hain aur kaun se nahi. Parking bhari hui thi, to thoda pehle aaiye ya auto le lijiye."
+      hinglish: "Saaf bataya ki kaunse test zaroori hain aur kaunse nahi. Parking bhari hui thi, toh thoda pehle aaiye ya auto le lijiye."
       hi: "साफ़ बताया कि कौन से टेस्ट ज़रूरी हैं और कौन से नहीं। पार्किंग भरी हुई थी, तो थोड़ा पहले आइए या ऑटो ले लीजिए।"
     name: { en: "Joseph D.", hinglish: "Joseph D.", hi: "जोसफ़ डी." }
     place: { en: "Vikas Nagar", hinglish: "Vikas Nagar", hi: "विकास नगर" }
@@ -387,7 +416,7 @@ reviews:
     writtenIn: hi
     quote:
       en: "My six-year-old had fever for three days. Dr. Arjun was gentle with him and told us clearly what to watch for at night."
-      hinglish: "Mere chhe saal ke bete ko teen din se bukhaar tha. Dr. Arjun usse pyaar se mile aur saaf bataya ki raat mein kis baat ka dhyaan rakhna hai."
+      hinglish: "Mere 6 saal ke bete ko teen din se bukhaar tha. Dr. Arjun usse pyaar se mile aur saaf bataya ki raat mein kis baat ka dhyaan rakhna hai."
       hi: "मेरे छह साल के बेटे को तीन दिन से बुख़ार था। डॉ. अर्जुन उससे प्यार से मिले और साफ़ बताया कि रात में किन बातों का ध्यान रखना है।"
     name: { en: "Pooja V.", hinglish: "Pooja V.", hi: "पूजा वी." }
     place: { en: "Jankipuram", hinglish: "Jankipuram", hi: "जानकीपुरम" }
@@ -420,8 +449,8 @@ reviews:
     writtenIn: hinglish
     quote:
       en: "A reminder comes before every visit, and Dr. Meera remembers what we talked about last time."
-      hinglish: "Har visit se pehle reminder aa jaata hai, aur Dr. Meera ko pichhli baar ki baat yaad rehti hai."
-      hi: "हर विज़िट से पहले रिमाइंडर आ जाता है, और डॉ. मीरा को पिछली बार की बात याद रहती है।"
+      hinglish: "Har appointment se pehle reminder aa jaata hai, aur Dr. Meera ko pichhli baar ki baat yaad rehti hai."
+      hi: "हर अपॉइंटमेंट से पहले रिमाइंडर आ जाता है, और डॉ. मीरा को पिछली बार की बात याद रहती है।"
     name: { en: "Zoya H.", hinglish: "Zoya H.", hi: "ज़ोया एच." }
     place: { en: "Thakurganj", hinglish: "Thakurganj", hi: "ठाकुरगंज" }
     stars: 5
@@ -464,7 +493,7 @@ reviews:
     writtenIn: hinglish
     quote:
       en: "Ammi was with me, but Dr. Meera also asked me on my own if I was all right. That felt good."
-      hinglish: "Ammi saath thin, phir bhi Dr. Meera ne mujhse akele mein poochha ki main theek hoon na. Achchha laga."
+      hinglish: "Ammi saath thin, phir bhi Dr. Meera ne mujhse akele mein poochha ki main theek hoon na. Achha laga."
       hi: "अम्मी साथ थीं, फिर भी डॉ. मीरा ने मुझसे अकेले में पूछा कि मैं ठीक हूँ न। अच्छा लगा।"
     name: { en: "Fatima Z.", hinglish: "Fatima Z.", hi: "फ़ातिमा ज़ेड." }
     place: { en: "Aminabad", hinglish: "Aminabad", hi: "अमीनाबाद" }
@@ -486,7 +515,7 @@ reviews:
     writtenIn: hi
     quote:
       en: "There is a lift, so my knees were happy. We talked openly too. I only wish she sat on more evenings."
-      hinglish: "Lift hai, to ghutnon ko aaram raha. Baat bhi khul kar hui. Bas shaam ke din thode aur hote to achchha tha."
+      hinglish: "Lift hai, toh ghutnon ko aaram raha. Baat bhi khul kar hui. Bas shaam ke din thode aur hote toh achha tha."
       hi: "लिफ़्ट है, तो घुटनों को आराम रहा। बात भी खुलकर हुई। बस शाम के दिन थोड़े और होते तो अच्छा था।"
     name: { en: "Usha T.", hinglish: "Usha T.", hi: "ऊषा टी." }
     place: { en: "Rajajipuram", hinglish: "Rajajipuram", hi: "राजाजीपुरम" }

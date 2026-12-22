@@ -1,0 +1,10 @@
+---
+/* T10 Cancellations and refunds, English (why its own route file: src/lib/open-page.ts). */
+import { openPage } from '../lib/open-page.ts';
+import Policy from '../templates/Policy.astro';
+import NotFound from '../templates/NotFound.astro';
+
+const { site, response, reason } = await openPage(Astro);
+if (response) return response;
+---
+{reason ? <NotFound site={site} reason={reason} /> : <Policy site={site} />}

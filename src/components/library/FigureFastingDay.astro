@@ -1,0 +1,200 @@
+---
+/* FigureFastingDay — "One fasting day, from dawn to night" (chunk 13 plan §5.1). The board is one sky, read downwards: before
+   dawn at the top, night at the foot, a row for each moment of the day, with what to eat and when to test. The sun crosses it
+   as the reader scrolls past. On the paper at its foot stands what a reading means: four numbers, and the signs that count more.
+   The reader keeps one of two fasts and chooses it at the top right; it opens on the one that comes next, named with its date
+   under the title (nextFast in lib/articles.ts; the dates are in src/data/articles.yaml). Both days lie in the same place, so
+   nothing below moves when the choice changes. Without scripts both stand one under the other, each with its name.
+
+   Two signs that differ by shape, not only by colour: a round plate (food, only water, or empty) for eating and drinking; a square tile with
+   a drop for testing, filled when the test is always due, only outlined when it is "if you feel unwell".
+   The tones are flat behind the words and blend only where two rows meet, so every contrast is known (9.2:1 or better by day,
+   8.2:1 by night). The codes of every moment: figure-data-fasting-day.ts. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { articleBySlug, nextFast } from '../../lib/articles.ts';
+import Dial from './Dial.astro';
+import FigureBoard from './FigureBoard.astro';
+import Segmented from '../ui/Segmented.astro';
+import Icon from '../ui/Icon.astro';
+import { articleWords, boardTitle } from './figure.ts';
+import { FAST_DAYS, LIMITS } from './figure-data-fasting-day.ts';
+
+interface Props {
+  site: SiteState;
+  slug: string;
+}
+const { site, slug } = Astro.props;
+const f = `${articleWords(slug)}:figure`;
+const title = boardTitle(site, slug)!;
+const days = FAST_DAYS.map((d) => {
+  const at = (tone: string) => d.moments.findIndex((m) => m.tone === tone) + 2;   // row 1 holds the two names
+  return { ...d, name: site.t(`${f}.${d.id}.name`), track: `grid-row: ${at('morning')} / ${at('sunset') + 1}` };
+});
+const next = nextFast(site, articleBySlug(site, slug)!, f);
+const first = next?.fast ?? days[0]!.id;
+const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
+---
+<FigureBoard site={site} label={site.t(title)} title={title} ground="none" class="ff" data-ff>
+  <Segmented slot="aside" label={site.t('library:figure.fast')} items={days.map((d) => ({ label: d.name, value: d.id, current: d.id === first }))} class="ff-choice" />
+  {next && <p class="ff-next">{next.line}</p>}
+
+  <svg class="ff-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="ff-rim" cx="36%" cy="28%" r="84%"><stop offset="0" stop-color="#FFFFFF" /><stop offset="0.62" stop-color="#F6EFE4" /><stop offset="1" stop-color="#DCCDB8" /></radialGradient>
+      <radialGradient id="ff-well" cx="58%" cy="66%" r="76%"><stop offset="0" stop-color="#FFFDF8" /><stop offset="0.6" stop-color="#F1E7D8" /><stop offset="1" stop-color="#D5C3AB" /></radialGradient>
+      <radialGradient id="ff-deep" cx="58%" cy="64%" r="70%"><stop offset="0" stop-color="#CBE6F6" /><stop offset="0.7" stop-color="#7FB6DC" stop-opacity="0.6" /><stop offset="1" stop-color="#3F7FB4" /></radialGradient>
+      <symbol id="ff-plate" viewBox="0 0 44 44"><circle cx="22.6" cy="24" r="19.6" fill="rgb(20 24 48 / 0.22)" /><circle cx="22" cy="22" r="20" fill="url(#ff-rim)" /><circle cx="22" cy="22" r="18.9" fill="none" stroke="#C39A4E" stroke-width="0.9" /><circle cx="22" cy="22" r="13.4" fill="url(#ff-well)" /></symbol>
+      <symbol id="ff-food" viewBox="0 0 44 44"><path d="M10.4 20.6a11.8 11.8 0 0 1 22.8-3.4c-4 5-15.500 8-22.8 3.400z" fill="#D9A45F" /><path d="M12.600 19.300a10 10 0 0 1 17.800-3.600" fill="none" stroke="#F1CB90" stroke-width="1.300" stroke-linecap="round" /><circle cx="17.200" cy="26.400" r="6.300" fill="#E2A92F" /><circle cx="15.800" cy="24.800" r="2.400" fill="#F4CB64" /><circle cx="27.200" cy="25.800" r="6.700" fill="#4E8A54" /><circle cx="25.200" cy="23.800" r="1.700" fill="#8CBF7F" /><circle cx="29.200" cy="26.900" r="1.500" fill="#79B06F" /></symbol>
+      <symbol id="ff-water" viewBox="0 0 44 44"><circle cx="22" cy="22" r="11.8" fill="#8FC3E4" /><circle cx="22" cy="22" r="11.8" fill="url(#ff-deep)" /><path d="M14.300 19.600a8.600 8.600 0 0 1 6.500-6" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round" /><path d="M27.600 28.800a8.600 8.600 0 0 0 2.300-3.200" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round" opacity="0.750" /></symbol>
+      <symbol id="ff-drop" viewBox="0 0 24 24"><path d="M12 3.200c3.500 4.300 6 7.200 6 10.600a6 6 0 0 1-12 0c0-3.400 2.500-6.300 6-10.600z" /></symbol>
+    </defs>
+  </svg>
+
+  <div class="ff-days">
+    {days.map((d) => (
+      <section class:list={['ff-day', d.id === first && 'is-on']} aria-label={d.name} data-ff-day={d.id}>
+        <div class="ff-names" aria-hidden="true">
+          <b class="ff-name">{d.name}</b>
+          <span class="ff-eat"><svg class="ff-sign" viewBox="0 0 44 44"><use href="#ff-plate" /></svg>{eat}</span>
+          <span class="ff-test"><i class="ff-tile"><svg viewBox="0 0 24 24"><use href="#ff-drop" /></svg></i>{test}</span>
+        </div>
+        <ol role="list">
+          {d.moments.map((m, n) => (
+            <li class="ff-row" data-tone={m.tone} style={`grid-row:${n + 2};--tone:var(--t-${m.tone});--prev:var(--t-${d.moments[n - 1]?.tone ?? 'predawn'});--next:var(--t-${d.moments[n + 1]?.tone ?? 'bedtime'})`}>
+              <h3 class="ff-time">{site.t(`${f}.${d.id}.${m.key}.time`)}</h3>
+              <p class="ff-eat"><svg class="ff-sign" viewBox="0 0 44 44" aria-hidden="true"><use href="#ff-plate" />{m.plate === 'food' && <use href="#ff-food" />}{m.plate === 'water' && <use href="#ff-water" />}</svg><span class="va-sr">{eat}: </span><span>{site.t(`${f}.${d.id}.${m.key}.eat`)}</span></p>
+              <p class:list={['ff-test', m.test === 'ifUnwell' && 'ff-test--if']}><i class="ff-tile ff-sign" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ff-drop" /></svg></i><span class="va-sr">{test}: </span><span>{site.t(`${f}.${d.id}.${m.key}.test`)}</span></p>
+            </li>
+          ))}
+        </ol>
+        <span class="ff-track" style={d.track} aria-hidden="true"><i class="ff-orb"><b></b></i></span>
+      </section>
+    ))}
+  </div>
+
+  <div class="ff-limits">
+  <h3 class="t-h3 ff-means">{site.t(`${f}.limits.title`)}</h3>
+  <ul role="list">
+    {LIMITS.map((l) => (
+      <li class={`ff-limit ff-limit--${l.kind} ff-limit--${l.key}`}>
+        <span class="ff-flag" aria-hidden="true">{l.kind === 'stop' ? <Icon name="alert" /> : <i class="ff-tile"><svg viewBox="0 0 24 24"><use href="#ff-drop" /></svg></i>}</span>
+        <h4>{site.t(`${f}.limits.${l.key}.when`)}{l.key !== 'unwell' && <small> {site.t(`${f}.unit`)}</small>}</h4>
+        <p>{site.t(`${f}.limits.${l.key}.do`)}</p>
+        {l.key === 'low' && ['again', 'never'].map((k) => <p class={`ff-${k}`}><Dial site={site} text={site.t(`${f}.limits.low.${k}`)} /></p>)}
+      </li>
+    ))}
+  </ul>
+  </div>
+</FigureBoard>
+
+<script>
+  import './fasting-day.ts';
+</script>
+
+<style is:global>
+  .ff { --t-predawn: #1F2C5C; --t-morning: #DCE9F7; --t-midday: #EDF4FB; --t-afternoon: #FAE6BF; --t-sunset: #F3C3A3; --t-evening: #2B3468; --t-bedtime: #171D3F;
+    --ff-day-ink: #17213C; --ff-night-ink: #F2F5FA; --ff-dawn: #F6C3A6; --ff-dusk: #B0748A; --ff-sun-a: #FFF6D8; --ff-sun-b: #FFD166; --ff-sun-c: #F4A63A; --ff-track: 48px; --ff-in: 20px;
+    --fb-ink: var(--ff-night-ink); overflow: clip; background: var(--t-predawn); }
+  [data-theme="night"] .ff { --t-predawn: #151A35; --t-morning: #2A3865; --t-midday: #33457A; --t-afternoon: #4A4260; --t-sunset: #5A3A4E; --t-evening: #1E2550; --t-bedtime: #171D3F;
+    --ff-day-ink: #F2F5FA; --ff-dawn: #7A5270; --ff-dusk: #4C3560; --ff-sun-a: #FFE9BE; --ff-sun-b: #F3BE63; --ff-sun-c: #D88A3C; }
+  .fb.ff { padding: 0; }
+  .ff .fb-head { margin: 0; padding: 30px var(--ff-in) 4px; }
+  .ff .fb-title .w-life { color: var(--deep-life); }
+  .ff .ff-choice { justify-self: start; }
+  html:not([data-js="on"]) .ff .ff-choice { display: none; }
+  .ff .ff-next { margin: 0; padding: 12px var(--ff-in) 6px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.42; color: var(--ff-night-ink); text-wrap: balance; }
+  .ff .ff-next:lang(hi):not(:lang(hi-Latn)) { line-height: 1.58; }
+  .ff-defs { position: absolute; }
+
+  /* ---------- the day: both fasts in one place; the chosen one is on top, the other keeps its room ---------- */
+  .ff-days { display: grid; view-timeline: --ff block; }
+  .ff-day { display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; min-width: 0; }
+  html[data-js="on"] .ff-day { grid-area: 1 / 1; }
+  html[data-js="on"] .ff-day:not(.is-on) { visibility: hidden; }
+  html[data-js="on"] .ff-name { display: none; }
+  .ff-day ol { display: contents; list-style: none; }
+  html[data-js="on"] .ff-day:not(.is-on) .ff-sign { opacity: 0; }
+  .ff-day.is-on .ff-sign { transition: opacity 180ms var(--ease-out); }
+
+  .ff-names { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 12px var(--ff-in) 16px; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ff-night-ink); }
+  .ff-names span { display: inline-flex; align-items: center; gap: 9px; }
+  .ff-names .ff-sign, .ff-names .ff-tile { --s: 24px; opacity: 1; }
+  .ff-name { flex-basis: 100%; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; }
+
+  .ff-row { grid-column: 1; position: relative; display: grid; align-content: center; grid-template-columns: var(--ff-track) minmax(0, 1fr); gap: 8px 0; padding: 18px var(--ff-in) 18px 0; color: var(--ff-day-ink);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--prev) 50%, var(--tone)) 0, var(--tone) 8px, var(--tone) calc(100% - 8px), color-mix(in srgb, var(--next) 50%, var(--tone)) 100%); }
+  .ff-row > * { grid-column: 2; }
+  .ff-row:is([data-tone="predawn"], [data-tone="evening"], [data-tone="bedtime"]) { color: var(--ff-night-ink); }
+  /* day breaks: the one place where the two tones meet over a warm light */
+  .ff-row[data-tone="morning"] { padding-top: 38px; background: linear-gradient(180deg, var(--t-predawn) 0, color-mix(in oklab, var(--ff-dawn) 48%, var(--t-predawn)) 7px, var(--ff-dawn) 15px, color-mix(in oklab, var(--ff-dawn) 34%, var(--tone)) 25px, var(--tone) 35px, var(--tone) calc(100% - 8px), color-mix(in srgb, var(--next) 50%, var(--tone)) 100%); }
+  .ff-row[data-tone="predawn"] { background: var(--tone); }
+  .ff-row[data-tone="sunset"] { padding-bottom: 32px; background: linear-gradient(180deg, color-mix(in srgb, var(--prev) 50%, var(--tone)) 0, var(--tone) 8px, var(--tone) calc(100% - 28px), color-mix(in oklab, var(--ff-dusk) 62%, var(--tone)) calc(100% - 13px), var(--ff-dusk) calc(100% - 5px), color-mix(in oklab, var(--ff-dusk) 50%, var(--next)) 100%); }
+  .ff-row[data-tone="evening"] { background: linear-gradient(180deg, color-mix(in oklab, var(--ff-dusk) 50%, var(--tone)) 0, var(--tone) 11px, var(--tone) calc(100% - 8px), color-mix(in srgb, var(--next) 50%, var(--tone)) 100%); }
+  .ff-time { margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.24; color: inherit; text-wrap: balance; }
+  .ff-row p { margin: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 12px; font-size: var(--fs-ui); line-height: 1.42; text-wrap: pretty; }
+  .ff-row :is(p, h3):lang(hi):not(:lang(hi-Latn)) { line-height: 1.58; }
+
+  .ff svg.ff-sign { width: var(--s, 34px); height: var(--s, 34px); display: block; overflow: visible; }
+  [data-theme="night"] .ff svg.ff-sign { filter: brightness(0.86); }
+  .ff-tile { flex: none; justify-self: center; display: grid; place-items: center; width: calc(var(--s, 34px) * 0.88); height: calc(var(--s, 34px) * 0.88); border-radius: 27%; color: #fff; background: linear-gradient(180deg, #3C5290, #26376A); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0.5px 2px 3px rgb(13 21 38 / 0.32); }
+  .ff-tile svg { width: 62%; height: 62%; fill: currentColor; }
+  :is(.ff-names, .ff-row:is([data-tone="predawn"], [data-tone="evening"], [data-tone="bedtime"])) .ff-tile, [data-theme="night"] .ff-row .ff-tile { color: #1B2650; background: linear-gradient(180deg, #D3DDF8, #A9BCEC); }
+  .ff-row .ff-test--if .ff-tile { color: inherit; background: none; box-shadow: inset 0 0 0 1.8px currentColor; opacity: 0.86; }
+  .ff-row .ff-test--if .ff-tile svg { fill: none; stroke: currentColor; stroke-width: 2.1; }
+
+  /* ---------- the sun: it comes out of the night, crosses the day as the reader scrolls, and goes down at sunset ---------- */
+  .ff-track { grid-column: 1; justify-self: start; position: relative; z-index: 1; width: var(--ff-track); overflow: clip; overflow-clip-margin: 0px; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent calc(100% - 35px)); mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent calc(100% - 35px)); }
+  .ff-orb { --sun: 32px; position: absolute; inset: 0; transform: translateY(calc(-62% + var(--sun) / 2)); }
+  .ff-orb b { position: absolute; left: 50%; bottom: 0; width: var(--sun); height: var(--sun); margin-left: calc(var(--sun) / -2); border-radius: 50%; background: radial-gradient(circle at 38% 32%, var(--ff-sun-a), var(--ff-sun-b) 48%, var(--ff-sun-c)); box-shadow: 0 0 0 5px rgb(255 205 100 / 0.20), 0 0 26px 8px rgb(255 190 90 / 0.40); }
+  @keyframes ff-sun { from { transform: translateY(calc(-100% - 12px)); } to { transform: translateY(4px); } }
+  @supports (animation-timeline: view()) {
+    html[data-js="on"]:not([data-motion="reduce"]) .ff-orb { animation: ff-sun linear both; animation-timeline: --ff; animation-range: cover 18% cover 84%; }
+  }
+  /* sunset: the light left on the horizon */
+  .ff-row[data-tone="sunset"]::before { content: ''; position: absolute; left: 0; bottom: 30px; width: calc(var(--ff-track) * 1.5); height: 12px; background: radial-gradient(50% 50% at 34% 50%, rgb(255 236 196 / 0.95), rgb(255 214 150 / 0) 100%); }
+  [data-theme="night"] .ff-row[data-tone="sunset"]::before { opacity: 0.45; }
+  /* night: a moon after sunset, and stars where no word lies */
+  .ff-row[data-tone="evening"]::before { content: ''; position: absolute; left: calc(var(--ff-track) / 2); top: 50%; width: var(--moon, 24px); height: var(--moon, 24px); margin: calc(var(--moon, 24px) / -2); border-radius: 50%; box-shadow: inset calc(var(--moon, 24px) * -0.26) calc(var(--moon, 24px) * -0.10) 0 0 #F4E9CF; transform: rotate(-22deg); filter: drop-shadow(0 0 9px rgb(244 233 207 / 0.5)); }
+  .ff-row:is([data-tone="predawn"], [data-tone="bedtime"])::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: var(--ff-track); opacity: 0.9;
+    background: radial-gradient(1.3px 1.3px at 30% 22%, #fff 98%, transparent), radial-gradient(1px 1px at 68% 40%, #DDE6FB 98%, transparent), radial-gradient(1.6px 1.6px at 44% 66%, #fff 98%, transparent), radial-gradient(1px 1px at 78% 82%, #fff 98%, transparent), radial-gradient(1px 1px at 18% 88%, #DDE6FB 98%, transparent); }
+
+  /* ---------- the foot, on paper: what holds at any hour ---------- */
+  .ff .ff-limits { padding: 24px 14px 26px; color: var(--ink); background: var(--grain) 0 0 / var(--grain-size), linear-gradient(180deg, #FFFDF8, #F8F1E4); }
+  [data-theme="night"] .ff .ff-limits { background: var(--grain) 0 0 / var(--grain-size), linear-gradient(180deg, #1E2546, #1A2040); }
+  .ff-limits ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .ff .ff-means { margin: 0 6px 16px; color: inherit; }
+  .ff-limit { --lim: #F7DDDA; --lim-ink: var(--artery-text); display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: start; gap: 6px 14px; padding: 16px 18px 18px; border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--lim) 72%, var(--paper)), var(--lim)); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent), 0.5px 2px 3px rgb(13 21 38 / 0.10); }
+  @supports (corner-shape: squircle) { .ff-limit { corner-shape: squircle; border-radius: 34px; } }
+  .ff-limit--test { --lim: #F6E5B8; --lim-ink: #26376A; }
+  [data-theme="night"] .ff-limit { --lim: #4A2935; } [data-theme="night"] .ff-limit--test { --lim: #423A24; --lim-ink: #E6ECF0; }
+  .ff-flag { grid-row: 1 / span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--lim-ink); background: var(--paper); box-shadow: var(--sh-contact); }
+  .ff-flag .ff-tile { --s: 25px; }
+  .ff-limit h4 { margin: 0; align-self: center; min-height: 38px; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 0.35em; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.22; text-wrap: balance; }
+  .ff-limit small { font-family: var(--font-text); font-size: var(--fs-small); font-weight: 500; }
+  .ff-limit p { grid-column: 2; margin: 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+  .ff-limit .ff-never { font-weight: 650; }
+  .ff-limit :is(p, h4):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+
+  @container fb (min-width: 560px) and (max-width: 999px) {
+    .ff-days { --ff-track: 84px; } .ff-orb { --sun: 44px; } .ff-row { --moon: 30px; padding-block: 16px; }
+    .ff .ff-limits { padding: 28px 24px 32px; } .ff-limits ul { grid-template-columns: 1fr 1fr; gap: 14px; } .ff-limit--low { grid-column: 1 / -1; }
+  }
+  @container fb (min-width: 1000px) {
+    .fb.ff .fb-head { padding: clamp(28px, 2.6vw, 42px) var(--ff-r) 0; }
+    .ff-days { --ff-track: 116px; }
+    .ff-orb { --sun: 48px; } .ff-row { --moon: 34px; }
+    .ff-names, .ff-row { display: grid; grid-template-columns: var(--ff-track) minmax(0, 0.86fr) minmax(0, 1.9fr) minmax(0, 1.22fr); column-gap: 24px; align-items: center; min-height: 78px; padding: 13px 44px 13px 0; }
+    .ff-row[data-tone="morning"] { padding-top: 32px; } .ff-row[data-tone="sunset"] { padding-bottom: 28px; }
+    .ff-names { min-height: 0; padding-block: 14px 12px; font-size: var(--fs-ui); }
+    .ff-names > .ff-eat { grid-column: 3; } .ff-names > .ff-test { grid-column: 4; } .ff-names > .ff-name { grid-column: 2; }
+    .ff-names span { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; } .ff-names .ff-sign, .ff-names .ff-tile { justify-self: center; }
+    .ff-row > .ff-time { grid-column: 2; } .ff-row > .ff-eat { grid-column: 3; } .ff-row > .ff-test { grid-column: 4; }
+    .ff-row p { --s: 44px; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; }
+    .ff .ff-next { padding: 6px var(--ff-r) 0; }
+    /* the low number, which has the most to do, stands beside the other four */
+    .ff .ff-limits { padding: 30px 30px 34px; } .ff .ff-means { margin: 0 14px 18px; }
+    .ff-limits ul { grid-template-columns: 1.24fr 1fr 1fr; gap: 16px; }
+    .ff-limit { padding: 20px 22px 22px 20px; } .ff-limit--low { grid-row: span 2; row-gap: 10px; }
+  }
+  .ff { --ff-r: 44px; }
+</style>

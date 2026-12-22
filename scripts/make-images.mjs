@@ -6,8 +6,10 @@
 //                         src/assets/plate-shadows/<key>.webp  baked shadows (scripts/make-plate-shadows.mjs)
 //                         src/assets/portraits/<key>.(jpg|png|webp)  real portraits, when they arrive
 //                         src/assets/certificates/<key>.(jpg|png|webp)  photographs of the doctors' certificates, when they arrive
-//                         src/assets/desk/<key>.(png|webp)     a doctor's desk: the room and its things (scripts/make-desk-layers.mjs)
-//                         src/assets/tray/<key>.png            the three instruments and their tray (0003-generated-assets/…/processed/cut-tray.py)
+//                         src/assets/<folder>/<key>.(png|webp|jpg)  any other folder is one more picture kind, named after it: a doctor's desk
+//                                                              (desk), the condition page's tray (tray), an article's still lifes (articles) …
+//                                                              Its own sizes.json, { "<key>": [widths] }, says at which widths each picture is
+//                                                              served; a picture it does not name gets the usual widths
 //                         src/assets/body/<key>.png            the body figure's layers and organ atlas (scripts/make-body-layers.mjs)
 // Outputs (built, not in git):
 //   public/img/plates/<key>.<hash>.<width>.(avif|webp)    widths 128, 256, 512, 1024 (and 1536 for the hero's two signs),
@@ -15,9 +17,10 @@
 //   public/img/plates/shadows/<key>.<hash>.webp            the shadow (a CSS mask: one file, no srcset)
 //   public/img/portraits/<key>.<hash>.<width>.(avif|webp)
 //   public/img/certificates/<key>.<hash>.<width>.(avif|webp)   also 1536: the certificate opens large
-//   public/img/desk/<key>.<hash>.<width>.(avif|webp)       and public/img/tray/ in the same way
+//   public/img/<folder>/<key>.<hash>.<width>.(avif|webp)   every other folder in the same way
 //   public/img/body/<key>.<hash>.<width>.(avif|webp)       the bare figure and the atlas at the 768- and 1024-tall sizes, the
 //                                                          vessels at 768 tall only (colour and alpha resized separately)
+//   public/img/share/<article picture>.<hash>.jpg           the link-preview picture of each article of the health library (WhatsApp …)
 //   src/generated/images.json                               the manifest the Plate and PortraitFrame components read
 // <hash> is taken from the source's bytes and the encoding settings, so a changed source gets new names (safe to cache
 // for ever) and an unchanged one is skipped: a file is made only when it is missing or older than its source.
@@ -27,6 +30,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { parse } from 'yaml';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (...p) => path.join(root, ...p);
@@ -74,7 +78,7 @@ async function prune(dir, keep) {
   for (const f of await list(dir, /\.[0-9a-f]{10}\.(\d+\.)?(avif|webp)$/)) if (!keep.has(f)) await rm(path.join(dir, f));
 }
 
-const manifest = { plates: {}, shadows: {}, portraits: {}, certificates: {}, desk: {}, tray: {}, body: {} };
+const manifest = { plates: {}, shadows: {}, portraits: {}, certificates: {}, body: {} };
 
 /* plates */
 const plateOut = rel('public/img/plates');
@@ -121,21 +125,55 @@ for (const [kind, widths] of [['portraits', WIDTHS], ['certificates', [...WIDTHS
   await prune(out, keep);
 }
 
-/* a doctor's desk (chunk 07 §5.1; scripts/make-desk-layers.mjs): the room, wide and with little detail, and the things set down on it */
-const DESK_WIDTHS = { 'desk-room': [1400, 2100], 'desk-room-phone': [860], 'desk-light': [420], 'desk-plate': [280, 558], 'desk-meter': [180, 303], 'desk-pad': [220, 384], 'desk-stethoscope': [240, 422] };
-/* the condition page's three instruments on their tray (chunk 08 §4.1), cut apart in the same way */
-const TRAY_WIDTHS = { tray: [700, 1349], 'tray-gauge': [440, 862], 'tray-meter': [210, 409], 'tray-thermometer': [350, 693] };
-for (const [kind, sizes] of [['desk', DESK_WIDTHS], ['tray', TRAY_WIDTHS]]) {
-  const out = rel('public/img', kind);
+/* every other folder of src/assets: a scene or a set of things, cut apart (the desk, the tray, …). A new page brings its own
+   folder with its own sizes.json, so nothing here changes for it. */
+const OWN_WAY = new Set(['plates', 'plate-shadows', 'portraits', 'certificates', 'body', 'icons']);
+const PICTURE = /\.(png|webp|jpe?g)$/;
+for (const dir of (await readdir(rel('src/assets'), { withFileTypes: true })).filter((d) => d.isDirectory() && !OWN_WAY.has(d.name)).map((d) => d.name).sort()) {
+  const photos = await list(rel('src/assets', dir), PICTURE);
+  if (!photos.length) continue;
+  const sizes = JSON.parse(await readFile(rel('src/assets', dir, 'sizes.json'), 'utf8').catch(() => '{}'));
+  const unknown = Object.keys(sizes).filter((key) => !photos.some((f) => f.replace(PICTURE, '') === key));
+  if (unknown.length) throw new Error(`src/assets/${dir}/sizes.json names pictures that are not there: ${unknown.join(', ')}`);
+  const out = rel('public/img', dir);
   await mkdir(out, { recursive: true });
   const keep = new Set();
-  for (const f of await list(rel('src/assets', kind), /\.(png|webp)$/)) {
-    const key = f.replace(/\.[^.]+$/, '');
-    const { entry, files } = await pictureSet(rel('src/assets', kind, f), key, out, `/img/${kind}`, sizes[key] ?? WIDTHS);
-    manifest[kind][key] = entry;
+  manifest[dir] = {};
+  for (const f of photos) {
+    const key = f.replace(PICTURE, '');
+    const { entry, files } = await pictureSet(rel('src/assets', dir, f), key, out, `/img/${dir}`, sizes[key] ?? WIDTHS);
+    manifest[dir][key] = entry;
     files.forEach((x) => keep.add(x));
   }
   await prune(out, keep);
+}
+
+/* each article's link preview (chunk 13 §12): its still life on its doctor's ground, 1200 × 630, no words, so one picture
+   serves the three languages. JPEG: what every messenger shows. */
+const SHARE = { physician: ['#F1F6FD', '#C9D9EF'], gynaecologist: ['#FCF1EE', '#EDCFCB'] };
+/* two soft shadows: under what stands in front, and under what stands behind it */
+const shareOf = ([light, deep], w = 0, h = 0) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs>
+  <radialGradient id="w" cx="24%" cy="4%" r="112%"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></radialGradient>
+  <radialGradient id="s"><stop offset="0" stop-color="#1E2B52" stop-opacity=".42"/><stop offset=".5" stop-color="#1E2B52" stop-opacity=".15"/><stop offset="1" stop-color="#1E2B52" stop-opacity="0"/></radialGradient>
+  <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#w)"/><rect y="392" width="1200" height="238" fill="url(#t)"/><ellipse cx="${612 + w * 0.03}" cy="${560 - h * 0.19}" rx="${w * 0.6}" ry="38" fill="url(#s)"/><ellipse cx="${606 + w * 0.02}" cy="558" rx="${w * 0.46}" ry="26" fill="url(#s)"/></svg>`);
+const articleList = parse(await readFile(rel('src/data/articles.yaml'), 'utf8').catch(() => 'articles: []')).articles ?? [];
+if (articleList.length) {
+  const out = rel('public/img/share');
+  await mkdir(out, { recursive: true });
+  const keep = new Set();
+  manifest.share = {};
+  for (const a of articleList) {
+    const src = rel('src/assets/articles', `${a.picture}.webp`);
+    const name = `${a.picture}.${hashOf(await readFile(src), shareOf(SHARE[a.author]).toString())}.jpg`;
+    await ensure(path.join(out, name), await stat(src), async (file) => {
+      const { data, info } = await sharp(src).resize({ width: 860, height: 500, fit: 'inside' }).toBuffer({ resolveWithObject: true });
+      await sharp(shareOf(SHARE[a.author], info.width, info.height)).composite([{ input: data, left: Math.round((1200 - info.width) / 2), top: 566 - info.height }]).jpeg({ quality: 84, mozjpeg: true }).toFile(file);
+    });
+    manifest.share[a.picture] = `/img/share/${name}`;
+    keep.add(name);
+  }
+  for (const f of await list(out, /\.jpg$/)) if (!keep.has(f)) await rm(path.join(out, f));
 }
 
 /* the body figure's layers (chunk 05 §7.2, §10.1; scripts/make-body-layers.mjs): the bare figure, the two vessel layers

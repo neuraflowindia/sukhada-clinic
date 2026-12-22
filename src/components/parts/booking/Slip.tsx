@@ -35,7 +35,7 @@ export function Slip({ data, doctor, today, place, action, at, timeAction, patie
   const when = receipt?.starts_at ?? at ?? null;
   const cancelled = receipt?.appointment_state === 'cancelled';
   return (
-    <section class={`sl${when ? ' is-open' : ''}${receipt ? ' is-booked' : ''}${cancelled ? ' is-cancelled' : ''}${fresh ? ' is-fresh' : ''}${still ? ' is-still' : ''}`} id={id} aria-label={w['booked.receipt']}>
+    <section class={`sl${when ? ' is-open' : ''}${receipt ? ' is-booked' : ''}${cancelled ? ' is-cancelled' : ''}${fresh ? ' is-fresh' : ''}${still ? ' is-still' : ''}`} id={id} data-video={receipt && receipt.meeting_mode !== 'in_person' ? '1' : undefined} aria-label={w['booked.receipt']}>
       <div class="sl-top">
         <span class="sl-disc" aria-hidden="true"><Ico name={doctor.icon} /></span>
         <div class="sl-who">
@@ -53,7 +53,7 @@ export function Slip({ data, doctor, today, place, action, at, timeAction, patie
           </div>
           {receipt?.location && <p class="sl-row"><Ico name="map-pin" /><span><b>{data.clinic.name}</b>{data.clinic.address}</span></p>}
           {patient && <p class="sl-row"><Ico name="user" /><span><span class="va-sr">{w['slip.patient']}: </span>{patient}</span></p>}
-          {receipt?.meeting_mode === 'in_person' && !cancelled && <p class="sl-row"><Ico name="rupee" /><span>{w['slip.pay']}</span></p>}
+          {receipt && !cancelled && <p class="sl-row"><Ico name="rupee" /><span>{w[receipt.meeting_mode === 'in_person' ? 'slip.pay' : 'slip.payVideo']}</span></p>}
         </div>
       )}
       {receipt && (

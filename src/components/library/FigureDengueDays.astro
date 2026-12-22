@@ -1,0 +1,173 @@
+---
+/* FigureDengueDays — ten days of dengue (chunk 13 plan §5.2). Three small charts on one row of days: the fever, the platelets,
+   the haematocrit, each on its own scale. A rose window runs through all three over days 4 to 6: the fever leaves, the platelets
+   sink to their lowest, the blood is at its thickest. That is what families do not know, and it can be seen in one look.
+   Under them the reader says which day of the fever it is; a soft column with three beads goes there, and that day's line answers.
+   The ten lines are always printed, in three trays; the charts are a drawing of them, so screen readers skip the drawing and the
+   slider speaks the day and its line. Without scripts everything stands except the slider.
+   The curves are the article's own numbers (`curve`), the usual course of the illness; no number is printed on a day, so
+   nobody measures their own report against a drawing. Colours: tested for colour blindness and contrast by day and by night. */
+import type { SiteState } from '../../lib/site-state.ts';
+import FigureBoard from './FigureBoard.astro';
+import { articleWords, boardTitle } from './figure.ts';
+import { curveOf } from '../../lib/articles.ts';
+import { CHARTS, PHASES, USUAL, VIEW_W, draw, share, dayX } from './figure-data-dengue-days.ts';
+
+interface Props {
+  site: SiteState;
+  slug: string;
+}
+const { site, slug } = Astro.props;
+const f = `${articleWords(slug)}:figure`;
+const title = boardTitle(site, slug);
+const curve = curveOf(site, slug);
+const charts = CHARTS.map((c) => ({ ...c, values: curve[c.key]!, name: site.t(`${f}.${c.key}`), ...draw(curve[c.key]!, c, 100) }));
+const days = Array.from({ length: 10 }, (_, i) => ({ n: i + 1, name: site.t(`${f}.days.d${i + 1}.name`), watch: site.t(`${f}.days.d${i + 1}.watch`) }));
+const low = curve.platelets!.indexOf(Math.min(...curve.platelets!)) + 1;
+const pc = (x: number): string => `${(x * 100).toFixed(2)}%`;
+const label = site.t(title ?? `${f}.platelets`);
+---
+<FigureBoard site={site} label={label} title={title} note={site.t(`${f}.note`)} class="fd" data-fd>
+  <div class="fd-plot" aria-hidden="true">
+    <span class="fd-window"><b>{site.t(`${f}.phases.watch.name`)}</b></span>
+    <span class="fd-col"></span>
+    {charts.map((c, i) => (
+      <Fragment>
+        <span class={`fd-name fd-${c.key}`} style={`--row:${i}`}><i></i>{c.name}</span>
+        <div class={`fd-chart fd-${c.key}`} style={`--row:${i};--h:${c.high}px;--hs:${c.small}px`}>
+          {c.key === 'platelets' && <span class="fd-usual" style={`top:${pc(share(USUAL, c))}`}><span>{site.t(`${f}.usual`)}</span></span>}
+          <span class="fd-cover"><span>
+            <svg viewBox={`0 0 ${VIEW_W} 100`} preserveAspectRatio="none" focusable="false">
+              <defs><linearGradient id={`fd-g-${c.key}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity="0.26" /><stop offset="1" stop-color="var(--c)" stop-opacity="0.04" /></linearGradient></defs>
+              <path d={c.fill} fill={`url(#fd-g-${c.key})`} /><path class="fd-line" d={c.line} />
+            </svg>
+          </span></span>
+          {c.key === 'fever' && <span class="fd-say fd-say--fever">{site.t(`${f}.feverGoes`)}</span>}
+          {c.key === 'platelets' && <span class="fd-say fd-say--low" style={`left:${dayX(low) / 10}%;top:${pc(share(curve.platelets![low - 1]!, c))}`}>{site.t(`${f}.lowest`)}</span>}
+          <span class="fd-bead" data-fd-bead={c.values.map((v) => share(v, c).toFixed(4)).join(' ')} style={`--y:${share(c.values[0]!, c).toFixed(4)}`}><i></i></span>
+        </div>
+      </Fragment>
+    ))}
+    <ol class="fd-days" role="list">{days.map((d) => <li class:list={[d.n === 1 && 'is-on']} data-fd-n>{d.n}</li>)}</ol>
+  </div>
+
+  <div class="fd-ask">
+    <label for="fd-day">{site.t('library:figure.day')}</label>
+    <div class="fd-slide"><input id="fd-day" type="range" min="1" max="10" step="1" value="1" aria-valuetext={`${days[0]!.name}: ${days[0]!.watch}`} data-fd-range /></div>
+  </div>
+  <p class="fd-answer" aria-hidden="true">{days.map((d) => <span class:list={[d.n === 1 && 'is-on']} data-fd-answer><b>{d.name}</b> {d.watch}</span>)}</p>
+
+  <div class="fd-trays">
+    {PHASES.map((p) => (
+      <section class={`fd-tray fd-tray--${p.key}`}>
+        <h3>{site.t(`${f}.phases.${p.key}.name`)} <small>{site.t(`${f}.phases.${p.key}.days`)}</small></h3>
+        <ol role="list">
+          {p.days.map((n) => (
+            <li class:list={['fd-dayline', n === 1 && 'is-on']} data-fd-line data-say={`${days[n - 1]!.name}: ${days[n - 1]!.watch}`}><b>{days[n - 1]!.name}</b><span>{days[n - 1]!.watch}</span></li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</FigureBoard>
+
+<script>
+  import './dengue-days.ts';
+</script>
+
+<style is:global>
+  .fd { --fever: #B4532F; --plate: #3F57A0; --haem: #8A6A12; --fd-rose: #F7DDDA; --fd-ring: #FFFDF8; --fd-tray: #F6EEDF; --fd-lift: #FFFEFB; --fd-beam: #5E7FE0; --fd-rail: #E3D8C4; --fd-gut: 0px; }
+  [data-theme="night"] .fd { --fever: #CF6F45; --plate: #6A84DB; --haem: #A8842A; --fd-rose: #4A2935; --fd-ring: #1D2444; --fd-tray: #262E55; --fd-lift: #36407A; --fd-beam: #A9BCEC; --fd-rail: #3A4478; }
+  .fd-fever { --c: var(--fever); } .fd-platelets { --c: var(--plate); } .fd-haematocrit { --c: var(--haem); }
+
+  /* ---------- the three charts on one row of days ---------- */
+  .fd-plot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 50px; margin-inline: -4px; }
+  .fd-name { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-self: start; gap: 9px; margin: 6px 0 2px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; }
+  .fd-name.fd-platelets { margin-bottom: 9px; }
+  .fd-name i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+  .fd-chart { position: relative; height: var(--hs); }
+  .fd-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .fd-line { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .fd-cover, .fd-cover > span { position: absolute; inset: 0; display: block; }
+  .fd-cover { inset: -4px 0 0; overflow: hidden; } .fd-cover > span { top: 4px; }
+  .fd-usual { position: absolute; z-index: 1; left: 0; right: 0; height: 1.5px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 58%, transparent) 0 6px, transparent 6px 10px); /* line-ok: a chart's reference line */ }
+  .fd-usual span { position: absolute; right: 5%; bottom: 5px; font-size: var(--fs-small); line-height: 1.3; color: var(--ink); white-space: nowrap; }
+  .fd-say { position: absolute; z-index: 2; font-size: var(--fs-small); font-weight: 600; line-height: 1.25; color: var(--ink); white-space: nowrap; }
+  .fd-say--fever { left: 47.5%; top: 6%; }
+  .fd-say--low { translate: -50% 10px; }
+
+  .fd-window { position: absolute; z-index: 0; top: 0; bottom: 0; left: calc(var(--fd-gut) + (100% - var(--fd-gut)) * 0.3); width: calc((100% - var(--fd-gut)) * 0.3); border-radius: 18px; background: linear-gradient(180deg, var(--fd-rose), color-mix(in srgb, var(--fd-rose) 62%, transparent)); }
+  .fd-window b { display: grid; place-items: center; height: 46px; padding: 0 4px; font-size: var(--fs-small); font-weight: 700; line-height: 1.15; text-align: center; text-wrap: balance; color: var(--ink); }
+
+  /* the chosen day: a soft column of light with three beads */
+  .fd-col { position: absolute; z-index: 1; top: 50px; bottom: 0; left: var(--fd-gut); width: calc((100% - var(--fd-gut)) * 0.1); border-radius: 12px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--fd-beam) 17%, transparent) 16%, color-mix(in srgb, var(--fd-beam) 26%, transparent)); transform: translateX(calc((var(--day, 1) - 1) * 100%)); }
+  .fd-bead { position: absolute; z-index: 3; top: 0; left: 0; width: 10%; height: 100%; transform: translateX(calc((var(--day, 1) - 1) * 100%)); pointer-events: none; }
+  .fd-bead::before { content: ''; position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: var(--c); opacity: 0.26; transform: translateY(calc(var(--y) * var(--fd-h, var(--hs)))) scale(1.8); }
+  .fd-bead i { position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 58%); box-shadow: 0 0 0 2.5px var(--fd-ring), 0 2px 5px rgb(13 21 38 / 0.35); transform: translateY(calc(var(--y) * var(--fd-h, var(--hs)))); }
+  html[data-motion="full"] :is(.fd-col, .fd-bead) { transition: transform 260ms var(--ease-out); }
+  html[data-motion="full"] .fd-bead i { transition: transform 260ms var(--ease-out); }
+  html:not([data-js="on"]) :is(.fd-col, .fd-bead, .fd-ask, .fd-answer) { display: none; }
+
+  .fd-days { position: relative; z-index: 2; margin: 0; display: grid; grid-template-columns: repeat(10, 1fr); font-size: 0.9375rem; font-variant-numeric: tabular-nums; line-height: 32px; text-align: center; color: var(--ink); }
+  .fd-days .is-on { font-weight: 700; }
+  html:not([data-js="on"]) .fd-days .is-on { font-weight: inherit; }
+
+  /* ---------- "Which day of the fever is it?" ---------- */
+  .fd-ask { --thumb: 34px; display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: -4px; }
+  .fd-ask label { order: -1; padding-top: 14px; font-size: var(--fs-body); font-weight: 600; line-height: 1.35; }
+  .fd-ask input { appearance: none; -webkit-appearance: none; display: block; width: calc(90% + var(--thumb)); height: 48px; margin: 0 0 0 calc(5% - var(--thumb) / 2); padding: 0; background: none; cursor: pointer; touch-action: pan-y; }
+  .fd-ask input::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--fd-rail) 27.5%, color-mix(in srgb, var(--artery-text) 34%, var(--fd-rose)) 29%, color-mix(in srgb, var(--artery-text) 34%, var(--fd-rose)) 60%, var(--fd-rail) 61.5%); box-shadow: inset 0 1px 2px rgb(13 21 38 / 0.26), 0 1px 0 rgb(255 255 255 / 0.5); }
+  .fd-ask input::-moz-range-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--fd-rail) 27.5%, color-mix(in srgb, var(--artery-text) 34%, var(--fd-rose)) 29%, color-mix(in srgb, var(--artery-text) 34%, var(--fd-rose)) 60%, var(--fd-rail) 61.5%); box-shadow: inset 0 1px 2px rgb(13 21 38 / 0.26), 0 1px 0 rgb(255 255 255 / 0.5); }
+  .fd-ask input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: -12px; border: 0; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #7E93D2, #33498F 56%, #26376A); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.5), 0 0 0 3px var(--fd-ring), 1px 4px 8px rgb(13 21 38 / 0.38); }
+  .fd-ask input::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #7E93D2, #33498F 56%, #26376A); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.5), 0 0 0 3px var(--fd-ring), 1px 4px 8px rgb(13 21 38 / 0.38); }
+  [data-theme="night"] .fd-ask input::-webkit-slider-runnable-track { box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4); }
+  .fd-ask input:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -4px; border-radius: 24px; }
+
+  /* phones: the day's line right under the slider, because its tray may be below the screen. All ten keep one room, so nothing jumps */
+  .fd-answer { display: grid; margin: 8px 0 0; padding: 16px 18px; border-radius: 18px; background: var(--fd-lift); box-shadow: var(--sh-3); font-size: var(--fs-body); font-weight: 500; line-height: 1.42; }
+  .fd-answer span { grid-area: 1 / 1; visibility: hidden; text-wrap: pretty; } .fd-answer .is-on { visibility: visible; }
+  .fd-answer b { display: block; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; }
+
+  /* ---------- the ten lines, in three trays ---------- */
+  .fd-trays { margin-top: 26px; display: grid; gap: 14px; }
+  .fd-tray { padding: 16px 12px 12px; border-radius: 20px; background: var(--fd-tray); }
+  @supports (corner-shape: squircle) { .fd-tray { corner-shape: squircle; border-radius: 34px; } }
+  .fd-tray--watch { background: var(--fd-rose); }
+  .fd-tray h3 { margin: 0 8px 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.3; }
+  .fd-tray h3 small { font-family: var(--font-text); font-size: var(--fs-small); font-weight: 500; }
+  .fd-dayline { position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px; padding: 8px; font-size: var(--fs-ui); line-height: 1.42; text-wrap: pretty; }
+  .fd-dayline b { min-width: 3.2em; font-weight: 600; white-space: nowrap; }
+  .fd-dayline::before { content: ''; position: absolute; z-index: 0; inset: 0; border-radius: 13px; background: var(--fd-lift); box-shadow: var(--sh-3); opacity: 0; }
+  .fd-dayline > * { position: relative; z-index: 1; }
+  html[data-js="on"] .fd-dayline.is-on::before { opacity: 1; }
+  html[data-js="on"] .fd-dayline.is-on { transform: translateY(-4px); }
+  html[data-js="on"] .fd-dayline.is-on b { font-weight: 700; }
+  html[data-motion="full"] .fd-dayline { transition: transform 200ms var(--ease-out); } html[data-motion="full"] .fd-dayline::before { transition: opacity 180ms var(--ease-out); }
+  .fd :is(.fd-dayline, .fd-answer):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+
+  /* ---------- once, when the board is reached: the lines draw from the first day to the last; the window lights as they pass day 4 ---------- */
+  html[data-motion="full"] .fd.is-pre .fd-cover { transform: translateX(-100%); } html[data-motion="full"] .fd.is-pre .fd-cover > span { transform: translateX(100%); }
+  html[data-motion="full"] .fd.is-pre :is(.fd-window, .fd-say, .fd-bead, .fd-col) { opacity: 0; }
+  html[data-motion="full"] .fd.is-in :is(.fd-cover, .fd-cover > span) { transform: none; transition: transform 1600ms cubic-bezier(0.45, 0.15, 0.45, 1); }
+  html[data-motion="full"] .fd.is-in .fd-window { transition: opacity 500ms var(--ease-out) 560ms; } html[data-motion="full"] .fd.is-in .fd-say { transition: opacity 400ms var(--ease-out) 1000ms; }
+  html[data-motion="full"] .fd.is-in :is(.fd-bead, .fd-col) { transition: transform 260ms var(--ease-out), opacity 400ms var(--ease-out); }
+  @keyframes fd-breath { from { opacity: 0.30; } 50% { opacity: 0.12; } to { opacity: 0.30; } }
+  html[data-motion="full"] .fd .fd-bead::before { animation: fd-breath 6s ease-in-out infinite paused; } html[data-motion="full"] .fd[data-awake] .fd-bead::before { animation-play-state: running; }
+
+  @container fb (min-width: 560px) {
+    .fd-plot, .fd-ask { --fd-gut: 152px; margin-inline: 0; grid-template-columns: var(--fd-gut) minmax(0, 1fr); }
+    .fd-plot { padding-top: 44px; row-gap: 14px; }
+    .fd-window b { height: 42px; font-size: var(--fs-ui); }
+    .fd-col { top: 44px; }
+    .fd-name, .fd-name.fd-platelets { grid-column: 1; align-self: center; margin: 0; } .fd-chart { grid-column: 2; height: var(--h); --fd-h: var(--h); }
+    .fd-days { grid-column: 2; font-size: var(--fs-ui); }
+    .fd-ask { align-items: center; } .fd-ask label { padding: 0 18px 0 0; font-size: var(--fs-ui); line-height: 1.3; } .fd-slide { grid-column: 2; }
+    .fd-say--low { translate: -50% 12px; }
+  }
+  @container fb (min-width: 1000px) {
+    .fd-plot, .fd-ask { --fd-gut: 172px; }
+    .fd-answer { display: none; }
+    .fd-trays { grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; margin-top: 22px; }
+    .fd-tray { padding: 18px 14px 14px; }
+  }
+</style>

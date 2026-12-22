@@ -1,0 +1,50 @@
+---
+/* DoctorNote — a sentence of the article that the doctor says in person (chunk 13 plan §4.3): a slip of their pad with their
+   name on it. On laptops it lies over the sheet's right edge beside its own paragraph, once, and scrolls with it; on phones
+   and tablets it follows the paragraph. Its place is the sheet's (ArticleSheet, .ls-note).
+   Motion: it is laid down once, as it is reached; its words are readable from the first frame. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { doctorName } from '../../lib/switches.ts';
+import PortraitFrame from '../art/PortraitFrame.astro';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  /** the key of its words */
+  text: string;
+  class?: string;
+}
+const { site, role, text, class: cls } = Astro.props;
+---
+<div class:list={['ln', cls]} data-enter="note">
+  <div class="ln-slip">
+    <p class="ln-text">{site.t(text)}</p>
+    <div class="ln-sign"><PortraitFrame site={site} role={role} variant="disc" glint={false} class="ln-disc" /><span>{doctorName(site, role)}</span></div>
+  </div>
+</div>
+
+<style>
+  .ln { position: relative; }
+  .ln-slip { --ink: #17213C; --ink-soft: #3C4763; position: relative; display: grid; gap: 14px; padding: 20px 22px 18px; border-radius: 6px; color: var(--ink); transform: rotate(var(--turn, 0.6deg));
+    background: linear-gradient(164deg, var(--slip-a) 0%, var(--slip-b) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 0.5px rgb(30 43 82 / 0.12), 0.5px 2px 2px rgb(13 21 38 / 0.14), 3px 12px 16px -8px rgb(30 43 82 / 0.30), 8px 30px 40px -22px rgb(30 43 82 / 0.34); }
+  :global([data-theme="night"]) .ln-slip { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0.5px 2px 2px rgb(0 0 0 / 0.4), 3px 12px 18px -8px rgb(0 0 0 / 0.6), 0 0 60px -12px rgb(240 190 150 / 0.24); }
+  .ln-text { margin: 0; font-family: var(--font-display); font-style: italic; font-size: var(--fs-h3); font-weight: 480; line-height: 1.38; font-variation-settings: 'opsz' 24; text-wrap: pretty; }
+  .ln-text:lang(hi):not(:lang(hi-Latn)) { font-style: normal; line-height: 1.66; }
+  .ln-sign { display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
+  .ln-sign :global(.ln-disc) { width: 32px; flex: none; }
+  /* the slip is lamp-lit paper by night, so the doctor's disc on it stays the day's porcelain */
+  :global([data-theme="night"]) .ln-sign :global(.ln-disc) { --medal: radial-gradient(80% 80% at 32% 26%, #FFFDF6 0%, #F6EFE2 48%, #E2D6C0 100%); --medal-ring: rgb(160 118 30 / 0.7);
+    --medal-sh: inset 0 1px 0 #fff, 0 0 0 1px rgb(60 40 10 / 0.12), 0.5px 2px 2px rgb(60 40 10 / 0.3); }
+
+  @media (min-width: 1100px) {
+    .ln-slip { padding: 22px 24px 20px; --turn: 1.1deg; }
+    .ln-text { font-size: var(--fs-ui); line-height: 1.42; }
+  }
+  @media (min-width: 1600px) { .ln-slip { padding: 26px 28px 22px; } .ln-text { font-size: var(--fs-lead); line-height: 1.38; } }
+
+  .ln:global([data-enter].is-pre), .ln:global([data-enter].is-in) { opacity: 1; }
+  :global(html:not([data-motion="reduce"])) .ln:global(.is-pre) .ln-slip { transform: translate3d(22px, -12px, 0) rotate(2.6deg); }
+  :global(html:not([data-motion="reduce"])) .ln:global(.is-in) .ln-slip { transition: transform 420ms var(--ease-out); }
+</style>

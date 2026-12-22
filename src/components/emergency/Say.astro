@@ -1,0 +1,31 @@
+---
+/* Say — a line of the emergency page, with its numbers as links (plain and red, never a button: the plates and the bar are the
+   buttons). `cased`: the words up to the first colon are the case the line is for, in bold; `asked`: up to the first question mark. */
+import { telHref } from '../../lib/switches.ts';
+import { bits, type Bit } from './signs.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+  k: string;
+  cased?: boolean;
+  asked?: boolean;
+}
+const { site, k, cased = false, asked = false } = Astro.props;
+const all = bits(site, k);
+/* a case asked as a question ("Known epilepsy?") ends at its question mark */
+const mark = asked || !all.some((b) => 'text' in b && b.text.includes(':')) ? '?' : ':';
+/* the case may hold a number itself: the cut falls in the first text that has the mark */
+const at = cased || asked ? all.findIndex((b) => 'text' in b && b.text.includes(mark)) : -1;
+const head: Bit[] = [], rest: Bit[] = [];
+all.forEach((b, i) => {
+  if (at < 0 || i > at) rest.push(b);
+  else if (i < at) head.push(b);
+  else if ('text' in b) {
+    const cut = b.text.indexOf(mark) + 1;
+    head.push({ text: b.text.slice(0, cut) });
+    rest.push({ text: b.text.slice(cut) });
+  }
+});
+---
+{head.length > 0 && <b class="em-case">{head.map((b) => ('text' in b ? b.text : <a class="em-num" href={telHref(site, b.tel)} aria-label={b.label}>{b.number}</a>))}</b>}{rest.map((b) => ('text' in b ? b.text : <a class="em-num" href={telHref(site, b.tel)} aria-label={b.label}>{b.number}</a>))}

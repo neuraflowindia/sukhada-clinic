@@ -1,0 +1,70 @@
+# The terms of use (Hinglish). Words for src/content/pages/terms/hinglish.yaml. The structure is in the English file.
+meta:
+  title: "Website ki sharten, {clinic}"
+  description: "{clinic} ki website istemaal karne ki sharten: sehat ki jaankari, booking, video appointment, fees, aur kisko likhein."
+title: "Website ki *sharten*"
+changed: "Aakhri badlaav: 22 December 2026"
+changedOn: "2026-12-22"
+prevails: "Bhashaon mein farq ho, toh English wali baat maani jaayegi."
+
+contents:
+  label: "Is page par"
+  others: "Hamare do aur page"
+
+short:
+  title: "Short mein"
+  s1: "Yahan padhi baat samajhne ke liye hai. Yeh *doctor ko dikhane ki jagah nahi le sakti*."
+  s2: "Yeh *emergency service nahi hai*. Emergency mein {emergency} par call karein."
+  s3: "*Booking number* mil gaya, tabhi appointment book hua hai."
+  s4: "Video appointment mein *doctor tay karte hain* ki video kaafi hai ya nahi."
+  s5: "Patient aur customer ke naate kanoon se mile *aapke haq* waise hi rehte hain."
+
+sections:
+  advice:
+    title: "Sehat ki jaankari"
+    p1: "Yeh pages bimaari, test aur ilaaj samjhate hain. Inhe aapke, aapki purani bimaari ya aapki dawaiyon ke baare mein nahi pata."
+    p2: "Hamare sugar aur BP ke chart batate hain ki number ka aam taur par kya matlab hota hai. Yeh nahi batate ki aapko kaunsi bimaari hai."
+    p3: "Yahan kuch padh kar koi dawai shuru, band ya kam-zyada na karein, aur doctor ko dikhane mein der na karein."
+  emergency:
+    title: "Emergency mein"
+    p1: "{emergency} par, ya ambulance ke liye {ambulance} par call karein, ya sabse paas ke hospital jaayein. Book karke, message ya email bhej kar jawab ka intezaar na karein."
+  booking:
+    title: "Appointment book karna"
+    l1: "Booking number dikhne par hi aapka appointment book hota hai."
+    l2: "Patient ka asli naam aur umar likhein, aur aisa mobile number jis par baat ho sake."
+    l3: "Kisi aur ke liye tabhi book karein jab unhe pata ho aur unki haan ho."
+    l4: "Patient 18 saal se kam ka ho, toh maata-pita ya guardian book karte hain aur saath aate hain."
+    l5: "Ek booking ek hi patient ke liye hai."
+    p1: "Hum aapke time par dekhne ki poori koshish karte hain. Aapse pehle kisi ki tabiyat zyada kharaab ho, toh rukna pad sakta hai. Galat details wali booking hum cancel kar sakte hain."
+  video:
+    title: "Video appointment"
+    l1: "Video appointment book karne ka matlab hai ki aap video par dikhane ke liye taiyaar hain."
+    l2: "Doctor pehle aapka naam aur umar pakka karte hain. Bachche ke saath koi bada call par rehta hai."
+    l3: "Jaanch zaroori ho, toh doctor aapko clinic bulate hain. Kuch dawaiyan video par nahi likhi jaa sakti."
+    l4: "Aap ya doctor, koi bhi call kabhi bhi band kar sakta hai. Hum ise record nahi karte, aap bhi na karein."
+    p1: "Hamare video appointment India ki Telemedicine Practice Guidelines, 2020 ke hisaab se hote hain. Doctors ke registration number is page ke sabse neeche hain."
+  fees:
+    title: "Fees aur payment"
+    p1: "Book karne se pehle aapko fees dikh jaati hai. Test ke paise alag hain, aur har test se pehle hum daam bata dete hain."
+    p1Off: "Aane se pehle humse fees poochh lein. Test ke paise alag hain, aur har test se pehle hum daam bata dete hain."
+    p2: "Doctor ko dikhane ke baad clinic par payment karein, UPI, card ya cash se. Hum receipt dete hain."
+    p2Video: "Video appointment ka payment UPI se, call se pehle hota hai. Book karne par hum aapko payment ki details bhejte hain."
+    p2Online: "Book karte samay online payment karein, ya clinic par UPI, card ya cash se. Hum receipt dete hain."
+    p2OnlineOnly: "Payment book karte samay online hota hai, aur hum receipt dete hain."
+    p3: "Appointment badalne, cancel karne aur paise wapas milne ki baat alag page par hai."
+  site:
+    title: "Yeh website"
+    p1: "Yeh {clinic}, {address} ki hai. Iske shabd aur tasveerein hamare liye banayi gayi hain. Inhe print karein ya ghar walon ko bhejein, par kisi business mein na lagayein."
+    p2: "Hum ise sahi aur chalu rakhne ki poori koshish karte hain. Koi galti dikhe, toh please batayein. Booking nahi ho rahi? {contactUs}."
+    p3: "Google Maps aur WhatsApp jaisi services ke link unki apni sharton par khulte hain."
+  pictures:
+    title: "Computer se bani tasveerein"
+    p1: "Is website ki tasveerein computer se, artificial intelligence (AI) ki madad se bani hain. Yeh hamare clinic, doctors ya patients ki photo nahi hain."
+    p2: "Jahan hum photo dikhate hain, woh asli hoti hai."
+  law:
+    title: "Kanoon, aur badlaav"
+    p1: "Yahan India ka kanoon lagta hai, aur faisla {city} ki court karti hai. Kanoon ka diya koi haq isse kam nahi hota, jaise apne shehar ke consumer commission mein jaana."
+    p2: "Yeh sharten badalti hain, toh upar ki date bhi badalti hai. Pehle se book appointment par wahi sharten lagti hain jo book karte samay thi."
+  person:
+    title: "Kisko likhein"
+    p1: "Is website, apne appointment ya in sharton ke baare mein koi sawaal ya shikayat ho, toh inhe likhein."

@@ -7,14 +7,14 @@
    Props:
      role     only this doctor's reviews; the cards then drop the doctor's disc and name (the page has said it) and keep
               the topic
-     ground   the band the section stands on: 'porcelain' (default) or 'blush'
+     ground   the band the section stands on: 'porcelain' (default), 'blush' or 'sage'
      count    the words of the count line ("212 Google reviews"); without it, Home's
    Head: the H2 alone (D-046) and, across from it, two round buttons (not on phones: a swipe is enough there). Then the row
    (ui/Marquee.astro + marquee.ts), edge to edge of the screen with soft ends. Under it one line: the Google rating, the
    number of reviews and the link; the rating is said nowhere else in the section.
-   Each card: the stars; the quote (Source Serif 4 italic; Devanagari upright, never a slanted fake), one size for
-   all, so the row reads as one voice after another; the free space sits in one place, between the quote and its
-   signature: the name and area, then the doctor's initials disc in that doctor's quiet colour (Dr. Arjun
+   Each card: the stars; the quote (Source Serif 4 italic; Devanagari upright, never a slanted fake), set so that every
+   quote fills the same area (three close sizes by its length, see fitQuote), so the signature stands right under it:
+   the name and area, then the doctor's initials disc in that doctor's quiet colour (Dr. Arjun
    vein-blue, Dr. Meera rose, equal weight) with the doctor and the topic in words (not a link: the row is for reading).
    No coloured card edge, no line (D-045).
    Ground: two warm pools of light behind the row, drifting 24 px over 28 s (LivingGround's own two margin
@@ -34,7 +34,7 @@ import LivingGround from './LivingGround.astro';
 interface Props {
   site: SiteState;
   role?: Role;
-  ground?: 'porcelain' | 'blush';
+  ground?: 'porcelain' | 'blush' | 'sage';
   count?: string;
 }
 const { site, role: only, ground = 'porcelain', count = Astro.props.site.t('home:reviews.count') } = Astro.props;
@@ -45,6 +45,17 @@ const lang = site.lang;
 
 /* topics a patient would rather not see beside a name: the card says only which part of the clinic it was */
 const PRIVATE = new Set(['infections-and-discharge', 'pregnancy-loss', 'trying-for-a-baby', 'contraception']);
+
+/* Every quote fills the same area, so each signature stands one fixed gap under its quote and all cards are one height:
+   a short quote is set larger in three lines, most in four, a long one a touch smaller. The measure (`--hr-m`, in the
+   quote's own em) breaks a quote that would run shorter into its lines; the words are counted as letters are seen. */
+const letters = new Intl.Segmenter(lang === 'hi' ? 'hi' : 'en', { granularity: 'grapheme' });
+const FIT = lang === 'hi' ? { short: 44, long: 72, em: 0.6 } : { short: 68, long: 104, em: 0.45 };
+const fitQuote = (quote: string): { size: 's' | 'm' | 'l'; measure: string } => {
+  const n = [...letters.segment(quote)].length;
+  const size = n <= FIT.short ? 's' : n <= FIT.long ? 'm' : 'l';
+  return { size, measure: `${((n / (size === 's' ? 3 : 4)) * FIT.em + 1.4).toFixed(1)}em` };
+};
 
 const cards = mode === 'full'
   ? site.practice.reviews
@@ -58,6 +69,7 @@ const cards = mode === 'full'
         const topicOn = !!page && site.switches[`care.${page.id}`] !== false;
         return {
           quote: r.quote[lang],
+          fit: fitQuote(r.quote[lang]),
           name: r.name[lang],
           place: r.place[lang],
           stars: r.stars,
@@ -99,7 +111,7 @@ const ROW = 'reviews-row';
                 <span class="hr-stars" role="img" aria-label={site.t('rating.stars', { n: r.stars })}>
                   {[1, 2, 3, 4, 5].map((i) => <Icon name={i <= r.stars ? 'star' : 'star-line'} size="sm" />)}
                 </span>
-                <blockquote class="hr-quote"><p><span class="hr-hang">“</span>{r.quote}”</p></blockquote>
+                <blockquote class={`hr-quote hr-quote--${r.fit.size}`} style={`--hr-m: ${r.fit.measure}`}><p><span class="hr-hang">“</span>{r.quote}”</p></blockquote>
                 <figcaption class="hr-sign">
                   <span class="hr-who"><b>{r.name}</b> <span>{r.place}</span></span>
                   {only
@@ -149,25 +161,28 @@ const ROW = 'reviews-row';
   :global([data-theme="night"]) .hr-card { --hr-ini-bg: #9DB2E6; --hr-ini-ink: #10131F; }
   :global([data-theme="night"]) .hr-card--gynaecologist { --hr-ini-bg: #F0A9B8; --hr-ini-ink: #10131F; }
   @supports (corner-shape: squircle) { .hr-card { corner-shape: squircle; border-radius: calc(var(--r-card) * 1.7); } }
-  @media (min-width: 721px) { .hr-card { padding: 26px 26px 24px; --hr-q: 1.25rem; } }
-  @media (min-width: 1100px) { .hr-card { --hr-q: clamp(1.34375rem, calc(1.34375rem + (100vw - 1210px) * 0.00211), 1.4375rem); } }  /* 21.5 at 1210, 23 at 1920 */
+  @media (min-width: 721px) { .hr-card { padding: 26px 24px 24px; --hr-q: 1.25rem; } }
+  @media (min-width: 1100px) { .hr-card { --hr-q: clamp(1.25rem, calc(1.25rem + (100vw - 1210px) * 0.00352), 1.40625rem); } }  /* 20 at 1210, 22.5 at 1920 */
 
   .hr-stars { display: inline-flex; gap: 3px; color: var(--nerve); }
   .hr-stars :global(.ico) { width: 17px; height: 17px; }
 
-  .hr-quote { margin: 14px 0 22px; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--hr-q); line-height: 1.4;
+  .hr-quote { margin: 14px 0 18px; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--hr-q); line-height: 1.4;
     color: var(--ink); font-variation-settings: 'opsz' 24; }
-  .hr-quote p { margin: 0; text-wrap: pretty; }
+  .hr-quote--s { font-size: calc(var(--hr-q) * 1.26); }
+  .hr-quote--l { font-size: calc(var(--hr-q) * 0.88); line-height: 1.45; }
+  .hr-quote p { margin: 0; max-width: var(--hr-m); text-wrap: balance; }
   .hr-hang { margin-left: -0.42em; }
   /* Devanagari has no italic in these fonts: upright, looser, never a slanted fake */
   .hr-quote:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-synthesis: none; line-height: 1.65; }
 
   /* the signature stays at the foot: the free space is always the one gap above it */
   .hr-sign { margin-top: auto; display: grid; gap: 10px; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-soft); }
-  .hr-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .hr-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   .hr-who b { font-size: var(--fs-ui); color: var(--ink); font-weight: 650; }
-  .hr-doc { display: flex; align-items: center; gap: 10px; }
+  .hr-doc { display: flex; align-items: center; gap: 8px; }
   .hr-for { display: grid; line-height: 1.3; }          /* the doctor, and under the name the topic: no line ends on a loose dot */
+  @media (min-width: 1100px) and (max-width: 1339px) { .hr-topic:lang(hi-Latn) { font-size: 0.9375rem; } }   /* the longest topics stay on one line in the narrower card */
   .hr-ini { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--hr-ini-bg); color: var(--hr-ini-ink);
     font-family: var(--font-text); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1; }
 

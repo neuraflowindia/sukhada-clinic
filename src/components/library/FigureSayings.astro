@@ -1,0 +1,94 @@
+---
+/* FigureSayings — "What people at home say" (chunk 13 plan §5.6): ten sayings, sorted into three trays: true, partly true, not
+   true. Each stands as it is heard, in a paper speech bubble; the doctor's reason stands under it in full ink. Each tray's seal
+   is stamped half over its upper edge. There is nothing to press, on purpose: a verdict must not hide behind a tap.
+   Once, when a tray is reached: its sayings arrive a little out of line, as from different mouths, and settle; then the seal is
+   pressed down (sayings.ts). The words can be read all the while. The sorting: figure-data-sayings.ts. */
+import type { SiteState } from '../../lib/site-state.ts';
+import FigureBoard from './FigureBoard.astro';
+import Seal from './Seal.astro';
+import Tray from './Tray.astro';
+import { articleWords, boardTitle } from './figure.ts';
+import { FROM, TRAYS, sayingsOf } from './figure-data-sayings.ts';
+
+interface Props {
+  site: SiteState;
+  slug: string;
+}
+const { site, slug } = Astro.props;
+const w = `${articleWords(slug)}:figure`;
+const t = (key: string) => site.t(`${w}.${key}`);
+const figure = (site.bundles[articleWords(slug)]?.en as { figure?: Record<string, unknown> } | undefined)?.figure ?? {};
+let k = 0;
+const trays = TRAYS
+  .map((tray) => ({ ...tray, sayings: sayingsOf(figure, tray.verdict).map((id) => ({ id, from: FROM[k++ % FROM.length]! })) }))
+  .filter((tray) => tray.sayings.length);
+---
+<FigureBoard site={site} label={t('alt')} title={boardTitle(site, slug)} ground="blush" class="fs">
+  <div class="fs-board">
+    {trays.map(({ verdict, tone, mark, turn, sayings }) => (
+      <Tray tone={tone} class={`fs-tray fs-tray--${verdict}`} data-enter="tray" data-fs-tray aria-labelledby={`${slug}-${verdict}`}>
+        <Seal as="h3" id={`${slug}-${verdict}`} word={t(`verdicts.${verdict}`)} tone={tone} mark={mark} size="lg" turn={turn} />
+        <ul class="fs-list" role="list">
+          {sayings.map(({ id, from: [x, y, r] }, i) => (
+            <li class="fs-one" style={`--fs-x:${x}px;--fs-y:${y}px;--fs-r:${r}deg;--fs-i:${i}`}>
+              <p class="fs-says"><span>“{t(`${id}.says`)}”</span></p>
+              <p class="fs-why">{t(`${id}.why`)}</p>
+            </li>
+          ))}
+        </ul>
+      </Tray>
+    ))}
+  </div>
+</FigureBoard>
+
+<script>
+  import { $$, ready } from '../../scripts/env';
+  import { setupSayings } from './sayings';
+  ready(() => $$('[data-fs-tray]').forEach(setupSayings));
+</script>
+
+<style is:global>
+  .fs { overflow: clip; }
+  .fs-board { display: grid; gap: 40px; padding-top: 18px; }
+  .fs-tray { padding: 40px 16px 22px; margin-inline: -6px; }
+  .fs-tray[data-enter].is-pre { opacity: 1; }
+  .fs-tray > .seal { position: absolute; z-index: 2; left: 18px; top: 0; margin: 0; translate: 0 -50%; }
+  .fs-list { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; }
+
+  /* a saying, as it is heard: a piece of paper with the tail of a speech bubble */
+  .fs-one { display: grid; align-content: start; gap: 18px; min-width: 0; }
+  .fs-says { --bub-a: #FFFFFF; --bub-b: #FDF8F0; position: relative; display: grid; align-items: center; margin: 0; padding: 11px 16px 13px; border-radius: 18px; color: var(--ink); background: linear-gradient(174deg, var(--bub-a), var(--bub-b));
+    box-shadow: 0 0 0 0.5px rgb(60 40 50 / 0.10), 0.25px 1px 1px rgb(40 26 40 / 0.16), 1.5px 7px 12px -5px rgb(40 26 40 / 0.24);
+    font-family: var(--font-display); font-size: var(--fs-lead); font-style: italic; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+  .fs-one:nth-child(3n + 2) .fs-says { --bub-a: #FFFDF7; --bub-b: #FCF1DF; }
+  .fs-one:nth-child(3n) .fs-says { --bub-a: #FFFCFB; --bub-b: #FCEFEC; }
+  [data-theme="night"] .fs-says { --bub-a: #F6EEDF; --bub-b: #EADFCB; color: #17213C; box-shadow: 0.25px 1px 1px rgb(0 0 0 / 0.5), 2px 8px 14px -5px rgb(0 0 0 / 0.55); }
+  [data-theme="night"] .fs-one:nth-child(3n + 2) .fs-says { --bub-a: #F3E6D0; --bub-b: #E6D5B8; }
+  [data-theme="night"] .fs-one:nth-child(3n) .fs-says { --bub-a: #F4E4DE; --bub-b: #E6D1CA; }
+  .fs-says::after { content: ''; position: absolute; left: 26px; top: calc(100% - 1px); width: 24px; height: 14px; background: var(--bub-b); clip-path: path('M0 0 C2 6 1 10 0 14 C9 13 18 8 23 0 Z'); }
+  .fs-one:nth-child(even) .fs-says::after { left: auto; right: 30px; transform: scaleX(-1); }
+  .fs-says:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-weight: 600; } .fs-says:lang(hi):not(:lang(hi-Latn)) span { line-height: 1.45; }
+  .fs-why { margin: 0; padding-inline: 4px; font-size: var(--fs-small); line-height: 1.42; text-wrap: pretty; }
+  .fs-why:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+
+  /* heard from ten mouths, then sorted (only the papers move) */
+  @keyframes fs-settle { from { transform: translate(var(--fs-x), var(--fs-y)) rotate(var(--fs-r)); } }
+  html:not([data-motion="reduce"]) .fs-tray.is-pre .fs-says { transform: translate(var(--fs-x), var(--fs-y)) rotate(var(--fs-r)); }
+  html:not([data-motion="reduce"]) .fs-tray.is-pre > .seal { scale: 1.18; }
+  html:not([data-motion="reduce"]) .fs-tray.is-in .fs-says { animation: fs-settle 520ms var(--ease-out) calc(120ms + var(--fs-i) * 35ms) backwards; }
+
+  @container fb (min-width: 620px) {
+    .fs-board { grid-template-columns: 1fr 1fr; gap: 46px 24px; padding-top: 20px; }
+    .fs-tray { margin: 0; padding: 46px 24px 26px; }
+    .fs-tray > .seal { left: 24px; }
+    .fs-tray--wrong { grid-column: 1 / -1; }
+    .fs-tray--wrong .fs-list { grid-template-columns: 1fr 1fr; gap: 26px 24px; }
+  }
+  @container fb (min-width: 900px) {
+    .fs-list { grid-template-columns: 1fr 1fr; gap: 26px 24px; }
+    .fs-tray--wrong .fs-list { grid-template-columns: repeat(3, 1fr); gap: 28px 30px; }
+    /* in a row, the sayings share one line of the grid and the reasons the next, so they stay level with each other */
+    .fs-one { grid-row: span 2; grid-template-rows: subgrid; row-gap: 18px; }
+  }
+</style>

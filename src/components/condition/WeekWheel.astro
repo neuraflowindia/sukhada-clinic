@@ -1,0 +1,56 @@
+---
+/* WeekWheel — the scale of a pregnancy wheel, drawn live on the blank face of a pictured one (chunk 16 plan §5.1, §6.2):
+   forty weeks clockwise from the top, a tick for each, a number at every eighth, the three parts of a pregnancy in three
+   tints of rose, and a pearl that stands on the week. Behind it the weeks that have passed fill with rose.
+   `--n` is the number of days (0 to 280): the pearl and the filled arc both follow it, so moving one number moves the wheel.
+   Callers: TrayWomen (the head's picture, week 8) and WeekFinder (her own week). It is hidden from screen readers in both. */
+import { PREGNANCY } from '../../data/women-bands.ts';
+
+interface Props {
+  /** days since the first day of the last period */
+  days: number;
+  /** what stands on the raised disc in the middle: a number, and its word under it; no number yet: the word alone, in the middle */
+  big?: string;
+  small: string;
+  class?: string;
+  style?: string;
+}
+const { days, big, small, class: cls, style } = Astro.props;
+const WEEKS = PREGNANCY.due / 7;
+const spot = (week: number, r: number) => { const a = (week / WEEKS) * 2 * Math.PI; return [r * Math.sin(a), -r * Math.cos(a)].map((n) => Math.round(n * 10) / 10) as [number, number]; };
+const R = 158;
+const arc = (a: number, b: number) => `M${spot(a, R).join(' ')}A${R} ${R} 0 ${b - a > WEEKS / 2 ? 1 : 0} 1 ${spot(b, R).join(' ')}`;
+const ticks = Array.from({ length: WEEKS }, (_, i) => i + 1);
+---
+<svg class:list={['ww', !big && 'ww--blank', cls]} style={`--n:${days};${style ?? ''}`} viewBox="-196 -196 392 392" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <g class="ww-parts">
+    {PREGNANCY.parts.map(([a, b], i) => <path class={`ww-part ww-part--${i + 1}`} d={arc(a + 0.12, b - 0.12)} />)}
+  </g>
+  <circle class="ww-done" r={R} pathLength={PREGNANCY.due} />
+  {ticks.map((k) => { const main = k % 8 === 0; const [x1, y1] = spot(k, main ? 176 : 181); const [x2, y2] = spot(k, 189); return <line class={main ? 'is-main' : undefined} x1={x1} y1={y1} x2={x2} y2={y2} />; })}
+  <g class="ww-numbers">{ticks.filter((k) => k % 8 === 0).map((k) => { const [x, y] = spot(k, 118); return <text x={x} y={y + 10}>{k}</text>; })}</g>
+  <g class="ww-at"><circle class="ww-shade" cx="2.5" cy={-R + 5} r="17" /><circle class="ww-pearl" cy={-R} r="16" /><circle class="ww-glint" cx="-5" cy={-R - 5} r="4.6" /></g>
+  <text class="ww-big" y="16">{big}</text>
+  <text class="ww-small" y="56">{small}</text>
+</svg>
+
+<style is:global>
+  .ww { display: block; overflow: visible; }
+  .ww-part { fill: none; stroke-width: 38; stroke: rgb(178 78 92); }
+  .ww-part--1 { stroke-opacity: 0.15; } .ww-part--2 { stroke-opacity: 0.25; } .ww-part--3 { stroke-opacity: 0.37; }
+  .ww-done { fill: none; stroke: rgb(150 52 70); stroke-opacity: 0.62; stroke-width: 38; stroke-dasharray: 280 280; stroke-dashoffset: calc(280 - var(--n)); transform: rotate(-90deg); }
+  .ww line { stroke: #6B4A42; stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+  .ww line.is-main { stroke-width: 4; opacity: 1; }
+  .ww text { font-family: var(--font-text); text-anchor: middle; font-variant-numeric: lining-nums; }
+  .ww-numbers text { font-weight: 600; font-size: 29px; fill: #4A302E; }
+  .ww-at { transform: rotate(calc(var(--n) * 1.2857143deg)); }
+  .ww-pearl { fill: #FBF1EC; stroke: #C9A25A; stroke-width: 3.5; }
+  .ww-shade { fill: rgb(84 34 34 / 0.30); }
+  .ww-glint { fill: #FFFFFF; }
+  .ww .ww-big { font-family: var(--font-display); font-weight: 600; font-size: 92px; letter-spacing: -0.02em; fill: #6B2F3C; }
+  .ww .ww-small { font-weight: 600; font-size: 33px; fill: #6B2F3C; }
+  /* Hindi's signs stand above the line: a little more air under the number */
+  .ww:not(.ww--blank) .ww-small:lang(hi):not(:lang(hi-Latn)) { transform: translateY(9px); }
+  /* before a date there is no number: the word alone, in the middle of the pictured hub (which stands a little below the scale's own middle) */
+  .ww.ww--blank .ww-small { transform: translateY(-30px); }
+</style>

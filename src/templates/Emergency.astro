@@ -1,0 +1,57 @@
+---
+/* T6 In an emergency (/emergency; chunk 16 plan): one job, act now. The two numbers first, as enamel plates; then "what you see",
+   one press from its own card with "what to do until help comes"; then whoever did not find their sign or cannot tell; and
+   what to have ready before it happens. A light page: four pictures that show a position, each fetched only as its card comes
+   near, no booking panel, no moving light, and nothing that waits for a script or a picture.
+   Words: content/pages/emergency; structure: components/emergency/signs.ts; on paper: PrintSheet and emergency.css. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Seam from '../components/parts/Seam.astro';
+import Calls from '../components/emergency/Calls.astro';
+import SignIndex from '../components/emergency/SignIndex.astro';
+import SignChart from '../components/emergency/SignChart.astro';
+import Elsewhere from '../components/emergency/Elsewhere.astro';
+import CalmDay from '../components/emergency/CalmDay.astro';
+import PrintSheet from '../components/emergency/PrintSheet.astro';
+import EmergencyBar from '../components/emergency/EmergencyBar.astro';
+import { BANDS } from '../components/emergency/signs.ts';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+import '../components/emergency/emergency.css';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const title = site.t('emergency:meta.title');
+const description = site.t('emergency:meta.description');
+const far = site.t('emergency:head.far');   // its 112 is no link: from another city it reaches the wrong control room
+const SHAPES = ['sweep', 'dip', 'sweep-left'] as const;   // low joins (emergency.css): the bands only change the ground
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'emergency' })} booking={false} bar={false}>
+  {site.lang === 'hi' && <link slot="head" rel="preload" href="/fonts/source-serif-4-plate.woff2" as="font" type="font/woff2" crossorigin />}
+  <section class="va-section band--porcelain em-first" aria-labelledby="em-title">
+    <Calls site={site} />
+    <SignIndex site={site} />
+    <p class="em-in em-note em-far"><b>{far.slice(0, far.indexOf('?') + 1)}</b>{far.slice(far.indexOf('?') + 1)}</p>
+  </section>
+  <PrintSheet site={site} />
+  <div class="em-charts">
+    {BANDS.map((b, i) => (
+      <>
+        <Seam to={b.ground} shape={SHAPES[i]} />
+        <SignChart site={site} band={b} />
+      </>
+    ))}
+    <Seam to="porcelain" shape="slide" />
+  </div>
+  <Elsewhere site={site} />
+  <Seam to="blush" shape="arc" lift />
+  <CalmDay site={site} />
+  <EmergencyBar site={site} />
+  <ClockData site={site} />
+</SiteFrame>
+
+<script>
+  import '../components/emergency/client.ts';
+</script>

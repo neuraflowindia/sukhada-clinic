@@ -1,0 +1,61 @@
+---
+/* T8 One article of the health library (/health-library/<slug>; chunk 13 plan §4): the head and the sheet on the doctor's own
+   ground (sky for the physician, blush for the gynaecologist), the doctor's other articles, and the site's closing card.
+   Grounds and joins: sky or blush → `dip` porcelain → `sweep` the doctor's ground again (the closing card stands on it). The living light lies behind the head only: the rest of the
+   section is under the sheet. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Seam from '../components/parts/Seam.astro';
+import LivingGround from '../components/parts/LivingGround.astro';
+import ArticleHead from '../components/library/ArticleHead.astro';
+import ArticleSheet from '../components/library/ArticleSheet.astro';
+import DoctorDesk from '../components/doctor/DoctorDesk.astro';
+import DoctorNext from '../components/doctor/DoctorNext.astro';
+import { articleBySlug, articlesOf, publishedAt, wordsOf } from '../lib/articles.ts';
+import { seoHead } from '../lib/seo.ts';
+import { sharePicture } from '../components/art/plates.ts';
+import type { SiteState } from '../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const slug = site.route.kind === 'page' ? site.route.page.split(':')[1]! : '';
+const article = articleBySlug(site, slug)!;
+const { author } = article;
+const w = wordsOf(slug);
+const title = site.t(`${w}:meta.title`);
+const description = site.t(`${w}:meta.description`);
+const more = articlesOf(site, author).length > 1;
+const ground = author === 'physician' ? 'sky' : 'blush';
+const seo = seoHead(site, { title, description, image: sharePicture(article.picture), article: { author, published: publishedAt(article), headline: site.t(`${w}:title`) } });
+---
+<SiteFrame site={site} title={title} description={description} seo={seo} current="library">
+  {/* the text itself is what a Hindi reader waits for: its font comes with the headline's, not after the styles */}
+  <section class:list={['va-section', `band--${ground}`, 'la', `la--${author}`]}>
+    <div class:list={['va-section', `band--${ground}`, 'la-light']} aria-hidden="true"><LivingGround site={site} /></div>
+    <article class="la-in" aria-labelledby="la-title">
+      <ArticleHead site={site} article={article} />
+      <ArticleSheet site={site} article={article} />
+    </article>
+  </section>
+  {more && <><Seam to="porcelain" shape="dip" /><DoctorDesk site={site} role={author} except={slug} /></>}
+  <Seam to={ground} shape="sweep" lift />
+  <DoctorNext site={site} role={author} w={`doctor:${author}`} who />
+  <ClockData site={site} />
+</SiteFrame>
+
+<style is:global>
+  .la { --side: 20px; isolation: isolate; padding-bottom: var(--section-pad); overflow-x: clip; }
+  /* the doctor's own colours on the page: the wash of "In short", the pen, the slips, the bead of a list */
+  .la--physician { --wash-a: #DCE4F5; --wash-b: #E9EEF7; --pen: #C9D8F6; --slip-a: #E4EBFA; --slip-b: #CBD8F1; --bead: #2B3D70; }
+  .la--gynaecologist { --wash-a: #F6DDE3; --wash-b: #F9E9E9; --pen: #F6CDD6; --slip-a: #FBE8EB; --slip-b: #F2CDD5; --bead: #8C3F5A; }
+  [data-theme="night"] .la--physician { --wash-a: rgb(111 139 216 / 0.24); --wash-b: rgb(111 139 216 / 0.13); --pen: rgb(111 139 216 / 0.36); --bead: #9DB2E6; }
+  [data-theme="night"] .la--gynaecologist { --wash-a: rgb(214 128 150 / 0.24); --wash-b: rgb(214 128 150 / 0.12); --pen: rgb(214 128 150 / 0.36); --bead: #E9AFBE; }
+  [data-theme="night"] .la { --slip-a: #EFE3CD; --slip-b: #DCCBAE; }
+  .la-light { position: absolute; z-index: -1; inset: 0 0 auto; height: min(980px, 100%); background: none; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent); mask-image: linear-gradient(180deg, #000 62%, transparent); }
+  .la-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
+  @media (max-width: 389px) { .la { --side: 16px; } }
+  @media (max-width: 720px) { .la { padding-bottom: 44px; } }
+  @media (min-width: 721px) { .la { --side: 48px; } }
+</style>

@@ -2,6 +2,9 @@
    error under `astro dev`). plates.yaml belongs to the plates stream; it is read loosely here. */
 
 import { z } from 'astro/zod';
+import { articlesSchema } from './articles.ts';
+import { checkupsSchema } from './checkups.ts';
+import { questionGroupsSchema } from './question-groups.ts';
 
 const localized = z.object({ en: z.string().min(1), hinglish: z.string().min(1), hi: z.string().min(1) });
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'time as HH:MM (24-hour, India time)');
@@ -28,7 +31,7 @@ const doctor = z.object({
   registration: z.string().min(1),
   inPracticeSince: z.number().int(),
   languages: z.array(z.enum(['en', 'hi'])).min(1),
-  training: z.array(z.object({ id: recordId, title: localized, issuer: localized, year: z.number().int() })),
+  training: z.array(z.object({ id: recordId, title: localized, issuer: localized, issuerShort: localized.optional(), year: z.number().int() })),
   experience: z.array(z.object({ from: z.number().int(), to: z.number().int().optional(), role: localized, place: localized })).optional(),
   memberships: z.array(localized),
   certificates: z.array(z.object({ id: recordId, photo: z.string().regex(/^[a-z0-9-]+$/) })),
@@ -77,6 +80,7 @@ export const practiceSchema = z.object({
     whatsapp: z.object({ display: z.string(), international: z.string(), number: z.string().regex(/^\d+$/) }),
     email: z.email(),
     pndtRegistration: z.string(),
+    clinicRegistration: z.string(),
     google: z.object({ rating: z.number(), reviewCount: z.number().int(), url: z.url() }),
     paymentModes: z.array(z.string()),
     receiptsForInsurance: z.boolean(),
@@ -87,7 +91,7 @@ export const practiceSchema = z.object({
     accreditation: z.array(z.unknown()),
     facilities: z.array(z.object({ id: z.string(), switch: z.string().optional(), text: localized })),
   }),
-  emergency: z.object({ general: z.string(), ambulance: z.string(), pregnancyTransport: z.string() }),
+  emergency: z.object({ general: z.string(), ambulance: z.string(), pregnancyTransport: z.string(), poisonLine: z.string(), talkLine: z.string() }),
   doctors: z.object({ physician: doctor, gynaecologist: doctor }),
   reviews: z.array(review),
 });
@@ -131,6 +135,9 @@ export const DATA_SCHEMAS = {
   switches: switchesSchema,
   care: careSchema,
   plates: platesSchema,
+  articles: articlesSchema,
+  checkups: checkupsSchema,
+  'question-groups': questionGroupsSchema,
 } as const;
 
 export type PracticeFile = z.infer<typeof practiceSchema>;

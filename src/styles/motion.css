@@ -119,7 +119,7 @@ html[data-js="on"] [data-enter-load]:is([data-art], [aria-hidden="true"]):not(.i
 .va-plate-colour, .va-plate-form, .va-plate-line, .va-plate-light, .va-plate-life { position: absolute; inset: 0; }
 .va-plate-colour { position: relative; }
 .va-plate-colour img, .va-plate-form img { width: 100%; height: auto; }
-.va-plate-colour > *, .va-plate-form > * { filter: var(--plate-filter, none); }
+.va-plate-colour > *, .va-plate-form > * { filter: var(--plate-filter-alone); }
 .va-plate-form { opacity: 0; }
 .va-plate-form img { filter: grayscale(1) brightness(1.18) contrast(0.92); }
 .va-plate-line { width: 100%; height: 100%; opacity: 0; overflow: visible; }

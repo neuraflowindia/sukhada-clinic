@@ -1,0 +1,26 @@
+# The health library: every article once, in the order in which it stands on its doctor's desk (/health-library).
+#   slug      the address (/health-library/<slug>) and the folder of its words (src/content/articles/<slug>/)
+#   author    the doctor who writes it; the article goes with its doctor's switch
+#   written   the day it was written. `checked: 2027-01-15` is added when its doctor has read and approved it; until then the
+#             page claims no such thing
+#   picture   its still life in src/assets/articles
+#   figure    the figure inside it
+#   fasts     only the fasting article: the fasts to come, in order. The figure opens on the next one and names it, and asks the
+#             reader to come six weeks before. `about: true` where the moon decides the first day. Dates looked up on 22 December
+#             2026 (0006-qa/2026-12-22-chunk-13-library/sources.md, section 5); add the next ones each autumn
+#   problems  the problems it belongs to (lib/problems.ts): they carry the quiet link to it
+
+articles:
+  - { slug: fasting-with-diabetes, author: physician, written: "2026-12-22", picture: article-fasting, figure: fastingDay, problems: [physician.sugar],
+      fasts: [
+        { fast: ramzan, from: "2027-02-08", to: "2027-03-09", about: true },
+        { fast: navratri, from: "2027-04-07", to: "2027-04-15" },
+        { fast: navratri, from: "2027-09-30", to: "2027-10-08" },
+        { fast: ramzan, from: "2028-01-28", to: "2028-02-26", about: true },
+        { fast: navratri, from: "2028-03-27", to: "2028-04-04" },
+      ] }
+  - { slug: platelets-in-dengue, author: physician, written: "2026-12-22", picture: article-dengue, figure: dengueDays, problems: [physician.fever] }
+  - { slug: vaccines-for-grown-ups, author: physician, written: "2026-12-22", picture: article-vaccines, figure: vaccineCard, problems: [physician.olderParent] }
+  - { slug: iron-and-tiredness, author: gynaecologist, written: "2026-12-22", picture: article-iron, figure: ironPlate, problems: [gynaecologist.periods] }
+  - { slug: first-period-guide, author: gynaecologist, written: "2026-12-22", picture: article-first-period, figure: periodKit, problems: [gynaecologist.periods] }
+  - { slug: eating-in-pregnancy, author: gynaecologist, written: "2026-12-22", picture: article-pregnancy, figure: sayings, problems: [gynaecologist.pregnancy] }

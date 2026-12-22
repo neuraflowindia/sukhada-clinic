@@ -65,7 +65,7 @@ const full = doctorName(site, role, 'full');
             <p class="sf-door-s">{t(`doctor.specialty.${role}`)}</p>
           </div>
         </div>
-        <StatusCapsule site={site} line={`row:${role}`} variant="inline" class="sf-door-status" />
+        <StatusCapsule site={site} line={`when:${role}`} variant="inline" class="sf-door-status" />
         {book && (
           <Button href={book.href} size="sm" kind={book.kind === 'book' ? 'primary' : 'quiet'} icon={book.kind === 'call' ? 'phone' : book.kind === 'whatsapp' ? 'whatsapp' : undefined} label={book.label} full data-book={book.kind === 'book' ? role : undefined} />
         )}

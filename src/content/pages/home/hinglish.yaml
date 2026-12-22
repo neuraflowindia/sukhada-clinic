@@ -4,7 +4,7 @@
 
 meta:
   title: "{clinic} · {area}, {city} mein physician, diabetologist aur gynaecologist"
-  description: "{physician.full}, consultant physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist, {area}, {city} mein. Visit online, WhatsApp par ya phone se book karein."
+  description: "{physician.full}, consultant physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist, {area}, {city} mein. Appointment online, WhatsApp par ya phone se lein."
 
 hero:
   # chunk 05 §7.1 (no key word on purpose, as in English)
@@ -40,7 +40,9 @@ body:
       periods: "Periods"
       pregnancy: "Pregnancy"
       pcos: "PCOS"
-      tryingForBaby: "Baby ki koshish"
+      tryingForBaby: "Maa banne ki koshish"
+      pregnancyNumbers: "Pregnancy mein sugar ya BP"
+      screening: "Sehat ke liye jaanch"
   chips:
     physician:
       fever: "Bukhaar"
@@ -56,7 +58,7 @@ body:
     when: "Kab aayein:"
     previous: "Pichhla:"
     next: "Agla:"
-  figureAlt: "Sharir ka porcelain jaisa figure, uski arteries aur veins ke saath, jismein thyroid, phephde, dil, pet, pancreas, kidney, bachchedaani aur ovaries dikhte hain."
+  figureAlt: "Sharir ka porcelain jaisa figure, uski arteries aur veins ke saath, jismein thyroid, phephde, dil, pet, pancreas, kidney, bachchedani aur ovaries dikhte hain."
 
 doctors:
   title: "Hamare *doctors*"
@@ -82,7 +84,7 @@ doctors:
   # chunk 04, doctors: the registration seal
   seal: "UPMC Reg. {registration}"
   # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
-  video: "Video visit"
+  video: "Video appointment"
 
 # chunk 05 §7.4: the week calendar (see en.yaml)
 timings:
@@ -94,19 +96,19 @@ timings:
   blockLabel: "{doctor}, {day}, {time}"
 
 visit:
-  title: "Aapki *visit*, step by step"
+  title: "*Appointment*, step by step"
   # read by screen readers before each step's title
   stepLabel: "Step {n}:"
   steps:
     book:
       title: "Book karein"
       # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
-      line: "Online, {channels}. Bina booking bhi aa sakte hain."
-      lineCall: "Book karne ke liye {contactUs}. Bina booking bhi aa sakte hain."
+      line: "Online, {channels}. Ya seedhe aa jaayein; booking wale pehle."
+      lineCall: "Book karne ke liye {contactUs}. Ya seedhe aa jaayein; booking wale pehle."
     arrive:
-      title: "Pahunchiye"
+      title: "Clinic aayein"
       # chunk 04, your visit
-      line: "{arriveEarlyMinutes} min pehle, purani reports aur dawai ki strips ke saath"
+      line: "{arriveEarlyMinutes} min pehle, purani reports aur dawai ke patton ke saath"
     doctor:
       title: "Doctor ke saath"
       # chunk 04, your visit: the line and its badge
@@ -115,12 +117,13 @@ visit:
     plan:
       title: "Plan lekar jaayein"
       # chunk 04, your visit
-      line: "Plan aapki bhasha mein, reminders {messageChannels}"
+      line: "Plan aapki bhasha mein"
       lineNoMessages: "Plan, aapki bhasha mein samjhaya hua"
   checkUpsLink: "Health check-up aur unke daam"
+  checkUpsLinkNoPrices: "Health check-up"
   # chunk 04, your visit: the strip under the steps
   pay: "UPI · card · cash"
-  video: "Video visits"
+  video: "Video appointment"
 
 reviews:
   title: "*Patients* kya kehte hain"
@@ -132,22 +135,22 @@ reviews:
   next: "Agla review"
 
 visitUs:
-  title: "Clinic aaiye"
+  title: "Clinic ka pata"
   # chunk 06 §4.0: how to find the door (under the address), and the chemist (`pharmacy` switch)
-  find: "Patrakarpuram crossing ke peeche do gali. Neela darwaza dekhiye."
+  find: "Patrakarpuram chaurahe se do gali peeche. Neela signboard dekhiye."
   chemist: "Gate par hi chemist"
   # chunk 04, visit us: the icon rows
   parkingShort: "{parkingSpaces} gaadiyon ki parking · auto gate tak"
   receipts: "Insurance ke liye receipt"
-  access: "1st floor tak lift aur ramp"
+  access: "Pehli manzil tak lift aur ramp"
   map:
-    landmark: "Patrakarpuram crossing"
-    door: "Neela\u00A0darwaza · 1st\u00A0floor"
-    alt: "{clinic} ke aas-paas ki galiyon ka map: Patrakarpuram crossing se neele darwaze, pehli manzil, tak ka raasta."
+    landmark: "Patrakarpuram chauraha"
+    door: "Neela\u00A0signboard · pehli\u00A0manzil"
+    alt: "{clinic} ke aas-paas ki galiyon ka map: Patrakarpuram chaurahe se neele darwaze, pehli manzil, tak ka raasta."
     credit: "Map data © OpenStreetMap contributors"
 
 questions:
   title: "Aksar poochhe jaane wale *sawaal*"
   all: "Saare sawaal"
   ask:
-    title: "Abhi bhi koi sawaal hai?"
+    title: "Koi aur sawaal hai?"

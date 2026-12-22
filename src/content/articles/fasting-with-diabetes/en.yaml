@@ -1,0 +1,110 @@
+# Health library: "Fasting with diabetes in Navratri and Ramzan", in {physician}'s voice (step 13, 22 December 2026).
+# hinglish.yaml and hi.yaml hold the same keys. `layout` is structure and stands here only: the sections in order; an
+# inner list is a bullet list; `figure` is where the figure stands. Sources and the points a doctor must decide:
+# 0006-qa/2026-12-22-chunk-13-library/sources-arjun.md.
+
+layout:
+  - { id: who, blocks: [p2, { note: p1 }, p3, [l1, l2, l3, l4, l5, l6, l7], p4] }
+  - { id: medicines, blocks: [p1, p2, p3, p4] }
+  - { id: festivals, blocks: [p1, p2, p3, p4] }
+  - { id: day, blocks: [figure, p1, { note: p2 }] }
+  - { id: after, blocks: [p1, p2] }
+
+meta:
+  title: "Fasting with diabetes in Navratri and Ramzan · {physician.full}"
+  description: "Who can fast with diabetes, which medicines change, when to test on a fasting day and when to end the fast. {physician.full}, {clinic}, {city}."
+
+title: "Fasting with *diabetes* in Navratri and Ramzan"
+card: "Who can, and when to stop"
+
+short:
+  s1: "Many people with type 2 diabetes can fast safely, once their medicines are adjusted for it."
+  s2: "Come six weeks before the first fast. Never halve or stop a medicine on your own."
+  s3: "If sugar goes under 70 or over 300, or you feel unwell, end the fast at once."
+
+sections:
+  who:
+    title: "Can you fast this year?"
+    p1: "Whether to fast is your decision. My work is to make it safe, or to tell you plainly when I cannot."
+    p2: "If your sugar has been steady on food, walking or metformin, you usually can. But a good year behind you does not settle this one. Kidneys, medicines and age all change."
+    p3: "I would ask you not to fast if:"
+    l1: "you are pregnant or breastfeeding, or you have type 1 diabetes"
+    l2: "in the past three months your sugar fell so low that you needed help, or rose so high that you needed a hospital"
+    l3: "you take insulin several times a day, or your sugar has been high for months"
+    l4: "your sugar falls without giving you any warning"
+    l5: "your kidneys are weak, or your heart has troubled you lately"
+    l6: "you are frail, or you forget whether you have taken your medicine"
+    l7: "you have fever, vomiting or loose motions today"
+    p4: "If this is not your year, your maulana or pandit ji can tell you how else to keep it."
+  medicines:
+    title: "Your medicines, changed before day one"
+    p1: "The tablet that suits a day with lunch can be too strong for a day without it. That is why I want to see you early."
+    p2: "Insulin, and tablets such as glimepiride, gliclazide and glibenclamide, can push sugar too low. Their dose and time usually change."
+    p3: "Tablets whose names end in “gliflozin” make you pass more water. If you are older, frail or on a water tablet, I may pause them."
+    p4: "Bring every strip you take, your last HbA1c and your kidney report. You go home with one sheet: each medicine, its dose and its time, for the fasting days and for after."
+  festivals:
+    title: "Two festivals, two different fasts"
+    p1: "In a roza nothing is taken from dawn to sunset, not even water. Sugar can run low by late afternoon, then shoot up after a heavy iftar."
+    p2: "Ramzan also comes about eleven days earlier each year. The day grows longer or shorter, so last year’s plan may not fit."
+    p3: "In Navratri most people still eat and drink. Nine days of sabudana, potato and fried snacks can send sugar up instead. If you fast without food or water, tell me. That needs its own plan."
+    p4: "Sendha namak has almost as much sodium as ordinary salt. If you have BP, go just as light with it."
+  day:
+    title: "One fasting day, from *dawn* to night"
+    p1: "A finger-prick test does not break a roza, and nor does an insulin injection. International guidance written with Muslim scholars says so. If you are unsure, ask your maulana before the month begins."
+    p2: "The hard moment comes at four in the afternoon, with a reading of 65 and iftar two hours away. End the fast even then. Sugar can keep falling while you wait."
+  after:
+    title: "If you stop, and after the last fast"
+    p1: "Once you have stopped, eat, rest and test again. *Do not fast the next day until we have spoken.*"
+    p2: "After the last fast your medicines change back. This is the week when old and new doses get mixed up, so keep the sheet with your strips."
+
+# The figure: one fasting day in two versions, in order from m1 to the last moment. No clock times: dawn and sunset move
+# with the season. What each value is based on:
+# - Ramzan tests: the seven checks of the IDF-DAR guideline 2021 (before the pre-dawn meal, morning, midday, mid-afternoon,
+#   before iftar, two hours after it, any time you feel unwell). Food: the same guideline (late pre-dawn meal with protein
+#   and fibre; water and 1 to 3 dates first; no sugary drinks, little fried food, less tea and coffee).
+# - Navratri food: the Indian paper on food for diabetes in Navratri (small meals about every 3 hours; milk, curd, paneer,
+#   chaach, nuts, whole fruit; steamed, boiled or roasted, not fried). Navratri tests: adapted from the Ramzan checks; the
+#   Indian consensus of 2019 only says "regularly", so a doctor must confirm them.
+# - Stopping: under 70, over 300 or unwell, and a second test within the hour at 70 to 90: IDF-DAR 2021 and the Indian
+#   consensus of 2019. 250 or more on waking: the article's own line in "Come to the clinic". Three teaspoons of glucose powder or six of sugar (Union Health Ministry, diabetes in pregnancy, 2018), again after 15 minutes: the same everywhere on this site. Still low
+#   after that, drowsy, cannot swallow: the NHS page on low blood sugar (sources.md, section 5).
+# - `next`: which fast comes next and when are the dates in src/data/articles.yaml; come six weeks before.
+figure:
+  unit: "mg/dL"
+  eat: "Eat and drink"
+  test: "Test sugar"
+  next: { about: "Next: {fast}, around {date}.", from: "Next: {fast}, from {date}.", on: "{fast} is on now.", comeBy: "Come by {date}.", comeNow: "Come this week." }
+  ramzan:
+    name: "Ramzan"
+    m1: { time: "Before dawn", eat: "Sehri as late as you can: roti, dal, eggs or curd, and water", test: "Before sehri" }
+    m2: { time: "Morning", eat: "No food or water", test: "Once" }
+    m3: { time: "Midday", eat: "No food or water; rest in the heat", test: "Once" }
+    m4: { time: "Late afternoon", eat: "No food or water; no heavy work", test: "Once; sugar can be lowest now" }
+    m5: { time: "Sunset", eat: "Iftar: water and 1 or 2 dates, then roti, dal and vegetables. No sherbet, little fried food", test: "Just before iftar" }
+    m6: { time: "Two hours after iftar", eat: "Water through the evening", test: "Once" }
+    m7: { time: "Bedtime", eat: "Water; only a little tea or coffee", test: "If you feel unwell" }
+  navratri:
+    name: "Navratri"
+    m1: { time: "Morning", eat: "Milk or curd, a few nuts, one whole fruit", test: "On waking" }
+    m2: { time: "Midday", eat: "Paneer or curd with lauki or another vegetable", test: "Before you eat" }
+    m3: { time: "Afternoon", eat: "Water or plain chaach, and a small roasted snack", test: "If you feel unwell" }
+    m4: { time: "Evening", eat: "A small helping: kuttu or singhara roti, not puri, with vegetables", test: "Before you eat" }
+    m5: { time: "Two hours after the evening meal", eat: "Water", test: "Once" }
+    m6: { time: "Bedtime", eat: "Water", test: "If you feel unwell" }
+  limits:
+    title: "What your sugar number means"
+    low: { when: "Under 70", do: "End the fast. Take 3 teaspoons of glucose powder, or 6 of sugar, in water. Test again in 15 minutes.", again: "Still under 70: take the same again and call us. If we are closed, call {emergency} or {ambulance}.", never: "Drowsy, or cannot swallow: nothing by mouth. Call {emergency} or {ambulance}." }
+    near: { when: "70 to 90", do: "Test again within the hour" }
+    morning: { when: "250 or more", do: "On waking: come the same day" }
+    high: { when: "Over 300", do: "End the fast, drink water and come today. If we are closed, go to a hospital." }
+    unwell: { when: "Shaking, sweating, confused, very thirsty or sick", do: "End the fast, whatever the number says" }
+
+come:
+  c1: "About six weeks before the first fast, even if last year went well."
+  c2: "The same day, if you had to end a fast, or your morning reading is 250 or more."
+  c3: "Within two weeks of the last fast, to check that your usual doses still suit you."
+
+now:
+  n1: "Very drowsy, confused, fainting, or shaking that sugar does not settle: call {emergency} or {ambulance}. Give nothing by mouth to someone who cannot swallow."
+  n2: "High sugar with vomiting, stomach pain or fast breathing: go to a hospital now. On a “gliflozin” tablet, go even if the reading looks normal."
+  n3: "Sugar over 300 and the clinic is closed: go to a hospital. Do not wait for morning."

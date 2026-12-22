@@ -46,7 +46,7 @@ function Panel({ f, dialog, close }: { f: Flow; dialog: { current: HTMLDialogEle
   );
 }
 
-export interface Panels { warm(role: Role | null): void; open(role: Role | null, opener: HTMLElement | null, other: boolean): void }
+export interface Panels { warm(role: Role | null): void; open(role: Role | null, opener: HTMLElement | null, other: boolean, checkup: string | null): void }
 
 export function setup(data: BookingData): Panels {
   const dialog: { current: HTMLDialogElement | null } = { current: null };
@@ -78,11 +78,11 @@ export function setup(data: BookingData): Panels {
   render(<Panel f={flow} dialog={dialog} close={close} />, host);
   return {
     warm: (role) => flow.warm(role),
-    open(role, from, other) {
+    open(role, from, other, checkup) {
       opener = from;
       /* one panel at a time: an open menu gives way to booking */
       document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((x) => { if (x !== dialog.current) x.close(); });
-      flow.start(role, other);
+      flow.start(role, other, checkup);
       if (!dialog.current || dialog.current.open) return;
       history.pushState({ ...(history.state as object | null), bk: 0 }, '');
       dialog.current.showModal();

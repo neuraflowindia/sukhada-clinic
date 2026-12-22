@@ -49,6 +49,8 @@ export interface BookingData {
   physicianFrom: number | null;
   doctors: BookingDoctor[];
   chips: BookingChip[];
+  /** the check-ups, by the name a Book link's address gives (?checkup=): what stands ready in the visit's note, and its doctor */
+  checkups: Record<string, { doctor: Role; note: string }>;
   clinic: { name: string; address: string; directions: string };
   phone: { href: string; label: string } | null;
   whatsapp: { href: string; label: string } | null;

@@ -1,0 +1,130 @@
+---
+/* Found — what the box brings (chunk 12 plan §4.4), empty until something is typed; questions.ts fills it with copies of the
+   rows below it. From the top: the warning a word of danger brings (chest and breath have their own line; both call 112), or
+   the free line for someone in despair; the quiet way after a loss (D-073); how many answers, "Close to your question" when
+   they hold only some of the typed words, or "Ask us about …" with the message already written; the answers, the best one
+   open; and "Ask us about …" again as a plain link, so that nobody stands before a wall. Who reads a WhatsApp message stands
+   beside each way to send one.
+   What hurts (content/problems) is known here too: each problem's row waits in a template, with the words of its own card. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { spareWay, type AskProblem, type FindListsOf } from './book.ts';
+import { telHref, whatsappWith } from '../../lib/switches.ts';
+import { withNumbers, type NumberLink } from './numbers.ts';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Link from '../ui/Link.astro';
+import '../../styles/danger.css';
+
+interface Props {
+  site: SiteState;
+  problems: AskProblem[];
+  lists: FindListsOf;
+  loss: { name: string; href: string } | null;
+  numbers: NumberLink[];
+}
+const { site, problems, lists, loss, numbers } = Astro.props;
+const s = site.switches, e = site.practice.emergency;
+/* {words} stays for the script, which writes what was typed */
+const open = (key: string, names: string[]): string => site.t(key, Object.fromEntries(names.map((n) => [n, `{${n}}`])));
+const spare = !s.whatsapp && !s.call ? spareWay(site) : null;
+const readMore = site.t('actions.readMore');
+---
+<div class="qf" data-ask-found data-one={open('ask:found.one', [])} data-many={open('ask:found.many', ['n'])} data-close={site.t('ask:found.close')} data-about={open('ask:askAbout', ['words'])}
+  data-said-one={open('ask:said.one', ['question'])} data-said-many={open('ask:said.many', ['n', 'question'])} data-said-close={open('ask:said.close', ['question'])} data-said-none={open('ask:said.none', ['words'])}
+  data-wa={s.whatsapp ? whatsappWith(site, '') : undefined} data-message={open('ask:message', ['words'])} hidden>
+
+  <div class="qf-warn" data-ask-alarm="danger" hidden>
+    <p class="pc-danger qf-danger"><Icon name="alert" /><span data-ask-chest hidden>{site.t('ask:danger.chest')}</span><span data-ask-now>{site.t('ask:danger.line')}</span><a class="pc-call" href={telHref(site, e.general)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency')}</a></p>
+    <p class="qf-poison" data-ask-poison hidden>{withNumbers(site.t('ask:danger.poison'), [{ text: e.poisonLine, href: telHref(site, e.poisonLine.replace(/\D/g, '')), urgent: true }]).map((x) => (typeof x === 'string' ? x : <a class="va-link va-q-n is-urgent" href={x.href}>{x.text}</a>))}</p>
+  </div>
+
+  <div class="qf-low" data-ask-alarm="low" hidden>
+    <p>{site.t('ask:danger.low')}</p>
+    <Button href={telHref(site, e.talkLine)} icon="phone" label={site.t('ask:danger.lowCall')} />
+    <p class="qf-low-now">{withNumbers(site.t('ask:danger.lowNow'), numbers).map((x) => (typeof x === 'string' ? x : <a class="va-link va-q-n is-urgent" href={x.href}>{x.text}</a>))}</p>
+  </div>
+
+  {loss && <a class="qf-loss" href={loss.href} data-ask-loss hidden><span>{loss.name}</span><Icon name="arrow-right" size="sm" /></a>}
+
+  <h2 class="qf-h" data-ask-count tabindex="-1"></h2>
+  <div class="qf-ways" data-ask-ways hidden>
+    {s.whatsapp && <Button href={whatsappWith(site, '')} icon="whatsapp" label={site.t('actions.whatsapp')} target="_blank" rel="noopener" data-ask-wa />}
+    {s.call && <Button href={telHref(site)} kind={s.whatsapp ? 'quiet' : 'primary'} icon="phone" label={site.t('actions.call')} />}
+    {spare && <Button href={spare.href} label={spare.label} icon={spare.icon} data-book={spare.kind === 'book' ? '' : undefined} />}
+  </div>
+  {s.whatsapp && <p class="qf-reads" data-ask-ways-read hidden>{site.t('ask:reads')}</p>}
+  <div class="va-acc" data-ask-rows></div>
+  {(s.whatsapp || s.call) && (
+    <p class="qf-ask" data-ask-more hidden>
+      <a href={s.whatsapp ? whatsappWith(site, '') : telHref(site)} target={s.whatsapp ? '_blank' : undefined} rel={s.whatsapp ? 'noopener' : undefined} data-ask-wa={s.whatsapp || undefined}>
+        <Icon name={s.whatsapp ? 'whatsapp' : 'phone'} size="sm" /><span class="va-link" data-ask-about></span>
+      </a>
+      {s.whatsapp && <span class="qf-reads">{site.t('ask:reads')}</span>}
+    </p>
+  )}
+
+  <script type="application/json" data-ask-lists set:html={JSON.stringify(lists).replace(/</g, '\\u003c')} />
+  {problems.map((p) => (
+    <template data-ask-problem={p.id} data-find={p.find}>
+      <details class="va-q">
+        <summary><h3 class="va-q-h">{p.name}</h3><span class="va-q-ico" aria-hidden="true"><i></i><i></i></span></summary>
+        <div class="va-q-a">
+          {/* what cannot wait is read first where the problem can turn (SIGNS_FIRST, book.ts), last elsewhere */}
+          {(p.signsFirst ? ['danger', 'soon', 'when', 'about'] as const : ['about', 'when', 'soon', 'danger'] as const).map((k) => p[k] && (k === 'danger'
+            ? <p class="qf-sign">{withNumbers(p[k]!, numbers).map((x) => (typeof x === 'string' ? x : <a class="va-link va-q-n is-urgent" href={x.href}>{x.text}</a>))}</p>
+            : <p>{p[k]}</p>))}
+          {p.href && <Link solo href={p.href} label={readMore} aria-label={`${readMore}: ${p.name}`} class="va-q-go" />}
+        </div>
+      </details>
+    </template>
+  ))}
+</div>
+<p class="va-sr" role="status" data-ask-said></p>
+
+<style is:global>
+  .qf[hidden], .qf .va-acc:empty { display: none; }
+  .qf mark { padding: 0 0.12em; margin: 0 -0.12em; border-radius: 4px; background: #F4E7C5; color: inherit; }
+  [data-theme="night"] .qf mark { background: rgb(214 172 84 / 0.30); }
+  .qf-h { margin: 0; padding-inline: 4px; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: var(--wght-head); line-height: 1.2; letter-spacing: var(--tracking-head); overflow-wrap: anywhere; text-wrap: balance; outline: none; }
+  .qf-h:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+  .qf-h[hidden] { display: none; }
+  .qf-h ~ .va-acc { margin-top: 14px; }
+
+  .qf-warn { display: grid; gap: 10px; margin-bottom: 22px; }
+  .qf-warn[hidden], .qf-low[hidden], .qf-loss[hidden], .qf-ways[hidden], .qf-ask[hidden], .qf-poison[hidden], .qf-reads[hidden], .qf-danger > span[hidden] { display: none; }
+  .qf-danger { column-gap: 16px; font-size: var(--fs-body); padding: 14px 14px 14px 16px; text-wrap: pretty; }
+  .qf-poison { margin: 0; padding-inline: 16px; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); }
+  .qf-sign { color: var(--artery-text); }
+
+  /* someone in despair: calm, no red, one thing to do */
+  .qf-low { display: grid; justify-items: start; gap: 18px; padding: 24px; border-radius: var(--r-lg); background: var(--vein-tint); color: var(--ink); }
+  @supports (corner-shape: squircle) { .qf-low { corner-shape: squircle; border-radius: 40px; } }
+  [data-theme="night"] .qf-low { background: #2B3657; }
+  .qf-low p { margin: 0; font-size: var(--fs-lead); font-weight: 550; line-height: 1.45; max-width: 34em; text-wrap: pretty; }
+  .qf-low .qf-low-now { font-size: var(--fs-ui); font-weight: 450; }
+
+  .qf-loss { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 10px 18px 10px 20px; border-radius: 18px; background: var(--ground-blush); color: var(--ink); font-size: var(--fs-lead); font-weight: 600; line-height: 1.35; text-decoration: none; }
+  [data-theme="night"] .qf-loss { background: rgb(235 167 156 / 0.12); }
+  .qf-loss .ico { flex: none; color: var(--vein); }
+  .qf-loss:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+  .qf-ways { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .qf-ask { margin: 10px 0 0; }
+  .qf-ask a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding-inline: 4px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.35; color: var(--vein); text-decoration: none; overflow-wrap: anywhere; }
+  .qf-ask .ico { flex: none; }
+  .qf-reads { display: block; margin: 0; font-size: var(--fs-small); line-height: 1.45; color: var(--ink-soft); }
+  p.qf-reads { margin-top: 12px; padding-inline: 4px; }
+  .qf-ask .qf-reads { padding-left: 34px; }
+  .qf .va-q-go { margin-top: 2px; }
+  .qf:has(.qf-ask[hidden]) .va-q:last-child { border-bottom-color: transparent; }   /* no line under the last row where nothing follows */
+  :is(.qf-low p, .qf-poison, .qf-loss, .qf-ask a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  html[data-motion="full"] .qf.is-new { animation: qf-in 160ms var(--ease-out); }
+  @keyframes qf-in { from { opacity: 0; } }
+  @media (max-width: 720px) {
+    .qf-danger { grid-template-columns: auto minmax(0, 1fr); row-gap: 12px; }
+    .qf-danger .pc-call { grid-column: 1 / -1; min-height: 48px; }
+    .qf-poison { padding-inline: 4px; }
+    .qf-low { padding: 20px; gap: 16px; }
+    .qf-low .va-btn, .qf-ways .va-btn { flex: 1 1 100%; justify-self: stretch; }
+  }
+</style>

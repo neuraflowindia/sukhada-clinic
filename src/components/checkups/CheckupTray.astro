@@ -1,0 +1,91 @@
+---
+/* CheckupTray — the page's signature (chunk 16 plan §5.1, §5.9, §6): the porcelain tray, laid for the check-up that is chosen.
+   Every thing that any of the check-ups needs is drawn once. It carries its place for each check-up (--x1, --y1, --w1 … --x4)
+   and whether it is needed there (--on1 …); the choice (a radio, read by :has() in CheckupHead) picks one set. So the tray is
+   laid afresh by CSS alone: what is not needed rises 12 px and fades (160 ms), what both need glides to its new place
+   (60–540 ms), what is new is set down, one after another (from 200 ms). It can be interrupted at any moment, and works without
+   the script; the script (checkups.ts) only marks the new things, so that they come straight down and do not slide.
+   Places are percent of the tray (src/data/checkups.yaml). On arrival the things are set down once (150 ms after the first paint, 60 ms
+   apart). At rest the window's light on the porcelain moves 12 px and back (16 s) while the tray is on the screen. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import type { Placed } from '../../lib/checkups.ts';
+import Thing from './Thing.astro';
+
+interface Props {
+  /** one tray per check-up, in the order of the choice; or a single one */
+  trays: Placed[][];
+}
+const { trays } = Astro.props;
+const tray = pictureSet('checkup', 'tray');
+const ratio = Math.round((tray.h / tray.w) * 1e4) / 1e4;
+const traySizes = '(max-width: 720px) calc(100vw - 40px), (max-width: 1099px) calc(100vw - 96px), 58vw';
+
+const names = [...new Set(trays.flatMap((t) => t.map((p) => p.thing)))];
+const things = names.map((name) => {
+  const at = trays.map((t) => t.find((p) => p.thing === name));
+  const first = at.find(Boolean)!;
+  const width = Math.max(...at.map((p) => p?.w ?? 0));
+  /* where it is not needed, it waits at the place where it was last or will be next */
+  const vars = at.map((p, i) => {
+    const spot = p ?? at.slice(0, i).reverse().find(Boolean) ?? first;
+    return `--x${i + 1}:${spot.x};--y${i + 1}:${spot.y};--s${i + 1}:${Math.round((spot.w / width) * 1000) / 1000};--on${i + 1}:${p ? 1 : 0}`;
+  });
+  return { name, width, onArrival: !!at[0], place: trays[0]!.findIndex((p) => p.thing === name), style: [`--w:${width}`, ...vars].join(';') };
+});
+---
+<div class="ct" data-ct aria-hidden="true" style={`--ratio:${ratio}`}>
+  <picture class="ct-base">
+    <source type="image/avif" srcset={srcset(tray, 'avif')} sizes={traySizes} />
+    <img src={fallbackSrc(tray)} srcset={srcset(tray, 'webp')} sizes={traySizes} width={tray.w} height={tray.h} alt="" fetchpriority="high" decoding="async" />
+  </picture>
+  <span class="ct-light"><i></i></span>
+  {things.map((t) => (
+    <span class="ct-place" data-thing={t.name} style={`${t.style};--i:${Math.max(0, t.place)}`}>
+      <Thing name={t.name} first={t.onArrival} sizes={`(max-width: 720px) ${Math.round(t.width * 0.9)}vw, (max-width: 1099px) ${Math.round(t.width * 0.92)}vw, ${Math.round(t.width * 0.58)}vw`} class="ct-thing" />
+    </span>
+  ))}
+</div>
+
+<style is:global>
+  .ct { position: relative; container-type: inline-size; aspect-ratio: 1 / var(--ratio); isolation: isolate; pointer-events: none; user-select: none; }
+  /* the tray's own shadow on the table */
+  .ct::before { content: ''; position: absolute; inset: 1.2%; border-radius: 7.6% / 12.6%; z-index: -1;
+    box-shadow: 1px 3px 3px rgb(46 32 30 / 0.34), 4px 14px 16px -4px rgb(70 48 26 / 0.26), 12px 40px 56px -14px rgb(46 40 62 / 0.38); }
+  [data-theme="night"] .ct::before { box-shadow: 1px 3px 3px rgb(0 0 0 / 0.55), 4px 14px 18px -4px rgb(0 0 0 / 0.5), 12px 40px 60px -14px rgb(0 0 0 / 0.75); }
+  .ct-base, .ct-base img { display: block; width: 100%; height: 100%; }
+  /* at night: porcelain in lamplight, warm and clearly the brightest thing on the screen */
+  [data-theme="night"] .ct-base img { filter: sepia(0.2) saturate(1.24) hue-rotate(-5deg) brightness(0.82); }
+
+  /* the window's light on the porcelain */
+  .ct-light { position: absolute; inset: 2.2% 1.4%; border-radius: 6.4% / 10.4%; overflow: hidden; }
+  .ct-light i { position: absolute; inset: -10% -4%; mix-blend-mode: soft-light;
+    background: linear-gradient(118deg, transparent 12%, rgb(255 252 240 / 0.95) 20% 27%, transparent 30%, transparent 32%, rgb(255 252 240 / 0.8) 35% 42%, transparent 50%); }
+  [data-theme="night"] .ct-light i { mix-blend-mode: normal; background: radial-gradient(62% 84% at 24% 20%, rgb(255 219 184 / 0.32), rgb(255 206 168 / 0.12) 55%, rgb(255 200 160 / 0) 100%), radial-gradient(90% 90% at 100% 108%, rgb(70 34 22 / 0.30), rgb(70 34 22 / 0) 70%); }
+  @keyframes ct-light { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+  .ct.is-live .ct-light i { animation: ct-light 8s ease-in-out infinite alternate; }
+
+  /* ---------- a thing in its place ---------- */
+  .ct-place { --x: var(--x1); --y: var(--y1); --s: var(--s1); --on: var(--on1);
+    position: absolute; left: 0; top: 0; width: calc(var(--w) * 1cqw); z-index: calc(var(--y));
+    translate: calc(var(--x) * 1cqw - 50%) calc(var(--y) * var(--ratio) * 1cqw - 50%); scale: var(--s);
+    transition: translate 480ms var(--ease-inout) 60ms, scale 480ms var(--ease-inout) 60ms; }
+  .ct-place.is-new { transition: none; }
+  /* what leaves goes up and away where it stands, and only then changes its place */
+  .ct-place.is-off { transition: translate 0s 220ms, scale 0s 220ms; }
+  .ct-thing .ckt-pic { opacity: var(--on); translate: 0 calc((1 - var(--on)) * -12px);
+    transition: opacity calc(160ms + var(--on) * 100ms) var(--ease-out) calc(var(--on) * (200ms + var(--i) * 50ms)), translate calc(160ms + var(--on) * 260ms) var(--ease-lift) calc(var(--on) * (200ms + var(--i) * 50ms)); }
+  .ct-thing .ckt-cast { opacity: var(--on); transition: opacity calc(120ms + var(--on) * 200ms) var(--ease-out) calc(var(--on) * (300ms + var(--i) * 50ms)); }
+  [data-theme="night"] .ct-thing .ckt-cast { filter: brightness(0.4); }
+  /* a line of the list is pointed at: its thing is picked up a little */
+  .ct-place.is-up .ckt-pic { translate: 0 -8px; transition: translate 160ms var(--ease-out); }
+  .ct-place.is-up .ckt-cast { opacity: 0.62; transition: opacity 160ms var(--ease-out); }
+
+  /* arrival, once: plain CSS from the first painted frame */
+  @keyframes ct-set { from { opacity: 0; translate: 0 -14px; } 55% { opacity: 1; } }
+  @keyframes ct-cast { from { opacity: 0; } }
+  html[data-motion="full"] .ct-thing .ckt-pic { animation: ct-set 420ms var(--ease-lift) calc(150ms + var(--i) * 60ms) backwards; }
+  html[data-motion="full"] .ct-thing .ckt-cast { animation: ct-cast 320ms var(--ease-out) calc(290ms + var(--i) * 60ms) backwards; }
+  /* less motion: the things change by a cross-fade, each in its place at once */
+  html[data-motion="reduce"] .ct-place { transition: none; }
+  html[data-motion="reduce"] :is(.ct-thing .ckt-pic, .ct-thing .ckt-cast) { translate: none; transition: opacity 120ms linear; }
+</style>

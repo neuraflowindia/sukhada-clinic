@@ -1,14 +1,14 @@
 ---
 /* MenuSheet — the menu, on every screen: everything one thumb away, in site map §5's order:
-     1 phones: the language (English · Hinglish · हिंदी) and the text size (wider screens have both in the sticky bar,
-       and each switch stands in one place only)
-     2 today's line (open: each doctor's time; closed: when it opens; the emergency numbers are in row 6)
-     3 the two doors (Internal medicine, Women's health) as large rows with their small plates; each opens in place to
+     1 phones: the text size (wider screens have it in the sticky bar; the language is in the bar on every screen: each
+       switch stands in one place only)
+     2 today's line (open: each doctor's time; closed: when it opens; on a page of one doctor, that doctor's own)
+     3 In an emergency (always), with 112 and 108, in one row: on the menu's first screen, without scrolling
+     4 the two doors (Internal medicine, Women's health) as large rows with their small plates; each opens in place to
        show its care pages (each door is one doctor's, D-043)
-     4 Our doctors: one row per doctor with a small round frame (to each doctor's page)
-     5 Timings (Home's week calendar) · Check-ups, tests and vaccines · Visit us · Questions (Home's questions) ·
-       Health library
-     6 In an emergency (always), with 112 and the ambulance number
+     5 one row per doctor with a small round frame (to each doctor's page)
+     6 Which doctor should I see? (with both on show: the table on Our doctors) · Timings (the week's calendar) · Check-ups, tests and vaccines · Visit us ·
+       Frequently asked questions · Health library
      7 Sound, while switched on; sun | moon is in the bar itself
      8 pinned at the foot: Call · WhatsApp · Book a visit
    A modal <dialog> (focus stays inside, Esc and a press on the dim area close it, focus returns to Menu). It opens from
@@ -22,19 +22,20 @@ import PortraitFrame from '../art/PortraitFrame.astro';
 import Mark from '../ui/Mark.astro';
 import MenuPlate from './MenuPlate.astro';
 import Lazy from './Lazy.astro';
-import LanguageSwitch from './LanguageSwitch.astro';
 import DisplaySettings from './DisplaySettings.astro';
 import { carePagesFor } from '../../lib/content.ts';
 import { bookControl, checkUpsTitle, doctorName, shownRoles, telHref, whatsappHref } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
-import { DOOR_OF_ROLE } from '../../lib/types.ts';
+import { stripKey } from '../../lib/i18n.ts';
+import { DOOR_OF_ROLE, type Role } from '../../lib/types.ts';
 
 interface Props {
   site: SiteState;
-  /** the page key (Home's own sections are reached by #id there, by Home's address elsewhere) */
+  /** the page key (the week's calendar is reached by #timings on the pages that carry it) */
   current?: string;
+  doctor?: Role | null;
 }
-const { site, current } = Astro.props;
+const { site, current, doctor = null } = Astro.props;
 const s = site.switches;
 const t = site.t;
 const lang = site.lang;
@@ -45,8 +46,8 @@ const doors = roles.map((r) => {
   const door = site.care.doors.find((d) => d.id === DOOR_OF_ROLE[r])!;
   return { id: door.id, who: doctorName(site, r), plate: door.plates[0], title: door.menu[lang], pages: carePagesFor(site, door.id) };
 });
-const home = site.routes.path('home', lang);
-const homeAt = (id: string) => (current === 'home' ? `#${id}` : `${home}#${id}`);
+const visit = site.routes.path('visit', lang);
+const timings = current === 'home' || current === 'visit' ? '#timings' : `${visit}#timings`;
 const em = site.practice.emergency;
 ---
 <dialog class="sf-sheet" id="sf-menu" aria-labelledby="sf-menu-h" closedby="any" data-sf-sheet>
@@ -62,11 +63,18 @@ const em = site.practice.emergency;
     <div class="sf-sheet-body" data-sf-sheet-body>
       <Lazy>
       <div class="sf-sheet-set">
-        <LanguageSwitch site={site} variant="seg" size="sm" full class="sf-sheet-lang" />
         <DisplaySettings site={site} layout="rows" only="size" />
       </div>
 
-      <StatusCapsule site={site} line="topLine" variant="capsule" class="sf-sheet-status" />
+      <StatusCapsule site={site} line={doctor ? `line:${doctor}` : 'topLine'} variant="capsule" class="sf-sheet-status" />
+
+      <div class="sf-sheet-sos">
+        <a class="sf-sheet-sos-link" href={site.routes.path('emergency', lang)}><Icon name="alert" size="sm" />{t('nav.emergencyPage')}</a>
+        <p>
+          <a href={`tel:${em.general}`} aria-label={t('actions.callEmergency')}>{em.general}</a>
+          <a href={`tel:${em.ambulance}`} aria-label={t('actions.callAmbulance')}>{em.ambulance}</a>
+        </p>
+      </div>
 
       <nav class="sf-sheet-nav" aria-label={t('nav.main')}>
         <ul class="sf-sheet-doors" role="list">
@@ -104,22 +112,14 @@ const em = site.practice.emergency;
         </ul>
 
         <ul class="sf-sheet-links" role="list">
-          {roles.length > 0 && <li><a href={homeAt('timings')}>{t('nav.timings')}<Icon name="chevron-right" size="sm" /></a></li>}
+          {roles.length > 1 && <li><a href={`${site.routes.path('doctors', lang)}#wd-title`}>{stripKey(t('practice:which.title'))}<Icon name="chevron-right" size="sm" /></a></li>}
+          {roles.length > 0 && <li><a href={timings}>{t('nav.timings')}<Icon name="chevron-right" size="sm" /></a></li>}
           {checkUps && <li><a href={site.routes.path('checkUps', lang)}>{checkUps}<Icon name="chevron-right" size="sm" /></a></li>}
-          <li><a href={site.routes.path('visit', lang)}>{t('nav.visitUs')}<Icon name="chevron-right" size="sm" /></a></li>
-          <li><a href={homeAt('questions')}>{t('nav.questions')}<Icon name="chevron-right" size="sm" /></a></li>
+          <li><a href={visit}>{t('nav.visitUs')}<Icon name="chevron-right" size="sm" /></a></li>
+          <li><a href={site.routes.path('questions', lang)}>{t('nav.questions')}<Icon name="chevron-right" size="sm" /></a></li>
           {s.library && <li><a href={site.routes.path('library', lang)}>{t('nav.healthLibrary')}<Icon name="chevron-right" size="sm" /></a></li>}
         </ul>
       </nav>
-
-      <div class="sf-sheet-sos">
-        <a class="sf-sheet-sos-link" href={site.routes.path('emergency', lang)}><Icon name="alert" size="sm" />{t('nav.emergencyPage')}</a>
-        <p>
-          <a href={`tel:${em.general}`}>{t('actions.callEmergency')}</a>
-          <span aria-hidden="true"> · </span>
-          <a href={`tel:${em.ambulance}`}>{t('actions.callAmbulance')}</a>
-        </p>
-      </div>
 
       {s.sound && <DisplaySettings site={site} layout="rows" only="sound" />}
       </Lazy>
@@ -199,18 +199,25 @@ const em = site.practice.emergency;
   .sf-sheet-links a svg { color: var(--vein); flex: none; }
   .sf-sheet-links a:hover, .sf-sheet-doc:hover { color: var(--vein); }
 
-  .sf-sheet-sos { display: grid; gap: 4px; padding: 14px 18px; border-radius: var(--r-lg); background: var(--artery-tint); color: var(--artery-text); }
-  .sf-sheet-sos-link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: inherit; font-weight: 700; font-size: var(--fs-ui); text-decoration: underline 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
-  .sf-sheet-sos p { margin: 0; font-size: var(--fs-small); font-weight: 600; }
-  .sf-sheet-sos p a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; text-decoration: underline 1.5px; text-underline-offset: 0.22em; }
+  /* one row: the page of signs, then the two numbers as call buttons */
+  .sf-sheet-sos { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 10px 8px 18px; border-radius: var(--r-lg); background: var(--artery-tint); color: var(--artery-text); }
+  .sf-sheet-sos-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-weight: 700; font-size: var(--fs-ui); line-height: 1.25; text-decoration: underline 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+  .sf-sheet-sos-link svg { flex: none; }
+  .sf-sheet-sos p { flex: none; display: flex; gap: 8px; margin: 0; font-size: var(--fs-ui); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+  .sf-sheet-sos p a { display: inline-flex; align-items: center; justify-content: center; min-width: 60px; min-height: 44px; border-radius: var(--r-pill); color: inherit; text-decoration: none;
+    background: color-mix(in oklab, var(--paper) 72%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 26%, transparent); }
+  .sf-sheet-sos p a:active { transform: scale(0.97); }
 
   .sf-sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--raised); }
   .sf-sheet-foot > .va-btn { width: 100%; min-width: 0; }
   .sf-sheet-foot > .sf-sheet-book { grid-column: 1 / -1; }
   .sf-sheet-foot > .va-btn:only-child { grid-column: 1 / -1; }
 
+  .sf-sheet :is(.sf-sheet-door-t, .sf-sheet-doc) :is(b, span):lang(hi):not(:lang(hi-Latn)) { line-height: 1.36; }
+
   @media (min-width: 721px) {
     .sf-sheet-set { display: none; }
+    .sf-sheet-body, .sf-sheet-nav { gap: 14px; }   /* at 1210 × 880 the rows down to Timings stand above the buttons, in all three languages */
     .sf-sheet { inset: 16px 16px 16px auto; width: min(480px, calc(100vw - 32px)); }
     .sf-sheet:not([open]) { translate: 40px 0; }
     @starting-style { .sf-sheet[open] { translate: 40px 0; } }

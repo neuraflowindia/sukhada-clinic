@@ -7,7 +7,8 @@
      - every link that would phone, text, email or WhatsApp a number or address gets `data-inert` (server) and a
        click on it does nothing (the inline script below, also covering the booking panel's links, which are drawn in
        the browser). The links keep their address and look, so the page looks and reads exactly as it will.
-       The national emergency numbers 112 and 108 stay dialable: they are real public numbers, never invented.
+       The public numbers (DIALABLE below: 112, the ambulances, the poison line, the line for mental health) stay dialable:
+       they are real, never invented.
        A WhatsApp link without a number (wa.me/?text=: the visitor picks who gets their own slip) reaches nobody of the
        practice's and stays live too. */
 
@@ -15,12 +16,12 @@ export function isHosted(): boolean {
   return typeof process !== 'undefined' && process.env?.SITE_HOSTED === '1';
 }
 
-/** Emergency numbers that always stay dialable. */
-export const DIALABLE = ['112', '108'];
+/** Public numbers that always stay dialable (practice.yaml `emergency`), without spaces. */
+export const DIALABLE = ['112', '108', '102', '14416', '1800116117'];
 
 const CONTACT = /^(?:tel:|sms:|mailto:|https?:\/\/(?:wa\.me|api\.whatsapp\.com|(?:www\.)?whatsapp\.com)\/)/i;
 
-/** True when a link address would reach a person (and is not 112 or 108). */
+/** True when a link address would reach a person of the practice (a public number does not). */
 export function isContactHref(href: string): boolean {
   const h = href.trim().replace(/&amp;/g, '&');
   if (!CONTACT.test(h) || /^https:\/\/wa\.me\/\?text=/i.test(h)) return false;
@@ -40,4 +41,4 @@ export function markInert(html: string): { html: string; count: number } {
 }
 
 /** Browser: cancels a click (or a middle-click) on any contact link, including links drawn after the page loaded. */
-export const inertScript = `(function(){var ok=/^(tel:\\s*(112|108)$|https:\\/\\/wa\\.me\\/\\?text=)/i,bad=/^(tel:|sms:|mailto:|https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com|(www\\.)?whatsapp\\.com)\\/)/i;function stop(e){var t=e.target,a=t&&t.closest?t.closest('a[href]'):null;if(!a)return;var h=(a.getAttribute('href')||'').trim();if(ok.test(h)||!bad.test(h))return;e.preventDefault();e.stopImmediatePropagation()}document.addEventListener('click',stop,true);document.addEventListener('auxclick',stop,true)})();`;
+export const inertScript = `(function(){var ok=/^(tel:(${DIALABLE.join('|')})$|https:\\/\\/wa\\.me\\/\\?text=)/i,bad=/^(tel:|sms:|mailto:|https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com|(www\\.)?whatsapp\\.com)\\/)/i;function stop(e){var t=e.target,a=t&&t.closest?t.closest('a[href]'):null;if(!a)return;var h=(a.getAttribute('href')||'').replace(/[\\s-]+/g,'');if(ok.test(h)||!bad.test(h))return;e.preventDefault();e.stopImmediatePropagation()}document.addEventListener('click',stop,true);document.addEventListener('auxclick',stop,true)})();`;

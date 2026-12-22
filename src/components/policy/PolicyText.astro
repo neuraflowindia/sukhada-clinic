@@ -1,0 +1,49 @@
+---
+/* PolicyText — one part of a policy page: its heading, then its paragraphs, lists and table (chunk 15 plan §4.2). The parts
+   stand on one sheet of paper with air between them; each has its own address (#ask), so it can be sent to someone.
+   Arriving by a link, the heading's ground warms once (condition-contents.ts, .is-here). */
+import type { SiteState } from '../../lib/site-state.ts';
+import KeepTable from './KeepTable.astro';
+import PolicyLine from './PolicyLine.astro';
+import type { Part, PolicyPage } from './policy.ts';
+
+interface Props { site: SiteState; ns: PolicyPage; part: Part }
+const { site, ns, part } = Astro.props;
+---
+<section class="pt" id={part.id} aria-labelledby={`pt-${part.id}`}>
+  <h2 class="pt-h" id={`pt-${part.id}`}><span>{part.title}</span></h2>
+  {part.blocks.map((b) =>
+    b.kind === 'text' ? <p><PolicyLine line={b.line} /></p>
+    : b.kind === 'list' ? <ul>{b.lines.map((l) => <li><PolicyLine line={l} /></li>)}</ul>
+    : b.kind === 'table' ? <KeepTable site={site} ns={ns} groups={b.groups} label={`pt-${part.id}`} />
+    : null)}
+</section>
+
+<style is:global>
+  .pt { position: relative; isolation: isolate; /* on top of the page's own scroll-padding */ --pt-stop: 44px; scroll-margin-top: var(--pt-stop); }
+  /* the air between two parts belongs to the second, so the list always knows which one is being read; the last one reaches
+     down to the next ground */
+  .pt + .pt { padding-top: var(--pt-air, 44px); scroll-margin-top: calc(var(--pt-stop) - var(--pt-air, 44px)); }
+  .pt:last-child { padding-bottom: calc(var(--pl-foot, 0px) + var(--section-pad)); margin-bottom: calc(-1 * (var(--pl-foot, 0px) + var(--section-pad))); }
+  .pt-h { margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--wght-display); font-size: calc(var(--fs-h2) * 1.08); line-height: 1.18; letter-spacing: var(--tracking-display); color: var(--ink); text-wrap: balance; }
+  .pt :is(p, ul) { max-width: var(--measure); margin: 0; font-size: var(--fs-body); line-height: 1.56; color: var(--ink); text-wrap: pretty; }
+  .pt p + p, .pt ul + p, .pt p + ul { margin-top: 14px; }
+  .pt ul { padding: 0; list-style: none; display: grid; gap: 10px; }
+  .pt li { position: relative; padding-left: 26px; }
+  .pt li::before { content: ''; position: absolute; left: 4px; top: 0.58em; width: 9px; height: 9px; border-radius: 50%; background: var(--pt-dot, var(--vein)); }
+  .pt .kt { margin-top: 18px; }
+  .pt .kt + p { margin-top: 24px; }
+  .pt :is(p, li):lang(hi):not(:lang(hi-Latn)) { line-height: 1.75; }
+  .pt li:lang(hi):not(:lang(hi-Latn))::before { top: 0.68em; }
+  .pt-h:lang(hi):not(:lang(hi-Latn)) { line-height: 1.38; letter-spacing: 0; }
+
+  .pt-h span { position: relative; }
+  .pt-h span::before { content: ''; position: absolute; z-index: -1; inset: -10px -16px; border-radius: 16px; background: radial-gradient(closest-side, #FFE9BE, rgb(255 233 190 / 0)); opacity: 0; pointer-events: none; }
+  [data-theme="night"] .pt-h span::before { background: radial-gradient(closest-side, rgb(240 200 140 / 0.34), rgb(240 200 140 / 0)); }
+  @keyframes pt-warm { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+  .pt.is-here .pt-h span::before { animation: pt-warm 1400ms var(--ease-inout) 1; }
+
+  /* the site's bar comes back when the way leads up: room for it and the slim bar */
+  @media (min-width: 721px) and (max-width: 1099px) { .pt { --pt-stop: 56px; } }
+  @media (min-width: 1100px) { .pt { --pt-air: 64px; --pt-stop: 24px; } .pt-h { margin-bottom: 14px; font-size: var(--fs-h2); } .pt .kt { margin-top: 20px; margin-inline: -28px; width: calc(100% + 56px); } }
+</style>

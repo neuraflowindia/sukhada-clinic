@@ -1,0 +1,120 @@
+---
+/* TestList — "Tests, and when you get the result" (chunk 16 plan §5.5), #tests: every test of the clinic with its price, sorted by
+   what people really want to know: before you leave, the next day, in some days. How to prepare stands under a test only where
+   there is something to do. Beside each time lies the thing that belongs to it.
+   While scans are done here, the law's line stands under them, in the footer's own words; otherwise where they are done.
+   Under the paper: the price of any other test, asked for on WhatsApp with the message begun (or by a call); then giving the
+   sample at home (HomeSamples, in the slot).
+   Switches: `fees` (no price), `ultrasound`, `show.*` (a doctor's own tests), `homeCollection`, `whatsapp` → `call` → plain words. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { plain } from '../../lib/i18n.ts';
+import { telHref, whatsappWith } from '../../lib/switches.ts';
+import { testBands } from '../../lib/checkups.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import Icon from '../ui/Icon.astro';
+import Thing from './Thing.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+const title = site.rich('checkups:tests.title');
+const bands = testBands(site);
+const swab = pictureSet('plates', 'swab-tube');
+const thing = { now: s['show.physician'] ? 'ecg' : 'cup', day: 'tubes' } as const;
+/* what is said about scans, under the tests done at once */
+const other = site.rich(s.fees ? 'checkups:tests.other' : 'checkups:tests.noPrices');
+const ask = s.whatsapp ? { href: whatsappWith(site, plain(site.t('checkups:booking.whatsappTest'))), out: true } : s.call ? { href: telHref(site), out: false } : null;
+const scans = !s['show.gynaecologist'] ? null : s.ultrasound ? site.t('footer.scanLaw') : site.t('checkups:tests.scanAway');
+---
+<section class="va-section va-band band--sky tl" id="tests" aria-labelledby="tl-title">
+  <LivingGround site={site} />
+  <div class="tl-in">
+    <h2 class="t-h1 tl-title" id="tl-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    <div class="tl-paper">
+      {bands.map((b) => (
+        <div class="tl-band">
+          <div class="tl-when">
+            <h3>{b.title}</h3>
+            <span class={`tl-thing tl-thing--${b.id}`} aria-hidden="true">
+              {b.id === 'days'
+                ? (
+                  <picture>
+                    <source type="image/avif" srcset={srcset(swab, 'avif')} sizes="96px" />
+                    <img src={fallbackSrc(swab)} srcset={srcset(swab, 'webp')} sizes="96px" width={swab.w} height={swab.h} alt="" loading="lazy" decoding="async" />
+                  </picture>
+                )
+                : <Thing name={thing[b.id]} sizes="(max-width: 720px) 80px, 160px" />}
+            </span>
+          </div>
+          <div class="tl-tests">
+            <ul role="list">
+              {b.tests.map((t) => (
+                <li>
+                  <b>{t.name}</b>
+                  {t.price && <span class="tl-price">{t.price}</span>}
+                  {t.line && <span class="tl-line">{t.line}</span>}
+                </li>
+              ))}
+            </ul>
+            {b.id === 'now' && scans && <p class="tl-scans"><Icon name="info" size="sm" /><span>{scans}</span></p>}
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="tl-other">{other.map((x) => (x.key && ask ? <a class="va-link" href={ask.href} target={ask.out ? '_blank' : undefined} rel={ask.out ? 'noopener' : undefined}><Icon name={ask.out ? 'whatsapp' : 'phone'} size="sm" />{x.text}</a> : x.text))}</p>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .tl { --side: 20px; padding-bottom: calc(var(--section-pad) * 0.84); overflow-x: clip; /* a thing's soft shadow never widens the page */ }
+  .tl-in { position: relative; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
+  .tl-title { margin: 0; }
+  .tl-paper { margin-top: 26px; border-radius: var(--r-xl); color: var(--ink); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); overflow: clip; }
+  @supports (corner-shape: squircle) { .tl-paper { corner-shape: squircle; border-radius: 46px; } }
+  .tl-band { padding: 20px 18px 22px; }
+  .tl-band:nth-child(2) { background: color-mix(in srgb, var(--vein-tint) 55%, var(--paper)); }
+  .tl-when { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 62px; }
+  .tl-when h3 { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h3) * 1.1); line-height: 1.2; text-wrap: balance; }
+  .tl-thing { display: block; width: 76px; }
+  .tl-thing--day { width: 58px; }
+  .tl-thing--days { width: 46px; margin-right: 8px; filter: drop-shadow(2px 5px 4px rgb(46 32 30 / 0.28)); }
+  .tl-thing img { display: block; width: 100%; height: auto; }
+  :global([data-theme="night"]) .tl-thing--days img { filter: var(--plate-filter-alone); }
+  .tl-tests ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 15px; align-content: start; }
+  .tl-tests li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: baseline; align-content: start; }
+  .tl-tests b { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; }
+  .tl-price { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .tl-line { grid-column: 1 / -1; max-width: 25em; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+  .tl-scans { margin: 18px 0 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  .tl-scans :global(.ico) { margin-top: 0.16em; color: var(--ink-soft); }
+  .tl-other { margin: 18px 0 0; font-size: var(--fs-ui); line-height: 1.5; text-align: center; text-wrap: balance; }
+  .tl-other a { position: relative; font-weight: 600; white-space: nowrap; }
+  .tl-other a::after { content: ''; position: absolute; inset: -12px -8px; /* a finger's width */ }
+  .tl-other a :global(.ico) { display: inline-block; margin-right: 5px; vertical-align: -0.2em; }
+  :is(.tl-line, .tl-scans, .tl-other):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  :is(.tl-tests b, .tl-when h3):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
+
+  @media (min-width: 721px) {
+    .tl { --side: 48px; }
+    .tl-paper { margin-top: 38px; }
+    .tl-band { padding: 28px 34px 30px; display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 36px; }
+    .tl-when { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 16px; }
+    .tl-when h3 { font-size: var(--fs-h3); }
+    .tl-thing { width: 124px; }
+    .tl-thing--day { width: 108px; }
+    .tl-thing--days { width: 84px; }
+    .tl-tests ul { margin: 0; gap: 20px 40px; }
+    .tl-scans { margin-top: 20px; }
+    .tl-other { margin-top: 24px; font-size: var(--fs-body); }
+  }
+  @media (min-width: 1000px) {
+    .tl-band { grid-template-columns: 230px minmax(0, 1fr); column-gap: 40px; }
+    .tl-tests ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 48px; }
+    .tl-tests li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1500px) { .tl-tests ul { column-gap: 72px; } .tl-thing { width: 150px; } .tl-thing--day { width: 128px; } .tl-thing--days { width: 96px; } }
+</style>

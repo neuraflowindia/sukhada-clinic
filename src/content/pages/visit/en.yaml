@@ -1,0 +1,138 @@
+# Visit us (T6, /visit), English: the page's own words (chunk 11 plan §4).
+# Read with site.t('visit:head.toFees'); a *word* is the crimson italic one (site.rich).
+# Not here, because they are written once elsewhere and only read:
+#   the address {address}, the clinic {clinic} ........ data/practice.yaml
+#   today's line of each doctor ....................... site.clock.rows (status.rowOpen, rowLater, rowNext, rowAway)
+#   "Timings" and the calendar's words ................ home:timings.*
+#   "Directions", "Call", "WhatsApp", "Book a visit" .. words: actions.*
+#   paying online, while `payment` is on ............... words: fees.pay (same condition as feeLine)
+#   "Book with Dr. …" on a receipt .................... words: actions.bookWith (bookControl)
+#   the sentence while fees are off ................... words: fees.shownWhenBooking / fees.askUs
+#   "We reply from 9:30 am" ........................... site.clock.reply
+#   the map's credit .................................. home:visitUs.map.credit
+# The three `driver` steps are for an auto driver: the Hindi ones stay in Hindi letters in every language file, the Roman ones
+# stay as they are in English and Hinglish and are not drawn on the Hindi page. They follow the drawn map corner by corner, under
+# the map's own numbers 1 to 3. When a Hindi step changes, run scripts/make-driver-font.py.
+
+meta:
+  title: "Address, timings and fees · {clinic}, {area}, {city}"
+  description: "How to reach {clinic} in {area}, {city}: the way from the Patrakarpuram crossing, the ramp and lift, timings, fees, what to bring and how to ask us."
+
+head:
+  title: "Visit us in *{area}*"
+  # the accessible name of the two live lines
+  today: "Our doctors today"
+  # beside each doctor's name, here and in the calendar's key
+  field:
+    physician: "Physician and diabetes"
+    gynaecologist: "Women’s health"
+  toTimings: "This week’s timings"
+  toFees: "Fees"
+
+map:
+  # places 1, 2 and 3 on the map; 3 stands under the clinic's short name
+  crossing: "Patrakarpuram crossing"
+  turn: "Past two lanes, turn right"
+  gate: "7 minutes on foot"
+  # the names lying on the map itself: where the main road leads, and the park just before the turn
+  road: "To Husariya crossing"
+  park: "Park"
+  alt: "Map of the way to {clinic}: from the Patrakarpuram crossing towards Husariya, left into the third lane, right, then left; past two lanes, right after the park, then left to the gate. 7 minutes on foot."
+
+driver:
+  label: "Show this to the driver"
+  step1: "पत्रकारपुरम चौराहे से हुसड़िया की तरफ़, तीसरी गली में बाएँ। फिर दाएँ, फिर बाएँ।"
+  step2: "दो गलियाँ छोड़कर, पार्क के बाद दाएँ मुड़ें।"
+  step3: "आगे बाएँ, नीला साइनबोर्ड: सुखदा क्लिनिक।"
+  roman1: "Patrakarpuram chaurahe se Husariya ki taraf, teesri gali mein baayein. Phir daayein, phir baayein."
+  roman2: "Do galiyan chhod kar, park ke baad daayein mudein."
+  roman3: "Aage baayein, neela signboard: Sukhada Clinic."
+  send: "Send the way on WhatsApp"
+  # the message that opens in the visitor's own WhatsApp; under this line the page adds the three Hindi steps and the map link
+  message: "{clinic}, {address}. Phone {phone}."
+
+way:
+  title: "From the *gate* to the blue door"
+  picture: "A porcelain model of the clinic: a blue signboard with its name, an auto at the gate, the chemist’s counter, a ramp to the lift, and a blue door on the first floor."
+  pictureNoChemist: "A porcelain model of the clinic: a blue signboard with its name, an auto at the gate, a ramp to the lift, and a blue door on the first floor."
+  gate:
+    name: "The gate"
+    text: "Look for the blue signboard. Autos stop here, and there is parking for {parkingSpaces} cars."
+    chemist: "The chemist’s counter is beside it."
+  lift:
+    name: "The ramp and the lift"
+    text: "There are no stairs to climb."
+    wheelchair: "A wheelchair is kept at the gate: just ask for it."
+  door:
+    name: "The blue door, first floor"
+    text: "Please come {arriveEarlyMinutes} minutes early and give your name at the desk."
+
+week:
+  # under the calendar; only while booking is on
+  come: "Book, or just come while your doctor is here. Booked patients go in first."
+  # one line under the calendar, only while /emergency is there to lead to
+  unwell: "Unwell when we are closed?"
+  unwellLink: "See what to do"
+
+fees:
+  title: "Fees and *payment*"
+  atClinic: "At the clinic"
+  followUp: "Follow-up within {followUpDays} days, at the clinic or by video"
+  # while nobody is seen by video
+  followUpClinic: "Follow-up within {followUpDays} days"
+  noFee: "No fee"
+  byVideo: "By video"
+  payName: "How to pay"
+  payClinic: "At the clinic: after you are seen, by cash, UPI or card."
+  payVideo: "By video: by UPI, before the call. We send you the details when you book."
+  testsName: "Tests"
+  tests: "Tests are extra, and we tell you the price before each one."
+  insuranceName: "Insurance"
+  insurance: "You pay here, and we give you a receipt and a prescription to send to your insurer."
+  # only while /check-ups has packages
+  packages: "Check-up packages and prices"
+
+video:
+  title: "When a *video* visit may be enough"
+  byVideo: "By video"
+  followUp: "A follow-up"
+  reports: "Going through your reports"
+  after: "A question after your visit"
+  atClinic: "At the clinic"
+  examine: "Anything the doctor needs to examine"
+  pregnancy: "Your first pregnancy visit"
+  how: "We send you a link. At your booked time, open it and see the doctor on your phone."
+  # both numbers are call links
+  danger: "Chest pain, trouble breathing or bleeding in pregnancy: do not wait for a video visit, call {emergency} or {ambulance}."
+  # when only one of the shown doctors sees people by video
+  only: "Video visits are with {doctor} only."
+
+bring:
+  title: "What to *bring*"
+  picture: "Old reports held by a gold clip, medicine strips and a bottle, a small diary with a pencil, and a pregnancy file."
+  pictureNoPregnancy: "Old reports held by a gold clip, medicine strips and a bottle, and a small diary with a pencil."
+  reports: "Old reports and prescriptions"
+  medicines: "The strip or bottle of every medicine you take"
+  diary: "Your sugar or BP diary, if you keep one"
+  pregnancy: "Your pregnancy file, if you are expecting"
+  eat: "Eat, and take your medicines as usual, unless we asked you not to."
+  family: "Someone from your family may sit in, if you wish."
+  under18: "Under 18? Please come with a parent or guardian."
+
+contact:
+  title: "Get in *touch*"
+  email: "Email"
+  replyOpen: "We reply in clinic hours, usually the same day."
+  # the started messages (`enquiry`): the group's name, what each one says on the page, and the words it opens with
+  start: "Ask on WhatsApp"
+  # while the clinic's WhatsApp is off
+  startEmail: "Ask by email"
+  # under the started messages; only with WhatsApp
+  onlyHere: "Send your reports only to this number."
+  doctor: "Which doctor should I see?"
+  report: "I want to send a report before my visit"
+  after: "I have a question after my visit"
+  doctorText: "Hello. Which doctor should I see? The problem is: "
+  reportText: "Hello. I am sending a report before my visit. My name and age: "
+  afterText: "Hello. I have a question after my visit. My name: "
+  emailSubject: "A question for {clinic}"

@@ -1,0 +1,56 @@
+---
+/* Still — one cut-out picture from src/assets/articles standing on the page with a soft contact shadow of its own (the
+   pictures come without one). Its box has the picture's own proportions: the page gives it a width (or a height).
+   Props:
+     name    the picture's key: 'article-iron', 'iron-chai', 'kit-pouch' …
+     sizes   its real width on the page, e.g. "(max-width: 720px) 124px, 380px" (its widths: src/assets/articles/sizes.json)
+     alt     only where it says something no word beside it says; otherwise leave it out
+     stand   'edge' (default) it stands: the shadow lies under its foot · 'top' seen from above, lying on a table or a cloth:
+             the shadow follows its outline, down and to the right
+     drop    'load' it is set down when the page opens (14 px, 520 ms, its shadow 120 ms later) · 'enter' the same when the
+             nearest [data-enter] part is first reached; --d on it delays (ms). Left out: it simply stands there
+     load    the first screen: fetched at once and first */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  name: string;
+  sizes: string;
+  alt?: string;
+  stand?: 'edge' | 'top';
+  drop?: 'load' | 'enter';
+  load?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { name, sizes, alt = '', stand = 'edge', drop, load = false, class: cls, ...rest } = Astro.props;
+const pic = pictureSet('articles', name);
+---
+<span class:list={['still', `still--${stand}`, cls]} data-drop={drop} {...rest}>
+  {stand === 'edge' && <i class="still-shadow" aria-hidden="true"></i>}
+  <picture class="still-pic">
+    <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
+    <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt={alt} loading={load ? 'eager' : 'lazy'} decoding="async" fetchpriority={load ? 'high' : undefined} />
+  </picture>
+</span>
+
+<style is:global>
+  .still { position: relative; isolation: isolate; display: block; --still-ink: 30 43 82; --still-a: 0.34; }
+  [data-theme="night"] .still { --still-ink: 0 0 0; --still-a: 0.6; }
+  .still-pic { display: block; }
+  .still-pic img { display: block; width: 100%; height: auto; filter: var(--plate-filter-alone); }
+  /* it stands: dark where it touches, then a wide soft fall to the right */
+  .still-shadow { position: absolute; z-index: -1; left: 1%; right: -7%; bottom: -5.5%; height: 15%; pointer-events: none;
+    background: radial-gradient(50% 50% at 47% 46%, rgb(var(--still-ink) / calc(var(--still-a) * 1.25)), rgb(var(--still-ink) / calc(var(--still-a) * 0.55)) 48%, transparent 92%) 8% 20% / 88% 62% no-repeat,
+      radial-gradient(50% 50% at 55% 50%, rgb(var(--still-ink) / calc(var(--still-a) * 0.5)), rgb(var(--still-ink) / calc(var(--still-a) * 0.18)) 55%, transparent) 100% 60% / 100% 100% no-repeat; }
+  /* it lies on a table: a crisp touch and a soft fall along its outline */
+  .still--top .still-pic img { filter: var(--plate-filter) drop-shadow(1px 3px 2px rgb(var(--still-ink) / calc(var(--still-a) * 0.8))) drop-shadow(4px 14px 13px rgb(var(--still-ink) / calc(var(--still-a) * 0.78))); }
+  [data-theme="day"] .still--top .still-pic img { filter: drop-shadow(1px 3px 2px rgb(var(--still-ink) / calc(var(--still-a) * 0.8))) drop-shadow(4px 14px 13px rgb(var(--still-ink) / calc(var(--still-a) * 0.78))); }
+
+  /* set down: the thing first, its shadow a moment later */
+  @keyframes still-down { from { transform: translate3d(0, -14px, 0); } }
+  @keyframes still-touch { from { opacity: 0; } }
+  html:not([data-motion="reduce"]) :is(.still[data-drop="load"], .is-in .still[data-drop="enter"]) .still-pic { animation: still-down 520ms var(--ease-out) calc(80ms + var(--d, 0) * 1ms) backwards; }
+  html:not([data-motion="reduce"]) :is(.still[data-drop="load"], .is-in .still[data-drop="enter"]) .still-shadow { animation: still-touch 420ms var(--ease-out) calc(200ms + var(--d, 0) * 1ms) backwards; }
+  html:not([data-motion="reduce"]) .is-pre .still[data-drop="enter"] .still-pic { transform: translate3d(0, -14px, 0); }
+  html:not([data-motion="reduce"]) .is-pre .still[data-drop="enter"] .still-shadow { opacity: 0; }
+</style>

@@ -324,8 +324,8 @@ export function DetailsStep({ f }: P) {
       )}
       {mobile}
       {f.emails && (
-        <Field id="bk-email" label={f.w('details.email')} error={errors.email} hint={f.w('details.emailHint')}>
-          <input class="va-f-input" type="email" inputMode="email" maxLength={254} autocomplete="email" enterkeyhint="next" {...text('email')} {...wired('bk-email', 'email', errors.email, true)} />
+        <Field id="bk-email" label={f.w('details.email')} required={f.kind === 'video'} error={errors.email} hint={f.w(f.kind === 'video' ? 'details.emailVideo' : 'details.emailHint')}>
+          <input class="va-f-input" type="email" inputMode="email" maxLength={254} autocomplete="email" enterkeyhint="next" required={f.kind === 'video'} {...text('email')} {...wired('bk-email', 'email', errors.email, true)} />
         </Field>
       )}
       {data.note && f.doctor && (
@@ -346,7 +346,7 @@ export function DetailsStep({ f }: P) {
       <p class="bk-quiet">{f.w('details.privacy')} <a class="va-link" href={data.paths.privacy} target="_blank" rel="noopener">{data.w.privacy}</a></p>
       <div class="bk-foot">
         <Notice text={f.notice} />
-        {f.kind === 'clinic' && <p class="bk-pay"><Ico name="rupee" /><span>{f.w('slip.pay')}</span></p>}
+        <p class="bk-pay"><Ico name="rupee" /><span>{f.w(f.kind === 'clinic' ? 'slip.pay' : 'details.payVideo')}</span></p>
         <Btn type="submit" class="bk-main" busy={f.busy} label={f.w(f.busy ? 'details.confirming' : 'details.confirm')} />
       </div>
     </form>
@@ -407,15 +407,17 @@ export function BookedStep({ f }: P) {
   if (!r || !doctor) return null;
   const live = r.appointment_state === 'confirmed';
   const video = r.meeting_mode !== 'in_person';
+  /* said only when it is certain: no address was given, or the clinic sends no email */
+  const silent = f.told || (f.policy !== null && !f.emails);
   return (
     <div class="bk-booked" ref={root}>
-      {live && <Keep f={f} receipt={r} share={f.w('booked.shareText')} />}
-      {video && live && (r.meet_url ? <Btn icon="video" label={f.w('booked.videoOpen')} href={r.meet_url} newTab /> : <p>{f.w('booked.videoSoon')}</p>)}
+      {live && <Keep f={f} receipt={r} />}
+      {video && live && r.meet_url && <Btn icon="video" label={f.w('booked.videoOpen')} href={r.meet_url} newTab />}
       <div class="bk-after">
-        {live && (video ? <p>{f.w('booked.videoReady')}</p> : <p><span class="bk-bring">{f.w('booked.bring')} </span>{f.w('booked.early')}</p>)}
+        {live && (video ? <p>{f.w(r.meet_url ? 'booked.videoPay' : 'booked.videoSoon')} {f.w('booked.videoReady')}</p> : <p><span class="bk-bring">{f.w('booked.bring')} </span>{f.w('booked.early')}</p>)}
         {live && (f.sentTo
-          ? <p>{f.w('booked.sent', { toEmail: f.sentTo })} {f.w('booked.later')} <a class="va-link" href={data.paths.myBooking}>{data.w.myBooking}</a>.</p>
-          : <p>{f.w('booked.keep')}</p>)}
+          ? <p>{f.w('booked.sent', { toEmail: f.sentTo })} {f.w('booked.later')} <a class="va-link" href={data.paths.myBooking}>{data.w.myBooking}</a>{data.lang === 'hi' ? '।' : '.'}</p>
+          : <p>{f.w('booked.keep')}{silent && ` ${f.w('booked.noMessage')}`}</p>)}
         <ReachLine data={data} text={f.w('booked.change')} />
       </div>
       <Btn class="bk-main" label={f.w('booked.done')} onClick={() => f.done()} />
@@ -424,13 +426,13 @@ export function BookedStep({ f }: P) {
 }
 
 /** What a visitor does with the slip: send it, put it in the calendar, find the way; laptops print it too. */
-export function Keep({ f, receipt, share }: { f: { data: Flow['data']; w: Flow['w'] }; receipt: NonNullable<Flow['receipt']>; share: string }) {
+export function Keep({ f, receipt }: { f: { data: Flow['data']; w: Flow['w'] }; receipt: NonNullable<Flow['receipt']> }) {
   const { data } = f;
   const d = data.doctors.find((x) => x.role === receipt.resource_id);
   const cal = calendarLink(receipt, data);
   return (
     <div class="bk-keep">
-      <Btn kind="quiet" icon="whatsapp" label={f.w('booked.share')} href={shareLink(receipt, data, d?.full ?? '', share)} newTab />
+      <Btn kind="quiet" icon="whatsapp" label={f.w('booked.share')} href={shareLink(receipt, data, d?.full ?? '')} newTab />
       <Btn kind="quiet" icon="calendar" label={f.w('booked.calendar')} href={cal.href} newTab={cal.newTab} onClick={cal.onClick} />
       {receipt.location && <Btn kind="quiet" icon="directions" label={f.w('booked.directions')} href={data.clinic.directions} newTab />}
       <Btn kind="quiet" class="bk-lap" icon="printer" label={f.w('booked.print')} onClick={() => window.print()} />

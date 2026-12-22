@@ -8,8 +8,8 @@
 nav:
   ourDoctors: "Hamare doctors"
   checkUps: "Check-up"
-  visitUs: "Clinic aaiye"
-  questions: "Sawaal"
+  visitUs: "Clinic ka pata"
+  questions: "Aksar poochhe jaane wale sawaal"
   healthLibrary: "Sehat ki jaankari"
   emergencyPage: "Emergency mein"
   home: "Home"
@@ -18,14 +18,14 @@ nav:
   skip: "Seedhe main content par jaayein"
   everythingDoctor: "{doctor} ko kya-kya dikhayein"
   youAreHere: "Aap yahan hain"
-  main: "Mukhya"
+  main: "Main menu"
   closeMenu: "Menu band karein"
-  timings: "Timing"
+  timings: "Timings"
   ourDoctor: "Hamare doctor"
 
 actions:
-  book: "Visit book karein"
-  bookShort: "Book karein"
+  book: "Appointment lein"
+  bookShort: "Book"
   call: "Call"
   whatsapp: "WhatsApp"
   callWhatsapp: "Call · WhatsApp"
@@ -56,10 +56,14 @@ status:
   opensToday: "{time} khulega"
   opensTomorrow: "kal {time} khulega"
   opensOn: "{day} {time} khulega"
-  rowOpen: "{doctor} · {time} tak khula"
-  rowLater: "{doctor} · aaj {time} se"
-  rowNext: "{doctor} · {opens}"
-  rowAway: "{doctor} · aaj chhutti par"
+  # times arrive as "subah 9:30 baje", "shaam 6 baje" (src/lib/clock.ts)
+  hereTill: "{time} tak hain"
+  hereToday: "aaj {time} se"
+  hereTomorrow: "kal {time} se"
+  hereOn: "{day} {time} se"
+  hereAway: "aaj chhutti par hain"
+  row: "{doctor} · {when}"
+  line: "{doctor}: {when}"
   weekly: "{doctor}: {timings}"
   atClinic: "Clinic mein: {timings}"
   dayClosed: "Band"
@@ -67,24 +71,29 @@ status:
   replyFrom: "Hum {time} se jawab denge"
   replyOn: "Hum {day} ko {time} se jawab denge"
 
-# chunk 04, the phone action bar's status (one short line beside the dot; the full status is in the doctors'
-# week strips). {time} is the compact clock time: English and Hinglish "9 pm", "6 pm", "5:30 pm" (":00" dropped);
-# Hindi "9 बजे", "5:30 बजे" (no सुबह/शाम word). In `opensOn`, {time} has no am/pm ("9:30"; Hindi "9:30")
-# and {day} is `days.short.*`. Each fits about 135 px at 15 px on a 360 px phone (counts in
-# 0006-qa/2026-12-15-chunk-04/words-key-list.md).
+# The phone action bar's status. `open`, `opensToday`, `opensOn`: the clinic's, one short line beside the dot. The `here…`
+# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Meera" / "tomorrow 11 am"). {time} is compact (":00"
+# dropped): English "9 pm", "5:30 pm"; Hindi "शाम 6 बजे" and Hinglish "shaam 6 baje" for a start, "9 बजे" / "9 baje" for an
+# end. In `opensOn`, {time} is the bare "9:30" and {day} is `days.short.*`; in `hereOn`, {day} is the short name too.
+# Each fits about 135 px at 15 px on a 360 px phone.
 bar:
   open: "{time} tak khula"
-  opensToday: "Aaj {time} se"
+  opensToday: "{time} khulega"
   opensOn: "{day} {time} se"
+  hereTill: "{time} tak hain"
+  hereToday: "aaj {time} se"
+  hereTomorrow: "kal {time} se"
+  hereOn: "{day} {time} se"
+  hereAway: "aaj chhutti par hain"
 
 emergency:
   short: "Emergency? {emergency} par call karein"
   withAmbulance: "Emergency? {emergency} par, ya ambulance ke liye {ambulance} par call karein"
   notService: "Yeh clinic emergency service nahi hai. Emergency mein {emergency} par, ya ambulance ke liye {ambulance} par call karein."
   dangerHead: "Turant hospital jaayein"
-  # chunk 04, hero (phone): the red chip (see en.yaml)
-  chipLabel: "Emergency"
-  chip: "Emergency {emergency} · {ambulance}"
+  ask: "Emergency?"
+  callShort: "Call {emergency}"
+  ambulanceShort: "Ambulance {ambulance}"
 
 display:
   textSize: "Text ka size"
@@ -102,12 +111,12 @@ notice:
   morningOnly: "{date}: sirf subah ka clinic."
   away: "{doctor} {from} se {to} tak chhutti par hain."
   awayDay: "{doctor} {date} ko chhutti par hain."
-  otherAsUsual: "{doctor} hamesha ki tarah clinic mein hain."
-  close: "Yeh soochna band karein"
+  otherAsUsual: "{doctor} roz ki tarah clinic mein hain."
+  close: "Yeh notice band karein"
 
 whatsappMessage:
   question: "Namaste, mera ek sawaal hai."
-  bookWith: "Namaste, mujhe {doctor} ke saath visit book karni hai."
+  bookWith: "Namaste, mujhe {doctor} se appointment lena hai."
 
 # `{contactUs}` in Home's visit step 1 (booking off) and Home's `share.familyCall`; they start a sentence or clause.
 contactUs:
@@ -129,19 +138,19 @@ messageChannels:
   or: "ya"
 
 fees:
-  perVisit: "Visit ki fees {fee}"
+  perVisit: "Fees {fee}"
   followUp: "{followUpDays} din ke andar follow-up ki koi fees nahi"
   withDoctor: "{doctor} ke yahan {fee}"
   followUpSentence: "{followUpDays} din ke andar follow-up ki koi fees nahi."
   pay: "UPI, card ya cash se payment karein."
-  payAtClinic: "Doctor ko dikhane ke baad clinic par payment karein: UPI, card ya cash."
-  shownWhenBooking: "Book karte samay aapki fees dikh jaati hai, aur aap humse {channels} pooch sakte hain."
+  payAtClinic: "Dikhane ke baad payment karein: cash, UPI ya card."
+  shownWhenBooking: "Book karte samay aapki fees dikh jaati hai, aur aap humse {channels} poochh sakte hain."
   askUs: "Fees ke baare mein humse {channels} poochhein."
   receipts: "Insurance claim ke liye hum receipt dete hain."
 
 video:
-  tag: "Video visit"
-  fees: "Video visit ki fees {list} hai."
+  tag: "Video appointment"
+  fees: "Video appointment ki fees {list} hai."
 
 doctor:
   registration: "{council} reg. no. {registration}"
@@ -199,24 +208,25 @@ rating:
   readOnGoogle: "Google par hamare reviews padhein"
 
 footer:
-  care: "Dekhbhaal"
+  care: "Ilaaj"
   practice: "Hamara clinic"
-  contact: "Sampark karein"
+  contact: "Humse baat karein"
   visitAndFees: "Clinic ka pata aur fees"
   myBooking: "Meri booking"
   reviewsOnGoogle: "Google par reviews"
   registration: "{doctor}, {council} registration {registration}"
-  scanLaw: "Hum garbh mein baby ka ling na jaanchte hain, na batate hain. Bharat mein yeh kanoon ke khilaaf hai."
+  scanLaw: "Hum na yeh pata karte hain, na batate hain ki baby ladka hai ya ladki. India mein yeh kanoon ke khilaaf hai."
   scanRegistration: "PC&PNDT Act ke tahat registered: {pndt}"
   since: "{clinic}, {area} · {since} se"
   copyright: "© {year} {clinic}"
+  pictures: "Tasveerein AI se bani hain"
   privacy: "Privacy"
-  terms: "Istemaal ki sharten"
+  terms: "Website ki sharten"
   cancellations: "Cancellation aur refund"
 
 notFound:
   title: "Yeh page nahi mila"
   everyday: "Ya chuniye, aapko kya takleef hai"
   bookingOff: "Booking phone aur WhatsApp par hoti hai."
-  careOff: "Yeh care aapko {door} page par milegi."
+  careOff: "Yeh ilaaj aapko {door} page par milega."
   home: "Home par jaayein"

@@ -11,6 +11,7 @@
      site.t('home:hero.headline')      words (i18n.ts); site.rich(…) keeps the crimson key word
      site.clock.topLine                the open-now line, drawn by the server (clock-client.ts refreshes it)
      site.practice / site.care         the practice's facts and the care catalogue
+     site.articles / .checkups / .questionGroups   the data of the library, the check-ups page and the questions page
      site.routes.path('care:pcos', site.lang)   any address in any language */
 
 import { computeClock, fromIndiaLocal, india, type ClockInput, type ClockTemplates, type ClockView } from './clock.ts';
@@ -18,7 +19,10 @@ import type { ClockPayload } from './clock-client.ts';
 import { DEV_COOKIE, parseOverrides, type DevOverrides } from './dev-overrides.ts';
 import { formatRupees, Words, type Segment, type Vars } from './i18n.ts';
 import { makeRoutes, resolve, type Resolution, type Routes } from './routes.ts';
-import { readCare, readPlates, readPractice, readSwitchCatalogue, readWordBundles, type WordBundles } from './source/index.ts';
+import { readArticles, readCare, readCheckups, readPlates, readPractice, readQuestionGroups, readSwitchCatalogue, readWordBundles, type WordBundles } from './source/index.ts';
+import type { Article } from './source/articles.ts';
+import type { CheckupsFile } from './source/checkups.ts';
+import type { QuestionGroups } from './source/question-groups.ts';
 import { leaveFromPractice } from './source/convert.ts';
 import { channelsPhrase, contactUsPhrase, deriveSwitches, feeListVars, guardWarnings, messageChannelsPhrase } from './switches.ts';
 import type { Care, Lang, Practice, Settings, SwitchDef, Switches } from './types.ts';
@@ -44,6 +48,12 @@ export interface SiteState {
   practice: Practice;
   care: Care;
   plates: Record<string, unknown>;
+  /** the health library's articles, in the order of articles.yaml (empty while the file is missing); lib/articles.ts applies the switches */
+  articles: Article[];
+  /** prices and contents of the check-ups page (checkups.yaml), or null while the file is missing */
+  checkups: CheckupsFile | null;
+  /** the groups of /questions and what its find box looks in (question-groups.yaml) */
+  questionGroups: QuestionGroups;
   routes: Routes;
   words: Words;
   t: (key: string, vars?: Vars) => string;
@@ -80,10 +90,13 @@ const CLOCK_KEYS: Record<keyof ClockTemplates, string> = {
   opensToday: 'status.opensToday',
   opensTomorrow: 'status.opensTomorrow',
   opensOn: 'status.opensOn',
-  rowOpen: 'status.rowOpen',
-  rowLater: 'status.rowLater',
-  rowNext: 'status.rowNext',
-  rowAway: 'status.rowAway',
+  hereTill: 'status.hereTill',
+  hereToday: 'status.hereToday',
+  hereTomorrow: 'status.hereTomorrow',
+  hereOn: 'status.hereOn',
+  hereAway: 'status.hereAway',
+  row: 'status.row',
+  line: 'status.line',
   weekly: 'status.weekly',
   replyFrom: 'status.replyFrom',
   replyOn: 'status.replyOn',
@@ -128,7 +141,10 @@ function baseVars(practice: Practice, settings: Settings, lang: Lang, now: Date,
     emergency: practice.emergency.general,
     ambulance: practice.emergency.ambulance,
     pregnancyTransport: practice.emergency.pregnancyTransport,
+    poisonLine: practice.emergency.poisonLine,
+    talkLine: practice.emergency.talkLine,
     pndt: c.pndtRegistration,
+    clinicRegistration: c.clinicRegistration,
     since: c.since,
     year: india(now).wall.getUTCFullYear(),
     rating: c.google.rating.toFixed(1),
@@ -153,11 +169,14 @@ function baseVars(practice: Practice, settings: Settings, lang: Lang, now: Date,
 
 export async function getSiteState(Astro: AstroLike): Promise<SiteState> {
   const devEnabled = import.meta.env.DEV;
-  const [practiceFile, catalogue, care, plates, bundles] = await Promise.all([
+  const [practiceFile, catalogue, care, plates, articles, checkups, questionGroups, bundles] = await Promise.all([
     readPractice(),
     readSwitchCatalogue(),
     readCare(),
     readPlates(),
+    readArticles(),
+    readCheckups(),
+    readQuestionGroups(),
     readWordBundles(),
   ]);
 
@@ -181,7 +200,7 @@ export async function getSiteState(Astro: AstroLike): Promise<SiteState> {
 
   const now = overrides?.now ? fromIndiaLocal(overrides.now) : new Date();
 
-  const routeCtx = { care, practice };
+  const routeCtx = { care, practice, articles };
   const route = resolve(Astro.url.pathname, routeCtx, switches, { dev: devEnabled });
   const lang: Lang = route.kind === 'page' || route.kind === 'notFound' ? route.lang : 'en';
   const englishPath = route.kind === 'page' || route.kind === 'notFound' ? route.englishPath : '/';
@@ -204,6 +223,9 @@ export async function getSiteState(Astro: AstroLike): Promise<SiteState> {
     practice,
     care,
     plates,
+    articles,
+    checkups,
+    questionGroups,
     routes,
     words,
     t: (key: string, vars?: Vars) => words.t(key, vars),

@@ -1,0 +1,303 @@
+---
+/* Our doctors, section 1 (chunk 10 plan §4.1, §6 timeline A): the two doctors, each in a place of their own.
+   The feeling: morning light lies on two walls, one cool, one rose. In each wall stands a low alcove, filled by the things of that
+   doctor's own desk, and on its sill a porcelain nameplate. Two separate doctors (D-043): nothing joins the places, nothing stands between them.
+   Because people compare, the same fact stands at the same height on both sides (one grid, shared rows).
+
+   Layout
+     laptops, tablets   two equal columns; everything down to the buttons is on the first screen at 1,210 x 880
+     phones             one place under the other; both names and the first doctor's whole answer are on the first screen
+   Timeline A, once, on arrival (words are readable from the first frame): the window's light slides over both walls together (900 ms) →
+   the things are set down, left to right, both desks at the same moment (240 ms, 60 apart, 520 each) → both nameplates settle
+   (560 ms, 620). At rest the leaves' light sways (13 s).
+   Switches: booking off → the button calls; `fees` off → no fee; video off → the languages take the video fee's place (they stand on each doctor's own page too); `children` off → "Adults";
+   `openNow` off → no line for today; one doctor shown → one place, centred, both walls in that doctor's colour. A photograph src/assets/portraits/<role>-room.jpg takes the desk's place by itself. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookControl, homeKeys, shownRoles } from '../../lib/switches.ts';
+import { formatRupees } from '../../lib/i18n.ts';
+import { india } from '../../lib/clock.ts';
+import Button from '../ui/Button.astro';
+import LivingGround from '../parts/LivingGround.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import StatusCapsule from '../ui/StatusCapsule.astro';
+import { photograph } from './photos.ts';
+import { weekLine } from './week-line.ts';
+import { DESKS, type Box } from '../../lib/desks.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const lang = site.lang;
+const s = site.switches;
+const title = site.rich(homeKeys(site).doctorsTitle);
+const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+const year = india(site.now).wall.getUTCFullYear();
+
+/** What the alcove shows, in the desk picture's own pixels: a piece of desk 1180 wide and 450 high, its middle at x = 0 and its
+    foot at y = 0 (upwards is negative). The things fill it from the nameplate, which hides the lowest hundred, nearly to the arch.
+    `room` and `light` say where the desk's own picture and the window's light lie behind them. */
+const VIEW = { w: 1180, h: 450 } as const;
+interface Thing { folder: string; key: string; box: Box }
+const views: Record<Role, { room: { x: number; y: number }; light: { x: number; y: number }; things: Thing[] }> = {
+  physician: {
+    room: { x: -718, y: -812 },
+    light: { x: -640, y: -640 },
+    things: [
+      { folder: 'desk', key: 'desk-meter', box: { x: -558, y: -357, w: 314, h: 242 } },
+      { folder: 'desk', key: 'desk-pad', box: { x: -260, y: -314, w: 389, h: 235 } },
+      { folder: 'desk', key: 'desk-stethoscope', box: { x: 126, y: -376, w: 432, h: 289 } },
+    ],
+  },
+  gynaecologist: {
+    room: { x: -718, y: -812 },
+    light: { x: -640, y: -640 },
+    things: [
+      { folder: 'desk', key: 'gynaecologist-vase', box: { x: -540, y: -424, w: 225, h: 448 } },
+      { folder: 'tray', key: 'tray-women-calendar', box: { x: -390, y: -345, w: 329, h: 316 } },
+      { folder: 'clinic', key: 'desk-womb', box: { x: -30, y: -318, w: 270, h: 282 } },
+      { folder: 'clinic', key: 'desk-wheel', box: { x: 262, y: -330, w: 290, h: 268 } },
+    ],
+  },
+};
+
+function desk(role: Role) {
+  const view = views[role];
+  const d = DESKS[role];
+  const at = (b: Box) => `left:${b.x}em;top:${b.y}em;width:${b.w}em;height:${b.h}em`;
+  return {
+    wall: d.wall,
+    room: { pic: pictureSet('desk', d.roomPhone), at: at({ ...d.canvas, ...d.phone, ...view.room }) },
+    light: { pic: pictureSet('desk', d.sun), at: at({ ...d.light, ...view.light }) },
+    things: view.things.map((x) => ({ pic: pictureSet(x.folder, x.key), at: at(x.box), w: x.box.w / VIEW.w })),
+  };
+}
+
+/** letters as the eye counts them: Devanagari's signs sit on their letter */
+const letters = (text: string) => [...text].filter((c) => !/\p{M}/u.test(c)).length;
+
+function doctor(role: Role) {
+  const d = site.practice.doctors.find((x) => x.role === role)!;
+  const last = d.degrees[d.degrees.length - 1]!;
+  const name = d.name.full[lang];
+  const n = letters(name);
+  const languages = [{ text: d.languages.map((l) => site.t(lang === 'hi' ? `languageNames.${l}` : `languageNames.own.${l}`)).join(', '), key: false }];
+  return {
+    role,
+    name,
+    size: n > 30 ? 'two' : n > 20 ? 'small' : null,
+    roleLine: site.t(`home:doctors.role.${role}`),
+    whom: site.t(role === 'gynaecologist' ? 'home:body.facts.gynaecologist' : s.children === false ? 'home:body.facts.physicianAdults' : 'home:body.facts.physician'),
+    what: site.t(`practice:doctors.for.${role}`),
+    facts: [
+      site.rich('practice:doctors.years', { years: String(year - d.inPracticeSince) }),
+      site.rich('practice:doctors.degree', { degree: site.t(`practice:doctors.degrees.${role}`), college: last.collegeShort[lang] }),
+      ...(s.fees ? [site.rich('practice:doctors.fee', { fee: formatRupees(d.fee) }), s[`videoFor.${role}`] ? site.rich('practice:doctors.video', { videoFee: formatRupees(d.videoFee) }) : languages] : []),
+    ],
+    week: weekLine(site, role),
+    book: bookControl(site, role),
+    about: { href: site.routes.path(`doctor:${role}`, lang), label: site.t('actions.aboutDoctor', { doctor: d.name.short[lang] }) },
+    photo: photograph('portraits', `${role}-room`),
+    desk: desk(role),
+  };
+}
+const docs = shownRoles(site).map(doctor);
+/* a photograph needs the taller arch; both doctors then get it, so that the two sides stay level */
+const photos = docs.some((d) => d.photo);
+const plate = pictureSet('clinic', 'nameplate');
+const leaves = pictureSet('desk', 'desk-light');
+/* the alcove's width on the screen, for the things on the desk: a share of it each */
+const thing = (w: number) => `(max-width: 720px) ${Math.round(w * 100)}vw, ${Math.round(w * 640)}px`;
+---
+<section class="va-section band--porcelain dp" aria-labelledby="dp-title" data-dp data-places={docs.length} data-photos={photos ? '' : undefined} data-one={docs.length === 1 ? docs[0]!.role : null}>
+  <div class="dp-walls" aria-hidden="true">
+    {docs.map((d) => (
+      <span class={`dp-wall dp-wall--${d.role}`}><picture><source type="image/avif" srcset={leaves.avif['420']} /><img src={fallbackSrc(leaves)} alt="" width={leaves.w} height={leaves.h} fetchpriority="high" decoding="async" /></picture></span>
+    ))}
+  </div>
+  <LivingGround site={site} />
+  <div class="dp-in">
+    <h1 class="dp-title" id="dp-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
+    {docs.map((d, i) => (
+      <article class={`dp-place dp-place--${d.role}`} aria-labelledby={`dp-${d.role}`}>
+        <div class="dp-alcove" style={`--desk:${d.desk.wall}`} role="img" aria-label={site.t(d.photo ? 'practice:doctors.photo' : `practice:doctors.picture.${d.role}`, { doctor: d.name })}>
+          {d.photo ? (
+            <picture class="dp-photo">
+              <source type="image/avif" srcset={srcset(d.photo, 'avif')} sizes="(max-width: 720px) 92vw, 640px" />
+              <img src={fallbackSrc(d.photo)} srcset={srcset(d.photo, 'webp')} sizes="(max-width: 720px) 92vw, 640px" width={d.photo.w} height={d.photo.h} alt="" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+            </picture>
+          ) : (
+            <div class="dp-desk">
+              <picture class="dp-room" style={d.desk.room.at}>
+                <source type="image/avif" srcset={srcset(d.desk.room.pic, 'avif')} sizes="860px" />
+                <img src={fallbackSrc(d.desk.room.pic)} srcset={srcset(d.desk.room.pic, 'webp')} sizes="860px" width={d.desk.room.pic.w} height={d.desk.room.pic.h} alt="" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+              </picture>
+              <picture class="dp-light" style={d.desk.light.at}><source type="image/avif" srcset={srcset(d.desk.light.pic, 'avif')} sizes="420px" /><img src={fallbackSrc(d.desk.light.pic)} alt="" width={d.desk.light.pic.w} height={d.desk.light.pic.h} decoding="async" /></picture>
+              {d.desk.things.map((t, n) => (
+                <picture class="dp-thing" style={`${t.at};--n:${n}`}>
+                  <source type="image/avif" srcset={srcset(t.pic, 'avif')} sizes={thing(t.w)} />
+                  <img src={fallbackSrc(t.pic)} srcset={srcset(t.pic, 'webp')} sizes={thing(t.w)} width={t.pic.w} height={t.pic.h} alt="" decoding="async" />
+                </picture>
+              ))}
+            </div>
+          )}
+          <span class="dp-dusk"></span>
+        </div>
+        <div class="dp-plate" data-size={d.size}>
+          <picture><source type="image/avif" srcset={srcset(plate, 'avif')} sizes="(max-width: 720px) 264px, 400px" /><img src={fallbackSrc(plate)} srcset={srcset(plate, 'webp')} sizes="(max-width: 720px) 264px, 400px" width={plate.w} height={plate.h} alt="" decoding="async" /></picture>
+          <h2 class="dp-name" id={`dp-${d.role}`}><span>{d.name}</span></h2>
+        </div>
+        <p class="dp-role">{d.roleLine}</p>
+        <p class="dp-whom">{d.whom}</p>
+        <p class="dp-what">{d.what}</p>
+        <ul class="dp-facts" role="list">
+          {d.facts.map((f) => <li>{f.map((x) => (x.key ? <b>{x.text}</b> : x.text))}</li>)}
+        </ul>
+        <p class="dp-week">{d.week.map((part, n) => <>{n > 0 && ' '}<span>{part}{n < d.week.length - 1 && ';'}</span></>)}</p>
+        {s.openNow && <p class="dp-today"><StatusCapsule site={site} line={`when:${d.role}`} variant="inline" /></p>}
+        <div class="dp-do">
+          {d.book && <Button href={d.book.href} label={d.book.label} icon={d.book.kind === 'book' ? undefined : icons[d.book.kind]} />}
+          <Button href={d.about.href} label={d.about.label} kind="quiet" />
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { keepAlive } from './alive.ts';
+  document.querySelectorAll<HTMLElement>('[data-dp]').forEach(keepAlive);
+</script>
+
+<style>
+  .dp { --side: 20px; --alcove-min: 118px; --below: 0px; --shoulder: 50px; --plate-w: 264px; --gap: 72px; padding-block: 14px calc(var(--section-pad) + 6px); }
+  .dp-place--physician { --doc: #1F2F5E; --on-plate: #1F2F5E; }
+  .dp-place--gynaecologist { --doc: #722A3D; --on-plate: #722A3D; }
+  /* the quieter words stand on a tinted wall: a shade stronger than elsewhere (7:1) */
+  .dp-place { --ink-soft: color-mix(in oklab, var(--ink) 86%, var(--wall-a)); }
+  .dp { --wall-a: #DCE8F8; --wall-b: #F6DFDC; }
+  :global([data-theme="night"]) .dp { --wall-a: #1B2850; --wall-b: #37213C; }
+  .dp[data-one="physician"] { --wall-b: var(--wall-a); } .dp[data-one="gynaecologist"] { --wall-a: var(--wall-b); }
+  :global([data-theme="night"]) .dp-place--physician { --doc: #B9CAF3; }
+  :global([data-theme="night"]) .dp-place--gynaecologist { --doc: #F3BCC8; }
+
+  /* ---------- the two walls: one still layer behind everything, melting into the page above and into each other ---------- */
+  .dp-walls { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+    background: linear-gradient(180deg, var(--ground) 0, transparent 84px), linear-gradient(180deg, var(--wall-a) 0 38%, var(--ground) 52%, var(--wall-b) 66% 100%); }
+  .dp-wall { position: absolute; left: -10%; width: 118%; opacity: 0.55; mix-blend-mode: soft-light; }
+  .dp-wall--physician { top: 0; } .dp-wall--gynaecologist { top: 56%; }
+  .dp-wall img { width: 100%; height: auto; max-width: none; }
+
+  .dp-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; }
+  .dp-title { margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--wght-display); font-size: var(--fs-display); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-variation-settings: 'opsz' 60; color: var(--ink); }
+  .dp-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+
+  .dp-place { min-width: 0; display: grid; justify-items: center; align-content: start; text-align: center; color: var(--ink); }
+  .dp-place + .dp-place { margin-top: 44px; }
+
+  /* ---------- the alcove: a round-shouldered window cut into the wall, its lintel shading the desk ---------- */
+  .dp-alcove { position: relative; width: 100%; aspect-ratio: 1180 / 450; max-height: max(var(--alcove-min), 100svh - var(--below)); overflow: hidden; container-type: size; isolation: isolate;
+    /* rounded by one clip around the finished picture: rounding every layer by itself left a bright hairline on the arch at night */
+    --round: var(--shoulder) var(--shoulder) 24px 24px; clip-path: inset(0 round var(--round)); background: var(--desk); }
+  .dp[data-photos] .dp-alcove { aspect-ratio: 1.6; }
+  .dp-alcove::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: var(--round); pointer-events: none;
+    box-shadow: inset 5px 9px 16px -6px rgb(70 48 40 / 0.42), inset 1px 2px 3px rgb(70 48 40 / 0.30), inset -3px -2px 6px -3px rgb(255 255 255 / 0.65); }
+  .dp-photo, .dp-photo img { display: block; width: 100%; height: 100%; max-width: none; }
+  .dp-photo img { object-fit: cover; object-position: 50% 26%; }
+  /* the desk: its em is one pixel of the desk's own picture; everything is measured from the middle of the alcove's foot, and
+     where a low window makes the alcove lower, the things get smaller with it */
+  .dp-desk { position: absolute; left: 50%; bottom: 0; font-size: min(100cqw / 1180, 100cqh / 450); }
+  .dp-desk picture { position: absolute; display: block; max-width: none; }
+  .dp-desk img { width: 100%; height: 100%; max-width: none; object-fit: fill; }
+  .dp-light { opacity: 0.55; mix-blend-mode: soft-light; transform-origin: 20% 0; }
+  .dp-dusk { display: none; position: absolute; inset: 0; z-index: 3; mix-blend-mode: multiply; }
+
+  /* ---------- the nameplate, standing on the sill ---------- */
+  .dp-plate { position: relative; z-index: 2; width: min(var(--plate-w), 100% - 24px); margin-top: calc(var(--plate-w) * -0.115); display: grid; }
+  .dp-plate > * { grid-area: 1 / 1; }
+  .dp-plate picture, .dp-plate img { display: block; width: 100%; height: auto; }
+  .dp-plate::before { content: ''; grid-area: 1 / 1; margin: 12% 1.4% 1.6%; border-radius: 10px;
+    box-shadow: 0.5px 2px 2px rgb(60 40 24 / 0.34), 3px 11px 14px -4px rgb(70 48 30 / 0.34), 8px 28px 34px -14px rgb(70 48 30 / 0.40); }
+  .dp-name { position: relative; margin: 0 0 1.8%; padding-inline: 5%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h2); line-height: 1.12; letter-spacing: 0.002em; font-variation-settings: 'opsz' 40; color: var(--on-plate); text-wrap: balance;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.9), 0 -0.4px 0 rgb(13 21 38 / 0.35); }
+  .dp-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
+  /* a long name goes on two lines, sized by the plate so that both stay on it; on the wide plate of a laptop one line holds up to 30 letters */
+  .dp-plate[data-size] .dp-name { font-size: min(calc(var(--fs-h3) * 0.94), var(--plate-w) * 0.068); line-height: 1.08; }
+  .dp-plate[data-size] .dp-name:lang(hi):not(:lang(hi-Latn)) { font-size: min(calc(var(--fs-h3) * 0.94), var(--plate-w) * 0.062); line-height: 1.3; }
+  @media (min-width: 1100px) { .dp-plate[data-size="small"] .dp-name { font-size: var(--fs-h3); } }
+
+  /* ---------- who, whom, what for ---------- */
+  .dp-role { margin: 14px 0 0; font-size: var(--fs-ui); font-weight: 650; line-height: 1.3; color: var(--doc); text-wrap: balance; }
+  .dp-whom { margin: 3px 0 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
+  .dp-what { margin: 5px 0 0; max-width: 27em; font-size: var(--fs-lead); line-height: 1.38; text-wrap: balance; }
+  .dp-facts { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, auto); gap: 3px 22px; text-align: left; font-size: var(--fs-ui); line-height: 1.45; }
+  .dp-facts li { min-width: 0; text-wrap: balance; }
+  .dp-facts b { font-weight: 700; white-space: nowrap; }
+  .dp-week { margin: 11px 0 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.4; }
+  .dp-week span { display: inline-block; }
+  .dp-today { margin: 3px 0 0; }
+  .dp-do { margin-top: 12px; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .dp-do > :global(.va-btn) { flex: 1 1 auto; padding-inline: 14px; }
+  .dp-place:lang(hi):not(:lang(hi-Latn)) :is(.dp-role, .dp-whom, .dp-facts, .dp-week) { line-height: 1.55; }
+  .dp-what:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+
+  /* Hindi's lines are taller: the first doctor's Book still stands within a phone's first screen */
+  @media (max-width: 720px) {
+    .dp-place:lang(hi):not(:lang(hi-Latn)) .dp-alcove { aspect-ratio: 1180 / 372; }
+    .dp-place:lang(hi):not(:lang(hi-Latn)) .dp-role { margin-top: 8px; }
+    .dp-place:lang(hi):not(:lang(hi-Latn)) .dp-facts { margin-top: 7px; }
+    .dp-place:lang(hi):not(:lang(hi-Latn)) .dp-week { margin-top: 6px; }
+    .dp-place:lang(hi):not(:lang(hi-Latn)) .dp-do { margin-top: 8px; }
+  }
+
+  @media (max-width: 379px) {
+    .dp-facts { gap: 3px 10px; font-size: var(--fs-small); }
+    .dp-do > :global(.va-btn) { padding-inline: 11px; }
+  }
+
+  /* ---------- two columns: tablets and laptops ---------- */
+  @media (min-width: 721px) {
+    .dp { --side: 28px; --gap: 28px; --shoulder: 72px; --plate-w: 280px; padding-block: 18px calc(var(--section-pad) - 6px); }
+    .dp-walls { background: linear-gradient(180deg, var(--ground) 0, transparent 96px), linear-gradient(90deg, var(--wall-a) 0 26%, var(--ground) 50%, var(--wall-b) 74% 100%); }
+    .dp-wall { top: 0; width: 58%; } .dp-wall--physician { left: -3%; } .dp-wall--gynaecologist { top: 0; left: 50%; }
+    .dp-in { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto repeat(9, auto); column-gap: var(--gap); }
+    .dp-title { grid-column: 1 / -1; justify-self: center; margin-bottom: 14px; }
+    .dp-place { grid-row: 2 / span 9; grid-template-rows: subgrid; }
+    .dp-place + .dp-place { margin-top: 0; }
+    .dp-facts { gap: 4px 14px; font-size: var(--fs-small); }
+    .dp-do { align-self: start; width: min(100%, 300px); }
+    /* one doctor: one place in the middle */
+    .dp[data-places="1"] .dp-in { grid-template-columns: minmax(0, 700px); justify-content: center; }
+  }
+  @media (min-width: 1100px) {
+    .dp { --side: 48px; --gap: 72px; --alcove-min: 160px; --below: 612px; --shoulder: 96px; --plate-w: 400px; }
+    .dp:lang(hi):not(:lang(hi-Latn)) { --below: 664px; }
+    .dp-facts { gap: 4px 34px; font-size: var(--fs-ui); }
+    .dp-facts:lang(hi):not(:lang(hi-Latn)) { column-gap: 18px; }
+    .dp-do { width: 100%; }
+    .dp-do > :global(.va-btn) { flex: 0 1 auto; padding-inline: 22px; }
+  }
+
+  /* ---------- night: a lamp over each desk; the plate keeps its light ---------- */
+  :global([data-theme="night"]) .dp-dusk { display: block; background: radial-gradient(ellipse 72% 96% at 50% 74%, #FFE2BC 0%, #F2CDA2 26%, #B9A097 50%, #6B6C91 76%, #3A4671 100%); }
+  :global([data-theme="night"]) .dp-light { mix-blend-mode: screen; opacity: 0.15; filter: hue-rotate(178deg) saturate(1.5); }
+  :global([data-theme="night"]) .dp-wall { opacity: 0.16; }
+  :global([data-theme="night"]) .dp-plate img { filter: brightness(0.93); }
+  :global([data-theme="night"]) .dp-alcove::after { box-shadow: inset 5px 9px 16px -6px rgb(4 6 18 / 0.7), inset 1px 2px 3px rgb(4 6 18 / 0.5), inset -3px -2px 6px -3px rgb(201 214 245 / 0.22); }
+  :global([data-theme="night"]) .dp-plate::before { box-shadow: 0.5px 2px 2px rgb(0 0 0 / 0.5), 3px 11px 14px -4px rgb(0 0 0 / 0.5), 8px 28px 34px -14px rgb(0 0 0 / 0.6); }
+
+  /* ---------- timeline A: plain CSS from the first painted frame ---------- */
+  @keyframes dp-lit { from { opacity: 0; translate: -9% 0; } }
+  @keyframes dp-set { from { opacity: 0; translate: 0 44em; } 55% { opacity: 1; } }
+  @keyframes dp-settle { from { translate: 0 -10px; } }
+  @keyframes dp-land { from { opacity: 0; } }
+  :global(html[data-motion="full"]) :is(.dp-wall, .dp-light) { animation: dp-lit 900ms var(--ease-out) backwards; }
+  :global(html[data-motion="full"]) .dp-thing { animation: dp-set 520ms var(--ease-out) calc(240ms + var(--n) * 60ms) backwards; }
+  :global(html[data-motion="full"]) .dp-plate { animation: dp-settle 620ms var(--ease-out) 560ms backwards; }
+  :global(html[data-motion="full"]) .dp-plate::before { animation: dp-land 420ms var(--ease-out) 860ms backwards; }
+  /* at rest: the leaves sway */
+  @keyframes dp-sway { 0%, 100% { transform: none; } 34% { transform: translate3d(1.6%, 0.8%, 0) skewX(-1.4deg); } 68% { transform: translate3d(-1.2%, 0.3%, 0) skewX(1.1deg); } }
+  .dp:global(.is-live) :is(.dp-wall, .dp-light) img { animation: dp-sway 13s ease-in-out 1200ms infinite; }
+  :global(html[data-tier="lite"]) .dp :is(.dp-wall, .dp-light, .dp-thing, .dp-plate, .dp-plate::before, .dp-wall img, .dp-light img) { animation: none; }
+</style>

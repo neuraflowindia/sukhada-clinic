@@ -1,0 +1,23 @@
+---
+/* SignIndex — "Called? Find what you see": every sign by its plain name on one sheet, and on a row of its own the one that is not
+   an injury or an illness. A press goes straight to that card; the bar's "All signs" comes back here (EmergencyBar).
+   Links and anchors only, so it works without scripts, and the phone's back gesture returns to the names. */
+import Icon from '../ui/Icon.astro';
+import { DESPAIR_ID, FIND_ID, OTHER_ID, SIGNS } from './signs.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const t = (k: string) => site.t(`emergency:${k}`);
+const title = site.rich('emergency:find.title');
+const names = [...SIGNS.map((s) => ({ id: s.id, name: t(`signs.${s.key}.name`) })), { id: OTHER_ID, name: t('other.name') }];
+---
+<div class="em-in em-find" id={FIND_ID}>
+  <h2 class="t-h2" id="em-find">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+  <nav class="em-index" aria-labelledby="em-find">
+    <ul class="em-names">{names.map((n) => <li><a href={`#${n.id}`}><span>{n.name}</span><Icon name="chevron-right" size="sm" /></a></li>)}</ul>
+    <a class="em-heavy" href={`#${DESPAIR_ID}`}><span>{t('despair.name')}</span><Icon name="chevron-right" size="sm" /></a>
+  </nav>
+</div>

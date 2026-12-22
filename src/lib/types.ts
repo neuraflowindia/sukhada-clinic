@@ -41,6 +41,8 @@ export interface Training {
   id: string;
   title: Localized;
   issuer: Localized;
+  /** a short form of the issuer, for the paper on the wall where the full name does not fit */
+  issuerShort?: Localized;
   year: number;
 }
 
@@ -128,6 +130,8 @@ export interface Practice {
     whatsapp: { display: string; international: string; number: string };
     email: string;
     pndtRegistration: string;
+    /** the clinic's own registration with the district's Chief Medical Officer */
+    clinicRegistration: string;
     google: { rating: number; reviewCount: number; url: string };
     paymentModes: string[];
     receiptsForInsurance: boolean;
@@ -138,7 +142,7 @@ export interface Practice {
     accreditation: unknown[];
     facilities: Facility[];
   };
-  emergency: { general: string; ambulance: string; pregnancyTransport: string };
+  emergency: { general: string; ambulance: string; pregnancyTransport: string; poisonLine: string; talkLine: string };
   /** In `order` (physician first). */
   doctors: Doctor[];
   reviews: Review[];

@@ -1,29 +1,19 @@
 ---
-/* Every address that has no route file of its own comes here (Home, the doctors' pages, the condition page and booking have theirs:
-   src/lib/open-page.ts says why). routes.ts says which page and language it is (site map §2, §7, §11); this renders that
-   page type's template from src/templates/ (one file each). A known page whose template is not built yet, an unknown address and a switched-off
-   page all render T11 with a 404.
+/* Every address that has no route file of its own comes here: an unknown address, a switched-off page and a page that is not
+   built yet all render T11 with a 404, and the shortcuts of routes.ts forward (site map §2, §7, §10, §11). Every page type has
+   its own thin route files instead of a place here (src/lib/open-page.ts says why).
    Under `astro dev` only, /_<name> renders src/dev/<name>.astro (the review panel is /_review). */
 import { openPage } from '../lib/open-page.ts';
 import { DEV_COOKIE, overridesFromForm, serializeOverrides } from '../lib/dev-overrides.ts';
-import type { Template } from '../lib/routes.ts';
 import NotFound from '../templates/NotFound.astro';
 
 const { site, response, reason } = await openPage(Astro);
 if (response) return response;
 const route = site.route;
 
-const TEMPLATE_FILES: Partial<Record<Template, string>> = {
-  T3: 'Practice',
-  T6: 'Practical',
-  T7: 'Questions',
-  T8: 'Library',
-  T10: 'Policy',
-};
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any .astro component
 type AnyComponent = (props: any) => any;
 type Loader = () => Promise<{ default: AnyComponent }>;
-const templates = import.meta.glob(['../templates/*.astro', '!../templates/{Home,Doctor,Condition,Book,MyBooking,NotFound,ClockData}.astro']) as Record<string, Loader>;
 const devPages = (import.meta.env.DEV ? import.meta.glob('../dev/*.astro') : {}) as Record<string, Loader>;
 
 let Component: AnyComponent | null = null;
@@ -37,9 +27,6 @@ if (route.kind === 'dev' && import.meta.env.DEV) {
     return Astro.redirect(back.startsWith('/') && !back.startsWith('//') ? back : '/_review', 303);
   }
   const load = devPages[`../dev/${route.name}.astro`];
-  if (load) Component = (await load()).default;
-} else if (route.kind === 'page' && !reason) {
-  const load = templates[`../templates/${TEMPLATE_FILES[route.template]}.astro`];
   if (load) Component = (await load()).default;
 }
 

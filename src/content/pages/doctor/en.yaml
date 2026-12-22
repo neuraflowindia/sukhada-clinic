@@ -3,7 +3,8 @@
 # without a group here has no page yet (the address shows the not-found page).
 # Names, fees, years, colleges and numbers come from practice.yaml, never typed here. Words both pages share stay in
 # home/en.yaml (role, seal, reviews, questions) and in words/en.yaml.
-# The doctor's own words (`words`) are invented until he approves or replaces them (invented-details list).
+# The doctors' own words (`words`, and `head.card`, which only Dr. Meera's desk carries) are invented until each of them
+# approves or replaces them (invented-details list).
 
 physician:
   meta:
@@ -16,6 +17,9 @@ physician:
     degree: "{degree}, {college}"
     fee: "{fee} at the clinic"
     videoFee: "{fee} by video"
+    # the week strip in Hinglish and Hindi writes these before the hours; in English the sun, the moon and "pm" say it
+    morning: "Morning"
+    evening: "Evening"
     # the picture's description for screen readers
     picture: "A consulting desk by a window, with a nameplate, a stethoscope, a blood-sugar meter, a pad and a pen."
     # the week strip's accessible name
@@ -52,4 +56,61 @@ physician:
     count: "{reviewCount} reviews of {clinic} on Google"
   visit:
     title: "See {physician}"
+    find: "How to find us"
+
+gynaecologist:
+  meta:
+    title: "{gynaecologist.full} · Obstetrician and gynaecologist in {area}, {city}"
+    description: "{gynaecologist.full} sees women and girls, married or not, for periods, pregnancy, PCOS, contraception and menopause in {area}, {city}. See the week’s timings, qualifications and fees, and book a visit."
+  head:
+    # {years} = this year less inPracticeSince
+    years: "{years} years in practice"
+    # {degree} = home doctors.degree.<role>, {college} = the last degree's collegeShort
+    degree: "{degree}, {college}"
+    # her page only: the third fact (172 px at most on a 1,210 px laptop, so the facts keep to one line each)
+    attendant: "Woman attendant"
+    # her page only, while the switch `deliveries` is on; the hospital as in content/questions (`deliveries`)
+    deliveries: "Deliveries at Saanvi Maternity Hospital"
+    fee: "{fee} at the clinic"
+    videoFee: "{fee} by video"
+    # the week strip in Hinglish and Hindi writes these before the hours; in English the sun, the moon and "pm" say it
+    morning: "Morning"
+    evening: "Evening"
+    # her page only: the words on the folded card on her desk (her own sentence from Home, its first half); two short lines
+    card: "Ask me anything."
+    # the picture's description for screen readers; it says the card's words, which are hidden from them on the picture
+    picture: "A consulting desk by a curtained window, with a nameplate, a small vase of white flowers, a pregnancy date wheel, a porcelain model of the womb, a hand-held heartbeat listener, and a folded card that says: Ask me anything."
+    # the week strip's accessible name
+    week: "{gynaecologist}’s timings for the next seven days"
+    # the strip's own name, on the page
+    hours: "{gynaecologist}’s hours"
+  care:
+    title: "What {gynaecologist} *helps* with"
+    # the list's accessible name (a pregnancy is not a health problem)
+    list: "Reasons to see her"
+  record:
+    title: "*Experience* and qualifications"
+    since: "Since {year}"
+    span: "{from}–{to}"
+    registered: "Registered with the {council}"
+    number: "Registration no. {registration}"
+    check: "Check it on the National Medical Commission’s register"
+    member: "Member of"
+    # the frames' names on the wall, by the ids in practice.yaml. One line each for `ficog`: its college takes three
+    wall: "Certificates"
+    frames:
+      mbbs: "MBBS"
+      ms: "MS Obs & Gynae"
+      gdm: "Diabetes in pregnancy"
+      ficog: "Fellowship"
+      registration: "Medical council registration"
+    open: "See {name}"
+  words:
+    # the heading of the section, in the doctor's own voice (the page adds the quotation marks)
+    title: "Start wherever it is *easiest*. The rest can come when you are ready."
+    note: "You may come for a pregnancy, a late period, or something you have never said aloud. We sit and talk first, and nothing you tell me needs an excuse. I examine you only if it is needed, only once you say yes, and always with a woman attendant in the room. You decide who sits with you. Before you go, I write down what I found and what comes next."
+  reviews:
+    count: "{reviewCount} reviews of {clinic} on Google"
+  visit:
+    title: "See {gynaecologist}"
     find: "How to find us"

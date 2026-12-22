@@ -1,0 +1,111 @@
+# Visit us (T6, /visit), Hinglish. Same keys as en.yaml, which says what is not here and why.
+# The Hindi `driver` steps are for an auto driver and stay in Hindi letters; the Roman ones are the same as in English.
+
+meta:
+  title: "Pata, timings aur fees · {clinic}, {area}, {city}"
+  description: "{area}, {city} mein {clinic} kaise pahunchein: Patrakarpuram chaurahe se raasta, ramp aur lift, timings, fees, kya saath laayein aur humse kaise poochhein."
+
+head:
+  title: "Hamara clinic, *{area}* mein"
+  today: "Aaj ke doctors"
+  field:
+    physician: "Physician aur diabetes"
+    gynaecologist: "Mahilaon ki sehat"
+  toTimings: "Is hafte ki timings"
+  toFees: "Fees"
+
+map:
+  crossing: "Patrakarpuram chauraha"
+  turn: "Do galiyan chhod kar daayein"
+  gate: "Paidal 7 minute"
+  road: "Husariya chaurahe ki taraf"
+  park: "Park"
+  alt: "{clinic} ke raaste ka map: Patrakarpuram chaurahe se Husariya ki taraf, teesri gali mein baayein, phir daayein, phir baayein; do galiyan chhod kar, park ke baad daayein, phir baayein gate tak. Paidal 7 minute."
+
+driver:
+  label: "Yeh driver ko dikhayein"
+  step1: "पत्रकारपुरम चौराहे से हुसड़िया की तरफ़, तीसरी गली में बाएँ। फिर दाएँ, फिर बाएँ।"
+  step2: "दो गलियाँ छोड़कर, पार्क के बाद दाएँ मुड़ें।"
+  step3: "आगे बाएँ, नीला साइनबोर्ड: सुखदा क्लिनिक।"
+  roman1: "Patrakarpuram chaurahe se Husariya ki taraf, teesri gali mein baayein. Phir daayein, phir baayein."
+  roman2: "Do galiyan chhod kar, park ke baad daayein mudein."
+  roman3: "Aage baayein, neela signboard: Sukhada Clinic."
+  send: "WhatsApp par raasta bhejein"
+  message: "{clinic}, {address}. Phone {phone}."
+
+way:
+  title: "*Gate* se neele darwaze tak"
+  picture: "Clinic ka porcelain model: neela signboard jis par naam likha hai, gate par ek auto, chemist ka counter, lift tak ramp, aur pehli manzil par neela darwaza."
+  pictureNoChemist: "Clinic ka porcelain model: neela signboard jis par naam likha hai, gate par ek auto, lift tak ramp, aur pehli manzil par neela darwaza."
+  gate:
+    name: "Gate"
+    text: "Neela signboard dekhiye. Auto yahin rukte hain, aur {parkingSpaces} gaadiyon ki parking hai."
+    chemist: "Chemist ka counter bhi yahin hai."
+  lift:
+    name: "Ramp aur lift"
+    text: "Ek bhi seedhi nahi chadhni."
+    wheelchair: "Wheelchair gate par rakhi hai, bas maang lein."
+  door:
+    name: "Pehli manzil, neela darwaza"
+    text: "Please {arriveEarlyMinutes} minute pehle aayein aur desk par apna naam batayein."
+
+week:
+  come: "Appointment lein, ya doctor ke time par seedhe aa jaayein. Appointment wale pehle andar jaate hain."
+  unwell: "Clinic band hai aur tabiyat theek nahi?"
+  unwellLink: "Dekhein kya karna hai"
+
+fees:
+  title: "Fees aur *payment*"
+  atClinic: "Clinic par"
+  followUp: "{followUpDays} din ke andar follow-up, clinic par ya video par"
+  followUpClinic: "{followUpDays} din ke andar follow-up"
+  noFee: "Koi fees nahi"
+  byVideo: "Video par"
+  payName: "Payment kaise karein"
+  payClinic: "Clinic par: dikhane ke baad, cash, UPI ya card se."
+  payVideo: "Video par: call se pehle, UPI se. Appointment lene par hum poori jaankari bhejte hain."
+  testsName: "Test"
+  tests: "Test ke paise alag hain, aur har test se pehle hum daam bata dete hain."
+  insuranceName: "Insurance"
+  insurance: "Payment aap karte hain, aur claim ke liye hum receipt aur parcha dete hain."
+  packages: "Check-up packages aur daam"
+
+video:
+  title: "*Video* appointment kab kaafi ho sakta hai"
+  byVideo: "Video par"
+  followUp: "Follow-up"
+  reports: "Apni reports par baat"
+  after: "Dikhane ke baad ka koi sawaal"
+  atClinic: "Clinic par"
+  examine: "Jab doctor ko jaanch karni ho"
+  pregnancy: "Pregnancy ka pehla check-up"
+  how: "Hum link bhejte hain. Tay time par kholein, doctor phone par saamne honge."
+  danger: "Seene mein dard, saans lene mein takleef ya pregnancy mein bleeding ho, toh video ka intezaar na karein, {emergency} ya {ambulance} par call karein."
+  only: "Video appointment sirf {doctor} ke saath hota hai."
+
+bring:
+  title: "Kya *saath* laayein"
+  picture: "Sunehri clip mein lagi purani reports, dawai ke patte aur sheeshi, pencil ke saath chhoti diary, aur pregnancy file."
+  pictureNoPregnancy: "Sunehri clip mein lagi purani reports, dawai ke patte aur sheeshi, aur pencil ke saath chhoti diary."
+  reports: "Purani reports aur parche"
+  medicines: "Jo bhi dawai lete hain, uska patta ya sheeshi"
+  diary: "Sugar ya BP ki diary, agar rakhte hain"
+  pregnancy: "Pregnancy file, agar aap pregnant hain"
+  eat: "Khaana kha kar aayein aur dawaiyan roz ki tarah lein, jab tak humne mana na kiya ho."
+  family: "Aap chahein toh parivaar se koi saath andar baith sakta hai."
+  under18: "18 saal se kam? Please maata-pita ya guardian ke saath aayein."
+
+contact:
+  title: "Humse *baat* karein"
+  email: "Email"
+  replyOpen: "Hum clinic ke samay mein jawab dete hain, aksar usi din."
+  start: "WhatsApp par poochhein"
+  startEmail: "Email par poochhein"
+  onlyHere: "Apni reports sirf isi number par bhejein."
+  doctor: "Mujhe kis doctor ko dikhana chahiye?"
+  report: "Dikhane se pehle report bhejni hai"
+  after: "Dikhane ke baad ek sawaal hai"
+  doctorText: "Namaste. Mujhe kis doctor ko dikhana chahiye? Takleef yeh hai: "
+  reportText: "Namaste. Mujhe doctor ko dikhane se pehle apni report bhejni hai. Mera naam aur umar: "
+  afterText: "Namaste. Doctor ko dikhane ke baad mera ek sawaal hai. Mera naam: "
+  emailSubject: "{clinic} ke liye ek sawaal"

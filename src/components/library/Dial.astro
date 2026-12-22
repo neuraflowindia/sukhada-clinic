@@ -1,0 +1,24 @@
+---
+/* Dial — a sentence in which every emergency number can be tapped: 112, 108 and the free ambulance for pregnant women become
+   call links, never split from the word before them. Callers: ArticleEnd, FigureFastingDay.
+   Props: site · text (the words, placeholders already filled) */
+import type { SiteState } from '../../lib/site-state.ts';
+import { telHref } from '../../lib/switches.ts';
+
+interface Props {
+  site: SiteState;
+  text: string;
+}
+const { site, text } = Astro.props;
+const e = site.practice.emergency;
+const numbers = [e.general, e.ambulance, e.pregnancyTransport];
+const parts = text.split(new RegExp(`\\b(${numbers.join('|')})\\b`));
+---
+{parts.map((x) => (numbers.includes(x) ? <a class="dial" href={telHref(site, x)}>{x}</a> : x))}
+
+<style>
+  .dial { position: relative; color: inherit; font-weight: 700; white-space: nowrap; text-decoration: underline 1.5px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); border-radius: 3px; }
+  .dial::after { content: ''; position: absolute; inset: -11px -8px; }
+  @media (hover: hover) and (pointer: fine) { .dial:hover { text-decoration-color: currentColor; } }
+  .dial:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+</style>

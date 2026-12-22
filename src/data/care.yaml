@@ -1,6 +1,6 @@
 # The two doors (condition pages) and their 19 problems (website plan §1.3, §1.4, §3.5, §3.6; site map §2; chunk 05 §6.2, D-043).
-# A door has a page once its words are in content/pages/condition (lib/problems.ts, lib/open-page.ts). The first door's nine
-# problems stand in its page's order (chunk 08 §4) and carry Home's everyday names in the menu.
+# A door has a page once its words are in content/pages/condition (lib/problems.ts, lib/open-page.ts). Each door's problems
+# stand in its page's order (chunk 08 §4, chunk 16) and carry Home's everyday names in the menu.
 # Menus, tiles, the "You are here" line, routes and the finder read this file. D-064 (chunk 06): a problem is a section of its
 # door's page, not a page of its own; its address is the door's path with "#<id>".
 #   title / menu  a door's full name / its short name for menus and the figure's heading rows (D-072)
@@ -15,7 +15,7 @@
 #   listed:   false keeps a page out of menus and tiles (reached only by its quiet links)
 # The switch key of each page is `care.<id>`. "Care we share" (/care-we-share) was retired on 16 Dec 2026 (D-043);
 # its five pages are filed under a door each: Thyroid under Internal medicine; Sugar or BP in pregnancy, PCOS,
-# Trying for a baby and Menopause under Women's health. Hinglish and Hindi titles wait for the native reader.
+# Trying for a baby and Menopause under Women's health. Hindi titles use the spoken word (22 Dec 2026): इन्फ़ेक्शन, प्रेगनेंसी, फ़ैमिली प्लानिंग, माँ बनने की कोशिश, मिसकैरेज.
 
 doors:
   - id: general
@@ -59,7 +59,7 @@ pages:
     lead: physician
     plates: [lungs]
     variant: standard
-    title: { en: "Fever and infections", hinglish: "Bukhaar aur infection", hi: "बुख़ार और संक्रमण" }
+    title: { en: "Fever and infections", hinglish: "Bukhaar aur infection", hi: "बुख़ार और इन्फ़ेक्शन" }
     menu: { en: "Fever", hinglish: "Bukhaar", hi: "बुख़ार" }
   - id: cough-and-breathing
     door: general
@@ -96,13 +96,6 @@ pages:
     variant: standard
     title: { en: "Care for older parents", hinglish: "Bade-buzurgon ki care", hi: "बुज़ुर्ग माता-पिता की देखभाल" }
     menu: { en: "An older parent’s check-up", hinglish: "Bade-buzurgon ka check-up", hi: "बुज़ुर्ग माता-पिता का चेक-अप" }
-  - id: pregnancy
-    door: women
-    lead: gynaecologist
-    plates: [pregnancy]
-    variant: standard
-    title: { en: "Pregnancy care", hinglish: "Pregnancy ki care", hi: "गर्भावस्था की देखभाल" }
-    menu: { en: "Pregnancy care", hinglish: "Pregnancy care", hi: "गर्भावस्था" }
   - id: periods
     door: women
     lead: gynaecologist
@@ -110,43 +103,6 @@ pages:
     variant: standard
     title: { en: "Period problems", hinglish: "Periods ki takleef", hi: "पीरियड्स की तकलीफ़" }
     menu: { en: "Periods", hinglish: "Periods", hi: "पीरियड्स" }
-  - id: contraception
-    door: women
-    lead: gynaecologist
-    plates: [uterus]
-    variant: standard
-    title: { en: "Contraception and family planning", hinglish: "Contraception aur family planning", hi: "गर्भनिरोध और परिवार नियोजन" }
-    menu: { en: "Family planning", hinglish: "Family planning", hi: "परिवार नियोजन" }
-  - id: screening
-    door: women
-    lead: gynaecologist
-    plates: [uterus]
-    variant: standard
-    title: { en: "Screening and prevention", hinglish: "Screening aur bachaav", hi: "जाँच और बचाव" }
-    menu: { en: "Screening", hinglish: "Screening", hi: "जाँच और बचाव" }
-  - id: infections-and-discharge
-    door: women
-    lead: gynaecologist
-    plates: []
-    variant: standard
-    title: { en: "Infections and discharge", hinglish: "Infection aur white discharge", hi: "संक्रमण और सफ़ेद पानी" }
-    menu: { en: "Infections and discharge", hinglish: "Infection aur discharge", hi: "संक्रमण और सफ़ेद पानी" }
-  - id: pregnancy-loss
-    door: women
-    lead: gynaecologist
-    plates: []
-    variant: quiet
-    listed: false
-    title: { en: "After a pregnancy loss", hinglish: "Pregnancy loss ke baad", hi: "गर्भ खोने के बाद" }
-    menu: { en: "After a pregnancy loss", hinglish: "Pregnancy loss ke baad", hi: "गर्भ खोने के बाद" }
-  - id: pregnancy-with-diabetes-or-bp
-    door: women
-    lead: gynaecologist
-    with: physician
-    plates: [pregnancy, pancreas]
-    variant: twoDoctor
-    title: { en: "Pregnancy with diabetes or high BP", hinglish: "Pregnancy mein sugar ya high BP", hi: "गर्भावस्था में शुगर या हाई बीपी" }
-    menu: { en: "Sugar or BP in pregnancy", hinglish: "Pregnancy mein sugar ya BP", hi: "गर्भावस्था में शुगर या बीपी" }
   - id: pcos
     door: women
     lead: gynaecologist
@@ -155,14 +111,50 @@ pages:
     variant: twoDoctor
     title: { en: "PCOS", hinglish: "PCOS", hi: "पीसीओएस" }
     menu: { en: "PCOS", hinglish: "PCOS", hi: "पीसीओएस" }
+  - id: infections-and-discharge
+    door: women
+    lead: gynaecologist
+    plates: []
+    variant: standard
+    title: { en: "Infections and discharge", hinglish: "Infection aur safed paani", hi: "इन्फ़ेक्शन और सफ़ेद पानी" }
+    menu: { en: "White discharge", hinglish: "Safed paani", hi: "सफ़ेद पानी" }
   - id: trying-for-a-baby
     door: women
     lead: gynaecologist
     with: physician
     plates: [uterus, stethoscope]
     variant: twoDoctor
-    title: { en: "Trying for a baby", hinglish: "Baby plan kar rahe hain", hi: "बच्चे की प्लानिंग" }
-    menu: { en: "Trying for a baby", hinglish: "Baby plan kar rahe hain", hi: "बच्चे की प्लानिंग" }
+    title: { en: "Trying for a baby", hinglish: "Maa banne ki koshish", hi: "माँ बनने की कोशिश" }
+    menu: { en: "Trying for a baby", hinglish: "Maa banne ki koshish", hi: "माँ बनने की कोशिश" }
+  - id: pregnancy
+    door: women
+    lead: gynaecologist
+    plates: [pregnancy]
+    variant: standard
+    title: { en: "Pregnancy care", hinglish: "Pregnancy ki care", hi: "प्रेगनेंसी की देखभाल" }
+    menu: { en: "Pregnancy", hinglish: "Pregnancy", hi: "प्रेगनेंसी" }
+  - id: pregnancy-with-diabetes-or-bp
+    door: women
+    lead: gynaecologist
+    with: physician
+    plates: [pregnancy, pancreas]
+    variant: twoDoctor
+    title: { en: "Pregnancy with diabetes or high BP", hinglish: "Pregnancy mein sugar ya high BP", hi: "प्रेगनेंसी में शुगर या हाई बीपी" }
+    menu: { en: "Sugar or BP in pregnancy", hinglish: "Pregnancy mein sugar ya BP", hi: "प्रेगनेंसी में शुगर या बीपी" }
+  - id: contraception
+    door: women
+    lead: gynaecologist
+    plates: [uterus]
+    variant: standard
+    title: { en: "Contraception and family planning", hinglish: "Contraception aur family planning", hi: "फ़ैमिली प्लानिंग" }
+    menu: { en: "Family planning", hinglish: "Family planning", hi: "फ़ैमिली प्लानिंग" }
+  - id: screening
+    door: women
+    lead: gynaecologist
+    plates: [uterus]
+    variant: standard
+    title: { en: "Screening and prevention", hinglish: "Screening aur bachaav", hi: "जाँच और बचाव" }
+    menu: { en: "Tests to stay well", hinglish: "Sehat ke liye jaanch", hi: "सेहत के लिए जाँच" }
   - id: menopause
     door: women
     lead: gynaecologist
@@ -171,3 +163,11 @@ pages:
     variant: twoDoctor
     title: { en: "Menopause and midlife health", hinglish: "Menopause aur 45 ke baad ki sehat", hi: "मेनोपॉज़ और 45 के बाद की सेहत" }
     menu: { en: "Menopause", hinglish: "Menopause", hi: "मेनोपॉज़" }
+  - id: pregnancy-loss
+    door: women
+    lead: gynaecologist
+    plates: []
+    variant: quiet
+    listed: false
+    title: { en: "After a pregnancy loss", hinglish: "Pregnancy loss ke baad", hi: "मिसकैरेज के बाद" }
+    menu: { en: "After a pregnancy loss", hinglish: "Pregnancy loss ke baad", hi: "मिसकैरेज के बाद" }

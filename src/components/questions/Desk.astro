@@ -1,0 +1,221 @@
+---
+/* Desk — the page's first section: the reception's book, open on the counter (chunk 12 plan §4.1 to §4.4, §8).
+   The heading stands between an ivory telephone, which calls the clinic, and a brass bell, which puts the cursor in the box:
+   the two ends of a counter. Before them lies the open book: on its left page you say what you want to know, or choose one
+   of nine subjects; on its right page the answer stands. The fold is light only, never a line.
+   Laptops: the two pages side by side, the first subject with its first answer open. Phones and tablets: the box on its own
+   sheet, and below it either the answers or the nine subjects, closed; going down the page the box stays at the top of the
+   screen, without its label. The telephone is left out on phones, whose bar below has Call already.
+
+   Timeline A, on arrival, once (every word is readable from the first frame): the telephone is set down (0 ms, 560) → the bell
+   (140 ms, 560, a small tilt that settles) → the shade in the fold eases, as a book falls open (120 ms, 700) → one glint over the bell
+   (900 ms, 700). Timeline D, the bell pressed: its button dips 2 px and returns, one ring of light opens. At rest the window's
+   light passes over the bell every 12 s, only on the screen (is-live). Lite tier: no rest movement. Reduced motion:
+   everything in its place at once. Pictures: src/assets/reception/. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { askGroups, askProblems, findLists, lossSection } from './book.ts';
+import { numberLinks } from './numbers.ts';
+import { telHref } from '../../lib/switches.ts';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import Icon from '../ui/Icon.astro';
+import AskBox from './AskBox.astro';
+import Found from './Found.astro';
+import SubjectList from './SubjectList.astro';
+import Subjects from './Subjects.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const groups = askGroups(site), problems = askProblems(site), numbers = numberLinks(site);
+const title = site.rich('home:questions.title');
+const bell = pictureSet('reception', 'bell'), phone = pictureSet('reception', 'telephone');
+const bellSizes = '(max-width: 720px) 112px, (max-width: 1599px) 150px, 190px', phoneSizes = '(max-width: 1099px) 170px, (max-width: 1599px) 210px, 270px';
+---
+<section class="va-section band--porcelain qd" aria-labelledby="qd-title" data-ask>
+  <div class="qd-in">
+    <nav class="qd-crumb" aria-label={site.t('nav.youAreHere')}><a href={site.routes.path('home', site.lang)}><Icon name="arrow-left" size="sm" />{site.t('nav.home')}</a></nav>
+
+    <div class="qd-counter" data-ask-counter>
+      <h1 class="qd-title" id="qd-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
+      <span class="qd-thing qd-phone">
+        <picture>
+          <source type="image/avif" srcset={srcset(phone, 'avif')} sizes={phoneSizes} media="(min-width: 721px)" />
+          <source type="image/webp" srcset={srcset(phone, 'webp')} sizes={phoneSizes} media="(min-width: 721px)" />
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width={phone.w} height={phone.h} alt="" decoding="async" />
+        </picture>
+        {site.switches.call && <a class="qd-hit" href={telHref(site)} aria-label={site.t('actions.callClinic')}></a>}
+      </span>
+      <span class="qd-thing qd-bell">
+        <picture>
+          <source type="image/avif" srcset={srcset(bell, 'avif')} sizes={bellSizes} />
+          <img src={fallbackSrc(bell)} srcset={srcset(bell, 'webp')} sizes={bellSizes} width={bell.w} height={bell.h} alt="" fetchpriority="high" decoding="async" />
+        </picture>
+        <span class="qd-glint" aria-hidden="true"></span>
+        <span class="qd-ring" aria-hidden="true"></span>
+        <button type="button" class="qd-hit" tabindex="-1" aria-label={site.t('ask:box.bell')} data-ask-bell></button>
+      </span>
+    </div>
+
+    <div class="qd-book" data-ask-book>
+      <span class="qd-top" data-ask-top aria-hidden="true"></span>
+      <div class="qd-left" data-ask-left>
+        <div class="qd-page">
+          <AskBox site={site} />
+          <nav class="qd-index" aria-label={site.t('ask:groups.label')}><SubjectList site={site} groups={groups} /></nav>
+        </div>
+      </div>
+      <div class="qd-right" data-ask-right>
+        <Found site={site} problems={problems} lists={findLists(site)} loss={lossSection(site)} numbers={numbers} />
+        <Subjects site={site} groups={groups} numbers={numbers} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { ready, $$ } from '../../scripts/env';
+  import { setupAsk } from './questions';
+  ready(() => $$('[data-ask]').forEach(setupAsk));
+</script>
+
+<style>
+  .qd { --side: 20px; --bell: 112px; --phone: 0px; position: relative; padding: 0 0 calc(var(--section-pad) * 0.78); overflow: clip; }   /* with the card's own (AskUs.astro) about 120 px from the book to the card */
+  @media (max-width: 389px) { .qd { --side: 16px; } }
+  @media (min-width: 721px) { .qd { --side: 48px; --bell: 140px; --phone: 170px; } }
+  @media (min-width: 1100px) { .qd { --bell: 150px; --phone: 212px; } }
+  @media (min-width: 1600px) { .qd { --bell: 190px; --phone: 270px; } }
+  /* the window's light on the counter, behind the things; no small words lie on it */
+  .qd::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(52vw 300px at 24% 130px, #FFFDF8 0%, rgb(255 253 248 / 0) 72%), radial-gradient(64vw 340px at 80% 210px, rgb(228 208 190 / 0.44) 0%, rgb(228 208 190 / 0) 74%), radial-gradient(60vw 320px at 12% 260px, rgb(214 224 240 / 0.55) 0%, rgb(214 224 240 / 0) 72%); }
+  :global([data-theme="night"]) .qd::before { background: radial-gradient(48vw 320px at 82% 150px, rgb(240 190 150 / 0.15) 0%, rgb(240 190 150 / 0) 72%), radial-gradient(60vw 380px at 16% 210px, rgb(111 139 216 / 0.16) 0%, rgb(111 139 216 / 0) 74%); }
+  /* the book's paper. At night its pages are a step lighter than the room, with a pale rim, and what lies on them follows */
+  .qd { --page: var(--paper); --page-face: var(--card-face); --page-sh: var(--sh-card); }
+  :global([data-theme="night"]) .qd { --page: #273253; --page-face: linear-gradient(180deg, #2F3B61 0%, #273253 100%);
+    --page-sh: inset 0 1px 0 rgb(222 230 255 / 0.34), inset 0 0 0 1px rgb(196 210 250 / 0.20), 0 1px 2px rgb(0 0 0 / 0.5), 0 22px 44px -18px rgb(0 0 0 / 0.7);
+    --ink-soft: #C3CDDA; --divider: rgb(196 210 250 / 0.20); --vein: #B4C5F2; --vein-tint: #41518A; --card-face: linear-gradient(180deg, #3A4877 0%, #323F6B 100%); }
+  .qd-in { position: relative; isolation: isolate; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
+
+  .qd-crumb { font-size: var(--fs-small); font-weight: 600; line-height: 1.3; }
+  .qd-crumb a { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--ink-soft); text-decoration: none; }
+  .qd-crumb a::after { content: ''; position: absolute; inset: -2px -8px; }
+  .qd-crumb a:is(:hover, :focus-visible) { color: var(--vein); }
+
+  /* ---------- the counter ---------- */
+  .qd-counter { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; margin-bottom: -10px; pointer-events: none; }
+  .qd-title { grid-area: 1 / 1; margin: 0; padding-bottom: 14px; font-family: var(--font-display); font-weight: var(--wght-display); font-size: calc(var(--fs-display) * 1.12); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .qd-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.3; letter-spacing: 0; }
+  .qd-thing { position: relative; display: block; align-self: end; transform-origin: 50% 100%; }
+  .qd-thing picture, .qd-thing img { display: block; }
+  .qd-thing img { width: 100%; height: auto; filter: var(--qd-lamp, none); }
+  :global([data-theme="night"]) .qd { --qd-lamp: brightness(0.8) saturate(1.06) sepia(0.08) drop-shadow(0 -0.8px 0.5px rgb(186 202 246 / 0.5)); }
+  .qd-bell { width: var(--bell); }
+  .qd-phone { display: none; width: var(--phone); }
+  /* what it stands on: a dark contact and a soft fall to the lower right */
+  .qd-thing::before { content: ''; position: absolute; z-index: -1; left: 2%; right: -7%; bottom: -5%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgb(24 30 56 / 0.44) 0%, rgb(24 30 56 / 0.20) 48%, rgb(24 30 56 / 0) 100%); }
+  :global([data-theme="night"]) .qd-thing::before { background: radial-gradient(closest-side, rgb(0 0 0 / 0.62) 0%, rgb(0 0 0 / 0.3) 50%, transparent 100%); }
+  .qd-hit { position: absolute; inset: 0 2% 0 2%; padding: 0; border: 0; border-radius: 40% 40% 24% 24%; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+  .qd-hit:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
+  :global(html:not([data-js="on"])) button.qd-hit { display: none; }
+  .qd-thing picture { transition: translate 260ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .qd-thing:has(.qd-hit:hover) picture { translate: 0 -3px; } }
+  .qd-thing:has(.qd-hit:active) picture { translate: 0 1px; transition-duration: 90ms; }
+
+  /* light on the bell: a glint across the dome, and the ring of light when it is pressed */
+  .qd-glint { position: absolute; inset: 14% 6% 12%; opacity: 0; mix-blend-mode: soft-light; pointer-events: none; -webkit-mask-image: radial-gradient(52% 74% at 50% 72%, #000 62%, transparent 86%); mask-image: radial-gradient(52% 74% at 50% 72%, #000 62%, transparent 86%);
+    background: linear-gradient(108deg, transparent 34%, rgb(255 252 240 / 0.95) 46%, rgb(255 252 240 / 0.3) 52%, rgb(255 252 240 / 0.85) 58%, transparent 68%); }
+  .qd-ring { position: absolute; left: 50%; top: 20%; width: 60%; aspect-ratio: 1; margin: -30% 0 0 -30%; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(closest-side, rgb(255 224 150 / 0) 58%, rgb(255 214 128 / 0.75) 80%, rgb(255 224 150 / 0) 100%); }
+
+  /* ---------- the book ---------- */
+  .qd-page { position: relative; }
+  .qd-index { display: none; }
+  .qd-top { position: absolute; top: var(--slip, 0px); left: 0; width: 1px; height: 1px; pointer-events: none; }
+  @media (max-width: 1099px) {
+    .qd-book { position: relative; display: flex; flex-direction: column; gap: 12px; }
+    .qd-left, .qd-right :global(.qf) { border-radius: var(--r-xl); background-color: var(--page); background-image: var(--page-face); box-shadow: var(--page-sh); }
+    @supports (corner-shape: squircle) { .qd-left, .qd-right :global(.qf) { corner-shape: squircle; border-radius: 44px; } }
+    .qd-right { min-width: 0; }
+    .qd-right :global(.qf) { padding: 20px 20px 14px; }
+    /* the box stays within reach: its label slips off the top (--slip, questions.ts) and a plain strip lies under it from edge to edge */
+    .qd-left { --stop: 0px; --stop-at: 0; position: sticky; z-index: 18; top: calc(var(--stop) - var(--slip, 0px)); padding: 20px; }
+    :global(html:not([data-js="on"])) .qd-left { display: none; }
+    .qd-left::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--side)) 8px; background: var(--page); opacity: 0; filter: drop-shadow(0 1px 1px rgb(13 21 38 / 0.14)) drop-shadow(1px 5px 7px rgb(30 43 82 / 0.10)); }
+    .qd-left { isolation: isolate; }
+    .qd-left[data-stuck], :global(html:has(.sf-head[data-phone="back"])) .qd-left[data-near] { background: none; box-shadow: none; }
+    .qd-left[data-stuck]::before, :global(html:has(.sf-head[data-phone="back"])) .qd-left[data-near]::before { opacity: 1; }
+    :global(html[data-motion="full"]) .qd-left { transition: top 220ms var(--ease-out); }
+    /* only answers while something is typed */
+    .qd-book[data-asking] :global(.qs) { display: none; }
+  }
+  @media (min-width: 721px) {
+    .qd-counter { grid-template-columns: var(--phone) minmax(0, 1fr) var(--bell); margin-bottom: -16px; }
+    .qd-phone { display: block; grid-area: 1 / 1; }
+    .qd-title { grid-area: 1 / 2; padding: 0 0 30px; font-size: var(--fs-display); text-align: center; }
+    .qd-bell { grid-area: 1 / 3; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .qd-left { --stop: calc(var(--header-h) - 14px); --stop-at: 58; padding: 28px 32px 24px; } .qd-right :global(.qf) { padding: 28px 32px 20px; } }
+  @media (max-width: 720px) { :global(html:has(.sf-head[data-phone="back"])) .qd-left { --stop: var(--header-h); } }
+
+  @media (min-width: 1100px) {
+    .qd-crumb { padding-top: 4px; margin-bottom: -2px; position: relative; z-index: 3; justify-self: start; width: max-content; }
+    /* both ends equally wide, so the heading stands over the middle of the book */
+    .qd-counter { grid-template-columns: var(--phone) minmax(0, 1fr) var(--phone); padding-inline: 28px; margin-bottom: -18px; }
+    .qd-bell { justify-self: end; }
+    .qd-title { padding-bottom: clamp(20px, 4vh, 44px); }
+    .qd-book { --left: 412px; position: relative; display: grid; grid-template-columns: var(--left) minmax(0, 1fr); align-items: stretch; border-radius: 18px; min-height: 560px;
+      background-color: var(--page); background-image: var(--page-face); box-shadow: var(--page-sh); }
+    /* two more leaves under the open ones (behind the book: .qd-in is their ground) */
+    .qd-book::before, .qd-book::after { content: ''; position: absolute; z-index: -1; height: 60px; border-radius: 0 0 18px 18px; background: linear-gradient(180deg, transparent, #F1ECE4 60%); box-shadow: 0 0 0 1px rgb(21 34 43 / 0.06), 0.5px 2px 2px -0.5px rgb(13 21 38 / 0.18), 5px 20px 30px -16px rgb(30 43 82 / 0.30); }
+    .qd-book::before { left: 5px; right: 5px; bottom: -6px; }
+    .qd-book::after { z-index: -2; left: 11px; right: 11px; bottom: -12px; }
+    :global([data-theme="night"]) .qd-book::before, :global([data-theme="night"]) .qd-book::after { background: linear-gradient(180deg, transparent, #3B4977 60%); box-shadow: inset 0 -1px 0 rgb(214 224 255 / 0.42), 0 0 0 1px rgb(196 210 250 / 0.16), 0 10px 24px -10px rgb(0 0 0 / 0.6); }
+    :global([data-theme="night"]) .qd-book::after { background: linear-gradient(180deg, transparent, #323F6B 60%); }
+    .qd-left { position: relative; padding: 44px 30px 32px 26px; }
+    .qd-page { position: sticky; top: calc(var(--header-h) + 24px); }
+    .qd-index { display: block; margin-top: 22px; }
+    .qd-left :global(.qa-f) { padding-inline: 4px; }
+    .qd-right { position: relative; min-width: 0; padding: 44px 48px 36px 52px; }
+    .qd-right :global(.va-q-a) { font-size: var(--fs-body); }
+    .qd-book[data-asking] :global(.qs) { display: none; }
+    /* another subject: a soft shade passes from the fold over the page */
+    .qd-right::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 46%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgb(66 52 40 / 0) 0%, rgb(66 52 40 / 0.13) 62%, rgb(66 52 40 / 0) 100%); }
+    .qd-right { overflow: clip; border-radius: 0 18px 18px 0; }
+    :global(html[data-motion="full"]) .qd-right:global(.is-turning)::after { animation: qd-turn 320ms var(--ease-out); }
+    /* the fold: a book's paper dips where it is sewn. Light and shade only */
+    .qd-left::after, .qd-right::before { content: ''; position: absolute; top: 0; bottom: 0; width: 76px; pointer-events: none; }
+    .qd-left::after { right: 0; background: linear-gradient(90deg, rgb(74 58 40 / 0) 0%, rgb(74 58 40 / 0.035) 46%, rgb(66 52 40 / 0.13) 88%, rgb(58 46 38 / 0.24) 100%); }
+    .qd-right::before { left: 0; background: linear-gradient(90deg, rgb(58 46 38 / 0.20) 0%, rgb(66 52 40 / 0.075) 14%, rgb(255 255 255 / 0.6) 34%, rgb(255 255 255 / 0) 78%); }
+    /* at night a clean, narrow fold: one shade on either side of it, and the light it catches */
+    :global([data-theme="night"]) .qd-left::after { width: 48px; background: linear-gradient(90deg, rgb(12 18 42 / 0) 0%, rgb(12 18 42 / 0.16) 55%, rgb(12 18 42 / 0.52) 100%); }
+    :global([data-theme="night"]) .qd-right::before { width: 48px; background: linear-gradient(90deg, rgb(12 18 42 / 0.42) 0%, rgb(12 18 42 / 0.08) 26%, rgb(208 220 255 / 0.13) 46%, rgb(208 220 255 / 0) 100%); }
+  }
+  @media (min-width: 1200px) { :global(html[data-text-size="large"]) .qd-book { --left: 440px; } }
+  @media (min-width: 1600px) {
+    .qd-book, :global(html[data-text-size="large"]) .qd-book { --left: 452px; min-height: 660px; }
+    .qd-left { padding: 52px 38px 40px 34px; }
+    .qd-right { padding: 52px 72px 44px 68px; }
+    .qd-crumb { margin-bottom: -4px; }
+  }
+  @media (min-width: 1100px) and (max-height: 760px) { .qd { --bell: 132px; --phone: 186px; } .qd-left { padding-top: 36px; } .qd-right { padding-top: 34px; } .qd-index { margin-top: 14px; } }
+
+  /* ---------- timeline A: plain CSS from the first painted frame ---------- */
+  @keyframes qd-set { from { opacity: 0; translate: 0 -30px; rotate: var(--tilt, 0deg); } 50% { opacity: 1; } 78% { rotate: calc(var(--tilt, 0deg) * -0.3); } }
+  @keyframes qd-under { from { opacity: 0; scale: 1.3; } }
+  @keyframes qd-fold { from { opacity: 0.15; transform: scaleX(1.7); } }
+  @keyframes qd-glint { 0% { opacity: 0; transform: translateX(-46%); } 25%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateX(46%); } }
+  @keyframes qd-pass { 0% { opacity: 0; transform: translateX(-46%); } 3%, 9% { opacity: 0.9; } 13%, 100% { opacity: 0; transform: translateX(46%); } }
+  @keyframes qd-turn { 0% { opacity: 1; transform: translateX(-30%); } 100% { opacity: 0; transform: translateX(150%); } }
+  @keyframes qd-dip { 0% { transform: none; } 32% { transform: translateY(2px); } 100% { transform: none; } }
+  @keyframes qd-out { 0% { opacity: 0.9; transform: scale(0.35); } 100% { opacity: 0; transform: scale(1.9); } }
+  :global(html[data-motion="full"]) .qd-phone { animation: qd-set 560ms var(--ease-out) backwards; }
+  :global(html[data-motion="full"]) .qd-bell { --tilt: 2.4deg; animation: qd-set 560ms var(--ease-out) 140ms backwards; }
+  :global(html[data-motion="full"]) .qd-bell .qd-glint { animation: qd-glint 700ms ease-in-out 900ms; }
+  :global(html[data-motion="full"]) .qd-left::after { transform-origin: 100% 50%; animation: qd-fold 700ms var(--ease-out) 120ms backwards; }
+  :global(html[data-motion="full"]) .qd-right::before { transform-origin: 0 50%; animation: qd-fold 700ms var(--ease-out) 120ms backwards; }
+  /* pressed, or the first answers of a search */
+  :global(html[data-motion="full"]) .qd-bell:global(.is-pressed) picture { animation: qd-dip 270ms var(--ease-out); }
+  :global(html[data-motion="full"]) .qd-bell:global(.is-pressed) .qd-ring { animation: qd-out 600ms var(--ease-out); }
+  :global(html[data-motion="full"]) .qd-bell:global(.is-answered) .qd-glint { animation: qd-glint 700ms ease-in-out; }
+  /* at rest */
+  :global(html[data-motion="full"]) .qd-counter:global(.is-live) .qd-bell:not(:global(.is-answered)) .qd-glint { animation: qd-pass 12s ease-in-out 6s infinite; }
+</style>

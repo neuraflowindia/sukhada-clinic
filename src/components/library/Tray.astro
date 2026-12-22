@@ -1,0 +1,32 @@
+---
+/* Tray — a shallow tinted tray lying on a figure's board; it holds a group of lines ("Gives iron", "Not true").
+   Every word on it is in full ink (9:1 or better by day, 8:1 at night).
+   Props:
+     tone   'sage' · 'honey' · 'slate' (cool grey; also for "not true": no red, nobody did anything wrong) · 'rose' · 'paper'
+     as     the element (default 'section'; give it a heading, or an aria-label) */
+interface Props {
+  tone?: 'sage' | 'honey' | 'slate' | 'rose' | 'paper';
+  as?: 'section' | 'div' | 'li';
+  class?: string;
+  [attr: string]: unknown;
+}
+const { tone = 'paper', as: Tag = 'section', class: cls, ...rest } = Astro.props;
+---
+<Tag class:list={['tray', `tray--${tone}`, cls]} {...rest}><slot /></Tag>
+
+<style is:global>
+  .tray { --tray-a: #FFFEFB; --tray-b: #F8F2E8; --tray-rim: rgb(255 255 255 / 0.95); --tray-lip: rgb(70 50 40 / 0.16);
+    position: relative; min-width: 0; padding: 18px 18px 20px; border-radius: 22px; color: var(--ink); background: linear-gradient(168deg, var(--tray-a), var(--tray-b));
+    box-shadow: inset 0 0 0 1px var(--tray-rim), inset 1px 3px 7px -3px var(--tray-lip), 0.25px 1px 1px rgb(13 21 38 / 0.16), 2px 8px 14px -7px rgb(60 40 50 / 0.26); }
+  .tray--sage { --tray-a: #EBF5EE; --tray-b: #DDEDE2; }
+  .tray--honey { --tray-a: #FCF3DB; --tray-b: #F6E6C0; }
+  .tray--slate { --tray-a: #EFEDF5; --tray-b: #E2DFEB; }
+  .tray--rose { --tray-a: #FBEBEC; --tray-b: #F5DADD; }
+  [data-theme="night"] .tray { --tray-a: #29315A; --tray-b: #232A4E; --tray-rim: rgb(255 255 255 / 0.07); --tray-lip: rgb(0 0 0 / 0.5);
+    box-shadow: inset 0 0 0 1px var(--tray-rim), inset 1px 3px 7px -3px var(--tray-lip), 0.25px 1px 0 rgb(0 0 0 / 0.5), 2px 9px 16px -7px rgb(0 0 0 / 0.6); }
+  [data-theme="night"] .tray--sage { --tray-a: #28443F; --tray-b: #203834; }
+  [data-theme="night"] .tray--honey { --tray-a: #534031; --tray-b: #443225; }
+  [data-theme="night"] .tray--slate { --tray-a: #3A3753; --tray-b: #302D47; }
+  [data-theme="night"] .tray--rose { --tray-a: #4C2E40; --tray-b: #402636; }
+  @media (min-width: 721px) { .tray { padding: 20px 24px 24px; border-radius: 24px; } @supports (corner-shape: squircle) { .tray { corner-shape: squircle; border-radius: 40px; } } }
+</style>

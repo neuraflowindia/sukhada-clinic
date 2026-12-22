@@ -1,20 +1,20 @@
 # हिंदी word list: plain spoken Hindi, not textbook Hindi; familiar English loanwords in Devanagari as people
 # say them (डॉक्टर, रिपोर्ट, बुक, कॉल, व्हाट्सऐप, बीपी, शुगर, चेक-अप), nukta forms (फ़, ज़, क़), always आप.
 # Keys are those of en.yaml; translations carry text only. Placeholders and *key word* markers as in English.
-# Times arrive already written as "सुबह 9:30 बजे" (src/lib/clock.ts). The test lines of chunk 03 plan §7
+# Times arrive already written as "सुबह 9:30 बजे", "शाम 6 बजे" (src/lib/clock.ts). The test lines of chunk 03 plan §7
 # are kept as written there; the native reader checks every line before launch (chunk 08).
 
 nav:
   ourDoctors: "हमारे डॉक्टर"
   checkUps: "चेक-अप"
   visitUs: "क्लिनिक आइए"
-  questions: "सवाल"
+  questions: "अक्सर पूछे जाने वाले सवाल"
   healthLibrary: "सेहत की जानकारी"
   emergencyPage: "इमरजेंसी में"
   home: "होम"
   menu: "मेन्यू"
   language: "भाषा"
-  skip: "सीधे मुख्य सामग्री पर जाएँ"
+  skip: "सीधे मुख्य हिस्से पर जाएँ"
   everythingDoctor: "{doctor} को क्या-क्या दिखाएँ"
   youAreHere: "आप यहाँ हैं"
   main: "मुख्य"
@@ -55,40 +55,48 @@ status:
   opensToday: "{time} खुलेगा"
   opensTomorrow: "कल {time} खुलेगा"
   opensOn: "{day} {time} खुलेगा"
-  rowOpen: "{doctor} · {time} तक खुला"
-  rowLater: "{doctor} · आज {time} से"
-  rowNext: "{doctor} · {opens}"
-  rowAway: "{doctor} · आज छुट्टी पर"
+  hereTill: "{time} तक हैं"
+  hereToday: "आज {time} से"
+  hereTomorrow: "कल {time} से"
+  hereOn: "{day} {time} से"
+  hereAway: "आज छुट्टी पर हैं"
+  row: "{doctor} · {when}"
+  line: "{doctor}: {when}"
   weekly: "{doctor}: {timings}"
-  atClinic: "क्लिनिक में: {timings}"
+  atClinic: "क्लिनिक पर: {timings}"
   dayClosed: "बंद"
   today: "आज"
   replyFrom: "हम {time} से जवाब देंगे"
   replyOn: "हम {day} को {time} से जवाब देंगे"
 
-# chunk 04, the phone action bar's status (one short line beside the dot; the full status is in the doctors'
-# week strips). {time} is the compact clock time: English and Hinglish "9 pm", "6 pm", "5:30 pm" (":00" dropped);
-# Hindi "9 बजे", "5:30 बजे" (no सुबह/शाम word). In `opensOn`, {time} has no am/pm ("9:30"; Hindi "9:30")
-# and {day} is `days.short.*`. Each fits about 135 px at 15 px on a 360 px phone (counts in
-# 0006-qa/2026-12-15-chunk-04/words-key-list.md).
+# The phone action bar's status. `open`, `opensToday`, `opensOn`: the clinic's, one short line beside the dot. The `here…`
+# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Meera" / "tomorrow 11 am"). {time} is compact (":00"
+# dropped): English "9 pm", "5:30 pm"; Hindi "शाम 6 बजे" and Hinglish "shaam 6 baje" for a start, "9 बजे" / "9 baje" for an
+# end. In `opensOn`, {time} is the bare "9:30" and {day} is `days.short.*`; in `hereOn`, {day} is the short name too.
+# Each fits about 135 px at 15 px on a 360 px phone.
 bar:
   open: "{time} तक खुला"
   opensToday: "{time} खुलेगा"
   opensOn: "{day} {time} से"
+  hereTill: "{time} तक हैं"
+  hereToday: "आज {time} से"
+  hereTomorrow: "कल {time} से"
+  hereOn: "{day} {time} से"
+  hereAway: "आज छुट्टी पर हैं"
 
 emergency:
   short: "इमरजेंसी? {emergency} पर कॉल करें"
   withAmbulance: "इमरजेंसी? {emergency} पर, या एम्बुलेंस के लिए {ambulance} पर कॉल करें"
   notService: "यह क्लिनिक इमरजेंसी सेवा नहीं है। इमरजेंसी में {emergency} पर, या एम्बुलेंस के लिए {ambulance} पर कॉल करें।"
   dangerHead: "तुरंत अस्पताल जाएँ"
-  # chunk 04, hero (phone): the red chip (see en.yaml)
-  chipLabel: "इमरजेंसी"
-  chip: "इमरजेंसी {emergency} · {ambulance}"
+  ask: "इमरजेंसी?"
+  callShort: "{emergency} पर कॉल करें"
+  ambulanceShort: "एम्बुलेंस {ambulance}"
 
 display:
   textSize: "अक्षरों का आकार"
   sound: "आवाज़"
-  textNormal: "सामान्य अक्षर"
+  textNormal: "नॉर्मल अक्षर"
   textLarge: "बड़े अक्षर"
 
 theme:
@@ -106,7 +114,7 @@ notice:
 
 whatsappMessage:
   question: "नमस्ते, मेरा एक सवाल है।"
-  bookWith: "नमस्ते, मुझे {doctor} के साथ अपॉइंटमेंट बुक करना है।"
+  bookWith: "नमस्ते, मुझे {doctor} से अपॉइंटमेंट लेना है।"
 
 # `{contactUs}` in Home's visit step 1 (booking off) and Home's `share.familyCall` (at the end, before "।").
 contactUs:
@@ -119,7 +127,7 @@ channels:
   both: "व्हाट्सऐप या फ़ोन पर"
   whatsapp: "व्हाट्सऐप पर"
   call: "फ़ोन पर"
-  none: "क्लिनिक में"
+  none: "क्लिनिक पर"
 
 messageChannels:
   whatsapp: "व्हाट्सऐप पर"
@@ -128,19 +136,19 @@ messageChannels:
   or: "या"
 
 fees:
-  perVisit: "विज़िट की फ़ीस {fee}"
+  perVisit: "अपॉइंटमेंट की फ़ीस {fee}"
   followUp: "{followUpDays} दिन के अंदर फ़ॉलो-अप की कोई फ़ीस नहीं"
   withDoctor: "{doctor} के यहाँ {fee}"
   followUpSentence: "{followUpDays} दिन के अंदर फ़ॉलो-अप की कोई फ़ीस नहीं।"
   pay: "यूपीआई, कार्ड या कैश से पेमेंट करें।"
-  payAtClinic: "डॉक्टर को दिखाने के बाद क्लिनिक पर पेमेंट करें: यूपीआई, कार्ड या कैश।"
+  payAtClinic: "दिखाने के बाद पेमेंट करें: कैश, यूपीआई या कार्ड।"
   shownWhenBooking: "बुक करते समय आपकी फ़ीस दिख जाती है, और आप हमसे {channels} पूछ सकते हैं।"
   askUs: "फ़ीस के बारे में हमसे {channels} पूछें।"
   receipts: "इंश्योरेंस क्लेम के लिए हम रसीद देते हैं।"
 
 video:
-  tag: "वीडियो विज़िट"
-  fees: "वीडियो विज़िट की फ़ीस {list} है।"
+  tag: "वीडियो अपॉइंटमेंट"
+  fees: "वीडियो अपॉइंटमेंट की फ़ीस {list} है।"
 
 doctor:
   registration: "{council} रजि. नं. {registration}"
@@ -197,7 +205,7 @@ rating:
   readOnGoogle: "गूगल पर हमारे रिव्यू पढ़ें"
 
 footer:
-  care: "देखभाल"
+  care: "इलाज"
   practice: "हमारा क्लिनिक"
   contact: "संपर्क करें"
   visitAndFees: "क्लिनिक का पता और फ़ीस"
@@ -205,16 +213,17 @@ footer:
   reviewsOnGoogle: "गूगल पर हमारे रिव्यू"
   registration: "{doctor}, {council} रजिस्ट्रेशन {registration}"
   scanLaw: "हम गर्भ में बच्चे का लिंग न जाँचते हैं, न बताते हैं। भारत में यह क़ानून के ख़िलाफ़ है।"
-  scanRegistration: "पीसी-पीएनडीटी एक्ट के तहत पंजीकृत: {pndt}"
+  scanRegistration: "पीसी-पीएनडीटी एक्ट में रजिस्टर्ड: {pndt}"
   since: "{clinic}, {area} · {since} से"
   copyright: "© {year} {clinic}"
-  privacy: "गोपनीयता"
-  terms: "उपयोग की शर्तें"
+  pictures: "तस्वीरें एआई (AI) से बनी हैं"
+  privacy: "प्राइवेसी"
+  terms: "इस्तेमाल की शर्तें"
   cancellations: "कैंसिलेशन और रिफ़ंड"
 
 notFound:
   title: "यह पेज नहीं मिला"
   everyday: "या चुनिए, आपको क्या तकलीफ़ है"
   bookingOff: "बुकिंग फ़ोन और व्हाट्सऐप पर होती है।"
-  careOff: "यह देखभाल आपको {door} पेज पर मिलेगी।"
+  careOff: "इसकी जानकारी {door} पेज पर मिलेगी।"
   home: "होम पर जाएँ"

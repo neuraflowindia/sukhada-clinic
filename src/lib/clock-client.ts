@@ -4,11 +4,12 @@
 
    Markup contract (the page renders these; see notes/lib.md):
      <script type="application/json" data-clock-input>…ClockPayload…</script>   (once per page, from site.clockPayload)
-     data-clock="topLine" | "heroLine" | "reply" | "row:physician" | "row:gynaecologist" | "weekly:<role>"
+     data-clock="topLine" | "heroLine" | "reply" | "row:<role>" | "when:<role>" (without the name) |
+                "line:<role>" (the top line of that doctor's pages) | "weekly:<role>"
        → textContent replaced; an element whose text becomes empty gets `hidden`
      data-clock-open                → set to "true" / "false" on every [data-clock] element and on <html>
-                                      (on a doctor's row: that doctor's own state)
-     data-clock-state               → on a doctor's row: open | later | away | next | none
+                                      (on a doctor's row, when or line: that doctor's own state)
+     data-clock-state               → on the same three: open | later | away | next | none
    Usage (from src/scripts/init.ts): import { startClock } from '../lib/clock-client.ts'; startClock(); */
 
 import { computeClock, fromIndiaLocal, type ClockInput, type ClockView } from './clock.ts';
@@ -26,6 +27,8 @@ function apply(view: ClockView, root: ParentNode): void {
     reply: view.reply,
   };
   for (const [role, text] of Object.entries(view.rows)) values[`row:${role}`] = text ?? '';
+  for (const [role, text] of Object.entries(view.when)) values[`when:${role}`] = text ?? '';
+  for (const [role, text] of Object.entries(view.lines)) values[`line:${role}`] = text ?? '';
   for (const [role, text] of Object.entries(view.weekly)) values[`weekly:${role}`] = text ?? '';
   /* each doctor's row carries that doctor's own state (fix round 1, A4/B1): data-clock-state = open | later | away |
      next | none, and data-clock-open follows the doctor, not the clinic, so a row's colour flips at its own minute */
@@ -35,8 +38,8 @@ function apply(view: ClockView, root: ParentNode): void {
     const text = values[key] ?? '';
     if (el.textContent !== text) el.textContent = text;
     el.hidden = text === '';
-    if (key.startsWith('row:')) {
-      const state = view.doctors[key.slice(4) as keyof typeof view.doctors]?.state ?? 'none';
+    if (/^(row|when|line):/.test(key)) {
+      const state = view.doctors[key.slice(key.indexOf(':') + 1) as keyof typeof view.doctors]?.state ?? 'none';
       if (el.dataset.clockState !== state) el.dataset.clockState = state;
       const open = String(view.live && state === 'open');
       if (el.dataset.clockOpen !== open) el.dataset.clockOpen = open;

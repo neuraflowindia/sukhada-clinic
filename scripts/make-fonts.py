@@ -26,3 +26,23 @@ for name in ('source-serif-4-roman-latin', 'source-serif-4-italic-latin', 'atkin
     out = os.path.join(FONTS, f'{name}-core.woff2')
     font.save(out)
     print(name, round(os.path.getsize(out) / 1024, 1), 'KB')
+
+# The figures of the emergency page's plates, for its Hindi page only: digits and the few signs that stand in Hindi headings,
+# held at weight 600 (about 3 KB; that page then never fetches the 38 KB roman cut above). Declared in
+# src/components/emergency/emergency.css as 'VA Plate', with the same characters as its unicode-range.
+from fontTools.varLib import instancer
+
+PLATE = [0x20, 0x21, 0x28, 0x29, 0x2C, 0x2D, 0x2E, 0x2F, *range(0x30, 0x3B), 0x3F, 0xA0, 0xB7, 0x2013, 0x2019]
+font = TTFont(os.path.join(FONTS, 'source-serif-4-roman-latin.woff2'))
+axes = {a.axisTag: a for a in font['fvar'].axes}
+font = instancer.instantiateVariableFont(font, {tag: 600 if tag == 'wght' else min(60, axes[tag].maxValue) for tag in axes})
+options = subset.Options()
+options.layout_features = ['kern', 'lnum', 'pnum', 'tnum']
+options.hinting = False
+cut = subset.Subsetter(options)
+cut.populate(unicodes=PLATE)
+cut.subset(font)
+font.flavor = 'woff2'
+out = os.path.join(FONTS, 'source-serif-4-plate.woff2')
+font.save(out)
+print('source-serif-4-plate', round(os.path.getsize(out) / 1024, 1), 'KB')

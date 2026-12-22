@@ -1,0 +1,231 @@
+---
+/* Our doctors, section 3 (chunk 10 plan §4.3, §6 timelines C and D): "Inside the clinic", the page's one signature.
+   The clinic as a small porcelain model in the evening, its roof lifted off. One room is lit; pressing another lights that one
+   and lets the first go dark, and beside the model stands what happens to you in that room.
+   One picture with every lamp on. Over it lie soft evening shades, one for each room, worked out from the picture so that they follow
+   the walls, let a little light through the doorways and leave each globe as pale glass (0006-qa, make-shades.py). Lighting a
+   room only takes its shade away: nothing else is drawn, loaded or moved.
+
+   Layout     laptops: the model left, the words right, centred on it · phones, tablets: the words directly under the heading, the
+              model under them, so that a pressed room and what happens there are in view together; the two arrows stand beside
+              the heading. The words of all five rooms keep the longest one's height: nothing below moves when they change
+   Pressing   the signs are the tabs (arrow keys move through them in the order of a visit); the whole room answers a press too.
+              Where the words have already gone under the page's top line, the page comes back to them by that much
+   No script  every lamp is on, and the five rooms stand under the model as a list
+   Timeline C, once, when 40% of the model is on the screen (the signs stand there from the start): the roof lifts off and fades (900 ms, once its pictures are in) → the lamps go on in the order of
+   a visit (from 260 ms, 90 apart) → four rooms sink into the evening, the view leans to the lit one (from 1,150 ms, 620).
+   Timeline D, per press: the new lamp on (260 ms), the old room dark (420), the words change (120 out, 260 in).
+   Rest: the lit lamp breathes, 6 s. Reduced motion, lighter tier: everything stands in its place; the light changes in a short fade.
+   Switches: `tour` off → this section is not drawn; one doctor shown → the other room stays dark, with no sign and no words;
+   `ultrasound` off, or Dr. Meera not shown → the tests are told without scans. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { shownRoles } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import LivingGround from '../parts/LivingGround.astro';
+import { fallbackSrc, pictureSet, srcset, type PictureSet } from '../art/plates.ts';
+import { photograph } from './photos.ts';
+import { MODEL, ROOMS, type Room } from './clinic-rooms.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const lang = site.lang;
+const title = site.rich('practice:rooms.title');
+const roles = shownRoles(site);
+const doctors = Object.fromEntries(site.practice.doctors.map((d) => [d.role, d.name.short[lang]])) as Record<Role, string>;
+const isDoctor = (id: Room): id is Role => id === 'physician' || id === 'gynaecologist';
+const scans = !!site.switches.ultrasound && roles.includes('gynaecologist');
+
+const open = ROOMS.filter((r) => !isDoctor(r.id) || roles.includes(r.id));
+const name = (id: Room) => site.t(`practice:rooms.${id}.name`);
+const at = (list: typeof ROOMS, i: number) => list[(i + list.length) % list.length]!.id;
+const rooms = open.map((r, i) => ({
+  ...r,
+  name: name(r.id),
+  sign: { ...r.sign, words: isDoctor(r.id) ? doctors[r.id] : name(r.id) },
+  promise: site.t(`practice:rooms.${r.id}.promise`),
+  happens: site.t(`practice:rooms.${r.id}.${r.id === 'tests' && !scans ? 'happensNoScan' : 'happens'}`),
+  photo: photograph('rooms', r.id),
+  next: at(open, i + 1),
+  back: at(open, i - 1),
+}));
+const first = rooms[0]!.id;
+/* a long short name ("Dr. Raghavendra") needs its neighbour's width on a phone: the sign between the two doctors then stands a step higher */
+const long = Object.values(doctors).some((d) => [...d].filter((c) => !/\p{M}/u.test(c)).length > 11);
+const picture = roles.length === 1 ? site.t('practice:rooms.pictureOne', { doctor: doctors[roles[0]!] }) : site.t('practice:rooms.picture');
+
+const model = pictureSet('clinic', 'clinic-model');
+const shades = ROOMS.map((r) => ({ id: r.id, pic: pictureSet('clinic', `shade-${r.id}`) }));
+const evening = pictureSet('clinic', 'shade-evening');
+const roof = pictureSet('clinic', 'clinic-roof');
+const wide = '(max-width: 1099px) min(94vw, 760px), (max-width: 1599px) 730px, 896px';
+const one = (p: PictureSet) => ({ avif: p.avif['900']!, src: p.webp['900']!, w: p.w, h: p.h });
+const x = (v: number) => `${((v / MODEL.w) * 100).toFixed(2)}%`;
+const y = (v: number) => `${((v / MODEL.h) * 100).toFixed(2)}%`;
+---
+<section class="va-section va-band band--deep cm" aria-labelledby="cm-title" data-cm data-lit={first} data-long={long ? '' : undefined}>
+  <LivingGround site={site} />
+  <div class="cm-in">
+    <h2 class="cm-title" id="cm-title">{title.map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}</h2>
+    <div class="cm-stage">
+      <div class="cm-view" data-cm-view>
+        <div class="cm-model" role="img" aria-label={picture}>
+          <picture><source type="image/avif" srcset={srcset(model, 'avif')} sizes={wide} /><img src={fallbackSrc(model)} srcset={srcset(model, 'webp')} sizes={wide} width={model.w} height={model.h} alt="" loading="lazy" decoding="async" /></picture>
+          {[{ id: 'evening', pic: evening }, ...shades].map((s) => (
+            <picture class="cm-shade" data-shade={s.id} data-off={s.id === first ? '' : undefined}><source type="image/avif" srcset={one(s.pic).avif} /><img src={one(s.pic).src} width={s.pic.w} height={s.pic.h} alt="" loading="lazy" decoding="async" /></picture>
+          ))}
+        </div>
+        {rooms.map((r) => <span class="cm-glow" data-glow={r.id} data-on={r.id === first ? '' : undefined} style={`left:${x(r.lamp.x)};top:${y(r.lamp.y)};--r:${r.lamp.r}`} aria-hidden="true"></span>)}
+        <svg class="cm-floors" viewBox={`0 0 ${MODEL.w} ${MODEL.h}`} aria-hidden="true" focusable="false">
+          {rooms.map((r) => <polygon points={r.outline} data-floor={r.id} />)}
+        </svg>
+        <picture class="cm-roof" aria-hidden="true"><source type="image/avif" srcset={one(roof).avif} /><img src={one(roof).src} width={roof.w} height={roof.h} alt="" loading="lazy" decoding="async" /></picture>
+        <div class="cm-signs" role="tablist" aria-label={site.t('practice:rooms.choose')}>
+          {rooms.map((r, i) => (
+            <button type="button" role="tab" class="cm-sign" id={`cm-tab-${r.id}`} aria-controls={`cm-room-${r.id}`} aria-selected={r.id === first ? 'true' : 'false'} tabindex={r.id === first ? undefined : -1}
+              data-room={r.id} data-on={r.sign.on} data-lean={`${((0.5 - r.middle.x / MODEL.w) * 100).toFixed(1)} ${((0.5 - r.middle.y / MODEL.h) * 100).toFixed(1)}`} style={`left:${x(r.sign.x)};--n:${i}`}><span>{r.sign.words}</span></button>
+          ))}
+        </div>
+      </div>
+    </div>
+    <div class="cm-words" data-cm-words>
+      {rooms.map((r) => (
+        <div class="cm-room" role="tabpanel" id={`cm-room-${r.id}`} aria-labelledby={`cm-name-${r.id}`} data-words={r.id} data-shown={r.id === first ? '' : undefined}>
+          {r.photo && (
+            <picture class="cm-photo"><source type="image/avif" srcset={srcset(r.photo, 'avif')} sizes="(max-width: 1099px) 92vw, 400px" /><img src={fallbackSrc(r.photo)} srcset={srcset(r.photo, 'webp')} sizes="(max-width: 1099px) 92vw, 400px" width={r.photo.w} height={r.photo.h} alt="" loading="lazy" decoding="async" /></picture>
+          )}
+          <h3 class="cm-name" id={`cm-name-${r.id}`}>{r.name}</h3>
+          <p class="cm-promise">{r.promise}</p>
+          <p class="cm-happens">{r.happens}</p>
+          <div class="cm-do">
+            <Button kind="quiet" icon="chevron-right" iconOnly class="cm-back" label={site.t('practice:rooms.back', { room: name(r.back) })} data-go={r.back} data-way="back" />
+            <Button kind="quiet" iconEnd="chevron-right" label={site.t('practice:rooms.next')} aria-label={site.t('practice:rooms.nextTo', { room: name(r.next) })} data-go={r.next} data-way="next" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { clinicModel } from './clinic-model.ts';
+  document.querySelectorAll<HTMLElement>('[data-cm]').forEach(clinicModel);
+</script>
+
+<style>
+  .cm { --side: 20px; --sign-h: 34px; }
+  .cm-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; }
+  .cm-title { position: relative; z-index: 2; margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h1); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .cm-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+
+  /* ---------- the model on its evening ground ---------- */
+  .cm-stage { position: relative; width: 100%; max-width: 760px; margin: calc(var(--sign-h) + 22px) auto 0; padding-bottom: 20px; }
+  .cm-stage::before { content: ''; position: absolute; left: -4%; right: -4%; bottom: -6%; height: 34%; background: radial-gradient(closest-side, rgb(4 8 26 / 0.62), rgb(4 8 26 / 0.30) 55%, transparent); }
+  .cm-view { position: relative; aspect-ratio: 1533 / 870; }
+  .cm-model { position: absolute; inset: 0; isolation: isolate; }
+  .cm-model picture, .cm-roof { position: absolute; inset: 0; display: block; }
+  .cm-model img, .cm-roof img { display: block; width: 100%; height: auto; max-width: none; }
+  .cm-shade, .cm-roof, .cm-glow, .cm-signs, .cm-do { display: none; }
+  .cm-shade { mix-blend-mode: multiply; pointer-events: none; }
+  .cm-floors { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cm-floors polygon { fill: transparent; }
+
+  /* ---------- the words ---------- */
+  .cm-words { margin-top: 34px; display: grid; gap: 30px; }
+  .cm-photo { display: block; margin-bottom: 18px; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; box-shadow: 4px 18px 32px -14px rgb(4 8 26 / 0.7); }
+  .cm-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .cm-name { margin: 0; font-family: var(--font-body); font-size: var(--fs-ui); font-weight: 650; line-height: 1.35; letter-spacing: 0; color: var(--deep-link); }
+  .cm-promise { margin: 6px 0 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h2); line-height: 1.2; font-variation-settings: 'opsz' 40; color: var(--deep-ink); text-wrap: balance; }
+  .cm-happens { margin: 10px 0 0; max-width: 34em; line-height: 1.5; color: var(--deep-ink-soft); text-wrap: pretty; }
+  .cm-room:lang(hi):not(:lang(hi-Latn)) .cm-promise { line-height: 1.45; }
+  .cm-room:lang(hi):not(:lang(hi-Latn)) .cm-happens { line-height: 1.65; }
+
+  @media (min-width: 721px) {
+    .cm { --side: 28px; --sign-h: 40px; }
+    .cm-words { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 44px; }
+  }
+  @media (min-width: 1100px) {
+    .cm { --side: 48px; }
+    .cm-in { grid-template-columns: minmax(0, 730px) minmax(0, 340px); justify-content: space-between; column-gap: 44px; align-items: center; }
+    .cm-title, .cm-words { grid-column: 1 / -1; }
+    .cm-stage { max-width: none; margin-top: calc(var(--sign-h) + 26px); }
+  }
+  @media (min-width: 1600px) { .cm-in { grid-template-columns: minmax(0, 896px) minmax(0, 400px); } }
+
+  /* ==================== with a script: one room lit, its words beside it ==================== */
+  :global(html[data-js="on"]) .cm :is(.cm-shade, .cm-glow, .cm-signs) { display: block; }
+  :global(html[data-js="on"]) .cm-words { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 26px; }
+  :global(html[data-js="on"]) .cm-room { grid-area: 1 / 1; display: flex; flex-direction: column; visibility: hidden; opacity: 0; translate: 0 8px; transition: opacity 120ms var(--ease-out), visibility 0s 120ms, translate 0s 120ms; }
+  :global(html[data-js="on"]) .cm-room[data-shown] { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 260ms var(--ease-out) 160ms, visibility 0s, translate 260ms var(--ease-out) 160ms; }
+  :global(html[data-js="on"]) .cm-do { display: flex; gap: 10px; margin-top: auto; padding-top: 22px; }
+  .cm-do :global(.va-btn) { flex: none; }
+  .cm-do :global(.cm-back .ico) { rotate: 180deg; }
+  @media (min-width: 1100px) {
+    :global(html[data-js="on"]) .cm-words { grid-column: 2; margin-top: 0; }
+  }
+  /* phones, tablets: heading and arrows, the words, the model */
+  @media (max-width: 1099px) {
+    .cm-in { position: relative; }
+    :global(html[data-js="on"]) .cm-title { min-height: 44px; padding: 7px 152px 0 0; }
+    :global(html[data-js="on"]) .cm-title:lang(hi):not(:lang(hi-Latn)) { padding-top: 3px; }
+    :global(html[data-js="on"]) .cm-words { order: 1; margin-top: 8px; }
+    :global(html[data-js="on"]) .cm-stage { order: 2; margin-top: calc(var(--sign-h) + 24px); }
+    /* the arrows are placed by the section, so the words may not carry a movement of their own here */
+    :global(html[data-js="on"]) .cm-room, :global(html[data-js="on"]) .cm-room[data-shown] { translate: none; }
+    :global(html[data-js="on"]) .cm-do { position: absolute; top: 0; right: 0; z-index: 3; gap: 8px; margin: 0; padding: 0; }
+    .cm-do :global(.va-btn) { min-height: 44px; height: 44px; padding-inline: 16px 12px; }
+    .cm-do :global(.va-btn.cm-back) { width: 44px; padding: 0; }
+    .cm-promise { margin-top: 2px; }
+    .cm-happens { margin-top: 6px; }
+  }
+
+  .cm-shade { opacity: 1; transition: opacity 420ms var(--ease-inout); }
+  .cm-shade[data-off] { opacity: 0; transition: opacity 260ms var(--ease-out); }
+  .cm-shade[data-near]:not([data-off]) { opacity: 0.62; }
+  .cm:not([data-ready]) .cm-shade { opacity: 0; }
+  .cm-view { transition: transform 620ms var(--ease-inout); }
+
+  /* the lamp's own light: a warm bloom round the globe */
+  .cm-glow { position: absolute; width: 23%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 420ms var(--ease-inout);
+    background: radial-gradient(closest-side, rgb(255 244 214 / 0.62) 0, rgb(255 226 170 / 0.44) 13%, rgb(255 206 138 / 0.20) 36%, rgb(255 196 128 / 0.07) 66%, transparent); }
+  .cm-glow[data-on] { opacity: 1; transition: opacity 260ms var(--ease-out); }
+  .cm:not([data-ready]) .cm-glow[data-on] { opacity: 0; }
+
+  /* ---------- the signs: porcelain, standing on the back wall or hung on the plinth ---------- */
+  .cm-sign { position: absolute; translate: -50% 0; height: var(--sign-h); padding: 0 11px 2px; border: 0; border-radius: 9px; display: grid; place-items: center; font: inherit; font-size: var(--fs-small); font-weight: 650; line-height: 1; white-space: nowrap; cursor: pointer; color: #22336A;
+    background: linear-gradient(180deg, #FFFDF9 0%, #F6EDE3 70%, #EADCCB 100%); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -2px 0 #C9A25C, 0.5px 2px 2px rgb(4 8 26 / 0.42), 3px 10px 16px -5px rgb(4 8 26 / 0.62); transition: transform var(--dur-2) var(--ease-lift); }
+  .cm-sign[data-on="wall"] { bottom: 98.6%; }
+  .cm-sign[data-on="plinth"] { top: 91.6%; }
+  @media (max-width: 720px) { :global(html[data-js="on"]) .cm[data-long] .cm-stage { margin-top: calc(2 * var(--sign-h) + 32px); } .cm[data-long] .cm-sign[data-room="tests"] { bottom: calc(98.6% + var(--sign-h) + 10px); } }
+  @media (max-width: 379px) { .cm-sign { padding-inline: 8px; } }
+  .cm-sign::after { content: ''; position: absolute; inset: -7px -2px; }
+  .cm-sign[aria-selected="true"] { color: #FFFFFF; background: linear-gradient(180deg, #42599C 0%, #33478A 60%, #2A3A73 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -2px 0 #E3BD74, 0 0 0 1.5px #D9B166, 0.5px 2px 2px rgb(4 8 26 / 0.42), 3px 10px 16px -5px rgb(4 8 26 / 0.62); }
+  .cm-sign[data-near] { transform: translateY(-3px); }
+  .cm-sign:active { transform: scale(0.97); transition-duration: 90ms; }
+  .cm-sign:focus-visible { outline: 3px solid var(--deep-ink); outline-offset: 3px; }
+  .cm-floors polygon { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  @media (min-width: 721px) { .cm-sign { padding-inline: 16px; border-radius: 10px; font-size: var(--fs-ui); } .cm-sign::after { inset: -4px; } }
+
+  /* ---------- timeline C ---------- */
+  .cm[data-cm-act] .cm-roof { display: block; pointer-events: none; }
+  .cm[data-cm-act="shut"] :is(.cm-shade) { opacity: 1; transition: none; }
+  .cm[data-cm-act="shut"] .cm-glow { opacity: 0; transition: none; }
+  .cm[data-cm-act="lift"] .cm-roof { opacity: 0; transform: translateY(-13%); transition: transform 900ms var(--ease-out), opacity 620ms var(--ease-inout) 180ms; }
+  .cm[data-cm-act="lift"] .cm-shade:not([data-shade="evening"]) { opacity: 0; transition: opacity 420ms var(--ease-inout) calc(260ms + 90ms * var(--n, 0)); }
+  .cm[data-cm-act="lift"] .cm-glow { opacity: 1; transition: opacity 420ms var(--ease-inout) calc(260ms + 90ms * var(--n, 0)); }
+  .cm[data-cm-act="dusk"] .cm-roof { opacity: 0; transform: translateY(-13%); }
+  .cm[data-cm-act="dusk"] .cm-shade, .cm[data-cm-act="dusk"] .cm-glow { transition: opacity 620ms var(--ease-inout); }
+
+  /* ---------- rest ---------- */
+  .cm:global(.is-live) .cm-glow[data-on] { animation: cm-breathe 6s var(--ease-inout) infinite alternate; }
+  @keyframes cm-breathe { from { opacity: 1; } to { opacity: 0.78; } }
+
+  :global(html:is([data-motion="reduce"], [data-tier="lite"])) .cm :is(.cm-shade, .cm-glow) { transition-duration: 120ms; transition-delay: 0s; }
+  /* the words' box is there at once, so that the button in it can take the focus */
+  :global(html:is([data-motion="reduce"], [data-tier="lite"])) .cm .cm-room { transition-duration: 120ms, 0s, 0s; transition-delay: 0s; }
+  :global(html:is([data-motion="reduce"], [data-tier="lite"])) .cm .cm-room { translate: none; }
+  :global(html:is([data-motion="reduce"], [data-tier="lite"])) .cm .cm-view { transition: none; }
+  :global(html:is([data-motion="reduce"], [data-tier="lite"])) .cm .cm-glow { animation: none; }
+</style>

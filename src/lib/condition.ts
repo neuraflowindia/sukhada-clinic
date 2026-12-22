@@ -1,14 +1,16 @@
-/* condition.ts — how a condition page (T4) is put together (chunk 08 plan §4, D-082): its chapters in the order families
-   think (a number on a report, this week, a while), and the problems of each. A problem's name, switch and address are
-   lib/problems.ts; its words are its card's (content/problems) and the page's own (content/pages/condition). */
+/* condition.ts — how a condition page (T4) is put together (chunk 08 plan §4, D-082; chunk 16 plan §4): its chapters in the
+   order families think (his: a number on a report, this week, a while; hers: every month, nine months, through the years),
+   and the problems of each. A problem's name, switch and address are lib/problems.ts; its words are its card's
+   (content/problems) and the page's own (content/pages/condition). */
 import type { DoorId, Role } from './types.ts';
 import { problemsOf, type Problem } from './problems.ts';
+import { careVisible } from './content.ts';
 import type { SiteState } from './site-state.ts';
 import { DOOR_OF_ROLE } from './types.ts';
 
-export type ChapterId = 'number' | 'week' | 'while';
-/** what a problem's own tool is: one kind for each chapter, the last two under "while" */
-export type Tool = 'sugarChart' | 'bpChart' | 'tshRows' | 'steps' | 'notes' | 'checklist';
+export type ChapterId = 'number' | 'week' | 'while' | 'month' | 'nine' | 'years';
+/** what a problem's own tool is */
+export type Tool = 'sugarChart' | 'bpChart' | 'tshRows' | 'steps' | 'notes' | 'checklist' | 'periodCheck' | 'weekFinder' | 'rows';
 export interface Section extends Problem {
   /** the section's address on the page: its care page's id */
   id: string;
@@ -21,12 +23,18 @@ export interface Chapter {
   sections: Section[];
 }
 
-const PLAN: Partial<Record<DoorId, Record<ChapterId, Array<[key: string, tool: Tool, picture: string]>>>> = {
-  general: {
-    number: [['sugar', 'sugarChart', 'sugar-meter'], ['heart', 'bpChart', 'bp-monitor'], ['thyroid', 'tshRows', 'thyroid']],
-    week: [['fever', 'steps', 'thermometer'], ['lungs', 'steps', 'lungs'], ['kidneys', 'steps', 'kidneys']],
-    while: [['stomach', 'notes', 'stomach'], ['tiredness', 'notes', 'blood-tube'], ['olderParent', 'checklist', 'pill-organiser']],
-  },
+/** In the order the page shows them. */
+const PLAN: Partial<Record<DoorId, Array<{ id: ChapterId; sections: Array<[key: string, tool: Tool, picture: string]> }>>> = {
+  general: [
+    { id: 'number', sections: [['sugar', 'sugarChart', 'sugar-meter'], ['heart', 'bpChart', 'bp-monitor'], ['thyroid', 'tshRows', 'thyroid']] },
+    { id: 'week', sections: [['fever', 'steps', 'thermometer'], ['lungs', 'steps', 'lungs'], ['kidneys', 'steps', 'kidneys']] },
+    { id: 'while', sections: [['stomach', 'notes', 'stomach'], ['tiredness', 'notes', 'blood-tube'], ['olderParent', 'checklist', 'pill-organiser']] },
+  ],
+  women: [
+    { id: 'month', sections: [['periods', 'periodCheck', 'month-page'], ['pcos', 'notes', 'ovary'], ['discharge', 'rows', 'swab-tube']] },
+    { id: 'nine', sections: [['tryingForBaby', 'notes', 'two-cups'], ['pregnancy', 'weekFinder', 'pregnancy-wheel'], ['pregnancyNumbers', 'bpChart', 'bp-monitor']] },
+    { id: 'years', sections: [['familyPlanning', 'rows', 'contraception'], ['screening', 'rows', 'uterus-bisque'], ['menopause', 'notes', 'hand-fan']] },
+  ],
 };
 
 /** The doctor whose page it is. */
@@ -36,14 +44,22 @@ export const roleOfDoor = (door: DoorId): Role => (Object.keys(DOOR_OF_ROLE) as 
 export function chaptersOf(site: SiteState, door: DoorId): Chapter[] {
   const plan = PLAN[door];
   if (!plan) return [];
-  const on = new Map(problemsOf(site, roleOfDoor(door)).map((p) => [p.key, p]));
-  return (Object.keys(plan) as ChapterId[])
-    .map((id) => ({
+  const on = new Map(problemsOf(site, roleOfDoor(door), { all: true }).map((p) => [p.key, p]));
+  return plan
+    .map(({ id, sections }) => ({
       id,
-      sections: plan[id].flatMap(([key, tool, picture]) => {
+      sections: sections.flatMap(([key, tool, picture]) => {
         const p = on.get(key);
         return p?.care ? [{ ...p, id: p.care, tool, picture }] : [];
       }),
     }))
     .filter((c) => c.sections.length > 0);
+}
+
+/** The quiet section after the chapters (after a pregnancy loss), or null where the page has none or its switch is off.
+    It is never part of a chapter: it is the last, quiet line of the page's two lists, and one link inside Pregnancy leads to
+    it. No menu and no search names it. Its name is the section's own title, the same words everywhere. */
+export function quietOf(site: SiteState, door: DoorId): { id: string; name: string } | null {
+  const page = door === 'women' && site.care.pages.find((x) => x.id === 'pregnancy-loss');
+  return page && careVisible(site, page) ? { id: page.id, name: site.rich(`condition:${door}.loss.title`).map((x) => x.text).join('') } : null;
 }

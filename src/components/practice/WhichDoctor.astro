@@ -1,0 +1,181 @@
+---
+/* Our doctors, section 2 (chunk 10 plan §4.2, §6 timeline B; made simpler on 22 Dec 2026 after the page review): "Which doctor
+   should I see?", answered with no press at all. Seven problems where people really hesitate, the older parent first. Every row
+   reads one way: the problem, the doctor to see with one short reason, and only where the choice is real the other doctor, in
+   six words at most. His and her colours take turns down the page: neither doctor is the main one.
+
+   Layout
+     laptops, tablets   the problem's name on a raised porcelain pill (a link to that problem's own section); from behind it runs
+                        one satin band in the doctor's colour, and from behind the band, at its end, the other doctor's pale one
+     phones             one two-coloured card per problem: its name (the link; the whole top answers the finger) and the doctor's
+                        line, then the other doctor's as a pale strip
+   Timeline B, once per row, as it comes up: the band slides out from behind the pill (28 px, 420 ms), the pale one 80 ms
+   later. The words are readable all the while.
+   Under the rows: the two red lines (go to hospital now; every number in them can be called), what to do while we are closed,
+   and whom to ask.
+   Switches: one doctor shown → the section is not drawn (templates/Practice.astro); a problem's page switched off → its name is plain
+   text; `call` off → "message us on WhatsApp"; both off → that line goes. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { careVisible } from '../../lib/content.ts';
+import { doorHasPage } from '../../lib/problems.ts';
+import { telHref, whatsappHref } from '../../lib/switches.ts';
+import Icon from '../ui/Icon.astro';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const lang = site.lang;
+const s = site.switches;
+const title = site.rich('practice:which.title');
+
+/** The rows: the word key, the doctor to see, the problem's own section; `only` = nobody hesitates, so the other doctor has no line. */
+const ROWS: Array<{ id: string; see: Role; care: string; only?: true }> = [
+  { id: 'olderParent', see: 'physician', care: 'older-parents' },
+  { id: 'pregnancySugarBp', see: 'gynaecologist', care: 'pregnancy-with-diabetes-or-bp' },
+  { id: 'thyroid', see: 'physician', care: 'thyroid' },
+  { id: 'pcos', see: 'gynaecologist', care: 'pcos' },
+  { id: 'tiredness', see: 'physician', care: 'tiredness' },
+  { id: 'menopause', see: 'gynaecologist', care: 'menopause', only: true },
+  { id: 'urine', see: 'physician', care: 'kidney-and-urine' },
+];
+const OTHER: Record<Role, Role> = { physician: 'gynaecologist', gynaecologist: 'physician' };
+const doctors = Object.fromEntries(site.practice.doctors.map((d) => [d.role, { name: d.name.short[lang], initials: d.initials }])) as Record<Role, { name: string; initials: string }>;
+/** the problem's own section, or null while its page is switched off or has no words yet */
+function linkTo(id: string): string | null {
+  const page = site.care.pages.find((p) => p.id === id);
+  return page && careVisible(site, page) && doorHasPage(site, page.door) ? site.routes.path(`care:${id}`, lang) : null;
+}
+const rows = ROWS.map((r) => ({
+  ...r,
+  name: site.t(`practice:which.${r.id}.name`),
+  href: linkTo(r.care),
+  why: site.t(`practice:which.${r.id}.${r.see}`),
+  other: r.only ? null : { role: OTHER[r.see], text: site.t(`practice:which.${r.id}.${OTHER[r.see]}`) },
+}));
+
+/* a sentence with numbers in it, in pieces, so that each number can be a link */
+const { general, ambulance } = site.practice.emergency;
+const danger = site.t('practice:which.danger', { emergency: `|${general}|`, ambulance: `|${ambulance}|` }).split('|');
+const phone = site.practice.clinic.phone;
+const unsure = s.call ? site.t('practice:which.unsure', { phone: '|' }).split('|') : null;
+---
+<section class="va-section va-band band--porcelain wd" aria-labelledby="wd-title">
+  <LivingGround site={site} mirror />
+  <div class="wd-in">
+    <h2 class="wd-title" id="wd-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    <ul class="wd-rows" role="list">
+      {rows.map((r) => (
+        <li class={`wd-row wd--${r.see}`} data-enter="wings">
+          <h3 class="wd-name">{r.href ? <a class="wd-pill" href={r.href}>{r.name}</a> : <span class="wd-pill">{r.name}</span>}</h3>
+          <div class="wd-see"><i aria-hidden="true">{doctors[r.see].initials}</i><p><b>{doctors[r.see].name}</b> – {r.why}</p></div>
+          {r.other && <p class={`wd-or wd--${r.other.role}`}><span><b>{doctors[r.other.role].name}</b> – {r.other.text}</span></p>}
+        </li>
+      ))}
+    </ul>
+    <div class="wd-foot">
+      <p class="wd-red"><Icon name="alert" size="sm" /><span>{danger.map((x, i) => (i % 2 ? <a href={telHref(site, x)}>{x}</a> : x))}</span></p>
+      <p class="wd-red"><Icon name="alert" size="sm" /><span>{site.t('practice:which.pregnant')}</span></p>
+      <p>{site.t('practice:which.closed')}</p>
+      {unsure ? (
+        <p>{unsure[0]}<a class="va-link" href={telHref(site)}>{phone.display}</a>{unsure[1]}</p>
+      ) : s.whatsapp && (
+        <p><a class="va-link" href={whatsappHref(site)}>{site.t('practice:which.unsureWhatsapp')}</a></p>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .wd { --side: 20px; }
+  .wd--physician { --full: linear-gradient(180deg, #D3DEF5 0%, #C6D4F0 100%); --pale: linear-gradient(180deg, #EDF2FB 0%, #E5ECF8 100%); --words: #1F2F5E; --disc: #EAF0FB; }
+  .wd--gynaecologist { --full: linear-gradient(180deg, #F7D7DF 0%, #F0C8D2 100%); --pale: linear-gradient(180deg, #FCF1F3 0%, #F9E7EB 100%); --words: #6F2839; --disc: #FCECF0; }
+  :global([data-theme="night"]) .wd--physician { --full: linear-gradient(180deg, #3E5389 0%, #34487A 100%); --pale: linear-gradient(180deg, #202A4B 0%, #1C2543 100%); --words: #F0F4FF; --disc: #5169A6; }
+  :global([data-theme="night"]) .wd--gynaecologist { --full: linear-gradient(180deg, #743E57 0%, #64334B 100%); --pale: linear-gradient(180deg, #36233A 0%, #301F35 100%); --words: #FFEFF2; --disc: #925674; }
+
+  .wd-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
+  .wd-title { margin: 0 0 18px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h1); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .wd-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+  .wd-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .wd-name { margin: 0; font: inherit; }
+  .wd-see i { display: grid; place-items: center; border-radius: 50%; font-style: normal; font-weight: 700; color: var(--words); background: var(--disc); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), var(--sh-contact); }
+  .wd-see b, .wd-or b { font-weight: 720; }
+  .wd-see p, .wd-or span { text-wrap: pretty; }
+
+  /* ---------- phones: one two-coloured card per problem ---------- */
+  .wd-row { position: relative; display: grid; border-radius: 18px; overflow: clip; color: var(--words); background: var(--full);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0.25px 1px 1px rgb(13 21 38 / 0.12), 2.5px 10px 14px -9px rgb(30 43 82 / 0.30); }
+  .wd-name { padding: 11px 58px 0 16px; }
+  .wd-pill { font-size: var(--fs-h3); font-weight: 720; line-height: 1.25; color: inherit; text-decoration: none; }
+  a.wd-pill { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); }
+  .wd-see { padding: 3px 16px 11px; font-size: var(--fs-ui); line-height: 1.38; }
+  .wd-see i { position: absolute; top: 9px; right: 12px; width: 32px; height: 32px; font-size: var(--fs-label); }
+  .wd-or { padding: 7px 16px 8px; font-size: var(--fs-small); line-height: 1.38; color: var(--words); background: var(--pale); }
+  .wd-row:lang(hi):not(:lang(hi-Latn)) :is(.wd-see, .wd-or) { line-height: 1.5; }
+  @media (max-width: 720px) {
+    a.wd-pill::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+    .wd-row:has(a.wd-pill:active) { filter: brightness(0.97); }
+  }
+
+  .wd-foot { margin-top: 24px; display: grid; gap: 14px; font-size: var(--fs-ui); line-height: 1.42; }
+  .wd-foot p { text-wrap: pretty; }
+  .wd-foot > p:not(.wd-red), .wd-red > span { padding-right: 8px; }   /* room for the last number's finger area */
+  .wd-red { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; font-weight: 650; color: var(--artery-text); }
+  .wd-red :global(.ico) { margin-top: 0.14em; }
+  .wd-foot a[href^="tel:"] { position: relative; white-space: nowrap; }
+  .wd-foot a[href^="tel:"]::after { content: ''; position: absolute; inset: -11px -8px; }
+  .wd-red a { color: inherit; font-weight: 750; text-underline-offset: 0.2em; font-variant-numeric: tabular-nums lining-nums; }
+  .wd-foot a.va-link { font-weight: 650; }
+  .wd-foot:lang(hi):not(:lang(hi-Latn)) { line-height: 1.56; }
+
+  /* ---------- tablets, laptops: pill, band, the band behind it ---------- */
+  @media (min-width: 721px) {
+    .wd { --side: 28px; --mid: 168px; --under: 30px; --tail: 178px; }
+    .wd-title { margin-bottom: 26px; }
+    .wd-rows { gap: 12px; }
+    .wd-row { grid-template-columns: var(--mid) minmax(0, 1fr) var(--tail); min-height: 68px; border-radius: 0; overflow: visible; background: none; box-shadow: none; }
+    .wd-name { grid-area: 1 / 1; z-index: 3; display: grid; align-items: center; padding: 0; }
+    .wd-pill { display: grid; place-items: center; min-height: 56px; padding: 7px 16px; border-radius: 28px; font-size: var(--fs-ui); font-weight: 680; line-height: 1.2; text-align: center; text-wrap: balance; color: var(--ink);
+      background: var(--quiet-face); box-shadow: inset 0 1px 0 var(--top-light), var(--sh-btn-quiet), 0 0 0 1px rgb(21 34 43 / 0.05); }
+    a.wd-pill { color: var(--vein); text-decoration: none; }
+    .wd-see, .wd-or { grid-row: 1; line-height: 1.36; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(21 34 43 / 0.05), 0.25px 1px 1px rgb(13 21 38 / 0.10), 2.5px 10px 14px -10px rgb(30 43 82 / 0.28); }
+    .wd-see { grid-column: 2; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin-left: calc(-1 * var(--under)); padding: 11px 24px 11px calc(var(--under) + 14px); border-radius: 0 20px 20px 0; background: var(--full);
+      /* the inner end melts away behind the pill */
+      -webkit-mask: linear-gradient(90deg, transparent, #000 var(--under)) repeat-y; mask: linear-gradient(90deg, transparent, #000 var(--under)) repeat-y no-clip; }
+    .wd-see:last-child { grid-column: 2 / 4; }
+    .wd-see i { position: static; width: 38px; height: 38px; font-size: var(--fs-small); }
+    .wd-see p { max-width: 46em; }
+    .wd-or { grid-column: 3; z-index: 1; display: grid; align-items: center; margin-left: -24px; padding: 9px 16px 9px 40px; border-radius: 0 20px 20px 0; }
+    .wd-or span { text-wrap: balance; }
+    .wd-row:lang(hi):not(:lang(hi-Latn)) :is(.wd-see, .wd-or) { line-height: 1.46; }
+    .wd-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 44px; margin-top: 32px; }
+  }
+  @media (min-width: 1100px) { .wd { --side: 48px; --mid: 236px; --under: 40px; --tail: 336px; } .wd-foot { column-gap: 72px; } }
+
+  :global([data-theme="night"]) .wd-see i { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16); }
+  @media (min-width: 721px) { :global([data-theme="night"]) :is(.wd-see, .wd-or) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 2.5px 10px 14px -10px rgb(0 0 0 / 0.5); } }
+  @media (max-width: 720px) { :global([data-theme="night"]) .wd-row { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 2.5px 10px 14px -9px rgb(0 0 0 / 0.5); } }
+
+  /* the pill answers the hand, as every button does */
+  @media (min-width: 721px) {
+    a.wd-pill { transition: transform var(--dur-2) var(--ease-lift); }
+    a.wd-pill:active { transform: scale(0.98); transition-duration: 90ms; }
+    @media (hover: hover) { a.wd-pill:hover { transform: translateY(-2px); } }
+  }
+
+  /* ---------- timeline B ---------- */
+  :global(html[data-motion]) .wd-row:global(.is-pre) { opacity: 1; }   /* the row itself never waits: its problem is readable from the first moment */
+  @media (min-width: 721px) {
+    :global(html[data-motion="full"]) .wd-row :is(.wd-see, .wd-or) { transition: translate 420ms var(--ease-out), opacity 300ms var(--ease-out); }
+    :global(html[data-motion="full"]) .wd-row .wd-or { transition-delay: 80ms; }
+    :global(html[data-motion="full"]) .wd-row:global(.is-pre) :is(.wd-see, .wd-or) { opacity: 0.4; translate: -28px 0; transition: none; }
+  }
+  @media (max-width: 720px) {
+    :global(html[data-motion="full"]) .wd-row { transition: translate 420ms var(--ease-out); }
+    :global(html[data-motion="full"]) .wd-row .wd-or { transition: opacity 300ms var(--ease-out) 80ms; }
+    :global(html[data-motion="full"]) .wd-row:global(.is-pre) { translate: 0 14px; transition: none; }
+    :global(html[data-motion="full"]) .wd-row:global(.is-pre) .wd-or { opacity: 0.4; transition: none; }
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+/* EveryVisit — what is true at every visit, said once above the first problem (chunk 17, order 1), so that no problem
+   repeats it: hers (your yes, the woman attendant, the desk), his (your medicines, the price, the next step in writing).
+   A small calm band in the colour of the notes under a tool; three short lines, side by side on laptops.
+   Words: content/pages/condition `<door>.every`; each is a promise the site also makes elsewhere (practice, terms). */
+import type { SiteState } from '../../lib/site-state.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+  w: string;
+}
+const { site, w } = Astro.props;
+---
+<section class="cn-every" aria-labelledby="cn-every">
+  <h2 id="cn-every">{site.t(`${w}.every.title`)}</h2>
+  <ul role="list">
+    {['e1', 'e2', 'e3'].map((e) => <li><Icon name="check" size="sm" /><span>{site.t(`${w}.every.${e}`)}</span></li>)}
+  </ul>
+</section>
+
+<style>
+  .cn-every { margin-bottom: 40px; padding: 16px 18px 18px; border-radius: 22px; background: color-mix(in srgb, var(--paper) 62%, transparent); /* line-ok: the band's edge */ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 12%, transparent); }
+  :global([data-theme="night"]) .cn-every { background: rgb(157 178 230 / 0.08); }
+  h2 { margin: 0 0 10px; font-family: var(--font-text); font-size: var(--fs-body); font-weight: 650; line-height: 1.3; letter-spacing: 0; color: var(--ink); }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+  li :global(.ico) { margin-top: 0.14em; color: var(--lymph-text); }
+  :is(h2, li):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  @media (min-width: 721px) {
+    .cn-every { margin-bottom: clamp(44px, 6vh, 64px); padding: 20px 26px 22px; }
+    ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px clamp(24px, 2.6vw, 44px); }
+  }
+</style>

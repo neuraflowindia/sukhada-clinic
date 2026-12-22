@@ -1,0 +1,62 @@
+# The page /questions (T7), Hinglish: the same keys as en.yaml (text only). Placeholders and *key word* markers as in English;
+# each line is its own sentence, as people type it, never the English word order.
+
+meta:
+  title: "Appointment, fees aur reports ke sawaal · {clinic}, {area}, {city}"
+  description: "Booking, fees, timings, test, pregnancy aur privacy: {area}, {city} ke {clinic} se chhote, seedhe jawab. Sawaal yahan na mile toh WhatsApp ya call karein."
+
+box:
+  label: "Aap kya jaanna chahte hain?"
+  example: "fees, timings, report"
+  clear: "Hatayein"
+  follows: "Type karte hi jawab neeche aate hain."
+  bell: "Apna sawaal likhein"
+
+groups:
+  label: "Sawaal, topic ke hisaab se"
+  booking: "Booking aur video appointment"
+  bookingOnly: "Booking"
+  fees: "Fees aur payment"
+  coming: "Timings aur pata"
+  doctors: "Doctor ko dikhana"
+  women: "Mahilaon ki sehat"
+  pregnancy: "Pregnancy"
+  privacy: "Aapki privacy"
+  tests: "Test aur reports"
+  urgent: "Emergency mein kya karein"
+
+found:
+  one: "1 jawab"
+  many: "{n} jawab"
+  close: "Aapke sawaal se milte-julte jawab"
+
+fees:
+  clinic: "Clinic par"
+  video: "Video par"
+soon:
+  fever-and-infections: "Pregnant hain, umar 65 se zyada hai ya diabetes hai: usi din aayein."
+
+askAbout: "“{words}” ke baare mein humse poochhein"
+message: "Namaste, mera ek sawaal hai: {words}"
+reads: "Yeh message hamara front desk padhta hai."
+
+said:
+  one: "1 jawab: {question}"
+  many: "{n} jawab. Pehla: {question}"
+  close: "Aapke sawaal se milta-julta: {question}"
+  none: "{words} ka jawab yahan nahi mila. Aap humse poochh sakte hain."
+
+danger:
+  chest: "Abhi seene mein dard hai ya saans lene mein takleef, chahe halki hi ho? {emergency} par call karein."
+  line: "Kya yeh abhi ho raha hai? {emergency} ya {ambulance} par call karein, ya sabse paas ke hospital jaayein."
+  poison: "Zeher ya galat dawai le li? AIIMS, Delhi, din-raat, free madad deta hai: {poisonLine}."
+  low: "Please abhi kisi se baat karein. Tele-MANAS din-raat, free, aapki apni bhasha mein sunta hai."
+  lowCall: "{talkLine} par call karein"
+  lowNow: "Abhi khatre mein hain? {emergency} par call karein."
+
+go:
+  fees: "Saari fees dekhein"
+  timings: "Is hafte ki timings"
+
+end:
+  title: "Koi aur *sawaal* hai?"

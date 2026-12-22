@@ -1,0 +1,37 @@
+---
+/* Calls — the top of the emergency page: 112 and 108 as two enamel plates, a hospital nearby, and what to say on the phone.
+   Each plate is one real `tel:` link over its whole face, on every device, so it can be pressed anywhere and works before any
+   script, face or picture has arrived (the handset and the ambulance are drawn in the page itself). 112 is the page's one red surface; the bar's red button waits until the plates have
+   left the screen (client.ts, [data-em-calls]). */
+import Icon from '../ui/Icon.astro';
+import { telHref } from '../../lib/switches.ts';
+import { hospitalHref } from './signs.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const { general, ambulance } = site.practice.emergency;
+const w = (k: string) => site.t(`emergency:head.${k}`);
+const title = site.rich('emergency:head.title');
+---
+<div class="em-in em-head">
+  <h1 class="em-title" id="em-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
+  <div class="em-calls" data-em-calls>
+    <a class="em-plate em-plate--any" href={telHref(site, general)}>
+      <span class="em-word">{w('any')}</span>
+      <span class="em-fig">{general}</span>
+      <span class="em-disc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M5.5 3.5H8.2a1.5 1.5 0 0 1 1.4 1l1 2.8a1.5 1.5 0 0 1-.4 1.6L8.7 10.3a12 12 0 0 0 5 5l1.4-1.5a1.5 1.5 0 0 1 1.6-.4l2.8 1a1.5 1.5 0 0 1 1 1.4v2.7a2 2 0 0 1-2 2C10.6 19.9 4.1 13.4 3.5 5.5a2 2 0 0 1 2-2z" /></svg></span>
+    </a>
+    <a class="em-plate em-plate--ambulance" href={telHref(site, ambulance)}>
+      <span class="em-word">{w('ambulance')}</span>
+      <span class="em-fig">{ambulance}</span>
+      <span class="em-disc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.5 5.6h9.4c.7 0 1.2.5 1.2 1.2v1.9h2.3c.5 0 1 .2 1.3.6l2.3 2.9c.3.3.4.7.4 1.1v2.6c0 .7-.5 1.2-1.2 1.2h-.5a2.6 2.6 0 0 0-5.1 0H9.5a2.6 2.6 0 0 0-5.1 0h-.1c-.7 0-1.2-.5-1.2-1.2V7c0-.8.6-1.4 1.4-1.4zM8.2 8.1v1.7H6.5v1.7h1.7v1.7h1.7v-1.7h1.7V9.8H9.9V8.1zM15.1 10.2v2.9h4.5l-2.1-2.6c-.1-.2-.3-.3-.6-.3z" /><circle cx="6.95" cy="17.4" r="1.6" /><circle cx="17.15" cy="17.4" r="1.6" /></svg></span>
+    </a>
+    <a class="em-map" href={hospitalHref(site)} target="_blank" rel="noopener">
+      <Icon name="map-pin" /><span>{w('hospital')}</span><Icon name="arrow-right" class="em-map-go" />
+    </a>
+  </div>
+  <p class="em-note">{w('note')}</p>
+</div>

@@ -1,0 +1,47 @@
+---
+/* DoctorDesk — "From Dr. Arjun's desk" (D-061; chunk 13 plan §7): on a doctor's own page, right after their words, what they
+   have written, standing on the same desk edge as in the health library, across the full width.
+   Ground: porcelain; the join before it is a `dip`. Draws nothing while `library` is off or the doctor has no article: the
+   page asks articlesOf(site, role).length first, so that no join is drawn for it either.
+   At the end of an article the same desk holds "More from Dr. Arjun": `except` is the article being read. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { articlesOf } from '../../lib/articles.ts';
+import { doctorName } from '../../lib/switches.ts';
+import Icon from '../ui/Icon.astro';
+import Shelf from '../library/Shelf.astro';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  /** the doctor page's word prefix; the section needs none of it */
+  w?: string;
+  /** the slug of the article being read: it is left out, and the title is "More from …" */
+  except?: string;
+}
+const { site, role, except } = Astro.props;
+const articles = articlesOf(site, role).filter((a) => a.slug !== except);
+const doctor = doctorName(site, role);
+---
+{articles.length > 0 && (
+  <section class="va-section va-band band--porcelain dk" aria-labelledby="dk-title">
+    <LivingGround site={site} />
+    <div class="dk-in">
+      <div class="dk-head">
+        <h2 class="t-h1" id="dk-title">{site.rich(except ? 'library:article.more' : 'library:desk.title', { doctor }).map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+        <a class="dk-all" href={site.routes.path('library', site.lang)}><span class="va-link">{site.t('library:article.all')}</span><Icon name="arrow-right" size="sm" /></a>
+      </div>
+      <Shelf site={site} articles={articles} label={site.t('library:list.shelf', { doctor })} />
+    </div>
+  </section>
+)}
+
+<style>
+  .dk-in { width: min(100% - 40px, var(--content)); margin-inline: auto; display: grid; gap: 26px; }
+  .dk-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; }
+  .dk-all { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; color: var(--vein); text-decoration: none; }
+  .dk-all :global(.ico) { transition: translate 220ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .dk-all:hover :global(.ico) { translate: 4px 0; } }
+  @media (min-width: 721px) { .dk-in { width: min(100% - 96px, var(--content)); gap: 44px; } }
+</style>

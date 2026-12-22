@@ -19,8 +19,17 @@
    Phones and tablets: the frame is 4:3 (chunk 04 §0.1 row 16; 328 × 246 at 360 px; the view leaves room for the pin
    and both labels at that size); a tap opens Google Maps (the Directions button beside it is the keyboard's way
    there). Laptops: 760 : 560 (chunk 05 §7.7), as wide as the column the page gives it.
+   Large (Visit us, chunk 11 plan §5.1): the same data and drawing as a map as high as its column, with no frame: its left side
+   gives way to the page's ground. The blocks stand up from it (their one path drawn a second time, a little down and right, as
+   their shade), the places on the way carry numbers, and a glint runs along the way now and then. It fills whatever box the page gives it.
    Props:
      site    the SiteState
+     size    'card' (default) | 'large'
+     places  large: the numbered places, in order: { at: 'start' | 'turn' | 'door', n, label }. One whose corner the way
+             does not have is not drawn
+     road, park  large: the name lying on the main road past the point where the way leaves it, and the name on the park at the
+             turn (landmarks of the real map; each only when the map has it)
+     alt     large: the description, in the page's language
      class   extra classes on the figure */
 import type { SiteState } from '../../lib/site-state.ts';
 import { directionsHref } from '../../lib/switches.ts';
@@ -29,9 +38,15 @@ import { chartGeometry, type Side } from './chart-map.ts';
 
 interface Props {
   site: SiteState;
+  size?: 'card' | 'large';
+  places?: { at: 'start' | 'turn' | 'door'; n: number; label: string }[];
+  road?: string;
+  park?: string;
+  alt?: string;
   class?: string;
 }
-const { site, class: cls } = Astro.props;
+const { site, size = 'card', places = [], road, park, class: cls } = Astro.props;
+const large = size === 'large';
 
 const g = chartGeometry(site.practice.clinic.pin);
 /* a label above or below its point leans inwards near the frame's sides, so it never runs off the map */
@@ -40,36 +55,49 @@ const lean = (side: Side, x: number) => (side === 'up' || side === 'down' ? (x <
 const t = (key: string) => site.t(key);
 const labelLandmark = t('home:visitUs.map.landmark');
 const labelDoor = t('home:visitUs.map.door');
-const alt = t('home:visitUs.map.alt');
+const alt = Astro.props.alt ?? t('home:visitUs.map.alt');
 const credit = t('home:visitUs.map.credit');
 const clinicShort = site.practice.clinic.short[site.lang];
+const view = g && (large ? g.wide : g.camera);
+const spots = g && large ? places.flatMap((p) => { const from = g.wide[p.at]; return from ? [{ ...p, from }] : []; }) : [];
 ---
-{g && (
-  <figure class:list={['cm', cls]} data-art>
-    <div class="cm-pic va-sq bg-grid bg-grid--live" style={`--W:${g.camera.W};--H:${g.camera.H};--OW:${g.camera.OW};--OH:${g.camera.OH};--cx:${g.camera.cx};--cy:${g.camera.cy}`}>
-      <span class="bg-grid-lens" aria-hidden="true"><i></i></span>
+{g && view && (
+  <figure class:list={['cm', large && 'cm--large', cls]} data-art>
+    <div class:list={['cm-pic', !large && 'va-sq bg-grid bg-grid--live']} style={`--W:${view.W};--H:${view.H};--OW:${g.camera.OW};--OH:${g.camera.OH};--cx:${view.cx};--cy:${view.cy}`}>
+      {!large && <span class="bg-grid-lens" aria-hidden="true"><i></i></span>}
       <div class="cm-zoom">
         <svg class="cm-svg" viewBox={`0 0 ${g.camera.OW} ${g.camera.OH}`} preserveAspectRatio="none" role="img" aria-label={alt} focusable="false">
           {g.layers.parks && <path class="cm-park" d={g.layers.parks} />}
           {g.layers.water && <path class="cm-water" d={g.layers.water} />}
           {g.layers.river && <path class="cm-river" d={g.layers.river} />}
-          {g.layers.blocks && <path class="cm-block" d={g.layers.blocks} />}
+          {g.layers.blocks && !large && <path class="cm-block" d={g.layers.blocks} />}
           {g.layers.lane && <path class="cm-case cm-case--lane" d={g.layers.lane} />}
           {g.layers.street && <path class="cm-case cm-case--street" d={g.layers.street} />}
           {g.layers.major && <path class="cm-case cm-case--major" d={g.layers.major} />}
           {g.layers.lane && <path class="cm-road cm-road--lane" d={g.layers.lane} />}
           {g.layers.street && <path class="cm-road cm-road--street" d={g.layers.street} />}
           {g.layers.major && <path class="cm-road cm-road--major" d={g.layers.major} />}
+          {g.layers.blocks && large && <><use class="cm-shade" href="#cm-blocks" /><path class="cm-block" id="cm-blocks" d={g.layers.blocks} /></>}
           {g.routeD && <path class="cm-route-under" d={g.routeD} pathLength="1" />}
           {g.routeD && <path class="cm-route" d={g.routeD} pathLength="1" />}
-          <circle class="cm-start" cx={g.start[0].toFixed(1)} cy={g.start[1].toFixed(1)} r="7" />
-          <circle class="cm-door" cx={g.door[0].toFixed(1)} cy={g.door[1].toFixed(1)} r="6" />
+          {g.routeD && large && <path class="cm-run" d={g.routeD} pathLength="1" />}
+          {!large && <circle class="cm-start" cx={g.start[0].toFixed(1)} cy={g.start[1].toFixed(1)} r="7" />}
+          {!large && <circle class="cm-door" cx={g.door[0].toFixed(1)} cy={g.door[1].toFixed(1)} r="6" />}
         </svg>
-        <span class:list={['cm-label', 'cm-label--start', `is-${g.startSide}`, lean(g.startSide, g.startAt.x)]} style={`--dx:${g.startFrom.dx};--dy:${g.startFrom.dy}`} aria-hidden="true">{labelLandmark}</span>
+        {large && road && g.wide.road && <span class="cm-name cm-name--road" style={`--dx:${g.wide.road.dx};--dy:${g.wide.road.dy};--deg:${g.wide.road.deg}deg`} aria-hidden="true">{road}<svg viewBox="0 0 22 10" width="22" height="10" focusable="false"><path d="M1 5h18M15 1l4.5 4L15 9" /></svg></span>}
+        {large && park && g.wide.park && <span class="cm-name cm-name--park" style={`--dx:${g.wide.park.dx};--dy:${g.wide.park.dy}`} aria-hidden="true">{park}</span>}
+        {spots.map((p) => (
+          <span class={`cm-spot cm-spot--${p.at}`} style={`--dx:${p.from.dx};--dy:${p.from.dy}`} aria-hidden="true">
+            {p.at === 'door' && <span class="cm-stand"><Mark size={26} /></span>}
+            <b class="cm-n">{p.n}</b>
+            <span class="cm-plate">{p.at === 'door' && <b>{clinicShort}</b>}{p.label.split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span>{x}</span></>)}</span>
+          </span>
+        ))}
+        {!large && <><span class:list={['cm-label', 'cm-label--start', `is-${g.startSide}`, lean(g.startSide, g.startAt.x)]} style={`--dx:${g.startFrom.dx};--dy:${g.startFrom.dy};--drop:${g.startDrop}`} aria-hidden="true">{labelLandmark}</span>
         <span class="cm-pin" style={`--dx:${g.doorFrom.dx};--dy:${g.doorFrom.dy}`} aria-hidden="true"><Mark size={26} /></span>
         <span class:list={['cm-label', 'cm-label--clinic', `is-${g.clinicSide}`, lean(g.clinicSide, g.doorAt.x)]} style={`--dx:${g.doorFrom.dx};--dy:${g.doorFrom.dy}`} aria-hidden="true">
           <b>{clinicShort}</b><span>{labelDoor}</span>
-        </span>
+        </span></>}
       </div>
       <a class="cm-tap" href={directionsHref(site)} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
     </div>
@@ -122,6 +150,8 @@ const clinicShort = site.practice.clinic.short[site.lang];
   .cm-label.is-down { transform: translate(-50%, 14px); text-align: center; }
   .cm-label.is-up.lean-r { transform: translate(-16px, calc(-100% - 14px)); text-align: left; }
   .cm-label.is-down.lean-r { transform: translate(-16px, 14px); text-align: left; }
+  /* under the start, clear of the way that dips beside it, and a little in from the map's edge */
+  .cm-label--start.is-down.lean-r { transform: translate(-4px, calc(6px + var(--drop) * var(--s))); }
   .cm-label.is-up.lean-l { transform: translate(calc(-100% + 16px), calc(-100% - 14px)); text-align: right; }
   .cm-label.is-down.lean-l { transform: translate(calc(-100% + 16px), 14px); text-align: right; }
   .cm-label--clinic b { font-family: var(--font-text); font-size: var(--fs-caption); font-weight: 650; color: var(--ink); }
@@ -150,4 +180,68 @@ const clinicShort = site.practice.clinic.short[site.lang];
   .cm-credit a:hover { text-decoration: underline; }
 
   @media (max-width: 720px) { .cm-credit { text-align: left; } }
+
+  /* ---------- large: a relief of the quarter that comes out of the page's own ground ---------- */
+  .cm--large { position: relative; height: 100%; --land: var(--cm-ground, var(--map-land)); --top: #FBF9F4; --top-edge: rgb(255 255 255 / 0.95); --shade: rgb(43 66 58 / 0.2); --way: #FFFFFF; --way-edge: rgb(43 66 58 / 0.15); }
+  :global([data-theme="night"]) .cm--large { --top: #24404A; --top-edge: rgb(190 222 224 / 0.16); --shade: rgb(3 10 16 / 0.5); --way: #0F1F29; --way-edge: rgb(190 222 224 / 0.1); }
+  .cm--large .cm-pic { height: 100%; aspect-ratio: auto; background: none; box-shadow: none; border-radius: 0; }
+  /* the view always fits, and a very wide screen never sees past the drawing. --cam-h (optional): the height the camera is set
+     for, when the frame's own height follows the words beside it: the drawing then stands still while the page loads */
+  .cm--large .cm-zoom { --s: max(min(100cqw / var(--W), var(--cam-h, 100cqh) / var(--H)), 100cqw / (var(--OW) * 0.86)); }
+  .cm--large .cm-svg { top: calc(var(--cam-h, 100cqh) / 2 - var(--cy) * var(--s)); translate: var(--sx, 0px) var(--sy, 0px); }
+  .cm--large .cm-svg .cm-block { fill: var(--top); stroke: var(--top-edge); stroke-width: 0.7; }
+  .cm--large .cm-svg .cm-shade { fill: var(--shade); transform: translate(2.2px, 2.8px); }
+  .cm--large .cm-svg .cm-shade { stroke: none; }
+  .cm--large .cm-svg .cm-road { stroke: var(--way); }
+  .cm--large .cm-svg .cm-case { stroke: var(--way-edge); }
+  .cm--large .cm-svg .cm-route-under { stroke-width: 9.5; }
+  .cm--large .cm-svg .cm-route { stroke: var(--vein-deep); stroke-width: 4.8; }
+  :global([data-theme="night"]) .cm--large .cm-svg .cm-route { stroke: #DCE6F7; }
+  :global([data-theme="night"]) .cm--large .cm-svg .cm-route-under { stroke: #0C1722; }
+  /* the glint: a short bright piece that runs the whole way, then rests (line-ok: part of the map's route) */
+  .cm--large .cm-svg .cm-run { stroke: #F6E3B4; stroke-width: 2.6; stroke-dasharray: 0.07 2; stroke-dashoffset: 0.08; }
+  :global([data-theme="night"]) .cm--large .cm-svg .cm-run { stroke: #C99A2E; }
+  @keyframes cm-run { 0% { stroke-dashoffset: 0.08; } 42%, 100% { stroke-dashoffset: -1.02; } }
+  .cm--large:global(.is-live) .cm-svg .cm-run { animation: cm-run 12s var(--ease-inout) 3s infinite; }
+
+  /* a numbered place: a porcelain disc on the spot, its words on a small paper plate beside it */
+  .cm-spot { --n: 30px; position: absolute; z-index: 2; left: calc(50cqw + var(--dx) * var(--s) + var(--sx, 0px)); top: calc(var(--cam-h, 100cqh) / 2 + var(--dy) * var(--s) + var(--sy, 0px)); width: 0; height: 0; }
+  .cm-n { position: absolute; left: calc(var(--n) / -2); top: calc(var(--n) / -2); display: grid; place-items: center; width: var(--n); height: var(--n); border-radius: 50%;
+    font-family: var(--font-text); font-size: var(--fs-label); font-weight: 700; line-height: 1; color: #FFFFFF; background: linear-gradient(180deg, #3E5596, #2B3D70);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 2.5px #FFFFFF, 0.5px 2px 4px 2px rgb(13 21 38 / 0.24); }
+  :global([data-theme="night"]) .cm-n { color: #10131F; background: linear-gradient(180deg, #B7C8F0, #9DB2E6); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 0 2.5px #14202B, 0.5px 2px 5px 2px rgb(0 0 0 / 0.5); }
+  .cm-plate { position: absolute; left: calc(var(--n) / 2 + 10px); top: 0; transform: translateY(-50%); display: grid; width: max-content; max-width: min(260px, calc(50cqw - var(--dx) * var(--s) - var(--sx, 0px) - var(--n) / 2 - 16px)); padding: 6px 13px 7px; border-radius: 12px;
+    font-size: var(--fs-label); font-weight: 600; line-height: 1.3; color: var(--ink); background: var(--paper); box-shadow: var(--sh-2); text-wrap: balance; pointer-events: none; }
+  :global([data-theme="night"]) .cm-plate { background: var(--raised); }
+  /* the turn's words stand on the way's other side, clear of the door */
+  .cm-spot--turn .cm-plate { left: auto; right: calc(var(--n) / 2 + 10px); max-width: min(260px, calc(50cqw + var(--dx) * var(--s) + var(--sx, 0px) - var(--n) / 2 - 16px)); }
+  .cm-plate { white-space: normal; }
+  /* the way runs down to the right from the crossing: its words stand above it, clear of the road */
+  .cm-spot--start .cm-plate { left: -20px; top: auto; bottom: calc(var(--n) / 2 + 8px); transform: none; }
+  /* the map's own names: quiet letters lying on the road and on the park, as on a printed map */
+  .cm-name { --halo: var(--way); position: absolute; z-index: 1; left: calc(50cqw + var(--dx) * var(--s) + var(--sx, 0px)); top: calc(var(--cam-h, 100cqh) / 2 + var(--dy) * var(--s) + var(--sy, 0px)); display: flex; align-items: center; gap: 8px; width: max-content;
+    font-size: var(--fs-label); font-weight: 600; line-height: 1; color: var(--ink-soft); white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo); }
+  .cm-name:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+  .cm-name--road { transform: rotate(var(--deg)) translate(calc(16 * var(--s)), -50%); transform-origin: 0 0; }
+  .cm-name--road svg { flex: none; overflow: visible; }
+  .cm-name--road path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .cm-name--park { --halo: var(--map-park); transform: translate(-50%, -50%); }
+  @media (min-width: 721px) { .cm-spot--turn .cm-plate { display: block; } }
+  .cm-plate b { font-size: var(--fs-caption); font-weight: 700; }
+  .cm-plate:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: 1.5; }
+  /* the clinic's mark stands on the door */
+  .cm-stand { position: absolute; left: -25px; top: calc(var(--n) / -2 - 62px); display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%;
+    background: radial-gradient(120% 100% at 30% 20%, #FFFFFF, #EEF1F4 70%); box-shadow: inset 0 1px 0 #fff, 0 0 0 1.5px var(--porcelain-rim), 0.5px 2px 3px -1px rgb(13 21 38 / 0.25), 3px 12px 18px -8px rgb(30 43 82 / 0.35);
+    --pe: calc(1 - (1 - var(--cm-pin, 1)) * (1 - var(--cm-pin, 1))); opacity: clamp(0, var(--cm-pin, 1) * 3, 1); transform: translate3d(0, calc((1 - var(--pe)) * -16px), 0); }
+  /* the mark's foot: a small drop pointing at the door */
+  .cm-stand::after { content: ''; position: absolute; left: 50%; top: calc(100% - 7px); width: 14px; height: 14px; margin-left: -7px; border-radius: 0 0 4px 0; transform: rotate(45deg); background: #F0F2F4; z-index: -1; }
+  :global([data-theme="night"]) .cm-stand { background: radial-gradient(120% 100% at 30% 20%, #2A3854, #1A2539 70%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px rgb(157 178 230 / 0.25), 0 6px 14px -6px rgb(0 0 0 / 0.6); }
+  :global([data-theme="night"]) .cm-stand::after { background: #1A2539; }
+  .cm--large .cm-credit { position: absolute; z-index: 5; right: var(--credit-r, 16px); bottom: var(--credit-b, 12px); padding: 3px 10px; border-radius: 8px; background: color-mix(in srgb, var(--ground, #fff) 78%, transparent); }
+  /* phones: the way a little to the left and down, so the clinic's name and its mark keep their room */
+  /* the narrowest phones, Hindi letters: the turn's plate stands higher, so that it keeps clear of the start's */
+  @media (max-width: 380px) { .cm-spot--turn .cm-plate:lang(hi):not(:lang(hi-Latn)) { transform: translateY(-74%); } }
+  @media (max-width: 720px) { .cm--large { --sx: -10px; --sy: -9px; } .cm-spot { --n: 26px; } .cm-spot .cm-plate { left: calc(var(--n) / 2 + 6px); }
+    .cm-spot--start .cm-plate { left: -13px; max-width: 128px; } .cm-name--park { margin-top: 4px; }
+    .cm-spot--door .cm-plate { left: 0; top: calc(var(--n) / 2 + 7px); transform: none; max-width: calc(50cqw - var(--dx) * var(--s) - var(--sx) - 6px); } .cm-spot--turn .cm-plate { left: auto; right: calc(var(--n) / 2 + 6px); max-width: calc(50cqw + var(--dx) * var(--s) + var(--sx) - var(--n) / 2 - 11px); } .cm-spot .cm-plate { padding: 4px 8px 5px; } .cm-stand { left: -20px; width: 40px; height: 40px; top: calc(var(--n) / -2 - 50px); } }
 </style>

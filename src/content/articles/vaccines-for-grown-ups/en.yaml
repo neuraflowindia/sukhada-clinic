@@ -1,0 +1,83 @@
+# Health library: "Vaccines for grown-ups", in {physician}'s voice (step 13, 22 December 2026). hinglish.yaml and hi.yaml
+# hold the same keys. `layout` is structure and stands here only: the sections in order; an inner list is a bullet list;
+# `figure` is where the figure stands. Sources and the points a doctor must decide:
+# 0006-qa/2026-12-22-chunk-13-library/sources-arjun.md.
+
+layout:
+  - { id: why, blocks: [p1, p2, p3] }
+  - { id: begin, blocks: [p1, p2, { note: p3 }] }
+  - { id: card, blocks: [figure, { note: p1 }] }
+  - { id: family, blocks: [p1, p2, p3] }
+  - { id: journey, blocks: [p1, p2] }
+  - { id: wait, blocks: [p1, p2, p3] }
+
+meta:
+  title: "Vaccines for grown-ups: which, for whom, how often · {physician.full}"
+  description: "Flu, pneumonia, tetanus, shingles and more: which vaccines an adult needs, by age and illness, and how often. {physician.full}, {clinic}, {city}."
+
+title: "Vaccines for *grown-ups*"
+card: "Which ones, and how often"
+
+short:
+  s1: "Every adult: a flu vaccine each year, and a tetanus booster every ten years."
+  s2: "From 50, add pneumonia and shingles. With diabetes, or heart, lung or kidney disease, ask sooner."
+  s3: "Lost your vaccine card? Come anyway. We start from today."
+
+sections:
+  why:
+    title: "Why a grown-up needs them"
+    p1: "Protection from some childhood vaccines wears off. And illnesses like pneumonia and shingles are harder on us as we grow older."
+    p2: "No vaccine promises that you will never fall ill. It makes the bad version less likely: the hospital bed, and the weak months after it."
+    p3: "With diabetes this counts twice. *An infection pushes sugar up, and high sugar makes the infection harder to clear.*"
+  begin:
+    title: "Where I would begin"
+    p1: "With flu and pneumonia. If you are past 50, or have diabetes, a weak heart or weak lungs, take these two first."
+    p2: "The flu virus changes, so last year’s vaccine is not enough. Experts differ on the month for north India: before the rains, or before winter. If you missed it, take it now."
+    p3: "Adults pay for nearly all of these, and some cost a lot. Ask us the price first. We can plan them one or two at a time, the most needed first."
+  card:
+    title: "Your *vaccine* card"
+    p1: "“Ask me” means it depends on your age, your other illnesses and what you have had before. Bring any old card or bill. A photo on the phone will do."
+  family:
+    title: "Daughters, sons and mothers-to-be"
+    p1: "The HPV vaccine protects against cancer of the cervix, and works better the earlier it is taken. Girls of 14 get it free at government health centres."
+    p2: "It is still worth taking up to 26. From 27 to 45, let us talk first. Boys can take it too."
+    p3: "In every pregnancy, one vaccine against tetanus and whooping cough also protects the newborn. {gynaecologist} will tell you the right week."
+  journey:
+    title: "Hajj, Umrah, and the new dengue vaccine"
+    p1: "For Hajj and Umrah the meningitis vaccine is a must, at least ten days before you travel. Come a month ahead, and there is time for flu too."
+    p2: "India approved a dengue vaccine in July 2026, for ages 4 to 60: two doses, three months apart. It is not for pregnancy or weak immunity. Advice for adults is still being settled, so ask me before you pay for it."
+  wait:
+    title: "When to wait"
+    p1: "A light cold is no reason to put a vaccine off. A high fever is. Come once it has gone."
+    p2: "Tell me first if you are pregnant, if your immunity is weak, or if a vaccine ever gave you a bad reaction. Some vaccines then have to wait."
+    p3: "A sore arm, tiredness or a mild fever for a day or two is usual. Sit with us for half an hour afterwards. A true allergy nearly always shows itself early."
+
+# The figure: one vaccine card, for adults. Every value is from the "Unified Consensus on Adult Immunization 2026" of the
+# Indian Medical Association with API, RSSDI, FOGSI and others (3 May 2026), its age table, its table for diabetes, heart
+# and lung disease and its page on pregnancy. "Ask me" stands where that document leaves it to the doctor or its parts
+# differ (shingles under 50; pneumonia vaccine in pregnancy; typhoid between 46 and 49 or a second dose; HPV from 27).
+# HPV at 14 in the government programme is one dose (in the text's sources). Covid-19 is left out: see the sources file.
+figure:
+  who: "Who needs it"
+  age: "By age"
+  diabetes: "With diabetes"
+  heart: "Weak heart or lungs"
+  pregnancy: "In pregnancy"
+  often: "How often"
+  flu: { name: "Flu", age: "Every adult", diabetes: "Yes", heart: "Yes", pregnancy: "Yes", often: "Every year" }
+  pneumonia: { name: "Pneumonia (PCV20)", age: "From 50", diabetes: "From 18", heart: "From 18", pregnancy: "Ask me", often: "Once" }
+  tetanus: { name: "Tetanus (Tdap or Td)", age: "Every adult", diabetes: "Yes", heart: "Yes", pregnancy: "Each time, week 27 to 36", often: "Every 10 years" }
+  shingles: { name: "Shingles", age: "From 50", diabetes: "Under 50, ask me", heart: "Under 50, ask me", pregnancy: "No", often: "Two doses, 2 to 6 months apart" }
+  hepatitisB: { name: "Hepatitis B", age: "Any adult not vaccinated before", diabetes: "Yes", heart: "Yes", pregnancy: "Can be given", often: "Three doses in 6 months" }
+  typhoid: { name: "Typhoid", age: "18 to 45, and from 50", diabetes: "Yes", heart: "Yes", pregnancy: "No", often: "Once" }
+  hpv: { name: "HPV", age: "Up to 26; 27 to 45, ask me", diabetes: "By age", heart: "By age", pregnancy: "No, after the birth", often: "Three doses in 6 months; two if under 15" }
+
+come:
+  c1: "When you turn 50, or when diabetes, heart, lung or kidney disease is first found."
+  c2: "Once a year for flu, and a month before Hajj, Umrah or a long journey."
+  c3: "The same day after a deep or dirty cut, if your last tetanus vaccine was over five years ago, or forgotten. If we are closed, a hospital gives it."
+
+now:
+  n1: "Soon after a vaccine, trouble breathing, a swollen face or throat, or fainting: call {emergency} or {ambulance}."
+  n2: "A bite or scratch from a dog, cat or monkey: wash it with soap under running water for 15 minutes. Then go to a hospital at once, day or night, for the rabies vaccine."
+  n3: "Flu or a cough with breathlessness at rest, blue lips or confusion: go to a hospital now."

@@ -76,6 +76,9 @@ export const stripKey = (text: string) => text.replace(/\*([^*]+)\*/g, '$1');
 export const keepHyphens = (text: string) =>
   text.replace(/(\p{L}\p{M}*)-(?=\p{L})/gu, '$1-\u2060').replace(/ \u00B7 /g, '\u00A0\u00B7 ');
 
+/** Words that leave the page (the tab, a search result, a note, a message): without those invisible joiners. */
+export const plain = (text: string): string => text.replace(/\u2060/g, '');
+
 /** "₹700", "₹1,200", "₹1,10,000" (Indian grouping). */
 export function formatRupees(amount: number): string {
   const s = String(Math.round(amount));

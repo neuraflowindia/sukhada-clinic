@@ -1,0 +1,280 @@
+# What people really type into the box of /questions, in three scripts, and what it must bring (read by check-find.mjs).
+#   typed   the things typed, one per item
+#   first   the row that must stand first: a question's id, or a problem's care page as "problem:<id>"; "a | b": either
+#   with    rows that must be among those shown
+#   not     rows that must not be shown
+#   line    the warning above the rows: chest, danger, poison or low (without this key no warning may show)
+#   close   true: headed "Close to your question" (only some of the typed words are answered); without this key it must not
+#   ask     true: "Ask us about …" comes first (nothing fits, or more is unknown than known); without this key it must not
+#   quiet   true: the one quiet row to "After losing a pregnancy" shows; `alone`: and nothing else
+#   nothing true: nothing happens yet
+# A miss is put right in src/data/question-groups.yaml or in src/components/questions/find.ts, never by softening this list.
+
+# ---------- booking ----------
+- first: how-to-book
+  typed: ["book", "booking", "appointment", "apointment kaise", "appoinment lena hai", "appointment kaise le", "number lagana hai", "नंबर लगाना", "नंबर कैसे लगाएं", "अपॉइंटमेंट", "अपॉइंटमेंट कैसे लें", "अपाइन्टमेंट", "बुकिंग कैसे करें", "online booking", "how to book an appointment", "doctor se milna hai", "डॉक्टर से मिलना है", "slot"]
+- first: walk-in
+  typed: ["walk in", "walkin", "bina appointment", "without appointment", "can i come today", "aaj aa sakte hain", "aaj", "बिना अपॉइंटमेंट", "क्या आज आ सकते हैं", "seedhe aa jaye", "आज ही दिखाना है", "same day appointment"]
+- first: for-someone-else
+  typed: ["book for my mother", "mummy ke liye", "papa ke liye appointment", "माँ के लिए", "पिताजी के लिए", "kisi aur ke liye book", "wife ke liye", "biwi ke liye number"]
+- first: change-cancel
+  typed: ["cancel", "cancle", "cancel appointment", "change time", "reschedule", "time badalna hai", "रद्द", "समय बदलना है", "कैंसिल करना है", "refund", "paise wapas", "postpone"]
+- first: video
+  typed: ["video", "vedio call", "video call", "वीडियो", "वीडियो कॉल", "online consultation", "ghar baithe doctor", "ऑनलाइन डॉक्टर", "teleconsultation", "phone par baat"]
+- first: video-medicines
+  typed: ["neend ki goli", "नींद की गोली", "sleeping pills online", "video par parcha milega", "online prescription"]
+
+# ---------- fees ----------
+- first: cost
+  typed: ["fees", "fee", "fess", "feez", "feess", "phees", "kharcha", "kharch", "khrcha", "कितना खर्च", "ख़र्चा", "खर्चा कितना है", "फीस", "फ़ीस", "फिस", "paisa", "paise kitne lagenge", "पैसे", "kitne paise", "consultation charge", "doctor ki fees kitni hai", "डॉक्टर की फीस कितनी है", "price", "rate", "how much", "how much does it cost", "kitna lagega", "charges", "दाम", "discount"]
+- first: follow-up
+  typed: ["dobara", "dobara dikhane ki fees", "follow up", "followup free hai", "दोबारा दिखाना", "phir se aana", "report dikhane ke paise"]
+- first: how-to-pay
+  typed: ["gpay", "google pay", "upi", "phonepe", "paytm chalega", "card payment", "cash", "पेमेंट कैसे करें", "यूपीआई", "नकद", "payment"]
+- first: insurance
+  typed: ["ayushman", "ayushman card", "insurance", "bima", "बीमा", "आयुष्मान कार्ड", "cashless", "mediclaim", "इंश्योरेंस"]
+
+# ---------- coming to the clinic ----------
+- first: timings
+  typed: ["timing", "timings", "samay", "समय", "time", "clinic time", "kab khulta hai", "कब खुला है", "shaam ko open hai", "opening hours", "kitne baje", "कितने बजे तक", "clinic kab tak khula hai", "doctor kab baithte hain", "टाइमिंग", "when are you open"]
+- first: timings | closed
+  typed: ["sunday", "sunday open", "itwar ko khula hai", "रविवार", "holiday", "aaj band hai kya"]
+- first: getting-here
+  typed: ["parking", "address", "adress", "pata", "पता", "location", "rasta", "रास्ता", "kahan hai", "कहाँ है", "where is the clinic", "clinic kidhar hai", "wheelchair", "lift hai kya", "gomti nagar", "map", "directions", "क्लिनिक कहाँ है"]
+- first: bring
+  typed: ["what to bring", "kya lana hai", "kya laana hai", "purane papers", "क्या लाना है", "documents", "पुराने कागज"]
+- first: bring | second-opinion
+  typed: ["purani report", "old reports", "पुरानी रिपोर्ट"]
+- first: wait
+  typed: ["kitni der", "kitna wait", "waiting time", "line kitni hai", "इंतज़ार", "कितनी देर लगेगी", "bheed", "der ho jaye to"]
+- first: medicines
+  typed: ["medical store", "medicine", "dawai", "dawa milegi", "दवा", "दवाई", "chemist", "मेडिकल स्टोर", "pharmacy"]
+- first: home-visit
+  typed: ["home visit", "ghar par doctor", "ghar aa sakte hain", "घर पर डॉक्टर", "bedridden", "chal nahi sakte", "बिस्तर पर हैं", "doctor ghar aayenge"]
+
+# ---------- the doctors ----------
+- first: who-to-see
+  typed: ["which doctor", "kis doctor ko dikhaye", "kisko dikhaye", "कौन से डॉक्टर", "किस डॉक्टर को दिखाएँ", "pcod", "konse doctor"]
+- first: first-diabetes-visit
+  typed: ["sugar", "shugar", "शुगर", "diabetes", "diabities", "डायबिटीज", "मधुमेह", "madhumeh", "sugar badh gayi hai", "sugar ki bimari", "insulin"]
+- first: heart-specialist
+  typed: ["cardiologist", "heart specialist", "dil ka doctor", "दिल का डॉक्टर", "हार्ट", "bp", "BP high", "बीपी", "blood pressure", "ecg"]
+- first: children
+  typed: ["child", "bachcha", "bachche ka doctor", "bacho ke doctor", "बच्चा", "बच्चों के डॉक्टर", "pediatrician", "baby vaccine", "bache ka tika"]
+- first: second-opinion
+  typed: ["second opinion", "dusri salah", "दूसरी राय", "doosre doctor ne operation bola", "already seeing another doctor"]
+- first: medical-certificate
+  typed: ["sick leave", "medical certificate", "fitness certificate", "मेडिकल सर्टिफिकेट", "leave ke liye certificate", "praman patra"]
+
+# ---------- women ----------
+- first: lady-doctor
+  typed: ["lady docter", "lady doctor", "mahila doctor", "महिला डॉक्टर", "लेडी डॉक्टर", "gynaecologist", "gynac", "gynae", "female doctor"]
+- first: unmarried
+  typed: ["shaadi", "shadi nahi hui", "married", "unmarried", "अविवाहित", "शादी नहीं हुई"]
+- first: "problem:periods"   # what she came for is the trouble itself; the first visit stands right under it
+  with: [first-gyn-visit]
+  typed: ["periods", "period", "पीरियड", "period me dard", "पीरियड में दर्द", "mc", "mahwari", "माहवारी"]
+- first: first-gyn-visit
+  typed: ["internal checkup", "internal examination", "andar se jaanch", "अंदर की जाँच"]
+- first: unplanned
+  typed: ["abortion", "unwanted pregnancy", "अनचाही प्रेगनेंसी", "abortion pill", "bachcha girana", "mtp"]
+- first: unplanned   # clearly about ending one: her answer, not the quiet row
+  typed: ["garbhpat karana hai", "garbhpaat karwana", "गर्भपात कराना है", "garbhpat ki goli"]
+
+# ---------- pregnancy ----------
+- first: first-pregnancy-visit
+  typed: ["pregnent", "pregnant", "pregnancy", "pregnancy test positive", "प्रेगनेंट", "प्रेगनेंसी", "गर्भवती", "garbhvati", "pregnancy me kab dikhaye", "प्रेग्नेंट", "प्रेग्नेंसी"]
+- first: pregnancy-cost
+  typed: ["pregnancy ka kharcha", "pregnancy package", "प्रेगनेंसी का खर्च"]
+- first: deliveries
+  typed: ["normal delivery", "delivery", "dilivery kahan hogi", "डिलीवरी", "caesarean", "c section", "अस्पताल में डिलीवरी", "prasav"]
+- first: sex-of-baby
+  typed: ["ladka ladki", "ladka hai ya ladki", "लड़का या लड़की", "लड़का लड़की", "gender test", "boy or girl", "beta ya beti"]
+
+# ---------- privacy ----------
+- first: private
+  typed: ["private", "secret", "gupt", "husband ko pata chalega", "gharwalon ko batayenge", "गोपनीय", "privacy", "kisi ko pata to nahi chalega"]
+- first: private   # someone who is hurt at home: that it stays between her and the doctor is what she needs to read first
+  typed: ["pati maarta hai", "husband beats me", "domestic violence", "maar peet", "marpeet", "पति मारता है", "मारपीट", "घर में हिंसा"]
+- first: family
+  typed: ["husband andar aa sakte hain", "can my husband come", "पति साथ आ सकते हैं", "akele milna hai"]
+- first: teenage-daughter
+  typed: ["daughter", "beti ko dikhana hai", "teenage daughter", "बेटी", "beti ka pehla period", "under 18", "मेरी बेटी 13 साल की है"]
+- first: collect-report
+  typed: ["report collect", "report lena", "report kaun le sakta hai", "रिपोर्ट लेना", "रिपोर्ट लेने बेटा आ सकता है"]
+
+# ---------- tests ----------
+- first: tests
+  typed: ["test", "tests", "blood test", "khoon ki jaanch", "ख़ून की जाँच", "खून की जांच", "lab", "x ray", "x-ray", "एक्स-रे", "ultrasound", "अल्ट्रासाउंड", "urine test", "टेस्ट", "जांच", "report kab milegi"]
+- first: single-test
+  typed: ["sirf ek test", "only one test", "bina parche test", "सिर्फ़ एक टेस्ट"]
+- first: checkup-how-often
+  typed: ["full body checkup", "check up", "check-up", "checkup", "चेकअप", "health package", "body checkup kitni baar", "poore sharir ki jaanch"]
+- first: fasting
+  typed: ["khali pet", "khaali pet aana hai", "खाली पेट", "ख़ाली पेट", "fasting", "empty stomach", "pani pi sakte hain", "kitne ghante bhookhe"]
+- first: home-sample
+  typed: ["home collection", "ghar se sample", "घर से सैंपल", "blood sample home", "ghar par khoon lene"]
+- first: whatsapp-reports
+  typed: ["whatsapp", "whats app", "whatsapp par report bhej sakte hain", "report bhejna", "व्हाट्सएप", "रिपोर्ट भेजना", "photo bhejna"]
+
+# ---------- urgent ----------
+- first: emergency
+  typed: ["emergency", "imergency", "ambulance", "इमरजेंसी", "एम्बुलेंस", "urgent", "dog bite", "kutte ne kaata", "कुत्ते ने काटा", "chot lag gayi", "haath jal gaya"]
+- first: closed
+  typed: ["raat ko bukhar", "रात को बुखार", "raat me tabiyat kharab", "clinic band hone ke baad", "night doctor"]
+- first: worse
+  typed: ["dawa se aaram nahi", "दवा से आराम नहीं", "side effect", "medicine allergy", "dawai suit nahi kar rahi", "theek nahi hua"]
+
+# ---------- what hurts ----------
+- with: ["problem:cough-and-breathing"]
+  typed: ["khansi", "खाँसी", "खांसी", "cough", "dama", "asthma", "sardi jukam", "सर्दी जुकाम", "balgam"]
+- with: ["problem:infections-and-discharge"]
+  typed: ["safed paani", "safed pani aa raha hai", "सफ़ेद पानी", "white discharge", "khujli", "खुजली"]
+- with: ["problem:tiredness", "problem:heart-and-blood-pressure"]
+  typed: ["chakkar", "chakkar aa raha hai", "चक्कर", "चक्कर आ रहा है", "dizzy", "sar ghoomna"]
+- with: ["problem:fever-and-infections"]
+  typed: ["bukhar", "bukhaar", "बुखार", "बुख़ार", "fever", "dengue", "डेंगू", "typhoid", "viral fever", "malaria", "bukhar teen din se"]
+- with: ["problem:thyroid"]
+  typed: ["thyroid", "thairoid", "थायराइड", "थायरॉइड", "thyroid badha hua hai"]
+- with: ["problem:kidney-and-urine"]
+  typed: ["pathri", "पथरी", "kidney", "peshab me jalan", "पेशाब में जलन", "uti", "stone"]
+- with: ["problem:acidity-and-stomach"]
+  typed: ["pet dard", "pet me dard", "पेट दर्द", "पेट में दर्द", "gas", "acidity", "kabj", "कब्ज", "loose motion", "ulti", "उल्टी"]
+- with: ["problem:tiredness"]
+  typed: ["kamzori", "kamjori", "कमजोरी", "कमज़ोरी", "thakan", "थकान", "khoon ki kami", "खून की कमी", "anaemia", "anemia", "hemoglobin kam hai"]
+- with: ["problem:pcos"]
+  typed: ["pcos", "पीसीओडी", "PCOD ka ilaj", "chehre par baal"]
+- with: ["problem:trying-for-a-baby"]
+  typed: ["bachcha nahi ho raha", "conceive nahi ho raha", "infertility", "बांझपन", "बच्चा नहीं हो रहा"]
+- with: ["problem:menopause"]
+  typed: ["menopause", "मेनोपॉज़", "hot flushes"]
+- with: ["problem:contraception"]
+  typed: ["copper t", "contraception", "garbhnirodhak", "गर्भनिरोधक", "कॉपर टी", "condom", "family planning"]
+- with: ["problem:screening"]
+  typed: ["pap smear", "breast lump", "gaanth", "गाँठ", "cancer"]
+- with: ["problem:older-parents"]
+  typed: ["buzurg", "older parents", "bhoolne ki bimari", "बुज़ुर्ग", "yaddasht"]
+- with: ["problem:pregnancy-with-diabetes-or-bp"]
+  typed: ["gestational diabetes", "pregnancy me sugar", "प्रेगनेंसी में शुगर"]
+- with: ["problem:periods"]
+  typed: ["heavy periods", "period late", "irregular period", "period nahi aaya"]
+
+# ---------- signs of danger: the red line first, the rows below it ----------
+- line: chest   # what to do now, before who treats the heart
+  first: emergency
+  with: [heart-specialist]
+  not: ["problem:acidity-and-stomach"]
+  typed: ["chest pain", "mild chest pain", "seene me dard", "seene mein dard", "seene mein dard ho raha hai", "seene me halka dard", "सीने में दर्द", "सीने में हल्का दर्द", "chhati me dard", "छाती में दर्द", "heart pain", "dil me dard", "दिल में दर्द"]
+- line: chest
+  first: emergency
+  not: [tests, home-sample]
+  typed: ["chest pian", "chest tightness", "chest heaviness", "seene mein bhaaripan", "सीने में भारीपन", "seene me jakdan", "saans", "saans phool rahi hai", "saans lene me dikkat", "saans lene mein takleef", "साँस", "साँस नहीं आ रही", "सांस फूलना", "साँस लेने में तकलीफ़", "dam ghut raha hai", "दम घुट रहा है", "breathless", "short of breath", "trouble breathing", "cant breathe", "difficulty breathing", "heart attack", "हार्ट अटैक", "dil ka daura", "दिल का दौरा"]
+- line: danger
+  first: pregnancy-at-night
+  typed: ["bleeding pregnancy", "pregnancy me bleeding", "प्रेगनेंसी में ब्लीडिंग", "pani gir gaya pregnancy", "baby not moving", "bachcha hil nahi raha", "बच्चा हिल नहीं रहा"]
+- line: danger   # a sign of danger alone asks for no row about blood tests or parents: the emergency question stands under the red line
+  first: emergency
+  not: [tests, home-sample]
+  typed: ["khoon aa raha hai", "khoon aana", "khun aa rha h", "खून आ रहा है", "ख़ून आना", "khoon beh raha hai", "खून बह रहा है", "khoon ki ulti", "खून की उल्टी", "vomiting blood", "blood aa raha", "jhatke aa rahe hain", "झटके आ रहे हैं", "slurred speech", "ज़ुबान लड़खड़ा रही है", "choking", "behosh", "behosh ho gaye", "बेहोश", "बेहोशी", "fainted", "stroke", "lakwa", "लकवा", "paralysis", "daura", "दौरा पड़ा", "mirgi ka daura", "accident", "saanp ne kaata", "snake bite", "साँप ने काटा", "kala mal", "black stool", "heavy bleeding", "bahut khoon", "aadha sharir sunn", "munh tedha"]
+- line: danger
+  with: [emergency]
+  not: [for-someone-else, family]
+  typed: ["chakkar aa ke gir gaye", "chakkar aaya aur gir gayi", "चक्कर आकर गिर गईं", "felt dizzy and fell", "papa gir gaye", "delivery ke baad bleeding", "bukhar me behosh", "बहुत ब्लीडिंग", "हाथ सुन्न", "haath sunn ho gaya"]
+- line: chest
+  first: emergency
+  with: [heart-specialist, "problem:acidity-and-stomach"]
+  typed: ["seene me dard aur gas", "chest pain and gas"]
+- line: danger
+  first: emergency
+  with: ["problem:periods"]
+  typed: ["period me bahut khoon", "periods heavy bleeding"]
+- line: poison
+  first: emergency
+  typed: ["bachche ne phenyl pi liya", "poison", "zeher", "zehar kha liya", "ज़हर", "जहर खा लिया", "phenyl pi liya", "galat dawa kha li", "गलत दवा खा ली", "bacche ne dawa kha li", "overdose"]
+
+# ---------- despair: the free line for mental health first, in calm words ----------
+- line: low
+  typed: ["suicide", "suicidal", "kill myself", "i want to die", "want to end my life", "marna chahta hu", "marna chahti hoon", "mar jana chahti hoon", "marne ka mann karta hai", "jeene ka mann nahi", "jeena nahi chahta", "zindagi khatam karna", "khudkushi", "aatmhatya", "आत्महत्या", "ख़ुदकुशी", "खुदकुशी", "मरना चाहता हूँ", "मर जाना चाहती हूँ", "जीने का मन नहीं", "जीना नहीं चाहती", "जान देना", "hurt myself", "depression", "depressed", "डिप्रेशन"]
+
+# ---------- after losing a pregnancy: one quiet row, nothing else ----------
+- quiet: alone
+  typed: ["miscarriage", "miscarrige", "miscariage ho gaya", "मिसकैरेज", "garbhpat", "garbhpaat ho gaya", "गर्भपात", "गर्भपात हो गया", "pregnancy loss", "lost my baby"  ]
+- quiet: alone   # a child who fell, or a loss: the red line serves the first, the quiet row the second
+  line: danger
+  typed: ["bachcha gir gaya", "बच्चा गिर गया"]
+
+# ---------- near a danger word, and no danger ----------
+- first: tests
+  typed: ["khoon test", "blood report", "a blood test", "khoon ki jaanch karane aa raha hoon", "khoon ki jaanch kahan ho rahi hai"]
+- with: ["problem:acidity-and-stomach"]
+  typed: ["food poisoning", "ulti aa rahi hai"]
+- with: ["problem:tiredness"]
+  typed: ["khoon kam hai", "khoon ki kami aa gayi hai"]
+- with: ["problem:infections-and-discharge"]
+  typed: ["safed pani gir raha hai"]
+- first: pregnancy-at-night
+  typed: ["pregnancy me pet dard", "प्रेगनेंसी में पेट दर्द"]
+- first: home-sample
+  typed: ["blood sample ghar"]
+
+# ---------- whole sentences, and what else people type ----------
+- first: timings
+  typed: ["doctor ka time kya hai", "aaj doctor baithenge", "क्या रविवार को डॉक्टर मिलेंगे", "dr meera kab milengi", "dr meera timing", "when can i see dr. arjun?"]
+- first: cost
+  typed: ["dr arjun ki fees", "डॉ मीरा की फीस", "sir fees kitni hai", "FEES?"]
+- first: for-someone-else
+  typed: ["meri mummy ko dikhana hai", "mujhe apne husband ko dikhana hai"]
+- first: how-to-book
+  typed: ["appointment kal ka chahiye", "kal ka number mil jayega", "contact number", "phone number"]
+- first: teenage-daughter
+  typed: ["17 saal ki ladki", "15 साल की लड़की"]
+- first: first-pregnancy-visit
+  typed: ["kya main pregnant hoon", "6 week pregnant", "pregnancy test kab kare"]
+- with: ["problem:periods"]
+  typed: ["2 mahine se period nahi aaya", "periods nahi aa rahe"]
+- first: unmarried
+  typed: ["bina shaadi ke pregnant", "bina shadi ke doctor ko dikha sakte hain"]
+- first: private
+  typed: ["kya pati ko batana zaroori hai"]
+- first: children
+  typed: ["3 saal ka bachcha", "kya aap bacche dekhte hain", "bacche ko bukhar hai", "vaccination"]
+- first: home-visit
+  typed: ["dadi chal nahi sakti"]
+- first: how-to-pay
+  typed: ["receipt chahiye", "bill mil jayega", "card se payment"]
+- first: worse
+  typed: ["bp ki dawa band kar du", "dawa se khujli", "allergy"]
+- first: getting-here
+  typed: ["location bhejo", "kaise pahunche", "कैसे पहुँचें"]
+- first: whatsapp-reports
+  typed: ["report whatsapp pe mil jayegi", "email"]
+- first: fasting
+  typed: ["khali pet sugar test"]
+- first: sex-of-baby
+  typed: ["ultrasound me baby ka gender"]
+- first: lady-doctor
+  typed: ["dr meera", "meera", "मीरा"]
+- first: heart-specialist
+  typed: ["dr arjun", "अर्जुन", "ecg kitne ka hai"]
+- first: who-to-see
+  typed: ["docter", "doctor", "डाक्टर"]
+- with: ["problem:tiredness"]
+  typed: ["neend nahi aati", "नींद नहीं आती"]
+- with: ["problem:fever-and-infections"]
+  typed: ["104 fever", "gala kharab", "throat infection"]
+- first: pregnancy-at-night
+  line: danger
+  typed: ["labour pain", "water broke"]
+
+# ---------- one of several words is answered ----------
+- first: getting-here
+  close: true
+  typed: ["parking for a helicopter", "helicopter parking"]
+
+# ---------- nothing fits: ask us ----------
+- ask: true
+  typed: ["plaster", "qwerty", "asdfgh", "plaster kaise hataye ghar par", "tattoo removal", "टैटू", "hair transplant", "dentist", "daant ka doctor", "job vacancy", "नौकरी", "joint pain", "ghutne me dard", "kamar dard", "sir dard", "सिर दर्द", "migraine", "piliya", "english", "motapa", "kitne saal ka experience"]
+
+# ---------- nothing yet ----------
+- nothing: true
+  typed: ["", " ", "h", "hai", "kya", "क्या", "mujhe", "hello", "?", "is"]

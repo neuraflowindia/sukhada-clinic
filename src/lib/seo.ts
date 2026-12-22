@@ -5,7 +5,7 @@
    No aggregate rating is marked up: the rating belongs to Google's own listing. */
 
 import { LANG_META } from './i18n.ts';
-import type { Doctor, Lang } from './types.ts';
+import type { Doctor, Lang, Role } from './types.ts';
 import type { SiteState } from './site-state.ts';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -81,6 +81,41 @@ export function buildJsonLd(site: SiteState): Record<string, unknown> {
   return data;
 }
 
+/** An article of the health library: who wrote it, when it was published, its picture (a path of this site). */
+export interface ArticleSeo {
+  author: Role;
+  /** with the time and India's offset: 2026-12-22T09:00:00+05:30 */
+  published: string;
+}
+
+/** The clinic and one article of its library, in one graph. No review is claimed: that word waits for the doctor's own reading. */
+function articleGraph(site: SiteState, opts: { title: string; description: string; image?: string; article: ArticleSeo }): Record<string, unknown> {
+  const { '@context': context, ...clinic } = buildJsonLd(site);
+  const lang = site.lang;
+  const d = site.practice.doctors.find((x) => x.role === opts.article.author)!;
+  const url = absolute(site, site.currentPath);
+  const article = {
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: opts.title,
+    description: opts.description,
+    ...(opts.image && { image: [absolute(site, opts.image)] }),
+    datePublished: opts.article.published,
+    dateModified: opts.article.published,
+    inLanguage: LANG_META[lang].htmlLang,
+    mainEntityOfPage: { '@type': 'MedicalWebPage', '@id': url },
+    publisher: { '@id': clinic['@id'] },
+    author: {
+      '@type': 'Person',
+      name: d.name.full[lang].replace(/\u00A0/g, ' ').replace(/^(Dr\.?|डॉ\.?)\s*/, ''),
+      honorificPrefix: 'Dr.',
+      jobTitle: site.t(`home:doctors.role.${d.role}`),
+      url: absolute(site, site.routes.path(`doctor:${d.role}`, lang)),
+    },
+  };
+  return { '@context': context, '@graph': [clinic, article] };
+}
+
 export interface OpenGraph {
   title: string;
   description: string;
@@ -90,23 +125,33 @@ export interface OpenGraph {
   locale: string;
   alternateLocales: string[];
   siteName: string;
-  type: 'website';
+  type: 'website' | 'article';
 }
 
-/** Open Graph fields (the link preview on WhatsApp and elsewhere). `image` defaults to /og/<page>-<lang>.png. */
-export function buildOpenGraph(site: SiteState, opts: { title: string; description: string; imageSlug?: string }): OpenGraph {
+/** What a page tells seoHead: `imageSlug` names its preview picture among public/og/, `image` is the path of any other one. */
+interface SeoOptions {
+  title: string;
+  description: string;
+  imageSlug?: string;
+  image?: string;
+  /** an article of the health library: its own node beside the clinic's. `headline` is its title as the page prints it */
+  article?: ArticleSeo & { headline: string };
+}
+
+/** Open Graph fields (the link preview on WhatsApp and elsewhere). The picture defaults to /og/<page>-<lang>.png. */
+export function buildOpenGraph(site: SiteState, opts: SeoOptions): OpenGraph {
   const lang = site.lang;
   const others = site.routes.languagesOn().filter((l) => l !== lang);
   return {
     title: opts.title,
     description: opts.description,
     url: absolute(site, site.currentPath),
-    image: absolute(site, `/og/${opts.imageSlug ?? 'home'}-${lang}.png`),
+    image: absolute(site, opts.image ?? `/og/${opts.imageSlug ?? 'home'}-${lang}.png`),
     imageAlt: site.practice.clinic.name[lang],
     locale: LANG_META[lang].ogLocale,
     alternateLocales: [...new Set(others.map((l) => LANG_META[l].ogLocale).filter((l) => l !== LANG_META[lang].ogLocale))],
     siteName: site.practice.clinic.name[lang],
-    type: 'website',
+    type: opts.article ? 'article' : 'website',
   };
 }
 
@@ -121,7 +166,7 @@ export interface SeoHead {
 }
 
 /** Everything Base.astro needs in <head> for one page. */
-export function seoHead(site: SiteState, opts: { title: string; description: string; imageSlug?: string }): SeoHead {
+export function seoHead(site: SiteState, opts: SeoOptions): SeoHead {
   const alts = site.routes.alternates(site.englishPath);
   const alternates = (Object.entries(alts) as Array<[Lang, string]>).map(([l, href]) => ({ hreflang: LANG_META[l].htmlLang, href: absolute(site, href) }));
   if (alts.en) alternates.push({ hreflang: 'x-default', href: absolute(site, alts.en) });
@@ -131,6 +176,6 @@ export function seoHead(site: SiteState, opts: { title: string; description: str
     canonical: absolute(site, site.currentPath),
     alternates,
     og: buildOpenGraph(site, opts),
-    jsonLd: buildJsonLd(site),
+    jsonLd: opts.article ? articleGraph(site, { title: opts.article.headline, description: opts.description, image: opts.image, article: opts.article }) : buildJsonLd(site),
   };
 }

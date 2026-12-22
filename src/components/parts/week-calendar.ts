@@ -2,7 +2,8 @@
    browser so the two always draw the same board.
      buildWeek(input, now)   the next seven days from today in India time (the clinic's zone, via lib/clock.ts):
                              each shown doctor's sessions per day after holidays and leave, the time axis, the "now"
-     renderWeek(input, now)  the board's inner markup as one HTML string (the legend, the axis, the seven days)
+     renderWeek(input, now)  the board's inner markup as one HTML string (the legend, the axis, the seven days; a sitting
+                             of today that has ended is quiet, kept true by the minute clock)
      nowState(input, now)    where the "now" mark sits and what its chip says (the minute update)
      mountWeekCalendars()    the browser half: re-renders a board whose day differs from the server's (a cached page),
                              moves the "now" mark once a minute through the site's shared minute clock while the board
@@ -267,12 +268,16 @@ export function nowState(input: WeekInput, model: WeekModel): NowState {
   };
 }
 
+/** a sitting of today that has ended: drawn quietly, so nobody comes for hours that have passed */
+const isOver = (input: WeekInput, model: WeekModel, day: WeekDay, b: WeekBlock): boolean =>
+  input.live && day.offset === 0 && !b.onLeave && b.to <= model.minutes;
+
 function renderBlock(input: WeekInput, model: WeekModel, day: WeekDay, b: WeekBlock, index: number): string {
   const doc = input.doctors.find((d) => d.role === b.role)!;
   const span = model.to - model.from;
   const ca = axisShare(model, b.from, true);
   const style = `--a:${num((b.from - model.from) / span)};--b:${num((b.to - b.from) / span)};--ca:${num(ca)};--cb:${num(axisShare(model, b.to, true) - ca)};--k:${index}`;
-  const cls = `wk-block wk-block--${b.role}${b.onLeave ? ' is-leave' : ''}${b.from >= model.from + span * 0.62 ? ' is-late' : ''}`;
+  const cls = `wk-block wk-block--${b.role}${b.onLeave ? ' is-leave' : ''}${b.from >= model.from + span * 0.62 ? ' is-late' : ''}${isOver(input, model, day, b) ? ' is-over' : ''}`;
   if (b.onLeave) {
     /* the usual hours, quiet; "On leave" written in it (no booking) */
     return `<span class="${cls}" style="${style}"><span class="wk-leave">${esc(input.words.onLeave)}</span>`
@@ -369,6 +374,12 @@ function moveNow(board: HTMLElement, input: WeekInput, now: Date): void {
     /* the page was drawn on another day (a cached copy, or midnight passed): draw the week again, settled */
     body.innerHTML = renderWeek(input, now);
     return;
+  }
+  /* today's sittings that have ended step back (the blocks stand in the model's own order) */
+  const today = model.days[0];
+  if (today) {
+    const blocks = body.querySelectorAll<HTMLElement>('.wk-day.is-today .wk-block');
+    today.lanes.flatMap((l) => l.blocks).forEach((b, i) => blocks[i]?.classList.toggle('is-over', isOver(input, model, today, b)));
   }
   const mark = body.querySelector<HTMLElement>('.wk-now');
   if (!mark) return;

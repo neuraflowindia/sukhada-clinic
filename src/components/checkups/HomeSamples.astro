@@ -1,0 +1,72 @@
+---
+/* HomeSamples — "Samples from home" (chunk 16 plan §5.5), #home-samples: the case of the technician who comes, five facts (where,
+   when, how, who, what it costs), what cannot be done at home, and one way to ask for it, with the message begun.
+   Motion: the case is set down as the card is reached, its shadow last.
+   Switches: `homeCollection` (the caller), `fees`, `whatsapp` → `call` → no button (then the "How" line says it all). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { homeFacts } from '../../lib/checkups.ts';
+import { plain } from '../../lib/i18n.ts';
+import { telHref, whatsappWith } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import Thing from './Thing.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+const title = site.rich('checkups:home.title');
+const ask = s.whatsapp
+  ? { icon: 'whatsapp' as const, href: whatsappWith(site, plain(site.t('checkups:booking.whatsappSample'))), label: site.t('checkups:home.whatsapp'), out: true }
+  : s.call ? { icon: 'phone' as const, href: telHref(site), label: site.t('checkups:home.call'), out: false } : null;
+---
+<div class="hs" id="home-samples" data-enter="hs">
+  <span class="hs-case" aria-hidden="true"><Thing name="case" sizes="(max-width: 720px) 150px, 300px" /></span>
+  <div class="hs-words">
+    <h3 class="hs-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h3>
+    <dl>
+      {homeFacts(site).map((f) => <div><dt>{f.name}</dt><dd>{f.line}</dd></div>)}
+    </dl>
+    <p class="hs-not">{site.t('checkups:home.not')}</p>
+    {ask && <Button href={ask.href} label={ask.label} icon={ask.icon} class="hs-ask" target={ask.out ? '_blank' : undefined} rel={ask.out ? 'noopener' : undefined} />}
+  </div>
+</div>
+
+<style>
+  .hs { position: relative; margin-top: 52px; padding: 22px 18px 24px; border-radius: var(--r-xl); color: var(--ink);
+    background: linear-gradient(172deg, color-mix(in srgb, var(--rose-tint) 46%, var(--paper)) 0%, var(--rose-tint) 100%); box-shadow: var(--sh-card); scroll-margin-top: calc(var(--header-h, 72px) + 48px); }
+  @supports (corner-shape: squircle) { .hs { corner-shape: squircle; border-radius: 46px; } }
+  .hs-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h2) * 1.12); line-height: 1.16; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 40; text-wrap: balance; }
+  .hs-case { position: absolute; right: 24px; top: -32px; width: 110px; }
+  /* its shadow ends before the words begin */
+  .hs-case :global(.ckt-cast) { -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent 84%); mask-image: linear-gradient(90deg, #000 62%, transparent 84%); }
+  .hs dl { margin: 58px 0 0; display: grid; gap: 13px; }
+  .hs dt { font-size: var(--fs-lead); font-weight: 600; line-height: 1.3; }
+  .hs dd { margin: 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+  .hs-not { margin: 16px 0 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+  .hs :global(.hs-ask) { margin-top: 18px; width: 100%; }
+  :is(.hs dd, .hs-not):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  :is(.hs dt, .hs-title):lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
+
+  @media (min-width: 721px) {
+    .hs { margin-top: 72px; padding: 34px 38px 36px; display: grid; grid-template-columns: 216px minmax(0, 1fr); column-gap: 40px; }
+    .hs-title { font-size: var(--fs-h2); }
+    .hs-case { position: relative; right: auto; top: auto; width: 100%; margin-top: -58px; align-self: start; }
+    .hs dl { margin-top: 20px; gap: 11px; }
+    .hs dl > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 18px; align-items: baseline; }
+    .hs dt { font-size: var(--fs-ui); }
+    .hs-not { margin-top: 18px; }
+    .hs :global(.hs-ask) { width: auto; margin-top: 22px; }
+  }
+  @media (min-width: 1100px) {
+    .hs { grid-template-columns: 312px minmax(0, 1fr); column-gap: 72px; padding: 38px 48px 40px 38px; }
+    .hs-case { margin-top: -64px; }
+    .hs-title { font-size: calc(var(--fs-h2) * 1.12); }
+  }
+
+  .hs:global([data-enter].is-pre), .hs:global([data-enter].is-in) { opacity: 1; transition: none; }
+  :global(html:not([data-motion="reduce"])) .hs:global(.is-pre) .hs-case :global(.ckt-pic) { opacity: 0; translate: 0 -18px; }
+  :global(html:not([data-motion="reduce"])) .hs:global(.is-pre) .hs-case :global(.ckt-cast) { opacity: 0; }
+  :global(html:not([data-motion="reduce"])) .hs:global(.is-in) .hs-case :global(.ckt-pic) { transition: opacity 220ms var(--ease-out) 120ms, translate 420ms var(--ease-lift) 120ms; }
+  :global(html:not([data-motion="reduce"])) .hs:global(.is-in) .hs-case :global(.ckt-cast) { transition: opacity 320ms var(--ease-out) 300ms; }
+</style>

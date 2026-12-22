@@ -1,0 +1,225 @@
+# In an emergency (T6), Hinglish. Notes on each group: en.yaml.
+
+meta:
+  title: "Emergency mein: {emergency} par call karein, ambulance {ambulance} · {clinic}, {city}"
+  description: "Kise call karein, aur madad aane tak kya karein: dil, lakwa, gale mein atakna, saans, sugar, bukhaar, pregnancy, bimaar bachcha, daura, jalna, zeher, saanp ya kutte ka kaatna."
+
+head:
+  title: "*Emergency?* Call karein"
+  any: "Koi bhi emergency"
+  ambulance: "Ambulance"
+  hospital: "Paas ka hospital"
+  hospitalSearch: "emergency hospital"
+  note: "Dono free hain, din-raat. Ek busy ho toh doosra milayein. Sabse pehle batayein ki aap kahan hain, aur paas ki koi jaani-pehchaani jagah."
+  far: "Doosre sheher se madad kar rahe hain? {emergency} wahin ke control room ko lagta hai jahan aap hain. Jo unke paas ho, usse call karwayein."
+
+find:
+  title: "Call kar diya? *Jo dikh raha hai*, woh chunein"
+
+act:
+  now: "Abhi {emergency} ya {ambulance} par call karein."
+  speaker: "Abhi {emergency} ya {ambulance} par call karein, phone speaker par rakhein."
+  go: "Turant hospital jaayein, ya {emergency} ya {ambulance} par call karein."
+
+signs:
+  notWaking:
+    name: "Hosh mein nahi"
+    sign: "Zor se awaaz dene aur kandha thapthapane par bhi jawab nahi dete."
+    breathingCase: "Saans theek chal rahi hai"
+    breathing: "Karwat se litayein, sar thoda peeche ki taraf jhukayein."
+    breathingPicture: "Karwat leta hua ek insaan: upar wala ghutna aage muda hua, ek haath gaal ke neeche, sar peeche ki taraf jhuka hua."
+    notBreathingCase: "Saans nahi, ya bas ruk-ruk kar haanfna"
+    notBreathing: "Zameen par litayein. Baanhein seedhi rakhkar seene ke beech mein zor se dabayein, ek second mein do baar, jab tak madad aakar sambhaal na le."
+    notBreathingPicture: "Peeth ke bal seedha leta hua ek insaan. Madad karne wala bagal mein ghutnon par hai, baanhein seedhi, dono haath seene ke beech mein."
+    dont: "Munh se kuch na dein, paani bhi nahi."
+
+  choking:
+    name: "Gale mein kuch atakna"
+    sign: "Gale mein kuch atka hai, aur woh bol, khaans ya saans nahi le pa rahe. Khaans pa rahe hon, toh khaansne dein."
+    picture: "Aage ki taraf kaafi jhuka hua ek insaan. Madad karne wala ek haath se seene ko sahaara de raha hai aur doosre se dono kandhon ke beech maar raha hai."
+    blows: "Aage ki taraf jhukayein. Peeth par, dono kandhon ke beech, hatheli ke nichle hisse se 5\u00A0baar zor se maarein. Chhota bachcha: apni baanh par pet ke bal litakar."
+    pushes: "Phir 5\u00A0baar dabayein. Pregnant hon, ya 1\u00A0saal se chhota bachcha: seene par, pet par kabhi nahi. Baaki sabko: naabhi ke upar, jhatke se andar aur upar ki taraf."
+    again: "Ab bhi atka hai? Peeth par maarna aur dabana, dono phir se."
+    limp: "Behosh hokar dheele pad jaayein: zameen par litayein, {emergency} ya {ambulance} par call karein, aur seena dabana shuru karein."
+
+  stroke:
+    name: "Lakwa: chehra, baanh, boli"
+    sign: "Chehra ek taraf latak jaaye, ek baanh ya pair kamzor pade, boli ladkhadaye, ya achaanak behki-behki baatein. Apne aap theek ho jaaye, tab bhi."
+    picture: "Cheeni mitti ka ek model dono baanhein utha raha hai: ek baanh neeche gir rahi hai, aur usi taraf ka munh aur aankh latke hue hain."
+    time: "Yeh kab shuru hua, woh time likh lein."
+    side: "Karwat se litayein, sar thoda ooncha."
+    scan: "Poochhein ki kis hospital mein CT scan hai."
+    dont: "Munh se kuch na dein, aspirin bhi nahi."
+
+  chestPain:
+    name: "Seene mein dard"
+    sign: "Dard ya dabaav, halka bhi, jo bana rahe, phaile, ya saath mein pasina aaye ya saans phoole. Yeh gas jaisa bhi lag sakta hai."
+    sit: "Zameen par bithayein, ghutne mude hue, peeth ko sahaara."
+    aspirin: "Sirf badon ko, aur hosh mein hon tab: 300 se 325\u00A0mg ki ek aspirin chabane ko dein. Pet ka ulcer ho, khoon behne ki bimaari ho, khoon patla karne ki dawai chalti ho ya aspirin se allergy ho, toh na dein. Pakka na pata ho, tab bhi na dein."
+    dont: "Na chalne dein, na khud gaadi chalane dein, na theek hone ka intezaar karein."
+
+  breathing:
+    name: "Saans na aana"
+    sign: "Baithe-baithe bhi saans phoole, bolna mushkil ho, ya hoth neele padein."
+    sit: "Seedha bithayein. Tang kapde dheele karein."
+    inhaler: "Sirf tab, jab unke paas apne asthma ka inhaler ho: neela wala, har 30 se 60\u00A0second mein ek puff, 10\u00A0tak."
+    dont: "Khaane-peene ko kuch na dein."
+
+  swelling:
+    name: "Chehre ya gale par soojan"
+    sign: "Keede ke kaatne, kuch khaane ya dawai lene ke baad: chehra, hoth, jeebh ya gala sooj jaaye, saans mein takleef ho, ya behoshi jaisa lage."
+    pen: "Unke paas adrenaline pen (allergy ka injection) ho, toh abhi lagayein."
+    lie: "Litayein, pair oonche rakhein. Saans mein takleef ho, toh baithne dein. Pregnant hon, toh baayin karwat."
+    dont: "Na khada karein, na chalne dein, ab theek lag rahe hon tab bhi."
+
+  fit:
+    name: "Daura padna"
+    call: "Pehli baar daura pada hai, ya pata nahi? Abhi {emergency} ya {ambulance} par call karein."
+    sign: "Badan akadna, jhatke, aankhein upar chadhna, jawab na dena."
+    clear: "Sar ke neeche kuch mulayam rakhein, sakht cheezein door karein. Ghadi dekhein."
+    after: "Jhatke rukne par: karwat se litayein. Poora hosh aane tak saath rahein."
+    also: "Pehle se mirgi hai? Tab bhi call karein, agar daura 5\u00A0minute chale, phir se pade, poora hosh na aaye, ya chot, saans ki takleef, pregnancy ya diabetes ho."
+    dont: "Pakad kar na dabayein."
+    mouth: "Munh mein kuch na daalein: na chammach, na paani, na ungli."
+
+  sugarLow:
+    name: "Sugar bahut kam"
+    call: "Behki-behki baatein, bahut zyada neend ya behoshi? Abhi {emergency} ya {ambulance} par call karein."
+    sign: "Diabetes ho aur kapkapi, pasina, ya achaanak behki-behki baatein."
+    give: "Hosh mein hon aur nigal sakein: 3\u00A0chammach (chai wale) glucose powder ya 6\u00A0chammach cheeni paani mein gholkar dein, test na ho sake tab bhi."
+    again: "15\u00A0minute mein aaram na ho: phir se dein, aur {emergency} ya {ambulance} par call karein."
+    dont: "Bahut neend mein hon aur nigal na sakein, toh munh se kuch na dein."
+
+  sugarHigh:
+    name: "Sugar bahut zyada"
+    sign: "Diabetes ho, test mein sugar bahut badhi hui ho, aur saath mein ulti, pet dard, tez saans, bahut neend ya behki-behki baatein."
+    test: "Test na ho sake? Nigal sakein, toh ise kam sugar maankar chalein."
+    bring: "Unki dawaiyan aur pichhli readings hospital saath le jaayein."
+    dont: "Bahut neend mein hon aur nigal na sakein, toh munh se kuch na dein."
+
+  fever:
+    name: "Bukhaar"
+    call: "Inmein se kuch bhi hai? Turant hospital jaayein, ya {emergency} ya {ambulance} par call karein."
+    sign: "Bukhaar ke saath behki-behki baatein, gardan akadna, daura, khoon aana, saans ki takleef, pet mein bahut tez dard ya ulti jo ruke nahi. Ya bukhaar utar gaya, par tabiyat aur bigad rahi hai."
+    only: "Hosh mein hon, toh bukhaar ke liye sirf paracetamol."
+    dont: "Aspirin ya ibuprofen na dein: dengue mein inse khoon beh sakta hai."
+
+  heat:
+    name: "Loo lagna"
+    sign: "Ghanton garmi mein rehne ke baad badan tape, aur behki-behki baatein, bahut neend ya behoshi ho."
+    shade: "Chhaanv ya thande kamre mein litayein, upar ke kapde utaarein."
+    cool: "Badan par thanda paani daalein aur pankha chalayein, jab tak madad aakar sambhaal na le."
+    dont: "Paracetamol ya aspirin na dein: loo mein inse fayda nahi, nuksaan ho sakta hai."
+    mouth: "Ulti ho rahi ho, ya neend mein nigal na sakein, toh munh se kuch na dein."
+
+  pregnancy:
+    name: "Pregnancy"
+    call: "Inmein se kuch bhi hai? Abhi {emergency} ya {ambulance} par call karein."
+    sign: "Bleeding, tez dard ya sar dard, dhundhla dikhna, chehre par soojan, daura, bukhaar, paani girna, ya baby kam hile. BP 160/110 ya zyada: dono mein se ek bhi number itna ho, chahe aap theek mehsoos karein."
+    side: "Intezaar karte samay baayin karwat letein."
+    go: "Aise hospital jaayein jahan gynaecologist hon, raat ho tab bhi. Apni file saath lein."
+    night: "{gynaecologist} ki patient hain? Raaste mein raat ka woh number milayein jo unhone aapko diya tha."
+    after: "Delivery ke 6 hafte baad tak bhi: har ghante pad poora bheeg jaaye, bahut tez sar dard ya daura."
+    labour: "Delivery ka dard shuru hua hai aur inmein se kuch nahi: free ambulance {pregnancyTransport} hai."
+
+  child:
+    name: "Bachcha bahut bimaar"
+    sign: "Doodh ya paani na piye, har baar ulti kar de, daura pade, saans tez ya mushkil se chale, dheela pad jaaye, jagana mushkil ho, ya neela ya saleti padne lage."
+    baby: "3\u00A0mahine se chhota bachcha: 100.4\u00A0°F (38\u00A0°C) ya zyada bukhaar, ya chhoone par thanda badan, itna hi kaafi hai."
+    cold: "Chhote bachche ka badan thanda lage: apne seene se sata kar rakhein, badan se badan laga ho, upar se kambal."
+    feed: "Jaga ho aur saans aaram se chale: maa ka doodh pilate rahein."
+    dont: "Saans mushkil se chale ya bahut neend mein ho, toh kuch na pilayein, na khilayein."
+    wait: "Subah ka intezaar na karein."
+
+  bleeding:
+    name: "Khoon behna"
+    sign: "Khoon jo ruke nahi, ya kapda poora bhigo de."
+    press: "Litayein. Ghaav ko saaf kapde se zor se dabayein."
+    more: "Bheeg jaaye? Upar doosra rakhein, aur dabaye rakhein."
+    dont: "Ghaav mein dhansi cheez na nikaalein."
+
+  burn:
+    name: "Jalna"
+    call: "Zyada ya gehra jala ho, chehre par ho, ya chemical ya bijli se? Abhi {emergency} ya {ambulance} par call karein."
+    water: "Jali hui jagah 20\u00A0minute nal ke thande behte paani ke neeche rakhein."
+    off: "Isi beech anguthi, choodiyan aur aas-paas ke kapde utaarein. Jo chipak gaya ho, use rehne dein."
+    cover: "Phir saaf kapda dheela rakhein."
+    dont: "Baraf, ghee, toothpaste ya haldi na lagayein."
+
+  fall:
+    name: "Girna ya accident"
+    sign: "Sar, gardan ya peeth mein chot ho, ya baad mein bahut neend, behki-behki baatein ya ulti."
+    hold: "Sar ko aise pakde rakhein ki hile nahi, jab tak madad aakar sambhaal na le."
+    vomit: "Ulti ho toh: sar, gardan aur badan ko ek saath ghumakar karwat se litayein."
+    dont: "Iske alawa na hilayein-dulayein, aur helmet na utaarein."
+
+  poison:
+    name: "Zeher ya galat dawai"
+    call: "Bahut neend, daura ya saans ki takleef? Abhi {emergency} ya {ambulance} par call karein."
+    sign: "Nigla ho, saans mein gaya ho ya skin par laga ho, chahe abhi theek lag rahe hon."
+    wash: "Bheege kapde utaarein, skin saabun-paani se dhoyein. Aankhon mein: 15\u00A0minute paani se dhoyein. Saans mein gaya ho: khuli hawa mein le jaayein."
+    line: "AIIMS Delhi ka poison centre free hai, din-raat: {poisonLine}."
+    packet: "Dawai ka patta, packet ya bottle lekar hospital jaayein."
+    dont: "Ulti na karwayein."
+    mouth: "Khaane-peene ko kuch na dein, doodh ya namak ka paani bhi nahi."
+
+  snake:
+    name: "Saanp ka kaatna"
+    call: "Abhi {emergency} ya {ambulance} par call karein. Poochhein ki kis hospital mein anti-venom (saanp ke zeher ka injection) hai."
+    sign: "Kahin bhi kaata ho, dard ya soojan na ho tab bhi."
+    still: "Baanh ya pair ko lakdi ke sahaare rakhein, hilne na dein, jaise tooti haddi mein. Anguthi, choodiyan, ghadi aur joote utaarein."
+    go: "Utha kar seedhe anti-venom wale hospital le jaayein. Chalne na dein."
+    dont: "Upar kaskar rassi na baandhein. Kaatein, choosein ya dhoyein nahi."
+    healer: "Munh se kuch na dein. Jhaad-phoonk mein time na gawayein."
+
+  bite:
+    name: "Kutte, billi ya bandar ka kaatna"
+    sign: "Sirf kharonch ho, ya chhili hui jagah par chaata ho, tab bhi."
+    wash: "Turant 15\u00A0minute tak saabun aur nal ke behte paani se dhoyein."
+    vaccine: "Usi din hospital jaakar rabies ka vaccine lagwayein. Saari doses poori karein."
+    dont: "Na patti baandhein, na taanke lagwayein."
+    paste: "Mirch, tel, haldi ya choona na lagayein."
+
+other:
+  name: "Kuch aur"
+  title: "Kuch aur, jo *dara raha ho*"
+  go: "Pakka hona zaroori nahi. Inmein bhi turant hospital jaayein, ya {emergency} ya {ambulance} par call karein:"
+  blood: "Khoon ki ulti, kaali potty, ya khaansi mein kuch lakeeron se zyada khoon"
+  pain: "Kahin bhi achaanak, bahut tez dard, ya behoshi"
+  leg: "Ek pair mein soojan aur dard"
+  urine: "Din bhar peshaab na ho, ya peshaab ruk jaaye"
+  pad: "Har ghante pad poora bheeg jaaye, ya behoshi jaisa lage"
+  bp: "BP 180/110 ya zyada, aur saath mein seene mein dard, saans phoolna, tez sar dard, behki-behki baatein, ya bolne ya dekhne mein dikkat"
+  shock: "Bijli ka jhatka. Chhoone se pehle main switch band karein"
+  open: "Samajh nahi aa raha ki baat serious hai ya nahi? Humein call karein aur batayein ki kya dikh raha hai. Hum batayenge ki yahan aana hai ya hospital jaana hai."
+  closed: "Samajh nahi aa raha ki baat serious hai ya nahi? Abhi clinic band hai, isliye hamara intezaar na karein. Sabse paas ke hospital jaayein, ya {emergency} ya {ambulance} par call karein."
+  both: "Samajh nahi aa raha ki baat serious hai ya nahi? Clinic khula ho, toh humein call karein; hum batayenge ki kahan jaana hai. Band ho, toh sabse paas ke hospital jaayein, ya {emergency} ya {ambulance} par call karein."
+  noCall: "Samajh nahi aa raha ki baat serious hai ya nahi? Sabse paas ke hospital jaayein, ya {emergency} ya {ambulance} par call karein."
+
+despair:
+  name: "Jaan dene ka khayal aaye"
+  title: "Jaan dene ka *khayal aaye?*"
+  now: "Khud ko chot pahunchayi ho, ya lage ki aisa kar baithenge, toh abhi {emergency} ya {ambulance} par call karein."
+  talk: "Abhi Tele-MANAS par free baat karein, din-raat, Hindi aur English mein."
+  someone: "Kisi ki chinta hai? Unke saath rahein, sunein, aur dawaiyan aur har khatarnaak cheez unki pahunch se door rakhein."
+
+calm:
+  title: "Pehle se *taiyaar* rahein"
+  send: "Yeh page family ko bhejein"
+  sendMessage: "Ise save kar lein. Koi bhi emergency: {emergency} par call karein. Ambulance: {ambulance}. Madad aane tak kya karein: {url}"
+  print: "Yeh page fridge ke liye print karein"
+  ready: "Darwaze ke paas rakhein"
+  hospital: "Raat mein jis hospital jaayenge, uska naam aur raasta"
+  folder: "Ek folder: dawaiyon ke patte, pichhli reports, ID, health card, pregnancy ki file"
+  address: "Bade aksharon mein apna pata, kisi jaani-pehchaani jagah ke saath"
+
+sheet:
+  labour: "Delivery: free ambulance"
+  address: "Hamara pata aur paas ki jaani-pehchaani jagah"
+  hospital: "Hum jis hospital jaate hain"
+  medicines: "Dawaiyan aur allergy"
+
+bar:
+  clinic: "Clinic"
+  hospital: "Hospital"
+  all: "Poori list"

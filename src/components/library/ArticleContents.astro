@@ -1,0 +1,69 @@
+---
+/* ArticleContents — the column beside the sheet, from 1,100 px on (review of 22 December 2026: the right third works): the
+   article's headings, the one being read on a raised face; then "Come to the clinic" and "Go to hospital now", which close
+   every article; under them the way to book with its doctor. It stays while the text passes and ends before the two papers
+   that close the article. Where the figure, which is wider than the sheet, passes over it, its rows step back.
+   Without scripts it is a plain list of links; on phones and tablets it is left out. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { headingsOf, type Article } from '../../lib/articles.ts';
+import { bookControl } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  site: SiteState;
+  article: Article;
+}
+const { site, article } = Astro.props;
+const book = bookControl(site, article.author);
+const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+const rows = [
+  ...headingsOf(site, article.slug),
+  { id: 'le-clinic', text: site.t('library:article.come') },
+  { id: 'le-hospital', text: site.t('emergency.dangerHead') },
+];
+---
+<div class="lc">
+  <div class="lc-stay" data-lc>
+    <nav class="lc-nav" aria-label={site.t('library:article.contents')} data-lc-list>
+      <span class="lc-face" aria-hidden="true"></span>
+      <ul role="list">{rows.map((r) => <li data-lc-row><a href={`#${r.id}`} class:list={[r.id === 'le-hospital' && 'lc-now']} data-lc-to={r.id.startsWith('le-') ? undefined : r.id}>{r.text}</a></li>)}</ul>
+    </nav>
+    {book && <div class="lc-book" data-lc-row><Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? article.author : undefined} /></div>}
+  </div>
+</div>
+
+<script>
+  import { $$, ready } from '../../scripts/env';
+  import { setupArticleContents } from './article-contents';
+  ready(() => $$('[data-lc]').forEach(setupArticleContents));
+</script>
+
+<style>
+  .lc { display: none; }
+  @media (min-width: 1100px) {
+    .lc { display: block; position: absolute; z-index: 1; left: calc(var(--sheet) + var(--over) + 22px); right: 0; top: 104px; bottom: 40px; max-width: 372px; }
+    .lc-stay { position: sticky; top: calc(var(--header-h) + 36px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .lc-nav { position: relative; isolation: isolate; }
+    .lc-nav ul { margin: 0; padding: 0; list-style: none; }
+    .lc-nav a { display: flex; align-items: center; min-height: 44px; padding: 7px 16px; border-radius: 14px; font-size: var(--fs-small); font-weight: 500; line-height: 1.26; color: var(--ink); text-decoration: none; text-wrap: balance; transition: color 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+    .lc-nav a:lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+    .lc-nav a.lc-now { color: var(--artery-text); font-weight: 600; }
+    @media (hover: hover) and (pointer: fine) { .lc-nav a:not(.lc-now):hover { color: var(--vein); } .lc-nav a.lc-now:hover { text-decoration: underline 1.5px; text-underline-offset: 0.22em; } }
+    .lc-nav a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -2px; }
+    .lc-face { position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: var(--h, 44px); border-radius: 14px; opacity: 0; transform: translateY(var(--y, 0px)); background-color: var(--paper); background-image: var(--card-face); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent), var(--sh-1, 0 1px 2px rgb(13 21 38 / 0.14)), 0 8px 14px -10px rgb(30 43 82 / 0.34); }
+    @supports (corner-shape: squircle) { .lc-face { corner-shape: squircle; border-radius: 24px; } }
+    .lc-stay[data-now] .lc-face { opacity: 1; }
+    :global(html:not([data-motion="reduce"])) .lc-stay[data-moves] .lc-face { transition: transform 220ms var(--ease-out), height 220ms var(--ease-out), opacity 160ms; }
+    .lc-book { justify-self: start; max-width: 100%; }
+    /* a narrow laptop in Hinglish: the button's words go on two lines inside the column */
+    .lc-book :global(.va-btn) { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; }
+    .lc-book :global(.va-btn .vb-label) { white-space: normal; text-wrap: balance; }
+    [data-lc-row] { transition: opacity 160ms var(--ease-out), visibility 0s; }
+    [data-lc-row][data-under] { opacity: 0; visibility: hidden; transition: opacity 120ms var(--ease-out), visibility 0s 120ms; }
+    .lc-stay .lc-face[data-under] { opacity: 0; }
+  }
+  /* a low window: the headings alone still fit, the button is a tap away in the bar above */
+  @media (min-width: 1100px) and (max-height: 700px) { .lc-stay { top: calc(var(--header-h) + 14px); gap: 12px; } .lc-nav a { min-height: 38px; padding-block: 4px; } }
+  @media (min-width: 1100px) and (max-height: 560px) { .lc-stay { position: static; } }
+  :global([data-theme="night"]) .lc-face { background: #3A476F; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 1px 2px rgb(0 0 0 / 0.4); }
+</style>

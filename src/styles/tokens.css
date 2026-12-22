@@ -45,6 +45,8 @@
   --artery-press: #6E1E25;
   --artery-bright: #C2454A; /* artwork and glow only, never text */
   --artery-tint: #F3DCDC;
+  --rose-tint: #F9E1E7;      /* Dr. Meera's rose as a calm card (samples from home, HPV): never the danger tint */
+  --note-tint: #F6ECDC;      /* warm paper: a card of things to remember */
   --nerve: #C99A2E;         /* artwork, highlights, the gold hairline; never text */
   --nerve-text: #594108;    /* warnings, notices, 'few left': 7.8:1 on nerve tint (fix round 1) */
   --nerve-tint: #F4E7C5;
@@ -62,7 +64,8 @@
   --art-muscle: #C17F78; --art-muscle-deep: #8E4D49; --art-bone: #EAD9B5; --art-fat: #E6D29E;
   --art-line: #1C2B36;      /* the plate's ink line */
   --art-hatch: #6D7C85;
-  --plate-filter: none;     /* figure plates by day */
+  --plate-filter: brightness(1);  /* figure plates by day: as they are (a filter function, never none: it stands before drop-shadow()) */
+  --plate-filter-alone: none;     /* the same, where nothing follows it: no filter at all by day */
 
   /* ---- Type ---- */
   /* Every stack is Latin first, then the size-adjusted Devanagari face (base.css; Devanagari code points only), so any
@@ -278,7 +281,7 @@
   --ink: #E6ECF0; --ink-soft: #AEB9C2; --ink-muted: #AEB9C2; --ink-recessed: #AEB9C2;
   --vein: #9DB2E6; --vein-deep: #0F1830; --vein-mid: #B7C8F0; --vein-light: #9DB2E6; --vein-hover: #B7C8F0; --vein-press: #839BD6; --vein-tint: #1D2A4A;
   --on-vein: #0C1322;
-  --artery: #EBA79C; --artery-text: #EBA79C; --artery-hover: #F0B8AE; --artery-press: #D9958A; --artery-bright: #F0B48E; --artery-tint: #3A1E26;
+  --artery: #EBA79C; --artery-text: #EBA79C; --artery-hover: #F0B8AE; --artery-press: #D9958A; --artery-bright: #F0B48E; --artery-tint: #3A1E26; --rose-tint: #3B2742; --note-tint: #2C3048;
   --nerve: #E7C46A; --nerve-text: #E7C46A; --nerve-tint: #33301F;
   --lymph: #86C9A7; --lymph-text: #86C9A7; --lymph-tint: #17302A;
   --focus-ring: #B7C8F0; --focus-halo: rgb(183 200 240 / 0.20);
@@ -288,6 +291,7 @@
   --map-land: #111A2B; --map-road: #1D2840; --map-water: #0E1A2E; --map-park: #13241F;
   --art-line: #C9D6E2; --art-hatch: #7D8CA3;
   --plate-filter: brightness(0.73) saturate(0.9);  /* plates at night: luminance −27%, saturation −10% (§17.5) */
+  --plate-filter-alone: var(--plate-filter);
 
   /* night elevation: lighter surfaces plus a hairline top edge; the contact shadow becomes a 1 px dark line */
   --sh-contact: 0.25px 1px 0 rgb(0 0 0 / 0.65), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.45);
@@ -374,7 +378,7 @@
     --ink: #E6ECF0; --ink-soft: #AEB9C2; --ink-muted: #AEB9C2; --ink-recessed: #AEB9C2;
     --vein: #9DB2E6; --vein-deep: #0F1830; --vein-mid: #B7C8F0; --vein-light: #9DB2E6; --vein-hover: #B7C8F0; --vein-press: #839BD6; --vein-tint: #1D2A4A;
     --on-vein: #0C1322;
-    --artery: #EBA79C; --artery-text: #EBA79C; --artery-hover: #F0B8AE; --artery-press: #D9958A; --artery-bright: #F0B48E; --artery-tint: #3A1E26;
+    --artery: #EBA79C; --artery-text: #EBA79C; --artery-hover: #F0B8AE; --artery-press: #D9958A; --artery-bright: #F0B48E; --artery-tint: #3A1E26; --rose-tint: #3B2742; --note-tint: #2C3048;
     --nerve: #E7C46A; --nerve-text: #E7C46A; --nerve-tint: #33301F;
     --lymph: #86C9A7; --lymph-text: #86C9A7; --lymph-tint: #17302A;
     --focus-ring: #B7C8F0; --focus-halo: rgb(183 200 240 / 0.20);
@@ -384,6 +388,7 @@
     --map-land: #111A2B; --map-road: #1D2840; --map-water: #0E1A2E; --map-park: #13241F;
     --art-line: #C9D6E2; --art-hatch: #7D8CA3;
     --plate-filter: brightness(0.73) saturate(0.9);  /* plates at night: luminance −27%, saturation −10% (§17.5) */
+  --plate-filter-alone: var(--plate-filter);
 
     /* night elevation: lighter surfaces plus a hairline top edge; the contact shadow becomes a 1 px dark line */
     --sh-contact: 0.25px 1px 0 rgb(0 0 0 / 0.65), 0.5px 2px 2px -0.5px rgb(0 0 0 / 0.45);

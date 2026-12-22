@@ -1,0 +1,188 @@
+---
+/* WeekFinder — "How many weeks am I, and what comes next?" (chunk 16 plan §6.2, timeline F). The pregnancy wheel of the
+   head's tray come to life, a date chosen from two short lists, and the six stops of a pregnancy, always printed. With her
+   date the pearl goes to her week, the answer says where she is and what comes next, and each stop shows her own dates
+   under its weeks. The lists hold only days that exist and have come, so an impossible date cannot be given.
+   Dates: src/lib/week-dates.ts. Limits: src/data/women-bands.ts. Behaviour: week-finder.ts. The date is not kept, sent or
+   put in the address, and is gone when she leaves the page. Without scripts, or with the switch `numberCheck` off, the
+   six stops are complete. Until a date is given the dial shows no number, only its word. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { telHref } from '../../lib/switches.ts';
+import { STOPS } from '../../data/women-bands.ts';
+import Icon from '../ui/Icon.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import meta from '../../assets/tray/tray-women-meta.json';
+import WeekWheel from './WeekWheel.astro';
+
+interface Props {
+  site: SiteState;
+  /** the problem's own words: "condition:women.problems.pregnancy" */
+  own: string;
+}
+const { site, own } = Astro.props;
+const t = (key: string, vars?: Record<string, string>) => site.t(`${own}.weeks.${key}`, vars);
+const live = !!site.switches.numberCheck;
+const pic = pictureSet('tray', 'tray-women-wheel');
+const box = meta.pieces.wheel, face = meta.wheel;
+/* the wheel's blank face inside its picture, in parts of the picture */
+const part = (v: number, of: number) => `${Math.round((v / of) * 10000) / 100}%`;
+const place = `left:${part(face.cx - face.rx - box.x, box.w)};top:${part(face.cy - face.ry - box.y, box.h)};width:${part(face.rx * 2, box.w)};height:${part(face.ry * 2, box.h)}`;
+const stops = STOPS.map((s) => ({ ...s, name: t(s.id), what: t(`${s.id}What`), weeks: t('window', { a: String(s.from), b: String(s.to) }) }));
+/* the script's words, with their places left open: it fills in weeks, days and dates */
+const keep = (key: string, ...names: string[]) => t(key, Object.fromEntries(names.map((k) => [k, `{${k}}`])));
+const say = live ? {
+  lang: site.lang, stops: stops.map((s) => s.name), dates: keep('dates', 'from', 'to'),
+  weeksDays: keep('weeksDays', 'w', 'd'), weeksDay: keep('weeksDay', 'w'), weeksOnly: keep('weeksOnly', 'w'),
+  early: t('early'), earlyNext: keep('earlyNext', 'from', 'to'), today: keep('today', 'time', 'due'), now: keep('now', 'stop', 'to'), next: keep('next', 'stop', 'from', 'to'), unseen: t('unseen'), late: t('late'), dayAgain: t('dayAgain'), tagNow: t('tagNow'), tagNext: t('tagNext'),
+} : null;
+---
+<div class="wf" data-wf={live ? '' : undefined} data-say={say ? JSON.stringify(say) : undefined} data-enter="wf" role="group" aria-labelledby="wf-t">
+  <div class="wf-side">
+    <div class="wf-thing" aria-hidden="true" data-wf-wheel>
+      <picture>
+        <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 720px) 160px, 440px" />
+        <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 720px) 160px, 440px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+      </picture>
+      <WeekWheel days={0} small={t('weeksWord')} class="wf-scale" style={place} />
+    </div>
+    {live && (
+      <form class="wf-form" data-wf-form novalidate autocomplete="off">
+        <fieldset class="wf-date">
+          <legend>{t('field')}</legend>
+          {(['day', 'month'] as const).map((k) => (
+            <div>
+              <label for={`wf-${k}`}>{t(k)}</label>
+              <span class="wf-field"><select id={`wf-${k}`} autocomplete="off" aria-describedby="wf-private" data-wf-in={k}><option value=""></option></select><Icon name="chevron-down" size="sm" /></span>
+            </div>
+          ))}
+        </fieldset>
+        <p class="wf-private" id="wf-private">{t('private')}</p>
+      </form>
+    )}
+    {live && (
+      <div class="wf-answer" data-wf-answer>
+        <p class="wf-out" role="status" data-wf-out></p>
+        <a class="wf-call va-link" href={telHref(site)} hidden data-wf-call><Icon name="phone" size="sm" />{site.t('actions.call')}</a>
+      </div>
+    )}
+    <p class="wf-unsure">{t('unsure')}</p>
+  </div>
+
+  <div class="wf-main">
+    <h4 class="wf-title" id="wf-t">{t('title')}</h4>
+    <div class="wf-paper" data-wf-paper>
+      <table role="table" aria-labelledby="wf-t">
+        <thead class="va-sr"><tr role="row"><th role="columnheader" scope="col">{t('headWeeks')}</th><th role="columnheader" scope="col">{t('headDates')}</th><th role="columnheader" scope="col">{t('headWhat')}</th></tr></thead>
+        <tbody role="rowgroup">
+          {stops.map((s) => (
+            <tr role="row" class="wf-row" data-wf-row>
+              <th role="rowheader" scope="row" class="wf-weeks">{s.weeks}</th>
+              <td role="cell" class="wf-dates" data-wf-dates></td>
+              <td role="cell" class="wf-what"><b>{s.name}</b><span class="wf-tag" hidden data-wf-tag></span><span class="wf-text">{s.what}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { ready, $$ } from '../../scripts/env';
+  import { setupWeekFinder } from './week-finder';
+  ready(() => $$('[data-wf]').forEach(setupWeekFinder));
+</script>
+
+<style is:global>
+  .wf { --rose-1: #F6DEDC; --rose-2: #B24E63; --rose-ink: #7B2F42; display: grid; gap: 20px; }
+  [data-theme="night"] .wf { --rose-1: #4A2B3B; --rose-2: #E09AA4; --rose-ink: #F0B9BE; }
+  .wf-side { display: grid; gap: 14px; min-width: 0; align-content: start; }
+  .wf-thing { position: relative; aspect-ratio: 439 / 500; }
+  .wf-thing picture { position: absolute; inset: 0 0 auto; }
+  .wf-thing img { display: block; width: 100%; height: auto; filter: var(--plate-filter-alone); }
+  .wf-thing::before { content: ''; position: absolute; left: 10%; right: 6%; bottom: -3%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgb(84 52 44 / 0.30), rgb(84 52 44 / 0)); }
+  .wf-scale { position: absolute; }
+  [data-theme="night"] .wf-scale { filter: brightness(0.86); }
+  .wf-form { display: grid; gap: 8px; margin: 0; }
+  .wf-date { display: grid; grid-template-columns: minmax(76px, 2fr) minmax(0, 5fr); gap: 6px 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .wf-date legend { margin-bottom: 6px; padding: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; color: var(--ink); text-wrap: balance; }
+  .wf-date label { display: block; margin-bottom: 4px; font-size: var(--fs-small); font-weight: 500; color: var(--ink-soft); }
+  .wf-field { position: relative; display: block; }
+  .wf-field select { appearance: none; width: 100%; height: 56px; padding: 0 27px 0 12px; border: 1.5px solid var(--line-strong); border-radius: 16px; background: var(--paper); color: var(--ink); font: 550 var(--fs-input) / 1.2 var(--font-text); font-variant-numeric: lining-nums; text-overflow: ellipsis; cursor: pointer;
+    box-shadow: inset 0 2px 4px rgb(13 21 38 / 0.06); transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+  .wf-field select:focus { outline: none; border-color: var(--vein); box-shadow: 0 0 0 4px var(--focus-halo); }
+  .wf-field .ico { position: absolute; right: 9px; top: 50%; translate: 0 -50%; color: var(--ink-soft); pointer-events: none; }
+  .wf-private { margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
+  .wf-out { margin: 0; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  .wf-out b { font-weight: 700; }
+  .wf-out span { display: block; margin-top: 6px; }
+  .wf-answer:has(.wf-out:not(:empty)) { padding: 14px 16px 15px; border-radius: 18px; background: linear-gradient(160deg, color-mix(in srgb, var(--rose-1) 78%, var(--paper)), color-mix(in srgb, var(--rose-1) 34%, var(--paper)) 80%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rose-2) 34%, transparent), var(--sh-contact); }
+  .wf-answer:has(.wf-out:empty) { display: none; }
+  @supports (corner-shape: squircle) { .wf-answer:has(.wf-out:not(:empty)) { corner-shape: squircle; border-radius: 30px; } }
+  .wf-call { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 650; }
+  .wf .wf-call[hidden] { display: none; }
+  .wf-unsure { margin: 0; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  html:not([data-js="on"]) .wf :is(.wf-form, .wf-answer) { display: none; }
+
+  .wf-main { min-width: 0; }
+  .wf .wf-title { margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); text-wrap: balance; }
+  .wf-paper { position: relative; border-radius: var(--r-lg); padding: 8px 0; background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); color: var(--ink); }
+  @supports (corner-shape: squircle) { .wf-paper { corner-shape: squircle; border-radius: 42px; } }
+  .wf table, .wf tbody { display: block; } .wf table { width: 100%; }
+  .wf :is(td, th) { padding: 0; text-align: start; }
+  .wf-row { position: relative; isolation: isolate; display: grid; gap: 4px 18px; padding: 14px 18px 15px; }
+  .wf-row + .wf-row { box-shadow: 0 -1px 0 var(--divider); }
+  /* the stop she is in stands up in rose */
+  .wf-row::before { content: ''; position: absolute; z-index: -1; inset: 2px -6px 2px 6px; border-radius: 18px; opacity: 0; scale: 0.985; background: linear-gradient(100deg, var(--rose-1), color-mix(in srgb, var(--rose-1) 46%, var(--paper)) 72%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rose-2) 42%, transparent), 1px 4px 8px -2px rgb(88 30 44 / 0.16), 4px 16px 24px -12px rgb(88 30 44 / 0.30); transition: opacity 200ms var(--ease-out), scale 260ms var(--ease-out); }
+  @supports (corner-shape: squircle) { .wf-row::before { corner-shape: squircle; border-radius: 30px; } }
+  .wf-row[data-at="now"]::before { opacity: 1; scale: 1; }
+  .wf-row:is([data-at="now"], [data-at="now"] + .wf-row) { box-shadow: none; }
+  .wf-weeks { font-size: var(--fs-ui); font-weight: 650; line-height: 1.35; color: var(--ink); font-variant-numeric: lining-nums; white-space: nowrap; }
+  .wf-dates { font-size: var(--fs-small); font-weight: 650; line-height: 1.35; color: var(--rose-ink); font-variant-numeric: lining-nums; text-wrap: balance; transition: opacity 200ms var(--ease-out) calc(var(--i, 0) * 40ms); }
+  .wf-dates[data-new] { opacity: 0; transition: none; }
+  .wf-dates:empty { display: none; }
+  .wf-what { font-size: var(--fs-small); line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+  .wf-what b { font-size: var(--fs-body); font-weight: 650; line-height: 1.3; }
+  .wf-text { display: block; margin-top: 2px; }
+  .wf-tag { display: inline-block; margin-left: 10px; padding: 2px 11px 3px; border-radius: var(--r-pill); font-size: var(--fs-small); font-weight: 650; line-height: 1.3; vertical-align: 0.06em; color: var(--rose-ink); background: color-mix(in srgb, var(--rose-1) 70%, var(--paper)); }
+  .wf .wf-tag[hidden] { display: none; }
+  .wf-row[data-at="now"] .wf-tag { color: #FFFFFF; background: #8E3349; }
+  [data-theme="night"] .wf-row[data-at="now"] .wf-tag { color: #33121C; background: #F0B9BE; }
+  .wf :is(.wf-what, .wf-what b, .wf-weeks, .wf-dates, .wf-out, .wf-unsure, .wf-private, legend, label):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+
+  /* timeline F: the pearl goes to her week, the weeks behind it fill */
+  .wf[data-moves] .ww-at { transition: transform 420ms var(--ease-out); }
+  .wf[data-moves] .ww-done { transition: stroke-dashoffset 420ms var(--ease-out) 60ms; }
+  html[data-motion="reduce"] .wf :is(.ww-at, .ww-done, .wf-row::before, .wf-dates) { transition: none; }
+
+  @media (max-width: 720px) {
+    /* the question first, then where it is answered */
+    .wf-main { display: contents; } .wf .wf-title { order: -1; margin: 0; }
+    /* the wheel beside the two lists, one under the other; its small numbers would be too small to read */
+    .wf-side { grid-template-columns: 148px minmax(0, 1fr); column-gap: 16px; align-items: center; }
+    .wf-form { gap: 4px; } .wf-date { grid-template-columns: minmax(0, 1fr); gap: 8px; } .wf-date legend { margin-bottom: 4px; }
+    .wf-date > div { display: grid; grid-template-columns: 1fr; }
+    .wf-field select { height: 50px; }
+    .wf :is(.wf-private, .wf-answer, .wf-unsure) { grid-column: 1 / -1; }
+    .wf-form { display: contents; } .wf-private { margin-top: -4px; }
+    .wf .ww-numbers { display: none; } .wf .ww .ww-small { font-size: 42px; } .wf .ww .ww-big { font-size: 100px; }
+    .wf:not([data-wf]) .wf-side { grid-template-columns: 1fr; } .wf:not([data-wf]) .wf-thing { width: 200px; justify-self: center; }
+    .wf-row { grid-template-columns: auto minmax(0, 1fr); }
+    .wf-what { grid-column: 1 / -1; } .wf-dates { text-align: end; align-self: center; font-size: var(--fs-small); }
+    .wf-what { grid-row: 2; }
+    .wf-paper { overflow: clip; } .wf-row::before { inset: 3px 5px; }
+  }
+  @media (min-width: 721px) {
+    .wf { grid-template-columns: clamp(216px, 23vw, 350px) minmax(0, 1fr); column-gap: clamp(28px, 3vw, 52px); align-items: start; }
+    .wf-unsure { font-size: var(--fs-small); color: var(--ink-soft); }
+    .wf-row { grid-template-columns: 158px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 13px 24px 14px 26px; }
+    .wf-weeks { grid-area: 1 / 1; padding-top: 2px; } .wf-dates { grid-area: 2 / 1; } .wf-what { grid-area: 1 / 2 / 3 / 3; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .wf-row { grid-template-columns: calc(var(--fs-ui) * 8.1) minmax(0, 1fr); padding-inline: 18px; } .wf-date { grid-template-columns: 1fr; } .wf .ww-numbers text { font-size: 31.5px; } }
+
+  .wf[data-enter].is-pre, .wf[data-enter].is-in { opacity: 1; }
+  html:not([data-motion="reduce"]) .wf.is-pre .wf-paper { transform: translate3d(0, 16px, 0); }
+  html:not([data-motion="reduce"]) .wf.is-in .wf-paper { transform: none; transition: transform 600ms var(--ease-out); }
+  html:not([data-motion="reduce"]) .wf.is-pre .wf-thing { transform: translate3d(0, -22px, 0) rotate(-1.5deg); }
+  html:not([data-motion="reduce"]) .wf.is-in .wf-thing { transform: none; transition: transform 640ms var(--ease-out) 90ms; }
+</style>

@@ -1,0 +1,125 @@
+# Our doctors (T3, /doctors): the page's own words in English (chunk 10 plan §4). Read with site.t('practice:which.unsure');
+# a *word* in a title is the crimson italic one, in doctors.* it is the bold part of a fact (site.rich).
+# Written once elsewhere and only read here: the heading "Our doctors", each doctor's role, degree and whom they see
+# (home:doctors.*, home:body.facts.*), today's line (the clock), the buttons (actions.*), the scan-law sentence (footer.scanLaw).
+
+meta:
+  title: "Our doctors · {clinic}, {area}, {city}"
+  description: "{physician.full}, physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist: who to see for what, the rooms, fees and registrations."
+  # one doctor shown: {doctor} = the full name, {role} = home:doctors.role.<role>
+  titleOne: "Our doctor · {clinic}, {area}, {city}"
+  descriptionOne: "{doctor}, {role}, at {clinic}, {area}: what to come for, the rooms, fees and registrations."
+
+doctors:
+  for:
+    physician: "Diabetes, BP, thyroid, fever, cough, stomach trouble and tiredness"
+    gynaecologist: "Pregnancy, periods, PCOS, trying for a baby, infections and menopause"
+  # the first part of each fact is set bold: *…* here marks bold, not the crimson word
+  years: "*{years} years* in practice"
+  degree: "*{degree}*, {college}"
+  # short enough for one line beside the college
+  degrees: { physician: "MD Medicine", gynaecologist: "MS (Obs & Gynae)" }
+  fee: "*{fee}* at the clinic"
+  video: "*{videoFee}* by video"
+  # the week in one line: "Mon to Sat, 9:30 am to 1:30 pm and 6 to 9 pm" (`to` stands between two days and two times)
+  hours: "{days}, {times}"
+  to: "to"
+  # each doctor's desk, for people who listen to the page
+  picture:
+    physician: "{physician}’s desk by a window, with a sugar meter, a writing pad, a pen and a stethoscope."
+    gynaecologist: "{gynaecologist}’s desk by a window, with a vase of white flowers, a period calendar, a model of the womb and a pregnancy date wheel."
+  # the picture's words once a real photograph stands there
+  photo: "{doctor} at the desk in the consulting room."
+
+# Two doctors shown only. Each row names the doctor to see and why, in one short line; the other doctor's line stands only where
+# people really hesitate, and is six words at most. The doctor's name and a dash stand before each of them.
+which:
+  title: "Which *doctor* should I see?"
+  olderParent:
+    name: "An older parent"
+    physician: "BP, sugar, falls, memory, and every medicine they take."
+    gynaecologist: "if your mother leaks urine."
+  pregnancySugarBp:
+    name: "Sugar or BP in pregnancy"
+    gynaecologist: "all through pregnancy. BP 140/90 or more: see a doctor the same day. 160/110 or more: hospital now. It counts if either number is that high."
+    physician: "if still high after the birth."
+  thyroid:
+    name: "Thyroid"
+    physician: "the tests, the tablets and the check-ups after."
+    gynaecologist: "before and during a pregnancy."
+  pcos:
+    name: "PCOS"
+    gynaecologist: "late periods, acne, extra hair, or trying for a baby."
+    physician: "for weight, sugar or BP too."
+  tiredness:
+    name: "Tiredness"
+    physician: "he looks for low iron, thyroid, sugar and poor sleep."
+    gynaecologist: "with heavy periods, or in pregnancy."
+  menopause:
+    name: "Menopause"
+    gynaecologist: "hot flushes, poor sleep, dryness. Bleeding after menopause: come this week."
+  urine:
+    name: "Burning urine"
+    physician: "men and women. With fever, shivering or back pain, or in pregnancy: see a doctor the same day."
+    gynaecologist: "in pregnancy, or with itching too."
+  # the red lines: every number in them is a call link
+  danger: "Chest pain, trouble breathing, a face that droops, a weak arm or slurred speech, heavy bleeding, fainting: go to hospital now, or call {emergency} or {ambulance}."
+  pregnant: "Pregnant and bleeding, or the baby moves less? High BP after a delivery, with a headache, blurred sight or breathlessness? Go to hospital now."
+  closed: "Need a doctor today and we are closed? Go to a hospital."
+  unsure: "Still not sure? Call {phone} and we will tell you which doctor."
+  unsureWhatsapp: "Still not sure? Message us on WhatsApp and we will tell you which doctor."
+
+rooms:
+  title: "Inside the *clinic*"
+  picture: "A porcelain model of the clinic with its roof off: reception with a blue door, a waiting room, {physician}’s room, a room for tests, and {gynaecologist}’s room with a curtained corner."
+  # one doctor shown: the other doctor's room stays dark and is not named
+  pictureOne: "A porcelain model of the clinic with its roof off: reception with a blue door, a waiting room, {doctor}’s room and a room for tests."
+  choose: "Choose a room"
+  next: "Next"
+  # the same button for people who listen to the page
+  nextTo: "Next: {room}"
+  back: "Back to {room}"
+  # `promise` is the large sentence, `happens` the text under it. Limits: promise 60 letters, happens 160.
+  reception:
+    name: "Reception"
+    promise: "Your problem is not asked at the counter."
+    happens: "You give your name and your time. What is wrong, you tell only the doctor."
+  waiting:
+    name: "Waiting room"
+    promise: "If the doctor is running late, we tell you."
+    happens: "Booked visits are seen first. Drinking water and a clean toilet are close to your chair."
+  physician:
+    name: "{physician}’s room"
+    promise: "One patient at a time, with the door closed."
+    happens: "He explains each medicine before he writes it. When he examines a woman, a woman attendant is in the room."
+  tests:
+    name: "Tests"
+    promise: "You hear the price before any test."
+    # `ultrasound` on and {gynaecologist} shown → happens; otherwise happensNoScan
+    happens: "ECG, sugar tests and pregnancy scans are done here. Instruments are sterilised after every use. For each blood sample, a new sealed set is opened in front of you."
+    happensNoScan: "ECG and sugar tests are done here. Instruments are sterilised after every use. For each blood sample, a new sealed set is opened in front of you."
+  gynaecologist:
+    name: "{gynaecologist}’s room"
+    promise: "A woman attendant is there for every examination."
+    happens: "The couch has its own curtain. She tells you first what she will do, and begins only when you say yes."
+
+# only while `tour` is off: the same promises (rooms.*.promise) on the deep band, each with its room's name
+treated:
+  title: "How you are *treated* here"
+
+register:
+  title: "Our *registrations*"
+  clinicBy: "Chief Medical Officer, {city}"
+  scans: "Scans at the clinic"
+  scansBy: "PC&PNDT Act"
+  number: "Registration number"
+  check: "Look up a doctor on the national register"
+  # the short names of the degrees, as they stand behind a doctor's name
+  degrees: { mbbs: "MBBS", md: "MD", ms: "MS" }
+
+close:
+  title: "Book a *visit*"
+  # booking off: by phone; calls off too: on WhatsApp
+  titleCall: "Call to *book*"
+  titleWhatsapp: "WhatsApp to *book*"
+  find: "How to find us"

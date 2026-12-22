@@ -41,7 +41,8 @@ export function evalCondition(cond: string | undefined, s: Switches): boolean {
 /** The control room's guards (website plan §5), shown as warnings in the dev review panel. */
 export function guardWarnings(s: Switches): string[] {
   const out: string[] = [];
-  if (!s.call && !s.whatsapp && !s.email && !s.enquiry && !s.booking) out.push('No way to reach the clinic is left on (phone, WhatsApp, email, the form and booking). The control room refuses this.');
+  /* the ready-made questions (`enquiry`) open WhatsApp or an email, so they are no way to reach the clinic of their own */
+  if (!s.call && !s.whatsapp && !s.email && !s.booking) out.push('No way to reach the clinic is left on (phone, WhatsApp, email and booking). The control room refuses this.');
   if (s.booking && !s.payment && !s['payment.atClinic']) out.push('Booking is on but both ways to pay are off. The control room refuses this.');
   if (!s.call && !s.whatsapp && !s.booking) out.push('Calls, WhatsApp and booking are all off. The control room refuses this.');
   return out;
@@ -66,8 +67,23 @@ export function telHref(site: SiteState, number = site.practice.clinic.phone.tel
 }
 
 export function whatsappHref(site: SiteState, role?: Role): string {
-  const text = role ? site.t('whatsappMessage.bookWith', { doctor: doctorName(site, role) }) : site.t('whatsappMessage.question');
+  return whatsappWith(site, role ? site.t('whatsappMessage.bookWith', { doctor: doctorName(site, role) }) : site.t('whatsappMessage.question'));
+}
+
+/** The clinic's WhatsApp with a message of the page's own already written. */
+export function whatsappWith(site: SiteState, text: string): string {
   return `https://wa.me/${site.practice.clinic.whatsapp.number}?text=${encodeURIComponent(text)}`;
+}
+
+/** WhatsApp without a number: the visitor picks who gets it (sharing the way to the clinic, an article …). */
+export function shareHref(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+/** An email to the clinic, with a subject or a text already written. */
+export function mailHref(site: SiteState, { subject, body }: { subject?: string; body?: string } = {}): string {
+  const q = [subject && `subject=${encodeURIComponent(subject)}`, body && `body=${encodeURIComponent(body)}`].filter(Boolean).join('&');
+  return `mailto:${site.practice.clinic.email}${q ? `?${q}` : ''}`;
 }
 
 export function directionsHref(site: SiteState): string {

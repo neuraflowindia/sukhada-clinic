@@ -1,0 +1,74 @@
+# Hinglish. Same keys as en.yaml, which holds the layout, the notes on the figure and the pointer to the sources.
+# "Aap" is the daughter, except in the section `mother`.
+meta:
+  title: "Pehle period ki guide, maa aur beti ke liye · {gynaecologist.full}"
+  description: "Pehla period kab aata hai, bag mein kya rakhein, shuru ke saalon mein kya normal hai, aur doctor ko kab dikhayein. {gynaecologist.full}, {clinic}, {city}."
+
+title: "Pehle *period* ki guide, maa aur beti ke liye"
+card: "8 saal se, saath padhein"
+
+short:
+  s1: "Zyadatar ladkiyon ko pehla period 11 se 14 saal ke beech aata hai. Kisi ko 8 par, kisi ko 15 par bhi."
+  s2: "Pehle do-teen saal periods jaldi aayein, late aayein, ya kisi mahine na aayein, yeh aam baat hai."
+  s3: "Period na bimaari hai, na gandagi. School, khelna aur nahana, sab chalta rehta hai."
+
+sections:
+  what:
+    title: "Period hota kya hai"
+    p1: "Apne kamre mein main pehle beti se baat karti hoon, aur maa saath baithi hoti hain. Yahan bhi waisa hi karungi."
+    p2: "Har mahine bachchedani (uterus) ke andar ek naram parat banti hai. Jab sharir ko uski zaroorat nahi hoti, toh woh thode khoon ke saath vagina ke raaste bahar aa jaati hai. Isi ko period kehte hain."
+    p3: "Iska matlab hai ki aap theek se badi ho rahi hain. Iska matlab yeh nahi ki aap shaadi ya bachche ke liye taiyaar hain. *Aap wahi ladki hain jo kal thi.*"
+  signs:
+    title: "Kaise pata chalega ki period aane wala hai"
+    p1: "Har ladki ka apna time hota hai. Saheli ko 10 par aa sakta hai, aur aapko 14 par. Pehle yeh badlaav dikhte hain:"
+    l1: "breast badhne lagte hain, period se lagbhag do saal pehle"
+    l2: "underarms mein aur taangon ke beech baal aate hain"
+    l3: "height tezi se badhti hai"
+    l4: "underwear par saaf ya safed paani jaisa dikhta hai"
+    p2: "Pehli baar aksar bas bhoora ya laal daag hota hai, do-teen din ke liye."
+  ready:
+    title: "Ghar aur school, dono ke liye *taiyaar* rahein"
+    p1: "Shuru mein pad sabse aasaan hai. Kapda aur cup bhi achhe hain. Zaroori yeh hai ki woh saaf hon aur time par badle jaayein."
+    l1: "Pad: har 4 se 6 ghante mein badlein, chahe poora na bhara ho."
+    l2: "Kapda: naram cotton ka lein. Sabun se dhoyein aur dhoop mein poora sukhayein. Geele kapde se rash ho sakta hai."
+    l3: "Cup: ek chhota naram cup, jo aath ghante tak andar pehna jaata hai. Ismein practice lagti hai, isliye pehle mujhse samajh lein."
+    p2: "Roz nahayein. Sirf bahar se dhoyein, aage se peeche ki taraf. Use kiya hua pad dustbin mein daalein, toilet mein kabhi nahi."
+  normal:
+    title: "Shuru ke saalon mein kya normal hai"
+    p1: "Agla period 3 hafte baad bhi aa sakta hai, aur 6 hafte baad bhi. Sharir abhi seekh raha hai."
+    p2: "Bleeding do se saat din chalti hai. Dekhne mein bahut lagti hai, par kul milakar bas kuch chammach hoti hai."
+    p3: "Pehle do din pet ke neeche cramps hona aam hai. Garam paani ki bottle, gungune paani se nahana ya thoda tehelna aaram deta hai. Phir bhi dard rahe, toh mujhse poochhein ki dard ki kaunsi dawai leni hai, aur kitni."
+  people:
+    title: "Log kya-kya kahenge"
+    p1: "Bade yeh sab fikr se kehte hain. Kuch niyam shaayad us zamaane ke hain jab na pad the, na bharpoor paani. Doctor hone ke naate main yeh jaanti hoon:"
+    l1: "Kisi bhi din naha sakti hain aur baal dho sakti hain."
+    l2: "Aapke chhoone se achaar kharaab nahi hota, aur kitchen aapke liye khula hai."
+    l3: "Daudna, cycle chalana, dance aur sports, sab theek hai."
+    l4: "Mandir jaana hai ya nahi, yeh aap aur aapka parivaar tay karein. Par aapka sharir kisi bhi din ashuddh nahi hota."
+  mother:
+    title: "Maa ke liye"
+    p1: "Aath saal ki umar se use batana shuru karein, period aane se pehle. Jise pata hota hai, woh khoon dekhkar darti nahi."
+    p2: "Ek lambi baat se kai chhoti baatein aasaan hoti hain. Har jawab aapko pata ho, yeh zaroori nahi. Mushkil sawaal likh lein, aur use saath lekar mere paas aa jaayein."
+    p3: "Ab use zyada iron chahiye, isliye hara saag, dal aur chana dein, aur anda khaate hon toh anda bhi. Ghar mein baaki logon ko batane se pehle usse poochh lein."
+
+figure:
+  alt: "School bag ke liye pehle period ki chhoti si kit, har cheez ke naam ke saath."
+  pouch: { name: "Chhota pouch", line: "Jo pasand aaye wahi lein. Kisi ko pata nahi chalta ki andar kya hai." }
+  pads: { name: "Teen pad", line: "School ke ek din ke liye kaafi." }
+  underwear: { name: "Ek extra underwear", line: "Jis din period bina bataye aa jaaye." }
+  paper: { name: "Purana akhbaar", line: "Use kiya hua pad lapetne ke liye." }
+  soap: { name: "Paper soap aur tissue", line: "Haath saaf karne ke liye, pehle bhi aur baad mein bhi." }
+  dupatta: { name: "Dupatta ya sweater", line: "Daag lag jaaye toh kamar par baandh lein." }
+  calendar: { name: "Chhota calendar", line: "Pehla din likh lein. Main sabse pehle yahi poochhungi." }
+  number: { name: "Mummy ka number", line: "Ek parchi par. Teacher unhe call kar dengi." }
+
+come:
+  c1: "15 saal tak period na aaye, ya 13 saal tak breast badhne shuru na hon."
+  c2: "8 saal se pehle breast badhne lagein ya period aa jaaye."
+  c3: "Bleeding saat din se zyada chale, ya do ghante ke andar pad bhar jaaye."
+  c4: "Dard ki wajah se school chhoote, ya shuru hone ke baad teen mahine tak period na aaye."
+
+now:
+  n1: "Har ghante pad poora bheeg jaaye, chakkar aaye, ya dil bahut tez dhadke."
+  n2: "Pet mein achaanak bahut tez dard ho, ya dard ke saath bukhaar aur ulti ho."
+  n3: "Turant kisi bade ko batayein aur hospital jaayein, din ho ya raat, ya {emergency} ya {ambulance} par call karein. Clinic khulne ka intezaar na karein."

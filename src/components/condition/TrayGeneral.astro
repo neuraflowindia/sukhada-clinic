@@ -1,0 +1,85 @@
+---
+/* TrayGeneral — Dr. Arjun's three instruments: the BP gauge, the sugar meter and the thermometer (chunk 08 plan §4.1, §6
+   timeline W). Places come from tray-meta.json in the source's own pixels. The gauge's scale and needle and the two figures
+   are drawn live over the picture; they rest on readings that are in range on this page's own charts (104, 96, 98.6).
+
+   Timeline W, on arrival, once: the tray settles (TrayFrame) → gauge, meter, thermometer are set down one after another
+   (180, 300, 420 ms; 560 each) → the needle rises past 104 and settles on it (760 ms, 1,000) → the meter's screen lights and
+   shows 96 (1,000 ms, 300) → the thermometer's 98.6 (1,160 ms, 300). At rest the meter's screen breathes (6 s). */
+import type { SiteState } from '../../lib/site-state.ts';
+import TrayFrame from './TrayFrame.astro';
+import TrayThing from './TrayThing.astro';
+import { placer } from './tray.ts';
+import meta from '../../assets/tray/tray-meta.json';
+
+interface Props {
+  site: SiteState;
+  /** the page's words: "condition:general" */
+  w: string;
+  /** each problem's place on this page */
+  open: Map<string, string>;
+}
+const { site, w, open } = Astro.props;
+const at = placer(108, 168);
+const things = {
+  gauge: { to: open.get('heart'), label: site.t(`${w}.head.toGauge`), hit: { x: 554, y: 178, w: 416, h: 470 } },
+  meter: { to: open.get('sugar'), label: site.t(`${w}.head.toMeter`), hit: { x: 1030, y: 330, w: 230, h: 324 } },
+  thermometer: { to: open.get('fever'), label: site.t(`${w}.head.toThermometer`), hit: { x: 418, y: 654, w: 610, h: 106 } },
+};
+
+/* ---------- the gauge's scale: 0 to 300 over 270 degrees, from lower left to lower right ---------- */
+const deg = (v: number) => -135 + (v / 300) * 270;
+const spot = (v: number, r: number) => { const a = ((deg(v) - 90) * Math.PI) / 180; return [r * Math.cos(a), r * Math.sin(a)].map((n) => Math.round(n * 10) / 10) as [number, number]; };
+const arc = (a: number, b: number, r: number) => `M${spot(a, r).join(' ')}A${r} ${r} 0 ${deg(b) - deg(a) > 180 ? 1 : 0} 1 ${spot(b, r).join(' ')}`;
+const ticks = Array.from({ length: 31 }, (_, i) => i * 10);
+const numbers = [0, 60, 120, 180, 240, 300];
+/* the chart's own colours (NumberChart.astro), for the upper number's rows */
+const zones = [['ok', 90, 120], ['near', 120, 140], ['high', 140, 180], ['top', 180, 300]] as const;
+const face = { x: meta.gauge.cx - meta.gauge.r, y: meta.gauge.cy - meta.gauge.r, w: meta.gauge.r * 2, h: meta.gauge.r * 2 };
+---
+<TrayFrame picture="tray" place={at(meta.tray)} w={1349} h={681}>
+  <TrayThing name="gauge" picture="tray-gauge" box={meta.pieces.gauge} at={at} {...things.gauge} main>
+    <svg class="cnh-dial" style={at(face)} viewBox="-186 -186 372 372" aria-hidden="true">
+      {zones.map(([zone, a, b]) => <path class={`cnh-zone cnh-zone--${zone}`} d={arc(a, b, 163)} />)}
+      {ticks.map((v) => { const [x1, y1] = spot(v, v % 60 === 0 ? 140 : v % 20 === 0 ? 146 : 150); const [x2, y2] = spot(v, 156); return <line class={v % 60 === 0 ? 'is-main' : undefined} x1={x1} y1={y1} x2={x2} y2={y2} />; })}
+      {numbers.map((v) => { const [x, y] = spot(v, 112); return <text x={x} y={y + 11}>{v}</text>; })}
+      <text class="cnh-unit" y="86">mmHg</text>
+      <g class="cnh-needle"><path d="M-5.5 30 L-2 -136 L0 -144 L2 -136 L5.5 30 Z" /></g>
+      <circle class="cnh-hub" r="15" /><circle class="cnh-hub-in" r="5" />
+    </svg>
+  </TrayThing>
+  <TrayThing name="meter" picture="tray-meter" box={meta.pieces.meter} at={at} {...things.meter}>
+    <span class="cnh-screen cnh-screen--meter" style={at(meta.meterScreen)} aria-hidden="true"><b>96</b></span>
+  </TrayThing>
+  <TrayThing name="thermometer" picture="tray-thermometer" box={meta.pieces.thermometer} at={at} {...things.thermometer}>
+    <span class="cnh-screen cnh-screen--thermometer" style={at(meta.thermometerScreen)} aria-hidden="true"><b>98.6</b></span>
+  </TrayThing>
+</TrayFrame>
+
+<style is:global>
+  .cnh-thing--gauge { --rise: -40; --d: 180ms; } .cnh-thing--meter { --rise: -46; --tilt: 2deg; --d: 300ms; transform-origin: 80% 80%; } .cnh-thing--thermometer { --rise: -30; --d: 420ms; }
+  .cnh-tray .cnh-thing--thermometer .cnh-hit { border-radius: 50em; }
+  /* a small picture of a slim thing: the finger gets more room than the eye */
+  @media (max-width: 1099px) { .cnh-thing--thermometer .cnh-hit::after { content: ''; position: absolute; inset: -10px 0; } }
+
+  .cnh-dial { overflow: visible; }
+  .cnh-dial line { stroke: #4A4038; stroke-width: 2.2; stroke-linecap: round; opacity: 0.72; }
+  .cnh-dial line.is-main { stroke-width: 4; opacity: 1; }
+  .cnh-dial text { font-family: var(--font-text); font-weight: 600; font-size: 31px; text-anchor: middle; fill: #2A2622; font-variant-numeric: lining-nums; }
+  .cnh-dial .cnh-unit { font-size: 24px; font-weight: 550; fill: #54493F; }
+  .cnh-zone { fill: none; stroke-width: 9; }
+  .cnh-zone--ok { stroke: #6FA383; } .cnh-zone--near { stroke: #E0B44E; } .cnh-zone--high { stroke: #DB8C60; } .cnh-zone--top { /* line-ok: the gauge's own scale */ stroke: #C2454A; }
+  /* it turns about the hub: 144 of the needle's 174 units lie above it */
+  .cnh-needle { transform: rotate(-41.4deg); transform-box: fill-box; transform-origin: 50% 82.759%; filter: drop-shadow(1.5px 4px 2px rgb(60 40 24 / 0.38)); }
+  .cnh-needle path { fill: #26376A; }
+  .cnh-hub { fill: #C9A25A; stroke: #8E6B2C; stroke-width: 1.5; } .cnh-hub-in { fill: #F4E2B4; }
+  [data-theme="night"] .cnh-dial { filter: brightness(0.92); }
+  .cnh-screen--meter b { font-size: 84em; } .cnh-screen--thermometer b { font-size: 45em; }
+
+  @keyframes cnh-needle { 0% { transform: rotate(-135deg); } 62% { transform: rotate(-38.2deg); } 82% { transform: rotate(-42.6deg); } 100% { transform: rotate(-41.4deg); } }
+  html[data-motion="full"] .cnh-needle { animation: cnh-needle 1000ms cubic-bezier(0.3, 0.6, 0.3, 1) 760ms backwards; }
+  html[data-motion="full"] .cnh-screen--meter b { animation: cnh-lit 300ms var(--ease-out) 1000ms backwards; }
+  html[data-motion="full"] .cnh-screen--thermometer b { animation: cnh-lit 300ms var(--ease-out) 1160ms backwards; }
+  @keyframes cnh-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.74; } }
+  .cnh-picture.is-live .cnh-screen--meter { animation: cnh-breathe 6s ease-in-out 2000ms infinite; }
+</style>

@@ -4,8 +4,10 @@
      left    the clinic's short status: a dot and a few words from lib/clock.ts barStatus()
                open "Open · till 9 pm" · closed, opens later today "Opens 6 pm" · closed until another day
                "Opens Mon 9:30"; the words come from `bar.*` and `days.short.*`.
-             If the words do not fit (360 px with the larger text size), only the time shows ("9 pm"); if even the
-             time does not fit (a long "Call to book" label), the status steps aside rather than being cut. The status
+             On a page of one doctor (`doctor`, SiteFrame.astro) that doctor's own, on two short lines: "Dr. Meera" over
+             "tomorrow 11 am".
+             If the words do not fit (360 px), the letters go down to 15 px, then a shorter form shows ("9 pm", "Mon 9:30");
+             if even that does not fit (a long "Call to book" label), the status steps aside rather than being cut. It
              shows once per screen: while the page's own open-now line (hero or top line) is on screen, the bar's
              status steps aside. The `openNow` switch off → no status at all.
      right   Call and WhatsApp as 44 px round icon buttons (their names are the accessible names), then the one
@@ -18,12 +20,14 @@ import Button from '../ui/Button.astro';
 import { actionBar } from '../../lib/switches.ts';
 import { barStatus, barTime, type BarTemplates } from '../../lib/clock.ts';
 import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
 import type { IconName } from '../ui/icons.ts';
 
 interface Props {
   site: SiteState;
+  doctor?: Role | null;
 }
-const { site } = Astro.props;
+const { site, doctor = null } = Astro.props;
 const controls = actionBar(site).filter((c) => c.kind !== 'directions' || !site.switches.call && !site.switches.whatsapp);
 const ICON: Record<string, IconName> = { call: 'phone', whatsapp: 'whatsapp', book: 'calendar', directions: 'directions' };
 /* the one labelled button: Book; with booking off, Call ("Call to book"), else WhatsApp, else Directions */
@@ -40,9 +44,14 @@ const bar: BarTemplates = {
   open: site.t('bar.open', { time: '{time}' }),
   opensToday: site.t('bar.opensToday', { time: '{time}' }),
   opensOn: site.t('bar.opensOn', { day: '{day}', time: '{time}' }),
+  hereTill: site.t('bar.hereTill', { time: '{time}' }),
+  hereToday: site.t('bar.hereToday', { time: '{time}' }),
+  hereTomorrow: site.t('bar.hereTomorrow', { time: '{time}' }),
+  hereOn: site.t('bar.hereOn', { day: '{day}', time: '{time}' }),
+  hereAway: site.t('bar.hereAway'),
   days: DAYS.map((d) => site.t(`days.short.${d}`)),
 };
-const status = barStatus(site.clockPayload.input, bar, site.now);
+const status = barStatus(site.clockPayload.input, bar, site.now, doctor ?? undefined);
 const showStatus = !!status;
 /* the widest time the bar can show ("12:30 pm", "12:30 बजे"): if even this has no room beside "Call to book", the label
    becomes "Call" for every state, so the label never changes as the hours pass */
@@ -53,9 +62,12 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
   <div class="sf-bar va-glass" data-sf-bar>
     <div class="sf-bar-row" data-status={showStatus ? 'on' : 'off'}>
       {showStatus && (
-        <p class="sf-bar-status" data-state={status!.state} data-bar-templates={JSON.stringify(bar)} data-time-probe={timeProbe}>
+        <p class="sf-bar-status" data-state={status!.state} data-doctor={doctor ?? undefined} data-bar-templates={JSON.stringify(bar)} data-time-probe={timeProbe}>
           <i class="sf-bar-dot" aria-hidden="true"></i>
-          <span class="sf-bar-words" data-tick="bar" data-time={status!.time}>{status!.text}</span>
+          <span class="sf-bar-say">
+            {status!.who && <b class="sf-bar-who">{status!.who}</b>}
+            <span class="sf-bar-words" data-tick="bar" data-time={status!.time}>{status!.text}</span>
+          </span>
         </p>
       )}
       <div class="sf-bar-actions">
@@ -82,6 +94,7 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
 <script>
   import { registerClock } from '../../scripts/clock-hook';
   import { barStatus, fromIndiaLocal, type BarTemplates, type ClockInput } from '../../lib/clock';
+  import type { Role } from '../../lib/types';
 
   const bar = document.querySelector<HTMLElement>('[data-sf-bar]');
   const statusEl = bar?.querySelector<HTMLElement>('.sf-bar-status');
@@ -90,6 +103,7 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
     let input: ClockInput | null = null;
     let fixedAt: string | undefined;
     let templates: BarTemplates | null = null;
+    const doctor = statusEl.dataset.doctor as Role | undefined;
     try {
       const payload = JSON.parse(source.textContent) as { input: ClockInput; fixedAt?: string };
       input = payload.input;
@@ -97,7 +111,7 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
       templates = JSON.parse(statusEl.dataset.barTemplates || 'null') as BarTemplates | null;
     } catch { input = null; }
 
-    /* too long for the row (360 px with the larger text size): the time alone; no room even for that: no status */
+    /* too long for the row (360 px): 15 px letters; then the shorter form; no room even for that: no status */
     const over = (words: HTMLElement): boolean => words.scrollWidth > words.clientWidth + 1;
     const mainBtn = bar.querySelector<HTMLElement>('.sf-bar-main[data-short-label]');
     const fit = (words: HTMLElement, full: string, time: string): void => {
@@ -112,15 +126,17 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
       statusEl.dataset.fit = 'full';
       if (words.textContent !== full) words.textContent = full;
       if (!over(words)) return;
+      statusEl.dataset.fit = 'small';
+      if (!over(words)) return;
       statusEl.dataset.fit = 'time';
-      if (words.textContent !== time) words.textContent = time;
+      if (time && words.textContent !== time) words.textContent = time;
       if (over(words)) statusEl.dataset.fit = 'none';
     };
     if (input && templates) {
       const inp = input;
       const tpl = templates;
       registerClock('bar', (el, now) => {
-        const s = barStatus(inp, tpl, fixedAt ? fromIndiaLocal(fixedAt) : now);
+        const s = barStatus(inp, tpl, fixedAt ? fromIndiaLocal(fixedAt) : now, doctor);
         const full = s?.text ?? '';
         const time = s?.time ?? '';
         if (statusEl.dataset.state !== (s?.state ?? 'none')) statusEl.dataset.state = s?.state ?? 'none';
@@ -137,7 +153,7 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
           last = w;
           const words = statusEl.querySelector<HTMLElement>('[data-tick="bar"]');
           if (!words) return;
-          const s = barStatus(inp, tpl, fixedAt ? fromIndiaLocal(fixedAt) : new Date());
+          const s = barStatus(inp, tpl, fixedAt ? fromIndiaLocal(fixedAt) : new Date(), doctor);
           fit(words, s?.text ?? '', s?.time ?? '');
         }).observe(statusEl);
       }
@@ -164,18 +180,25 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
       box-shadow: var(--glass-edge), 0 -1px 0 var(--divider), 0 -12px 28px -16px rgb(30 43 82 / 0.30);
       transition: transform 280ms var(--ease-out); }
     [data-theme="night"] .sf-bar { box-shadow: var(--glass-edge), 0 -12px 28px -16px rgb(0 0 0 / 0.6); }
-    .sf-bar.va-glass { background-color: color-mix(in oklab, var(--paper) 90%, transparent); }
+    .sf-bar.va-glass { background-color: color-mix(in oklab, var(--paper) 96%, transparent); }   /* no word reads through */
     html[data-tier="lite"] .sf-bar.va-glass { background-color: var(--paper); }   /* no blur on this tier, so nothing may read through */
     .sf-bar-row { display: flex; align-items: center; gap: 6px; height: var(--bar-h, 56px); }
     .sf-bar-row[data-status="off"] .sf-bar-actions { flex: 1; justify-content: flex-end; }
     /* the status: dot + words, taking the room the buttons leave */
-    .sf-bar-status { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0;
+    .sf-bar-status { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0;
       font-size: var(--fs-small); font-weight: 600; line-height: 1.2; color: var(--ink-soft);
       transition: opacity 240ms var(--ease-out); }
     .sf-bar-status[hidden] { display: none; }
     .sf-bar-status[data-fit="none"] { visibility: hidden; }
+    .sf-bar-say { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
     .sf-bar-words { min-width: 0; white-space: nowrap; overflow: hidden; }
+    .sf-bar-status:not([data-doctor]) .sf-bar-words::first-letter { text-transform: uppercase; }
+    .sf-bar-who { font-weight: 650; color: var(--ink); white-space: nowrap; }
     .sf-bar-status:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
+    .sf-bar-status[data-doctor] :is(.sf-bar-who, .sf-bar-words):lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }   /* two lines of tall letters, whole inside 56 px */
+    .sf-bar-status[data-fit="small"] { font-size: 15px; letter-spacing: -0.01em; }
+    .sf-bar-status[data-fit="small"]:lang(hi):not(:lang(hi-Latn)) { font-size: 15px; }
+    @media (max-width: 374px) { .sf-bar-row { gap: 4px; } .sf-bar-status { gap: 6px; } }
     .sf-bar-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
     .sf-bar-status[data-state="open"] { color: var(--ink); }
     .sf-bar-status[data-state="open"] .sf-bar-dot { background: var(--lymph); box-shadow: 0 0 0 3px color-mix(in oklab, var(--lymph) 22%, transparent); }

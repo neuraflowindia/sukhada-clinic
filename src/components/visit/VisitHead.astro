@@ -1,0 +1,167 @@
+---
+/* Visit us, section 1: the head (chunk 11 plan §4.1, §6 timeline A).
+   The person it is for sits in an auto with a parent and a phone in the sun: where, the way there, a call and who is in
+   today, all in the first screen, large. No sentence of welcome.
+     laptops (>= 1,100 px)  the words in the content column's left; the street map from beside them to the screen's right
+                            edge, as high as the section: its left side comes out of the sage ground, no frame, no card
+     tablets, phones        title, address, Directions and Call, today's line of each doctor, two links, the map in its
+                            frame, then the driver's card
+   The map (art/ChartMap, large) carries places 1, 2 and 3; the model in the next section goes on with 3, 4 and 5.
+   Timeline A, on arrival, once: the way draws from 1 to 3 (200 to 1,350 ms), each number lands as the way reaches it, the
+   clinic's mark settles on the door (1,250 to 1,670 ms). The names on the map stand from the first frame. At rest a glint
+   runs along the way now and then.
+   Switches: `call` off → Directions takes the row; `openNow` off → each doctor's plain week; `fees` off → no "Fees" link;
+   a doctor not shown has no line. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { directionsHref, shownRoles, telHref } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import StatusCapsule from '../ui/StatusCapsule.astro';
+import ChartMap from '../art/ChartMap.astro';
+import LivingGround from '../parts/LivingGround.astro';
+import DriverCard from './DriverCard.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const lang = site.lang;
+const s = site.switches;
+const a = site.practice.clinic.address;
+const title = site.rich('visit:head.title');
+const roles = shownRoles(site);
+const doctors = site.practice.doctors.filter((d) => roles.includes(d.role));
+const places = [
+  { at: 'start' as const, n: 1, label: site.t('visit:map.crossing') },
+  { at: 'turn' as const, n: 2, label: site.t('visit:map.turn') },
+  { at: 'door' as const, n: 3, label: site.t('visit:map.gate') },
+];
+---
+<section class="va-section va-band band--sage vh" aria-labelledby="vh-title">
+  <LivingGround site={site} />
+  <div class="vh-wrap">
+    <div class="vh-words">
+      <h1 class="vh-title" id="vh-title">{title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}</h1>
+      <address class="vh-address"><span>{a.line1[lang]}</span><span>{a.city[lang]} {a.postcode}</span></address>
+      <div class="vh-acts">
+        <Button href={directionsHref(site)} icon="directions" label={site.t('actions.directions')} target="_blank" rel="noopener" class="vh-way" />
+        {s.call && <Button href={telHref(site)} kind="quiet" icon="phone" label={site.t('actions.call')} class="vh-call" />}
+      </div>
+      {doctors.length > 0 && (
+        <ul class="vh-today" role="list" aria-label={site.t('visit:head.today')}>
+          {doctors.map((d) => (
+            <li>
+              <span class={`vh-disc vh-disc--${d.role}`} aria-hidden="true">{d.initials}</span>
+              <span class="vh-who"><span class="vh-field">{site.t(`visit:head.field.${d.role}`)}</span><StatusCapsule site={site} line={`row:${d.role}`} variant="inline" class="vh-line" /></span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul class="vh-links" role="list">
+        {doctors.length > 0 && <li><a href="#timings"><Icon name="calendar" size="sm" /><span class="va-link">{site.t('visit:head.toTimings')}</span></a></li>}
+        {s.fees && <li><a href="#fees"><Icon name="rupee" size="sm" /><span class="va-link">{site.t('visit:head.toFees')}</span></a></li>}
+      </ul>
+    </div>
+    <div class="vh-map" data-vh-map><ChartMap site={site} size="large" places={places} road={site.t('visit:map.road')} park={site.t('visit:map.park')} alt={site.t('visit:map.alt')} class="vh-chart" /></div>
+    <DriverCard site={site} class="vh-driver" />
+  </div>
+</section>
+
+<script>
+  /* the glint on the way: only while the map is in view (templates/Visit.astro switches [data-live]) */
+  document.querySelector('.vh-chart')?.setAttribute('data-live', '');
+</script>
+
+<style>
+  @property --vh-r { syntax: '<number>'; inherits: true; initial-value: 1; }
+  @property --vh-p { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+  .vh { --cm-ground: var(--ground-sage); --side: 20px; padding-block: 28px var(--section-pad); }
+  /* the light behind the words is placed in pixels here: this section's height follows its letters while they load */
+  .vh :global(.lg-pool--1) { top: 22px; height: 940px; }
+  .vh :global(.lg-pool--2) { top: 200px; bottom: auto; height: 880px; }
+  .vh :global(.lg-pool--t) { top: 140px; height: 800px; }
+  .vh-wrap { position: relative; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; gap: 28px; }
+  .vh-words { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: start; min-width: 0; }
+  .vh-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-display); font-size: var(--fs-hero); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .vh-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.32; letter-spacing: 0; }
+  /* one line on every phone from 350 px, also in the instant before the page's own letters arrive */
+  @media (min-width: 350px) and (max-width: 720px) { :global(html:not([data-text-size="large"])) .vh-title { white-space: nowrap; } }
+  .vh-address { display: grid; font-style: normal; font-size: var(--fs-lead); line-height: 1.42; color: var(--ink); }
+  .vh-address:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  .vh-acts { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; justify-self: stretch; }
+  .vh-acts > :global(:only-child) { grid-column: 1 / -1; }
+  .vh-acts :global(.va-btn) { width: 100%; justify-content: center; min-height: 56px; }
+
+  /* today: each doctor's disc (the calendar's own colours) and the clock's own line */
+  .vh-today { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .vh-today li { --disc: max(34px, calc(var(--fs-float) * 2.15)); display: grid; grid-template-columns: var(--disc) minmax(0, 1fr); gap: 12px; align-items: center; }
+  .vh-disc { display: grid; place-items: center; width: var(--disc); height: var(--disc); border-radius: 50%; font-family: var(--font-display); font-size: var(--fs-float); font-weight: 650; line-height: 1; letter-spacing: 0.03em; box-shadow: var(--sh-contact); }
+  .vh-disc--physician { color: #1F2F5E; background: #CCD8F1; }
+  .vh-disc--gynaecologist { color: #7A2F42; background: #F4D0D9; }
+  :global([data-theme="night"]) .vh-disc--physician { color: #F2F5FC; background: #42568C; }
+  :global([data-theme="night"]) .vh-disc--gynaecologist { color: #FCEAEF; background: #7A4260; }
+  .vh-who { display: grid; min-width: 0; }
+  .vh-field { order: 1; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-soft); }
+  .vh-field:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+  .vh-today :global(.vh-line) { font-size: var(--fs-body); font-weight: 600; }
+  .vh-today :global(.vh-line .va-status-t) { color: var(--ink); text-wrap: balance; }
+
+  .vh-links { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .vh-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; color: var(--vein); text-decoration: none; }
+  .vh-links :global(.ico) { color: var(--vein-mid); }
+
+  /* phones and tablets: the map in its own frame */
+  .vh-map { height: 80vw; max-height: 420px; }
+  .vh-map :global(.cm-pic.cm-pic) { border-radius: var(--r-lg); background: color-mix(in oklab, var(--ground-sage) 88%, var(--ink) 4%); box-shadow: inset 0 1px 3px color-mix(in oklab, var(--ink) 12%, transparent), 0 0 0 1px var(--line), var(--sh-card); }
+  @media (max-width: 1099px) { .vh-map { --credit-r: 8px; --credit-b: 6px; } }
+  /* larger text on a phone: the credit takes two lines, so it stands under the map instead of over a place's name */
+  @media (max-width: 720px) {
+    :global([data-text-size="large"]) .vh-map { height: auto; max-height: none; }
+    :global([data-text-size="large"]) .vh-map :global(.cm-pic.cm-pic) { height: 84vw; }
+    :global([data-text-size="large"]) .vh-map :global(.cm-credit) { position: static; margin-top: 12px; padding: 0; background: none; }
+  }
+
+  /* tablets: the words and the driver's card side by side, the map across under them */
+  @media (min-width: 721px) and (max-width: 1099px) {
+    .vh { --side: 48px; padding-top: 44px; }
+    .vh-wrap { grid-template: minmax(380px, auto) auto / minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+    .vh-wrap:lang(hi):not(:lang(hi-Latn)) { grid-template-rows: minmax(496px, auto) auto; }
+    .vh-words { align-self: start; }
+    .vh-map { grid-column: 1 / -1; grid-row: 2; height: 420px; }
+    /* the drawing reaches both sides of its frame */
+    .vh-map :global(.cm-zoom) { --s: max(min(100cqw / var(--W), 100cqh / var(--H)), 51cqw / var(--cx), 51cqw / (var(--OW) - var(--cx))) !important; }
+  }
+
+  /* laptops: the map runs from beside the words to the screen's right edge, the section's full height */
+  @media (min-width: 1100px) {
+    .vh { --side: 48px; --col-l: max(48px, calc((100vw - var(--content)) / 2)); --left-w: clamp(440px, calc(440px + (100vw - 1210px) * 0.1127), 520px);
+      --map-l: calc(var(--col-l) + var(--left-w) + clamp(24px, calc(24px + (100vw - 1210px) * 0.03), 48px));
+      padding-block: clamp(20px, calc(20px + (100vw - 1210px) * 0.04 + (100svh - 880px) * 0.06), 56px) calc(var(--section-pad) * 0.72); }
+    .vh :global(.lg-pool--1) { top: 17px; height: 730px; }
+    .vh :global(.lg-pool--2) { top: 170px; height: 680px; }
+    .vh :global(.lg-pool--t) { top: 110px; height: 620px; }
+    .vh-wrap { position: static; grid-template-columns: var(--left-w); gap: clamp(24px, calc(24px + (100vw - 1210px) * 0.03), 44px); justify-content: start; }
+    .vh-map { --cam-h: max(calc(830px - (100vw - 1210px) * 0.16), calc(793px + (100vw - 1440px) * 0.2)); position: absolute; z-index: 0; inset: 0 0 0 var(--map-l); height: auto; max-height: none; --credit-b: 66px; --credit-r: 20px; }
+    .vh-map :global(.cm-pic.cm-pic) { background: none; box-shadow: none; border-radius: 0; }
+    /* only the drawing gives way, never the names on it (the fade is placed in the drawing's own box, which starts left of the map) */
+    .vh-map :global(.cm-svg) { --m0: calc(var(--cx) * var(--s) - 50cqw); -webkit-mask-image: linear-gradient(90deg, transparent var(--m0), #000 calc(var(--m0) + 13cqw)); mask-image: linear-gradient(90deg, transparent var(--m0), #000 calc(var(--m0) + 13cqw)); }
+    /* the English title stands on one line, a little way over the map's faded side; a longer one takes two */
+    .vh-title { width: max-content; max-width: calc(100% + 56px); }
+    .vh-words { gap: clamp(13px, calc(13px + (100vw - 1210px) * 0.014), 23px); }
+    .vh-acts :global(.va-btn) { min-height: 52px; }
+    .vh-today { gap: 6px; }
+    /* the driver's card is a sheet lying over the map's lower left corner, under the way */
+    .vh-wrap > :global(.vh-driver) { width: calc(100% + clamp(50px, 50px + (100vw - 1210px) * 0.07, 100px)); }
+  }
+
+  /* ---------- timeline A: plain CSS from the first painted frame ---------- */
+  @keyframes vh-way { from { --vh-r: 0; } }
+  @keyframes vh-pin { from { --vh-p: 0; } }
+  @keyframes vh-num { from { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.12); } }
+  .vh-map { --cm-route: var(--vh-r); --cm-pin: var(--vh-p); }
+  :global(html[data-motion="full"]) .vh-map { animation: vh-way 1150ms var(--ease-inout) 200ms backwards, vh-pin 420ms var(--ease-out) 1250ms backwards; }
+  :global(html[data-motion="full"]) .vh-map :global(.cm-n) { animation: vh-num 420ms var(--ease-out) var(--at, 200ms) backwards; }
+  .vh-map :global(.cm-spot--turn) { --at: 1000ms; }
+  .vh-map :global(.cm-spot--door) { --at: 1220ms; }
+</style>

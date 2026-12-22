@@ -1,0 +1,140 @@
+---
+/* T10 A policy page (/privacy, /terms, /cancellations-and-refunds; chunk 15 plan): one template, three pages. The answers first,
+   on a sheet of the clinic's letter paper; then the full text on one sheet, with the list of its parts beside it; then the
+   person to write to, by name. What stands on a page, and which switch each piece follows: `layout` in the page's English
+   words, read by components/policy/policy.ts.
+   Each page has its own ground, so one always knows which of the three one is on.
+   On paper (people take these pages to a lawyer): the words alone, black on white, with the clinic's name and address. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Seam from '../components/parts/Seam.astro';
+import LivingGround from '../components/parts/LivingGround.astro';
+import PolicyHead from '../components/policy/PolicyHead.astro';
+import PolicyContents from '../components/policy/PolicyContents.astro';
+import PolicyText from '../components/policy/PolicyText.astro';
+import PolicyPerson from '../components/policy/PolicyPerson.astro';
+import { policyParts, POLICY_PAGES, type PolicyPage } from '../components/policy/policy.ts';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+
+interface Props { site: SiteState }
+const { site } = Astro.props;
+const at = site.route.kind === 'page' ? site.route.page : '';
+const ns = POLICY_PAGES.find((p) => p === at) as PolicyPage;
+const GROUND = { privacy: 'sky', terms: 'sage', cancellations: 'blush' } as const;
+const ground = GROUND[ns];
+const [short, ...parts] = policyParts(site, ns);
+const person = parts.find((p) => p.id === 'person');
+const text = parts.filter((p) => p !== person);
+const doctors = site.practice.doctors.filter((d) => site.switches[`show.${d.role}`]);
+const title = site.t(`${ns}:meta.title`);
+const description = site.t(`${ns}:meta.description`);
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })}>
+  <PolicyHead site={site} ns={ns} short={short!} ground={ground} />
+  <div class={`pl-body pl-body--${ns}`} data-pl-body>
+    <PolicyContents site={site} ns={ns} parts={parts} />
+    <Seam to="porcelain" shape="sweep" lift />
+    <div class="va-section va-band band--porcelain pl-text">
+      <LivingGround site={site} />
+      <div class="pl-col">
+        <div class="pl-paper">{text.map((p) => <PolicyText site={site} ns={ns} part={p} />)}</div>
+      </div>
+    </div>
+    {person && (
+      <>
+        <Seam to={ground} shape="dip" close />
+        <section class={`va-section va-band band--${ground} pl-person`} id={person.id} aria-labelledby="pp-title">
+          <LivingGround site={site} mirror />
+          <div class="pl-col"><PolicyPerson site={site} part={person} />{site.lang !== 'en' && <p class="pl-prevails">{site.t(`${ns}:prevails`)}</p>}</div>
+        </section>
+      </>
+    )}
+    {/* the footer does not print: the registration numbers the terms point to come along */}
+    <ul class="pl-regs" role="list">{doctors.map((d) => <li>{site.t('footer.registration', { doctor: d.name.full[site.lang], council: d.council[site.lang], registration: d.registration })}</li>)}</ul>
+  </div>
+  <ClockData site={site} />
+</SiteFrame>
+
+<style is:global>
+  .pl-body { --plc-w: 0px; --pl-gap: 0px; --pl-top: max(80px, calc(var(--section-pad) * 0.9)); position: relative; }
+  .pl-body--privacy { --pt-dot: #6F8FCB; } .pl-body--terms { --pt-dot: #6FA383; } .pl-body--cancellations { --pt-dot: #CF8E80; }
+  .pl-prevails { margin: 44px 0 0; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+  .pl-regs { display: none; margin: 0; padding: 0; list-style: none; }
+  .pl-text, .pl-person { overflow: clip; }
+  .pl-person { scroll-margin-top: calc(44px - var(--section-near)); }
+  .pl-col { position: relative; width: min(100% - 40px, var(--content)); margin-inline: auto; }
+  .pl-paper { position: relative; }
+  /* phones and tablets: the text's own ground is the sheet, edge to edge, under the slim bar */
+  @media (max-width: 1099px) { .pl-body .pl-text { padding-top: 34px; background: var(--paper); } .pl-text > .va-living { display: none; } }
+  @media (min-width: 721px) and (max-width: 1099px) { .pl-body .pl-text { padding-top: 44px; } .pl-person { scroll-margin-top: calc(56px - var(--section-near)); } }
+  @media (min-width: 721px) { .pl-col { width: min(100% - 96px, var(--content)); } }
+  @media (min-width: 1100px) {
+    .pl-body { --plc-w: clamp(212px, calc(212px + (100vw - 1210px) * 0.09), 276px); --pl-gap: clamp(32px, calc(32px + (100vw - 1210px) * 0.05), 64px); }
+    .pl-col { padding-left: calc(var(--plc-w) + var(--pl-gap)); }
+    /* the paper and the list start on one line; 64 px is the join's own height (Seam) */
+    .pl-text { padding-top: calc(var(--pl-top) - 64px); }
+    .pl-person { scroll-margin-top: calc(24px - var(--section-near)); }
+    .pl-paper { --pl-foot: 60px; padding: 52px 56px var(--pl-foot); border-radius: var(--r-xl); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); }
+  }
+  @media (min-width: 1600px) { .pl-paper { --pl-foot: 80px; padding: 72px 88px var(--pl-foot); } }
+
+  /* ---------- on paper ---------- */
+  @media print {
+    @page { size: A4; margin: 15mm 18mm 14mm; }
+    html, body { background: #fff !important; color: #000 !important; }
+    body > :not(main), .plc, .ph-back, .ph-under, .ph-mark, .ph-act, .pp-disc, .pp-go, .pp-sos, .pp-post .ico, .pl-on .ico, .pl-out .ico, main .va-living, main [class*="seam"], main > :not(.ph, .pl-body) { display: none !important; }
+    main, main * { color: #000 !important; background: none !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
+    main .va-band::before, main .va-band::after, .pp-card::before, .pp-card::after { content: none !important; }
+    .va-band, .pl-body .pl-text, .pl-paper { padding: 0 !important; overflow: visible !important; border-radius: 0 !important; }
+    .ph-in, .pl-col { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .ph-sheet { transform: none !important; padding: 4mm 0 0 !important; }
+    .ph-in { display: flex; flex-direction: column; }
+    .pl-prevails { margin-top: 4mm; font-size: 10pt; }
+    .ph-print { display: block; order: -1; margin: 0 0 7mm; padding-bottom: 2.5mm; font-size: 10pt; line-height: 1.4; /* line-ok: the letterhead's rule, on paper */ border-bottom: 0.5pt solid #000; }
+    .ph-row { display: block; }
+    .ph-title { font-size: 24pt; }
+    .ph-date { margin-top: 1mm; max-width: none; text-align: start; font-size: 10pt; }
+    .ph-sheets { margin-top: 2mm; }
+    .ph-head { border: 0; margin: 0 0 2mm; padding: 0; }
+    .ph-head h2, .pt-h { font-size: 15pt !important; margin: 0 0 1.6mm !important; break-after: avoid; }
+    .ph-lines { display: block; columns: 1; margin: 0; }
+    .ph-lines li { padding: 0 0 1.6mm; }
+    .ph-lines .pl-on { padding: 0; margin: 0; font-weight: 400; }
+    .pt { break-inside: auto; }
+    .pt, .pt + .pt { padding-top: 6.5mm; margin: 0 !important; }
+    .pt:last-child { padding-bottom: 0; }
+    .ph-lines li, .pt :is(p, ul), .pt-h ~ p, .pp-for, .pp-way b, .pp-role { max-width: none; font-size: 11pt !important; line-height: 1.5; }
+    .pt p + p, .pt ul + p, .pt p + ul { margin-top: 2mm; }
+    .pt ul { gap: 1mm; } .pt li { padding-left: 5mm; break-inside: avoid; }
+    .pt li::before { background: #000 !important; width: 1.4mm; height: 1.4mm; left: 0; print-color-adjust: exact; }
+    .pt p, .kt-g tr { orphans: 3; widows: 3; }
+    main :is(a, .pl-on span) { text-decoration-color: #000; }
+    .pl-on--next { min-height: 0; margin-top: 1mm; }
+    /* the table keeps its three columns */
+    .pt .kt { display: block; width: 100%; margin: 2mm 0 0; }
+    .kt thead { position: static; width: auto; height: auto; clip-path: none; display: block; padding: 0 0 1.5mm; }
+    .kt thead tr, .kt-g { display: grid !important; grid-template-columns: 38mm minmax(0, 1fr) 44mm; column-gap: 5mm; }
+    .kt thead th { font-size: 9.5pt; font-weight: 600; }
+    .kt-g { row-gap: 2.4mm; margin: 0; padding: 2.6mm 0 !important; transform: none !important; border-radius: 0; /* line-ok: a table on paper needs its rows told apart */ border-top: 0.5pt solid #000; }
+    .kt-g tr { display: contents; }
+    .kt-long { grid-column: 1; grid-row: 1 / span var(--n); position: static; font-size: 11.5pt; padding: 0 !important; }
+    .kt-what { grid-column: 2; font-size: 10.5pt; line-height: 1.4; break-inside: avoid; } .kt-why { grid-column: 3; margin: 0; font-size: 10pt; line-height: 1.4; break-inside: avoid; }
+    .kt tr + tr { margin: 0; }
+    .pt .kt + p { margin-top: 3mm; }
+    /* the person: name, then the ways as lines of text */
+    .pl-person { break-inside: avoid; padding-top: 6.5mm !important; }
+    .pp { display: block; }
+    .pp-card { rotate: none; max-width: none; padding: 0; }
+    .pp-mark { display: none; }
+    .pp-name { font-size: 12pt; } .pp-role, .pp-reply { margin-top: 0 !important; font-size: 11pt; }
+    .pl-regs { display: block; margin-top: 4mm; font-size: 10pt; line-height: 1.5; break-inside: avoid; }
+    .pp-for { margin-top: 2mm !important; }
+    .pp-ways { margin-top: 2mm; gap: 0; } .pp-ways ul { gap: 0; }
+    .pp-ways li, .pp-way { font-size: 11pt; line-height: 1.5; }
+    .pp-way { display: block; min-height: 0; padding: 0; text-decoration: none; transform: none; }
+    .pp-t { display: block; } .pp-t span { font-size: 11pt; }
+    .pp-t b::after, .pp-post b::after { content: ':'; }
+    .pp-post { display: block; padding: 0; } .pp-post p { display: block; font-size: 11pt; } .pp-post b { margin-right: 0.3em; } .pp-post span { font-size: 11pt; }
+  }
+</style>

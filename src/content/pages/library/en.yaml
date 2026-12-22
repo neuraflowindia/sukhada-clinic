@@ -1,0 +1,43 @@
+# The health library's own words (T8: /health-library and /health-library/<slug>), English. hinglish.yaml and hi.yaml
+# hold the same keys. Read with site.t('library:article.short').
+# Every other word on the two pages exists already and is reused, never written again here:
+#   words:nav.healthLibrary · emergency.dangerHead ("Go to hospital now") · actions.callEmergency · actions.bookWith ·
+#   the doctor's name, role, years and degree (parts/DoctorLine.astro) · the closing card (doctor/DoctorNext.astro).
+# An article's text and almost every word of its figure are the writer's: src/content/articles/<slug>/.
+
+list:
+  meta:
+    title: "Health library · {clinic}, {area}, {city}"
+    description: "Fasting with diabetes, platelets in dengue, vaccines for adults, iron, a first period, eating in pregnancy: each explained by the doctor who treats it."
+  title: "Health *library*"
+  # a desk's name for screen readers
+  shelf: "Articles by {doctor}"
+  ask:
+    title: "Not here? *Ask* us"
+    questions: "See the questions people ask"
+    whatsapp: "Ask on WhatsApp"
+
+article:
+  minutes: "{n}-minute read"
+  short: "In short"
+  # the name of the column with the article's headings, for screen readers
+  contents: "On this page"
+  come: "Come to the clinic"
+  # the button at the end of the article; the message it opens (the reader picks who gets it)
+  share: "Send to family on WhatsApp"
+  shareText: "{title}. By {doctor}, {clinic}:"
+  # the doctor's other articles
+  more: "*More* from {doctor}"
+  all: "All articles"
+
+# "From Dr. Arjun's desk" on a doctor's page (D-061)
+desk:
+  title: "From {doctor}’s *desk*"
+
+# The names of the two choices in the physician's figures. Everything else in a figure is in its article; the few words that the
+# gynaecologist's figures add are in pages/figures.
+figure:
+  # fasting: Navratri or Ramzan (for screen readers; the two names are the buttons)
+  fast: "Which fast?"
+  # dengue: printed over the slider
+  day: "Which day of the fever is it?"

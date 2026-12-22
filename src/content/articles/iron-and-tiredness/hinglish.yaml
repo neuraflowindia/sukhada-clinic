@@ -1,0 +1,96 @@
+# Hinglish. Same keys as en.yaml, which holds the layout, the notes on the figure and the pointer to the sources.
+meta:
+  title: "Mahilaon mein iron ki kami aur thakaan: lakshan, test, khaana aur goliyan · {gynaecologist.full}"
+  description: "Zyada din thakaan rehti hai? Iron kam hone par kaisa lagta hai, haemoglobin ka number kya batata hai, kya khaayein aur iron ki goli kaise lein. {gynaecologist.full}, {clinic}, {city}."
+
+title: "Iron aur mahilaon ki *thakaan*"
+card: "Lakshan, test aur khaana"
+
+short:
+  s1: "Mahilaon mein iron aksar heavy periods ya pregnancy ki wajah se kam hota hai."
+  s2: "Pehla kadam hai blood test, haemoglobin. 12 se neeche ho toh khoon ki kami (anaemia) hai; pregnancy mein 11 se neeche."
+  s3: "Goliyon se number wapas aa jaata hai. Par wajah bhi dhoondhni hoti hai, warna phir gir jaata hai."
+
+sections:
+  feel:
+    title: "Iron kam ho toh kaisa lagta hai"
+    p1: "Iron ki madad se khoon poore sharir mein oxygen pahunchata hai. Iron kam ho, toh har hisse ko thodi kam oxygen milti hai."
+    p2: "Yeh dheere-dheere hota hai, isliye hum umar, ghar ke kaam ya neend ko wajah maan lete hain. Main yeh cheezein poochhti hoon:"
+    l1: "raat bhar sone ke baad bhi thakaan"
+    l2: "jo seedhiyan pehle aasaan thi, un par saans phoolna"
+    l3: "rang pheeka padna, sar dard ya dil tez dhadakna"
+    l4: "baal pehle se zyada girna"
+    l5: "baraf, mitti, chalk ya kachche chawal khaane ka mann karna"
+    p3: "Aakhri wali baat ajeeb lage, tab bhi mujhe zaroor bataiye. Yeh iron ki kami ki asli nishaani hai."
+  test:
+    title: "Test, aur number ka matlab"
+    p1: "Test ka naam haemoglobin (Hb) hai, jo CBC mein aata hai. Khaana khaakar bhi karwa sakti hain."
+    l1: "12 g/dL ya zyada: normal"
+    l2: "11 se 11.9 g/dL: thoda kam"
+    l3: "8 se 10.9 g/dL: kam, ilaaj shuru hona chahiye"
+    l4: "8 g/dL se neeche: bahut kam, usi din mujhe dikhaiye"
+    p2: "Pregnancy mein 11 ya zyada theek hai, aur beech ke teen mahinon mein 10.5 ya zyada."
+    p3: "Kabhi haemoglobin normal hota hai, phir bhi iron kam hota hai. Lakshan milte hon, toh main ferritin bhi likh sakti hoon. Isse pata chalta hai ki sharir mein kitna iron jama hai."
+  cause:
+    title: "Iron kam kyun hota hai"
+    p1: "Menopause se pehle aam wajah periods hote hain. Khoon ke saath iron nikal jaata hai, aur khaana utna wapas nahi de paata. Periods heavy hain agar:"
+    l1: "har ek-do ghante mein pad badalna pade"
+    l2: "do pad saath lagane padein, ya raat ko daag lag jaaye"
+    l3: "bleeding saat din se zyada chale"
+    l4: "₹2 ke sikke se bade khoon ke thakke aayein"
+    p2: "Bahut si mahilayein ise normal maanti hain, kyunki unki mummy ko bhi aisa hi hota tha. Iska ilaaj hai, aur zyadatar dawai se hota hai, operation se nahi."
+    p3: "Pet ke keede bhi roz thoda iron le lete hain. Isliye India mein salaah hai ki 20 se 49 saal ki mahilayein saal mein do baar keede ki dawai lein. Pregnant hain ya doodh pilati hain, toh pehle mujhse poochh lein."
+    p4: "Menopause ke baad periods wajah nahi ho sakte. Tab pet ya aanton se dheere-dheere khoon ja raha ho sakta hai. Iski jaanch zaroori hai."
+  plate:
+    title: "*Thaali* mein kya rakhein"
+    p1: "Khaane se iron bana rehta hai, par ghata hua iron khaane se dheere badhta hai. Number kam hai, toh achha khaayein aur goli bhi lein. Number theek ho, tab bhi India mein 20 se 49 saal ki mahilaon ko hafte mein ek goli ki salaah hai."
+  tablets:
+    title: "Iron ki goli kaise lein"
+    p1: "Aam taur par teen mahine tak roz ek goli, phir dobara test. Main koi aur dose likhkar doon, toh wahi lein. Pregnancy mein dose alag hoti hai."
+    l1: "Roz ek hi time par, paani ke saath lein."
+    l2: "Pet kharaab ho, toh khaane ke baad ya sote samay lein."
+    l3: "Potty ka rang gehra hona normal hai. Kaali, chipchipi aur badboodaar potty normal nahi: hospital jaayein."
+    l4: "Kabz ho, toh paani aur phal badhayein, aur roz thoda chalein."
+    l5: "*Achha lagne par band na karein.* Sharir ka stock bharne mein do-teen mahine aur lagte hain."
+    p2: "Ek mahine mein number lagbhag 1 badhna chahiye. Na badhe, toh wapas aayein. Ya toh iron sharir mein ja nahi raha, ya ab bhi nikal raha hai."
+    p3: "Shuru karne se pehle bataiye ki aap thyroid ki goli leti hain ya nahi. Iron us goli ka asar rok sakta hai, isliye dono mein gap chahiye. Parivaar mein kisi ko thalassaemia ya sickle cell ho, toh woh bhi bataiye."
+  other:
+    title: "Jab wajah iron na ho"
+    p1: "Iron theek hai, phir bhi thakaan hai? Tab wajah thyroid, sugar, vitamin B12 ki kami ya kam neend ho sakti hai. Iske liye {physician} ko dikhaiye."
+    p2: "Mann udaas rehne se bhi sharir thakta hai. Aisa lagta ho, toh khulkar bataiye. Yeh bhi utna hi sach hai jitni iron ki kami."
+
+figure:
+  alt: "Roz ki ek North Indian thaali: kin cheezon se iron milta hai, kya use sharir tak pahunchata hai, aur kya rokta hai."
+  gives:
+    title: "Isse iron milta hai"
+    methi: { name: "Methi ya chaulai ka saag", amount: "1 katori", iron: "lagbhag 5 mg" }
+    palak: { name: "Palak, sarson ya bathua", amount: "1 katori", iron: "lagbhag 3 mg" }
+    dal: { name: "Rajma, chana ya masoor", amount: "1 katori", iron: "lagbhag 2 mg" }
+    roti: { name: "Ragi ya bajre ki roti", amount: "2 roti", iron: "lagbhag 3 mg" }
+    til: { name: "Til", amount: "1 bada chammach", iron: "lagbhag 1.5 mg" }
+    egg: { name: "Anda", amount: "1", iron: "lagbhag 1 mg" }
+    liver: { name: "Kaleji", amount: "2 chhote piece", iron: "lagbhag 3 mg", note: "Iska iron sharir sabse aasaani se leta hai. Pregnancy mein na khaayein." }
+    gud: { name: "Gud", amount: "1 chhota tukda", iron: "lagbhag aadha mg", note: "Iron kam, cheeni zyada. Thoda hi lein." }
+  helps:
+    title: "Yeh madad karta hai"
+    nimbu: { name: "Nimbu", how: "Dal ya saag par nichod lein" }
+    amla: { name: "Amla ya amrood", how: "Khaane ke saath, ghanton baad nahi" }
+    sprouts: { name: "Ankurit moong ya chana", how: "Bhigokar ankurit karne se iron zyada milta hai" }
+    kadhai: { name: "Lohe ki kadhai", how: "Khaane mein thoda iron jodti hai" }
+  blocks:
+    title: "Yeh rokta hai"
+    chai: { name: "Chai aur coffee", how: "Khaane se ek ghanta door" }
+    calcium: { name: "Calcium ki goli", how: "Iron ke saath kabhi nahi" }
+    antacid: { name: "Gas ki dawai (antacid)", how: "Iron ki goli ke saath nahi" }
+
+come:
+  c1: "Do hafte ya zyada se thakaan hai, ya periods heavy hain: isi hafte aayein, pichhle kuch periods ki dates ke saath."
+  c2: "Haemoglobin 12 se neeche hai, ya pregnancy mein 11 se neeche: isi hafte aayein, report ke saath."
+  c3: "Haemoglobin 8 se neeche hai: aaj hi aayein; hum band hon toh hospital jaayein."
+  c4: "Menopause ke baad iron kam aaya hai: theek lag raha ho, tab bhi isi hafte aayein."
+
+now:
+  n1: "Har ghante pad poora bheeg jaaye, behoshi aaye, seene mein dard ho, ya baithe-baithe saans phoole."
+  n2: "Potty kaali, chipchipi aur badboodaar ho, ya ulti mein khoon aaye. Iron ki goli se sirf rang gehra hota hai."
+  n3: "Bachche ne iron ki goli nigal li ho, chahe woh theek dikh raha ho."
+  n4: "Din ho ya raat, seedhe hospital jaayein, ya {emergency} ya {ambulance} par call karein. Clinic khulne ka intezaar na karein."

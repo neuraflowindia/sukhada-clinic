@@ -1,0 +1,35 @@
+---
+/* Thing — one thing of the check-up tray (src/assets/checkup) with its own shadow on the ground. As wide as its box; the box is
+   placed by whoever draws it. The shadow lies in one small sheet for all things (scripts/make-checkup-shadows.mjs), a layer of its
+   own, so a thing can be lifted while its shadow stays where it is.
+   Callers: CheckupTray, CheckupSheet, HomeSamples, Vaccines. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import { castStyle } from './cast.ts';
+
+interface Props {
+  name: string;
+  /** the picture's real width on the page, e.g. "(max-width: 720px) 90px, 170px" */
+  sizes: string;
+  /** on the screen at arrival: loads at once */
+  first?: boolean;
+  class?: string;
+}
+const { name, sizes, first = false, class: cls } = Astro.props;
+const pic = pictureSet('checkup', name);
+---
+<span class:list={['ckt', cls]} style={`--ratio:${Math.round((pic.w / pic.h) * 1000) / 1000}`}>
+  <span class="ckt-cast" style={castStyle(name, pic)} aria-hidden="true"></span>
+  <picture class="ckt-pic">
+    <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
+    <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt="" loading={first ? 'eager' : 'lazy'} decoding="async" />
+  </picture>
+</span>
+
+<style>
+  .ckt { position: relative; display: block; width: 100%; aspect-ratio: var(--ratio); }
+  .ckt-cast { position: absolute; pointer-events: none; background-repeat: no-repeat; background-image: var(--sh-webp); }
+  @supports (background-image: image-set(url('a') type('image/avif'))) { .ckt-cast { background-image: var(--sh-avif); } }
+  .ckt-pic, .ckt-pic img { position: relative; display: block; width: 100%; height: 100%; }
+  /* the room's lamp at night, as on the other rendered things of the site */
+  :global([data-theme="night"]) .ckt-pic img { filter: sepia(0.10) saturate(1.12) brightness(0.88); }
+</style>

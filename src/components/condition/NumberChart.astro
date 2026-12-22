@@ -6,7 +6,8 @@
 
      chart="sugar"   three tests, each with its own limits. The three column heads are the choice (a radio group); nothing
                      is chosen for the reader, because a wrong guess would give a wrong answer.
-     chart="bp"      two numbers; the worse of the two decides the row.
+     chart="bp"      two numbers; the worse of the two decides the row. With `limits`, the rows of other readers
+                     (pregnancy: data/women-bands.ts); a row those limits leave out is not printed.
      chart="tsh"     three rows in words: a laboratory prints its own range, so the reader copies high, in range or low
                      from the report. No field.
 
@@ -20,7 +21,7 @@
    its field, then the chart; a row's limits stand under the three heads, which stay in view while the rows pass. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { telHref } from '../../lib/switches.ts';
-import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, SUGAR_KINDS, type Range } from '../../data/number-bands.ts';
+import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, SUGAR_KINDS, type BpLimits, type Range } from '../../data/number-bands.ts';
 import Icon from '../ui/Icon.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 
@@ -29,12 +30,17 @@ interface Props {
   chart: 'sugar' | 'bp' | 'tsh';
   /** the page's words: "condition:general" */
   w: string;
+  /** the problem whose words it reads: problems.<key>.chart */
+  problem: string;
   /** the instrument's key in the plate registry */
   picture: string;
+  /** a BP chart for other readers than adults who are not pregnant */
+  limits?: BpLimits;
 }
-const { site, chart, w, picture } = Astro.props;
+const { site, chart, w, problem, picture, limits } = Astro.props;
 const t = (key: string, vars?: Record<string, string>) => site.t(`${w}.${key}`, vars);
-const own = `problems.${{ sugar: 'sugar', bp: 'heart', tsh: 'thyroid' }[chart]}.chart`;
+const own = `problems.${problem}.chart`;
+const bp = limits ?? BP;
 const typed = chart !== 'tsh' && !!site.switches.numberCheck;
 const pic = pictureSet('plates', picture);
 const num = site.practice.emergency.general;
@@ -57,20 +63,20 @@ const stop = site.lang === 'hi' ? '।' : '.';
 const rows = chart === 'sugar'
   ? SUGAR_BANDS.map((band) => ({ band, tone: TONE[band], name: t(`${own}.${band}`), does: t(`${own}.${band}Do`, { call: CALL }), cells: SUGAR_KINDS.map((k) => { const r = SUGAR[band][k]; return { col: k as string, text: r ? words(r, k === 'hba1c' ? 0.1 : 1, k === 'hba1c' ? '%' : '') : '' }; }) }))
   : chart === 'bp'
-    ? BP_BANDS.map((band) => { const r = BP[band]; return { band, tone: TONE[band], name: t(`${own}.${band}`), does: t(`${own}.${band}Do`, { call: CALL }), cells: [{ col: 'upper', text: words(r.upper, 1) }, { col: 'join', text: r.join ? t(`chart.${r.join}`) : '' }, { col: 'lower', text: r.lower ? words(r.lower, 1) : '' }] }; })
+    ? BP_BANDS.flatMap((band) => { const r = bp[band]; return !r ? [] : { band, tone: TONE[band], name: t(`${own}.${band}`), does: t(`${own}.${band}Do`, { call: CALL }), cells: [{ col: 'upper', text: words(r.upper, 1) }, { col: 'join', text: r.join ? t(`chart.${r.join}`) : '' }, { col: 'lower', text: r.lower ? words(r.lower, 1) : '' }] }; })
     : (['low', 'inRange', 'high'] as const).map((band) => ({ band, tone: { low: 'low', inRange: 'ok', high: 'high' }[band], name: t(`${own}.${band}`), does: t(`${own}.${band}Means`), cells: [] }));
 const heads = chart === 'sugar'
   ? SUGAR_KINDS.map((k) => ({ col: k as string, text: t(`${own}.${k}`), unit: k === 'hba1c' ? '%' : 'mg/dL' }))
   : chart === 'bp' ? [{ col: 'upper', text: t(`${own}.upper`), unit: '' }, { col: 'join', text: '', unit: '' }, { col: 'lower', text: t(`${own}.lower`), unit: '' }] : [];
 /* what the script needs besides the limits: the rows' names and advice, the tests' names and the two messages */
-const say = typed ? { names: Object.fromEntries(rows.map((r) => [r.band, r.name])), does: Object.fromEntries(rows.map((r) => [r.band, r.does.replace(CALL, `${call}${stop}`)])), calls: rows.filter((r) => r.does.includes(CALL)).map((r) => r.band), tests: chart === 'sugar' ? Object.fromEntries(SUGAR_KINDS.map((k) => [k, t(`${own}.${k}`)])) : {}, yours: t('chart.yours', { number: '{number}', band: '{band}' }), check: t('chart.check'), kinds: chart === 'sugar' ? t(`${own}.kinds`) : '' } : null;
+const say = typed ? { names: Object.fromEntries(rows.map((r) => [r.band, r.name])), does: Object.fromEntries(rows.map((r) => [r.band, r.does.replace(CALL, `${call}${stop}`)])), calls: rows.filter((r) => r.does.includes(CALL)).map((r) => r.band), tests: chart === 'sugar' ? Object.fromEntries(SUGAR_KINDS.map((k) => [k, t(`${own}.${k}`)])) : {}, yours: t('chart.yours', { number: '{number}', band: '{band}' }), check: t('chart.check'), kinds: chart === 'sugar' ? t(`${own}.kinds`) : '', ...(limits && { limits }) } : null;
 const notes = chart === 'tsh' ? [t(`${own}.range`), t(`${own}.pregnant`)] : [t(`${own}.adults`), t('chart.treated')];
 /* the blank screen's place on the instrument, in parts of the picture */
 const SCREEN: Record<string, [number, number, number, number]> = { 'sugar-meter': [55 / 802, 310 / 820, 500 / 802, 231 / 820], 'bp-monitor': [113 / 789, 113 / 820, 346 / 789, 415 / 820] };
 const screen = SCREEN[picture]?.map((n) => `${Math.round(n * 10000) / 100}%`);
 const sizes = '(max-width: 720px) 150px, 300px';
 ---
-<div class={`nc nc--${chart}`} data-nc={typed ? chart : undefined} data-say={say ? JSON.stringify(say) : undefined} data-enter="nc" role="group" aria-labelledby={`${uid}-t`}>
+<div class={`nc nc--${chart}${limits ? ' nc--few' : ''}`} data-nc={typed ? chart : undefined} data-say={say ? JSON.stringify(say) : undefined} data-enter="nc" role="group" aria-labelledby={`${uid}-t`}>
   <div class="nc-side">
     <div class="nc-thing" aria-hidden="true">
       <picture>
@@ -282,6 +288,10 @@ const sizes = '(max-width: 720px) 150px, 300px';
     .nc--tsh .nc-thing img { width: auto; height: clamp(300px, 26vw, 380px); margin-inline: auto; }
     .nc--tsh .nc-row { grid-template-columns: 168px minmax(0, 1fr); padding-block: 16px; }
     .nc--tsh .nc-do { grid-column: 2; margin: 0; font-size: var(--fs-body); }
+    /* a chart with fewer rows than the instrument is tall: the same */
+    .nc--few .nc-side { grid-area: 1 / 1 / 3 / 2; } .nc--few .nc-chart { grid-area: 1 / 2; } .nc--few .nc-notes { grid-area: 2 / 2; font-size: var(--fs-ui); color: var(--ink); }
+    .nc.nc--few { --nc-cols: minmax(0, 1fr) 44px minmax(0, 1fr); --nc-name: max(124px, calc(var(--fs-body) * 6.9)); }
+    .nc--few .nc-row { padding-block: 15px 16px; } .nc--few .nc-num { font-size: var(--fs-body); } .nc--few .nc-do { margin-top: 3px; font-size: var(--fs-ui); }
   }
 
   @media (min-width: 721px) and (max-width: 1099px) {
@@ -289,6 +299,7 @@ const sizes = '(max-width: 720px) 150px, 300px';
     .nc-heads, .nc-row { column-gap: 6px; }
     .nc-num { font-size: var(--fs-small); white-space: nowrap; }
   }
+  @media (min-width: 721px) and (max-width: 1099px) { html[data-text-size="large"] .nc--sugar .nc-name { font-size: calc(var(--fs-body) * 0.93); } }
   @media (min-width: 721px) and (max-width: 860px) {
     .nc { --nc-pad: 10px; --nc-name: 100px; grid-template-columns: minmax(150px, 3fr) minmax(0, 12fr); column-gap: 18px; }
     .nc-heads, .nc-row { column-gap: 4px; }

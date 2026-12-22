@@ -1,17 +1,18 @@
 ---
 /* A doctor's page, section 2 — "What Dr. Arjun looks after" (chunk 07 plan §5.2, §6 timeline I).
-   Its job: "does he treat what we have?" answered by looking, not by hunting.
-   Ground: sky, with the living light.
+   Its job: "does this doctor treat what we have?" answered by looking, not by hunting.
+   Ground: the page's own (`ground`: his sky, hers blush), with the living light.
 
-   Laptops (1,100 px and up): a file and its index. On the left his problems, one row each; the chosen row is a paper
+   Laptops (1,100 px and up): a file and its index. On the left the doctor's problems, one row each; the chosen row is a paper
    tab of the card on the right (one piece of paper: the tab runs into the card's edge with rounded inner corners). The
    card is always open, the first problem from the start; its picture stands large on a pool of light, past the card's
-   upper right corner. All problems' words lie in one grid cell, so the card has one height, the tallest of them in this
-   language and width, and nothing below it ever moves. A vertical tab list for the keyboard: arrows, Home, End.
+   upper right corner. The rows keep their places; the card is as tall as the open problem's words, so its button always
+   follows them and no card ends in a hole. A vertical tab list for the keyboard: arrows, Home, End.
    Phones and tablets: the same problems as full rows, each with its picture in a small lit tray; a tap opens the same
    sheet as on Home (home/OrganCallout.astro), with the one before and the one after.
    Without scripts: the rows are links, and every problem's words stand open in the card, one under the other.
 
+   The words name this doctor and leave out a medical name that only repeats the title (doctor-words.ts).
    Names, order and switches: lib/problems.ts (a problem whose care page is switched off is left out, as on Home). Words:
    content/problems. The pictures of the problems that are not open load only when a pointer or the focus reaches
    their row.
@@ -32,14 +33,17 @@ import LivingGround from '../parts/LivingGround.astro';
 import ProblemCard from '../parts/ProblemCard.astro';
 import OrganCallout, { type CalloutItem } from '../home/OrganCallout.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import { DESKS } from '../../lib/desks.ts';
+import { asSaidBy } from './doctor-words.ts';
 
 interface Props {
   site: SiteState;
   role: Role;
   w: string;
+  ground?: 'sky' | 'blush';
 }
-const { site, role, w } = Astro.props;
-const sun = pictureSet('desk', 'desk-light');
+const { site, role, w, ground = 'sky' } = Astro.props;
+const sun = pictureSet('desk', DESKS[role].sun);
 
 /** each problem's picture (a key of the plate registry: src/assets/plates/<key>.png) */
 const PICTURE: Record<Role, Record<string, string>> = {
@@ -48,8 +52,8 @@ const PICTURE: Record<Role, Record<string, string>> = {
     kidneys: 'kidneys', tiredness: 'blood-tube', olderParent: 'pill-organiser',
   },
   gynaecologist: {
-    pregnancy: 'pregnancy', periods: 'uterus', pcos: 'ovary', tryingForBaby: 'ovary', menopause: 'ovary', discharge: 'uterus',
-    familyPlanning: 'prescription-pad',
+    periods: 'month-page', pregnancy: 'pregnancy', pcos: 'ovary', tryingForBaby: 'uterus-bisque', menopause: 'hand-fan', discharge: 'swab-tube',
+    familyPlanning: 'contraception',
   },
 };
 const list = problemsOf(site, role).map((p) => {
@@ -58,16 +62,17 @@ const list = problemsOf(site, role).map((p) => {
 });
 const items: CalloutItem[] = list.map((p) => ({ id: p.id, role, name: p.text, picture: p.picture, organs: [], at: null }));
 const title = site.rich(`${w}.care.title`);
+const said = asSaidBy(site, role);
 const book = bookControl(site, role);
 const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 ---
 {list.length > 0 && (
-  <section class="va-section va-band band--sky dcare" id="care" aria-labelledby="dcare-title" data-dcare>
+  <section class={`va-section va-band band--${ground} dcare`} id="care" aria-labelledby="dcare-title" data-dcare>
     <LivingGround site={site} />
     <div class="dcare-wrap">
       <h2 class="t-h1 dcare-title" id="dcare-title" data-reveal="head">{title.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h2>
       <div class="dcare-set" style={`--count:${list.length}`} data-enter="dcare">
-        <div class="dcare-index">
+        <div class="dcare-index pc-tint" data-role={role}>
           <span class="dcare-tab" aria-hidden="true"><span class="dcare-tab-in"><i></i></span></span>
           <ul class="dcare-list" role="list" aria-label={site.t(`${w}.care.list`)} data-dcare-list>
             {list.map((p, i) => (
@@ -91,7 +96,7 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
           <span class="dcare-light" aria-hidden="true" data-dcare-light><picture><source type="image/avif" srcset={sun.avif['420']} /><img src={fallbackSrc(sun)} width={sun.w} height={sun.h} alt="" loading="lazy" decoding="async" /></picture></span>
           <div class="dcare-panels">
             {list.map((p, i) => (
-              <ProblemCard site={site} problem={p.id} name={p.text} picture={p.picture} look="standing" uid={p.uid}
+              <ProblemCard site={said} problem={p.id} name={p.text} picture={p.picture} look="standing" uid={p.uid}
                 class="dcare-panel" id={p.uid} data-panel={p.id} data-open={i === 0 ? '' : undefined} data-ready={i === 0 ? '' : undefined} />
             ))}
           </div>
@@ -103,7 +108,7 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
         </div>
       </div>
     </div>
-    <OrganCallout site={site} items={items} />
+    <OrganCallout site={said} items={items} />
   </section>
 )}
 
@@ -124,6 +129,10 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
   .dcare-list { margin: 0; padding: 0; list-style: none; }
   .dcare-row { color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .dcare-name { min-width: 0; text-wrap: balance; }
+  .dcare .pc-med:empty { display: none; }
+  /* the womb is glazed in the palest blue of the set: on the blush it needs a deeper glaze to be seen */
+  .dcare :is([data-problem="gynaecologist.tryingForBaby"] .dcare-thumb, [data-panel="gynaecologist.tryingForBaby"] .pc-obj, .pc-tray) img[src*="uterus-bisque"] {
+    filter: var(--plate-filter) brightness(0.86) contrast(1.3) saturate(1.25) drop-shadow(1px 4px 4px rgb(30 43 82 / 0.34)); }
 
   /* ========== phones and tablets: one row for each problem ========== */
   @media (max-width: 1099px) {
@@ -142,9 +151,9 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
     .dcare-go { color: var(--vein); }
     /* the object in its lit tray, as on the sheet it opens */
     .dcare-thumb { position: relative; width: 56px; height: 56px; border-radius: 16px;
-      background: radial-gradient(76% 56% at 26% 12%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 72%), linear-gradient(162deg, #F5F8FD 0%, #D3DEF0 100%);
+      background: radial-gradient(76% 56% at 26% 12%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 72%), linear-gradient(162deg, var(--pc-hi) 0%, var(--pc-lo) 100%);
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -14px 18px -16px rgb(30 43 82 / 0.20); }
-    [data-theme="night"] .dcare-thumb { background: radial-gradient(76% 56% at 26% 12%, rgb(220 230 255 / 0.14), rgb(220 230 255 / 0) 72%), linear-gradient(162deg, #2E3A5C 0%, #1C243B 100%);
+    [data-theme="night"] .dcare-thumb { background: radial-gradient(76% 56% at 26% 12%, rgb(220 230 255 / 0.14), rgb(220 230 255 / 0) 72%), linear-gradient(162deg, var(--pc-hi) 0%, var(--pc-lo) 100%);
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), inset 0 -14px 18px -16px rgb(0 0 0 / 0.5); }
     @supports (corner-shape: squircle) { .dcare-thumb { corner-shape: squircle; border-radius: 27px; } }
     .dcare-thumb img { position: absolute; left: 50%; top: 50%; width: 50px; height: 48px; max-width: none; object-fit: contain; translate: -50% -50%;
@@ -162,14 +171,16 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
     .dcare { --dcare-pad: clamp(32px, calc(32px + (100vw - 1210px) * 0.0197), 46px);
       --dcare-index: clamp(330px, calc(338px + (100vw - 1210px) * 0.127), 428px);
       --dcare-inset: 38px; --dcare-fillet: 18px; }
+    .dcare.va-band { padding-top: calc(var(--section-pad) - 26px); }
     .dcare-set { display: grid; grid-template-columns: var(--dcare-index) minmax(0, 1fr); align-items: stretch; margin-top: clamp(28px, 4.4vh, 48px); }
     .dcare-set:lang(hi):not(:lang(hi-Latn)) { margin-top: clamp(16px, 2.6vh, 32px); }
     .dcare-thumb, .dcare-row .dcare-go.dcare-go { display: none; }
 
-    /* the index: equal rows over the card's height, inside its rounded corners */
-    .dcare-index { position: relative; z-index: 2; margin-block: var(--dcare-inset); }
-    html:not([data-js="on"]) .dcare-index { align-self: start; }
-    .dcare-list { position: relative; display: grid; grid-auto-rows: minmax(52px, 1fr); height: 100%; }
+    /* the index: equal rows, inside the rounded corners of the shortest card */
+    .dcare { --dcare-row: 62px; }
+    .dcare:has(.dcare-index[data-role="physician"]) { --dcare-row: 52px; }
+    .dcare-index { position: relative; z-index: 2; align-self: start; margin-block: var(--dcare-inset); }
+    .dcare-list { position: relative; display: grid; grid-auto-rows: var(--dcare-row); }
     .dcare-list > li { display: grid; }
     .dcare-row { position: relative; display: flex; align-items: center; padding: 6px 24px; border-radius: 18px; font-size: var(--fs-lead); font-weight: 500; line-height: 1.2; color: var(--ink-soft);
       transition: color 160ms var(--ease-out); }
@@ -202,7 +213,7 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
     /* at night the paper is a clear step lighter than the band, and its softer words a step brighter with it */
     [data-theme="night"] .dcare { --dcare-paper: #29334F; }
     [data-theme="night"] .dcare-card { --ink-soft: #C0CAD4; }
-    .dcare-card { position: relative; z-index: 1; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding: var(--dcare-pad); border-radius: var(--r-xl); }
+    .dcare-card { position: relative; z-index: 1; isolation: isolate; display: flex; flex-direction: column; align-self: start; min-width: 0; min-height: calc(var(--count) * var(--dcare-row) + 2 * var(--dcare-inset)); padding: var(--dcare-pad); border-radius: var(--r-xl); }
     .dcare-paper { position: absolute; inset: 0; z-index: -2; border-radius: inherit; background-color: var(--dcare-paper);
       background-image: radial-gradient(calc(var(--dcare-stage) * 0.86) calc(var(--dcare-stage) * 0.80) at calc(100% - var(--dcare-stage) * 0.52) calc(var(--dcare-stage) * 0.44), rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 62%),
         radial-gradient(calc(var(--dcare-stage) * 1.7) calc(var(--dcare-stage) * 1.45) at calc(100% - var(--dcare-stage) * 0.40) calc(var(--dcare-stage) * 0.42), var(--pc-lo) 0%, color-mix(in srgb, var(--pc-lo) 62%, transparent) 42%, transparent 100%),
@@ -224,15 +235,15 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
     .dcare { --dcare-pool: rgb(255 253 247 / 0.9); --dcare-sun: 0.5; }
     [data-theme="night"] .dcare { --dcare-pool: rgb(214 214 236 / 0.12); --dcare-sun: 0.1; }
 
-    /* one cell for all: the card is as tall as the tallest of them */
-    .dcare-panels { display: grid; flex: 1 1 auto; }
+    /* the open one gives the card its height; the others wait on the same spot */
+    .dcare-panels { position: relative; }
     .dcare-panel { min-width: 0; }
-    html[data-js="on"] .dcare-panel { grid-area: 1 / 1; }
+    html[data-js="on"] .dcare-panel:not([data-open]) { position: absolute; inset: 0 0 auto; }
     html[data-js="on"] .dcare-panel > :not(.pc-obj) { visibility: hidden; }
     html[data-js="on"] .dcare-panel[data-open] > :not(.pc-obj) { visibility: visible; }
     html:not([data-js="on"]) .dcare-panel + .dcare-panel { margin-top: 56px; }
     .dcare-panel:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 10px; border-radius: 12px; }
-    .dcare-foot { margin-top: 24px; display: flex; }
+    .dcare-foot { margin-top: 26px; display: flex; }
     .dcare-foot .va-btn { min-width: 280px; }
 
     /* the picture: past the card's upper right corner; it changes after the words */

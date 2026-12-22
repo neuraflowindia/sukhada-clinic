@@ -1,0 +1,89 @@
+---
+/* ArticleHead — the top of an article (chunk 13 plan §4.2): where you are, the title, whose it is and when it was written,
+   and the thing the article is about, standing with its foot on the corner of the sheet that follows, clear of the sheet's first line.
+   Every word is there from the first frame; only the still life is set down (Still, drop="load").
+   Caller: templates/Article.astro. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { minutes, wordsOf, writtenOn, type Article } from '../../lib/articles.ts';
+import { pictureSet } from '../art/plates.ts';
+import DoctorLine from '../parts/DoctorLine.astro';
+import PortraitFrame from '../art/PortraitFrame.astro';
+import Icon from '../ui/Icon.astro';
+import Still from './Still.astro';
+
+interface Props {
+  site: SiteState;
+  article: Article;
+}
+const { site, article } = Astro.props;
+const lang = site.lang;
+const title = site.rich(`${wordsOf(article.slug)}:title`);
+/* the six pictures have six shapes; the same visual mass, not the same width: a tall one is narrower, a low one wider */
+const pic = pictureSet('articles', article.picture);
+const w = Math.round(Math.min(430, Math.sqrt(132000 * (pic.w / pic.h))));
+---
+<header class="lh">
+  <nav class="lh-crumb" aria-label={site.t('nav.youAreHere')}>
+    <a href={site.routes.path('home', lang)}>{site.t('nav.home')}</a><Icon name="chevron-right" size="sm" /><a href={site.routes.path('library', lang)}>{site.t('nav.healthLibrary')}</a>
+  </nav>
+  <h1 class="lh-title" id="la-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
+  <div class="lh-who">
+    <PortraitFrame site={site} role={article.author} variant="disc" glint={false} class="lh-disc" />
+    <DoctorLine site={site} role={article.author} />
+  </div>
+  <p class="lh-facts"><span class="lh-run"><time datetime={article.written}>{writtenOn(site, article)}</time> <span>{site.t('library:article.minutes', { n: minutes(site, article.slug) })}</span></span></p>
+  <Still name={article.picture} drop="load" load sizes={`(max-width: 720px) ${Math.round(w * 0.33)}px, (max-width: 1099px) ${Math.round(w * 0.58)}px, (max-width: 1599px) ${w}px, ${Math.round(w * 1.3)}px`} class="lh-thing" style={`--w:${w}`} />
+</header>
+
+<style>
+  .lh { position: relative; display: grid; }
+  .lh-crumb { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
+  .lh-crumb a { position: relative; color: inherit; text-decoration: none; }
+  .lh-crumb a::after { content: ''; position: absolute; inset: -12px -6px; }
+  .lh-crumb a:is(:hover, :focus-visible) { color: var(--vein); text-decoration: underline 1.5px; text-underline-offset: 0.22em; }
+  .lh-crumb :global(.ico) { opacity: 0.7; }
+
+  .lh-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-h1); font-weight: var(--wght-head); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .lh-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+  .lh-who { display: grid; align-items: center; }
+  .lh :global(.lh-disc) { width: 56px; }
+  .lh-facts { margin: 0; font-size: var(--fs-small); font-weight: 500; line-height: 1.4; color: var(--ink-soft); }
+  /* a dot stands between two facts on one line, never at the end of a line: every fact carries its own dot in front,
+     and what stands at the start of a line is cut off */
+  .lh-facts { overflow-x: clip; }
+  .lh-run { display: flex; flex-wrap: wrap; margin-left: -0.9em; }
+  .lh-run > * { white-space: nowrap; }
+  .lh-run > *::before { content: '·' / ''; display: inline-block; width: 0.9em; text-align: center; }
+
+  .lh :global(.lh-thing) { width: calc(var(--w) * var(--k) * 1px); pointer-events: none; }
+
+  /* the years and the degree do not fit side by side beside the thing: each has its own line, without the dot between them */
+  @media (max-width: 1099px) {
+    .lh-who :global(.dl-dot) { display: none; }
+    .lh .lh-who :global(.dl-facts span) { display: block; white-space: normal; }
+  }
+  /* phones: who it is on the left, the thing on the right, its foot on the sheet */
+  @media (max-width: 720px) {
+    .lh { --k: 0.33; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding-top: 2px; }
+    .lh-crumb, .lh-title { grid-column: 1 / -1; }
+    .lh-title { font-size: 1.625rem; }
+    .lh-who { margin-top: 14px; }
+    .lh-who :global(.lh-disc) { display: none; }
+    .lh-facts { grid-column: 1; margin: 8px 0 26px; }
+    .lh :global(.lh-thing) { grid-area: 3 / 2 / 5 / 3; align-self: end; z-index: 3; margin: 0 2px -26px 0; }
+  }
+  @media (min-width: 721px) {
+    .lh { --k: 0.58; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; padding-top: 6px; }
+    .lh-crumb { grid-area: 1 / 1 / 2 / 3; }
+    .lh-title { grid-area: 2 / 1; align-self: end; max-width: 17em; margin-top: 10px; }
+    .lh-who { grid-area: 3 / 1; grid-template-columns: auto minmax(0, 1fr); gap: 18px; margin-top: 22px; }
+    .lh-facts { grid-area: 4 / 1; margin: 10px 0 34px 74px; }
+    .lh :global(.lh-thing) { grid-area: 2 / 2 / 5 / 3; align-self: end; z-index: 3; margin: 0 24px -44px 0; }
+  }
+  @media (min-width: 1100px) {
+    .lh { --k: 1; padding-top: 10px; }
+    .lh-title { max-width: min(17em, 720px); }
+    .lh :global(.lh-thing) { grid-row: 1 / 5; margin: 0 76px -56px 0; }
+  }
+  @media (min-width: 1600px) { .lh { --k: 1.3; } .lh-title { max-width: 17em; } .lh :global(.lh-thing) { margin: 0 150px -62px 0; } }
+</style>

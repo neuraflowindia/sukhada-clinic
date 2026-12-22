@@ -1,0 +1,107 @@
+---
+/* Our doctors, section 4 (chunk 10 plan §4.4): "Our registrations", the proof anyone can look up.
+   One porcelain plate with a gold rim and four gold screws, the kind that hangs beside a clinic's door: the two doctors, the link to
+   the national register for them, then the clinic, then its scans with the sentence the law asks for. The number is the
+   largest thing in each row. The heading stands over the plate, both in the middle of the page on tablets and laptops.
+   The foot of every page repeats these numbers and that sentence; on this page it leaves them out (last style below).
+   Still: nothing here moves.
+   Switches: one doctor shown → that doctor's row only; `ultrasound` off → the scan row goes, the sentence about the baby's
+   sex stays while Dr. Meera is shown. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { shownRoles } from '../../lib/switches.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import Link from '../ui/Link.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const lang = site.lang;
+const { clinic, doctors } = site.practice;
+const REGISTER = 'https://www.nmc.org.in/information-desk/indian-medical-register/';
+const title = site.rich('practice:register.title');
+const roles = shownRoles(site);
+
+interface Row { name: string; after?: string; by: string; number: string }
+const people: Row[] = doctors.filter((d) => roles.includes(d.role)).map((d) => ({
+  name: d.name.full[lang],
+  after: d.degrees.map((g) => site.t(`practice:register.degrees.${g.id}`)).join(', '),
+  by: d.councilFull[lang],
+  number: d.registration,
+}));
+const place: Row[] = [
+  { name: clinic.name[lang], by: site.t('practice:register.clinicBy'), number: clinic.clinicRegistration },
+  ...(site.switches.ultrasound ? [{ name: site.t('practice:register.scans'), by: site.t('practice:register.scansBy'), number: clinic.pndtRegistration }] : []),
+];
+const scanLaw = site.switches.ultrasound || roles.includes('gynaecologist');
+---
+<section class="va-section va-band band--sage rg" aria-labelledby="rg-title">
+  <LivingGround site={site} mirror />
+  <div class="rg-in">
+    <h2 class="rg-title" id="rg-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    <div class="rg-plate">
+      <i class="rg-screw" aria-hidden="true"></i><i class="rg-screw" aria-hidden="true"></i><i class="rg-screw" aria-hidden="true"></i><i class="rg-screw" aria-hidden="true"></i>
+      {[people, place].map((rows, i) => (
+        <>
+          <ul class="rg-rows" role="list">
+            {rows.map((r) => (
+              <li class="rg-row">
+                <h3 class="rg-name">{r.name}{r.after && <span>{', '}{r.after}</span>}</h3>
+                <p class="rg-by">{r.by}</p>
+                <p class="rg-no"><span class="va-sr">{site.t('practice:register.number')}{' '}</span>{r.number}</p>
+              </li>
+            ))}
+          </ul>
+          {i === 0 && <Link href={REGISTER} label={site.t('practice:register.check')} solo external class="rg-check" />}
+        </>
+      ))}
+      {scanLaw && <p class="rg-law">{site.t('footer.scanLaw')}</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .rg { --side: 20px; }
+  .rg-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; gap: 22px; }
+  .rg-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h1); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .rg-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+
+  /* ---------- the plate: porcelain in a gold rim, screwed to the wall ---------- */
+  .rg-plate { --face: linear-gradient(168deg, #FFFEFB 0%, #FBF5EC 46%, #F2E7D9 100%); --rim: linear-gradient(150deg, #F6DFA6 0%, #C99B4B 22%, #F0D28E 44%, #A97A32 72%, #E7C47C 100%); --engraved: 0 1px 0 rgb(255 255 255 / 0.95);
+    position: relative; padding: 34px 24px 30px; border: 4px solid transparent; border-radius: 24px; background: var(--face) padding-box, var(--rim) border-box;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0.5px 2px 3px rgb(60 44 20 / 0.30), 4px 16px 24px -8px rgb(60 48 30 / 0.30), 10px 40px 60px -24px rgb(60 48 30 / 0.36); }
+  .rg-screw { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #FFF3CF 0 12%, #E3BD6E 38%, #A87A33 78%, #7E5920 100%); box-shadow: 0.5px 1.5px 2px rgb(60 44 20 / 0.45); }
+  .rg-screw::after { content: ''; position: absolute; inset: 5px 2px; border-radius: 1px; background: rgb(84 56 16 / 0.6); rotate: var(--turn, 24deg); }
+  .rg-screw:nth-of-type(1) { left: 11px; top: 11px; } .rg-screw:nth-of-type(2) { right: 11px; top: 11px; --turn: -38deg; }
+  .rg-screw:nth-of-type(3) { left: 11px; bottom: 11px; --turn: 70deg; } .rg-screw:nth-of-type(4) { right: 11px; bottom: 11px; --turn: 8deg; }
+  .rg-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+  .rg-row { display: grid; }
+  .rg-name { margin: 0; font-family: var(--font-body); font-size: var(--fs-lead); font-weight: 700; line-height: 1.3; letter-spacing: 0; color: var(--ink); text-shadow: var(--engraved); }
+  .rg-name span { font-weight: 500; }
+  .rg-by { margin: 2px 0 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
+  .rg-no { margin: 3px 0 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h2); line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 40; overflow-wrap: anywhere; color: var(--ink); text-shadow: var(--engraved); }
+  /* the arrow keeps to the last word: its room is that word's own padding, so it never stands on a line alone */
+  .rg-plate :global(.rg-check) { display: inline-block; margin: 14px 0 26px; padding-block: 9px; line-height: 1.4; }
+  .rg-plate :global(.rg-check > .va-link) { padding-right: 28px; }
+  .rg-plate :global(.rg-check > .ico) { display: inline-block; width: 18px; height: 18px; margin-left: -18px; vertical-align: -0.2em; }
+  .rg-law { margin: 14px 0 0; max-width: 44em; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+  .rg-plate:lang(hi):not(:lang(hi-Latn)) :is(.rg-name, .rg-by, .rg-law) { line-height: 1.6; }
+
+  @media (min-width: 721px) {
+    .rg { --side: 28px; }
+    .rg-in { grid-template-columns: minmax(0, 860px); justify-content: center; gap: 30px; }
+    .rg-title { text-align: center; }
+    .rg-plate { padding: 44px 48px 40px; border-width: 5px; border-radius: 28px; }
+    .rg-screw { width: 14px; height: 14px; } .rg-screw::after { inset: 6px 2px; }
+    .rg-screw:nth-of-type(odd) { left: 16px; } .rg-screw:nth-of-type(even) { right: 16px; } .rg-screw:nth-of-type(-n + 2) { top: 16px; } .rg-screw:nth-of-type(n + 3) { bottom: 16px; }
+    .rg-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; }
+    .rg-no { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; text-align: right; }
+  }
+  @media (min-width: 1100px) { .rg { --side: 48px; } .rg-in { gap: 36px; } .rg-plate { padding: 48px 60px 44px; } }
+
+  :global([data-theme="night"]) .rg-plate { --ink-soft: color-mix(in oklab, var(--ink) 88%, #232B46); --face: linear-gradient(168deg, #2B3452 0%, #232B46 50%, #1C2339 100%); --rim: linear-gradient(150deg, #D9BC7C 0%, #8E6A30 22%, #C7A358 44%, #6F5122 72%, #B8924A 100%); --engraved: 0 -1px 0 rgb(0 0 0 / 0.45);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0.5px 2px 3px rgb(0 0 0 / 0.5), 4px 16px 24px -8px rgb(0 0 0 / 0.5), 10px 40px 60px -24px rgb(0 0 0 / 0.6); }
+
+  /* the same numbers and the same sentence at the foot of the page, one screen further down: once is enough */
+  :global(body:has(.rg) .sf-foot :is(.sf-foot-regs, .sf-foot-law)) { display: none; }
+</style>

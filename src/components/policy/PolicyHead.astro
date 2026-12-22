@@ -1,0 +1,112 @@
+---
+/* PolicyHead — the first screen of a policy page (chunk 15 plan §4.1): the way back, the page's name with the day it last
+   changed, and "In short": the answers people come for, on one sheet of the clinic's own letter paper (its mark at the head,
+   a second sheet a little askew under it). On the cancellations page the sheet ends with Call and WhatsApp;
+   not on phones, whose own bar holds both.
+   Laptops read down the left column first, then the right; phones have one column.
+   Motion: the sheet settles once as the page opens (10 px, 720 ms); its words are there from the first frame. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { telHref, whatsappHref } from '../../lib/switches.ts';
+import Icon from '../ui/Icon.astro';
+import Mark from '../ui/Mark.astro';
+import Button from '../ui/Button.astro';
+import LivingGround from '../parts/LivingGround.astro';
+import PolicyLine from './PolicyLine.astro';
+import { postAddress, type Part, type PolicyPage } from './policy.ts';
+
+interface Props {
+  site: SiteState;
+  ns: PolicyPage;
+  short: Part;
+  ground: 'sky' | 'sage' | 'blush';
+}
+const { site, ns, short, ground } = Astro.props;
+const s = site.switches;
+const lines = short.blocks.flatMap((b) => (b.kind === 'text' ? [b.line] : []));
+const actions = short.blocks.some((b) => b.kind === 'actions') && (s.call || s.whatsapp);
+---
+<section class={`va-section va-band band--${ground} ph`} aria-labelledby="ph-title">
+  <LivingGround site={site} />
+  <div class="ph-in">
+    <nav class="ph-back" aria-label={site.t('nav.home')}><a href={site.routes.path('home', site.lang)}><Icon name="arrow-left" size="sm" />{site.t('nav.home')}</a></nav>
+    <div class="ph-row">
+      <h1 class="ph-title" id="ph-title">{site.rich(`${ns}:title`).map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
+      <p class="ph-date"><time datetime={site.t(`${ns}:changedOn`)}>{site.t(`${ns}:changed`)}</time></p>
+    </div>
+    <div class="ph-sheets" data-enter-load="ph">
+      <span class="ph-under" aria-hidden="true"></span>
+      <div class="ph-sheet">
+        <div class="ph-head">
+          <h2>{short.title}</h2>
+          <span class="ph-mark" aria-hidden="true"><Mark size={34} /></span>
+        </div>
+        <ul class="ph-lines" role="list">
+          {lines.map((l) => <li><PolicyLine line={l} whole /></li>)}
+        </ul>
+        {actions && (
+          <div class="ph-act">
+            {s.call && <Button href={telHref(site)} kind="quiet" icon="phone" label={site.t('actions.call')} />}
+            {s.whatsapp && <Button href={whatsappHref(site)} kind="quiet" icon="whatsapp" label={site.t('actions.whatsapp')} target="_blank" rel="noopener" />}
+          </div>
+        )}
+      </div>
+    </div>
+    <p class="ph-print">{postAddress(site)}</p>
+  </div>
+</section>
+
+<style is:global>
+  .ph { --side: 16px; padding: 20px 0 calc(var(--section-pad) * 0.86); }
+  .ph-in { position: relative; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
+  .ph-back a { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--ink-soft); font-size: var(--fs-small); font-weight: 600; line-height: 1.3; text-decoration: none; }
+  .ph-back a::after { content: ''; position: absolute; inset: -2px 0; }
+  .ph-back a:is(:hover, :focus-visible) { color: var(--vein); }
+  .ph-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-display); font-size: var(--fs-display); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .ph-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.3; letter-spacing: 0; }
+  .ph-date { margin: 4px 0 0; font-size: var(--fs-small); font-weight: 500; line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
+
+  /* the clinic's letter paper: warm by day; after dark the cream of the visiting card at the page's end (PolicyPerson),
+     with the day's ink and buttons on it */
+  .ph-sheets { position: relative; margin-top: 18px; }
+  .ph-sheet, .ph-under { border-radius: 12px; background: linear-gradient(168deg, #FFFEFB 0%, #FDF9F1 56%, #F8F0E3 100%); }
+  .ph-under { position: absolute; inset: 0; transform: rotate(-0.9deg) translate(-3px, 6px); background: linear-gradient(168deg, #F8F1E5 0%, #EFE4D2 100%); box-shadow: 0 0 0 1px rgb(96 74 44 / 0.07), 0 14px 30px -18px rgb(30 43 82 / 0.42); }
+  .ph-sheet { position: relative; padding: 18px 20px 20px; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(96 74 44 / 0.06), 0 1px 2px rgb(60 44 24 / 0.10), 2px 10px 18px -10px rgb(30 43 82 / 0.26), 6px 30px 52px -30px rgb(30 43 82 / 0.42); }
+  [data-theme="night"] .ph-sheet { color: #17213C; --ink: #17213C; --ink-soft: #3C4763; --vein: #26376A; --vein-mid: #3E5596; --vein-tint: #DDD3C4; --focus-ring: #3E5596; --lymph-text: #1F4D38; --artery-text: #7C2129;
+    --quiet-face: linear-gradient(180deg, #FBF5E9 0%, #F2E9D8 100%); --line-strong: #77705F; --top-light: rgb(255 255 255 / 0.7); --card-bevel: inset 0 -1px 0 rgb(60 44 24 / 0.08); --sh-btn-quiet: 0.25px 1px 1px rgb(60 44 24 / 0.28), 2px 8px 12px -6px rgb(60 44 24 / 0.22);
+    background: linear-gradient(168deg, #EFE5D2 0%, #E8DCC5 58%, #DCCDB0 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 1px 2px rgb(0 0 0 / 0.4), 4px 28px 48px -28px rgb(0 0 0 / 0.8); }
+  [data-theme="night"] .ph-under { background: linear-gradient(168deg, #B9AA8E 0%, #A39476 100%); box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.8); }
+  [data-theme="night"] .ph-mark .va-mark-heart { /* line-ok: the logo */ stroke: #26376A; }
+
+  .ph-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; margin-bottom: 16px; /* line-ok: the letterhead's own rule, as on the doctors' paper */ border-bottom: 1px solid rgb(38 55 106 / 0.16); }
+  .ph-head h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; }
+  .ph-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  .ph-lines li { font-size: var(--fs-lead); font-weight: 400; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  .ph-lines strong { font-weight: 650; }
+  .ph-lines li:lang(hi):not(:lang(hi-Latn)) { line-height: 1.65; }
+  .ph-lines .pl-on { margin-block: -10px; }
+  .ph-act { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
+  .ph-print { display: none; }
+  @media (max-width: 720px) { .ph-act { display: none; } }
+
+  @media (min-width: 721px) { .ph { --side: 48px; } .ph-sheets { margin-top: 26px; } .ph-sheet { padding: 30px 40px 34px; border-radius: 14px; } .ph-under { border-radius: 14px; } }
+  @media (min-width: 1024px) {
+    .ph-row { display: flex; align-items: baseline; justify-content: space-between; gap: 48px; }
+    .ph-title { min-width: 0; }
+    .ph-date { flex: 0 1 auto; max-width: 29em; margin: 0; text-align: right; }
+    .ph-head { padding-bottom: 14px; margin-bottom: 24px; }
+    .ph-lines { display: block; columns: 2; column-gap: 64px; }
+    .ph-lines li { break-inside: avoid; padding-bottom: 20px; }
+    .ph-lines { margin-bottom: -20px; }
+    .ph-act { margin-top: 32px; }
+  }
+  @media (min-width: 1600px) { .ph-sheet { padding: 38px 56px 44px; } .ph-lines { column-gap: 88px; } }
+  /* larger text: the date stands under the title */
+  html[data-text-size]:not([data-text-size="normal"]) .ph-row { display: block; }
+  html[data-text-size]:not([data-text-size="normal"]) .ph-date { text-align: start; margin-top: 6px; max-width: none; }
+
+  /* the sheet settles, its words with it */
+  .ph-sheets[data-enter-load]:is(.is-pre, .is-in) { opacity: 1; }
+  html:not([data-motion="reduce"]) .ph-sheets.is-pre .ph-sheet { transform: translate3d(0, 10px, 0) rotate(0.5deg); }
+  html:not([data-motion="reduce"]) .ph-sheets.is-pre .ph-under { transform: rotate(0deg) translate(0, 10px); }
+  html:not([data-motion="reduce"]) .ph-sheets.is-in :is(.ph-sheet, .ph-under) { transition: transform 720ms var(--ease-out); }
+</style>

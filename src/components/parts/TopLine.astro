@@ -1,51 +1,80 @@
 ---
-/* TopLine — the thin line above the sticky bar on laptops (36 px; website plan §3.1, site map §4, D-067): what is about
-   today. It scrolls away; the language, sun | moon and A | A+ stand in the sticky bar.
-   Left: today's open-now line, drawn by the server from site.clock and kept current by the one clock (data-clock);
-   while closed it reads "Closed now · opens 9:30 am tomorrow" with no emergency clause (the right side carries it).
-   With `openNow` off: each doctor's plain weekly timings, still and neutral.
-   Right: "Emergency? Call 112" (to the emergency page; always on), and the clinic's number in full wherever the bar
-   below shows it as an icon (--sf-top-num, SiteHeader.astro), so the number is read once, never twice (900–1023 px: the icon
-   alone, because the open-now line needs the room).
-   Not shown below 900 px (the status sits in the hero and the menu). */
+/* TopLine — the thin line above the sticky bar on every screen (laptops 36 px, phones and tablets 30 px; website plan §3.1,
+   site map §4, D-067): what is about today, and the way out in an emergency. It scrolls away; the language, sun | moon and
+   A | A+ stand in the sticky bar.
+   Left (from 900 px): today's open-now line, drawn by the server from site.clock and kept current by the one clock
+   (data-clock); while closed it reads "Closed now · opens 9:30 am tomorrow". On a page of one doctor (`doctor`): that
+   doctor's own, "Dr. Meera: tomorrow from 11:00 am". With `openNow` off: the plain weekly timings, still and neutral.
+   Right: "Emergency? Call 112 · Ambulance 108", quiet crimson words: the first leads to the emergency page, the two numbers
+   call. Then the clinic's number in full wherever the bar below shows it as an icon (--sf-top-num, SiteHeader.astro), so
+   the number is read once, never twice (900–1199 px: the icon alone, because the open-now line needs the room).
+   Below 900 px only the emergency words stand here, centred (the status is in the phone's bar and the menu).
+   `urgent` (the emergency page): neither the emergency words nor the number; on phones the line goes. */
 import StatusCapsule from '../ui/StatusCapsule.astro';
 import Icon from '../ui/Icon.astro';
 import { bookControl, telHref } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
 
 interface Props {
   site: SiteState;
+  doctor?: Role | null;
+  urgent?: boolean;
 }
-const { site } = Astro.props;
-const emergencyHref = site.routes.path('emergency', site.lang);
+const { site, doctor = null, urgent = false } = Astro.props;
+const t = site.t;
+const em = site.practice.emergency;
 const phone = site.practice.clinic.phone.display;
 /* with booking off the bar's own button carries the number */
-const showPhone = site.switches.call && bookControl(site)?.kind !== 'call';
+const showPhone = !urgent && site.switches.call && bookControl(site)?.kind !== 'call';
 ---
-<div class="sf-top">
+<div class:list={['sf-top', urgent && 'is-urgent']}>
   <div class="sf-top-in">
-    <StatusCapsule site={site} line="topLine" variant="inline" class="sf-top-status" />
+    <StatusCapsule site={site} line={doctor ? `line:${doctor}` : 'topLine'} variant="inline" class="sf-top-status" />
     <div class="sf-top-end">
-      <a class="sf-top-sos" href={emergencyHref}><Icon name="alert" size="sm" />{site.t('emergency.short')}</a>
+      {!urgent && (
+        <p class="sf-top-sos">
+          <a href={site.routes.path('emergency', site.lang)}><Icon name="alert" size="sm" /><span>{t('emergency.ask')}</span></a>
+          <a href={telHref(site, em.general)}><span>{t('emergency.callShort')}</span></a>
+          <span aria-hidden="true">·</span>
+          <a href={telHref(site, em.ambulance)}><span>{t('emergency.ambulanceShort')}</span></a>
+        </p>
+      )}
       {showPhone && (
-        <a class="sf-top-tel" href={telHref(site)} aria-label={site.t('actions.callNumber', { phone })}><Icon name="phone" size="sm" /><span class="t-num">{phone}</span></a>
+        <a class="sf-top-tel" href={telHref(site)} aria-label={t('actions.callNumber', { phone })}><Icon name="phone" size="sm" /><span class="t-num">{phone}</span></a>
       )}
     </div>
   </div>
 </div>
 
 <style is:global>
-  .sf-top { position: relative; z-index: calc(var(--z-sticky) + 1); height: 36px; border-bottom: 1px solid var(--divider); }
+  :root { --top-h: 36px; }                       /* also read by Home's opening, whose light runs up under this line */
+  @media (max-width: 899px) { :root { --top-h: 30px; } }
+  .sf-top { position: relative; z-index: calc(var(--z-sticky) + 1); height: var(--top-h); border-bottom: 1px solid var(--divider); }
   .sf-top-in { box-sizing: content-box; max-width: calc(var(--sf-bar) - 40px); height: 100%; margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .sf-top-status { min-width: 0; font-size: var(--fs-small); white-space: nowrap; overflow: hidden; }
   .sf-top-status .va-status-t { overflow: hidden; text-overflow: ellipsis; }
   .sf-top-end { display: flex; align-items: center; gap: 20px; flex: none; }
-  .sf-top-end a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; border-radius: var(--r-xs);
-    font-size: var(--fs-small); font-weight: 650; text-decoration: underline 1.5px transparent; text-underline-offset: 0.22em;
-    transition: text-decoration-color var(--dur-2) var(--ease-out); white-space: nowrap; }
+  .sf-top-end a { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: calc(var(--top-h) - 1px); border-radius: var(--r-xs); color: inherit;
+    text-decoration: underline 1.5px transparent; text-underline-offset: 0.22em; transition: text-decoration-color var(--dur-2) var(--ease-out); white-space: nowrap; }
   .sf-top-end a:hover { text-decoration-color: currentColor; }
+  .sf-top-end :is(.sf-top-sos, .sf-top-tel) { font-size: var(--fs-small); line-height: 1.2; font-weight: 650; }
   .sf-top-end svg { width: 18px; height: 18px; }
-  .sf-top-end > .sf-top-sos { color: var(--artery-text); }
-  .sf-top-end > .sf-top-tel { display: var(--sf-top-num, inline-flex); color: var(--vein); }
-  @media (max-width: 899px) { .sf-top { display: none; } }
+  .sf-top-sos { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--artery-text); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+  .sf-top-end > .sf-top-tel { display: var(--sf-top-num, inline-flex); padding: 0 4px; color: var(--vein); }
+
+  @media (max-width: 899px) {
+    .sf-top.is-urgent, .sf-top-status, .sf-top-end > .sf-top-tel { display: none; }
+    .sf-top { border-bottom: 0; }
+    .sf-top-in { justify-content: center; padding: 0 12px; }
+    .sf-top-sos { gap: 5px; }
+    .sf-top-sos svg { width: 17px; height: 17px; }
+    /* the line is thin to look at; a finger gets the header's upper edge as well (the bar's own buttons start below it) */
+    .sf-top-sos a::after { content: ''; position: absolute; inset: 0 -3px -8px; }
+  }
+  @media (max-width: 899px) { html[data-text-size="large"] { --top-h: 32px; } }
+  /* where the row is short of room, "Emergency?" is the sign alone (its word stays its accessible name) */
+  @media (max-width: 339px), (min-width: 900px) and (max-width: 1023px) {
+    html:is([data-text-size="large"], [lang="hi-Latn"]) .sf-top-sos > a:first-child > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
+  }
 </style>

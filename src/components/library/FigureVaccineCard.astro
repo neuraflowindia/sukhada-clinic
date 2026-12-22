@@ -1,0 +1,170 @@
+---
+/* FigureVaccineCard — "Your vaccine card" (chunk 13 plan §5.3): a card that opens. Its lid, deep indigo satin with the title and
+   the clinic's mark pressed into the cloth, folds up and back when the board is reached and stays as the card's head. Under it, on
+   paper, lies one complete table: seven vaccines, who needs each, and how often. The four "who" heads are the choice: the light
+   lies on the chosen column from top to bottom and its cells are stamped, a full seal for yes, a pale one for "it depends", plain
+   words for no. A seal always prints the cell's own words, so its colour never carries the answer alone.
+   On phones the four heads stand two by two above the rows, and each row shows the chosen one. It is the same table; its parts
+   keep their roles whatever the layout. Without scripts the lid is open and every row prints all four, each with its name.
+   The codes of the cells: figure-data-vaccine-card.ts. */
+import type { SiteState } from '../../lib/site-state.ts';
+import FigureBoard from './FigureBoard.astro';
+import Seal from './Seal.astro';
+import Mark from '../ui/Mark.astro';
+import { articleWords, boardTitle } from './figure.ts';
+import { GROUPS, VACCINES, codeOf } from './figure-data-vaccine-card.ts';
+
+interface Props {
+  site: SiteState;
+  slug: string;
+}
+const { site, slug } = Astro.props;
+const f = `${articleWords(slug)}:figure`;
+const title = boardTitle(site, slug)!;
+const heads = GROUPS.map((g) => ({ g, name: site.t(`${f}.${g}`) }));
+const often = site.t(`${f}.often`), who = site.t(`${f}.who`);
+const turns = [-3, 2.4, -2, 3];               // a hand never stamps two seals alike
+---
+<FigureBoard site={site} label={site.t(title)} title={title} ground="none" class="fv" data-fv>
+  <span slot="aside" class="fv-mark" aria-hidden="true"><Mark /></span>
+
+  <div class="fv-card">
+    <table role="table" class="fv-table">
+      <colgroup><col class="fv-c0" />{GROUPS.map(() => <col class="fv-c1" />)}<col class="fv-c2" /></colgroup>
+      <thead role="rowgroup">
+        <tr role="row" class="fv-over"><td role="cell"></td><th role="columnheader" scope="colgroup" colspan="4">{who}</th><td role="cell"></td></tr>
+        <tr role="row" class="fv-heads">
+          <td role="cell"></td>
+          {heads.map(({ name }, i) => (
+            <th role="columnheader" scope="col"><button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-fv-col={i}>{name}</button><span class="fv-plain">{name}</span></th>
+          ))}
+          <th role="columnheader" scope="col" class="fv-often">{often}</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {VACCINES.map((v, r) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{site.t(`${f}.${v}.name`)}</th>
+            {heads.map(({ g, name }, i) => {
+              const word = site.t(`${f}.${v}.${g}`), code = codeOf(v, g);
+              return (
+                <td role="cell" class:list={['fv-cell', i === 0 && 'is-on']} data-fv-cell={i}>
+                  <span class="fv-lab" aria-hidden="true">{name}</span>
+                  {code === 'no' ? <span class="fv-no">{word}</span> : <Seal word={word} tone={code === 'yes' ? 'indigo' : 'pale'} turn={turns[(r + i) % 4]} />}
+                </td>
+              );
+            })}
+            <td role="cell" class="fv-often">{site.t(`${f}.${v}.often`)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <span class="fv-light" aria-hidden="true"></span>
+    <span class="fv-lid" aria-hidden="true"><Mark size={120} /><i></i></span>
+  </div>
+</FigureBoard>
+
+<script>
+  import './vaccine-card.ts';
+</script>
+
+<style is:global>
+  .fv { --fv-a: #2C3F78; --fv-b: #1B2852; --fv-ink: #17213C; --fv-pad: #FFFCF5; --fv-pad-b: #F6EEDF; --fv-row: #F3E9D8; --fv-rail: #E7DBC6; --fv-lit: #FFFFFF; --fb-ink: #F2F5FA; overflow: clip; }
+  [data-theme="night"] .fv { --fv-a: #35497F; --fv-b: #212F5E; --fv-pad: #EFE3CD; --fv-pad-b: #E6D8BE; --fv-row: #E3D4B8; --fv-rail: #D3C2A2; --fv-lit: #FBF4E6; }
+  .fb.fv { padding: 0; }
+
+  /* ---------- the lid: satin, with the title and the mark pressed into the cloth ---------- */
+  .fv .fb-head, .fv-lid { background:
+      radial-gradient(120% 150% at 16% -30%, rgb(190 206 255 / 0.30), transparent 58%),
+      repeating-linear-gradient(58deg, rgb(255 255 255 / 0.028) 0 1px, transparent 1px 3px),
+      linear-gradient(164deg, var(--fv-a), var(--fv-b)); }
+  .fv .fb-head { position: relative; z-index: 3; margin: 0; min-height: 96px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 20px; overflow: clip; box-shadow: inset 0 -1px 0 rgb(8 14 34 / 0.5), 0 5px 12px -4px rgb(13 21 38 / 0.45); }
+  .fv .fb-title { position: relative; z-index: 1; text-shadow: 0 -1px 0 rgb(8 14 34 / 0.55); } .fv .fb-title .w-life { color: var(--deep-life); }
+  .fv-mark { position: relative; z-index: 1; flex: none; display: block; width: 46px; filter: drop-shadow(0 -1px 0 rgb(8 14 34 / 0.7)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.16)); }
+  .fv-mark svg { display: block; width: 100%; height: auto; } :is(.fv-mark, .fv-lid) .va-mark-heart { stroke: #BCCBF5; opacity: 0.8; }
+  .fv .fb-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(104deg, transparent 38%, rgb(196 210 255 / 0.16) 47%, rgb(220 230 255 / 0.22) 50%, rgb(196 210 255 / 0.16) 53%, transparent 62%); pointer-events: none; }
+  @keyframes fv-sheen { from { transform: translateX(-70%); } 55%, to { transform: translateX(70%); } }
+  html[data-motion="full"] .fv .fb-head::after { animation: fv-sheen 9s ease-in-out infinite paused; } html[data-motion="full"] .fv[data-awake] .fb-head::after { animation-play-state: running; }
+
+  .fv-card { position: relative; perspective: 1700px; perspective-origin: 50% 0; padding: 18px 12px 18px; color: var(--fv-ink); background: var(--grain) 0 0 / var(--grain-size), linear-gradient(168deg, var(--fv-pad), var(--fv-pad-b)); }
+  .fv-lid { position: absolute; z-index: 4; inset: 0; transform-origin: 50% 0; transform: rotateX(92deg); visibility: hidden; backface-visibility: hidden; pointer-events: none; }
+  .fv-lid .va-brand { position: absolute; left: 50%; top: min(42%, 230px); width: 132px; margin: -66px; filter: drop-shadow(0 -1px 0 rgb(8 14 34 / 0.7)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.16)); } .fv-lid svg { width: 100%; height: auto; } .fv-lid .va-mark-heart { opacity: 0.34; }
+  .fv-lid i { position: absolute; inset: auto 0 0; height: 3px; background: linear-gradient(180deg, rgb(220 230 255 / 0.28), rgb(8 14 34 / 0.4)); }
+  @keyframes fv-open { from { transform: rotateX(0); visibility: visible; } to { transform: rotateX(92deg); visibility: visible; } }
+  html[data-motion="full"] .fv.is-pre .fv-lid { transform: none; visibility: visible; }
+  html[data-motion="full"] .fv.is-in .fv-lid { animation: fv-open 700ms cubic-bezier(0.5, 0, 0.35, 1) both; }
+
+  /* ---------- the table; phones first: a row is the vaccine, how often, and the chosen seal ---------- */
+  .fv-table, .fv-table :is(thead, tbody) { display: block; width: 100%; } .fv-table colgroup, .fv-light { display: none; }
+  .fv-table :is(th, td) { padding: 0; font-weight: inherit; text-align: left; vertical-align: middle; }
+  .fv-over td, .fv-heads > td, .fv-heads .fv-often { display: none; }
+  .fv-over { display: block; } .fv-over th { display: block; padding: 0 8px 10px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; }
+  .fv-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; border-radius: 22px; background: var(--fv-rail); box-shadow: inset 0 1px 3px rgb(60 40 10 / 0.24), 0 1px 0 rgb(255 255 255 / 0.6); }
+  .fv-heads th { display: grid; }
+  .fv-heads button { min-height: 48px; padding: 6px 10px; border: 0; border-radius: 17px; font: inherit; font-size: var(--fs-ui); font-weight: 600; line-height: 1.2; text-wrap: balance; color: color-mix(in srgb, var(--fv-ink) 86%, transparent); background: none; cursor: pointer; }
+  .fv-heads button[aria-pressed="true"] { color: #26376A; font-weight: 700; background: linear-gradient(180deg, #fff, var(--fv-lit)); box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgb(60 40 10 / 0.12), 0 2px 5px rgb(60 40 10 / 0.24); }
+  .fv-heads button:focus-visible { outline: 3px solid #35497F; outline-offset: 2px; }
+  @media (hover: hover) { .fv-heads button[aria-pressed="false"]:hover { background: color-mix(in srgb, var(--fv-lit) 46%, transparent); } }
+  .fv-heads button:active { transform: scale(0.98); }
+  .fv-plain { display: none; }
+
+  .fv-table tbody { margin-top: 12px; }
+  .fv-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 164px); grid-template-areas: 'name seal' 'often seal'; align-content: center; gap: 1px 12px; min-height: 88px; box-sizing: border-box; padding: 12px 10px 12px 14px; border-radius: 16px; }
+  .fv-table tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--fv-row) 74%, transparent); }
+  .fv-table tbody th { grid-area: name; align-self: end; font-size: var(--fs-body); font-weight: 650; line-height: 1.3; text-wrap: balance; }
+  .fv-table tbody .fv-often { grid-area: often; font-size: var(--fs-ui); line-height: 1.38; text-wrap: pretty; }
+  .fv-cell { grid-area: seal; display: grid; justify-items: center; align-content: center; text-align: center; }
+  .fv-lab { display: none; }
+  .fv .fv-no { padding: 5px 8px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+  html[data-js="on"] .fv-cell { visibility: hidden; } html[data-js="on"] .fv-cell.is-on { visibility: visible; }
+  .fv :is(th, td, button):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+
+  /* by lamp light the paper stays paper, so its ink and its seals are the day's */
+  [data-theme="night"] .fv .seal { --seal-a: #35497F; --seal-b: #273868; --seal-ink: #FFFFFF; --seal-edge: rgb(13 21 38 / 0.42); }
+  [data-theme="night"] .fv .seal--pale { --seal-a: #E9EDF8; --seal-b: #CFD8EE; --seal-ink: #23335F; --seal-edge: rgb(43 61 112 / 0.40); }
+
+  /* without scripts nothing can be chosen: every row prints all four, each with its name */
+  html:not([data-js="on"]) .fv { --fv-plain: 1; }
+  html:not([data-js="on"]) .fv-heads button { display: none; } html:not([data-js="on"]) .fv-plain { display: block; }
+
+  @container fb (max-width: 859px) {
+    html:not([data-js="on"]) .fv-heads { display: none; }
+    html:not([data-js="on"]) .fv-table tbody tr { grid-template-columns: 1fr 1fr; grid-template-areas: 'name name' 'often often'; row-gap: 8px; }
+    html:not([data-js="on"]) .fv-cell { grid-area: auto; justify-items: start; align-content: start; gap: 4px; text-align: left; } html:not([data-js="on"]) .fv-lab { display: block; font-size: var(--fs-small); }
+  }
+  @container fb (min-width: 560px) and (max-width: 859px) {
+    .fv .fb-head { padding-inline: 32px; } .fv-card { padding: 24px 24px 26px; }
+    .fv-heads { grid-template-columns: repeat(4, 1fr); } .fv-table tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 240px); padding-left: 20px; }
+  }
+
+  /* ---------- laptop: the whole card, and the light on the chosen column ---------- */
+  @container fb (min-width: 860px) {
+    .fv .fb-head { padding-inline: clamp(28px, 3.1vw, 52px); }
+    .fv-card { --gap: clamp(16px, 1.9vw, 30px); padding: 20px var(--gap) 26px; }
+    .fv-table { display: table; table-layout: fixed; border-collapse: separate; border-spacing: 0; position: relative; z-index: 1; }
+    .fv-table colgroup { display: table-column-group; } .fv-c0 { width: 20%; } .fv-c1 { width: 15.5%; } .fv-c2 { width: 18%; }
+    .fv-table thead { display: table-header-group; } .fv-table tbody { display: table-row-group; }
+    .fv-over, .fv-heads, .fv-table tbody tr { display: table-row; min-height: 0; background: none; box-shadow: none; }
+    .fv-table tbody tr:nth-child(odd) { background: none; }
+    .fv-over :is(td, th), .fv-heads :is(td, th), .fv-heads .fv-often { display: table-cell; }
+    .fv-over th { padding: 0 0 8px; height: 26px; text-align: center; }
+    .fv-heads th { padding: 0 3px 8px; } .fv-heads button { width: 100%; height: 56px; }
+    .fv-heads button[aria-pressed="true"] { background: none; box-shadow: none; }
+    .fv-plain { text-align: center; }
+    .fv-heads .fv-often { padding: 0 0 8px 20px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; }
+    .fv-table tbody :is(th, td) { height: 62px; padding: 7px 9px; box-sizing: border-box; }
+    .fv-table tbody th { padding-left: 16px; border-radius: 15px 0 0 15px; font-size: var(--fs-ui); } .fv-table tbody .fv-often { padding-left: 20px; border-radius: 0 15px 15px 0; font-size: var(--fs-small); }
+    .fv-table tbody tr:nth-child(odd) > * { background: color-mix(in srgb, var(--fv-row) 90%, transparent); }
+    .fv-table .fv-cell { display: table-cell; text-align: center; } html[data-js="on"] .fv-table tbody tr > .fv-cell.is-on { background: none; } html[data-js="on"] .fv-cell { visibility: visible; } .fv .fv-no { display: inline-block; font-weight: 500; }
+    .fv-cell .seal { max-width: 100%; box-sizing: border-box; padding-inline: 12px; }
+    html[data-js="on"] .fv-cell:not(.is-on) .seal { transform: none; color: var(--fv-ink); font-weight: 500; } html[data-js="on"] .fv-cell:not(.is-on) .seal::before { opacity: 0; }
+    .fv-cell.is-on .fv-no { font-weight: 600; }
+    /* a rail behind the four heads, and the lit column: one piece of light paper from its head to the last row */
+    .fv-light { display: block; position: absolute; z-index: 0; top: calc(20px + 34px - 5px); bottom: 21px; left: calc(var(--gap) + (100% - 2 * var(--gap)) * 0.2); width: calc((100% - 2 * var(--gap)) * 0.62); }
+    .fv-light::before { content: ''; position: absolute; inset: 0 0 auto; height: 66px; border-radius: 20px; background: var(--fv-rail); box-shadow: inset 0 1px 3px rgb(60 40 10 / 0.24), 0 1px 0 rgb(255 255 255 / 0.6); }
+    .fv-light::after { content: ''; position: absolute; top: 5px; bottom: 0; left: 0; width: 25%; border-radius: 16px; background: linear-gradient(180deg, #fff, var(--fv-lit)); box-shadow: 0 0 0 0.5px rgb(60 40 10 / 0.10), 0 1px 2px rgb(60 40 10 / 0.14), 0 8px 20px -6px rgb(60 40 10 / 0.30); transform: translateX(calc(var(--fv-col, 0) * 100%)); }
+    html[data-motion="full"] .fv-light::after { transition: transform 320ms var(--ease-out); }
+    html:not([data-js="on"]) .fv-light { display: none; }
+    html:not([data-js="on"]) .fv-lab { display: none; }
+  }
+</style>

@@ -1,0 +1,106 @@
+# Our doctors (T3, /doctors): the page's own words in Hinglish. The notes on where each line stands are in en.yaml.
+
+meta:
+  title: "Hamare doctors · {clinic}, {area}, {city}"
+  description: "{physician.full}, physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist: kis takleef mein kise dikhayein, clinic ke kamre, fees aur registration."
+  titleOne: "Hamare doctor · {clinic}, {area}, {city}"
+  descriptionOne: "{doctor}, {role}, {clinic}, {area}: kin takleefon mein dikhayein, clinic ke kamre, fees aur registration."
+
+doctors:
+  for:
+    physician: "Diabetes, BP, thyroid, bukhaar, khaansi, pet ki takleef aur thakaan"
+    gynaecologist: "Pregnancy, periods, PCOS, maa banne ki koshish, infection aur menopause"
+  years: "*{years} saal* ki practice"
+  degree: "*{degree}*, {college}"
+  degrees: { physician: "MD Medicine", gynaecologist: "MS (Obs & Gynae)" }
+  fee: "Clinic par *{fee}*"
+  video: "Video par *{videoFee}*"
+  hours: "{days}, {times}"
+  to: "se"
+  picture:
+    physician: "Khidki ke paas {physician} ki table: sugar naapne ki machine, likhne ka pad, pen aur stethoscope."
+    gynaecologist: "Khidki ke paas {gynaecologist} ki table: safed phool, periods ka calendar, bachchedani ka model aur pregnancy ki date wheel."
+  photo: "{doctor} apne kamre mein, table par."
+
+which:
+  title: "Kis *doctor* ko dikhayein?"
+  olderParent:
+    name: "Bade-buzurg"
+    physician: "BP, sugar, baar-baar girna, yaaddaasht, aur unki har dawai."
+    gynaecologist: "agar maa ka peshaab nikal jaata ho."
+  pregnancySugarBp:
+    name: "Pregnancy mein sugar ya BP"
+    gynaecologist: "poori pregnancy mein. BP 140/90 ya zyada: usi din doctor ko dikhayein. 160/110 ya zyada: turant hospital jaayein. Upar ya neeche ka ek number bhi itna ho, tab bhi."
+    physician: "delivery ke baad bhi badha rahe toh."
+  thyroid:
+    name: "Thyroid"
+    physician: "test, dawai aur baad ke check-up."
+    gynaecologist: "pregnancy mein aur usse pehle."
+  pcos:
+    name: "PCOS"
+    gynaecologist: "periods late aana, pimples, zyada baal, ya maa banne ki koshish."
+    physician: "wazan, sugar ya BP ke liye."
+  tiredness:
+    name: "Thakaan"
+    physician: "khoon ki kami, thyroid, sugar aur neend, sab dekhte hain."
+    gynaecologist: "bahut bleeding ya pregnancy mein."
+  menopause:
+    name: "Menopause"
+    gynaecologist: "achaanak garmi lagna, neend na aana, sookhapan. Menopause ke baad bleeding ho: isi hafte aayein."
+  urine:
+    name: "Peshaab mein jalan"
+    physician: "mard ho ya mahila. Saath mein bukhaar, kapkapi ya kamar dard ho, ya pregnant hon: usi din doctor ko dikhayein."
+    gynaecologist: "pregnancy mein, ya khujli bhi ho."
+  danger: "Seene mein dard, saans lene mein takleef, chehra ek taraf latak jaaye, baanh kamzor pade, boli ladkhadaye, bahut zyada bleeding ya behoshi: turant hospital jaayein, ya {emergency} ya {ambulance} par call karein."
+  pregnant: "Pregnancy mein bleeding ho, ya baby kam hil raha ho? Delivery ke baad BP zyada ho, saath mein sar dard, dhundhla dikhna ya saans phoolna? Turant hospital jaayein."
+  closed: "Aaj hi doctor ko dikhana hai aur clinic band hai? Hospital jaayein."
+  unsure: "Ab bhi samajh nahi aa raha? {phone} par call karein, hum bata denge kis doctor ko dikhana hai."
+  unsureWhatsapp: "Ab bhi samajh nahi aa raha? WhatsApp par poochhiye, hum bata denge kis doctor ko dikhana hai."
+
+rooms:
+  title: "Clinic ke *andar*"
+  picture: "Clinic ka chhota porcelain model, chhat hati hui: neele darwaze wala reception, waiting room, {physician} ka kamra, test ka kamra, aur {gynaecologist} ka kamra jismein parda laga hai."
+  pictureOne: "Clinic ka chhota porcelain model, chhat hati hui: neele darwaze wala reception, waiting room, {doctor} ka kamra aur test ka kamra."
+  choose: "Kamra chunein"
+  next: "Aage"
+  nextTo: "Aage: {room}"
+  back: "Peeche: {room}"
+  reception:
+    name: "Reception"
+    promise: "Counter par aapki takleef nahi poochhi jaati."
+    happens: "Wahan bas naam aur time bataiye. Takleef sirf doctor ko bataiye."
+  waiting:
+    name: "Waiting room"
+    promise: "Doctor ko der ho, toh hum aapko bata dete hain."
+    happens: "Pehle unka number aata hai jinhone book kiya hai. Peene ka paani aur saaf toilet paas hi hain."
+  physician:
+    name: "{physician} ka kamra"
+    promise: "Ek samay mein ek hi patient, aur darwaza band."
+    happens: "Har dawai likhne se pehle samjhate hain. Mahila ki jaanch ke samay kamre mein ek mahila attendant rehti hain."
+  tests:
+    name: "Test"
+    promise: "Har test se pehle uska daam bataya jaata hai."
+    happens: "ECG, sugar ke test aur pregnancy ke scan yahin hote hain. Instruments har baar istemaal ke baad sterilise hote hain. Har blood sample ke liye naya sealed set aapke saamne khulta hai."
+    happensNoScan: "ECG aur sugar ke test yahin hote hain. Instruments har baar istemaal ke baad sterilise hote hain. Har blood sample ke liye naya sealed set aapke saamne khulta hai."
+  gynaecologist:
+    name: "{gynaecologist} ka kamra"
+    promise: "Har jaanch mein ek mahila attendant saath rehti hain."
+    happens: "Jaanch ki couch ka apna parda hai. Pehle batati hain ki kya karengi, aur aapki haan ke baad hi shuru karti hain."
+
+treated:
+  title: "Hum aapka *khayal* kaise rakhte hain"
+
+register:
+  title: "Hamare *registration*"
+  clinicBy: "Chief Medical Officer, {city}"
+  scans: "Clinic mein scan"
+  scansBy: "PC&PNDT Act"
+  number: "Registration number"
+  check: "National register mein doctor ka naam dekhein"
+  degrees: { mbbs: "MBBS", md: "MD", ms: "MS" }
+
+close:
+  title: "*Appointment* lein"
+  titleCall: "Book karne ke liye *call* karein"
+  titleWhatsapp: "Book karne ke liye *WhatsApp* karein"
+  find: "Clinic ka raasta"

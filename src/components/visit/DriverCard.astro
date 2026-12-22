@@ -1,0 +1,81 @@
+---
+/* DriverCard — the card you hold out to an auto driver (chunk 11 plan §4.1, point 7; the owner's review of 22 December 2026).
+   A sheet of the certificates' cream paper with a fine gold edge. First what he asks for: the clinic's name and its address,
+   large, in Hindi letters. Then the way in the three pieces the map beside it draws, under the map's own numbers, ending at what
+   he sees from the road: the blue signboard (the one on the model in the next section). Then the same in Roman letters, so that
+   she can say it too (not on the Hindi page). The porcelain auto stands on the card's upper right corner. The Hindi pages have
+   their own faces; the English and Hinglish pages fetch only this card's letters (scripts/make-driver-font.py), so the lines are
+   as bold and clear there. By night the card stays a light sheet, so it can be read through a car window.
+   "Send the way on WhatsApp" opens the visitor's own WhatsApp with no number, so she picks her mother or brother: the
+   clinic, its address and phone, the three Hindi steps and the map. It stays when the clinic's own WhatsApp is off. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { directionsHref, shareHref } from '../../lib/switches.ts';
+import Icon from '../ui/Icon.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  site: SiteState;
+  class?: string;
+}
+const { site, class: cls } = Astro.props;
+const t = (k: string) => site.t(`visit:driver.${k}`);
+const { name, address } = site.practice.clinic;
+const steps = ['step1', 'step2', 'step3'].map(t);
+const send = shareHref([t('message'), ...steps.map((x, i) => `${i + 1}. ${x}`), directionsHref(site)].join('\n'));
+const auto = pictureSet('entrance', 'entrance-auto');
+/* a step breaks only where a person would pause: after a comma, after a full stop */
+const pieces = (x: string) => x.split(/(?<=[,।:]) /);
+const sizes = '(max-width: 720px) 116px, 150px';
+---
+{/* the card's letters come before the first paint, so that its lines never wrap a second time */}
+{site.lang !== 'hi' && <link rel="preload" href="/fonts/driver-deva.woff2" as="font" type="font/woff2" crossorigin />}
+<div class:list={['dc', cls]} data-letters={site.lang === 'hi' ? undefined : 'own'}>
+  <picture class="dc-auto" aria-hidden="true">
+    <source type="image/avif" srcset={srcset(auto, 'avif')} sizes={sizes} />
+    <img src={fallbackSrc(auto)} srcset={srcset(auto, 'webp')} sizes={sizes} width={auto.w} height={auto.h} alt="" decoding="async" />
+  </picture>
+  <p class="dc-label">{t('label')}</p>
+  <p class="dc-name" lang="hi">{name.hi}</p>
+  <p class="dc-addr" lang="hi">{address.line1.hi}</p>
+  <ol class="dc-steps" role="list" lang="hi">
+    {steps.map((x, i) => <li><b class="dc-n" aria-hidden="true">{i + 1}</b><span class="dc-t">{pieces(x).map((p, k) => <>{k > 0 && ' '}<span>{p}</span></>)}</span></li>)}
+  </ol>
+  {site.lang !== 'hi' && <p class="dc-roman" lang="hi-Latn">{['roman1', 'roman2', 'roman3'].map(t).join(' ')}</p>}
+  <a class="dc-send" href={send} target="_blank" rel="noopener"><Icon name="whatsapp" size="sm" /><span class="va-link">{t('send')}</span></a>
+</div>
+
+<style>
+  @font-face { font-family: 'VA Driver'; src: url('/fonts/driver-deva.woff2') format('woff2'); font-style: normal; font-weight: 600 700; font-display: swap; unicode-range: U+0900-097F, U+200C-200D; size-adjust: 106%; }
+  .dc[data-letters="own"] { --font-text-hi: 'VA Figures', 'VA Driver', 'Noto Sans Devanagari', system-ui, sans-serif; }
+  .dc-t > span { display: inline-block; text-wrap: balance; }
+  .dc { --paper-ink: #1B2740; --paper-soft: #46403A; position: relative; display: grid; gap: 8px; min-width: 0; padding: 18px 18px 8px; border-radius: 18px; color: var(--paper-ink);
+    background: radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.9), transparent 62%), linear-gradient(180deg, #FDF8EC 0%, #F6ECD9 100%);
+    box-shadow: inset 0 0 0 1px rgb(176 134 44 / 0.42), inset 0 0 0 5px rgb(255 252 244 / 0.7), 0 1px 1px rgb(70 48 26 / 0.2), 3px 12px 18px -8px rgb(70 54 30 / 0.3), 8px 30px 44px -22px rgb(50 48 40 / 0.4); }
+  :global([data-theme="night"]) .dc { background: radial-gradient(120% 90% at 0% 0%, rgb(255 246 226 / 0.5), transparent 62%), linear-gradient(180deg, #EADFC8 0%, #DDCFB3 100%);
+    box-shadow: inset 0 0 0 1px rgb(150 112 34 / 0.6), 0 1px 1px rgb(0 0 0 / 0.5), 3px 12px 18px -8px rgb(0 0 0 / 0.55), 8px 30px 44px -22px rgb(0 0 0 / 0.6); }
+  .dc > p { margin: 0; }
+  .dc-label { padding-right: 124px; font-size: var(--fs-small); font-weight: 650; line-height: 1.35; color: var(--paper-soft); text-wrap: balance; }
+  .dc-name { font-family: var(--font-text-hi); font-size: var(--fs-display); font-weight: 700; line-height: 1.4; }
+  .dc-addr { font-family: var(--font-text-hi); font-size: var(--fs-lead); font-weight: 600; line-height: 1.45; }
+  .dc-steps { margin: 2px 0 0; padding: 10px 0 0; list-style: none; display: grid; gap: 7px; border-top: 1px solid rgb(176 134 44 / 0.42); font-family: var(--font-text-hi); font-size: var(--fs-lead); font-weight: 600; line-height: 1.45; }
+  .dc-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 11px; align-items: start; }
+  /* the map's own numbers */
+  .dc-n { display: grid; place-items: center; width: 26px; height: 26px; margin-top: calc((1.45em - 26px) / 2 + 2px); border-radius: 50%; font-family: var(--font-text); font-size: 0.9375rem; font-weight: 700; line-height: 1; color: #FFFFFF; background: linear-gradient(180deg, #3E5596, #2B3D70); }
+  .dc-roman { font-size: var(--fs-small); line-height: 1.45; color: var(--paper-soft); text-wrap: pretty; }
+  .dc-send { justify-self: start; display: inline-flex; align-items: center; gap: 9px; min-height: 46px; font-size: var(--fs-ui); font-weight: 650; color: #24386E; text-decoration: none; }
+  .dc-send :global(.ico) { color: #1F6B4A; }
+  .dc-send :global(.va-link) { color: inherit; }
+  /* the auto has just stopped on the card's corner: a third of it stands above the edge */
+  .dc-auto { position: absolute; right: 10px; top: -22px; width: 116px; pointer-events: none; }
+  .dc-auto img { display: block; width: 100%; height: auto; }
+  @media (min-width: 721px) {
+    .dc { gap: 4px; padding: 18px 26px 6px; border-radius: 22px; }
+    .dc-label { padding-right: 150px; }
+    .dc-name { font-size: var(--fs-h2); line-height: 1.36; }
+    .dc-addr { font-size: var(--fs-body); line-height: 1.4; }
+    .dc-steps { margin-top: 6px; padding-top: 10px; gap: 4px; font-size: var(--fs-body); line-height: 1.42; }
+    .dc-roman { margin-top: 2px !important; line-height: 1.36; }
+    .dc-auto { width: 144px; right: 14px; top: -34px; }
+    :global([data-text-size="large"]) .dc-auto { width: 122px; top: -24px; }
+  }
+</style>

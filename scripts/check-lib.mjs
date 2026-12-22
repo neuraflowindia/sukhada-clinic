@@ -4,12 +4,14 @@
      1. words: every heading and button exists in English, Hinglish and Hindi; English fallbacks counted per file
      2. clock: the right line for a weekday morning and evening, Saturday evening, Sunday, a holiday and a leave day
      3. routes: /, /hinglish, /hi and every site-map address in three languages resolve to the right page type and
-        language; shortcuts forward; an unknown address is a 404; switched-off pages and languages behave */
+        language; shortcuts forward; an unknown address is a 404; switched-off pages and languages behave
+     4. library: every article has its address, its layout, its words, its picture and its figure in three languages */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { computeClock, fromIndiaLocal } from '../src/lib/clock.ts';
+import { articlesFor, articlesOf, curveOf, linesOf, partsOf, wordsOf } from '../src/lib/articles.ts';
+import { barStatus, computeClock, fromIndiaLocal } from '../src/lib/clock.ts';
 import { Words } from '../src/lib/i18n.ts';
 import { resolve } from '../src/lib/routes.ts';
 import { toCare, toPractice, toSwitchCatalogue } from '../src/lib/source/convert.ts';
@@ -41,7 +43,7 @@ if (care.pages.length !== 19)
 const doorIds = care.doors.map((d) => d.id).join(',');
 if (doorIds !== 'general,women')
     fail(`care.yaml doors are "${doorIds}", expected "general,women"`);
-const FILED = { general: ['diabetes', 'heart-and-blood-pressure', 'thyroid', 'fever-and-infections', 'cough-and-breathing', 'kidney-and-urine', 'acidity-and-stomach', 'tiredness', 'older-parents'], women: ['pregnancy', 'periods', 'contraception', 'screening', 'infections-and-discharge', 'pregnancy-loss', 'pregnancy-with-diabetes-or-bp', 'pcos', 'trying-for-a-baby', 'menopause'] };
+const FILED = { general: ['diabetes', 'heart-and-blood-pressure', 'thyroid', 'fever-and-infections', 'cough-and-breathing', 'kidney-and-urine', 'acidity-and-stomach', 'tiredness', 'older-parents'], women: ['periods', 'pcos', 'infections-and-discharge', 'trying-for-a-baby', 'pregnancy', 'pregnancy-with-diabetes-or-bp', 'contraception', 'screening', 'menopause', 'pregnancy-loss'] };
 for (const [door, ids] of Object.entries(FILED)) {
     const got = care.pages.filter((p) => p.door === door).map((p) => p.id).join(',');
     if (got !== ids.join(','))
@@ -56,8 +58,11 @@ for (const d of practice.doctors)
 for (const p of care.pages)
     if (!(`care.${p.id}` in catalogue.defaults))
         fail(`switches.yaml has no care.${p.id}`);
-if (catalogue.defs.some((d) => d.key !== 'sound' && !d.default))
-    fail('only `sound` may start off');
+/* off until the booking system itself can do it: it takes no payment online and writes by email only */
+const OFF = ['msg.sms', 'msg.whatsapp', 'payment', 'sound'];
+const startOff = catalogue.defs.filter((d) => !d.default).map((d) => d.key).sort().join(',');
+if (startOff !== OFF.join(','))
+    fail(`switches that start off: "${startOff}", expected "${OFF.join(',')}"`);
 /* ---------- 1. words ---------- */
 console.log('\n1. Words');
 const bundles = {};
@@ -104,7 +109,8 @@ console.log('\n2. Clock (India time)');
 const CLOCK_KEYS = {
     openNow: 'status.openNow', closedNow: 'status.closedNow', doctorTill: 'status.doctorTill', doctorFrom: 'status.doctorFrom',
     doctorAway: 'status.doctorAway', opensToday: 'status.opensToday', opensTomorrow: 'status.opensTomorrow', opensOn: 'status.opensOn',
-    rowOpen: 'status.rowOpen', rowLater: 'status.rowLater', rowNext: 'status.rowNext', rowAway: 'status.rowAway', weekly: 'status.weekly',
+    hereTill: 'status.hereTill', hereToday: 'status.hereToday', hereTomorrow: 'status.hereTomorrow', hereOn: 'status.hereOn', hereAway: 'status.hereAway',
+    row: 'status.row', line: 'status.line', weekly: 'status.weekly',
     replyFrom: 'status.replyFrom', replyOn: 'status.replyOn', emergencyWithAmbulance: 'emergency.withAmbulance',
     noticeClosedOn: 'notice.closedOn', noticeMorningOnly: 'notice.morningOnly', noticeAway: 'notice.away', noticeAwayDay: 'notice.awayDay', noticeOtherAsUsual: 'notice.otherAsUsual',
 };
@@ -120,21 +126,29 @@ function clockInput(lang, holidays, leaveMeera = []) {
         doctors: practice.doctors.map((d) => ({ role: d.role, name: d.name.short[lang], sessions: d.sessions, leave: d.role === 'gynaecologist' ? leaveMeera : d.leave })),
     };
 }
+/* the phone bar's words, as ActionBar.astro hands them over */
+function barTemplates(lang) {
+    const words = new Words({ lang, bundles, allowFallback: true });
+    const keys = ['open', 'opensToday', 'opensOn', 'hereTill', 'hereToday', 'hereTomorrow', 'hereOn', 'hereAway'];
+    return { ...Object.fromEntries(keys.map((k) => [k, words.raw(`bar.${k}`)])), days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => words.raw(`days.short.${d}`)) };
+}
 /* fixed dates: Mon 23 Nov 2026 … Sun 29 Nov 2026; holiday Thu 24 Dec 2026 */
 const cases = [
-    { name: 'weekday morning', at: '2026-11-23T10:00', expect: { top: 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11:00 am', rows: { physician: 'Dr. Arjun · open till 1:30 pm', gynaecologist: 'Dr. Meera · today from 11:00 am' }, reply: null } },
+    { name: 'weekday morning', at: '2026-11-23T10:00', expect: { top: 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11:00 am', rows: { physician: 'Dr. Arjun · here till 1:30 pm', gynaecologist: 'Dr. Meera · today from 11:00 am' }, reply: null } },
     { name: 'weekday mid-morning', at: '2026-11-23T11:30', expect: { top: 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2:00 pm' } },
-    { name: 'between sessions', at: '2026-11-24T15:00', expect: { top: 'Closed now · opens 6:00 pm', reply: 'We reply from 6:00 pm' } },
+    { name: 'between sessions', at: '2026-11-24T15:00', expect: { top: 'Closed now · opens 6:00 pm', lines: { physician: 'Dr. Arjun: today from 6:00 pm' }, bars: { '': 'Opens 6 pm', physician: 'Dr. Arjun / today from 6 pm' }, reply: 'We reply from 6:00 pm' } },
     { name: 'weekday evening', at: '2026-11-23T19:00', expect: { top: 'Open now · Dr. Arjun till 9:00 pm · Dr. Meera till 8:00 pm' } },
-    { name: 'weekday night', at: '2026-11-24T21:30', expect: { top: 'Closed now · opens 9:30 am tomorrow', rows: { gynaecologist: 'Dr. Meera · opens 11:00 am tomorrow' }, reply: 'We reply from 9:30 am' } },
+    { name: 'weekday night', at: '2026-11-24T21:30', expect: { top: 'Closed now · opens 9:30 am tomorrow', rows: { gynaecologist: 'Dr. Meera · tomorrow from 11:00 am' }, lines: { gynaecologist: 'Dr. Meera: tomorrow from 11:00 am' }, bars: { '': 'Opens Wed 9:30', gynaecologist: 'Dr. Meera / tomorrow 11 am' }, reply: 'We reply from 9:30 am' } },
     { name: 'Saturday evening', at: '2026-11-28T21:30', expect: { top: 'Closed now · opens 9:30 am Monday', reply: 'We reply on Monday from 9:30 am' } },
     { name: 'Sunday', at: '2026-11-29T11:00', expect: { top: 'Closed now · opens 9:30 am tomorrow', reply: 'We reply from 9:30 am' } },
     { name: 'holiday (Thu 24 Dec)', at: '2026-12-24T10:00', holidays: [{ date: '2026-12-24', kind: 'closed' }], expect: { top: 'Closed now · opens 9:30 am tomorrow', notice: 'Closed on Thursday 24 December.' } },
     { name: 'evening before a holiday', at: '2026-12-23T21:30', holidays: [{ date: '2026-12-24', kind: 'closed' }], expect: { top: 'Closed now · opens 9:30 am Friday' } },
     { name: 'leave day (Dr. Meera)', at: '2026-11-23T11:30', leave: [{ from: '2026-11-23', to: '2026-11-28' }], expect: { top: 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera is away today', rows: { gynaecologist: 'Dr. Meera · away today' }, notice: 'Dr. Meera is away from Monday 23 to Saturday 28 November. Dr. Arjun is at the clinic as usual.' } },
-    { name: 'Hinglish, weekday morning', lang: 'hinglish', at: '2026-11-23T10:00', expect: { top: 'Abhi khula hai · Dr. Arjun 1:30 pm tak · Dr. Meera 11:00 am se' } },
-    { name: 'Hinglish, weekday night', lang: 'hinglish', at: '2026-11-24T21:30', expect: { top: 'Abhi band hai · kal 9:30 am khulega', reply: 'Hum 9:30 am se jawab denge' } },
-    { name: 'Hindi, weekday morning', lang: 'hi', at: '2026-11-23T10:00', expect: { top: 'अभी खुला है · डॉ. अर्जुन दोपहर 1:30 बजे तक · डॉ. मीरा सुबह 11:00 बजे से' } },
+    { name: 'Hinglish, weekday morning', lang: 'hinglish', at: '2026-11-23T10:00', expect: { top: 'Abhi khula hai · Dr. Arjun 1:30 baje tak · Dr. Meera subah 11 baje se', lines: { physician: 'Dr. Arjun: 1:30 baje tak hain' } } },
+    { name: 'Hinglish, weekday night', lang: 'hinglish', at: '2026-11-24T21:30', expect: { top: 'Abhi band hai · kal subah 9:30 baje khulega', lines: { gynaecologist: 'Dr. Meera: kal subah 11 baje se' }, reply: 'Hum subah 9:30 baje se jawab denge' } },
+    { name: 'Hindi, weekday morning', lang: 'hi', at: '2026-11-23T10:00', expect: { top: 'अभी खुला है · डॉ. अर्जुन 1:30 बजे तक · डॉ. मीरा सुबह 11 बजे से', lines: { physician: 'डॉ. अर्जुन: 1:30 बजे तक हैं', gynaecologist: 'डॉ. मीरा: आज सुबह 11 बजे से' } } },
+    { name: 'Hindi, between sessions', lang: 'hi', at: '2026-11-24T15:00', expect: { top: 'अभी बंद है · शाम 6 बजे खुलेगा', lines: { gynaecologist: 'डॉ. मीरा: कल सुबह 11 बजे से' }, bars: { '': 'शाम 6 बजे खुलेगा', gynaecologist: 'डॉ. मीरा / कल सुबह 11 बजे से' } } },
+    { name: 'Hinglish, between sessions', lang: 'hinglish', at: '2026-11-24T15:00', expect: { top: 'Abhi band hai · shaam 6 baje khulega', bars: { '': 'shaam 6 baje khulega', physician: 'Dr. Arjun / aaj shaam 6 baje se' } } },
     { name: 'Hindi, Saturday evening', lang: 'hi', at: '2026-11-28T21:30', expect: { top: 'अभी बंद है · सोमवार सुबह 9:30 बजे खुलेगा', reply: 'हम सोमवार को सुबह 9:30 बजे से जवाब देंगे' } },
 ];
 const clockRows = [['case', 'India time', 'top line', 'action-bar strip']];
@@ -148,6 +162,16 @@ for (const c of cases) {
         const got = nb(view.rows[role] ?? '');
         if (got !== text)
             fail(`${c.name}: row ${role} "${got}", expected "${text}"`);
+    }
+    for (const [role, text] of Object.entries(c.expect.lines ?? {})) {
+        if (nb(view.lines[role] ?? '') !== text)
+            fail(`${c.name}: line ${role} "${nb(view.lines[role] ?? '')}", expected "${text}"`);
+    }
+    for (const [role, text] of Object.entries(c.expect.bars ?? {})) {
+        const b = barStatus(clockInput(lang, c.holidays ?? [], c.leave ?? []), barTemplates(lang), fromIndiaLocal(c.at), role || undefined);
+        const got = nb(b.who ? `${b.who} / ${b.text}` : b.text);
+        if (got !== text)
+            fail(`${c.name}: bar ${role || 'clinic'} "${got}", expected "${text}"`);
     }
     if (c.expect.reply !== undefined && nb(view.reply ?? '') !== (c.expect.reply ?? ''))
         fail(`${c.name}: strip "${view.reply}", expected "${c.expect.reply}"`);
@@ -236,6 +260,49 @@ routeRows.push(expectRoute('/hi/visit', '→ /visit (302)', off({ 'lang.hindi': 
 routeRows.push(expectRoute('/health-library', '404 sectionOff (en)', off({ library: false })));
 routeRows.push(expectRoute('/check-ups', '404 sectionOff (en)', off({ packages: false, vaccines: false, homeCollection: false })));
 table(routeRows);
+/* ---------- 4. the health library ---------- */
+console.log('\n4. Health library');
+const articles = read('src/data/articles.yaml').articles;
+const libCtx = { ...ctx, articles };
+const libRows = [['article', 'doctor', 'parts', 'notes', 'short / come / now', 'addresses']];
+const library = (lang, switches = defaults) => {
+    const words = new Words({ lang, bundles, allowFallback: false });
+    return { lang, switches, articles, bundles, has: (k) => words.has(k), t: (k) => words.raw(k) };
+};
+const wantRoute = (path, want, switches = defaults) => {
+    const got = show(resolve(path, libCtx, switches, {}));
+    if (got !== want)
+        fail(`${path}: ${got}, expected ${want}`);
+};
+for (const a of articles) {
+    const p = `/health-library/${a.slug}`;
+    for (const [lang, prefix] of [['en', ''], ['hinglish', '/hinglish'], ['hi', '/hi']]) {
+        wantRoute(`${prefix}${p}`, `T8 article:${a.slug} (${lang})`);
+        if (!library(lang).has(`${wordsOf(a.slug)}:card`))
+            fail(`article ${a.slug} (${lang}) has no words`);
+    }
+    wantRoute(p, '404 sectionOff (en)', off({ library: false }));
+    wantRoute(p, '404 doctorOff (en)', off({ [`show.${a.author}`]: false }));
+    if (articlesOf(library('en', off({ [`show.${a.author}`]: false }))).some((x) => x.slug === a.slug))
+        fail(`article ${a.slug} is still listed while ${a.author} is hidden`);
+    if (!statSync(join(root, `src/assets/articles/${a.picture}.webp`), { throwIfNoEntry: false }))
+        fail(`article ${a.slug}: no picture src/assets/articles/${a.picture}.webp`);
+    for (const k of a.problems)
+        if (!articlesFor(library('en'), k).includes(a))
+            fail(`article ${a.slug} is not found by its problem ${k}`);
+    try {
+        const site = library('en');
+        const parts = partsOf(site, a.slug);
+        libRows.push([a.slug, a.author, String(parts.length), String(parts.filter((x) => x.note).length), ['short', 'come', 'now'].map((g) => linesOf(site, a.slug, g).length).join(' / '), '3']);
+        if (a.figure === 'dengueDays' && Object.values(curveOf(site, a.slug)).some((v) => v.length !== 10))
+            fail(`article ${a.slug}: a line of the chart does not have ten days`);
+    } catch (e) {
+        fail(e.message);
+    }
+}
+if (articlesOf(library('en', off({ library: false }))).length)
+    fail('the library is off and still lists articles');
+table(libRows);
 console.log(failures ? `\n${failures} check(s) failed.` : '\nAll checks passed.');
 if (failures)
     globalThis.process.exitCode = 1;

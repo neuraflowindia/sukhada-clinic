@@ -1,5 +1,6 @@
 # Every control-room switch of the website plan §5, with its default, and the settings.
-# Every switch starts ON, except `sound`, which starts OFF. Keys use role ids, never names.
+# Every switch starts ON, except four: `sound`; and `payment`, `msg.whatsapp` and `msg.sms`, because the booking system takes no
+# payment online and writes by email only: each goes ON with the system's own part for it. Keys use role ids, never names.
 # `label` is the control-room label; `off` says, in one line, what visitors see when it is OFF.
 # During design review the dev-only review panel (/_review under `astro dev`) flips these through
 # the `dev-overrides` cookie; chunk 06 moves them to the website's settings, chunk 07 to the booking system.
@@ -10,11 +11,11 @@ groups:
       - { key: booking, label: "Online booking", default: true, off: "Every “Book a visit” and every calendar block reads “Call to book” (or “WhatsApp to book” when calls are off); the booking pages show the not-found page." }
       - { key: booking.physician, label: "Online booking with the physician", default: true, off: "His Book buttons read “Call to book with Dr. Arjun”." }
       - { key: booking.gynaecologist, label: "Online booking with the gynaecologist", default: true, off: "Her Book buttons read “Call to book with Dr. Meera”." }
-      - { key: payment, label: "Pay online when booking", default: true, off: "Every booking is paid at the clinic; fee lines say so." }
+      - { key: payment, label: "Pay online when booking", default: false, off: "Every booking is paid at the clinic; fee lines say so." }
       - { key: payment.atClinic, label: "Let visitors choose “Pay at the clinic”", default: true, off: "The payment step offers only “Pay now”." }
       - { key: booking.forOther, label: "Booking for someone else", default: true, off: "Every booking is for the person booking; under-18 patients book by phone or WhatsApp." }
       - { key: booking.note, label: "The optional “what is it about” note", default: true, off: "The note field leaves the booking." }
-      - { key: video, label: "Video visits", default: true, off: "Video tags, the video fee and Home’s video line go; questions answer “All visits are at the clinic.”" }
+      - { key: video, label: "Video visits", default: true, off: "(When on, the booking itself offers a video visit only once the doctor’s Google calendar and the clinic’s email are connected.) Video tags, the video fee and Home’s video line go; questions answer “All visits are at the clinic.”" }
       - { key: video.physician, label: "Video visits with the physician", default: true, off: "His video tag and video fee go." }
       - { key: video.gynaecologist, label: "Video visits with the gynaecologist", default: true, off: "Her video tag and video fee go." }
   - label: "Ways to reach us"
@@ -22,18 +23,18 @@ groups:
       - { key: whatsapp, label: "WhatsApp", default: true, off: "WhatsApp buttons leave the action bar, header, footer and Visit us." }
       - { key: call, label: "Phone calls", default: true, off: "Call buttons and the number go; the emergency numbers stay." }
       - { key: email, label: "Email", default: true, off: "The email address leaves the footer and Visit us." }
-      - { key: enquiry, label: "“Send us a question” form", default: true, off: "The form leaves Visit us; “Write to us” links become WhatsApp or Call." }
+      - { key: enquiry, label: "Ready-made questions on Visit us (WhatsApp or email)", default: true, off: "The ready-made questions leave Visit us; Call, WhatsApp and email stay." }
   - label: "Booking messages"
     switches:
-      - { key: msg.whatsapp, label: "Messages by WhatsApp", default: true, off: "WhatsApp is never used for booking messages (phone codes are still sent)." }
-      - { key: msg.sms, label: "Messages by SMS", default: true, off: "SMS is never used for booking messages (phone codes are still sent)." }
-      - { key: msg.email, label: "Messages by email", default: true, off: "Email is never used for booking messages." }
+      - { key: msg.whatsapp, label: "Messages by WhatsApp", default: false, off: "WhatsApp is never used for booking messages (phone codes are still sent)." }
+      - { key: msg.sms, label: "Messages by SMS", default: false, off: "SMS is never used for booking messages (phone codes are still sent)." }
+      - { key: msg.email, label: "Messages by email", default: true, off: "The pages promise no email (reminders, reports, the code for My booking). This changes only the website’s words: the emails themselves are switched in the control room. Turn both together." }
       - { key: msg.reminder, label: "Reminder the day before", default: true, off: "“We will remind you the day before” lines go." }
   - label: "Doctors"
     switches:
       - { key: show.physician, label: "Show the physician", default: true, off: "A one-doctor site: his page, Internal medicine shows the not-found page; his card, calendar lane, labels and reviews go." }
       - { key: show.gynaecologist, label: "Show the gynaecologist", default: true, off: "A one-doctor site: her page, Women’s health and its care pages show the not-found page; her card, calendar lane, labels and reviews go." }
-      - { key: children, label: "Children seen by the physician", default: true, off: "“Adults and children from 1 year” reads “Adults”; “Do you see children?” answers “Dr. Arjun sees adults.”" }
+      - { key: children, label: "Children seen by the physician", default: true, off: "“Adults and children from 12 years” reads “Adults”; “Do you see children?” answers “Dr. Arjun sees adults.”" }
       - { key: homeVisits, label: "Home visits for older patients", default: true, off: "The home-visits lines go." }
       - { key: certificates, label: "Doctors’ certificates", default: true, off: "The wall of framed certificates leaves the doctors’ pages; the qualifications stay, in words." }
   - label: "Care pages"
@@ -90,8 +91,9 @@ groups:
 # Settings, not switches (website plan §5). Doctors' timings, fees and leave live in practice.yaml;
 # the state's emergency numbers there too.
 settings:
-  # The youngest age (in years) the physician sees, when `children` is on.
-  minChildAge: 1
+  # The youngest age (in years) the physician sees, when `children` is on; the pages say it and the booking screens keep to it
+  # (the booking system itself only knows "under 18": it asks for a parent or guardian).
+  minChildAge: 12
   # Holiday notices: the clinic's closed days, as India-time dates.
   #   { date: "2026-12-25", kind: closed }   or   { date: "…", kind: morningOnly }
   holidays: []

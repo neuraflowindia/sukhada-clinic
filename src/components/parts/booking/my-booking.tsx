@@ -37,7 +37,7 @@ function Visit({ c, receipt, fresh }: { c: Ctx; receipt: Receipt; fresh?: boolea
   return (
     <div class="my-visit" ref={root}>
       <Slip data={c.data} doctor={doctor} today="" place={<p>{c.w(video ? 'time.video' : 'time.atClinic')}</p>} receipt={receipt} still={!fresh} />
-      {live && Date.parse(receipt.ends_at) > Date.now() && <Keep f={c} receipt={receipt} share={c.w('booked.shareText')} />}
+      {live && Date.parse(receipt.ends_at) > Date.now() && <Keep f={c} receipt={receipt} />}
       {live && video && receipt.meet_url && <Btn icon="video" label={c.w('booked.videoOpen')} href={receipt.meet_url} newTab />}
     </div>
   );

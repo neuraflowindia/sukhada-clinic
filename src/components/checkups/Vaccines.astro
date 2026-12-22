@@ -1,0 +1,179 @@
+---
+/* Vaccines — "Vaccines for adults" (chunk 16 plan §5.6), #vaccines: who needs which one, how often, and its price; HPV on a card of its
+   own, whose first words send a girl of 14 to the government's free dose; and what to know before coming for one.
+   Under a price stands what the whole course costs, where it takes more than one dose; on a phone, where the columns have no
+   headings, "a dose" stands beside every price.
+   The same vaccines, ages and names as the card of the library article vaccines-for-grown-ups, which is linked while it exists.
+   Beside the heading three vials wait, their foot on the paper's edge.
+   Motion: the vials are set down as the section is reached, their shadow last.
+   Switches: `vaccines` (the caller), `fees` (no price column), `show.gynaecologist` (the HPV card keeps only the free dose),
+   `library`, `whatsapp` → `call` → `booking` (the one button). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { vaccines } from '../../lib/checkups.ts';
+import { plain } from '../../lib/i18n.ts';
+import { bookControl, telHref, whatsappWith } from '../../lib/switches.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Link from '../ui/Link.astro';
+import Thing from './Thing.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+const T = (key: string, vars = {}) => site.t(`checkups:vaccines.${key}`, vars);
+const title = site.rich('checkups:vaccines.title');
+const { rows, hpv } = vaccines(site);
+const ages = ['free', ...(s['show.gynaecologist'] ? ['girls', 'older'] : [])].map((id) => ({ id, name: T(`hpv.${id}.t`), line: T(`hpv.${id}.d`) }));
+const card = s.library && site.articles.some((a) => a.slug === 'vaccines-for-grown-ups') ? site.routes.path('article:vaccines-for-grown-ups', site.lang) : null;
+const before = [
+  { icon: s.fees ? 'rupee' as const : 'stethoscope' as const, text: T(s.fees ? 'before.includes' : 'before.suits') },
+  { icon: 'calendar' as const, text: T('before.ready') },
+  { icon: 'clock' as const, text: T('before.wait') },
+  { icon: 'info' as const, text: T('before.allergy') },
+  { icon: 'pregnancy' as const, text: T('before.pregnant') },
+  { icon: 'user' as const, text: T('before.fever') },
+];
+const visit = bookControl(site);
+const ask = s.whatsapp
+  ? { icon: 'whatsapp' as const, href: whatsappWith(site, plain(T('whatsapp'))), out: true, label: T('ask') }
+  : s.call ? { icon: 'phone' as const, href: telHref(site), out: false, label: T('ask') }
+    : visit ? { icon: 'calendar' as const, href: visit.href, out: false, label: visit.label } : null;
+---
+<section class="va-section va-band band--sage vx" id="vaccines" aria-labelledby="vx-title">
+  <LivingGround site={site} mirror />
+  <div class="vx-in">
+    <header class="vx-head" data-enter="vx">
+      <h2 class="t-h1 vx-title" id="vx-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+      <span class="vx-vials" aria-hidden="true"><Thing name="vials" sizes="(max-width: 720px) 124px, 260px" /></span>
+    </header>
+
+    <div class:list={['vx-paper', !s.fees && 'vx-paper--plain']}>
+      <p class="vx-cols" aria-hidden="true"><span></span><span>{T('who')}</span><span>{T('often')}</span>{s.fees && <span>{T('price')}</span>}</p>
+      <ul role="list">
+        {rows.map((v) => (
+          <li>
+            <h3>{v.name}</h3>
+            <p class="vx-who">{v.who}</p>
+            <p class="vx-often"><Icon name="calendar" size="sm" /><span>{v.often}</span></p>
+            {v.price && <p class="vx-price"><span class="vx-dose">{v.dose.map((x) => (x.key ? <b>{x.text}</b> : <i>{x.text}</i>))}</span>{v.extra && <span class="vx-extra">{v.extra}</span>}</p>}
+          </li>
+        ))}
+      </ul>
+      <div class="vx-foot">
+        {card && <p class="vx-card"><Link href={card} label={T('card')} solo /></p>}
+        <p class="vx-yellow">{T('yellow')}</p>
+      </div>
+    </div>
+
+    <div class:list={['vx-hpv', ages.length === 1 && 'vx-hpv--one']}>
+      <div class="vx-hpv-head">
+        <h3>{T('hpv.title')}</h3>
+        {hpv && ages.length > 1 && <p>{T('hpv.price', { price: hpv[0]!.toUpperCase() + hpv.slice(1) })}</p>}
+      </div>
+      <ul role="list">
+        {ages.map((a) => <li class={`vx-age vx-age--${a.id}`}><b>{a.name}</b><span>{a.line}</span></li>)}
+      </ul>
+      <p class="vx-pap">{T('hpv.pap')}</p>
+    </div>
+
+    <div class="vx-before">
+      <h3>{T('before.title')}</h3>
+      <ul role="list">{before.map((b) => <li><Icon name={b.icon} size="sm" /><span>{b.text}</span></li>)}</ul>
+      {ask && <Button href={ask.href} label={ask.label} icon={ask.icon} class="vx-ask" target={ask.out ? '_blank' : undefined} rel={ask.out ? 'noopener' : undefined} data-book={ask.icon === 'calendar' && visit?.kind === 'book' ? '' : undefined} />}
+    </div>
+  </div>
+</section>
+
+<style>
+  .vx { --side: 20px; padding-top: calc(var(--section-pad) * 0.3); overflow-x: clip; /* a thing's soft shadow never widens the page */ }
+  .vx-in { position: relative; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
+  .vx-head { position: relative; min-height: 74px; display: flex; align-items: end; padding-bottom: 20px; }
+  .vx-title { margin: 0; max-width: calc(100% - 142px); }
+  .vx-vials { position: absolute; z-index: 1; right: 14px; bottom: -14px; width: 122px; }
+
+  .vx-paper { border-radius: var(--r-xl); padding: 32px 18px 16px; color: var(--ink); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); }
+  @supports (corner-shape: squircle) { .vx-paper { corner-shape: squircle; border-radius: 46px; } }
+  .vx-cols { display: none; }
+  .vx-paper ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 20px; }
+  .vx-paper li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: baseline; }
+  .vx-paper h3 { margin: 0; font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; text-wrap: balance; }
+  .vx-paper li p { margin: 0; font-size: var(--fs-ui); line-height: 1.45; }
+  .vx-paper li .vx-price { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+  .vx-price b { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .vx-dose { white-space: nowrap; }
+  .vx-dose i { font-style: normal; font-size: var(--fs-small); color: var(--ink-soft); }
+  .vx-extra { display: block; margin-top: 2px; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .vx-who { grid-column: 1 / -1; margin-top: 2px; text-wrap: pretty; }
+  .vx-often { grid-column: 1 / -1; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 9px; margin-top: 5px; font-weight: 500; color: var(--ink-soft); }
+  .vx-often :global(.ico) { width: 18px; height: 18px; margin-top: 0.14em; }
+  .vx-paper li .vx-often { margin-top: 5px; }
+  .vx-foot { margin-top: 14px; display: grid; gap: 4px; }
+  .vx-foot p { margin: 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+
+  /* ---------- HPV ---------- */
+  .vx-hpv { margin-top: 18px; padding: 22px 18px 22px; border-radius: var(--r-xl); color: var(--ink); background: linear-gradient(172deg, color-mix(in srgb, var(--rose-tint) 46%, var(--paper)) 0%, var(--rose-tint) 100%); box-shadow: var(--sh-card); }
+  @supports (corner-shape: squircle) { .vx-hpv { corner-shape: squircle; border-radius: 46px; } }
+  .vx-hpv h3, .vx-before h3 { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h3) * 1.1); line-height: 1.22; text-wrap: balance; }
+  .vx-hpv-head p { margin: 6px 0 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+  .vx-hpv ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  .vx-age { display: grid; gap: 2px; align-content: start; }
+  .vx-age b { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; }
+  .vx-age span { font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+  .vx-pap { margin: 16px 0 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+
+  /* ---------- before you come for one ---------- */
+  .vx-before { margin-top: 34px; display: grid; }
+  .vx-before ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .vx-before li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+  .vx-before li :global(.ico) { margin-top: 0.16em; color: var(--ink-soft); }
+  .vx-before :global(.vx-ask) { margin-top: 22px; }
+  :is(.vx-who, .vx-often, .vx-age span, .vx-pap, .vx-yellow, .vx-hpv-head p, .vx-before li):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  :is(.vx-paper h3, .vx-hpv h3, .vx-age b, .vx-before h3):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
+
+  @media (min-width: 721px) {
+    .vx { --side: 48px; }
+    .vx-head { min-height: 158px; padding-bottom: 34px; }
+    .vx-title { max-width: calc(100% - 300px); }
+    .vx-vials { right: 132px; bottom: -24px; width: 232px; /* beside the prices, not over them */ }
+    .vx-paper { padding: 18px 34px 24px; }
+    .vx-hpv { margin-top: 28px; padding: 30px 34px 30px; }
+    .vx-hpv h3, .vx-before h3 { font-size: var(--fs-h3); }
+    .vx-hpv ul { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 24px 36px; margin-top: 22px; }
+    .vx-hpv--one ul { grid-template-columns: minmax(0, 1fr); }
+    .vx-pap { margin-top: 22px; }
+    .vx-before { margin-top: 44px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 32px; }
+    .vx-before ul { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 36px; margin-top: 22px; }
+    .vx-before :global(.vx-ask) { grid-column: 2; grid-row: 1; margin-top: 0; }
+  }
+  @media (min-width: 1000px) {
+    .vx-before ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vx-hpv-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 32px; }
+    .vx-hpv-head p { margin: 0; }
+    .vx-vials { right: 58px; }
+    /* the table: name, who, how often, price */
+    .vx-paper { --cols: minmax(0, 0.86fr) minmax(0, 1.72fr) minmax(0, 0.92fr) minmax(124px, 0.42fr); }
+    .vx-paper--plain { --cols: minmax(0, 0.86fr) minmax(0, 1.8fr) minmax(0, 0.92fr); }
+    .vx-cols, .vx-paper li { display: grid; grid-template-columns: var(--cols); column-gap: 34px; }
+    .vx-cols { margin: 0; padding: 24px 0 6px; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
+    .vx-cols span:nth-child(4) { justify-self: end; white-space: nowrap; }
+    .vx-paper ul { gap: 0; }
+    .vx-paper li { align-items: center; min-height: 84px; padding-block: 14px; }
+    .vx-paper li + li { border-top: 1px solid var(--divider); /* line-ok: the rows of a table */ }
+    .vx-paper li > * { grid-column: auto !important; grid-row: auto !important; }
+    .vx-paper li .vx-who, .vx-paper li .vx-often { margin-top: 0; }
+    .vx-often { display: block; font-weight: 400; color: var(--ink); text-wrap: balance; }
+    .vx-often :global(.ico) { display: none; }
+    .vx-dose i { display: none; /* the column's heading says it */ }
+    .vx-foot { margin-top: 12px; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 34px; }
+    .vx-yellow { text-align: right; }
+  }
+
+  .vx-head:global([data-enter].is-pre), .vx-head:global([data-enter].is-in) { opacity: 1; transition: none; }
+  :global(html:not([data-motion="reduce"])) .vx-head:global(.is-pre) .vx-vials :global(.ckt-pic) { opacity: 0; translate: 0 -18px; }
+  :global(html:not([data-motion="reduce"])) .vx-head:global(.is-pre) .vx-vials :global(.ckt-cast) { opacity: 0; }
+  :global(html:not([data-motion="reduce"])) .vx-head:global(.is-in) .vx-vials :global(.ckt-pic) { transition: opacity 220ms var(--ease-out) 120ms, translate 420ms var(--ease-lift) 120ms; }
+  :global(html:not([data-motion="reduce"])) .vx-head:global(.is-in) .vx-vials :global(.ckt-cast) { transition: opacity 320ms var(--ease-out) 300ms; }
+</style>

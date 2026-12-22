@@ -1,0 +1,35 @@
+---
+/* PolicyLine — one sentence of a policy page: its words, with the part that answers standing out, a link to another site in a
+   new tab, an emergency number that calls, and, where the sentence leads on, the way there at its end (policy.ts). */
+import type { Line } from './policy.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props { line: Line; /** the whole sentence is the link (the last answer of "In short") */ whole?: boolean }
+const { line, whole = false } = Astro.props;
+const { pieces, to } = line;
+/* the arrow stays with the last word of the sentence */
+const words = whole ? pieces.map((p) => p.text).join('').split(' ') : [];
+---
+{whole && to ? (
+  <a class="pl-on pl-on--line" href={to.href}><span>{words.slice(0, -1).join(' ')} </span><span class="pl-end"><span>{words[words.length - 1]}</span><Icon name="arrow-right" /></span></a>
+) : (
+  <>{pieces.map((p) => p.kind === 'strong' ? <strong>{p.text}</strong>
+    : p.kind === 'out' ? <a class="va-link pl-out" href={p.href} target="_blank" rel="noopener">{p.text}<Icon name="external" size="sm" /></a>
+    : p.kind === 'sos' ? <a class="pl-sos" href={p.href}>{p.text}</a>
+    : p.text)}{to?.label && <a class="pl-on pl-on--next" href={to.href}><span>{to.label}</span><Icon name="arrow-right" /></a>}</>
+)}
+
+<style is:global>
+  .pl-out .ico { width: 0.86em; height: 0.86em; margin-left: 0.24em; vertical-align: -0.08em; }
+  .pl-sos { font-weight: 700; color: var(--artery-text); white-space: nowrap; font-variant-numeric: lining-nums; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; /* a finger's room, without pushing the lines apart */ padding-block: 0.66em; }
+  .pl-on { display: inline-grid; grid-template-columns: minmax(0, auto) auto; align-items: center; gap: 10px; min-height: 48px; color: var(--vein); font-weight: 600; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .pl-on span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, var(--vein) 45%, transparent); }
+  .pl-on .ico { flex: none; transition: translate 200ms var(--ease-out); }
+  .pl-on.pl-on--line { display: block; min-height: 0; padding-block: 10px; }
+  .pl-on--line .pl-end { white-space: nowrap; text-decoration: none; }
+  .pl-on--line .ico { margin-left: 0.4em; vertical-align: -0.16em; }
+  .pl-on--next { display: grid; justify-content: start; width: fit-content; margin-top: 2px; }
+  @media (hover: hover) and (pointer: fine) { .pl-on:hover span { text-decoration-color: var(--vein); text-decoration-thickness: 2.5px; } .pl-on:hover .ico { translate: 3px 0; } }
+  .pl-on:active .ico { translate: 5px 0; }
+  .pl-on:focus-visible, .pl-sos:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 6px; }
+</style>

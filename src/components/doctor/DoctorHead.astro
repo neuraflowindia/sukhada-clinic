@@ -5,19 +5,26 @@
    desk like a visiting card, who the doctor is and the one thing to do. The desk's front edge ends the picture; the week
    lies against it.
 
-   The room and the things are one rendered picture, cut into layers by scripts/make-desk-layers.mjs
-   (src/assets/desk/, about 45 KB in all): the empty room, four pieces with their own shadows, and the window's light with its
-   leaves. All places come from desk-meta.json, in the source's own pixels; `--u` is the size of one of those pixels
-   on the screen, so the whole picture scales by one number. The name on the plate is real text.
+   The room and the things are one rendered picture for each doctor, cut into layers by scripts/make-desk-layers.mjs
+   (src/assets/desk/, 45 to 60 KB in all): the empty room, the things with their own shadows, and the window's light.
+   lib/desks.ts says which things stand on whose desk, where, and how they are set down; this file only draws that
+   record. Places are in the source's own pixels; `--u` is the size of one of those pixels on the screen, so the whole
+   picture scales by one number. The name on the plate is real text, and so are the words on Dr. Meera's folded card
+   (`head.card`): both are hidden from screen readers, which hear the name in the heading and the card in the
+   picture's description.
 
    Layout
      laptops (>= 1,100 px)  the room edge to edge; the doctor's things from the content column's left edge, the card at its right;
                             the week as a strip of seven days under the desk's edge
      tablets, phones        the desk, then the card rising over its front edge, then the week as seven rows
-   Timeline P, on arrival, once (words are readable from the first frame): the light slides over the wall (200 ms, 900) → pad and
-   pen, sugar meter, nameplate, stethoscope are set down one after another (300, 440, 580, 720 ms; 620 each) → the
-   clinic's mark on the pad and the name on the plate settle last (820 and 960 ms). The week's blocks grow meanwhile (WeekCalendar).
-   At rest: the leaves' light sways on the wall (13 s); the stethoscope glints now and then; at night the lamp breathes.
+   Timeline P, on arrival, once (words are readable from the first frame): the light slides over the wall (200 ms, 900) → the
+   things are set down one after another (from 300 ms, 620 each, the record's own order) → what is written on them
+   settles last. His: pad and pen, sugar meter, nameplate, stethoscope; the clinic's mark on the pad 820 ms, the name 960.
+   Hers: vase, folded card, womb, nameplate, listener, date wheel; her words 980 ms, the name 1,040, then the wheel's
+   inner disc turns 54° and stops on a notch (1,180 ms, 900): the last movement. The week's blocks grow meanwhile (WeekCalendar).
+   The week (WeekCalendar): in Hindi and Hinglish each sitting says its part of the day in a word in place of the small sun or moon.
+   At rest: the window's light sways on the wall (13 s); his stethoscope glints now and then, her wheel moves on by one
+   notch and, nine seconds later, back; at night the lamp breathes.
    Timeline S, tied to the scroll (laptops, full tier): the window's light leaves the wall, crosses the desk, slips under the join and comes
    up on the open problem card of the next section ([data-dcare-light] fades in as it arrives); it never lies over words. Backwards it returns.
    Lite tier and reduced motion: the light simply lies on both; reduced motion also sets everything in its place at once.
@@ -32,7 +39,7 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import WeekCalendar from '../parts/WeekCalendar.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
-import meta from '../../assets/desk/desk-meta.json';
+import { DESKS, place } from '../../lib/desks.ts';
 
 interface Props {
   site: SiteState;
@@ -46,30 +53,43 @@ const d = site.practice.doctors.find((x) => x.role === role)!;
 const book = bookControl(site, role);
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 const last = d.degrees[d.degrees.length - 1]!;
-const facts = [
-  { icon: 'clock', text: site.t(`${w}.head.years`, { years: String(india(site.now).wall.getUTCFullYear() - d.inPracticeSince) }) },
-  { icon: 'report', text: site.t(`${w}.head.degree`, { degree: site.t(`home:doctors.degree.${role}`), college: last.collegeShort[lang] }) },
-  { icon: 'map-pin', text: `${site.practice.clinic.address.area[lang]}, ${site.practice.clinic.address.city[lang]}` },
-  { icon: 'language', text: d.languages.map((l) => site.t(lang === 'hi' ? `languageNames.${l}` : `languageNames.own.${l}`)).join(', ') },
-  { icon: 'users', text: site.t(role === 'physician' ? (s.children === false ? 'home:body.facts.physicianAdults' : 'home:body.facts.physician') : 'home:body.facts.gynaecologist') },
-] as const;
+const FACTS = {
+  years: { icon: 'clock', text: () => site.t(`${w}.head.years`, { years: String(india(site.now).wall.getUTCFullYear() - d.inPracticeSince) }) },
+  degree: { icon: 'report', text: () => site.t(`${w}.head.degree`, { degree: site.t(`home:doctors.degree.${role}`), college: last.collegeShort[lang] }) },
+  attendant: { icon: 'user', text: () => site.t(`${w}.head.attendant`) },
+  ages: { icon: 'users', text: () => site.t(role === 'physician' ? (s.children === false ? 'home:body.facts.physicianAdults' : 'home:body.facts.physician') : 'home:body.facts.gynaecologist') },
+  languages: { icon: 'language', text: () => d.languages.map((l) => site.t(lang === 'hi' ? `languageNames.${l}` : `languageNames.own.${l}`)).join(', ') },
+  deliveries: { icon: 'hospital', text: () => site.t(`${w}.head.deliveries`) },
+  place: { icon: 'map-pin', text: () => `${site.practice.clinic.address.area[lang]}, ${site.practice.clinic.address.city[lang]}` },
+} as const;
+/** what each doctor's readers ask first; on laptops two in a row. Hers say where deliveries are done; with that switch off,
+    where the clinic is */
+const ORDER: Record<Role, (keyof typeof FACTS)[]> = {
+  physician: ['years', 'degree', 'place', 'languages', 'ages'],
+  gynaecologist: ['years', 'degree', 'attendant', 'ages', ...(s.deliveries ? ['deliveries', 'languages'] as const : ['languages', 'place'] as const)],
+};
+const facts = ORDER[role].map((k) => ({ key: k, icon: FACTS[k].icon, text: FACTS[k].text() }));
 const fees = s.fees
   ? [site.t(`${w}.head.fee`, { fee: formatRupees(d.fee) }), ...(s[`videoFor.${role}`] ? [site.t(`${w}.head.videoFee`, { fee: formatRupees(d.videoFee) })] : [])]
   : [];
 
-/* ---------- the desk's geometry: source pixels, measured from the canvas's own corner ---------- */
-const C = meta.canvas;
-const at = (b: { x: number; y: number; w: number; h: number }) => `left:${b.x - C.x}em;top:${b.y - C.y}em;width:${b.w}em;height:${b.h}em`;
-const room = pictureSet('desk', 'desk-room');
-const roomPhone = pictureSet('desk', 'desk-room-phone');
-const light = pictureSet('desk', 'desk-light');
-const pieces = (['pad', 'meter', 'stethoscope', 'plate'] as const).map((name) => ({ name, box: meta.pieces[name], pic: pictureSet('desk', `desk-${name}`) }));
-const px = (n: number) => `(max-width: 1099px) ${Math.round(n * 0.6)}px, ${Math.round(n * 0.75)}px`;
+/* ---------- the desk ---------- */
+const desk = DESKS[role];
+const C = desk.canvas;
+const at = (b: Parameters<typeof place>[1]) => place(desk, b);
+const room = pictureSet('desk', desk.room);
+const roomPhone = pictureSet('desk', desk.roomPhone);
+const light = pictureSet('desk', desk.sun);
+const pieces = desk.pieces.map((p) => ({ ...p, pic: pictureSet('desk', p.key), disc: desk.disc?.of === p.name ? { ...desk.disc, pic: pictureSet('desk', desk.disc.key) } : null }));
 const nameLen = d.name.full[lang].length;
+
+/* ---------- the week ---------- */
+/** the part of the day in a word; English writes "pm" with its hours and keeps the sun and the moon */
+const parts = lang === 'en' ? '' : `;--early:'${site.t(`${w}.head.morning`)}';--late:'${site.t(`${w}.head.evening`)}'`;
 ---
 <link rel="preload" as="image" type="image/avif" imagesrcset={srcset(roomPhone, 'avif')} imagesizes="100vw" media="(max-width: 720px)" fetchpriority="high" />
 <link rel="preload" as="image" type="image/avif" imagesrcset={srcset(room, 'avif')} imagesizes="1400px" media="(min-width: 721px)" fetchpriority="high" />
-<section class="va-section band--porcelain dh" aria-labelledby="dh-name" data-dh style={`--cw:${C.w};--ch:${C.h};--cx:${-C.x};--phone-x:${meta.phone.x - C.x};--phone-w:${meta.phone.w}`}>
+<section class="va-section band--porcelain dh" aria-labelledby="dh-name" data-dh data-role={role} style={`--cw:${C.w};--ch:${C.h};--cx:${-C.x};--phone-x:${desk.phone.x - C.x};--phone-w:${desk.phone.w};--u-most:${desk.most}px;--wall:${desk.wall};--ink-desk:${desk.ink}${parts}`}>
   <div class="dh-scene" data-dh-scene>
     <div class="dh-desk" role="img" aria-label={site.t(`${w}.head.picture`)}>
       <picture class="dh-room">
@@ -78,16 +98,27 @@ const nameLen = d.name.full[lang].length;
         <source type="image/avif" srcset={srcset(room, 'avif')} sizes="1400px" />
         <img src={fallbackSrc(room)} srcset={srcset(room, 'webp')} sizes="1400px" width={room.w} height={room.h} alt="" fetchpriority="high" decoding="async" />
       </picture>
-      <span class="dh-light" style={at(meta.light)}><picture><source type="image/avif" srcset={light.avif['420']} /><img src={fallbackSrc(light)} alt="" width={light.w} height={light.h} decoding="async" /></picture></span>
-      {pieces.map(({ name, box, pic }) => (
-        <picture class={`dh-piece dh-piece--${name}`} style={at(box)}>
-          <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={px(box.w)} />
-          <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={px(box.w)} width={pic.w} height={pic.h} alt="" decoding="async" />
-        </picture>
+      <span class="dh-light" style={at(desk.light)}><picture><source type="image/avif" srcset={light.avif['420']} /><img src={fallbackSrc(light)} alt="" width={light.w} height={light.h} decoding="async" /></picture></span>
+      {pieces.map(({ box, pic, disc, ...p }) => (
+        <span class="dh-piece" style={`${at(box)};--rise:${p.rise};--d:${p.delay}ms${p.tilt ? `;--tilt:${p.tilt}` : ''}`}>
+          <picture>
+            <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={desk.sizes(box.w)} />
+            <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={desk.sizes(box.w)} width={pic.w} height={pic.h} alt="" decoding="async" />
+          </picture>
+          {disc && (
+            <span class="dh-disc" style={`left:${disc.x - box.x}em;top:${disc.y - box.y}em;width:${disc.w}em;height:${disc.h}em`}>
+              <picture>
+                <source type="image/avif" srcset={srcset(disc.pic, 'avif')} sizes={desk.sizes(disc.w)} />
+                <img src={fallbackSrc(disc.pic)} srcset={srcset(disc.pic, 'webp')} sizes={desk.sizes(disc.w)} width={disc.pic.w} height={disc.pic.h} alt="" decoding="async" />
+              </picture>
+            </span>
+          )}
+        </span>
       ))}
-      <span class="dh-glint" style={at({ x: 975, y: 690, w: 150, h: 130 })}></span>
-      <span class="dh-pad-mark" style={at({ x: 668, y: 636, w: 66, h: 62 })} aria-hidden="true"><Mark /></span>
-      <span class="dh-plate-name" style={`${at(meta.face)};--len:${Math.max(nameLen, 15)}`} aria-hidden="true"><b>{d.name.full[lang]}</b></span>
+      {desk.glint && <span class="dh-glint" style={at(desk.glint)}></span>}
+      {desk.mark && <span class="dh-pad-mark" style={at(desk.mark)} aria-hidden="true"><Mark /></span>}
+      {desk.card && <span class="dh-says" style={at(desk.card)} aria-hidden="true"><span>{site.t(`${w}.head.card`)}</span></span>}
+      <span class="dh-plate-name" style={`${at(desk.face)};--len:${Math.max(nameLen, 15)};--max:${desk.name.max};--room:${desk.name.room};--d:${desk.name.delay}ms`} aria-hidden="true"><b>{d.name.full[lang]}</b></span>
     </div>
     <span class="dh-night"></span>
     <span class="dh-melt"></span>
@@ -95,7 +126,7 @@ const nameLen = d.name.full[lang].length;
 
   <div class="dh-in">
     <nav class="dh-crumb" aria-label={site.t('nav.youAreHere')}>
-      <a href={site.routes.path('home', lang)}>{site.t('nav.home')}</a><span aria-hidden="true">›</span><a href={`${site.routes.path('home', lang)}#doctors`}>{site.t('nav.ourDoctors')}</a>
+      <a href={site.routes.path('home', lang)}>{site.t('nav.home')}</a><span aria-hidden="true">›</span><a href={site.routes.path('doctors', lang)}>{site.t('nav.ourDoctors')}</a>
     </nav>
 
     <div class="dh-card">
@@ -104,7 +135,7 @@ const nameLen = d.name.full[lang].length;
         <p class="dh-role">{site.t(`home:doctors.role.${role}`)}</p>
       </div>
       <ul class="dh-facts" role="list">
-        {facts.map((f) => <li><Icon name={f.icon} size="sm" /><span>{f.text}</span></li>)}
+        {facts.map((f) => <li class={`dh-f--${f.key}`}><Icon name={f.icon} size="sm" /><span>{f.text}</span></li>)}
       </ul>
       <a class="dh-seal" href="#record"><Icon name="check" size="sm" /><span aria-hidden="true">{site.t('home:doctors.seal', { registration: d.registration })}</span><span class="va-sr">{site.t('doctor.registration', { council: d.council[lang], registration: d.registration })}</span><span class="va-glint" aria-hidden="true"></span></a>
       {book && <Button href={book.href} label={book.label} icon={book.kind === 'book' ? undefined : icons[book.kind]} class="dh-book" full />}
@@ -164,12 +195,13 @@ const nameLen = d.name.full[lang].length;
     --u: calc(100vw / 1190); --scene-h: 58vw; }
   .dh-scene { position: relative; height: var(--scene-h); overflow: clip; isolation: isolate;
     /* the room's own colours until its picture is in */
-    background: linear-gradient(180deg, #DCCDC2 0 52%, #DFC9B8 52% 96%, #A48A76 100%); }
+    background: var(--wall); }
   /* the canvas: its em is one source pixel; its foot stands on the scene's foot */
   .dh-desk { position: absolute; bottom: 0; left: var(--desk-l, calc(-1 * (var(--cx) + 215) * var(--u))); width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); font-size: var(--u); }
   .dh-room { display: contents; }
   .dh-room img { position: absolute; top: 0; height: 100%; max-width: none; object-fit: fill; left: calc(var(--phone-x) * 1em); width: calc(var(--phone-w) * 1em); }
-  .dh-piece, .dh-light, .dh-glint, .dh-plate-name { position: absolute; display: block; }
+  .dh-piece, .dh-disc, .dh-light, .dh-glint, .dh-says, .dh-plate-name { position: absolute; display: block; }
+  .dh-piece picture { display: contents; }
   .dh-piece img, .dh-light img { display: block; width: 100%; height: 100%; max-width: none; }
   /* the wall gives way to the page's own ground above */
   .dh-melt { position: absolute; z-index: 4; inset: 0; pointer-events: none;
@@ -177,14 +209,20 @@ const nameLen = d.name.full[lang].length;
   .dh-light { opacity: 0.55; mix-blend-mode: soft-light; transform-origin: 20% 0%; }
   .dh-night { display: none; position: absolute; z-index: 2; inset: 0; mix-blend-mode: multiply; }
   .dh-pad-mark { position: absolute; display: grid; place-items: center; opacity: 0.8; transform: scaleY(0.82); }
-  .dh-pad-mark :global(.va-mark) { width: 100%; height: 100%; color: #26376A; }
-  .dh-pad-mark :global(.va-mark-heart) { stroke: #26376A; }
+  .dh-pad-mark :global(.va-mark) { width: 100%; height: 100%; color: var(--ink-desk); }
+  .dh-pad-mark :global(.va-mark-heart) { stroke: var(--ink-desk); }
 
   /* the name, pressed into the porcelain */
   .dh-plate-name { display: grid; place-items: center; }
-  .dh-plate-name b { font-family: var(--font-display); font-weight: 600; font-size: min(62em, calc(840em / var(--len))); line-height: 1; letter-spacing: 0.005em; white-space: nowrap; color: #26376A;
+  .dh-plate-name b { font-family: var(--font-display); font-weight: 600; font-size: min(calc(var(--max) * 1em), calc(var(--room) * 1em / var(--len))); line-height: 1; letter-spacing: 0.005em; white-space: nowrap; color: var(--ink-desk);
     text-shadow: 0 0.02em 0 rgb(255 255 255 / 0.9), 0 -0.012em 0 rgb(13 21 38 / 0.35); }
   .dh-plate-name b:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
+
+  /* the folded card: her own sentence, in the site's voice for quotations */
+  .dh-says { display: grid; place-items: center; text-align: center; }
+  .dh-says > span { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 60em; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; color: var(--ink-desk); }
+  .dh-says > span:lang(hi-Latn) { font-size: 52em; }   /* "poochhiye." is the longest word it ever carries */
+  .dh-says > span:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-size: 56em; line-height: 1.35; letter-spacing: 0; }
 
   .dh-in { position: relative; z-index: 2; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; gap: 20px; }
   .dh-crumb { position: absolute; left: 0; top: calc(-1 * var(--scene-h) + 10px); display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); font-weight: 600; color: var(--ink-soft); }
@@ -216,6 +254,23 @@ const nameLen = d.name.full[lang].length;
 
   .dh-travel { display: none; }
 
+  /* ---------- the week ---------- */
+  /* Hindi and Hinglish: "शाम 5:30–8", a word where English has "pm" */
+  .dh:lang(hi) :global(.dh-week .wk-block::before) { content: var(--early) / ''; width: auto; height: auto; background: none; -webkit-mask: none; mask: none; opacity: 1; font-size: var(--wk-fs); font-weight: 550; line-height: 1.25; letter-spacing: -0.01em; }
+  .dh:lang(hi) :global(.dh-week .wk-block.is-late::before) { content: var(--late) / ''; }
+  @media (min-width: 1100px) and (max-width: 1279px) { .dh:lang(hi) :global(.dh-week .wk-block) { gap: 4px; } .dh:lang(hi) :global(.dh-week .wk-block::before) { font-size: calc(var(--wk-fs) * 0.93); } .dh:lang(hi) :global(.dh-week .wk-time) { letter-spacing: -0.025em; } }
+  .dh:lang(hi) :global(.dh-week .wk-part) { display: none !important; }
+
+  /* ---------- phones: Book stands within the first screen, the registration under the fees ---------- */
+  @media (max-width: 720px) {
+    .dh :global(.dh-week) { --wk-fs: 15px; }
+    .dh-seal { order: 1; }
+    .dh-facts { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+    .dh-f--languages { order: -1; }
+    .dh-f--years { order: -2; }
+  }
+  @media (max-width: 379px) { .dh-card { gap: 11px; padding-top: 15px; } .dh-facts { gap: 4px 14px; } }
+
   /* ---------- tablets ---------- */
   @media (min-width: 721px) and (max-width: 1099px) {
     .dh { --side: 48px; --u: calc(100vw / 1420); --scene-h: 46vw; --desk-l: calc(-1 * (var(--cx) + 100) * var(--u)); }
@@ -223,6 +278,7 @@ const nameLen = d.name.full[lang].length;
     .dh-in { gap: 28px; }
     .dh-card { margin-top: -40px; padding: 28px 30px; gap: 18px; }
     .dh-facts { grid-template-columns: repeat(2, auto); justify-content: start; gap: 10px 44px; }
+    .dh-facts .dh-f--deliveries { grid-column: 1 / -1; }
   }
 
   /* ---------- laptops: the card stands on the desk, at the column's right ----------
@@ -230,10 +286,10 @@ const nameLen = d.name.full[lang].length;
      never reaches the bar above it. */
   @media (min-width: 1100px) {
     .dh { --col-l: max(48px, calc((100vw - var(--content)) / 2));
-      --u: clamp(0.48px, calc(0.5px + (100vw - 1210px) * 0.000225), 0.72px);
+      --u: clamp(0.48px, calc(0.5px + (100vw - 1210px) * 0.000225), var(--u-most));
       --scene-h: clamp(440px, 100svh - 352px, calc(988 * var(--u)));
       --desk-l: min(0px, calc(var(--col-l) - (var(--cx) + 246) * var(--u)));
-      display: grid; grid-template-columns: minmax(48px, 1fr) minmax(0, var(--content)) minmax(48px, 1fr); }
+      display: grid; grid-template-columns: minmax(48px, 1fr) minmax(0, var(--content)) minmax(48px, 1fr); padding-bottom: calc(var(--section-pad) - 26px); }
     .dh-scene { grid-area: 1 / 1 / 2 / -1; height: auto; min-height: var(--scene-h); --lamp-w: 46vw; --lamp-x: calc(var(--col-l) + 26vw); --lamp-h: 104%; }
     /* a taller scene shows wall above the picture: the picture's own top melts into it */
     .dh-room img { left: 0; width: max(100%, calc(100vw - var(--desk-l))); -webkit-mask-image: linear-gradient(180deg, transparent, #000 26%); mask-image: linear-gradient(180deg, transparent, #000 26%); }
@@ -246,9 +302,16 @@ const nameLen = d.name.full[lang].length;
     .dh-role { font-size: calc(var(--fs-body) * 1.02); }
     .dh-facts { grid-template-columns: repeat(2, auto); justify-content: start; gap: 9px clamp(20px, calc(20px + (100vw - 1210px) * 0.05), 40px); }
     .dh-facts li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .dh-facts .dh-f--deliveries { grid-column: 1 / -1; }
     .dh-seal { min-height: 38px; }
     .dh :global(.dh-week) { position: relative; z-index: 2; grid-area: 2 / 2; margin-top: 20px; }
   }
+  /* "Dr. Meera's" is the longer name: on a laptop its title keeps clear of the first day */
+  @media (min-width: 1100px) and (max-width: 1279px) { :global(html:not([data-text-size="large"])) .dh[data-role="gynaecologist"] :global(.dh-week .wk-title) { font-size: 22px; } }
+  /* the smallest phones: "5:30–8 pm" needs a little more of the row than "11–2" */
+  @media (max-width: 720px) { .dh[data-role="physician"]:lang(hi) :global(.dh-week .wk-lane) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  @media (max-width: 379px) { .dh[data-role="gynaecologist"] :global(.dh-week .wk-lane) { grid-template-columns: minmax(0, 12fr) minmax(0, 13fr); } }
+  @media (min-width: 1280px) { .dh[data-role="gynaecologist"] :global(.dh-week .wk-title) { font-size: min(var(--fs-h3), 25px); } }
   @media (min-width: 1600px) { .dh-card { margin-bottom: 44px; padding: 34px 38px 32px; gap: 20px; } }
   /* low laptops: the card keeps its words and lets its air go */
   @media (min-width: 1100px) and (max-height: 799px) {
@@ -266,21 +329,24 @@ const nameLen = d.name.full[lang].length;
   @keyframes dh-press { from { opacity: 0; translate: 0 -0.16em; } }
   @keyframes dh-lit { from { opacity: 0; translate: -64em 0; } }
   :global(html[data-motion="full"]) .dh-piece { animation: dh-set 620ms var(--ease-out) var(--d) both; }
-  .dh-piece--pad { --rise: 40; --d: 300ms; } .dh-piece--meter { --rise: 48; --tilt: -3deg; --d: 440ms; }
-  .dh-piece--plate { --rise: 34; --d: 580ms; } .dh-piece--stethoscope { --rise: 56; --tilt: 3deg; --d: 720ms; }
   :global(html[data-motion="full"]) .dh-pad-mark { animation: dh-press 360ms var(--ease-out) 820ms backwards; }
-  :global(html[data-motion="full"]) .dh-plate-name b { animation: dh-press 420ms var(--ease-out) 960ms backwards; }
+  :global(html[data-motion="full"]) .dh-plate-name b { animation: dh-press 420ms var(--ease-out) var(--d) backwards; }
+  :global(html[data-motion="full"]) .dh-says > span { animation: dh-press 420ms var(--ease-out) 980ms backwards; }
+  @keyframes dh-turn { from { rotate: -54deg; } }
+  :global(html[data-motion="full"]) .dh-disc { animation: dh-turn 900ms var(--ease-out) 1180ms backwards; }
   :global(html[data-motion="full"]) .dh-light { animation: dh-lit 900ms var(--ease-out) 200ms backwards; }
 
-  /* at rest: the leaves sway, the chest-piece catches the light, the lamp breathes */
+  /* at rest: the light sways, the chest-piece catches it, the date wheel moves on by a notch and back, the lamp breathes */
   @keyframes dh-sway { 0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); } 34% { transform: translate3d(14em, 5em, 0) skewX(-1.6deg); } 68% { transform: translate3d(-9em, 2em, 0) skewX(1.2deg); } }
   @keyframes dh-shine { 0%, 82%, 100% { opacity: 0; transform: translate3d(-22em, 0, 0); } 88% { opacity: 0.9; } 94% { opacity: 0; transform: translate3d(26em, 0, 0); } }
+  @keyframes dh-notch { 0%, 47.6% { rotate: 0deg; } 50%, 97.6% { rotate: 10deg; } 100% { rotate: 0deg; } }
   @keyframes dh-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.93; } }
   .dh-glint { opacity: 0; mix-blend-mode: soft-light; background: radial-gradient(30% 44% at 50% 40%, #fff, transparent 100%); }
   .dh-scene:global(.is-live) .dh-light img { animation: dh-sway 13s ease-in-out 1200ms infinite; }
   .dh-scene:global(.is-live) .dh-glint { animation: dh-shine 9s ease-in-out 2600ms infinite; }
+  .dh-scene:global(.is-live) .dh-disc img { animation: dh-notch 18s ease-in-out infinite; }
   :global([data-theme="night"]) .dh-scene:global(.is-live) .dh-night { animation: dh-breathe 7s ease-in-out infinite; }
-  :global(html[data-tier="lite"]) .dh-scene .dh-light img, :global(html[data-tier="lite"]) .dh-scene .dh-glint { animation: none; }
+  :global(html[data-tier="lite"]) .dh-scene .dh-light img, :global(html[data-tier="lite"]) .dh-scene .dh-glint, :global(html[data-tier="lite"]) .dh-scene .dh-disc img { animation: none; }
 
   /* ---------- timeline S: the light travels down to the open problem card ---------- */
   :global(html[data-light-travels]) .dh-travel { display: block; position: absolute; z-index: 0; left: var(--lt-x); top: var(--lt-y); width: var(--lt-w); pointer-events: none; opacity: 0;

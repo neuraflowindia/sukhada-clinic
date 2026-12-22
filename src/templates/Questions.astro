@@ -1,0 +1,25 @@
+---
+/* T7 The questions page (/questions; chunk 12 plan): "My question, answered in ten seconds." The reception's open book
+   (components/questions/Desk.astro), then one card for whatever the book does not answer (AskUs.astro). Two sections, on purpose.
+   Words: content/pages/ask; the questions: content/questions, in the order of data/question-groups.yaml. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import Seam from '../components/parts/Seam.astro';
+import ClockData from './ClockData.astro';
+import Desk from '../components/questions/Desk.astro';
+import AskUs from '../components/questions/AskUs.astro';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const title = site.t('ask:meta.title');
+const description = site.t('ask:meta.description');
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} current="questions">
+  <Desk site={site} />
+  <Seam to="sky" shape="sweep-left" lift close />
+  <AskUs site={site} />
+  <ClockData site={site} />
+</SiteFrame>

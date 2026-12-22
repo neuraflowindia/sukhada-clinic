@@ -1,0 +1,76 @@
+---
+/* CompareRows — a small printed table for choosing or recognising (chunk 16 plan §6.4): what white discharge often is, the
+   methods of family planning side by side, which test at what age. No method is "best", so there is no tick, star or
+   colour. Laptops: a table with its column heads. Phones: every row is a small block, its name first, then what one does
+   and how long it lasts in one line, then what is good to know; the heads stay for screen readers. No script. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+  /** the problem's own words: "condition:women.problems.discharge" */
+  own: string;
+  /** the section's id on the page */
+  id: string;
+}
+const { site, own, id } = Astro.props;
+const r = `${own}.rows`;
+/* the columns this table has words for, in order: the name, then these */
+const cols = (['often', 'lasts', 'know'] as const).filter((c) => site.has(`${r}.${c}`));
+const cap = (c: string) => c[0]!.toUpperCase() + c.slice(1);
+const rows = Array.from({ length: 9 }, (_, i) => `${r}.r${i + 1}`).filter((k) => site.has(k)).map((k) => ({ name: site.t(k), cells: cols.map((c) => ({ c, text: site.t(`${k}${cap(c)}`) })) }));
+---
+<div class="cr" data-cols={cols.length} data-enter="cr">
+  <h4 class="cr-title" id={`${id}-t`}>{site.t(`${r}.title`)}</h4>
+  <table class="cr-paper" role="table" aria-labelledby={`${id}-t`}>
+    <thead><tr role="row"><th role="columnheader" scope="col">{site.t(`${r}.what`)}</th>{cols.map((c) => <th role="columnheader" scope="col">{site.t(`${r}.${c}`)}</th>)}</tr></thead>
+    <tbody role="rowgroup">
+      {rows.map((row) => (
+        <tr role="row">
+          <th role="rowheader" scope="row">{row.name}</th>
+          {row.cells.map((x) => <td role="cell" class={`cr-${x.c}`}>{x.text}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style is:global>
+  .cr { min-width: 0; }
+  .cr .cr-title { margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); text-wrap: balance; }
+  .cr-paper { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: var(--r-lg); padding: 8px 0; background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); color: var(--ink); }
+  @supports (corner-shape: squircle) { .cr-paper { corner-shape: squircle; border-radius: 42px; } }
+  .cr :is(th, td) { padding: 0; text-align: start; vertical-align: baseline; font-size: var(--fs-ui); line-height: 1.42; text-wrap: pretty; }
+  .cr tbody th { font-weight: 650; }
+  .cr :is(th, td):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+
+  @media (max-width: 720px) {
+    .cr :is(.cr-paper, tbody) { display: block; }
+    .cr thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .cr tbody tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 0; padding: 13px 18px 14px; }
+    .cr tbody tr + tr { box-shadow: 0 -1px 0 var(--divider); }
+    .cr tbody th { grid-column: 1 / -1; font-size: var(--fs-body); line-height: 1.3; }
+    .cr-often, .cr-lasts { font-weight: 550; color: var(--ink-soft); }
+    .cr-know { grid-column: 1 / -1; margin-top: 3px; }
+    .cr[data-cols="2"] .cr-often { grid-column: 1 / -1; }
+    /* one line: "One every 3 months · 3 months", wrapping between the two */
+    .cr[data-cols="3"] tbody tr { display: block; } .cr[data-cols="3"] :is(th, .cr-know) { display: block; }
+    .cr[data-cols="3"] :is(.cr-often, .cr-lasts) { display: inline; } .cr-often + .cr-lasts::before { content: ' · '; }
+  }
+  @media (min-width: 721px) {
+    .cr-paper { table-layout: fixed; padding: 6px 0 8px; }
+    .cr :is(th, td) { padding: 14px 14px 15px; }
+    .cr :is(th, td):first-child { padding-left: 28px; } .cr :is(th, td):last-child { padding-right: 28px; }
+    .cr thead th { padding-block: 14px 10px; font-size: var(--fs-small); font-weight: 600; color: var(--ink-soft); }
+    .cr tbody :is(th, td) { box-shadow: 0 -1px 0 var(--divider); }
+    .cr td { font-size: var(--fs-small); } .cr tbody th { font-size: var(--fs-ui); line-height: 1.32; text-wrap: balance; }
+    .cr[data-cols="1"] tr > :first-child { width: 38%; }
+    .cr[data-cols="2"] tr > :nth-child(1) { width: 23%; } .cr[data-cols="2"] tr > :nth-child(2) { width: 25%; }
+    .cr[data-cols="3"] tr > :nth-child(1) { width: 21%; } .cr[data-cols="3"] tr > :nth-child(2) { width: 21%; } .cr[data-cols="3"] tr > :nth-child(3) { width: 17%; }
+    .cr :is(.cr-often, .cr-lasts) { font-weight: 550; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .cr :is(th, td) { padding-inline: 10px; } .cr :is(th, td):first-child { padding-left: 20px; } .cr :is(th, td):last-child { padding-right: 20px; } }
+
+  .cr[data-enter].is-pre, .cr[data-enter].is-in { opacity: 1; }
+  html:not([data-motion="reduce"]) .cr.is-pre .cr-paper { transform: translate3d(0, 16px, 0); }
+  html:not([data-motion="reduce"]) .cr.is-in .cr-paper { transform: none; transition: transform 600ms var(--ease-out); }
+</style>

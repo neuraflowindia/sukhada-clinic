@@ -2,12 +2,16 @@
 /* StatusCapsule — the open-now line as a status pill (or inline, with its dot). The server draws the words from
    site.clock (no layout shift); in the browser src/lib/clock-client.ts redraws the [data-clock] text at load and at
    every minute boundary and marks it data-clock-open="true|false", which sets the tone here by CSS alone:
-   open = lymph (its dot rings twice on arrival and once on hover, then rests), closed = artery.
+   open = lymph (its dot rings twice on arrival and once on hover, then rests); closed is no alarm: ink on paper with a
+   grey dot (red is for danger only).
    With the practice's `openNow` switch off the clock is not live: a still, neutral pill with a clock icon and the
    plain weekly timings.
    Props:
      site     the SiteState (getSiteState)
-     line     which clock text: 'topLine' (default) | 'heroLine' | 'reply' | `row:${role}` | `weekly:${role}`
+     line     which clock text: 'topLine' (default) | 'heroLine' | 'reply' | `weekly:${role}`, or one doctor's:
+                `row:${role}`   with the name: "Dr. Meera · tomorrow from 11:00 am"
+                `when:${role}`  where the name already stands: "Tomorrow from 11:00 am"
+                `line:${role}`  the top line of that doctor's pages: "Dr. Meera: tomorrow from 11:00 am"
      variant  'capsule' (default: tinted pill) | 'inline' (dot and words only, as in the top line and the hero rows)
      tone     'auto' (default: kept current by the clock: the clinic's open state, or on a doctor's row that doctor's
               own state) | 'open' | 'closed' | 'neutral' */
@@ -29,12 +33,14 @@ function textFor(key: string): string {
   if (key === 'reply') return c.reply ?? '';
   const [kind, role] = key.split(':');
   if (kind === 'row') return c.rows[role as keyof typeof c.rows] ?? '';
+  if (kind === 'when') return c.when[role as keyof typeof c.when] ?? '';
+  if (kind === 'line') return c.lines[role as keyof typeof c.lines] ?? '';
   if (kind === 'weekly') return c.weekly[role as keyof typeof c.weekly] ?? '';
   return '';
 }
 const text = textFor(line);
 /* a doctor's row carries that doctor's own state; the clock keeps both attributes current (clock-client.ts) */
-const rowRole = line.startsWith('row:') ? (line.slice(4) as keyof typeof c.doctors) : null;
+const rowRole = /^(row|when|line):/.test(line) ? (line.slice(line.indexOf(':') + 1) as keyof typeof c.doctors) : null;
 const rowState = rowRole ? c.doctors[rowRole]?.state ?? 'none' : undefined;
 const openAttr = rowRole ? String(c.live && rowState === 'open') : String(c.open);
 const live = c.live && tone !== 'neutral';
@@ -65,10 +71,12 @@ const fixed = tone === 'open' || tone === 'closed' ? tone : null;
 
   /* the tone: fixed on the pill, or read from the clock's mark on the words (kept current each minute) */
   .va-status.is-open, .va-status.is-auto:has(> [data-clock-open="true"]) { --st-ink: var(--lymph-text); --st-tint: var(--lymph-tint); --st-dot: var(--lymph); }
-  .va-status.is-closed, .va-status.is-auto:has(> [data-clock-open="false"]) { --st-ink: var(--artery-text); --st-tint: var(--artery-tint); --st-dot: var(--artery-text); }
+  .va-status.is-closed, .va-status.is-auto:has(> [data-clock-open="false"]) { --st-ink: var(--ink-soft); --st-tint: color-mix(in oklab, var(--ink) 7%, var(--paper)); --st-dot: var(--ink-muted); }
   .va-status--capsule:is(.is-open, .is-closed, .is-auto) { background: var(--st-tint, var(--paper)); color: var(--st-ink, var(--ink-soft)); box-shadow: none; }
   .va-status:is(.is-open, .is-closed, .is-auto) .va-dot { color: var(--st-dot, var(--ink-muted)); }
   .va-status--inline:is(.is-open, .is-closed, .is-auto) .va-status-t { color: var(--ink-soft); }
+
+  .va-status-t[data-clock^="when:"]::first-letter { text-transform: uppercase; }   /* it stands alone, so it starts as a sentence does */
 
   /* only "open" moves: the dot rings twice on arrival and once on hover (a pre-drawn ring grown by transform) */
   .va-status .va-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in oklab, var(--lymph) 50%, transparent); opacity: 0; }

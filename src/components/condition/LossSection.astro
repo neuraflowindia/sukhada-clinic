@@ -1,0 +1,92 @@
+---
+/* LossSection — "After a pregnancy loss" (chunk 16 plan §5.6): the page's quiet section. It is complete and calm: one
+   sentence that says sorry, then her body, how she feels and trying again, side by side, and a way to write to the doctor.
+   No picture, icon, card, red or entrance, and nothing that asks her to book. It is the last, quiet line of the page's
+   two lists of topics, and one plain link inside Pregnancy leads here; no menu and no search names it (lib/condition.ts,
+   quietOf; the switch `care.pregnancy-loss` takes all of them away). While it covers the middle of a phone's screen the bar at the bottom slides away, and comes back after it;
+   without scripts the bar simply stays. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { telHref, whatsappWith } from '../../lib/switches.ts';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  /** the section's address: its care page's id */
+  id: string;
+  /** the page's words: "condition:women" */
+  w: string;
+}
+const { site, id, w } = Astro.props;
+const t = (key: string) => site.t(`${w}.loss.${key}`);
+const { general: emergency, talkLine } = site.practice.emergency;
+const title = site.rich(`${w}.loss.title`);
+const parts = [
+  { head: t('body'), lines: ['body1', 'body2', 'body3'] },
+  { head: t('feel'), lines: ['feel1', 'feel2'] },
+  { head: t('again'), lines: ['again1'] },
+].map((p) => ({ ...p, lines: p.lines.map(t) }));
+/* a number inside a sentence is a plain link */
+const numbers = [emergency, talkLine].map(String);
+const pieces = (text: string) => text.split(new RegExp(`(${numbers.join('|')})`)).filter(Boolean);
+const s = site.switches;
+const talk = s.whatsapp
+  ? { href: whatsappWith(site, t('talkMessage')), text: t('talk'), out: true }
+  : s.call ? { href: telHref(site), text: t('talkCall'), out: false } : null;
+---
+<section class="va-section va-band band--porcelain ls" id={id} aria-labelledby={`${id}-h`} tabindex="-1" data-ls>
+  <LivingGround site={site} />
+  <div class="ls-in">
+    <h2 class="t-h1 ls-title" id={`${id}-h`}>{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    <p class="ls-sorry">{t('sorry')}</p>
+    <div class="ls-parts">
+      {parts.map((p) => (
+        <div>
+          <h3>{p.head}</h3>
+          {p.lines.map((line) => <p>{pieces(line).map((x) => (numbers.includes(x) ? <a href={telHref(site, x)}>{x}</a> : x))}</p>)}
+        </div>
+      ))}
+    </div>
+    <div class="ls-foot">
+      {talk && <a class="ls-talk va-link" href={talk.href} target={talk.out ? '_blank' : undefined} rel={talk.out ? 'noopener' : undefined}>{talk.text}</a>}
+      <p>{t('quiet')}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* the phone's bar is away while the section covers the middle of the screen */
+  const quiet = document.querySelector('[data-ls]');
+  if (quiet) new IntersectionObserver((list) => { document.documentElement.toggleAttribute('data-quiet', list[list.length - 1]!.isIntersecting); }, { rootMargin: '-50% 0px -50% 0px' }).observe(quiet);
+</script>
+
+<style is:global>
+  .ls.ls { padding-block: calc(var(--section-pad) * 1.25); overflow: clip; outline: none; scroll-margin-top: 0; }
+  .ls-in { position: relative; width: min(100% - 40px, var(--content)); margin-inline: auto; }
+  .ls-title { margin: 0; text-wrap: balance; }
+  /* the title keeps its slanted word, in the ink of the others: nothing in this section is red */
+  .ls-title .w-life { color: inherit; }
+  .ls-sorry { margin: 16px 0 0; max-width: 30ch; font-size: var(--fs-lead); line-height: 1.45; color: var(--ink); text-wrap: balance; }
+  .ls-parts { display: grid; gap: 28px; margin-top: 36px; }
+  .ls-parts h3 { margin: 0 0 8px; font-family: var(--font-text); font-size: var(--fs-lead); font-weight: 650; line-height: 1.3; letter-spacing: 0; color: var(--ink); }
+  .ls-parts p { margin: 0; font-size: var(--fs-body); line-height: 1.55; color: var(--ink); text-wrap: pretty; }
+  .ls-parts p + p { margin-top: 10px; }
+  /* a number to call stands in the sentence's own ink; it can still be pressed */
+  .ls-parts a { position: relative; color: inherit; font-weight: 650; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; white-space: nowrap; }
+  .ls-parts a::after { content: ''; position: absolute; inset: -12px -10px; }
+  .ls-foot { margin-top: 36px; display: grid; justify-items: start; gap: 6px; }
+  .ls-talk { display: inline-flex; align-items: center; min-height: 48px; font-size: var(--fs-body); font-weight: 600; }
+  .ls-foot p { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+  .ls :is(p, h3, a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.68; }
+  @media (max-width: 389px) { .ls-in { width: min(100% - 32px, var(--content)); } }
+  @media (max-width: 720px) {
+    html[data-quiet] .sf-bar { transform: translateY(calc(100% + 8px)); transition-duration: 240ms; }
+  }
+  @media (min-width: 721px) {
+    .ls-in { width: min(100% - 96px, var(--content)); }
+    .ls-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 5vw, 96px); margin-top: 48px; }
+    .ls-foot { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 32px; margin-top: 44px; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .ls-parts { gap: 28px; } }
+</style>

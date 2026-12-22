@@ -1,0 +1,78 @@
+# Health library: "The platelet count in dengue: what the numbers mean", Hinglish: the same keys as en.yaml (text only),
+# written as the doctor would say it. Placeholders and the *key word* marker as in English.
+
+meta:
+  title: "Dengue mein platelet count: number ka matlab · {physician.full}"
+  description: "Dengue mein platelet girne ka matlab, kaunse din zyada dhyaan dena hai, platelets kab chadhte hain aur ghar par kya karein. {physician.full}, {clinic}, {city}."
+
+title: "Dengue mein *platelet* count: number ka matlab"
+card: "Kis din kya dekhna hai"
+
+short:
+  s1: "Dengue mein platelet count aksar girta hai aur phir apne aap badh jaata hai. Sirf number se faisla nahi hota."
+  s2: "Bukhaar utarne ke baad ke 2 din sabse zyada dhyaan rakhein. Tab tabiyat bigde, toh hospital jaayein."
+  s3: "Bukhaar ke liye paracetamol, aur khoob paani-ORS. Ibuprofen, diclofenac ya aspirin nahi."
+
+sections:
+  count:
+    title: "Platelet count kya batata hai"
+    p1: "Platelets khoon ko jamne mein madad karte hain. Aam taur par count 1.5 se 4.5 lakh hota hai. Dengue mein yeh kuch din ke liye aksar 1 lakh se neeche chala jaata hai."
+    p2: "Count girne ka matlab hai ki bimaari ke sabse zaroori din shuru ho rahe hain. Tabiyat kitni kharaab hai, yeh isse pata nahi chalta."
+    p3: "Koi 40,000 par bhi baitha khaana kha raha hota hai. Kisi ko 90,000 par bhi drip lagani padti hai. Isliye main pehle patient ko dekhta hoon, nabz, BP aur peshaab dekhta hoon. Report uske baad."
+  haematocrit:
+    title: "Saath wala number: haematocrit"
+    p1: "Usi report mein haematocrit bhi hota hai, kahin PCV likha hota hai. Isse pata chalta hai ki khoon kitna gaadha hai."
+    p2: "Dengue zyadatar khoon behne se nahi bigadta. Bigadta tab hai jab sabse baareek nason se paani risne lagta hai. Tab platelets girte hain aur haematocrit chadhta hai."
+    p3: "Isliye har report sambhaal kar rakhein aur pichhli wali se milayein. Count patient ki haalat se mel na khaaye, toh main lab se microscope mein dekhne ko kehta hoon. Kabhi-kabhi tube mein platelets chipak jaate hain aur machine kam gin leti hai."
+  days:
+    title: "Dengue ke 10 *din*"
+    p1: "Bukhaar utarta hai toh ghar wale chain ki saans lete hain. Main tab aur dhyaan se dekhta hoon. Bukhaar gaya aur tabiyat sambhli, matlab theek ho rahe hain. Bukhaar gaya aur tabiyat bigdi, toh yahi khatre ka ishaara hai."
+    p2: "Shuru ke dinon mein dengue ka test negative aakar bhi galat ho sakta hai. Lakshan dengue jaise hon, toh main din phir bhi ginta hoon."
+  transfusion:
+    title: "Platelets kab chadhaye jaate hain"
+    p1: "Jab sach mein khoon beh raha ho, ya operation hona ho. *Sirf kam number dekhkar kam hi zaroorat padti hai.*"
+    p2: "Ek trial mein 372 aise log the jinka count 20,000 ya usse kam tha. Aadhon ko pehle se platelets chadhaye gaye. Unmein khoon behna doosron se saaf taur par kam nahi hua, aur kuch ko chadhane se reaction bhi hua."
+    p3: "India mein doctor 10,000 se neeche, bina bleeding ke bhi, platelets de sakte hain. WHO ki 2025 ki guideline isse zyada sakht hai. 20,000 se neeche ho, toh main chahunga ki aap hospital mein bharti rahein, taaki nazar rahe. Iska matlab yeh nahi ki platelets chadhenge hi."
+    p4: "Aapse platelets ka intezaam karne ko kaha jaaye, toh poochhein ki kis liye: bleeding, operation, ya sirf number."
+  home:
+    title: "Ghar par kya kaam aata hai"
+    p1: "Thoda-thoda, baar-baar piyein: paani, ORS, nariyal paani, dal ka paani, chaach. Din mein kam se kam 4 baar peshaab aaye, toh achha ishaara hai. Dil ya kidney kamzor hai, toh kitna peena hai, mujhse poochhein."
+    p2: "Badon ke bukhaar mein sirf paracetamol: 500 ya 650 mg ki ek goli. Do goliyon ke beech kam se kam 6 ghante rakhein, aur din mein 4 se zyada na lein. Liver ki takleef hai, toh pehle mujhse poochhein."
+    p3: "Badan dard ke liye dard ka injection na lagwayein. Woh aksar diclofenac hota hai, aur dard ki kai goliyan ibuprofen hoti hain. Dono se bleeding badh sakti hai."
+    p4: "Papite ke patte ka ras? Chhote trial mein count thoda jaldi badha. Par isse kam log serious hue, yeh kisi ne nahi dikhaya, aur isse ulti bhi ho sakti hai. Uski jagah main ORS dena pasand karunga."
+
+figure:
+  fever: "Bukhaar"
+  platelets: "Platelets"
+  haematocrit: "Haematocrit"
+  usual: "Aam taur par: 1.5 lakh ya zyada"
+  lowest: "Sabse kam count"
+  feverGoes: "Bukhaar utarta hai"
+  note: "Aapke din aage-peeche ho sakte hain. 2 din apna bukhaar utarne se ginein."
+  phases:
+    fever: { name: "Bukhaar", days: "Din 1 se 3" }
+    watch: { name: "Sabse zyada dhyaan", days: "Din 4 se 6" }
+    recovery: { name: "Theek hona", days: "Din 7 se 10" }
+  days:
+    d1: { name: "Din 1", watch: "Tez bukhaar, sar dard, badan dard. Aaram karein, peete rahein" }
+    d2: { name: "Din 2", watch: "Har ghante thoda piyein. Peshaab theek aa raha hai?" }
+    d3: { name: "Din 3", watch: "Aaj pehla blood count" }
+    d4: { name: "Din 4", watch: "Bukhaar utarne laga. Tabiyat sambhli, ya bigdi?" }
+    d5: { name: "Din 5", watch: "Bukhaar nahi, phir bhi aaj doctor ko dikhayein" }
+    d6: { name: "Din 6", watch: "Pet dard, ulti, bleeding, thande haath?" }
+    d7: { name: "Din 7", watch: "2 din se bukhaar nahi, aur bhookh lagi?" }
+    d8: { name: "Din 8", watch: "Platelets badh rahe hain. Daane khujla sakte hain" }
+    d9: { name: "Din 9", watch: "Khaana theek, peshaab bhi theek" }
+    d10: { name: "Din 10", watch: "Count lagbhag theek. Kamzori kuch hafte reh sakti hai" }
+
+come:
+  c1: "Usi din, agar baarish ke mausam mein ya uske turant baad bukhaar ek din se zyada chale."
+  c2: "Teesre din se roz, bukhaar utarne ke 2 din baad tak, jaanch aur blood count ke liye."
+  c3: "Usi din, agar platelets 1 lakh se kam hon, ya haematocrit pichhli report se zyada ho. Hum band hon, toh report kisi hospital mein dikhayein."
+  c4: "Bukhaar ke pehle hi din, agar aap pregnant hain, umar 65 se zyada hai, ya diabetes, dil ya kidney ki bimaari hai. Aspirin ya khoon patla karne wali dawai lete hain, tab bhi. Humse baat hone tak use band na karein."
+
+now:
+  n1: "Pet mein tez dard, ya ulti jo ruke nahi: turant hospital jaayein."
+  n2: "Masoodon ya naak se khoon, ulti ya peshaab mein khoon, kaali potty, ya periods mein bahut zyada bleeding: turant hospital jaayein."
+  n3: "Haath thande aur geele, chakkar, bechaini, bahut zyada neend, saans lene mein takleef, ya 6 ghante se peshaab nahi: {emergency} ya {ambulance} par call karein."
+  n4: "Report ka ya clinic khulne ka intezaar na karein. Yeh lakshan kisi bhi number se zyada zaroori hain."

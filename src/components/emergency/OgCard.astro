@@ -1,0 +1,36 @@
+---
+/* OgCard — the emergency page's link preview, 1200 × 630 (dev only, drawn by src/dev/og.astro, photographed by
+   scripts/make-og.mjs into public/og/emergency-<lang>.png): the page's own two plates, so that whoever is sent the link in
+   the family's chat reads both numbers without opening it, and under them the names of what the page helps with. */
+import Mark from '../ui/Mark.astro';
+import Calls from './Calls.astro';
+import { SIGNS } from './signs.ts';
+import './emergency.css';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+---
+<div class="em-og va-section" data-og-ready>
+  <span class="em-og-mark"><Mark size={34} /><b>{site.practice.clinic.name[site.lang]}</b></span>
+  <Calls site={site} />
+  <ul class="em-og-names">{SIGNS.map((s) => <li>{site.t(`emergency:signs.${s.key}.name`)}</li>)}</ul>
+</div>
+<style is:global>
+  .em-og { position: relative; box-sizing: border-box; width: 1200px; height: 630px; overflow: hidden; padding: 46px 60px 0; display: grid; align-content: start; }
+  .em-og-mark { position: absolute; top: 56px; right: 60px; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 26px; line-height: 1.25; }
+  .em-og-mark b { font-weight: 600; }
+  .em-og .em-in { width: 100%; }
+  .em-og .em-title { margin: 0 0 24px; font-size: 58px; }
+  .em-og .em-calls { grid-template: 'any ambulance' 1fr / 610fr 454fr; gap: 16px; }
+  .em-og .em-plate { padding: 24px 34px 30px; min-height: 294px; }
+  .em-og .em-plate--any { --fig: 272px; --disc: 100px; }
+  .em-og .em-plate--ambulance { --fig: 200px; --disc: 84px; }
+  .em-og .em-word { font-size: 30px; }
+  .em-og :is(.em-map, .em-note) { display: none; }
+  .em-og .em-title:lang(hi):not(:lang(hi-Latn)) { margin: -14px 0 6px; line-height: 1.35; }
+  .em-og-names { display: grid; grid-template-rows: repeat(5, auto); grid-auto-flow: column; justify-content: space-between; margin: 22px 8px 0; padding: 0; list-style: none; font-size: 20px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+  .em-og-names:lang(hi):not(:lang(hi-Latn)) li { line-height: 1.4; }
+</style>

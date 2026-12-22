@@ -9,7 +9,8 @@ interface Props {
   site: SiteState;
   role: Role;
   w: string;
+  ground?: 'blush' | 'sage';
 }
-const { site, role, w } = Astro.props;
+const { site, role, w, ground = 'blush' } = Astro.props;
 ---
-<ReviewsRow site={site} role={role} ground="blush" count={site.t(`${w}.reviews.count`)} />
+<ReviewsRow site={site} role={role} ground={ground} count={site.t(`${w}.reviews.count`)} />

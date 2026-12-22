@@ -50,8 +50,8 @@ chips:
     care: heart-and-blood-pressure
     lights: { plate: heart }
     label: "Chest discomfort"
-    dangerLine: "If the pain lasts more than a few minutes, spreads to your arm, jaw or back, or comes with sweating or breathlessness."
-    otherwise: "If it comes and goes and you are otherwise well, see {physician} today."
+    dangerLine: "Chest pain or trouble breathing now, even mild? Call {emergency}."
+    otherwise: "If it has gone and you feel well now, see {physician} today."
   tiredness:
     doctors: [physician]
     danger: none
@@ -105,7 +105,7 @@ chips:
     lights: { plate: uterus, region: uterus }
     label: "Pregnancy"
     when: "Come once your test is positive, ideally between week 6 and week 8. Looked after visit by visit."
-    dangerLine: "Bleeding, severe pain or leaking water: go to hospital now, or call {emergency}."
+    dangerLine: "Bleeding, severe pain or headache, blurred vision, a swollen face, a fit, fever, leaking water, or the baby moving less: go to hospital now, or call {emergency}."
   pcos:
     doctors: [gynaecologist, physician]
     danger: none

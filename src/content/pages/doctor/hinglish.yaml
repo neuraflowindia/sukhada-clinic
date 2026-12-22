@@ -4,18 +4,20 @@
 physician:
   meta:
     title: "{physician.full} · {area}, {city} mein consultant physician aur diabetologist"
-    description: "{physician.full} {area}, {city} mein diabetes, high BP, thyroid, bukhaar aur roz ki doosri bimaariyon ka ilaaj karte hain. Is hafte ki timings, qualifications aur fees dekhein, aur visit book karein."
+    description: "{physician.full} {area}, {city} mein diabetes, high BP, thyroid, bukhaar aur roz ki doosri bimaariyon ka ilaaj karte hain. Is hafte ki timings, qualifications aur fees dekhein, aur appointment lein."
   head:
     years: "{years} saal ka experience"
     degree: "{degree}, {college}"
     fee: "Clinic par {fee}"
     videoFee: "Video par {fee}"
+    morning: "Subah"
+    evening: "Shaam"
     picture: "Khidki ke paas doctor ki table: uspar nameplate, stethoscope, sugar naapne ki machine, pad aur pen."
     week: "{physician} ki agle saat din ki timings"
     hours: "{physician} ki timings"
   care:
     title: "{physician} kin *takleefon* ka ilaaj karte hain"
-    list: "Sehat ki takleefein"
+    list: "Takleefein"
   record:
     title: "*Experience* aur qualifications"
     since: "{year} se"
@@ -34,9 +36,54 @@ physician:
     open: "{name} dekhein"
   words:
     title: "Main chahta hoon ki aap chhoti takleef mein hi *jaldi* aa jaayein, uske badhne ka intezaar na karein."
-    note: "Zyadatar log mere paas aam takleefein lekar aate hain: bukhaar jo utar nahi raha, sugar jo dheere-dheere badh gayi hai, ghar ke buzurg jo theek se kha nahi rahe. Main pehle aapki baat sunta hoon, dhyaan se jaanch karta hoon, aur jo bhi nikle, seedhe shabdon mein samjhata hoon. Test tabhi likhta hoon jab uske nateeje se ilaaj mein farq pade. Aap likha hua plan aur agli baar aane ki tareekh lekar ghar jaate hain."
+    note: "Zyadatar log mere paas aam takleefein lekar aate hain: bukhaar jo utar nahi raha, sugar jo dheere-dheere badh gayi hai, ghar ke buzurg jo theek se kha nahi rahe. Main pehle aapki baat sunta hoon, dhyaan se jaanch karta hoon, aur jo bhi nikle, seedhe shabdon mein samjhata hoon. Test tabhi likhta hoon jab usse ilaaj mein farq pade. Aap likha hua plan aur agli baar aane ki date lekar ghar jaate hain."
   reviews:
     count: "Google par {clinic} ke {reviewCount} reviews"
   visit:
     title: "{physician} ko dikhayein"
+    find: "Clinic ka raasta"
+
+gynaecologist:
+  meta:
+    title: "{gynaecologist.full} · {area}, {city} mein obstetrician aur gynaecologist"
+    description: "{gynaecologist.full} {area}, {city} mein ladkiyon aur mahilaon ko dekhti hain, shaadishuda hon ya nahi: periods, pregnancy, PCOS, contraception aur menopause ke liye. Is hafte ki timings, qualifications aur fees dekhein, aur appointment lein."
+  head:
+    years: "{years} saal ka experience"
+    degree: "{degree}, {college}"
+    attendant: "Mahila attendant"
+    deliveries: "Delivery: Saanvi Maternity Hospital"
+    fee: "Clinic par {fee}"
+    videoFee: "Video par {fee}"
+    morning: "Subah"
+    evening: "Shaam"
+    card: "Kuch bhi poochhiye."
+    picture: "Parde wali khidki ke paas doctor ki table: uspar nameplate, safed phoolon ka chhota guldasta, pregnancy ki date dekhne ka wheel, bachchedani ka porcelain model, dhadkan sunne ki machine, aur ek card jispar likha hai: Kuch bhi poochhiye."
+    week: "{gynaecologist} ki agle saat din ki timings"
+    hours: "{gynaecologist} ki timings"
+  care:
+    title: "{gynaecologist} se kin baaton ke liye *milein*"
+    list: "Milne ki wajah"
+  record:
+    title: "*Experience* aur qualifications"
+    since: "{year} se"
+    span: "{from}–{to}"
+    registered: "{council} mein registered"
+    number: "Registration no. {registration}"
+    check: "National Medical Commission ke register mein dekhein"
+    member: "Member"
+    wall: "Certificates"
+    frames:
+      mbbs: "MBBS"
+      ms: "MS Obs & Gynae"
+      gdm: "Pregnancy mein diabetes"
+      ficog: "Fellowship"
+      registration: "Medical council registration"
+    open: "{name} dekhein"
+  words:
+    title: "Jahan se kehna *aasaan* lage, wahin se shuru kijiye. Baaki tab, jab aap taiyaar hon."
+    note: "Aap pregnancy ke liye aa sakti hain, late hue period ke liye, ya aisi baat ke liye jo aapne kabhi kisi se kahi hi nahi. Pehle hum baith kar baat karte hain, aur mujhse kahi kisi baat ke liye safaai dene ki zaroorat nahi. Jaanch tabhi karti hoon jab zaroorat ho, jab aap haan kahein, aur hamesha mahila attendant ke saamne. Saath kaun baithega, yeh aap tay karti hain. Aapke jaane se pehle main likh kar deti hoon ki kya mila aur aage kya karna hai."
+  reviews:
+    count: "Google par {clinic} ke {reviewCount} reviews"
+  visit:
+    title: "{gynaecologist} ko dikhayein"
     find: "Clinic ka raasta"

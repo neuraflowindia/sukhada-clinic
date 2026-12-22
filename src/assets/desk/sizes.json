@@ -1,0 +1,19 @@
+{
+  "desk-room": [1400, 2100],
+  "desk-room-phone": [860],
+  "desk-light": [420],
+  "desk-plate": [280, 558],
+  "desk-meter": [180, 303],
+  "desk-pad": [220, 384],
+  "desk-stethoscope": [240, 422],
+  "gynaecologist-room": [1400, 2100],
+  "gynaecologist-room-phone": [860],
+  "gynaecologist-light": [420],
+  "gynaecologist-plate": [517, 784],
+  "gynaecologist-vase": [150, 225],
+  "gynaecologist-card": [276, 418],
+  "gynaecologist-wheel": [191, 290],
+  "gynaecologist-womb": [155, 235],
+  "gynaecologist-listener": [185, 280],
+  "gynaecologist-disc": [104, 157]
+}

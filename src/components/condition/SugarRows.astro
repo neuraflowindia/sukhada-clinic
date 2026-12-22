@@ -1,0 +1,64 @@
+---
+/* SugarRows — "Sugar in pregnancy": three printed rows in the BP chart's own form (NumberChart.astro holds the look), under
+   that chart in the same problem. For a woman who has been told her sugar is high: what is usual now, what is high, and
+   what to do when it is low. No field: the two limits are short enough to read at a glance.
+   Limits: SUGAR_PREGNANCY in data/women-bands.ts, the one place they are written. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { telHref } from '../../lib/switches.ts';
+import { SUGAR_PREGNANCY } from '../../data/women-bands.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+  /** the page's words: "condition:women" */
+  w: string;
+  /** the problem's own words: "condition:women.problems.pregnancyNumbers" */
+  own: string;
+}
+const { site, w, own } = Astro.props;
+const { fasting, after, low } = SUGAR_PREGNANCY;
+const t = (key: string, vars?: Record<string, string>) => site.t(`${w}.chart.${key}`, vars);
+const m = (key: string, vars?: Record<string, string>) => site.t(`${own}.measure.${key}`, vars);
+const num = site.practice.emergency.general;
+const CALL = '{call}';
+const call = site.t('actions.callEmergency', { emergency: num });
+const stop = site.lang === 'hi' ? '।' : '.';
+const heads = [m('fasting'), m('after')];
+const between = (below: number) => t('range', { a: String(low), b: String(below - 1) });
+const rows = [
+  { tone: 'ok', name: site.t(`${own}.chart.inRange`), cells: [between(fasting), between(after)], does: '' },
+  { tone: 'high', name: m('high'), cells: [t('from', { n: String(fasting) }), t('from', { n: String(after) })], does: m('highDo') },
+  { tone: 'low', name: m('low'), cells: [t('under', { n: String(low) }), t('under', { n: String(low) })], does: m('lowDo', { call: CALL }) },
+];
+---
+<div class="nc nc--two" role="group" aria-labelledby="nc-sugar2-t">
+  <div class="nc-chart">
+    <h4 class="nc-title" id="nc-sugar2-t">{m('title')}</h4>
+    <div class="nc-paper">
+      <div class="nc-heads" aria-hidden="true">{heads.map((h) => <span class="nc-head"><span>{h}</span><small>mg/dL</small></span>)}</div>
+      <table role="table" aria-labelledby="nc-sugar2-t">
+        <thead class="va-sr"><tr role="row"><td></td>{heads.map((h) => <th role="columnheader" scope="col">{h} mg/dL</th>)}<td></td></tr></thead>
+        <tbody role="rowgroup">
+          {rows.map((r) => (
+            <tr role="row" class="nc-row" data-tone={r.tone}>
+              <th role="rowheader" scope="row" class="nc-name">{r.name}</th>
+              {r.cells.map((c) => <td role="cell" class="nc-num">{c}</td>)}
+              {r.does && <td role="cell" class="nc-do">{r.does.split(CALL).map((part, i) => <>{i > 0 && <a class="pc-call nc-call" href={telHref(site, num)}><Icon name="phone" size="sm" />{call}</a>}{i > 0 && <i class="nc-stop">{stop}</i>}{part}</>)}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .nc--two { --nc-cols: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 721px) {
+    .nc.nc--two { --nc-name: clamp(132px, 14vw, 200px); grid-template-columns: minmax(0, 1fr); }
+    .nc--two .nc-chart { grid-area: auto; }
+    .nc--two .nc-row { padding-block: 12px 13px; }
+    .nc--two .nc-num { font-size: var(--fs-body); }
+    .nc--two .nc-do { font-size: var(--fs-ui); margin-top: 3px; }
+  }
+</style>

@@ -41,10 +41,11 @@
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { bookControl, homeKeys, shownRoles, videoTagShown } from '../../lib/switches.ts';
-import { formatRupees } from '../../lib/i18n.ts';
+import { formatRupees, stripKey } from '../../lib/i18n.ts';
 import { india } from '../../lib/clock.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import Link from '../ui/Link.astro';
 import Plate from '../art/Plate.astro';
 import LivingGround from '../parts/LivingGround.astro';
 
@@ -135,6 +136,7 @@ const docs = roles.map(doctor);
         </article>
       ))}
     </div>
+    {docs.length > 1 && <p class="dc-which"><Link href={`${site.routes.path('doctors', site.lang)}#wd-title`} label={stripKey(site.t('practice:which.title'))} solo /></p>}
   </div>
 </section>
 
@@ -180,6 +182,10 @@ const docs = roles.map(doctor);
     1px 4px 8px -2px rgb(0 0 0 / 0.4), 4px 20px 32px -12px rgb(0 0 0 / 0.5), 12px 52px 80px -28px rgb(0 0 0 / 0.55); }
   @supports (corner-shape: squircle) { .dc-card, .dc-card::before { corner-shape: squircle; border-radius: calc(var(--r-xl) * 1.6); } }
 
+  /* not sure which of the two: the page that says who helps with what */
+  .dc-which { margin: 40px 0 0; text-align: center; }
+  @media (max-width: 720px) { .dc-which { margin-top: 24px; } }
+
   /* laptops: side by side on one shared set of rows (head, what they see, quote, fee, Book), so both cards' lines stand level */
   @media (min-width: 1100px) {
     .dc-cards { grid-template-columns: repeat(2, minmax(0, 660px)); column-gap: 40px; row-gap: 0; }
@@ -224,6 +230,8 @@ const docs = roles.map(doctor);
   .dc-name a { color: inherit; text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-position: 0 100%;
     background-repeat: no-repeat; transition: background-size var(--dur-3) var(--ease-out); }
   @media (hover: hover) { .dc-name a:hover { background-size: 100% 1px; } }
+  /* a finger's width around the name (Home's cards, phones) */
+  @media (pointer: coarse) { .dc-name a { position: relative; } .dc-name a::after { content: ''; position: absolute; inset: -10px 0; } }
   .dc-role { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
 
   /* 2: the quiet line in its two parts, and the seal (the one badge) */

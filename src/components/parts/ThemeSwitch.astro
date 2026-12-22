@@ -3,7 +3,8 @@
    It also carries the one look the bar's three switches share (.sf-sw: language, sun | moon, A | A+):
      a recessed pill 40 px high, parts 44 px wide (44 × 44 to tap), and one raised paper face under the chosen part.
      The face glides to the other part when the choice changes (240 ms, transform only); --at is the chosen part's place.
-     .sf-one is the same switch folded to one 44 px button for the narrower bars: recessed while off, raised while on.
+     .sf-one is the same switch folded to one 44 px button for phones and the narrower bars: recessed while off, raised while
+     on. Its picture is the look a press brings: the moon by day, the sun by night; its name stays "Night", on or off.
    Which of the two shows at which width is decided in one place, SiteHeader.astro (--sf-pill, --sf-one).
    The look opens by the visitor's own clock (Night 19:00–06:00, Day otherwise), decided before first paint in
    layouts/Base.astro; a visitor's own choice is remembered on their device (site.theme) and wins over the clock.
@@ -40,7 +41,7 @@ const items = [
     </div>
     {fold && (
       <button class="sf-one sf-one--theme js-only" type="button" role="switch" aria-checked="false" aria-label={t('theme.night')} title={t('theme.night')} data-theme-toggle>
-        <Icon name="moon" size="sm" />
+        <Icon name="moon" size="sm" class="sf-one-moon" /><Icon name="sun" size="sm" class="sf-one-sun" />
       </button>
     )}
   </>
@@ -73,6 +74,8 @@ const items = [
   .sf-one::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--sw-face); box-shadow: var(--sw-raised); opacity: 0; transition: opacity 180ms var(--ease-out); }
   .sf-one::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; }
   .sf-one > * { position: relative; z-index: 1; }
+  :root:not([data-theme="night"]) .sf-one-sun, [data-theme="night"] .sf-one-moon { display: none; }
+  .sf-one:active { transform: scale(0.97); }
   .sf-one[aria-checked="true"] { color: var(--vein); }
   .sf-one[aria-checked="true"]::before { opacity: 1; }
   html[data-motion="reduce"] :is(.sf-sw-face, .sf-one::before) { transition: none; }

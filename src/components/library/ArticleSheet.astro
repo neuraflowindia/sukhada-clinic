@@ -1,0 +1,122 @@
+---
+/* ArticleSheet — the sheet from the doctor's desk (chunk 13 plan §4.3): one long piece of paper that carries "In short", the
+   text, and the end; the doctor's notes are slips of their pad lying over its right edge, each once and beside its own
+   paragraph, and the article's one figure lies across it.
+
+   Layers, from below: the paper (1), the column beside it (1), the words and the slips (2), the figure and the two end
+   papers (3). The paper is one layer behind every row, so it runs on under the figure.
+   From 1,100 px the sheet leaves its right third free: there stands the column with the article's headings and the way to
+   book (ArticleContents), and the text runs round the slips. Below that everything is one column and a slip follows its
+   paragraph.
+
+   The figure's component is found by its name in articles.yaml; while its file is missing the article simply has none. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { linesOf, partsOf, type Article } from '../../lib/articles.ts';
+import ArticleContents from './ArticleContents.astro';
+import ArticleEnd from './ArticleEnd.astro';
+import DoctorNote from './DoctorNote.astro';
+import Pieces from './Pieces.astro';
+
+interface Props {
+  site: SiteState;
+  article: Article;
+}
+const { site, article } = Astro.props;
+const parts = partsOf(site, article.slug);
+const FIGURES: Record<Article['figure'], string> = {
+  fastingDay: 'FigureFastingDay', dengueDays: 'FigureDengueDays', vaccineCard: 'FigureVaccineCard',
+  ironPlate: 'FigureIronPlate', periodKit: 'FigurePeriodKit', sayings: 'FigureSayings',
+};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any .astro component
+type AnyComponent = (props: any) => any;
+const files = import.meta.glob<{ default: AnyComponent }>('./Figure*.astro');
+const Figure = (await files[`./${FIGURES[article.figure]}.astro`]?.())?.default;
+---
+<div class="ls">
+  <span class="ls-paper" aria-hidden="true"></span>
+  <div class="ls-body">
+    <ArticleContents site={site} article={article} />
+    <section class="ls-short" aria-labelledby="ls-short">
+      <h2 class="t-h2" id="ls-short">{site.t('library:article.short')}</h2>
+      <ul role="list">{linesOf(site, article.slug, 'short').map((key) => <li>{site.t(key)}</li>)}</ul>
+    </section>
+    {parts.map((p) =>
+      p.kind === 'figure'
+        ? Figure && <div class="ls-board" id={p.titled ? p.section : undefined} data-board><Figure site={site} slug={article.slug} /></div>
+        : (
+          <div class="ls-words">
+            <Pieces site={site} pieces={p.before} />
+            {p.note && (
+              <div class:list={['ls-beside', !p.beside.length && 'ls-beside--alone']}>
+                <DoctorNote site={site} role={article.author} text={p.note} class="ls-note" />
+                <Pieces site={site} pieces={p.beside} />
+              </div>
+            )}
+            <Pieces site={site} pieces={p.after} />
+          </div>
+        ),
+    )}
+  </div>
+  <ArticleEnd site={site} article={article} />
+</div>
+
+<style is:global>
+  .ls { --in: 20px; position: relative; isolation: isolate; }
+  .ls-paper { position: absolute; z-index: 1; inset: 0; border-radius: 28px 28px 0 0;
+    background: var(--grain) 0 0 / var(--grain-size), linear-gradient(176deg, #FFFDF8 0%, #FBF6EC 46%, #F8F1E4 100%); box-shadow: 0 -10px 30px -14px rgb(30 43 82 / 0.22), 0 -1px 0 rgb(255 255 255 / 0.9); }
+  [data-theme="night"] .ls-paper { background: var(--grain) 0 0 / var(--grain-size), linear-gradient(176deg, #1E2546 0%, #1C2343 46%, #1A2040 100%); box-shadow: 0 -10px 30px -14px rgb(0 0 0 / 0.6), 0 -1px 0 rgb(201 214 245 / 0.14); }
+
+  .ls-words, .ls-short { position: relative; z-index: 2; }
+  .ls-words { padding-inline: var(--in); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); }
+  .ls-words:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva); }
+  .ls-words :is(p, ul) { margin: 0.9em 0 0; }
+  .ls-words p { text-wrap: pretty; }
+  .ls-words .ls-title { margin-top: 36px; scroll-margin-top: 96px; }
+  .ls-words .ls-title + p { margin-top: 0.5em; }
+  .ls :is(.ls-words, .ls-short) ul { padding: 0; list-style: none; display: grid; }
+  .ls-words ul { gap: 0.42em; }
+  .ls :is(.ls-words, .ls-short) li { position: relative; padding-left: 1.25em; text-wrap: pretty; }
+  .ls :is(.ls-words, .ls-short) li::before { content: ''; position: absolute; left: 0.16em; top: calc(0.5lh - 0.2em); width: 0.4em; height: 0.4em; border-radius: 50%; background: var(--bead); }
+
+  /* In short: the answer, on a wash of the doctor's colour */
+  .ls-short { padding: 22px var(--in) 24px; border-radius: 28px 28px 0 0; color: var(--ink); background: linear-gradient(178deg, var(--wash-a) 0%, var(--wash-b) 82%, transparent 100%); }
+  .ls-short ul { margin: 10px 0 0; gap: 0.5em; font-size: var(--fs-lead); line-height: 1.45; font-weight: 500; }
+  .ls-short ul:lang(hi):not(:lang(hi-Latn)) { line-height: 1.66; }
+
+  /* the one marked line: a pen drawn over it by hand, there from the first frame */
+  .ls-words mark { color: inherit; margin-inline: -0.2em; padding: 0.06em 0.28em 0.1em 0.24em; border-radius: 0.7em 0.25em 0.8em 0.3em / 0.5em 0.3em 0.45em 0.35em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background: linear-gradient(94deg, color-mix(in srgb, var(--pen) 45%, transparent) 0%, var(--pen) 2.5%, color-mix(in srgb, var(--pen) 78%, transparent) 46%, var(--pen) 94%, color-mix(in srgb, var(--pen) 30%, transparent) 100%); }
+
+  /* phones and tablets: the slip follows its paragraph */
+  .ls-beside { display: flex; flex-direction: column; }
+  .ls-beside .ls-note { order: 1; margin: 26px 0 10px; }
+  .ls-board { position: relative; z-index: 3; margin-block: 40px 34px; scroll-margin-top: 24px; }
+  .ls-short + .ls-words > .ls-title:first-child { margin-top: 24px; }
+
+  @media (max-width: 720px) { .ls { margin-inline: calc(-1 * var(--side)); } @media (max-width: 389px) { .ls { --in: 16px; } } }
+  @media (min-width: 721px) {
+    .ls { --in: clamp(40px, 6.4vw, 72px); }
+    .ls-paper { border-radius: 14px 14px 10px 10px;
+      box-shadow: inset 0 1px 0 #fff, 2px 2px 0 -0.5px #EFE6D7, 4px 4px 0 -1px #F6EFE3, 6px 6px 0 -1.5px #E6DBC9, 7px 8px 3px -1px rgb(30 43 82 / 0.16), var(--sh-3); }
+    [data-theme="night"] .ls-paper { box-shadow: inset 0 1px 0 rgb(201 214 245 / 0.16), 2px 2px 0 -0.5px #171D3A, 4px 4px 0 -1px #212949, 6px 6px 0 -1.5px #151A34, 7px 8px 3px -1px rgb(0 0 0 / 0.5), var(--sh-3); }
+    .ls-short { padding: 30px var(--in) 34px; border-radius: 14px 14px 0 0; }
+    .ls-short ul { margin-top: 14px; }
+    .ls-words .ls-title { margin-top: 52px; }
+    .ls-beside .ls-note { margin: 30px 0 12px; }
+    .ls-board { margin-block: 56px; }
+  }
+  @media (min-width: 1100px) {
+    .ls { /* narrower between 1,100 and 1,178 px, so that the column keeps its room */ --sheet: min(752px, calc(100vw - 426px)); --in: 56px; --over: 44px; --slip: 304px; }
+    .ls-paper { right: auto; width: var(--sheet); }
+    .ls-body { position: relative; }
+    .ls :is(.ls-short, .ls-words) { width: var(--sheet); }
+    .ls-words .ls-title { scroll-margin-top: 20px; clear: right; }
+    .ls-board { clear: both; }
+    .ls-words::after { content: ''; display: block; clear: right; }
+    /* the slip hangs over the sheet's edge and the text runs round it: lists too, so nothing here makes a box of its own */
+    .ls-beside { display: block; }
+    .ls .ls-words ul { display: block; } .ls .ls-words li + li { margin-top: 0.42em; }
+    .ls-beside:not(.ls-beside--alone) .ls-note { float: right; width: var(--slip); margin: 26px calc(-1 * (var(--in) + var(--over))) 16px 30px; }
+  }
+  @media (min-width: 1600px) { .ls { --sheet: 824px; --in: 72px; --over: 64px; --slip: 348px; } }
+</style>

@@ -1,0 +1,10 @@
+---
+/* T7 The questions page, Hindi (why its own route file: src/lib/open-page.ts). */
+import { openPage } from '../../lib/open-page.ts';
+import Questions from '../../templates/Questions.astro';
+import NotFound from '../../templates/NotFound.astro';
+
+const { site, response, reason } = await openPage(Astro);
+if (response) return response;
+---
+{reason ? <NotFound site={site} reason={reason} /> : <Questions site={site} />}

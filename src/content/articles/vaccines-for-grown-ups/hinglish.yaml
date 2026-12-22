@@ -1,0 +1,68 @@
+# Health library: "Vaccines for grown-ups", Hinglish: the same keys as en.yaml (text only), written as the doctor would say
+# it. Placeholders and the *key word* marker as in English.
+
+meta:
+  title: "Badon ke liye vaccine: kaunsi, kise, kab · {physician.full}"
+  description: "Flu, pneumonia, tetanus, shingles aur doosri: umar aur bimaari ke hisaab se kaunsi vaccine, aur kitni baar. {physician.full}, {clinic}, {city}."
+
+title: "*Badon* ke liye vaccine"
+card: "Kaunsi, aur kitni baar"
+
+short:
+  s1: "Har bade ko: flu ki vaccine har saal, aur tetanus ka booster har 10 saal mein."
+  s2: "50 ki umar se pneumonia aur shingles bhi. Diabetes ho, ya dil, phephde ya kidney ki bimaari, toh pehle hi poochhein."
+  s3: "Vaccine card kho gaya? Phir bhi aayein. Hum aaj se shuru karte hain."
+
+sections:
+  why:
+    title: "Badon ko vaccine kyun chahiye"
+    p1: "Bachpan ki kuch vaccine ka asar samay ke saath kam ho jaata hai. Aur pneumonia ya shingles jaisi bimaari umar ke saath zyada pareshaan karti hai."
+    p2: "Koi vaccine yeh vaada nahi karti ki aap kabhi bimaar nahi padenge. Usse bimaari ke bigadne ka darr kam hota hai: hospital mein bharti hona, aur uske baad mahinon ki kamzori."
+    p3: "Diabetes mein yeh baat aur bhi zaroori hai. *Infection sugar badhata hai, aur badhi hui sugar mein infection der se jaata hai.*"
+  begin:
+    title: "Main kahan se shuru karunga"
+    p1: "Flu aur pneumonia se. Umar 50 paar hai, ya diabetes hai, ya dil ya phephde kamzor hain, toh pehle yeh do lagwayein."
+    p2: "Flu ka virus badalta rehta hai, isliye pichhle saal ki vaccine is saal kaafi nahi. North India ke liye mahine par experts ki raay alag-alag hai: baarish se pehle, ya sardi se pehle. Woh time nikal gaya ho, toh ab lagwa lein."
+    p3: "Badon ko inmein se lagbhag sabke paise khud dene hote hain, aur kuch mehngi hain. Pehle humse daam poochh lein. Ek-ek, do-do karke bhi lag sakti hain, sabse zaroori pehle."
+  card:
+    title: "Aapka *vaccine* card"
+    p1: "“Mujhse poochhein” ka matlab hai ki jawab aapki umar, doosri bimaariyon aur pehle lagi vaccine ke hisaab se hoga. Purana card ya bill ho toh laayein. Phone mein photo bhi chalegi."
+  family:
+    title: "Betiyan, bete aur hone wali maa"
+    p1: "HPV vaccine bachchedani ke munh ke cancer se bachati hai, aur jitni jaldi lage utna achha asar karti hai. 14 saal ki ladkiyon ko sarkari health centre par yeh free lagti hai."
+    p2: "26 saal tak bhi lagwana theek hai. 27 se 45 ke beech pehle baat kar lein. Ladke bhi lagwa sakte hain."
+    p3: "Har pregnancy mein tetanus aur kaali khaansi ki ek vaccine naye janme bachche ko bhi bachati hai. Sahi hafta {gynaecologist} bata dengi."
+  journey:
+    title: "Hajj, Umrah, aur dengue ki nayi vaccine"
+    p1: "Hajj aur Umrah ke liye meningitis ki vaccine zaroori hai, safar se kam se kam 10 din pehle. Ek mahina pehle aa jaayein, toh flu ki vaccine ka time bhi mil jaayega."
+    p2: "July 2026 mein India ne dengue ki ek vaccine manzoor ki, 4 se 60 saal ke liye: 2 dose, 3 mahine ke farq par. Pregnancy mein ya immunity kamzor ho, toh yeh nahi lagti. Badon ke liye salaah abhi pakki nahi hui hai, isliye paise dene se pehle mujhse poochh lein."
+  wait:
+    title: "Kab rukna chahiye"
+    p1: "Halka zukaam ho, toh vaccine taalne ki zaroorat nahi. Tez bukhaar ho, toh rukein. Utar jaaye, tab aayein."
+    p2: "Pehle bata dein agar aap pregnant hain, immunity kamzor hai, ya kabhi kisi vaccine se bura reaction hua tha. Tab kuch vaccine ke liye rukna padta hai."
+    p3: "Ek-do din baanh mein dard, thakaan ya halka bukhaar aam baat hai. Lagwane ke baad aadha ghanta hamare yahan baithein. Asli allergy lagbhag hamesha jaldi hi dikh jaati hai."
+
+figure:
+  who: "Kise chahiye"
+  age: "Umar"
+  diabetes: "Diabetes mein"
+  heart: "Dil ya phephde kamzor"
+  pregnancy: "Pregnancy mein"
+  often: "Kitni baar"
+  flu: { name: "Flu", age: "Har bade ko", diabetes: "Haan", heart: "Haan", pregnancy: "Haan", often: "Har saal" }
+  pneumonia: { name: "Pneumonia (PCV20)", age: "50 se", diabetes: "18 se", heart: "18 se", pregnancy: "Mujhse poochhein", often: "Ek baar" }
+  tetanus: { name: "Tetanus (Tdap ya Td)", age: "Har bade ko", diabetes: "Haan", heart: "Haan", pregnancy: "Har baar, hafta 27 se 36", often: "Har 10 saal" }
+  shingles: { name: "Shingles", age: "50 se", diabetes: "50 se kam, toh mujhse poochhein", heart: "50 se kam, toh mujhse poochhein", pregnancy: "Nahi", often: "2 dose, 2 se 6 mahine ke farq par" }
+  hepatitisB: { name: "Hepatitis B", age: "Jisne yeh vaccine kabhi na li ho", diabetes: "Haan", heart: "Haan", pregnancy: "Lag sakti hai", often: "6 mahine mein 3 dose" }
+  typhoid: { name: "Typhoid", age: "18 se 45, aur 50 se", diabetes: "Haan", heart: "Haan", pregnancy: "Nahi", often: "Ek baar" }
+  hpv: { name: "HPV", age: "26 tak; 27 se 45, mujhse poochhein", diabetes: "Umar ke hisaab se", heart: "Umar ke hisaab se", pregnancy: "Nahi, delivery ke baad", often: "6 mahine mein 3 dose; 15 se kam umar mein 2" }
+
+come:
+  c1: "Jab umar 50 ho jaaye, ya diabetes, dil, phephde ya kidney ki bimaari pehli baar pata chale."
+  c2: "Flu ke liye saal mein ek baar, aur Hajj, Umrah ya lambe safar se ek mahina pehle."
+  c3: "Gehri ya gandi chot lagne par usi din, agar tetanus ki pichhli vaccine ko 5 saal se zyada ho gaye, ya yaad na ho. Hum band hon, toh hospital mein lag jaati hai."
+
+now:
+  n1: "Vaccine ke thodi der baad saans lene mein takleef, chehre ya gale par soojan, ya behoshi: {emergency} ya {ambulance} par call karein."
+  n2: "Kutte, billi ya bandar ne kaata ya kharoncha ho: 15 minute tak behte paani aur sabun se dhoyein. Phir din ho ya raat, turant hospital jaayein, rabies ki vaccine ke liye."
+  n3: "Flu ya khaansi mein baithe-baithe saans phoole, hoth neele padein ya behki-behki baatein hon: turant hospital jaayein."

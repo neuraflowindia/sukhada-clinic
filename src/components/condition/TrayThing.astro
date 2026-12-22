@@ -1,0 +1,31 @@
+---
+/* TrayThing — one thing on a doctor's tray: its picture with the shadow it casts, what is drawn live over it (the slot), and,
+   where its problem is on this page, a link to it. A problem switched off leaves the thing a picture. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import { sizes, type Box } from './tray.ts';
+
+interface Props {
+  /** the class it is styled and timed by: cnh-thing--<name> */
+  name: string;
+  /** its picture's key in src/assets/tray */
+  picture: string;
+  box: Box;
+  at: (b: Box) => string;
+  /** the box a finger or pointer meets: the thing itself, without its shadow */
+  hit: Box;
+  to?: string;
+  label: string;
+  /** the largest thing is asked for first */
+  main?: boolean;
+}
+const { name, picture, box, at, hit, to, label, main = false } = Astro.props;
+const pic = pictureSet('tray', picture);
+---
+<span class={`cnh-thing cnh-thing--${name}`}>
+  <picture style={at(box)}>
+    <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes(box.w)} />
+    <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes(box.w)} width={pic.w} height={pic.h} alt="" fetchpriority={main ? 'high' : undefined} decoding="async" />
+  </picture>
+  <slot />
+  {to && <a class="cnh-hit" href={to} aria-label={label} style={at(hit)}></a>}
+</span>

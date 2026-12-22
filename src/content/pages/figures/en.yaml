@@ -1,0 +1,22 @@
+# The few words that the gynaecologist's three figures add to the ones in her articles: names of the things a reader presses,
+# and what the board answers. Read with site.t('figures:iron.chai'). Everything else on a board is in its article
+# (src/content/articles/<slug>/, group `figure`).
+
+iron:
+  # the two choices, and what comes of them (in words, never a number)
+  chai: "Your chai"
+  chaiWith: "With the meal"
+  chaiLater: "An hour later"
+  hour: "1 hour"
+  nimbu: "Squeeze lemon over the food"
+  low: "Little iron gets in"
+  more: "More iron gets in"
+  most: "Most iron gets in"
+  # paper tags on the plate (12 characters at most)
+  onPlate: { saag: "Saag", rajma: "Rajma", roti: "Ragi roti", til: "Til" }
+
+kit:
+  # the count under the pouch, what to do with the circles, and the line when everything is in
+  packed: "{n} of 7 packed"
+  tick: "Tick what you have packed"
+  allPacked: "All packed. Put it in your school bag."

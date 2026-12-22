@@ -19,6 +19,8 @@
             about the line where it meets the screen's lower edge) to its full height as the join moves from the
             bottom of the screen to its middle. CSS scroll-driven animation where the browser has it; nothing where it
             does not; nothing under reduced motion. Only transform moves, so it costs no layout or paint.
+     close  before a page's closing contact card (questions, the policy pages): the empty room above and under the join is
+            halved, 0.66 of the section padding before it and 0.36 (`--section-near`) after it
      class  extra classes
 
    Geometry: the seam is (drop + 16 px) tall and pulls itself up by that much, so it lies over the bottom padding of
@@ -33,12 +35,13 @@ interface Props {
   to: 'porcelain' | 'sky' | 'blush' | 'sage' | 'deep' | 'footer';
   shape?: 'arc' | 'sweep' | 'sweep-left' | 'dip' | 'slide';
   lift?: boolean;
+  close?: boolean;
   class?: string;
 }
-const { to, shape = 'arc', lift = false, class: extra } = Astro.props;
+const { to, shape = 'arc', lift = false, close = false, class: extra } = Astro.props;
 const lifts = lift && (shape === 'arc' || shape === 'sweep' || shape === 'sweep-left');
 ---
-<div class:list={['va-seam', `va-seam--${to}`, `va-seam--${shape}`, lifts && 'va-seam--lift', extra]} aria-hidden="true" data-seam={shape}>
+<div class:list={['va-seam', `va-seam--${to}`, `va-seam--${shape}`, lifts && 'va-seam--lift', close && 'va-seam--close', extra]} aria-hidden="true" data-seam={shape}>
   <div class="va-seam-clip"><div class="va-seam-sheet"></div>{shape === 'dip' && <div class="va-seam-cast"></div>}</div>
 </div>
 
@@ -52,6 +55,9 @@ const lifts = lift && (shape === 'arc' || shape === 'sweep' || shape === 'sweep-
     --seam-cast: 0 10px 18px -10px rgb(30 43 82 / 0.20), 0 1px 0 rgb(30 43 82 / 0.05);
     --seam-depth: inset 0 14px 18px -12px rgb(30 43 82 / 0.26), inset 0 1px 0 rgb(30 43 82 / 0.06); }
   @media (min-width: 721px) { .va-seam { --drop: 48px; } }
+  :root { --section-near: calc(var(--section-pad) * 0.36); }
+  main .va-section:has(+ .va-seam--close) { padding-bottom: calc(var(--section-pad) * 0.66); }
+  main .va-seam--close + .va-section.va-band { padding-top: var(--section-near); }
   .va-seam--sky { --seam-ground: var(--ground-sky); }
   .va-seam--blush { --seam-ground: var(--ground-blush); }
   .va-seam--sage { --seam-ground: var(--ground-sage); }

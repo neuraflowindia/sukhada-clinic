@@ -1,0 +1,17 @@
+---
+/* Pieces — a row of an article's titles, paragraphs and lists on the sheet (lib/articles.ts, `Piece`). A sentence between
+   *asterisks* is the doctor's marked line. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Piece } from '../../lib/articles.ts';
+
+interface Props {
+  site: SiteState;
+  pieces: Piece[];
+}
+const { site, pieces } = Astro.props;
+---
+{pieces.map((p) =>
+  p.kind === 'title' ? <h2 class="t-h2 ls-title" id={p.id}>{site.t(p.key)}</h2>
+  : p.kind === 'text' ? <p>{site.rich(p.key).map((x) => (x.key ? <mark>{x.text}</mark> : x.text))}</p>
+  : <ul role="list">{p.keys.map((key) => <li>{site.rich(key).map((x) => (x.key ? <mark>{x.text}</mark> : x.text))}</li>)}</ul>,
+)}

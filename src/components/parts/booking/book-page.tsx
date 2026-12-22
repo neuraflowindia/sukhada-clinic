@@ -1,7 +1,7 @@
 /* book-page.tsx — the same booking as the panel, on a page of its own: /book (templates/Book.astro) and, once booked,
    /book/confirmed. Reached by a shared link, a message, or a browser that did not load the panel.
-   The address decides the doctor (?doctor=physician|gynaecologist) and for whom (&for=other). A Book button on this page
-   (the header's) leads to the steps instead of loading the page again. */
+   The address decides the doctor (?doctor=physician|gynaecologist), for whom (&for=other) and the check-up named in the
+   note (&checkup=diabetes). A Book button on this page (the header's) leads to the steps instead of loading the page again. */
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useReducer, useRef } from 'preact/hooks';
 import { visit } from '../../../lib/booking/engine.ts';
@@ -52,11 +52,13 @@ if (card && source) {
   const q = new URLSearchParams(location.search);
   const begin = (): void => {
     history.replaceState({ ...(history.state as object | null), bk: 0 }, '');
-    f.start(roleOf(q), q.get('for') === 'other');
+    f.start(roleOf(q), q.get('for') === 'other', q.get('checkup'));
   };
   const onConfirmed = (): boolean => location.pathname === data.paths.confirmed;
   /* /book/confirmed without a visit in this tab keeps the words the server wrote: the way to My booking */
   if (!onConfirmed() || visit.read()) {
+    /* the same doctor and check-up in the other language */
+    document.querySelectorAll<HTMLAnchorElement>('a[hreflang]').forEach((a) => { a.search = location.search; });
     begin();
     if (onConfirmed()) void f.seeBooked();
     card.textContent = '';
@@ -73,7 +75,7 @@ if (card && source) {
       if (to.pathname !== data.paths.book || onConfirmed()) return;
       e.preventDefault();
       const role = roleOf(to.searchParams) ?? (a.dataset.book === 'physician' || a.dataset.book === 'gynaecologist' ? a.dataset.book : null);
-      if (role && role !== f.role && f.step !== 'booked') { history.replaceState({ ...(history.state as object | null), bk: 0 }, ''); f.start(role, false); }
+      if (role && role !== f.role && f.step !== 'booked') { history.replaceState({ ...(history.state as object | null), bk: 0 }, ''); f.start(role, false, to.searchParams.get('checkup')); }
       toSteps();
       card.querySelector<HTMLElement>('.bk-title')?.focus({ preventScroll: true });
     });

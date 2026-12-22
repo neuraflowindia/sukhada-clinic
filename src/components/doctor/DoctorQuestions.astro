@@ -9,12 +9,14 @@ interface Props {
   site: SiteState;
   role: Role;
   w: string;
+  ground?: 'sage' | 'porcelain' | 'blush';
 }
-const { site, role } = Astro.props;
-/** in order, the first one open; a doctor joins this list together with the words of the page */
-const IDS: Partial<Record<Role, string[]>> = {
+const { site, role, ground = 'sage' } = Astro.props;
+/** in order, the first one open */
+const IDS: Record<Role, string[]> = {
   physician: ['first-diabetes-visit', 'home-visit', 'tests', 'heart-specialist', 'medical-certificate', 'walk-in'],
+  gynaecologist: ['first-gyn-visit', 'unmarried', 'private', 'teenage-daughter', 'deliveries', 'sex-of-baby'],
 };
-const ids = IDS[role] ?? [];
+const ids = IDS[role];
 ---
-{ids.length > 0 && <QuestionsSection site={site} ids={ids} ground="sage" />}
+{ids.length > 0 && <QuestionsSection site={site} ids={ids} ground={ground} />}

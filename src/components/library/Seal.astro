@@ -1,0 +1,59 @@
+---
+/* Seal — a stamp pressed onto paper with one word on it ("Partly true", "From 50"). It always prints its word, so its
+   colour or its sign never carries an answer alone. It is a verdict, not a button: it has no hover and no pointer.
+   Props:
+     word   the word on it
+     tone   'indigo' (default) inked full · 'pale' the same in a light tint with indigo words, for "it depends" ·
+            'sage' · 'honey' · 'slate' (true, partly true, not true; no red: nobody did anything wrong)
+     mark   optional sign before the word: 'check' · 'half' (a half-filled circle) · 'cross'
+     size   'md' (default) | 'lg'
+     turn   degrees it is turned, as a hand stamps it (default -3)
+     as     the element (default 'span'; 'h3' where it heads a tray)
+   seal.ts presses seals down again (scale 1.18 to 1, 200 ms, 30 ms apart): pressSeals(elements). */
+interface Props {
+  word: string;
+  tone?: 'indigo' | 'pale' | 'sage' | 'honey' | 'slate';
+  mark?: 'check' | 'half' | 'cross';
+  size?: 'md' | 'lg';
+  turn?: number;
+  as?: 'span' | 'h3' | 'strong';
+  class?: string;
+  [attr: string]: unknown;
+}
+const { word, tone = 'indigo', mark, size = 'md', turn = -3, as: Tag = 'span', class: cls, ...rest } = Astro.props;
+---
+<Tag class:list={['seal', `seal--${tone}`, size === 'lg' && 'seal--lg', cls]} style={`--turn:${turn}deg`} data-seal {...rest}>
+  {mark && (
+    <svg class="seal-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      {mark === 'half' ? (
+        <><circle cx="10" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="2.4" /><path d="M10 2.6a7.4 7.4 0 0 1 0 14.8z" fill="currentColor" /></>
+      ) : (
+        <path d={mark === 'check' ? 'M3.6 10.8l4.3 4.3 8.6-9.6' : 'M4.8 4.8l10.4 10.4M15.2 4.8L4.8 15.2'} fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+      )}
+    </svg>
+  )}<span class="seal-word">{word}</span></Tag>
+
+<style is:global>
+  .seal { --seal-a: #35497F; --seal-b: #273868; --seal-ink: #FFFFFF; --seal-edge: rgb(13 21 38 / 0.42);
+    position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.42em; min-height: 36px; margin: 0; padding: 5px 15px 6px;
+    font-family: var(--font-text); font-size: var(--fs-label); font-weight: 650; line-height: 1.2; letter-spacing: var(--tracking-label); text-align: center; color: var(--seal-ink); transform: rotate(var(--turn, -3deg)); }
+  .seal--pale { --seal-a: #E9EDF8; --seal-b: #D6DEF1; --seal-ink: #23335F; --seal-edge: rgb(43 61 112 / 0.34); }
+  .seal--sage { --seal-a: #35684F; --seal-b: #234F3A; }
+  .seal--honey { --seal-a: #7E5C12; --seal-b: #5F4408; }
+  .seal--slate { --seal-a: #5B5878; --seal-b: #443F60; }
+  [data-theme="night"] .seal { --seal-a: #B9C8F0; --seal-b: #96ABE2; --seal-ink: #0F1830; --seal-edge: rgb(0 0 0 / 0.6); }
+  [data-theme="night"] .seal--pale { --seal-a: #38477A; --seal-b: #2C3966; --seal-ink: #EDF1FC; }
+  [data-theme="night"] .seal--sage { --seal-a: #A9DDC2; --seal-b: #86C4A4; --seal-ink: #0D2A1D; }
+  [data-theme="night"] .seal--honey { --seal-a: #F2D78E; --seal-b: #DDB85C; --seal-ink: #2D2106; }
+  [data-theme="night"] .seal--slate { --seal-a: #CFCBE4; --seal-b: #B1ACCF; --seal-ink: #1F1B35; }
+  /* the inked face, with the ring of the die pressed into it: it lies in the paper, so the shadow is only its rim */
+  .seal::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 10px; background: linear-gradient(168deg, var(--seal-a), var(--seal-b));
+    box-shadow: inset 0 0 0 3px var(--seal-b), inset 0 0 0 4px color-mix(in srgb, var(--seal-ink) 46%, transparent), inset 0 1.5px 2px 3px rgb(255 255 255 / 0.10), 0 0 0 0.5px var(--seal-edge), 0.25px 1px 1px rgb(13 21 38 / 0.26), 0.75px 3px 5px -2px rgb(13 21 38 / 0.32); }
+  .seal--pale::before { box-shadow: inset 0 0 0 3px var(--seal-b), inset 0 0 0 4px color-mix(in srgb, var(--seal-ink) 30%, transparent), 0 0 0 0.5px var(--seal-edge), 0.25px 1px 1px rgb(13 21 38 / 0.14); }
+  .seal-mark { flex: none; width: 1.02em; height: 1.02em; }
+  .seal-word { text-wrap: balance; }
+  .seal--lg { min-height: 44px; padding: 7px 20px 8px; font-size: var(--fs-ui); }
+  .seal--lg::before { border-radius: 12px; }
+  .seal:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: 1.4; }
+  .seal--lg:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-ui); }
+</style>

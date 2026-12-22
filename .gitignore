@@ -6,3 +6,6 @@ node_modules/
 # Pictures and their manifest, made from src/assets/ by scripts/make-images.mjs before dev, build and check
 public/img/
 src/generated/
+# Left by the booking system's installer while it installs or goes back (appointment-system/tools/install)
+.appointment-install.lock
+.appointment-rollbacks/

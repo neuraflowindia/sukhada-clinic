@@ -1,0 +1,30 @@
+# The health library's own words, Hindi: the same keys as en.yaml (text only), as it is spoken in Lucknow.
+# Placeholders and the *key word* marker as in English.
+
+list:
+  meta:
+    title: "सेहत की जानकारी · {clinic}, {area}, {city}"
+    description: "डायबिटीज़ में व्रत और रोज़ा, डेंगू में प्लेटलेट, बड़ों के टीके, आयरन, पहला पीरियड, प्रेगनेंसी में खाना: हर बात उस डॉक्टर से, जो इसका इलाज करते हैं।"
+  title: "*सेहत* की जानकारी"
+  shelf: "{doctor} के लेख"
+  ask:
+    title: "यहाँ नहीं मिला? हमसे *पूछिए*"
+    questions: "लोगों के आम सवाल देखें"
+    whatsapp: "व्हाट्सऐप पर पूछें"
+
+article:
+  minutes: "{n} मिनट में पढ़ें"
+  short: "कम शब्दों में"
+  contents: "इस पेज पर"
+  come: "क्लिनिक आएँ"
+  share: "घर वालों को व्हाट्सऐप पर भेजें"
+  shareText: "{title}। {doctor}, {clinic}:"
+  more: "{doctor} के *और* लेख"
+  all: "सभी लेख"
+
+desk:
+  title: "{doctor} की *क़लम* से"
+
+figure:
+  fast: "व्रत या रोज़ा?"
+  day: "बुख़ार का कौन सा दिन है?"

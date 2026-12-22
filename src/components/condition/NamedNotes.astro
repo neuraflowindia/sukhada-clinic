@@ -1,6 +1,7 @@
 ---
 /* NamedNotes — four short notes round one picture (chunk 08 plan §4.3, §6 timeline T): what often sets a stomach off;
-   what a blood test can show behind tiredness. The picture stands in a pool of light; the notes lie round it like
+   what a blood test can show behind tiredness; on her page what PCOS looks like, what helps before a baby, what menopause
+   brings. The picture stands in a pool of light; the notes lie round it like
    labels on a doctor's desk. Phones: the picture, then the notes two by two. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Section } from '../../lib/condition.ts';
@@ -16,8 +17,10 @@ interface Props {
 const { site, section, w } = Astro.props;
 const own = `${w}.problems.${section.key}`;
 const pic = pictureSet('plates', section.picture);
-/* each note's icon, in the notes' order */
-const ICONS: Record<string, readonly IconName[]> = { stomach: ['meal', 'pill', 'tobacco', 'cup'], tiredness: ['drop', 'thyroid', 'cubes', 'pill'] };
+/* each note's icon, in the notes' order; a set has icons only where every one of them says what its note says (PCOS and
+   menopause: no small drawing says "weight" or "leaking urine") */
+const ICONS: Record<string, readonly IconName[]> = { stomach: ['meal', 'pill', 'tobacco', 'cup'], tiredness: ['drop', 'thyroid', 'cubes', 'pill'],
+  tryingForBaby: ['pill', 'calendar', 'tobacco', 'report'] };
 const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.notes.${n}`), icon: ICONS[section.key]?.[i] }));
 ---
 <div class="nn">

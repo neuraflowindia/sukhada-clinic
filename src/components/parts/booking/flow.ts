@@ -31,7 +31,8 @@ export interface Form {
 }
 export type FieldName = Exclude<keyof Form, 'who' | 'note'>;
 const BLANK: Form = { who: 'me', name: '', age: '', you: '', mobile: '', agree: false, email: '', note: '' };
-const FIELD_ORDER: FieldName[] = ['name', 'age', 'you', 'mobile', 'agree', 'email'];
+/** as they stand on the screen, from top to bottom */
+const FIELD_ORDER: FieldName[] = ['name', 'age', 'you', 'mobile', 'email', 'agree'];
 
 export interface CodeState { sentTo: string; resendAt: number; sendsLeft: number; error: string | null; busy: boolean; ready: boolean }
 
@@ -70,6 +71,8 @@ export class Flow {
   /** booked in this very moment (the stamp lands), not opened again later */
   fresh = false;
   sentTo: string | null = null;
+  /** what was typed is still here, so it is known whether an email was given (not after the page was opened again) */
+  told = false;
   /** a visit booked in this tab in the last half hour */
   have = false;
   /** the "leave without booking?" question */
@@ -84,6 +87,9 @@ export class Flow {
   private startedAt = 0;
   /** set while the booking itself goes back (a taken time): the next history move is its own */
   private returning: (() => void) | null = null;
+  /** the check-up the visitor came for, and what stands in the note because of it: a note nobody touched was not typed */
+  private checkup: BookingData['checkups'][string] | null = null;
+  private given = '';
 
   constructor(readonly data: BookingData, private readonly host: { close(): void; page: boolean }) {
     this.engine = createEngine(data.installation);
@@ -105,7 +111,9 @@ export class Flow {
     if (!this.policy) return null;
     return this.policy.open && !!this.provider(role)?.booking && (['clinic', 'video'] as const).some((k) => this.can(k, role));
   }
+  /** A video visit needs the clinic's email too: it carries the link. */
   can(kind: Kind, role: Role | null = this.role): boolean {
+    if (kind === 'video' && !this.emails) return false;
     const s = this.service(kind, role);
     return !!s && (s.meetings ? s.meetings.some((m) => m.bookable) : true);
   }
@@ -137,12 +145,12 @@ export class Flow {
     if (this.role !== 'physician' || this.age === null || !this.doctor) return null;
     const from = this.data.physicianFrom;
     if (from === null) return this.minor ? this.w('details.adultsOnly', { doctor: this.doctor.short }) : null;
-    return this.age < from ? this.w('details.baby', { doctor: this.doctor.short }) : null;
+    return this.age < from ? this.w('details.younger', { doctor: this.doctor.short }) : null;
   }
   get dirty(): boolean {
     if (this.step === 'booked' || this.step === 'closed') return false;
     const f = this.form;
-    return !!this.slot || !!(f.name || f.age || f.mobile || f.you || f.email || f.note);
+    return !!this.slot || !!(f.name || f.age || f.mobile || f.you || f.email || (f.note && f.note !== this.given));
   }
   get number(): number { return this.total - (this.step === 'doctor' ? this.total - 1 : this.step === 'time' ? 1 : 0); }
 
@@ -154,7 +162,7 @@ export class Flow {
     }, () => {});
   }
 
-  start(role: Role | null, other: boolean): void {
+  start(role: Role | null, other: boolean, checkup: string | null): void {
     const only = this.data.doctors.filter((d) => d.bookable);
     const chosen = this.data.doctors.find((d) => d.role === role && d.bookable)?.role ?? (only.length === 1 && this.data.doctors.length === 1 ? only[0]!.role : null);
     const same = chosen !== null && chosen === this.role && this.dirty;
@@ -164,7 +172,12 @@ export class Flow {
     this.have = visit.read() !== null;
     if (this.receipt) this.clear();
     if (!same) { this.role = chosen; this.kind = 'clinic'; this.slot = null; this.day = null; this.empty = null; this.chip = null; }
+    const f = this.form;
     if (other && this.forOther) this.setWho('other');
+    else if (!(f.name || f.age || f.you || f.agree)) this.setWho('me');
+    this.checkup = checkup && Object.hasOwn(this.data.checkups, checkup) ? this.data.checkups[checkup]! : null;
+    if (!this.form.note.trim()) this.form.note = this.given = '';
+    this.writeNote();
     this.total = chosen ? 2 : 3;
     this.stack = [chosen ? 'time' : 'doctor'];
     this.step = this.stack[0]!;
@@ -174,6 +187,13 @@ export class Flow {
     if (unfinished) { this.step = 'checking'; void this.settle(unfinished); }
     void this.load();
     this.draw();
+  }
+
+  /** The check-up's name and price stand ready in the note of its own doctor's visit; what the visitor wrote there stays. */
+  private writeNote(): void {
+    if (this.form.note !== this.given) return;
+    this.given = this.checkup && this.checkup.doctor === this.role ? this.checkup.note : '';
+    this.form = { ...this.form, note: this.given };
   }
 
   /** Is booking open, and which times are free. */
@@ -255,6 +275,7 @@ export class Flow {
   chooseDoctor(role: Role): void {
     if (role !== this.role) { this.day = null; this.slot = null; this.kind = 'clinic'; this.empty = null; }
     this.role = role;
+    this.writeNote();
     this.notice = null;
     if (this.policy && !this.can('clinic')) this.kind = this.kinds[0] ?? 'clinic';
     this.settleDay();
@@ -275,6 +296,7 @@ export class Flow {
   chooseKind(kind: Kind): void {
     if (kind === this.kind) return;
     this.kind = kind;
+    delete this.errors.email;
     this.day = null; this.empty = null; this.near = []; this.notice = null;
     this.settleDay();
     this.draw();
@@ -337,7 +359,11 @@ export class Flow {
       case 'you': return !other || nameOk(f.you) ? null : 'errors.name';
       case 'mobile': return isMobile(f.mobile) ? null : 'errors.mobile';
       case 'agree': return !other || f.agree ? null : 'errors.agree';
-      case 'email': return !this.emails || !f.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? null : 'errors.email';
+      case 'email': {
+        const typed = f.email.trim();
+        if (!typed) return this.kind === 'video' ? 'errors.emailVideo' : null;
+        return !this.emails || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(typed) ? null : 'errors.email';
+      }
     }
   }
   /** A field was left: say what is wrong only if something was typed into it. */
@@ -478,6 +504,7 @@ export class Flow {
   private async changed(e: BookingError): Promise<void> {
     const before = this.fee();
     await this.engine.policy(true).then((p) => { this.policy = p; }, () => {});
+    if (this.policy?.open && !this.can(this.kind)) { await this.returnToTimes('option'); return; }
     await this.loadTimes(true);
     const after = this.fee();
     this.notice = after && after !== before ? this.w('errors.fee', { fee: after }) : this.w('errors.changed');
@@ -519,6 +546,7 @@ export class Flow {
     try { this.engine.settle(credential); } catch { /* another try's key: left for its own look-up */ }
     this.receipt = receipt;
     this.sentTo = this.emails && this.form.email.trim() ? this.form.email.trim() : null;
+    this.told = !!this.form.name.trim();
     this.fresh = fresh && !still();
     this.role = (this.data.doctors.find((d) => d.role === receipt.resource_id)?.role ?? this.role);
     this.busy = false;
@@ -546,7 +574,7 @@ export class Flow {
   /** The visit's facts leave the screen; the form is empty again. */
   private clear(): void {
     this.receipt = null; this.sentTo = null; this.fresh = false; this.code = null;
-    this.form = { ...BLANK }; this.errors = {}; this.slot = null; this.day = null; this.notice = null; this.near = [];
+    this.form = { ...BLANK }; this.checkup = null; this.given = ''; this.errors = {}; this.slot = null; this.day = null; this.notice = null; this.near = [];
   }
   /** Back from the slip: a new booking may start; the slip stays one tap away. */
   private restart(): void {

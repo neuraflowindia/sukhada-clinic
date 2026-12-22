@@ -14,10 +14,13 @@ export interface Problem {
   name: string;
   /** the care page it belongs to; its switch (`care.<id>`) takes the problem away. null: no care page of its own */
   care: string | null;
+  /** it stands on its door's page only: Home's figure and the doctor's own list leave it out */
+  pageOnly?: true;
 }
 
-type Row = [key: string, group: 'labels' | 'chips', care: string | null];
-const of = (role: Role, rows: Row[]): Problem[] => rows.map(([key, group, care]) => ({ key, role, name: `home:body.${group}.${role}.${key}`, care }));
+type Row = [key: string, group: 'labels' | 'chips', care: string | null, pageOnly?: true];
+const of = (role: Role, rows: Row[]): Problem[] =>
+  rows.map(([key, group, care, pageOnly]) => ({ key, role, name: `home:body.${group}.${role}.${key}`, care, ...(pageOnly && { pageOnly }) }));
 
 /** In the order a doctor's page lists them: what people come for most, first. */
 export const PROBLEMS: Record<Role, Problem[]> = {
@@ -33,13 +36,15 @@ export const PROBLEMS: Record<Role, Problem[]> = {
     ['olderParent', 'chips', 'older-parents'],
   ]),
   gynaecologist: of('gynaecologist', [
-    ['pregnancy', 'labels', 'pregnancy'],
     ['periods', 'labels', 'periods'],
+    ['pregnancy', 'labels', 'pregnancy'],
     ['pcos', 'labels', 'pcos'],
     ['tryingForBaby', 'labels', 'trying-for-a-baby'],
     ['menopause', 'chips', 'menopause'],
     ['discharge', 'chips', 'infections-and-discharge'],
     ['familyPlanning', 'chips', 'contraception'],
+    ['pregnancyNumbers', 'labels', 'pregnancy-with-diabetes-or-bp', true],
+    ['screening', 'labels', 'screening', true],
   ]),
 };
 
@@ -55,9 +60,10 @@ export function carePageOf(site: SiteState, p: Problem): CarePage | null {
   return (p.care && site.care.pages.find((x) => x.id === p.care)) || null;
 }
 
-/** A doctor's problems whose switches are on, in order. */
-export function problemsOf(site: SiteState, role: Role): Problem[] {
+/** A doctor's problems whose switches are on, in order; with `all`, also those that stand on the door's page only. */
+export function problemsOf(site: SiteState, role: Role, { all = false } = {}): Problem[] {
   return PROBLEMS[role].filter((p) => {
+    if (p.pageOnly && !all) return false;
     const page = carePageOf(site, p);
     return !page || careVisible(site, page);
   });

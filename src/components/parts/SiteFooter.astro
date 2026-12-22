@@ -14,7 +14,8 @@
      Get in touch     Book a visit · My booking · Our reviews on Google
    (the language switch sits in the bottom row, beside the legal links, so it fits the two phone columns)
    Small print: each doctor's registration; the scan-law line with the PC&PNDT registration (only while scans are
-   done at the clinic, `ultrasound`); the legal links; "© 2026 …" (one line). No maker's name or credit of any kind.
+   done at the clinic, `ultrasound`); the legal links; "© 2026 …", and that the pictures are made with AI (the National Medical Commission's guidelines of 6 October 2026,
+   7.2; the longer sentence is in the terms). No maker's name or credit of any kind.
    Entrance (moving-words rule (a)): only the curved edge moves: it opens from flatter to its full curve as it crosses the
    screen (parts/Seam.astro, lift; at rest where the browser has no scroll-driven animation and under reduced motion). The
    sheet itself never shifts, so it always ends where the page ends; the words are visible from the first frame. Every item follows its switch; nothing is hidden with CSS. */
@@ -54,7 +55,7 @@ const care: Array<{ href: string; label: string }> = [
 const practice: Array<{ href: string; label: string }> = [
   { href: p('doctors'), label: t('nav.ourDoctors') },
   ...roles.map((r) => ({ href: p(`doctor:${r}`), label: doctorName(site, r, 'full') })),
-  { href: p('visit'), label: t('footer.visitAndFees') },
+  { href: p('visit'), label: t(s.fees ? 'footer.visitAndFees' : 'nav.visitUs') },
   { href: p('questions'), label: t('nav.questions') },
   ...(s.library ? [{ href: p('library'), label: t('nav.healthLibrary') }] : []),
   { href: p('emergency'), label: t('nav.emergencyPage') },
@@ -147,7 +148,7 @@ const sos: Array<{ text: string; tel?: string }> = [];
           <li><a href={p('cancellations')}>{t('footer.cancellations')}</a></li>
         </ul>
         <LanguageSwitch site={site} variant="seg" size="sm" class="sf-foot-lang" />
-        <p class="sf-foot-copy">© {year} {t('footer.since')}</p>
+        <p class="sf-foot-copy"><span>© {year} {t('footer.since')}</span><span>{t('footer.pictures')}</span></p>
       </div>
     </div>
   </div>
@@ -215,7 +216,7 @@ const sos: Array<{ text: string; tel?: string }> = [];
   .sf-foot-legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-soft); font-weight: 600; text-decoration: underline 1.5px transparent; text-underline-offset: 0.22em;
     transition: color var(--dur-2), text-decoration-color var(--dur-2); }
   .sf-foot-legal a:hover { color: var(--deep-link); text-decoration-color: var(--deep-link); }
-  .sf-foot-copy { margin: 0; }
+  .sf-foot-copy { margin: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
 
   .sf-foot :is(.sf-foot-h, .sf-foot-name, .sf-foot-addr, .sf-foot-links a):lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head, 1.4); }
 
@@ -235,8 +236,10 @@ const sos: Array<{ text: string; tel?: string }> = [];
     .sf-foot-lang { margin-left: 0; }
     /* the legal links: one even column, each a full-height tap target (fit review, objection 8) */
     .sf-foot-legal { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
-    /* the address and contact column takes the full width, so the email stays on one line at the 14 px text size */
-    .sf-foot-cols > .sf-foot-col:first-child { grid-column: 1 / -1; }
+    /* the address and "Get in touch" take the full width: the email stays on one line, and no half row stays empty */
+    .sf-foot-cols > .sf-foot-col:is(:first-child, :last-child) { grid-column: 1 / -1; }
+    .sf-foot-col:last-child .sf-foot-links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+    .sf-foot-col:last-child .sf-foot-links li:has(.sf-foot-out) { grid-column: 1 / -1; }
     .sf-foot-mail { overflow-wrap: normal; white-space: nowrap; }
   }
 </style>

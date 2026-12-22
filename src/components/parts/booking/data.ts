@@ -4,6 +4,7 @@ import { finderDoors } from '../../../lib/content.ts';
 import { keepHyphens, stripKey } from '../../../lib/i18n.ts';
 import { flatten } from '../../../lib/words-check.ts';
 import { india } from '../../../lib/clock.ts';
+import { bookingNotes } from '../../../lib/checkups.ts';
 import { fallbackSrc, pictureSet, srcset } from '../../art/plates.ts';
 import type { SiteState } from '../../../lib/site-state.ts';
 import type { BookingData, Role } from './types.ts';
@@ -82,6 +83,7 @@ export function bookingData(site: SiteState): BookingData {
         danger: chip.danger,
         dangerLine: chip.dangerLine,
       })),
+    checkups: bookingNotes(site),
     clinic: {
       name: c.name[site.lang],
       address: `${c.address.line1[site.lang]}, ${c.address.city[site.lang]}\u00A0${c.address.postcode}`,

@@ -1,12 +1,13 @@
 ---
-/* A doctor's page, section 7 — "See Dr. Arjun" (chunk 07 plan §5.7). The page's one ending: a centred card on the sky
-   ground with the stethoscope from the desk resting over its corner: when he is in next (kept current by the page's clock),
-   Book, the fees, then call, WhatsApp and how to find the clinic (Home's own "Visit us" section, with its map).
-   Motion: the stethoscope is set down on the card as it is reached (its shadow last); nothing else moves.
-   Switches: openNow off → his weekly timings in words; `fees`, video off → no fee; booking off → the main button calls (and Call is not said twice); `call`, `whatsapp`. */
+/* A doctor's page, section 7 — "See Dr. Arjun" (chunk 07 plan §5.7). The page's one ending: a centred card on the
+   doctor's own ground (his sky, hers blush) with a thing of the doctor's resting over its corner (his stethoscope, her
+   bead calendar): when he is in next (kept current by the page's clock), Book, the fees, and how to find the clinic.
+   Calling and WhatsApp are not said here: the phone's bar, the questions above and the footer have them.
+   Motion: the thing is set down on the card as it is reached (its shadow last); nothing else moves.
+   Switches: openNow off → his weekly timings in words; `fees`, video off → no fee; booking off → the main button calls. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { bookControl, telHref, whatsappHref } from '../../lib/switches.ts';
+import { bookControl } from '../../lib/switches.ts';
 import { formatRupees } from '../../lib/i18n.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -21,27 +22,28 @@ interface Props {
   w: string;
   /** on a page that is not the doctor's own: the full name as the heading, who they are under it, and a way to their page */
   who?: boolean;
+  /** the band it stands on; without it, the doctor's own */
+  ground?: 'sky' | 'blush';
 }
-const { site, role, w, who = false } = Astro.props;
+const { site, role, w, who = false, ground = role === 'physician' ? 'sky' : 'blush' } = Astro.props;
 const s = site.switches;
 const book = bookControl(site, role);
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
-const pic = pictureSet('plates', role === 'physician' ? 'stethoscope-gold' : 'pregnancy');
+const thing = role === 'physician' ? 'stethoscope' : 'calendar';
+const pic = pictureSet('plates', thing === 'stethoscope' ? 'stethoscope-gold' : 'month-page');
 const d = site.practice.doctors.find((x) => x.role === role)!;
 const fees = s.fees
   ? [site.t(`${w}.head.fee`, { fee: formatRupees(d.fee) }), ...(s[`videoFor.${role}`] ? [site.t(`${w}.head.videoFee`, { fee: formatRupees(d.videoFee) })] : [])]
   : [];
 const ways = [
-  ...(who ? [{ icon: 'user' as const, href: site.routes.path(`doctor:${role}`, site.lang), text: site.t('actions.aboutDoctor', { doctor: d.name.short[site.lang] }), out: false }] : []),
-  ...(s.call && book?.kind !== 'call' ? [{ icon: 'phone' as const, href: telHref(site), text: site.t('actions.call'), out: false }] : []),
-  ...(s.whatsapp && book?.kind !== 'whatsapp' ? [{ icon: 'whatsapp' as const, href: whatsappHref(site), text: site.t('actions.whatsapp'), out: true }] : []),
-  { icon: 'map-pin' as const, href: `${site.routes.path('home', site.lang)}#visit-us`, text: site.t(`${w}.visit.find`), out: false },
+  ...(who ? [{ icon: 'user' as const, href: site.routes.path(`doctor:${role}`, site.lang), text: site.t('actions.aboutDoctor', { doctor: d.name.short[site.lang] }) }] : []),
+  { icon: 'map-pin' as const, href: site.routes.path('visit', site.lang), text: site.t(`${w}.visit.find`) },
 ];
 ---
-<section class="va-section va-band band--sky dn" aria-labelledby="dn-title">
+<section class={`va-section va-band band--${ground} dn`} aria-labelledby="dn-title">
   <LivingGround site={site} mirror />
   <div class="dn-card" data-enter="dn">
-    <picture class="dn-thing" aria-hidden="true">
+    <picture class={`dn-thing dn-thing--${thing}`} aria-hidden="true">
       <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 720px) 150px, 300px" />
       <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 720px) 150px, 300px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
     </picture>
@@ -51,7 +53,7 @@ const ways = [
     {book && <Button href={book.href} label={book.label} icon={icons[book.kind]} class="dn-book" />}
     {fees.length > 0 && <p class="dn-fees">{fees.join(' · ')}</p>}
     <ul class="dn-ways" role="list">
-      {ways.map((x) => <li><a href={x.href} target={x.out ? '_blank' : undefined} rel={x.out ? 'noopener' : undefined}><Icon name={x.icon} size="sm" /><span class="va-link">{x.text}</span></a></li>)}
+      {ways.map((x) => <li><a href={x.href}><Icon name={x.icon} size="sm" /><span class="va-link">{x.text}</span></a></li>)}
     </ul>
   </div>
 </section>
@@ -62,19 +64,29 @@ const ways = [
   @supports (corner-shape: squircle) { .dn-card { corner-shape: squircle; border-radius: 48px; } }
   .dn-title { margin: 0; }
   .dn-card :global(.dn-who) { justify-items: center; margin-top: -8px; }
+  /* a phone's card is narrower than years and degree side by side: two centred lines, and no dot left hanging */
+  @media (max-width: 480px) { .dn-card :global(.dn-who .dl-facts span) { display: block; } .dn-card :global(.dn-who .dl-dot) { display: none; } }
   .dn-fees { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; color: var(--ink); }
   .dn-card :global(.dn-book) { min-width: min(100%, 300px); }
+  @media (max-width: 379px) { .dn-card :global(.dn-book) { padding-inline: 12px; } }
   .dn-ways { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; }
   .dn-ways a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; color: var(--vein); text-decoration: none; }
-  /* the stethoscope over the card's corner */
+  /* the doctor's thing over the card's corner */
   .dn-thing { position: absolute; right: -8px; top: -58px; width: 142px; pointer-events: none; filter: drop-shadow(2px 6px 5px rgb(30 43 82 / 0.26)); transform: rotate(8deg); }
   .dn-thing img { display: block; width: 100%; height: auto; }
+  /* the calendar stands on the card's upper edge, beside the heading and never over it */
+  .dn-thing--calendar { width: 112px; right: 6px; top: -66px; transform: rotate(3deg); }
   @media (min-width: 721px) {
     .dn-card { padding: 48px 56px 34px; gap: 22px; margin-top: 64px; }
     .dn-thing { width: 280px; right: -110px; top: -84px; }
   }
   @media (min-width: 721px) and (max-width: 1099px) { .dn-thing { width: 200px; right: -8px; top: -76px; } }
+  @media (min-width: 721px) { .dn-thing--calendar { width: 226px; right: -84px; top: -96px; } }
+  @media (min-width: 721px) and (max-width: 1099px) { .dn-thing--calendar { width: 170px; right: -6px; top: -84px; } }
+  /* with the live line switched off the capsule holds the whole week's hours: it wraps before the calendar */
+  .dn-thing--calendar ~ :global(.dn-in) { text-wrap: balance; }
+  @media (min-width: 721px) { .dn-thing--calendar ~ :global(.dn-in) { max-width: calc(100% - 128px); } }
   .dn-card:global([data-enter].is-pre), .dn-card:global([data-enter].is-in) { opacity: 1; }
-  :global(html:not([data-motion="reduce"])) .dn-card:global(.is-pre) .dn-thing { opacity: 0; transform: translate3d(14px, -34px, 0) rotate(14deg); }
+  :global(html:not([data-motion="reduce"])) .dn-card:global(.is-pre) .dn-thing { opacity: 0; transform: translate3d(14px, -34px, 0) rotate(11deg); }
   :global(html:not([data-motion="reduce"])) .dn-card:global(.is-in) .dn-thing { transition: opacity 260ms var(--ease-out) 160ms, transform 640ms var(--ease-out) 160ms; }
 </style>

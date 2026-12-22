@@ -1,0 +1,32 @@
+---
+/* Aid — a picture of what to do: porcelain figures on a deep navy cloth, the person in ivory, whoever helps in blue. The cloth
+   stays navy by day and by night, so the figures always stand out. Every position was checked against the first-aid source named
+   in 0006-qa/2026-12-22-chunk-16-emergency/sources.md §9: a picture is only ever changed with it.
+   Props: picture (src/assets/aid/<picture>.webp), alt; title: the case the picture is for, printed on the cloth.
+   The words beside it say the same, so nothing is lost before the picture has arrived. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  picture: string;
+  alt: string;
+  title?: string;
+}
+const { picture, alt, title } = Astro.props;
+const set = pictureSet('aid', picture);
+const SIZES: Record<string, string> = {
+  side: '(min-width: 1100px) 560px, 88vw', push: '(min-width: 1100px) 530px, 82vw',
+  blows: '(min-width: 1100px) 330px, 56vw', stroke: '(min-width: 1100px) 480px, 80vw',
+};
+const face = picture === 'stroke' ? pictureSet('aid', 'stroke-face') : null;
+---
+<div class={`em-aid em-aid--${picture}`}>
+  {title && <h3 class="em-aid-t">{title}</h3>}
+  <picture class="em-fig-p">
+    <source type="image/avif" srcset={srcset(set, 'avif')} sizes={SIZES[picture]} />
+    <img src={fallbackSrc(set)} srcset={srcset(set, 'webp')} sizes={SIZES[picture]} width={set.w} height={set.h} alt={alt} loading="lazy" decoding="async" />
+  </picture>
+  {face && <span class="em-lens" aria-hidden="true"><picture>
+    <source type="image/avif" srcset={srcset(face, 'avif')} sizes="130px" />
+    <img src={fallbackSrc(face)} srcset={srcset(face, 'webp')} sizes="130px" width={face.w} height={face.h} alt="" loading="lazy" decoding="async" />
+  </picture></span>}
+</div>

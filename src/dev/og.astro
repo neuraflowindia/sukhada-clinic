@@ -4,15 +4,18 @@
    names and the locality, and the hero's lit case with the porcelain body (D-049), still, with no entrance (the page is
    photographed with reduced motion, so BodyFigure shows the settled figure). The case's few rules repeat HeroBody's
    (its styles load only where HeroBody is drawn). scripts/make-og.mjs photographs it into public/og/home-<lang>.png
-   (the file seo.ts points to for WhatsApp and every other link preview). Never routed in a build. */
+   (the file seo.ts points to for WhatsApp and every other link preview). Never routed in a build.
+   /_og?page=emergency&lang=… draws the emergency page's own card instead: the two numbers (components/emergency/OgCard). */
 import Base from '../layouts/Base.astro';
 import Mark from '../components/ui/Mark.astro';
 import BodyFigure from '../components/art/BodyFigure.astro';
+import EmergencyCard from '../components/emergency/OgCard.astro';
 import meta from '../assets/body/body-meta.json';
 import { getSiteState } from '../lib/site-state.ts';
 import { homeKeys } from '../lib/switches.ts';
 import type { Lang } from '../lib/types.ts';
 
+const emergency = Astro.url.searchParams.get('page') === 'emergency';
 const asked = Astro.url.searchParams.get('lang');
 const lang: Lang = asked === 'hi' || asked === 'hinglish' ? asked : 'en';
 const site = await getSiteState({ url: new URL(lang === 'en' ? '/' : `/${lang}`, Astro.url), cookies: Astro.cookies });
@@ -30,7 +33,7 @@ const figW = ((KH * FIG.w) / FIG.h / 0.72) * 100;
 const figStyle = `left:${((100 - figW) / 2).toFixed(3)}%;top:${((HEAD - HT * KH) * 100).toFixed(3)}%;width:${figW.toFixed(3)}%`;
 ---
 <Base lang={site.lang} title={site.t('home:meta.title')} theme="day">
-  <div class="og va-section" data-og-ready>
+  {emergency ? <EmergencyCard site={site} /> : <div class="og va-section" data-og-ready>
     <div class="og-text">
       <Mark site={site} wordmark size={34} class="og-mark" />
       <h1 class="og-title">{headline.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h1>
@@ -47,7 +50,7 @@ const figStyle = `left:${((100 - figW) / 2).toFixed(3)}%;top:${((HEAD - HT * KH)
       </div>
       <span class="og-case-rim"></span>
     </div>
-  </div>
+  </div>}
 </Base>
 
 <style is:global>

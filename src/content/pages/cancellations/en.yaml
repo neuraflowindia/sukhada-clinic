@@ -1,0 +1,92 @@
+# Cancellations and refunds (English). Words for src/content/pages/cancellations/en.yaml.
+# `layout` is structure and stands in this file only; how to read it is written at the top of privacy.en.yaml.
+# The parts about online payment show only while the switch `payment` is on.
+# The person to write to comes from the privacy words (`privacy:person.*`): written once, shown on all three pages.
+layout:
+  - id: short
+    blocks:
+      - s1
+      - s2
+      - { b: s3, when: "!payment" }
+      - { b: s3Video, when: "!payment & videoAny" }
+      - { b: s3Online, when: "payment" }
+      - { b: s4, when: "payment" }
+      - s5
+      - actions
+  - id: change
+    blocks: [p1, p2]
+  - id: missed
+    blocks: [p1, { b: p2, when: "!payment" }, { b: p2Online, when: "payment" }]
+  - id: us
+    blocks: [p1, { b: p2, when: "payment" }]
+  - id: video
+    when: "!payment & videoAny"
+    blocks: [p1, p2, p3]
+  - id: back
+    when: "payment"
+    blocks: [[l1, l2, { b: l3, when: "videoAny" }]]
+  - id: after
+    blocks: [p1, p2]
+  - id: how
+    blocks: [{ b: p0, when: "!payment" }, { b: p1, when: "payment" }, { b: p2, when: "payment" }]
+  - id: person
+    blocks: [contacts, p1]
+
+meta:
+  title: "Cancellations and refunds, {clinic}"
+  description: "How to change or cancel a visit at {clinic}, what happens if you miss it, and how money is returned."
+title: "Cancellations and *refunds*"
+changed: "Last changed on 22 December 2026"
+changedOn: "2026-12-22"
+prevails: "If the languages differ, the English text applies."
+
+contents:
+  label: "On this page"
+  others: "Our other two pages"
+
+short:
+  title: "In short"
+  s1: "Changing or cancelling a visit *is free*."
+  s2: "*{contactUs}*. We do it for you."
+  s3: "At the clinic, you pay *after you are seen*, not before."
+  s3Video: "Video visit cancelled before it starts? *All your money comes back*."
+  s3Online: "Cancel before your time and *all your money comes back*."
+  s4: "It goes back the way you paid, usually in *5 to 7 working days*."
+  s5: "Charged by mistake? We *return it in full*, within 7 working days."
+
+sections:
+  change:
+    title: "To change or cancel"
+    p1: "Tell us before your time, and keep your booking number or the mobile number you booked with ready."
+    p2: "From another phone, or for your mother or father? The booking number is enough."
+  missed:
+    title: "If you are late or cannot come"
+    p1: "Running late? Tell us. If you are more than 20 minutes late, the doctor sees you after the patients already waiting."
+    p2: "If you miss a visit at the clinic, there is nothing to pay. Book again when you are ready."
+    p2Online: "Paid, and missed your visit? Tell us within 7 days, and we give you one new time without paying again. After that, the fee is not returned."
+  us:
+    title: "If we have to change your visit"
+    p1: "If the doctor is called away, we tell you as soon as we know and offer the next free time."
+    p2: "If that does not suit you, all your money comes back."
+  video:
+    title: "Video visits"
+    p1: "You pay by UPI, before the call. We send you the details when you book."
+    p2: "All of it comes back if you or we cancel before the call starts, or if the call fails on our side."
+    p3: "Missed the call? Tell us within 7 days, and we give you one new time without paying again. After that, the fee is not returned."
+  back:
+    title: "When an online payment is returned"
+    l1: "In full, if you cancel before your time, if we cancel, or if a video call fails on our side."
+    l2: "Whatever you paid twice, or paid too much."
+    l3: "If a video visit was not enough and you come to the clinic, the video fee is taken off the clinic fee."
+  after:
+    title: "After your visit"
+    p1: "The fee for a visit that has taken place is not returned. If you are unhappy with it, tell us."
+    p2: "Charged too much, or paid for a test that was not done? Show us the receipt, and that money comes back in full."
+  how:
+    title: "How a refund reaches you"
+    p0: "Within 7 working days, the way you paid."
+    p1: "We start it within 2 working days, to the same UPI, card or bank account and never in cash. It usually arrives in 5 to 7 working days; some banks take up to 12."
+    p2: "Money taken, but no booking number? Banks usually return it by themselves within a week. If not, send us the date, time and amount."
+  person:
+    title: "The person to write to"
+    p1: "For any question or complaint about a visit or a payment."

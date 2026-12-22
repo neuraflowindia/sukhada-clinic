@@ -3,7 +3,7 @@
 # Placeholders and *key word* markers as in English; the native reader checks every line (chunk 08).
 
 meta:
-  title: "{clinic} · {area}, {city} में फ़िज़िशियन, डायबिटीज़ विशेषज्ञ और स्त्री-रोग विशेषज्ञ"
+  title: "{clinic} · {area}, {city} में फ़िज़िशियन, डायबिटीज़ विशेषज्ञ और स्त्री रोग विशेषज्ञ"
   description: "{physician.full}, कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ, और {gynaecologist.full}, स्त्री एवं प्रसूति रोग विशेषज्ञ, {area}, {city} में। ऑनलाइन, व्हाट्सऐप पर या फ़ोन से अपॉइंटमेंट बुक करें।"
 
 hero:
@@ -25,8 +25,8 @@ body:
   title: "आपको क्या *तकलीफ़* है?"
   doorRow: "{doctor} · {door}"
   facts:
-    physician: "वयस्क और {minChildAge} या उससे बड़े बच्चे"
-    physicianAdults: "सिर्फ़ वयस्क"
+    physician: "बड़े, और {minChildAge} की उम्र से बच्चे"
+    physicianAdults: "सिर्फ़ बड़ों के लिए"
     gynaecologist: "हर उम्र · शादीशुदा हों या नहीं"
   labels:
     physician:
@@ -40,7 +40,9 @@ body:
       periods: "पीरियड्स"
       pregnancy: "प्रेगनेंसी"
       pcos: "पीसीओएस"
-      tryingForBaby: "बच्चे की कोशिश"
+      tryingForBaby: "माँ बनने की कोशिश"
+      pregnancyNumbers: "प्रेगनेंसी में शुगर या बीपी"
+      screening: "सेहत के लिए जाँच"
   chips:
     physician:
       fever: "बुख़ार"
@@ -56,13 +58,13 @@ body:
     when: "कब आएँ:"
     previous: "पिछला:"
     next: "अगला:"
-  figureAlt: "शरीर की चीनी-मिट्टी जैसी आकृति, खून की नसों के साथ, जिसमें थायरॉइड, फेफड़े, दिल, पेट, पैंक्रियास, किडनी, बच्चेदानी और ओवरी दिखाई देते हैं।"
+  figureAlt: "शरीर की चीनी-मिट्टी जैसी आकृति, ख़ून की नसों के साथ, जिसमें थायरॉइड, फेफड़े, दिल, पेट, पैंक्रियास, किडनी, बच्चेदानी और ओवरी दिखाई देते हैं।"
 
 doctors:
   title: "हमारे *डॉक्टर*"
   titleOne: "हमारे *डॉक्टर*"
   # chunk 05 §7.3 (see en.yaml)
-  feeLine: "{fee} · {followUpDays} दिन में फ़ॉलो-अप फ़्री"
+  feeLine: "{fee} · {followUpDays} दिन में फ़ॉलो-अप मुफ़्त"
   # chunk 04, doctors: the role line under each name
   role:
     physician: "कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ"
@@ -83,31 +85,31 @@ doctors:
   # chunk 04, doctors: the registration seal († checked first)
   seal: "यूपीएमसी रजि. {registration}"
   # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
-  video: "वीडियो परामर्श"
+  video: "वीडियो अपॉइंटमेंट"
 
 # chunk 05 §7.4: the week calendar (see en.yaml)
 timings:
   title: "समय"
-  boardLabel: "अगले सात दिनों की टाइमिंग"
+  boardLabel: "अगले सात दिनों का समय"
   dayDate: "{day} {date}"
   now: "अभी {time}"
   onLeave: "छुट्टी पर"
   blockLabel: "{doctor}, {day}, {time}"
 
 visit:
-  title: "आपकी *विज़िट*, क़दम-दर-क़दम"
+  title: "आपका *अपॉइंटमेंट*, शुरू से आख़िर तक"
   # read by screen readers before each step's title
-  stepLabel: "क़दम {n}:"
+  stepLabel: "स्टेप {n}:"
   steps:
     book:
       title: "बुक करें"
       # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
-      line: "ऑनलाइन, {channels} भी। बिना बुकिंग भी आ सकते हैं।"
-      lineCall: "बुक करने के लिए {contactUs}। बिना बुकिंग भी आ सकते हैं।"
+      line: "ऑनलाइन, {channels} भी। या सीधे आ जाएँ; बुकिंग वाले पहले।"
+      lineCall: "बुक करने के लिए {contactUs}। या सीधे आ जाएँ; बुकिंग वाले पहले।"
     arrive:
-      title: "पहुँचिए"
+      title: "पहुँचें"
       # chunk 04, your visit
-      line: "{arriveEarlyMinutes} मिनट पहले, पुरानी रिपोर्ट और दवा की स्ट्रिप के साथ"
+      line: "{arriveEarlyMinutes} मिनट पहले, पुरानी रिपोर्ट और दवा के पत्तों के साथ"
     doctor:
       title: "डॉक्टर के साथ"
       # chunk 04, your visit: the line and its badge
@@ -116,12 +118,13 @@ visit:
     plan:
       title: "प्लान लेकर जाएँ"
       # chunk 04, your visit
-      line: "प्लान आपकी भाषा में, रिमाइंडर {messageChannels}"
-      lineNoMessages: "प्लान, आपकी भाषा में समझाया हुआ"
-  checkUpsLink: "हेल्थ चेक-अप और उनके दाम"
+      line: "प्लान आपकी भाषा में"
+      lineNoMessages: "प्लान, जो आपकी भाषा में समझाया जाता है"
+  checkUpsLink: "हेल्थ चेक-अप और उनकी क़ीमत"
+  checkUpsLinkNoPrices: "हेल्थ चेक-अप"
   # chunk 04, your visit: the strip under the steps
   pay: "यूपीआई · कार्ड · कैश"
-  video: "वीडियो परामर्श"
+  video: "वीडियो अपॉइंटमेंट"
 
 reviews:
   title: "*मरीज़* क्या कहते हैं"
@@ -135,16 +138,16 @@ reviews:
 visitUs:
   title: "क्लिनिक आइए"
   # chunk 06 §4.0: how to find the door (under the address), and the chemist (`pharmacy` switch)
-  find: "पत्रकारपुरम चौराहे के पीछे दो गलियाँ। नीला\u00A0दरवाज़ा देखिए।"
+  find: "पत्रकारपुरम चौराहे के पीछे, दो गली छोड़कर। नीला\u00A0साइनबोर्ड देखिए।"
   chemist: "गेट पर ही दवा की दुकान"
   # chunk 04, visit us: the icon rows
   parkingShort: "{parkingSpaces} गाड़ियों की पार्किंग · ऑटो गेट तक"
   receipts: "इंश्योरेंस के लिए रसीद"
-  access: "फ़र्स्ट फ़्लोर तक लिफ़्ट और रैंप"
+  access: "पहली मंज़िल तक लिफ़्ट और रैंप"
   map:
     landmark: "पत्रकारपुरम चौराहा"
-    door: "नीला\u00A0दरवाज़ा · फ़र्स्ट\u00A0फ़्लोर"
-    alt: "{clinic} के आसपास की गलियों का नक्शा: पत्रकारपुरम चौराहे से नीले दरवाज़े, पहली मंज़िल, तक का रास्ता।"
+    door: "नीला\u00A0साइनबोर्ड · पहली\u00A0मंज़िल"
+    alt: "{clinic} के आसपास की गलियों का नक्शा: पत्रकारपुरम चौराहे से क्लिनिक के गेट तक का रास्ता, जहाँ नीला साइनबोर्ड है।"
     credit: "नक्शे का डेटा © OpenStreetMap contributors"
 
 questions:

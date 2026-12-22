@@ -3,7 +3,8 @@
    Sky ground; the H2, then the board (parts/WeekCalendar.astro), nothing else (D-046: no line
    under the heading). The board's entrance is timeline K; the heading reveals like every section title.
    Switches: with no doctor shown the section draws nothing; everything else is the board's (show.<role>, booking,
-   openNow). The header's "Timings" link lands here (#timings).
+   openNow). The header's "Timings" link lands here (#timings). Visit us uses the same section and may put one line under the
+   board (the slot); Home puts nothing there.
    Its light (chunk 06 plan §5; the section's one light layer, so it stands in place of the drifting pools): one very
    soft band of daylight where the sun is over the clinic at this hour: from the left and warm in the morning, upright
    and clear at noon, from the right and warm before sunset, a faint cool moon glow at night (./daylight.ts). It breathes
@@ -33,6 +34,7 @@ const title = site.rich('home:timings.title');
         {title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}
       </h2>
       <WeekCalendar site={site} />
+      <slot />
     </div>
   </section>
 )}

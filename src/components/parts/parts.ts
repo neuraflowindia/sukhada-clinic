@@ -12,7 +12,7 @@
      - the folded A+ button (the pill's own buttons are theme.ts's).
      - the lens: slides to the item under the pointer or the keyboard (rectangles cached on entering the bar and on
        resize; the width is set once per item, the move plays as a transform from the last item's place and size).
-     - popovers (door menus): aria-expanded kept on their buttons; where the browser has no anchor
+     - popovers (door menus, the phone's language sheet): aria-expanded kept on their buttons; where the browser has no anchor
        positioning, the panel's place is set once when it opens.
      - the menu sheet: opened with showModal() where the browser lacks invoker commands; a press on the dim area closes it
        where the browser lacks closedby="any".
@@ -67,13 +67,14 @@ function setupReturn(): void {
   if (!head) return;
   const phone = window.matchMedia('(max-width: 720px)');
   const UP = 12, DOWN = 8;                     // px in one direction before the bar answers (a resting thumb is no direction)
+  let gone = 96;                               // the scroll at which the bar has left with the page (the top line stands above it)
   let turn = 0;                                // where the scroll last turned
   const set = (state: string): void => { if (head.dataset.phone !== state) head.dataset.phone = state; };
   const step = (): void => {
     const y = Math.max(0, window.scrollY);     // iOS reports negative values while the page bounces at its top
     const state = head.dataset.phone;
     if (y === 0) set('flow');
-    else if (state === 'flow') { if (y > 64) { set('off'); turn = y; } }
+    else if (state === 'flow') { if (y > gone) { set('off'); turn = y; } }
     else if (state === 'back') { turn = Math.min(turn, y); if (y - turn > DOWN) { set('away'); turn = y; } }
     else { turn = Math.max(turn, y); if (turn - y > UP) { set('back'); turn = y; } }
   };
@@ -81,6 +82,7 @@ function setupReturn(): void {
     window.removeEventListener('scroll', step);
     if (!phone.matches) { delete head.dataset.phone; return; }
     head.dataset.phone = 'flow';
+    gone = head.offsetTop + head.offsetHeight + 12;
     step();
     window.addEventListener('scroll', step, { passive: true });
   };
@@ -108,7 +110,7 @@ function setupLanguagePlace(): void {
   const take = (e: Event): void => {
     const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[hreflang]') : null;
     if (!a) return;
-    if (a.hasAttribute('aria-current')) { e.preventDefault(); return; }   // already here: nothing to open
+    if (a.hasAttribute('aria-current')) { e.preventDefault(); a.closest<HTMLElement>('[popover]')?.hidePopover(); return; }   // already here: nothing to open
     a.hash = '';
     if (window.scrollY < 120) return;
     const line = window.innerHeight * 0.4;     // what stands at the reader's eye, not what is leaving at the top
@@ -219,7 +221,9 @@ function setupPopovers(): void {
   const anchors = CSS.supports('anchor-name: --a');
   document.querySelectorAll<HTMLElement>('.sf-pop[popover]').forEach((pop) => {
     const buttons = Array.from(document.querySelectorAll<HTMLElement>(`[popovertarget="${pop.id}"]`));
-    buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    const early = pop.matches(':popover-open');  // pressed before this script arrived (a slow connection)
+    if (early) fill(pop);
+    buttons.forEach((b) => b.setAttribute('aria-expanded', String(early)));
     pop.addEventListener('beforetoggle', (e) => {
       const open = (e as ToggleEvent).newState === 'open';
       if (open) fill(pop);
@@ -233,6 +237,15 @@ function setupPopovers(): void {
     pop.addEventListener('toggle', (e) => {
       const open = (e as ToggleEvent).newState === 'open';
       buttons.forEach((b) => b.setAttribute('aria-expanded', open ? 'true' : 'false'));
+      if (pop.id === 'sf-langs' && open) {       // the phone's language sheet belongs to its button: it closes as the page scrolls on
+        const y = window.scrollY;
+        const away = (): void => {
+          if (pop.matches(':popover-open') && Math.abs(window.scrollY - y) < 40) return;
+          window.removeEventListener('scroll', away);
+          pop.hidePopover();
+        };
+        window.addEventListener('scroll', away, { passive: true });
+      }
     });
   });
   /* a door menu closes when the visitor follows one of its links to a place on the same page (a problem's link is its
@@ -252,6 +265,7 @@ function setupSheet(): void {
   const body = (): void => { const b = sheet.querySelector('[data-sf-sheet-body]'); if (b) fill(b); };
   sheet.addEventListener('command', body);
   sheet.addEventListener('beforetoggle', body);
+  if (sheet.open) body();                      // pressed before this script arrived (a slow connection)
   if (!commands) {
     document.querySelectorAll<HTMLElement>('[data-sf-menu-open]').forEach((b) => b.addEventListener('click', () => { body(); sheet.showModal(); }));
     sheet.querySelectorAll<HTMLElement>('[data-sf-sheet-close]').forEach((b) => b.addEventListener('click', () => sheet.close()));

@@ -1,0 +1,76 @@
+# The page /questions (T7), English: the words of the page itself. The questions and their answers are the bank's
+# (src/content/questions/); the heading is Home's own (home:questions.title). Read as `site.t('ask:box.label')`; the folder is
+# `ask` because a page folder called `questions` would get the bank's own key (words-check.ts, splitWordsId).
+# {words} is what the visitor typed: it is filled in the browser and leaves it only inside a WhatsApp message they send themselves.
+
+meta:
+  title: "Questions about visits, fees and reports · {clinic}, {area}, {city}"
+  description: "Booking, fees, timings, tests, pregnancy and privacy: short answers from {clinic} in {area}, {city}. Not there? Ask us on WhatsApp or call."
+
+box:
+  label: "What would you like to know?"
+  # inside the empty box: everyday words, so that people see they may type like this
+  example: "fees, timings, reports"
+  clear: "Clear"
+  # for screen readers only
+  follows: "Answers appear below as you type."
+  bell: "Type your question"
+
+groups:
+  # the list's name for screen readers
+  label: "Questions by subject"
+  booking: "Booking and video visits"
+  bookingOnly: "Booking a visit"   # while video visits are off
+  fees: "Fees and payment"
+  coming: "Timings and location"
+  doctors: "Seeing a doctor"
+  women: "Women’s health"
+  pregnancy: "Pregnancy"
+  privacy: "Your privacy"
+  tests: "Tests and reports"
+  urgent: "Emergencies"
+
+found:
+  one: "1 answer"
+  many: "{n} answers"
+  # what was found holds only some of the typed words
+  close: "Close to your question"
+
+# The table under "What does a visit cost?", and the line under "Fever" (content/problems) that stands on this page only.
+fees:
+  clinic: "At the clinic"
+  video: "By video"
+soon:
+  fever-and-infections: "Pregnant, over 65 or with diabetes: come the same day."
+
+# One line for two moments: the heading when nothing fits, and the last row under the answers.
+askAbout: "Ask us about “{words}”"
+# The WhatsApp message, already written.
+message: "Hello, I have a question: {words}"
+# under every "Ask us about …"
+reads: "The front desk reads this."
+
+# For screen readers only, said once after the typing stops.
+said:
+  one: "1 answer: {question}"
+  many: "{n} answers. The first: {question}"
+  close: "Close to your question: {question}"
+  none: "No answer for {words}. You can ask us."
+
+danger:
+  chest: "Chest pain or trouble breathing now, even mild? Call {emergency}."
+  line: "Is it happening now? Call {emergency} or {ambulance}, or go to the nearest hospital."
+  # under the line when the words are about poison
+  poison: "Poison or a wrong medicine: AIIMS, Delhi, answers free, day and night: {poisonLine}."
+  # words of someone in despair: this stands first and alone
+  low: "Please talk to someone now. Tele-MANAS listens day and night, free, in your language."
+  lowCall: "Call {talkLine}"
+  lowNow: "In danger right now? Call {emergency}."
+
+# The one next step under an answer; the others use words the site already has.
+go:
+  fees: "All fees"
+  timings: "This week’s hours"
+
+end:
+  title: "Still have a *question?*"

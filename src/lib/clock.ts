@@ -18,10 +18,16 @@ export interface ClockTemplates {
   opensToday: string;
   opensTomorrow: string;
   opensOn: string;
-  rowOpen: string;
-  rowLater: string;
-  rowNext: string;
-  rowAway: string;
+  /** a doctor's own words: a clinic "opens", a doctor is here "from" and "till" ("here till {time}", "today from {time}",
+      "tomorrow from {time}", "{day} from {time}", "away today") */
+  hereTill: string;
+  hereToday: string;
+  hereTomorrow: string;
+  hereOn: string;
+  hereAway: string;
+  /** "{doctor} · {when}" (rows) and "{doctor}: {when}" (the top line of that doctor's pages) */
+  row: string;
+  line: string;
   weekly: string;
   replyFrom: string;
   replyOn: string;
@@ -69,8 +75,13 @@ export interface ClockView {
   topLine: string;
   /** The hero's line: as the top line, and while closed with the emergency clause */
   heroLine: string;
-  /** One row per shown doctor ("Dr. Arjun · open till 1:30 pm") */
+  /** One row per shown doctor ("Dr. Arjun · here till 1:30 pm", "Dr. Meera · tomorrow from 11:00 am") */
   rows: Partial<Record<Role, string>>;
+  /** The same without the name, for places that say it already ("tomorrow from 11:00 am"; StatusCapsule writes its first
+      letter large). With `openNow` off: the weekly timings */
+  when: Partial<Record<Role, string>>;
+  /** The top line on a page of one doctor ("Dr. Meera: tomorrow from 11:00 am") */
+  lines: Partial<Record<Role, string>>;
   doctors: Partial<Record<Role, DoctorState>>;
   /** The phone action bar's strip while closed ("We reply from 9:30 am"); null while open or not live */
   reply: string | null;
@@ -190,6 +201,8 @@ function hindiPeriod(minutes: number): string {
   return 'रात';
 }
 
+const HINGLISH_PERIOD: Record<string, string> = { 'सुबह': 'subah', 'दोपहर': 'dopahar', 'शाम': 'shaam', 'रात': 'raat' };
+
 function clock12(minutes: number): { hm: string; pm: boolean } {
   const h24 = Math.floor(minutes / 60) % 24;
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
@@ -201,6 +214,22 @@ export function formatTime(minutes: number, lang: Lang): string {
   const { hm, pm } = clock12(minutes);
   if (lang === 'hi') return `${hindiPeriod(minutes)} ${hm} बजे`;
   return `${hm}\u00A0${pm ? 'pm' : 'am'}`;
+}
+
+/** A time inside a spoken line ("opens …", "here till …"): English "11:00 am"; Hindi "सुबह 11 बजे", "शाम 5:30 बजे";
+    Hinglish "subah 11 baje", "shaam 5:30 baje" (the part of the day always said, ":00" never). */
+export function spokenTime(minutes: number, lang: Lang): string {
+  if (lang === 'en') return formatTime(minutes, lang);
+  const hm = barTime(minutes, lang, false);
+  if (lang === 'hi') return `${hindiPeriod(minutes)} ${hm} बजे`;
+  return `${HINGLISH_PERIOD[hindiPeriod(minutes)] ?? ''} ${hm} baje`;
+}
+
+/** The end of a stretch ("here till …"): English "1:30 pm"; Hindi "1:30 बजे"; Hinglish "1:30 baje". The part of the day is
+    left out: the doctor is here now, so it is plain which 1:30 is meant. */
+export function untilTime(minutes: number, lang: Lang): string {
+  if (lang === 'en') return formatTime(minutes, lang);
+  return `${barTime(minutes, lang, false)} ${lang === 'hi' ? 'बजे' : 'baje'}`;
 }
 
 /** "9:30 am–1:30 pm", "6:00–9:00 pm"; Hindi "सुबह 9:30 से दोपहर 1:30 बजे तक". */
@@ -290,10 +319,20 @@ export function monthShort(dateKey: string, lang: Lang): string {
 export const weekdayShort = (dow: number, lang: Lang): string => dayName(DAY_SHORT, lang, dow);
 
 function opensPhrase(t: ClockTemplates, lang: Lang, dayOffset: number, dow: number, at: number): string {
-  const time = formatTime(at, lang);
+  const time = spokenTime(at, lang);
   if (dayOffset === 0) return fill(t.opensToday, { time });
   if (dayOffset === 1) return fill(t.opensTomorrow, { time });
   return fill(t.opensOn, { time, day: dayName(DAY_LONG, lang, dow) });
+}
+
+/** When a doctor is here, without the name: "here till 1:30 pm", "today from 6:00 pm", "tomorrow from 11:00 am",
+    "Monday from 9:30 am", "away today"; "" when there is nothing to say. */
+function whenPhrase(t: ClockTemplates, lang: Lang, s: DoctorState): string {
+  if (s.state === 'open') return fill(t.hereTill, { time: untilTime(s.until, lang) });
+  if (s.state === 'later') return fill(t.hereToday, { time: spokenTime(s.from, lang) });
+  if (s.state === 'away') return t.hereAway;
+  if (s.state === 'next') return fill(s.dayOffset === 1 ? t.hereTomorrow : t.hereOn, { time: spokenTime(s.at, lang), day: dayName(DAY_LONG, lang, s.dow) });
+  return '';
 }
 
 /* ---------- the view ---------- */
@@ -310,7 +349,7 @@ export function computeClock(input: ClockInput, now: Date): ClockView {
     const lines = doctors.map((d) => fill(t.weekly, { doctor: d.name, timings: weekly[d.role] ?? '' }));
     const rows: Partial<Record<Role, string>> = {};
     doctors.forEach((d, i) => (rows[d.role] = lines[i]));
-    return { at: atKey, live: false, open: false, topLine: lines.join('\u00A0· '), heroLine: lines.join('\u00A0· '), rows, doctors: {}, reply: null, weekly, notices };
+    return { at: atKey, live: false, open: false, topLine: lines.join('\u00A0· '), heroLine: lines.join('\u00A0· '), rows, when: weekly, lines: rows, doctors: {}, reply: null, weekly, notices };
   }
 
   const states: Partial<Record<Role, DoctorState>> = {};
@@ -318,13 +357,14 @@ export function computeClock(input: ClockInput, now: Date): ClockView {
   const open = doctors.some((d) => states[d.role]?.state === 'open');
 
   const rows: Partial<Record<Role, string>> = {};
+  const whens: Partial<Record<Role, string>> = {};
+  const own: Partial<Record<Role, string>> = {};
   for (const d of doctors) {
-    const s = states[d.role]!;
-    if (s.state === 'open') rows[d.role] = fill(t.rowOpen, { doctor: d.name, time: formatTime(s.until, lang) });
-    else if (s.state === 'later') rows[d.role] = fill(t.rowLater, { doctor: d.name, time: formatTime(s.from, lang) });
-    else if (s.state === 'away') rows[d.role] = fill(t.rowAway, { doctor: d.name });
-    else if (s.state === 'next') rows[d.role] = fill(t.rowNext, { doctor: d.name, opens: opensPhrase(t, lang, s.dayOffset, s.dow, s.at) });
-    else rows[d.role] = fill(t.weekly, { doctor: d.name, timings: weekly[d.role] ?? '' });
+    const when = whenPhrase(t, lang, states[d.role]!);
+    const plain = fill(t.weekly, { doctor: d.name, timings: weekly[d.role] ?? '' });
+    whens[d.role] = when || (weekly[d.role] ?? '');
+    rows[d.role] = when ? fill(t.row, { doctor: d.name, when }) : plain;
+    own[d.role] = when ? fill(t.line, { doctor: d.name, when }) : plain;
   }
 
   let topLine: string;
@@ -333,8 +373,8 @@ export function computeClock(input: ClockInput, now: Date): ClockView {
   if (open) {
     const parts = doctors.flatMap((d) => {
       const s = states[d.role]!;
-      if (s.state === 'open') return [fill(t.doctorTill, { doctor: d.name, time: formatTime(s.until, lang) })];
-      if (s.state === 'later') return [fill(t.doctorFrom, { doctor: d.name, time: formatTime(s.from, lang) })];
+      if (s.state === 'open') return [fill(t.doctorTill, { doctor: d.name, time: untilTime(s.until, lang) })];
+      if (s.state === 'later') return [fill(t.doctorFrom, { doctor: d.name, time: spokenTime(s.from, lang) })];
       if (s.state === 'away') return [fill(t.doctorAway, { doctor: d.name })];
       return [];
     });
@@ -351,11 +391,11 @@ export function computeClock(input: ClockInput, now: Date): ClockView {
     topLine = best ? `${t.closedNow}\u00A0· ${opensPhrase(t, lang, best.dayOffset, best.dow, best.at)}` : t.closedNow;
     heroLine = `${topLine}\u00A0· ${t.emergencyWithAmbulance}`;
     if (best) {
-      const time = formatTime(best.at, lang);
+      const time = spokenTime(best.at, lang);
       reply = best.dayOffset <= 1 ? fill(t.replyFrom, { time }) : fill(t.replyOn, { time, day: dayName(DAY_LONG, lang, best.dow) });
     }
   }
-  return { at: atKey, live: true, open, topLine, heroLine, rows, doctors: states, reply, weekly, notices };
+  return { at: atKey, live: true, open, topLine, heroLine, rows, when: whens, lines: own, doctors: states, reply, weekly, notices };
 }
 
 function buildNotices(input: ClockInput, at: IndiaMoment): string[] {
@@ -383,16 +423,19 @@ function buildNotices(input: ClockInput, at: IndiaMoment): string[] {
 }
 
 /* ---------- the phone action bar's short status (chunk 04 §6.2, plan row 14) ----------
-   One short state for the bar, from the same India-time rules:
+   One short state for the bar, from the same India-time rules.
+   The clinic's (every page that is not one doctor's), on one line:
      open      "Open · till 9 pm"     till = the end of the clinic's current open block: every shown doctor's sessions
                                       today merged where they touch or overlap (9:30–1:30 and 11:00–2:00 → till 2 pm)
-     today     "Opens 6 pm"           closed now, the next session starts later today
+     today     "Opens 6 pm"           closed now, the next session starts later today (Hindi "शाम 6 बजे खुलेगा")
      on        "Opens Mon 9:30"       closed until another day (tomorrow included): the day's short name, the time
                                       without am/pm, so it fits at 360 px with the larger text size
      none      no status (no session in the next 60 days)
-   Times are compact: "9 pm", "5:30 pm" (":00" dropped); Hindi "9 बजे", "5:30 बजे" (no सुबह/शाम); on another day
-   "9:30" in every language. The words come from the word list (`bar.open`, `bar.opensToday`, `bar.opensOn`, the day
-   names from `days.short.*`); the caller passes them already in the page's language. */
+   One doctor's (`role`: their own page, their page of problems, their articles), on two lines, `who` above `text`:
+     "Dr. Meera" / "here till 2 pm" · "today from 5:30 pm" · "tomorrow 11 am" · "Mon 11 am" · "away today"
+   Times are compact: "9 pm", "5:30 pm" (":00" dropped); Hindi "शाम 6 बजे", Hinglish "shaam 6 baje"; on another day of the
+   clinic "9:30" in every language. The words come from the word list (`bar.*`, the day names from `days.short.*`); the caller
+   passes them already in the page's language. */
 
 export interface BarTemplates {
   /** "Open · till {time}" */
@@ -401,15 +444,23 @@ export interface BarTemplates {
   opensToday: string;
   /** "Opens {day} {time}" */
   opensOn: string;
+  /** a doctor's own: "here till {time}", "today from {time}", "tomorrow {time}", "{day} {time}", "away today" */
+  hereTill: string;
+  hereToday: string;
+  hereTomorrow: string;
+  hereOn: string;
+  hereAway: string;
   /** short day names, index 0 = Sunday ("Sun" … "Sat"; Hinglish "Ravi" …; Hindi "रवि" …) */
   days: string[];
 }
 
 export interface BarStatus {
   state: 'open' | 'today' | 'on' | 'none';
+  /** the doctor's name on the line above, on a page of one doctor */
+  who?: string;
   /** the words shown ("" for none) */
   text: string;
-  /** the time alone ("9 pm", "6 pm", "9:30"), for the narrowest fallback */
+  /** a shorter form for the narrowest fallback, still plain by itself ("9 pm", "Mon 9:30"); a doctor's has none */
   time: string;
 }
 
@@ -419,14 +470,32 @@ export function barTime(minutes: number, lang: Lang, withPeriod = true): string 
   const compact = hm.endsWith(':00') ? hm.slice(0, -3) : hm;
   if (!withPeriod) return compact;
   if (lang === 'hi') return `${compact} बजे`;
-  return `${compact} ${pm ? 'pm' : 'am'}`;
+  return `${compact} ${pm ? 'pm' : 'am'}`;
 }
 
-/** The bar's short state at a moment. Null when the `openNow` switch is off (the bar then shows no status). */
-export function barStatus(input: ClockInput, bar: BarTemplates, now: Date): BarStatus | null {
+/** A start time in the bar: English "6 pm"; Hindi and Hinglish with the part of the day ("शाम 6 बजे", "shaam 6 baje"). */
+const barStart = (minutes: number, lang: Lang): string => (lang === 'en' ? barTime(minutes, lang) : spokenTime(minutes, lang));
+/** An end time in the bar: "9 pm", "9 बजे", "9 baje" (which half of the day is plain while someone is there). */
+const barEnd = (minutes: number, lang: Lang): string => (lang === 'hinglish' ? `${barTime(minutes, lang, false)} baje` : barTime(minutes, lang));
+
+/** The bar's short state at a moment; `role`: that doctor's own. Null when the `openNow` switch is off (the bar then shows
+    no status). */
+export function barStatus(input: ClockInput, bar: BarTemplates, now: Date, role?: Role): BarStatus | null {
   if (!input.live) return null;
   const at = india(now);
   const { lang, doctors, holidays } = input;
+
+  const own = role && doctors.find((d) => d.role === role);
+  if (own) {
+    const s = doctorState(own, at, holidays);
+    const say = (state: BarStatus['state'], text: string): BarStatus => ({ state, who: own.name, text, time: '' });
+    if (s.state === 'open') return say('open', fill(bar.hereTill, { time: barEnd(s.until, lang) }));
+    if (s.state === 'later') return say('today', fill(bar.hereToday, { time: barStart(s.from, lang) }));
+    if (s.state === 'away') return say('on', bar.hereAway);
+    if (s.state === 'next') return say('on', fill(s.dayOffset === 1 ? bar.hereTomorrow : bar.hereOn, { time: barStart(s.at, lang), day: bar.days[s.dow] ?? '' }));
+    return { state: 'none', text: '', time: '' };
+  }
+
   const today = doctors
     .flatMap((d) => sessionsOn(d, at.dateKey, at.dow, holidays))
     .sort((a, b) => a.from - b.from);
@@ -435,12 +504,12 @@ export function barStatus(input: ClockInput, bar: BarTemplates, now: Date): BarS
   if (current) {
     let end = current.to;
     for (const s of today) if (s.from <= end && s.to > end) end = s.to;
-    const time = barTime(end, lang);
+    const time = barEnd(end, lang);
     return { state: 'open', text: fill(bar.open, { time }), time };
   }
   const later = today.find((s) => s.from > at.minutes);
   if (later) {
-    const time = barTime(later.from, lang);
+    const time = barStart(later.from, lang);
     return { state: 'today', text: fill(bar.opensToday, { time }), time };
   }
   let best: { dow: number; at: number; offset: number } | null = null;
@@ -451,6 +520,7 @@ export function barStatus(input: ClockInput, bar: BarTemplates, now: Date): BarS
     }
   }
   if (!best) return { state: 'none', text: '', time: '' };
+  const day = bar.days[best.dow] ?? '';
   const time = barTime(best.at, lang, false);
-  return { state: 'on', text: fill(bar.opensOn, { day: bar.days[best.dow] ?? '', time }), time };
+  return { state: 'on', text: fill(bar.opensOn, { day, time }), time: `${day} ${time}` };
 }

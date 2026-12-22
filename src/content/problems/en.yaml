@@ -4,6 +4,7 @@
 #   p1 … p5   common problems, 2 to 5 words, no full stop        when  when to come, what to bring (90 at most)
 #   danger    only where a true danger sign exists; {emergency} is the number from practice.yaml
 # Keys match HeroBody.astro and home `body.labels` / `body.chips`. An entry has the same keys in all three languages.
+# `pregnancyNumbers` and `screening` stand on the Women's health page only, so they have no list of common problems.
 # The pages each fact was checked against: 0006-qa/2026-12-21-chunk-06/callout-sources.md.
 
 physician:
@@ -102,7 +103,7 @@ gynaecologist:
     p4: "Bleeding between periods"
     p5: "Periods beyond seven days"
     when: "Come this week, with the dates of your last few periods."
-    danger: "Soaking a pad every hour, or feeling faint: go to hospital now, or call {emergency}."
+    danger: "Soaking a pad every hour, feeling faint, or a missed period with severe belly pain: go to hospital now, or call {emergency}."
   pregnancy:
     medical: "Antenatal care"
     about: "Regular check-ups that follow your health and your baby’s growth, with time for every question."
@@ -112,7 +113,7 @@ gynaecologist:
     p4: "High BP or sugar"
     p5: "Swelling or back pain"
     when: "Come once your test is positive, ideally between week 6 and week 8."
-    danger: "Bleeding, severe pain or headache, leaking water, or the baby moving less: go to hospital now, or call {emergency}."
+    danger: "Bleeding, severe belly pain or headache, chest pain, trouble breathing, fainting, blurred vision, a swollen face, a fit, fever, leaking water, or the baby moving less: go to hospital now, or call {emergency}."
   pcos:
     medical: "Polycystic ovary syndrome"
     about: "A common hormone imbalance that can affect periods, skin, hair and weight. Treatment starts with what troubles you most."
@@ -130,7 +131,8 @@ gynaecologist:
     p3: "PCOS or thyroid"
     p4: "Earlier miscarriage"
     p5: "Advice before pregnancy"
-    when: "Come together after a year of trying, or six months if she is over 35."
+    when: "Come together after a year of trying, or after six months if the woman is over 35."
+    danger: "A missed period or a positive test, with severe belly pain, pain at the tip of the shoulder, or fainting: go to hospital now, or call {emergency}."
   menopause:
     medical: "Perimenopause and menopause"
     about: "Periods end, usually between 45 and 55, and the body takes time to adjust. The doctor helps with whatever troubles you."
@@ -139,7 +141,7 @@ gynaecologist:
     p3: "Mood changes"
     p4: "Vaginal dryness"
     p5: "Joint pain"
-    when: "Come when it suits you; come this week if you bleed after menopause."
+    when: "Come when it suits you. Bleeding after a year without a period: come this week."
   discharge:
     medical: "Leucorrhoea and vaginitis"
     about: "Clear or white discharge is usually normal. If it changes, the doctor checks for an infection and treats it, in full privacy."
@@ -148,6 +150,7 @@ gynaecologist:
     p3: "Itching or burning"
     p4: "More discharge than usual"
     when: "Come this week; come today if you also have fever or lower belly pain."
+    danger: "Severe pain low in the belly, or pain there with a high fever, vomiting, fainting or a late period: go to hospital now, or call {emergency}."
   familyPlanning:
     medical: "Contraception"
     about: "Pills, Copper-T, injections, condoms or a permanent method: the doctor explains each and helps you choose."
@@ -156,4 +159,14 @@ gynaecologist:
     p3: "Side effects"
     p4: "Missed pill, torn condom"
     p5: "Permanent method"
-    when: "Come any time, alone or together; within 3 days if a method has failed."
+    when: "Come any time. If a method failed, or none was used, come today: sooner works better."
+    danger: "On the pill with chest pain, trouble breathing, a sudden severe headache or one swollen, painful leg: go to hospital now, or call {emergency}."
+  pregnancyNumbers:
+    medical: "Gestational diabetes and high BP in pregnancy"
+    about: "Sugar or BP can rise in pregnancy even if it was never high before. Found early and watched closely, most pregnancies go well."
+    when: "Come within the week you are told, with your report and your readings."
+    danger: "Severe headache, blurred vision, sudden swelling of the face or hands, pain under the ribs, or a fit: go to hospital now, or call {emergency}."
+  screening:
+    medical: "Cervical and breast screening"
+    about: "A few simple tests find trouble years before you would feel it."
+    when: "Come when it suits you. A breast lump, or bleeding after sex: come this week."

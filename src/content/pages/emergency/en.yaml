@@ -1,0 +1,240 @@
+# In an emergency (T6, /emergency), English. Read with `site.t('emergency:head.any')`; titles with `site.rich(…)`,
+# where the one crimson word stands between *asterisks*.
+# Every medical line follows a named source: 0006-qa/2026-12-22-chunk-16-emergency/sources.md. Change a line only with its source.
+# Which sign holds which lines, and in which order, is structure: src/components/emergency/signs.ts.
+# Numbers come from the data, never typed here: {emergency} {ambulance} {pregnancyTransport} {poisonLine} {talkLine}.
+# A number in the middle of a sentence is drawn as a link.
+
+meta:
+  title: "In an emergency: call {emergency}, ambulance {ambulance} · {clinic}, {city}"
+  description: "Who to call, and what to do until help comes: heart, stroke, choking, breathing, sugar, fever, pregnancy, a sick child, a fit, burns, poison, snake and dog bites."
+
+head:
+  title: "*Emergency?* Call now"
+  any: "Any emergency"
+  ambulance: "Ambulance"
+  hospital: "Hospital near me"
+  # what the map is asked to look for; the same in all three languages
+  hospitalSearch: "emergency hospital"
+  note: "Both are free, day and night. If one is busy, try the other. Say where you are first, with a landmark."
+  far: "Helping from another city? {emergency} reaches the control room where you are. Ask someone near them to call."
+
+find:
+  title: "Called? Find *what you see*"
+
+# the first line of a card: who to call. A sign with a line of its own has `call` in its block (signs.ts says which)
+act:
+  now: "Call {emergency} or {ambulance} now."
+  speaker: "Call {emergency} or {ambulance} now, phone on speaker."
+  go: "Go to hospital now, or call {emergency} or {ambulance}."
+
+# `sign` what you see; then the steps in the order they are done; `dont…` with a cross; `picture` is what a picture shows, for whoever cannot see it
+signs:
+  notWaking:
+    name: "Not waking up"
+    sign: "They do not answer when you shout and tap the shoulder."
+    # the two cases: their names stand on the pictures
+    breathingCase: "Breathing normally"
+    breathing: "Roll them onto their side, head tilted back a little."
+    breathingPicture: "Someone lying on their side: the upper knee bent in front, one hand under the cheek, the head tilted back."
+    notBreathingCase: "Not breathing, or only gasping"
+    notBreathing: "On the floor, push hard on the middle of the chest, arms straight, two pushes a second, until help takes over."
+    notBreathingPicture: "Someone lying flat on their back. A helper kneels beside them, arms straight, both hands on the middle of the chest."
+    dont: "Nothing by mouth, not even water."
+
+  choking:
+    name: "Choking"
+    sign: "Something is stuck, and they cannot speak, cough or breathe. If they can cough, let them cough."
+    picture: "Someone bent well forward. A helper holds their chest with one hand and strikes between the shoulder blades with the other."
+    blows: "Bend them forward. 5\u00A0hard blows between the shoulder blades, with the heel of your hand. A baby: face down along your forearm."
+    pushes: "Then 5\u00A0pushes. Pregnant, or under 1\u00A0year old: on the chest, never the belly. Everyone else: above the navel, in and up."
+    again: "Still stuck? The blows and the pushes again."
+    limp: "If they go limp: lay them down, call {emergency} or {ambulance}, start chest pushes."
+
+  stroke:
+    name: "Stroke: face, arm or speech"
+    sign: "One side of the face droops, an arm or leg goes weak, words slur, or sudden confusion. Even if it passes."
+    picture: "A porcelain figure lifting both arms: one arm sinks, and the mouth and eye droop on the same side."
+    time: "Note the time it began."
+    side: "Lay them on their side, head a little raised."
+    scan: "Ask which hospital has a CT scan."
+    dont: "Nothing by mouth, not even aspirin."
+
+  chestPain:
+    name: "Chest pain"
+    sign: "Pain or pressure, even mild, that lasts, spreads, or comes with sweating or breathlessness. It can feel like gas."
+    sit: "Sit them on the floor, knees bent, back supported."
+    # stands alone on purpose: this one line can go and nothing else changes
+    aspirin: "Adults only, and awake: chew one aspirin of 300 to 325\u00A0mg. Not with an ulcer, a bleeding problem, a blood thinner or an aspirin allergy. Not sure? Leave it out."
+    dont: "No walking, no driving, no waiting to see if it passes."
+
+  breathing:
+    name: "Cannot breathe"
+    sign: "Breathless while resting, too breathless to speak, or lips turning blue."
+    sit: "Sit them up. Loosen tight clothes."
+    inhaler: "Only if they have an inhaler for their own asthma: the blue one, one puff every 30 to 60\u00A0seconds, up to\u00A010."
+    dont: "Nothing to eat or drink."
+
+  swelling:
+    name: "Swollen face or throat"
+    sign: "After a sting, a food or a medicine: a swollen face, lips, tongue or throat, trouble breathing, or feeling faint."
+    pen: "If they carry an adrenaline pen, use it now."
+    lie: "Lay them down, legs raised. Hard to breathe? Let them sit up. Pregnant: on the left side."
+    dont: "No standing or walking, even if they feel better."
+
+  fit:
+    name: "A fit"
+    call: "First fit, or you do not know? Call {emergency} or {ambulance} now."
+    sign: "Stiff, jerking, eyes rolled up, not answering."
+    clear: "Something soft under the head, hard things away. Look at the clock."
+    after: "When the jerking stops: onto their side. Stay until they are fully awake."
+    also: "Known epilepsy: call too if it lasts 5\u00A0minutes, comes again, they do not wake fully, or there is an injury, trouble breathing, pregnancy or diabetes."
+    dont: "Do not hold them down."
+    mouth: "Nothing in the mouth: no spoon, no water, no fingers."
+
+  sugarLow:
+    name: "Low sugar"
+    call: "Confused, very sleepy or fainting? Call {emergency} or {ambulance} now."
+    sign: "With diabetes: shaking, sweating, or suddenly confused."
+    give: "Awake and swallowing: 3\u00A0teaspoons of glucose powder, or 6 of sugar, in water, even if you cannot test."
+    again: "No better in 15\u00A0minutes: the same again, and call {emergency} or {ambulance}."
+    dont: "Nothing by mouth if they are too drowsy to swallow."
+
+  sugarHigh:
+    name: "Very high sugar"
+    sign: "With diabetes: a very high reading, with vomiting, stomach pain, fast breathing, drowsiness or confusion."
+    test: "Cannot test? If they can swallow, treat it as low sugar."
+    bring: "Take their medicines and last readings to the hospital."
+    dont: "Nothing by mouth if they are too drowsy to swallow."
+
+  fever:
+    name: "Fever"
+    call: "Any of these signs? Go to hospital now, or call {emergency} or {ambulance}."
+    sign: "Fever with confusion, a stiff neck, a fit, bleeding, trouble breathing, severe stomach pain or vomiting that does not stop. Or the fever has gone and they feel worse."
+    only: "If they are awake: for the fever, only paracetamol."
+    dont: "No aspirin or ibuprofen: they can make dengue bleed."
+
+  heat:
+    name: "Heat stroke"
+    sign: "Burning hot and confused, very sleepy or fainting after hours in the heat."
+    shade: "Into the shade or a cool room, lying down, extra clothes off."
+    cool: "Cool water on the skin and a fan, until help takes over."
+    dont: "No paracetamol or aspirin: here they do not help, and can harm."
+    mouth: "Nothing by mouth if they are vomiting or too drowsy to swallow."
+
+  pregnancy:
+    name: "Pregnancy"
+    call: "Any of these signs? Call {emergency} or {ambulance} now."
+    sign: "Bleeding, severe pain or headache, blurred vision, a swollen face, a fit, fever, leaking water, or the baby moving less. BP of 160/110 or more, if either number is that high, even if you feel well."
+    side: "Lie on your left side while you wait."
+    go: "Go to a hospital with a gynaecologist, even at night. Take your file."
+    # only while Dr. Meera gives a night number; the number itself is given to each patient in person, never printed here
+    night: "{gynaecologist}’s patient? On the way, call the night number she gave you."
+    after: "Up to six weeks after a birth too: a pad full every hour, a severe headache or a fit."
+    labour: "Labour, with none of these signs: the free ambulance is {pregnancyTransport}."
+
+  child:
+    name: "A very sick child"
+    sign: "Will not drink or feed, vomits everything, has a fit, breathes hard or fast, is limp, hard to wake, or turning blue or grey."
+    baby: "Under 3\u00A0months: any fever of 100.4\u00A0°F (38\u00A0°C), or a body cold to touch, is enough."
+    cold: "A baby who feels cold: hold them against your bare chest, under a blanket."
+    feed: "Awake and breathing easily: keep breastfeeding."
+    dont: "Do not feed a child who breathes hard or is drowsy."
+    wait: "Do not wait for the morning."
+
+  bleeding:
+    name: "Heavy bleeding"
+    sign: "Blood that will not stop, or soaks through the cloth."
+    press: "Lay them down. Press hard on the wound with a clean cloth."
+    more: "Soaked? Another on top, and keep pressing."
+    dont: "Do not pull out anything stuck in the wound."
+
+  burn:
+    name: "Burn"
+    call: "Large, deep, on the face, or from a chemical or electricity? Call {emergency} or {ambulance} now."
+    water: "Cool running water on it for 20\u00A0minutes."
+    off: "Meanwhile, rings, bangles and clothes near it off. Leave what is stuck."
+    cover: "Then a clean cloth, laid loosely."
+    dont: "No ice, ghee, toothpaste or haldi."
+
+  fall:
+    name: "Bad fall or accident"
+    sign: "The head, neck or back is hurt, or they are drowsy, confused or vomiting afterwards."
+    hold: "Hold the head still until help takes over."
+    vomit: "Vomiting: roll head, neck and body together, as one, onto their side."
+    dont: "Otherwise do not move them, and do not take off a helmet."
+
+  poison:
+    name: "Poison or wrong medicine"
+    call: "Drowsy, a fit or trouble breathing? Call {emergency} or {ambulance} now."
+    sign: "Swallowed, breathed in or on the skin, even if they still feel well."
+    wash: "Take off soaked clothes, wash the skin with soap and water. In the eyes: rinse for 15\u00A0minutes. Breathed in: out into fresh air."
+    line: "The poison centre at AIIMS, Delhi, answers free, day and night: {poisonLine}."
+    packet: "Go to hospital with the packet, strip or bottle."
+    dont: "Do not make them vomit."
+    mouth: "Nothing to eat or drink, not even milk or salt water."
+
+  snake:
+    name: "Snake bite"
+    call: "Call {emergency} or {ambulance} now. Ask for a hospital with anti-venom."
+    sign: "Any bite, even with no pain or swelling."
+    still: "Keep the arm or leg still with a splint, like a broken bone. Rings, bangles, watch and shoes off."
+    go: "Carry them straight to a hospital with anti-venom. They should not walk."
+    dont: "Do not tie, cut, suck or wash the bite."
+    healer: "Nothing by mouth. No healer first."
+
+  bite:
+    name: "Dog, cat or monkey bite"
+    sign: "Even a scratch, or a lick on broken skin."
+    wash: "Wash it at once for 15\u00A0minutes, with soap and running water."
+    vaccine: "Go to hospital the same day for the rabies vaccine. Take every dose."
+    dont: "Do not cover or stitch it."
+    paste: "No chilli, oil, haldi or lime on it."
+
+other:
+  name: "Something else"
+  title: "Anything else that *frightens you*"
+  go: "You do not have to be sure. Go to hospital now, or call {emergency} or {ambulance}, for these too:"
+  blood: "Vomiting blood, black stools, or coughing up more than a few streaks of blood"
+  pain: "Sudden, severe pain anywhere, or fainting"
+  leg: "One leg swollen and painful"
+  urine: "No urine all day, or it will not come"
+  pad: "A pad full every hour, or feeling faint"
+  bp: "BP of 180/110 or more with chest pain, breathlessness, a severe headache, confusion, or trouble speaking or seeing"
+  shock: "An electric shock. Switch off the mains before you touch them"
+  # beside the list, for whoever still cannot tell: exactly one of the next four shows
+  open: "Not sure if it is serious? Call us and say what you see. We tell you whether to come here or go to a hospital."
+  closed: "Not sure if it is serious? We are closed now, so do not wait for us. Go to the nearest hospital, or call {emergency} or {ambulance}."
+  both: "Not sure if it is serious? When the clinic is open, call us and we tell you where to go. When it is closed, go to the nearest hospital, or call {emergency} or {ambulance}."
+  noCall: "Not sure if it is serious? Go to the nearest hospital, or call {emergency} or {ambulance}."
+
+despair:
+  name: "Thinking of ending your life"
+  title: "Thinking of ending *your life?*"
+  now: "If you have hurt yourself, or feel you may, call {emergency} or {ambulance} now."
+  # the number stands under this line, large
+  talk: "Talk to someone now. Tele-MANAS listens free, day and night, in Hindi and English."
+  someone: "Worried about someone? Stay with them, listen, and put medicines and anything dangerous out of reach."
+
+calm:
+  title: "Be ready *before it happens*"
+  send: "Send this page to the family"
+  sendMessage: "Please save this. Any emergency: call {emergency}. Ambulance: {ambulance}. What to do until help comes: {url}"
+  print: "Print this page for the fridge"
+  ready: "Keep by the door"
+  hospital: "The name of the hospital you would go to at night, and the way there"
+  folder: "One folder: medicine strips, last reports, ID, health card, pregnancy file"
+  address: "Your address in large letters, with a landmark"
+
+# only on paper: the word beside {pregnancyTransport} (danger in pregnancy is {emergency}, like any other), then three lines to fill in by hand
+sheet:
+  labour: "Labour: free ambulance"
+  address: "Our address and landmark"
+  hospital: "The hospital we go to"
+  medicines: "Medicines and allergies"
+
+bar:
+  # short labels; the clinic's and the hospital's full names for screen readers are actions.callClinic and head.hospital
+  clinic: "Clinic"
+  hospital: "Hospital"
+  all: "All signs"

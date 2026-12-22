@@ -1,0 +1,154 @@
+---
+/* LeftOut — "Tests you may not need" (chunk 16 plan §5.4; place and shape of the fit review, 22 December 2026): the deep band after the
+   prices, where the clinic says which popular tests it leaves out of its check-ups, why, and when it does them after all.
+   Calm and factual: nobody is named, nothing is laughed at.
+   First the five tests: on a laptop a table whose column "When we do it" lies on a sheet of its own; on a phone each is its name
+   and one line, and "When we do it" opens under it (native <details>, no script).
+   Then, on a sheet of its own with its own heading, what "58 tests" means: three reports that some price lists count line by
+   line, 58 dots, one for each line. It stands apart, so nobody reads the three as tests that are not needed.
+   Motion (once, when the dots are reached): the loose dots slide into their three reports, 900 ms, 6 ms apart. The numbers
+   stand from the start. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { counted } from '../../lib/checkups.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const { groups, all } = counted(site);
+const title = site.rich('checkups:leave.title');
+const when = site.t('checkups:leave.when');
+const rows = ['scan', 'markers', 'ecg', 'vitamins', 'thyroid'].map((id) => {
+  const w = (part: string) => site.t(`checkups:leave.rows.${id}.${part}`);
+  return { name: w('t'), why: w('why'), when: w('when') };
+});
+/* where a dot lies before it is sorted: spread evenly over the whole row (golden-section steps, so no two neighbours clump) */
+let count = 0;
+const dots = groups.map((g) => Array.from({ length: g.n }, (_, i) => {
+  const k = count++;
+  return `--k:${k};--c:${i % 12};--u:${Math.round(((k * 0.618034) % 1) * 1000) / 1000};--v:${Math.round((((k * 0.7549) % 1) * 2 - 1) * 100) / 100}`;
+}));
+---
+<section class="va-section va-band band--deep lo" id="not-needed" aria-labelledby="lo-title">
+  <LivingGround site={site} />
+  <div class="lo-in">
+    <h2 class="t-h1 lo-title" id="lo-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+
+    <div class="lo-list">
+      <p class="lo-col lo-col--why" aria-hidden="true">{site.t('checkups:leave.why')}</p>
+      <p class="lo-col lo-col--when" aria-hidden="true">{when}</p>
+      <ul role="list">
+        {rows.map((r) => (
+          <li>
+            <h3>{r.name}</h3>
+            <p class="lo-why">{r.why}</p>
+            <details class="lo-more">
+              <summary>{when}<Icon name="chevron-down" size="sm" /></summary>
+              <p>{r.when}</p>
+            </details>
+            <p class="lo-when"><b>{when}</b> <span>{r.when}</span></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="lo-count" data-enter="lo">
+      <div class="lo-says">
+        <h3>{site.t('checkups:leave.count.title', { n: all })}</h3>
+        <p>{site.t('checkups:leave.count.text')}</p>
+      </div>
+      <div class="lo-groups">
+        {groups.map((g, i) => (
+          <div class={`lo-group lo-group--${g.id}`} style={`--g:${i}`}>
+            <p>{g.name}<span>{site.t('checkups:leave.count.lines', { n: g.n })}</span></p>
+            <span class="lo-dots" aria-hidden="true">{dots[i]!.map((style) => <i style={style}></i>)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lo { --side: 20px; --lo-sheet: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.07)); --lo-edge: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 18px 34px -22px rgb(0 0 0 / 0.55); }
+  .lo-in { position: relative; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
+  .lo-title { margin: 0; }
+
+  /* ---------- the five tests ---------- */
+  .lo-list { margin-top: 22px; }
+  .lo-list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .lo-col, .lo-when { display: none; }
+  .lo-list h3 { margin: 0; font-size: var(--fs-lead); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+  .lo-list li p { margin: 0; font-size: var(--fs-ui); line-height: 1.5; text-wrap: pretty; }
+  .lo-list li .lo-why { margin-top: 2px; }
+  .lo-more summary { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding-right: 12px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; color: #C9D6F6; cursor: pointer; list-style: none; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+  .lo-more summary::-webkit-details-marker { display: none; }
+  .lo-more summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 0; }
+  .lo-more summary :global(.ico) { transition: rotate 200ms var(--ease-out); }
+  .lo-more[open] summary :global(.ico) { rotate: 180deg; }
+  .lo-more p { margin-bottom: 8px; padding: 11px 14px 12px; border-radius: 14px; color: #E9EEFB; background: rgb(255 255 255 / 0.085); }
+  @supports (corner-shape: squircle) { .lo-more p { corner-shape: squircle; border-radius: 24px; } }
+  .lo-more[open] p { animation: lo-open 200ms var(--ease-out); }
+  @keyframes lo-open { from { opacity: 0; translate: 0 -4px; } }
+  :global(html[data-motion="reduce"]) .lo-more[open] p { animation: none; }
+
+  /* ---------- three reports, counted line by line: a sheet of its own ---------- */
+  .lo-count { --dot: 9px; --pitch: 14px; margin-top: 30px; padding: 20px 18px 22px; border-radius: 24px; background: var(--lo-sheet); box-shadow: var(--lo-edge); display: grid; gap: 18px; }
+  @supports (corner-shape: squircle) { .lo-count { corner-shape: squircle; border-radius: 42px; } }
+  .lo-says h3 { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.25; text-wrap: balance; }
+  .lo-says p { margin: 4px 0 0; font-size: var(--fs-ui); line-height: 1.45; color: #DFE6F8; text-wrap: pretty; }
+  .lo-groups { --from: 36cqw; container-type: inline-size; display: grid; gap: 14px; }
+  .lo-group { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .lo-group p { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; }
+  .lo-group p span { display: block; font-size: var(--fs-small); font-weight: 500; line-height: 1.35; font-variant-numeric: lining-nums tabular-nums; color: #DFE6F8; }
+  .lo-dots { display: grid; grid-template-columns: repeat(12, var(--dot)); gap: calc(var(--pitch) - var(--dot)); }
+  .lo-dots i { width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--hue); box-shadow: inset 0 -1px 1px rgb(12 18 40 / 0.28), 0 2px 3px rgb(8 12 30 / 0.4); }
+  .lo-group--blood { --hue: #A9BEF2; }
+  .lo-group--urine { --hue: #E7CB85; }
+  .lo-group--cholesterol { --hue: #EFB4B0; }
+  /* loose, then sorted: --own is where the dot belongs, --u where it lies between --from and the row's end, --lie
+     how far above or below: never over a word */
+  .lo-group i { --lie: calc(var(--v) * 22px); --own: calc(100cqw - (12 - var(--c)) * var(--pitch)); }
+  .lo-count:global([data-enter].is-pre) { opacity: 1; }
+  :global(html:not([data-motion="reduce"])) .lo-count:global(.is-pre) .lo-dots i { transform: translate3d(calc(var(--from) + var(--u) * (100cqw - 12px - var(--from)) - var(--own)), var(--lie), 0); }
+  :global(html:not([data-motion="reduce"])) .lo-count:global(.is-in) .lo-dots i { transition: transform 900ms var(--ease-inout) calc(var(--k) * 6ms); }
+  .lo-count:global(.is-in) { transition: none; opacity: 1; }
+
+  :is(.lo-list li p, .lo-says p):lang(hi):not(:lang(hi-Latn)) { line-height: 1.66; }
+  :is(.lo-list h3, .lo-says h3, .lo-group p, .lo-more summary):lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+
+  @media (max-width: 389px) { .lo { --side: 16px; } .lo-count { --pitch: 13px; padding-inline: 16px; } }
+  @media (min-width: 721px) {
+    .lo { --side: 48px; }
+    .lo-list { margin-top: 34px; }
+    .lo-count { --pitch: 17px; --dot: 10px; margin-top: 40px; padding: 28px 34px 32px; gap: 26px; }
+    .lo-groups { --from: 0px; grid-template-columns: 36% 36% auto; gap: 0; }
+    .lo-group { grid-template-columns: auto; justify-items: start; align-content: start; gap: 14px; }
+    .lo-group p { display: flex; align-items: baseline; gap: 9px; }
+    .lo-group i { --lie: calc(16px + var(--v) * 18px); --own: calc(var(--g) * 36cqw + var(--c) * var(--pitch)); }
+  }
+  @media (min-width: 860px) {
+    .lo-more { display: none; }
+    .lo-list { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.18fr) minmax(0, 1.14fr); column-gap: 36px; }
+    .lo-list ul { grid-column: 1 / -1; grid-row: 2; grid-template-columns: subgrid; display: grid; gap: 0 36px; }
+    .lo-list li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-height: 84px; padding-block: 15px; }
+    .lo-list li + li { border-top: 1px solid var(--deep-line); /* line-ok: the rows of a table */ }
+    .lo-col { display: block; margin: 0; padding: 16px 0 12px; grid-row: 1; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: #DFE6F8; }
+    .lo-col--why { grid-column: 2; }
+    .lo-col--when { grid-column: 3; padding-inline: 28px; }
+    /* "When we do it": one sheet under the whole column */
+    .lo-list::before { content: ''; grid-column: 3; grid-row: 1 / 3; border-radius: 24px; background: var(--lo-sheet); box-shadow: var(--lo-edge); }
+    @supports (corner-shape: squircle) { .lo-list::before { corner-shape: squircle; border-radius: 42px; } }
+    .lo-list li .lo-why { margin-top: 0; }
+    .lo-list li .lo-when { display: block; padding: 0 28px; color: #EEF2FC; }
+    .lo-when b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (min-width: 1100px) {
+    .lo-count { grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); align-items: center; column-gap: 40px; margin-top: 48px; padding: 32px 38px 34px; }
+    .lo-groups { grid-template-columns: 35% 35% auto; }
+    .lo-group i { --own: calc(var(--g) * 35cqw + var(--c) * var(--pitch)); }
+  }
+  @media (min-width: 1500px) { .lo-count { --pitch: 21px; --dot: 13px; } }
+</style>

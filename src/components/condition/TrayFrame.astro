@@ -1,0 +1,78 @@
+---
+/* TrayFrame — what the two doctors' trays share (chunk 08 plan §4.1; chunk 16 plan §5.1): one rendered picture, cut apart by
+   0003-generated-assets/00000-ai-images/processed/cut-tray.py (src/assets/tray/, 30 to 40 KB in all), stands on the head's
+   sheet. `--u` (ConditionHead) is the size of one of the picture's own pixels on the screen, so the whole picture scales by
+   one number. On it, in the slot, the things (TrayThing), each with what is drawn live over it.
+   On arrival, once: the tray settles (0 ms, 600), then each thing is set down at its own delay (`--d`, 560 ms).
+   At rest: the window's light passes over the tray (13 s), and whatever a tray keeps alive, only while it is on the screen
+   (is-live). Lite tier: neither. Reduced motion: everything in its place at once. Every word is readable from the first
+   frame. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import { sizes } from './tray.ts';
+
+interface Props {
+  /** the empty tray's key in src/assets/tray, and where it stands (tray.ts, placer) */
+  picture: string;
+  place: string;
+  /** the shown part of the picture, in its own pixels */
+  w: number;
+  h: number;
+}
+const { picture, place, w, h } = Astro.props;
+const tray = pictureSet('tray', picture);
+---
+<div class="cnh-picture" data-cnh-picture style={`--w:${w};--h:${h}`}>
+  <div class="cnh-tray">
+    <picture class="cnh-base" style={place}>
+      <source type="image/avif" srcset={srcset(tray, 'avif')} sizes={sizes(w)} />
+      <img src={fallbackSrc(tray)} srcset={srcset(tray, 'webp')} sizes={sizes(w)} width={tray.w} height={tray.h} alt="" fetchpriority="high" decoding="async" />
+    </picture>
+    <slot />
+    <span class="cnh-sun" aria-hidden="true"></span>
+  </div>
+</div>
+
+<script>
+  /* the living state only while the tray is on the screen and the tab is visible; the loops themselves are CSS */
+  import { env, onEnvChange } from '../../scripts/env';
+  const picture = document.querySelector<HTMLElement>('[data-cnh-picture]');
+  if (picture) {
+    let seen = true;
+    const live = (): void => { picture.classList.toggle('is-live', seen && !document.hidden && !env.reduce && !env.lite); };
+    new IntersectionObserver((list) => { seen = list[list.length - 1]!.isIntersecting; live(); }).observe(picture);
+    document.addEventListener('visibilitychange', live);
+    onEnvChange(live);
+  }
+</script>
+
+<style is:global>
+  .cnh-picture { position: relative; z-index: 1; pointer-events: none; }
+  .cnh-tray { position: relative; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); font-size: var(--u); margin-inline: auto; }
+  .cnh-tray :is(picture, .cnh-dial, .cnh-screen, .cnh-hit) { position: absolute; display: block; }
+  .cnh-tray img { display: block; width: 100%; height: 100%; max-width: none; filter: var(--cnh-lamp, none); }
+  [data-theme="night"] .cnh { --cnh-lamp: brightness(0.74) saturate(1.06) sepia(0.10); }
+  .cnh-tray .cnh-hit { pointer-events: auto; border-radius: 60em; -webkit-tap-highlight-color: transparent; }
+  .cnh-tray .cnh-hit:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+  /* each thing is its own layer: it moves as one with what is drawn on it */
+  .cnh-thing { position: absolute; inset: 0; transition: translate 320ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .cnh-thing:has(.cnh-hit:hover) { translate: 0 -4px; } }
+  .cnh-thing:has(.cnh-hit:active) { translate: 0 1px; transition-duration: 90ms; }
+
+  .cnh-tray .cnh-screen { display: grid; place-items: center; }
+  .cnh-screen b { font-family: var(--font-text); font-weight: 600; line-height: 1; color: #EAF4F6; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.01em; text-shadow: 0 0 0.5em rgb(180 226 236 / 0.55); }
+
+  /* a band of the window's light that passes over the porcelain */
+  .cnh-sun { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
+    background: linear-gradient(112deg, transparent 38%, rgb(255 250 236 / 0.9) 47%, rgb(255 250 236 / 0.25) 52%, rgb(255 250 236 / 0.8) 57%, transparent 66%); -webkit-mask-image: linear-gradient(180deg, transparent 6%, #000 30% 88%, transparent); mask-image: linear-gradient(180deg, transparent 6%, #000 30% 88%, transparent); }
+  /* no window light at night: a screen, or a heart on one, is what is alive */
+  [data-theme="night"] .cnh-sun { display: none; }
+
+  /* plain CSS from the first painted frame */
+  @keyframes cnh-set { from { opacity: 0; translate: 0 calc(var(--rise) * var(--u)); rotate: var(--tilt, 0deg); } 50% { opacity: 1; } }
+  @keyframes cnh-lit { from { opacity: 0; } }
+  html[data-motion="full"] .cnh-base { animation: cnh-set 600ms var(--ease-out) backwards; --rise: 24; }
+  html[data-motion="full"] .cnh-thing { animation: cnh-set 560ms var(--ease-out) var(--d) backwards; }
+  /* at rest */
+  @keyframes cnh-pass { 0% { opacity: 0; transform: translateX(-46%); } 12% { opacity: 0.8; } 34% { opacity: 0.8; } 46%, 100% { opacity: 0; transform: translateX(52%); } }
+  .cnh-picture.is-live .cnh-sun { animation: cnh-pass 13s ease-in-out 2200ms infinite; }
+</style>

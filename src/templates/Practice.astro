@@ -1,0 +1,52 @@
+---
+/* T3 Our doctors (/doctors; chunk 10 plan §4): one page that answers "who are they, and which of them do I need?", shows
+   the clinic's rooms and proves the registrations. A thin shell, as templates/Doctor.astro: it renders the page's
+   sections in order, each one file in src/components/practice/, all with their words in src/content/pages/practice/.
+   One doctor shown: "Which doctor should I see?" leaves, because the question no longer exists.
+   `tour` off: the promises of the rooms stand in the model's place, on the same deep band. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Seam from '../components/parts/Seam.astro';
+import { shownRoles } from '../lib/switches.ts';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const roles = shownRoles(site);
+const one = roles.length === 1 ? roles[0]! : null;
+
+/** The page's sections, in order: the file names in src/components/practice/. */
+const ORDER = ['DoctorPlaces', 'WhichDoctor', 'ClinicModel', 'Promises', 'Registers', 'BookTiles'] as const;
+type Name = (typeof ORDER)[number];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any .astro component
+type AnyComponent = (props: any) => any;
+const modules = import.meta.glob('../components/practice/*.astro', { eager: true }) as Record<string, { default: AnyComponent }>;
+/** The join before each section: the ground that follows and how the two meet. */
+const JOIN: Partial<Record<Name, { to: 'porcelain' | 'sage' | 'deep'; shape: 'arc' | 'sweep' | 'sweep-left' | 'dip'; lift?: boolean }>> = {
+  WhichDoctor: { to: 'porcelain', shape: 'dip' },
+  ClinicModel: { to: 'deep', shape: 'sweep', lift: true },
+  Promises: { to: 'deep', shape: 'sweep', lift: true },
+  Registers: { to: 'sage', shape: 'arc' },
+  BookTiles: { to: 'porcelain', shape: 'sweep-left' },
+};
+const drawn: Partial<Record<Name, boolean>> = { WhichDoctor: !one, ClinicModel: !!site.switches.tour, Promises: !site.switches.tour };
+const sections = ORDER.map((name) => ({ name, Section: modules[`../components/practice/${name}.astro`]?.default }))
+  .filter((s): s is { name: Name; Section: AnyComponent } => !!s.Section && drawn[s.name] !== false)
+  .map((s, i) => ({ ...s, seam: i > 0 ? JOIN[s.name] ?? null : null }));
+
+const who = one && { doctor: site.practice.doctors.find((d) => d.role === one)!.name.full[site.lang], role: site.t(`home:doctors.role.${one}`) };
+const title = who ? site.t('practice:meta.titleOne', who) : site.t('practice:meta.title');
+const description = who ? site.t('practice:meta.descriptionOne', who) : site.t('practice:meta.description');
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} current="doctors">
+  {sections.map(({ Section, seam }) => (
+    <>
+      {seam && <Seam to={seam.to} shape={seam.shape} lift={seam.lift} />}
+      <Section site={site} />
+    </>
+  ))}
+  <ClockData site={site} />
+</SiteFrame>

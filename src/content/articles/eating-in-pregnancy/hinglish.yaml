@@ -1,0 +1,76 @@
+# Hinglish. Same keys as en.yaml, which holds the layout, the notes on the figure and the pointer to the sources.
+# The baby's sex is never named, hinted at or linked with any food (PCPNDT Act; website plan §2).
+meta:
+  title: "Pregnancy mein khaana: aam salaah, kitni sahi · {gynaecologist.full}"
+  description: "Papita, chai, ghee, kesar doodh, vrat aur roza: pregnancy mein kya sahi hai, kya nahi, aur kaunsi goliyan zaroori hain. {gynaecologist.full}, {clinic}, {city}."
+
+title: "*Pregnancy* mein khaana: aam salaah, kitni sahi"
+card: "Kya sach hai, kya nahi"
+
+short:
+  s1: "Ghar ka taaza, garam khaana aapke liye sahi hai. Bahut kam badalna padta hai."
+  s2: "Sharaab, tambaku, kachcha doodh, kachcha papita, aur adhpaka anda, meat ya machhli chhod dein."
+  s3: "Teen goliyon ki jagah khaana nahi le sakta: folic acid, iron aur calcium."
+
+sections:
+  said:
+    title: "Ghar mein log kya kehte hain"
+    p1: "Yeh salaah pyaar se di jaati hai, aur ismein se kuch sahi bhi hai. Maine har baat ko aaj ki jaankari se milakar dekha hai."
+    p2: "Koi cheez theek hai par khaane ka mann nahi, toh rehne dein. Keh dijiye, doctor ne kaha hai ki na khaane mein koi harz nahi."
+  day:
+    title: "Din bhar mein kya khaayein"
+    p1: "Jo khaati aayi hain wahi khaayein: roti ya chawal, dal, hari sabzi, dahi aur phal. Anda, machhli ya chicken khaati hon, toh woh bhi."
+    p2: "Shuru ke hafton mein ji machle, toh bistar ke paas sookha toast ya biscuit rakhein. Uthne se pehle kha lein. Thande khaane ki mehak garam khaane se kam hoti hai. Kuch mahilaon ko adrak se aaram milta hai."
+    p3: "Din mein kam se kam do litre paani piyein, garmi mein aur zyada."
+  tablets:
+    title: "Teen goliyan, jo achhe khaane ke saath bhi zaroori hain"
+    p1: "Sarkari hospital aur health centre mein teeno free milti hain."
+    l1: "Folic acid: 12ve hafte tak roz, aur ho sake toh pregnancy se pehle se. Yeh baby ke dimaag aur reedh ki haddi ki hifaazat karta hai."
+    l2: "Iron: chauthe mahine se roz ek, 6 mahine tak. Haemoglobin kam ho toh zyada lagti hai."
+    l3: "Calcium: chauthe mahine se din mein do baar, khaane ke saath. Iron ke saath kabhi nahi."
+    p2: "*Inse na baby zyada bada hota hai, na delivery mushkil hoti hai.*"
+    p3: "Diabetes hai ya mirgi (daure) ki dawai leti hain, toh mujhe abhi bataiye, ya maa banne ki koshish shuru karne se pehle. Aapko folic acid ki zyada dose lag sakti hai."
+  clean:
+    title: "Taaseer se zyada zaroori hai safaai"
+    p1: "Pregnancy mein khaane ke germs aapko kahin zyada bimaar kar sakte hain, aur kuch baby tak pahunch sakte hain. Isliye main ‘garam’ aur ‘thandi’ cheezon se zyada yeh poochhti hoon ki khaana bana kaise."
+    l1: "Paneer aur dahi: uble doodh ka, ya sealed packet ka."
+    l2: "Phal aur salad: achhi tarah dhoyein, aur khaane se theek pehle kaatein."
+    l3: "Bahar ka khaana: sirf wahi jo aapke saamne garam bane. Batashe (golgappe) ka paani, kachchi chutney aur kate phal rehne dein."
+    l4: "Meat aur chicken: itna pakayein ki kahin gulaabi na rahe. Kaleji na khaayein, usmein vitamin A bahut zyada hota hai."
+    p2: "Gande paani se hepatitis E ho sakta hai. Yeh aisa jaundice hai jo pregnancy mein kahin zyada serious hota hai. Paani ki bottle ghar se lekar chalein."
+  fast:
+    title: "Agar vrat ya roza rakhna ho"
+    p1: "Vrat ya roze se pehle mujhse baat karein, baad mein nahi. Ramzan mein roze se aapko ya baby ko nuksaan ka darr ho, toh woh roze baad mein rakhe ja sakte hain."
+    p2: "Navratri ya Karwa Chauth mein bina paani ke na rahein. Har do-teen ghante mein doodh, phal ya mewe lein."
+    p3: "Diabetes, high BP, kam haemoglobin ya twins hon, toh please vrat ya roza na rakhein. Baby ki growth kam ho, tab bhi nahi. Chakkar aaye, sar dard ho ya peshaab ka rang gehra ho, toh vrat ya roza khol dein."
+  leave:
+    title: "Kya bilkul chhod dein"
+    p1: "Sharaab, zara bhi nahi. Tambaku, kisi bhi roop mein nahi: cigarette, bidi, khaini, gutkha ya zarda."
+    p2: "Pata chalne se pehle le liya ho, toh mujhe bataiye. Main daantungi nahi. Aaj chhod dene se bhi baby ko faayda hota hai."
+    p3: "Koi desi churan, jadi-booti ya kaadha lene se pehle uska packet mujhe dikha dein."
+
+figure:
+  alt: "Pregnancy mein khaane ki das aam salaah, har ek ke saath likha hai ki sahi hai, kuch sahi hai ya sahi nahi."
+  verdicts: { right: "Sahi", partly: "Kuch sahi", wrong: "Sahi nahi" }
+  stomach: { says: "Khaali pet mat rehna.", verdict: "right", why: "Har do-teen ghante mein thoda khaane se ji machalna aur acidity kam hoti hai." }
+  coconut: { says: "Nariyal paani piya karo.", verdict: "right", why: "Garmi mein achha hai. Kidney ya dil ki bimaari ho, toh pehle mujhse poochh lein." }
+  papaya: { says: "Papite ko haath mat lagana.", verdict: "partly", why: "Paka papita theek hai. Kachcha ya adhpaka na khaayein: uske doodh se bachchedani kas sakti hai." }
+  chai: { says: "Nau mahine chai band.", verdict: "partly", why: "Din mein do chhote cup theek hain, khaane se ek ghanta door. Coffee aur cola bhi ginein." }
+  two: { says: "Ab do logon ka khaana khao.", verdict: "wrong", why: "Chauthe mahine se din mein ek chhota meal aur, bas itna kaafi hai." }
+  pineapple: { says: "Pineapple nuksaan karta hai.", verdict: "wrong", why: "Jitna aam taur par khaate hain, utna theek hai. Uska vitamin C iron lene mein madad karta hai." }
+  eggs: { says: "Anda aur machhli garam hote hain.", verdict: "wrong", why: "Achhi tarah pake hon, toh yeh sabse achhe khaane mein hain. Bas shark, swordfish aur surmai na lein." }
+  milk: { says: "Kachche doodh mein zyada taakat hai.", verdict: "wrong", why: "Ubaalne se germs jaate hain, taakat nahi." }
+  kesar: { says: "Kesar wale doodh se baby gora hoga.", verdict: "wrong", why: "Rang maa aur papa dono se aata hai, aur har rang achha hai. Swaad pasand ho, toh thoda kesar daal lein." }
+  ghee: { says: "Ghee khao, delivery aasaan hogi.", verdict: "wrong", why: "Delivery par farq nahi padta. Khaane mein din bhar mein ek-do chhote chammach kaafi hain." }
+
+come:
+  c1: "Pregnancy test positive hai: 6 se 8 hafte ke beech aayein, pichhle period ki date ke saath."
+  c2: "Vrat ya roza rakhna chahti hain, ya diabetes, high BP ya thyroid hai: khaana badalne se pehle aayein."
+  c3: "Mitti, chalk ya kachche chawal khaane ka mann karta hai: isi hafte aayein. Yeh iron ki kami ho sakti hai."
+  c4: "Jo khaati hain, zyadatar ulti mein nikal jaata hai, ya wazan ghat raha hai: aaj hi aayein."
+
+now:
+  n1: "Bleeding, tez dard ya sar dard ho, paani gire, ya baby kam hile."
+  n2: "Din bhar paani bhi na tike, ya aath ghante se peshaab na hua ho."
+  n3: "Aankhein peeli hon, ya bukhaar ke saath ulti ya dast hon."
+  n4: "Din ho ya raat, aise hospital jaayein jahan delivery hoti ho, chahe hum band hon. {emergency} ya {ambulance} par call karein; {pregnancyTransport} par pregnant mahilaon ke liye free ambulance milti hai."

@@ -22,6 +22,16 @@ export interface ChartGeometry {
   /** each point's place in the view, in % (to lean labels inwards near the view's sides) */
   startAt: { x: number; y: number }; doorAt: { x: number; y: number };
   startSide: Side; clinicSide: Side;
+  /** how far the way dips below its start within the first 170 m to the right (metres): a name under the start clears it */
+  startDrop: number;
+  /** the last clear turn of the way (over 60°, more than 40 m before the door), in the drawing's units; null when there is none */
+  turn: Pt | null;
+  /** the page-high map's own view (Visit us): the way's box plus room, a little more of it to the right for the names; and
+      each point's offset from its centre, in metres */
+  wide: { W: number; H: number; cx: number; cy: number; start: { dx: number; dy: number }; turn: { dx: number; dy: number } | null; door: { dx: number; dy: number };
+    /** where the way leaves its first road, and that road's angle (its name lies on it from there on); and the middle of the
+        park at the turn, when one lies within 60 m of it */
+    road: { dx: number; dy: number; deg: number } | null; park: { dx: number; dy: number } | null };
   /** the extract was made for another pin (run the script again) */
   stale: boolean;
 }
@@ -80,7 +90,8 @@ function build(pin: { lat: number; lng: number }): ChartGeometry | null {
     }
     return best;
   }
-  const startSide = freestSide(start, ['down', 'right', 'left', 'up']);
+  /* the start's name is long: it stands under or over its point, leaning inwards, as beside it it would run off a phone's map */
+  const startSide = freestSide(start, ['down', 'up']);
   const clinicSide = freestSide(door, ['right', 'down', 'left']);
 
   /* the view: the route takes about the middle 55%, with room kept for the pin and both labels, inside the extract */
@@ -152,5 +163,29 @@ function build(pin: { lat: number; lng: number }): ChartGeometry | null {
   /* the camera: the view's size and centre within the drawing, and each point's place from the view's centre */
   const camera = { W: +W.toFixed(1), H: +H.toFixed(1), OW: Math.round(OW), OH: Math.round(OH), cx: +(cx - ox).toFixed(1), cy: +(cy - oy).toFixed(1) };
   const from = (p: Pt) => ({ dx: +(p[0] - cx).toFixed(1), dy: +(p[1] - cy).toFixed(1) });
-  return { camera, layers, routeD, start: [start[0] - ox, start[1] - oy], door: [door[0] - ox, door[1] - oy], startFrom: from(start), doorFrom: from(door), startAt, doorAt, startSide, clinicSide, stale };
+
+  /* the turn to say aloud: the last corner of more than 60° that is not the few steps in front of the door */
+  let turnAt: Pt | null = null;
+  for (let i = route.length - 2, left = 0; i > 0; i--) {
+    const [a, b, c] = [route[i - 1]!, route[i]!, route[i + 1]!];
+    left += Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const bend = Math.abs(Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])));
+    if (bend > Math.PI / 3 && left > 40) { turnAt = b; break; }
+  }
+  const ww = Math.round((bx1 - bx0) / 0.6), wh = Math.round((by1 - by0) / 0.545);
+  const wc: Pt = [(bx0 + bx1) / 2 + ww * 0.1, (by0 + by1) / 2];
+  const off = (p: Pt) => ({ dx: +(p[0] - wc[0]).toFixed(1), dy: +(p[1] - wc[1]).toFixed(1) });
+  /* the names that lie on the map: the road the way starts on (from the first corner of more than 45°), and the park at the turn */
+  let road: { dx: number; dy: number; deg: number } | null = null;
+  for (let i = 1; i < route.length - 1; i++) {
+    const [a, b, c] = [route[i - 1]!, route[i]!, route[i + 1]!];
+    const run = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    if (Math.abs(Math.sin(Math.atan2(c[1] - b[1], c[0] - b[0]) - run)) > Math.SQRT1_2) { road = { ...off(b), deg: +((run * 180) / Math.PI).toFixed(1) }; break; }
+  }
+  const middle = (r: Pt[]): Pt => { const q = r.slice(0, -1); return [q.reduce((n, p) => n + p[0], 0) / q.length, q.reduce((n, p) => n + p[1], 0) / q.length]; };
+  const near = turnAt && rings('park').map(middle).map((p) => ({ p, d: Math.hypot(p[0] - turnAt![0], p[1] - turnAt![1]) })).sort((a, b) => a.d - b.d)[0];
+  const wide = { W: ww, H: wh, cx: +(wc[0] - ox).toFixed(1), cy: +(wc[1] - oy).toFixed(1), start: off(start), turn: turnAt && off(turnAt), door: off(door), road, park: near && near.d < 60 ? off(near.p) : null };
+  const turn: Pt | null = turnAt && [turnAt[0] - ox, turnAt[1] - oy];
+  const startDrop = Math.round(Math.max(0, ...route.filter((p) => p[0] >= start[0] && p[0] - start[0] < 170).map((p) => p[1] - start[1])));
+  return { startDrop, turn, wide, camera, layers, routeD, start: [start[0] - ox, start[1] - oy], door: [door[0] - ox, door[1] - oy], startFrom: from(start), doorFrom: from(door), startAt, doorAt, startSide, clinicSide, stale };
 }

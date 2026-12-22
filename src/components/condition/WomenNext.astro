@@ -1,0 +1,60 @@
+---
+/* WomenNext — the last card of "Women's health" (chunk 16 plan §7): stream meera's own part, DoctorNext, on the sky ground,
+   with a spray of tuberose from her desk over its corner. The part itself shows her heartbeat listener; on this page a
+   woman may come to the card straight from "After a pregnancy loss", so the listener is not shown here (its picture is
+   lazy and has no place on the page, so it is never fetched). Sizes and places: DoctorNext's own `.dn-thing`.
+   Over the card, on the same ground, her week: the strip of her own page (DoctorHead), so that nobody who has read
+   "come this week" has to look for her hours elsewhere. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import WeekCalendar from '../parts/WeekCalendar.astro';
+import DoctorNext from '../doctor/DoctorNext.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+}
+const { site, role } = Astro.props;
+const pic = pictureSet('plates', 'tuberose');
+const sizes = '(max-width: 720px) 130px, 250px';
+---
+<div class="wn">
+  <div class="va-band band--sky wn-hours">
+    <LivingGround site={site} />
+    <WeekCalendar site={site} roles={[role]} layout="strip" title={site.t(`doctor:${role}.head.hours`)} label={site.t(`doctor:${role}.head.week`)} class="wn-week" />
+  </div>
+  <DoctorNext site={site} role={role} w={`doctor:${role}`} who ground="sky" />
+  <picture class="wn-thing" aria-hidden="true" data-enter="wn">
+    <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
+    <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+  </picture>
+</div>
+
+<style is:global>
+  .wn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .wn-hours { grid-area: 1 / 1; position: relative; isolation: isolate; padding-block: var(--section-pad) 28px; background-color: var(--ground); }
+  .wn-week.wn-week { --wk-fs: max(15px, var(--fs-float)); position: relative; width: min(100% - 40px, 460px); margin-inline: auto; }
+  @media (min-width: 721px) { .wn-week.wn-week { width: min(100% - 96px, var(--content)); } }
+  @media (max-width: 379px) { .wn-week.wn-week .wk-lane { grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); } }
+  /* "Dr. Meera’s" is one word wide of its column otherwise */
+  @media (min-width: 1100px) { .wn-week .wk-title.wk-title { font-size: min(var(--fs-h3), 22px); } }
+  .wn > .dn { grid-area: 2 / 1; }
+  /* one ground behind both: the card's section reaches up behind the week, and its card keeps the second row */
+  @supports (grid-template-rows: subgrid) {
+    .wn-hours { z-index: 1; background: none; }
+    .wn-hours > .va-living { display: none; }
+    .wn > .dn { grid-area: 1 / 1 / 3 / 2; display: grid; grid-template-rows: subgrid; }
+    .wn > .dn > .dn-card { grid-row: 2; justify-self: center; }
+  }
+  .wn .dn-thing { display: none; }
+  .wn-thing { position: absolute; grid-area: 2 / 1; z-index: 1; width: 104px; right: calc(max(20px, 50% - 380px) - 12px); top: calc(var(--section-seam) - 30px); pointer-events: none; filter: var(--plate-filter) drop-shadow(2px 6px 5px rgb(30 43 82 / 0.26)); transform: rotate(6deg); }
+  .wn-thing img { display: block; width: 100%; height: auto; }
+  @media (min-width: 721px) { .wn-thing { width: 236px; right: calc(50% - 380px - 96px); top: calc(var(--section-seam) - 24px); } }
+  @media (min-width: 721px) and (max-width: 1099px) { .wn-thing { width: 178px; right: max(16px, 50% - 400px); } }
+  @supports (grid-template-rows: subgrid) { .wn-thing { top: -30px; } @media (min-width: 721px) { .wn-thing { top: -24px; } } }
+  .wn-thing[data-enter].is-in { opacity: 1; }
+  html:not([data-motion="reduce"]) .wn-thing.is-pre { opacity: 0; transform: translate3d(12px, -30px, 0) rotate(12deg); }
+  html:not([data-motion="reduce"]) .wn-thing.is-in { transition: opacity 260ms var(--ease-out) 160ms, transform 640ms var(--ease-out) 160ms; }
+</style>

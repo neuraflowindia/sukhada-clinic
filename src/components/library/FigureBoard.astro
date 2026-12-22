@@ -1,0 +1,107 @@
+---
+/* FigureBoard — the board that lies across an article's sheet and carries its one figure (chunk 13 plan §4.3, §5).
+   It draws the ground, the figure's title and its last line; everything between them is the figure's own (the slot).
+   Width: it fills its container (the article gives it the full content width, 56 px above and below); on phones it runs
+   edge to edge by itself. It is a size container named `fb`, so a figure is laid out by the board's width:
+     @container fb (min-width: 1000px) { … }
+
+   Props:
+     site    the SiteState
+     label   what the figure is, for screen readers (the article's `figure.alt`)
+     title   optional: the KEY of its heading, one word between *asterisks* turns crimson; boardTitle(site, slug) in
+             figure.ts gives it, or nothing where the heading already stands on the sheet
+     note    optional: the last line, as text, in full ink
+     ground  'paper' (default) the pad · 'table' warm wood · 'cloth' rose cloth · 'blush' warm porcelain with the living
+             light · 'none': the figure draws its own. A figure may also set --fb-a and --fb-b (the ground's two colours,
+             upper left and lower right) and --fb-ink
+     light   a patch of window light that drifts very slowly over the ground (at night: a lamp's glow)
+     class, any other attribute: on the figure
+   Slots: (default) the figure · `aside`: what stands on the right of the title, for example a Segmented.
+
+   States a figure can use in its styles:
+     .fb.is-pre / .fb.is-in   before / after it is first reached, once (entrances.ts). Words are never hidden: only move things.
+     .fb[data-awake]          while the board is on the screen and the tab is visible: a resting life runs only then. */
+import type { SiteState } from '../../lib/site-state.ts';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+  label: string;
+  title?: string;
+  note?: string;
+  ground?: 'paper' | 'table' | 'cloth' | 'blush' | 'none';
+  light?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { site, label, title, note, ground = 'paper', light = false, class: cls, ...rest } = Astro.props;
+const aside = Astro.slots.has('aside');
+---
+<figure class:list={['fb', `fb--${ground}`, cls]} aria-label={label} data-fb data-enter="board" {...rest}>
+  {ground !== 'none' && (
+    <span class="fb-ground" aria-hidden="true">
+      {ground === 'blush' && <LivingGround site={site} />}
+      {light && <i class="fb-light"></i>}
+    </span>
+  )}
+  {(title || aside) && (
+    <div class="fb-head">
+      {title && <h2 class="t-h2 fb-title">{site.rich(title).map((s) => (s.key ? <em class="w-life">{s.text}</em> : s.text))}</h2>}
+      <slot name="aside" />
+    </div>
+  )}
+  <slot />
+  {note && <p class="fb-note">{note}</p>}
+</figure>
+
+<script>
+  import { $$, ready } from '../../scripts/env';
+  /* a board's quiet life runs only while it is on the screen and the tab is visible */
+  ready(() => {
+    const boards = $$('[data-fb]'), seen = new Set<Element>();
+    if (!boards.length || !('IntersectionObserver' in window)) return;
+    const wake = (): void => boards.forEach((b) => b.toggleAttribute('data-awake', seen.has(b) && !document.hidden));
+    const io = new IntersectionObserver((list) => { list.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); wake(); });
+    boards.forEach((b) => io.observe(b));
+    document.addEventListener('visibilitychange', wake);
+  });
+</script>
+
+<style is:global>
+  .fb { --fb-pad: 20px; --fb-ink: var(--ink); position: relative; isolation: isolate; container: fb / inline-size; margin: 0; padding: 34px var(--fb-pad) 38px; color: var(--fb-ink); }
+  .fb--paper { --fb-a: #FFFDF8; --fb-b: #F8F1E4; } [data-theme="night"] .fb--paper { --fb-a: #1E2546; --fb-b: #1A2040; }
+  .fb--table { --fb-a: #F6E8DA; --fb-b: #E6CDB7; } [data-theme="night"] .fb--table { --fb-a: #3A2B30; --fb-b: #2A2140; }
+  .fb--cloth { --fb-a: #F6E3E5; --fb-b: #E9C9CF; } [data-theme="night"] .fb--cloth { --fb-a: #41283E; --fb-b: #321E33; }
+  .fb--blush { --fb-a: #FCF6F1; --fb-b: #F5E7E2; } [data-theme="night"] .fb--blush { --fb-a: #1F1F38; --fb-b: #1A1A30; }
+  .fb-ground { position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; corner-shape: inherit;
+    background: var(--grain) 0 0 / var(--grain-size), linear-gradient(152deg, var(--fb-a) 8%, var(--fb-b) 92%); }
+  .fb--blush .fb-ground { --lp-1: #F8DCDC; --lp-2: #DDE5F6; --lp-t: #F8EEE8; }
+  [data-theme="night"] .fb--blush .fb-ground { --lp-1: #3A2742; --lp-2: #26315A; --lp-t: #23223E; }
+
+  /* the window's light on the ground: two by two panes, soft at every edge (gradients only, nothing is blurred) */
+  .fb-light { position: absolute; left: 30%; top: -14%; width: 640px; height: 700px; opacity: 0.62; transform-origin: 0 0; transform: rotate(16deg) skewX(-14deg);
+    background: linear-gradient(90deg, transparent 0, rgb(255 252 240 / 0.86) 9%, rgb(255 252 240 / 0.7) 42%, transparent 48.5%, transparent 51.5%, rgb(255 252 240 / 0.62) 58%, rgb(255 252 240 / 0.4) 90%, transparent);
+    -webkit-mask: linear-gradient(180deg, transparent 0, #000 9%, #000 43%, transparent 48.5%, transparent 51.5%, rgb(0 0 0 / 0.75) 57%, rgb(0 0 0 / 0.4) 88%, transparent); mask: linear-gradient(180deg, transparent 0, #000 9%, #000 43%, transparent 48.5%, transparent 51.5%, rgb(0 0 0 / 0.75) 57%, rgb(0 0 0 / 0.4) 88%, transparent); }
+  [data-theme="night"] .fb-light { left: 6%; top: -30%; width: 900px; height: 760px; opacity: 1; transform: none; -webkit-mask: none; mask: none;
+    background: radial-gradient(closest-side, rgb(255 196 138 / 0.17), rgb(255 190 140 / 0.07) 55%, transparent); }
+  @keyframes fb-light { from { translate: -26px 0; } to { translate: 34px 10px; } }
+  html[data-motion="full"] .fb-light { animation: fb-light 26s ease-in-out infinite alternate paused; }
+  html[data-motion="full"] .fb[data-awake] .fb-light { animation-play-state: running; }
+
+  .fb-head { display: grid; gap: 16px; margin-bottom: 22px; }
+  .fb .fb-title { color: inherit; }
+  .fb .fb-note { margin: 22px 0 0; font-size: var(--fs-ui); line-height: 1.45; color: inherit; text-wrap: pretty; }
+  .fb .fb-note:lang(hi):not(:lang(hi-Latn)) { line-height: 1.7; }
+
+  /* words are never hidden while a board waits to be reached */
+  .fb[data-enter].is-pre, .fb[data-enter].is-in { opacity: 1; }
+
+  /* phones: edge to edge, whatever the sheet's own side margins are */
+  @media (max-width: 720px) { .fb { margin-inline: calc(50% - 50vw); } }
+  @media (max-width: 389px) { .fb { --fb-pad: 16px; } }
+  @media (min-width: 721px) {
+    .fb { --fb-pad: clamp(28px, 3.1vw, 52px); padding-block: clamp(30px, 2.8vw, 46px) clamp(32px, 3vw, 50px); border-radius: var(--r-xl); box-shadow: var(--sh-4); }
+    @supports (corner-shape: squircle) { .fb { corner-shape: squircle; border-radius: calc(var(--r-xl) * 1.7); } }
+    .fb-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; margin-bottom: clamp(18px, 1.7vw, 28px); }
+  }
+</style>

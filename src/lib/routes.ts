@@ -15,8 +15,8 @@ export type Template = 'T1' | 'T2' | 'T3' | 'T4' | 'T6' | 'T7' | 'T8' | 'T9' | '
 export interface RouteContext {
   care: Care;
   practice: Practice;
-  /** library article slugs (none yet; chunk 05 adds six) */
-  articles?: string[];
+  /** the library's articles (articles.yaml), each with its doctor */
+  articles?: ReadonlyArray<{ slug: string; author: Role }>;
 }
 
 export type NotFoundReason =
@@ -59,7 +59,7 @@ export function allPages(ctx: RouteContext): PageDef[] {
     ...STATIC_PAGES,
     ...ROLES.map((r) => ({ key: `doctor:${r}`, englishPath: `/doctors/${r}`, template: 'T2' as const })),
     ...ctx.care.doors.map((d) => ({ key: `door:${d.id}`, englishPath: d.path, template: 'T4' as const })),
-    ...(ctx.articles ?? []).map((a) => ({ key: `article:${a}`, englishPath: `/health-library/${a}`, template: 'T8' as const })),
+    ...(ctx.articles ?? []).map((a) => ({ key: `article:${a.slug}`, englishPath: `/health-library/${a.slug}`, template: 'T8' as const })),
   ];
 }
 
@@ -184,8 +184,12 @@ function switchedOff(key: string, ctx: RouteContext, s: Switches): NotFoundReaso
     case 'myBooking':
       return s.booking === false ? { kind: 'bookingOff' } : null;
     case 'library':
-    case 'article':
       return s.library === false ? { kind: 'sectionOff', switchKey: 'library' } : null;
+    case 'article': {
+      if (s.library === false) return { kind: 'sectionOff', switchKey: 'library' };
+      const r = ctx.articles!.find((a) => a.slug === param)!.author;
+      return shown(r) ? null : { kind: 'doctorOff', otherDoor: otherDoor(r) };
+    }
     case 'checkUps':
       return s.checkUpsPage === false ? { kind: 'sectionOff', switchKey: 'packages' } : null;
     default:

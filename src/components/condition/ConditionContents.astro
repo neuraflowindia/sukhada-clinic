@@ -4,7 +4,7 @@
    Laptops (1,100 px and up): a column at the left that stands still while the three chapters pass; it lies over the
    three grounds as one sheet of paper and leaves with the last problem.
    Phones and tablets: one slim bar (48 px) under the top of the screen with the name of the problem being read; a tap
-   opens the nine names under it, a tap on a name goes there. When the site's own bar comes back (scrolling up), it moves
+   opens the nine names under it, a tap on a name goes there. Phones, while no problem is open: "On this page". When the site's own bar comes back (scrolling up), it moves
    down under it.
    Without scripts: laptops keep the list as plain links; phones have the same links in the page's head.
    The wrapper around the chapters (templates/Condition.astro, [data-cn-body]) holds it; behaviour: condition-contents.ts. */
@@ -16,15 +16,16 @@ interface Props {
   site: SiteState;
   w: string;
   chapters: Chapter[];
+  /** her page: the section after the chapters, named in one quiet last line; it is never marked as being read */
+  quiet?: { id: string; name: string } | null;
 }
-const { site, w, chapters } = Astro.props;
+const { site, w, chapters, quiet } = Astro.props;
 const label = site.t(`${w}.contents.label`);
-const first = chapters[0]?.sections[0];
 ---
 <div class="cnc">
   <nav class="cnc-nav" aria-label={label} data-cnc>
     <button type="button" class="cnc-bar" aria-expanded="false" aria-controls="cnc-list" data-cnc-bar>
-      <span class="va-sr">{label}: </span><b data-cnc-now>{first && site.t(first.name)}</b><Icon name="chevron-down" />
+      <span class="va-sr" hidden>{label}: </span><b data-cnc-now>{label}</b><Icon name="chevron-down" />
     </button>
     <div class="cnc-list" id="cnc-list" data-cnc-list>
       <span class="cnc-face" aria-hidden="true" data-cnc-face></span>
@@ -36,6 +37,7 @@ const first = chapters[0]?.sections[0];
           </ul>
         </div>
       ))}
+      {quiet && <a class="cnc-quiet" href={`#${quiet.id}`}>{quiet.name}</a>}
     </div>
   </nav>
 </div>
@@ -63,6 +65,7 @@ const first = chapters[0]?.sections[0];
     .cnc-list p { padding-inline: 10px; margin-bottom: 3px; font-size: 1.0625rem; font-weight: 450; line-height: 1.25; color: var(--ink-soft); }
     .cnc-list a { min-height: 38px; padding: 5px 10px; border-radius: 12px; font-size: var(--fs-small); font-weight: 500; line-height: 1.22; }
     @media (hover: hover) and (pointer: fine) { .cnc-list a:hover { color: var(--vein); } }
+    .cnc-list .cnc-quiet { color: var(--ink-soft); font-weight: 450; }
     .cnc-list a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -2px; }
     .cnc-face { z-index: -1; left: 6px; right: 6px; height: var(--h, 38px); border-radius: 12px; background: var(--vein-tint); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px color-mix(in srgb, var(--vein) 14%, transparent), 0 1px 2px rgb(13 21 38 / 0.10); }
     [data-theme="night"] .cnc-face { background: #3A476F; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 1px 2px rgb(0 0 0 / 0.4); }
@@ -91,6 +94,7 @@ const first = chapters[0]?.sections[0];
     .cnc-nav[data-open] .cnc-list { visibility: visible; clip-path: inset(0 -20px -60px -20px); transition-delay: 0s; }
     .cnc-list p { padding: 6px 12px 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
     .cnc-list a { min-height: 44px; padding: 5px 12px; border-radius: 14px; font-size: var(--fs-lead); font-weight: 550; line-height: 1.25; color: var(--ink); }
+    .cnc-list .cnc-quiet { margin-top: 6px; font-size: var(--fs-ui); font-weight: 500; color: var(--ink-soft); }
     .cnc-list a[aria-current] { background: var(--vein-tint); }
     [data-theme="night"] .cnc-list a[aria-current] { background: #3A476F; }
     .cnc-list a:active { background: var(--vein-tint); }
@@ -101,6 +105,7 @@ const first = chapters[0]?.sections[0];
     .cnc-nav { top: calc(var(--header-h) - 14px); }
     .cnc-bar { padding: 8px 48px 0; height: 60px; }
     .cnc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 36px; }
+    .cnc-list .cnc-quiet { grid-column: 1 / -1; }
   }
   /* the phone's own bar is back: this one stands under it */
   @media (max-width: 720px) { html:has(.sf-head[data-phone="back"]) .cnc-nav { transform: translateY(var(--header-h)); } }

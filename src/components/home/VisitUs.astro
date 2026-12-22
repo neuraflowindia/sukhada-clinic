@@ -26,6 +26,7 @@ import type { SiteState } from '../../lib/site-state.ts';
 import { directionsHref, telHref, whatsappHref } from '../../lib/switches.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import Link from '../ui/Link.astro';
 import ChartMap from '../art/ChartMap.astro';
 import LivingGround from '../parts/LivingGround.astro';
 
@@ -76,6 +77,7 @@ const facts = [
       <ul class="hu-facts" role="list">
         {facts.map((f) => <li><span class="hu-fact-ico" aria-hidden="true"><Icon name={f.icon} size="sm" /></span>{f.text}</li>)}
       </ul>
+      <Link href={site.routes.path('visit', lang)} label={site.t(s.fees ? 'footer.visitAndFees' : 'nav.visitUs')} solo class="hu-more" />
     </div>
   </div>
 </section>

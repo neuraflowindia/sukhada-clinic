@@ -1,0 +1,178 @@
+# The check-ups page (/check-ups): what each check-up holds, and what every test and vaccine costs. The page's words are in
+# src/content/pages/checkups; the fees of the doctors in practice.yaml. The page adds every sum itself (src/lib/checkups.ts).
+# Every price is in rupees. All of them are listed in the project's invented details until the clinic's own list replaces them.
+
+# when: the result comes before the visitor leaves (now), the next day (day) or in about `days` days (days)
+# needs: the switches without which the test is not offered here
+days: 5
+tests:
+  fingerSugar: { price: 50, when: now }
+  ecg: { price: 300, when: now, needs: show.physician }
+  pregnancy: { price: 100, when: now, needs: show.gynaecologist }
+  scan: { price: 1000, from: true, when: now, needs: ultrasound & show.gynaecologist }
+  hba1c: { price: 400, when: day }
+  fastingSugar: { price: 60, when: day }
+  cholesterol: { price: 450, when: day }
+  bloodCount: { price: 300, when: day }
+  kidneyBlood: { price: 200, when: day }
+  kidneyUrine: { price: 500, when: day }
+  thyroid: { price: 300, when: day }
+  urine: { price: 150, when: day }
+  pap: { price: 900, when: days, needs: show.gynaecologist }
+  hpv: { price: 2200, when: days, needs: show.gynaecologist }
+
+# the lines of three common reports, which some price lists count as tests
+counted: { blood: 24, urine: 24, cholesterol: 10 }
+
+# id: the check-up's address (/check-ups#women) and its name in the booking (?checkup=women); words: its key in the words
+# rows: what is in it, in reading order; things: the things on the tray that belong to the row (the first one stands beside it in the
+# list; no two rows of a check-up begin with the same thing); when: the row's switch
+# prepare: the lines of "Before you come", in reading order
+# tray: where each thing stands: the middle from the left and from the top, then its width, all in percent of the tray
+checkups:
+  - id: well
+    words: well
+    doctor: physician
+    from: 30
+    minutes: 40
+    tests: [hba1c, cholesterol]
+    prepare: [eat, clothes, bring]
+    rows:
+      - { id: bp, things: [cuff] }
+      - { id: waist, things: [tape] }
+      - { id: sugar, things: [tubes] }
+      - { id: cholesterol, things: [goldtube] }
+      - { id: mouth, things: [torch] }
+      - { id: risk, things: [card] }
+      - { id: habits, things: [shoes] }
+      - { id: vaccines, things: [vials], when: vaccines }
+    tray:
+      cuff: [17, 31, 26]
+      tubes: [43, 29, 19]
+      goldtube: [62, 31, 13.5]
+      vials: [83.5, 31.5, 20]
+      tape: [16, 77, 19]
+      torch: [38.5, 74, 17]
+      card: [60.5, 76, 20.5]
+      shoes: [84, 75, 18.5]
+  - id: diabetes
+    words: diabetes
+    doctor: physician
+    minutes: 60
+    tests: [hba1c, fingerSugar, cholesterol, kidneyBlood, kidneyUrine, ecg]
+    prepare: [eat, bring, clothes]
+    rows:
+      - { id: sugar, things: [tubes] }
+      - { id: bp, things: [cuff] }
+      - { id: kidneys, things: [cup] }
+      - { id: feet, things: [fork] }
+      - { id: heart, things: [ecg] }
+      - { id: cholesterol, things: [goldtube] }
+      - { id: food, things: [tape] }
+      - { id: medicines, things: [pills] }
+      - { id: eyes, things: [glasses] }
+      - { id: vaccines, things: [vials], when: vaccines }
+    tray:
+      cuff: [15.5, 29.5, 23]
+      ecg: [37.5, 28, 18.5]
+      tubes: [56.5, 28.5, 16]
+      goldtube: [71.5, 30, 11]
+      vials: [87.2, 31, 16]
+      tape: [13.5, 77, 17]
+      cup: [30, 73.5, 10.5]
+      fork: [45, 74.5, 16]
+      glasses: [62.6, 82, 18.5]
+      pills: [85, 72.5, 23]
+  - id: women
+    words: women
+    doctor: gynaecologist
+    from: 30
+    minutes: 40
+    tests: [bloodCount, hba1c, cholesterol, pap]
+    prepare: [days, before, eat, never, attendant]
+    rows:
+      - { id: bp, things: [cuff, tape] }
+      - { id: blood, things: [tubes] }
+      - { id: sugar, things: [meter] }
+      - { id: cholesterol, things: [goldtube] }
+      - { id: cervix, things: [pot] }
+      - { id: breasts, things: [cloth] }
+      - { id: periods, things: [month] }
+      - { id: vaccines, things: [vials], when: vaccines }
+    tray:
+      cuff: [15.5, 30, 23]
+      tubes: [36.5, 28.5, 16.5]
+      meter: [54, 30, 13]
+      goldtube: [70, 30, 11.5]
+      vials: [87, 31, 16.5]
+      tape: [16, 77, 19]
+      pot: [37, 76.5, 12]
+      month: [58, 73, 18]
+      cloth: [83, 75.5, 21]
+  - id: older-parent
+    words: parent
+    doctor: physician
+    from: 60
+    minutes: 60
+    forOther: true
+    tests: [hba1c, bloodCount, kidneyBlood, ecg]
+    prepare: [eat, bring, come, clothes]
+    rows:
+      - { id: bp, things: [cuff] }
+      - { id: sugar, things: [tubes] }
+      - { id: heart, things: [ecg] }
+      - { id: balance, things: [watch] }
+      - { id: memory, things: [card] }
+      - { id: senses, things: [glasses] }
+      - { id: weight, things: [tape] }
+      - { id: mood, things: [tea] }
+      - { id: medicines, things: [pills] }
+    tray:
+      cuff: [16.5, 29.5, 25]
+      ecg: [41.5, 28, 22]
+      tubes: [65, 28.5, 18.5]
+      watch: [87, 30.5, 12.5]
+      tape: [12.8, 77.5, 16.5]
+      card: [32.5, 75.5, 19]
+      glasses: [52, 81, 16.5]
+      tea: [69.8, 75, 15]
+      pills: [87.2, 74.5, 18.5]
+
+# `packages` off: the tray shows what the tests and vaccines need
+testsTray:
+  - { thing: tubes, at: [21, 31, 22], needs: show.physician & vaccines }
+  - { thing: ecg, at: [50, 30, 24], needs: show.physician & vaccines }
+  - { thing: vials, at: [79, 31, 23], needs: show.physician & vaccines }
+  # one of them away: the other two share the row
+  - { thing: tubes, at: [32, 31, 22], needs: show.physician & !vaccines }
+  - { thing: ecg, at: [68, 30, 24], needs: show.physician & !vaccines }
+  - { thing: tubes, at: [32, 31, 22], needs: "!show.physician & vaccines" }
+  - { thing: vials, at: [68, 31, 23], needs: "!show.physician & vaccines" }
+  - { thing: tubes, at: [50, 31, 22], needs: "!show.physician & !vaccines" }
+  - { thing: cup, at: [27, 75, 13], needs: show.gynaecologist }
+  - { thing: card, at: [53, 75, 25], needs: show.gynaecologist }
+  - { thing: pot, at: [79, 76, 14], needs: show.gynaecologist }
+  - { thing: cup, at: [35, 75, 13], needs: "!show.gynaecologist" }
+  - { thing: card, at: [66, 75, 25], needs: "!show.gynaecologist" }
+
+# from, till, askBy: hours of the day (24-hour clock); price: one visit, whoever gives a sample at that address
+homeSamples:
+  from: 7
+  till: 10
+  askBy: 18
+  price: 150
+  areas:
+    en: [Gomti Nagar, Gomti Nagar Extension, Nishatganj, Chinhat]
+    hinglish: [Gomti Nagar, Gomti Nagar Extension, Nishatganj, Chinhat]
+    hi: [गोमती नगर, गोमती नगर एक्सटेंशन, निशातगंज, चिनहट]
+
+# price: one dose, the injection included; doses: where more than one is needed (the page adds them up)
+vaccines:
+  flu: { price: 1800 }
+  pneumonia: { price: 5700 }
+  tdap: { price: 1700, booster: 150 }
+  hepatitisB: { price: 300, doses: 3 }
+  shingles: { price: 10500, doses: 2 }
+  typhoid: { price: 2400 }
+  hepatitisA: { price: 1600, from: true }
+hpv: { price: 2000, from: true }

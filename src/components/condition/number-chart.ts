@@ -4,10 +4,10 @@
    starts from what is on the screen, so quick typing never queues. A number that cannot be right gets no row, only
    "Please check the number", and only once the reader has finished it (left the field, pressed Done or typed too much).
    The answer under the number says the test, the row and the row's own advice. Nothing is stored or sent. */
-import { BP, POSSIBLE, SUGAR, bpBand, depth, possible, sugarBand, type SugarKind } from '../../data/number-bands';
+import { BP, POSSIBLE, SUGAR, bpBand, depth, possible, sugarBand, type BpLimits, type SugarKind } from '../../data/number-bands';
 import { env } from '../../scripts/env';
 
-interface Say { names: Record<string, string>; does: Record<string, string>; calls: string[]; tests: Record<string, string>; yours: string; check: string; kinds: string }
+interface Say { names: Record<string, string>; does: Record<string, string>; calls: string[]; tests: Record<string, string>; yours: string; check: string; kinds: string; /** a BP chart's own limits, where they are not every adult's */ limits?: BpLimits }
 /** the row, how deep in it the number lies, and how the number reads */
 interface Found { band: string; at: number; text: string }
 
@@ -43,9 +43,10 @@ export function setupNumberChart(root: HTMLElement): void {
     const [upper, lower] = typed.map(Number) as [number, number];
     if (upper > POSSIBLE.upper[1] || lower > POSSIBLE.lower[1]) return 'wrong';
     if (!possible('upper', upper) || !possible('lower', lower)) return 'more';
-    const hit = bpBand(upper, lower);
+    const limits: BpLimits = say!.limits ?? BP;
+    const hit = bpBand(upper, lower, limits);
     if (!hit) return 'more';
-    const row = BP[hit.band as keyof typeof BP];
+    const row = limits[hit.band]!;
     return { band: hit.band, at: hit.by === 'upper' ? depth(upper, row.upper, POSSIBLE.upper) : depth(lower, row.lower!, POSSIBLE.lower), text: `${upper}/${lower}` };
   }
 

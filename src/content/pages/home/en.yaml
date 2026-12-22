@@ -47,6 +47,9 @@ body:
       pregnancy: "Pregnancy"
       pcos: "PCOS"
       tryingForBaby: "Trying for a baby"
+      # these two stand on the Women’s health page only (lib/problems.ts `pageOnly`); their names live here with the others
+      pregnancyNumbers: "Sugar or BP in pregnancy"
+      screening: "Tests to stay well"
   chips:
     physician:
       fever: "Fever"
@@ -120,8 +123,8 @@ visit:
     book:
       title: "Book"
       # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
-      line: "Online, {channels}. Walk-ins welcome."
-      lineCall: "{contactUs} to book. Walk-ins welcome."
+      line: "Online, {channels}. Or just come: booked patients go in first."
+      lineCall: "{contactUs} to book. Or just come: booked patients go in first."
     arrive:
       title: "Arrive"
       # chunk 04, your visit
@@ -134,9 +137,11 @@ visit:
     plan:
       title: "Leave with a plan"
       # chunk 04, your visit (`lineNoMessages` while all three message channels are off)
-      line: "Your plan in your language, reminders {messageChannels}"
+      line: "Your plan in your language"
       lineNoMessages: "Your plan, explained in your language"
   checkUpsLink: "Health check-ups, with prices"
+  # while fees are switched off
+  checkUpsLinkNoPrices: "Health check-ups"
   # chunk 04, your visit: the strip under the steps (fees live on the doctor cards)
   pay: "UPI · card · cash"
   video: "Video visits"
@@ -155,7 +160,7 @@ reviews:
 visitUs:
   title: "Visit us"
   # chunk 06 §4.0: how to find the door (under the address), and the chemist (`pharmacy` switch)
-  find: "Two lanes behind the Patrakarpuram crossing. Look for the blue door."
+  find: "Two lanes behind the Patrakarpuram crossing. Look for the blue signboard."
   chemist: "Chemist at the gate"
   # chunk 04, visit us: the icon rows (payment methods live in Your visit)
   parkingShort: "Parking for {parkingSpaces} cars · autos to the gate"
@@ -164,8 +169,8 @@ visitUs:
   # the chart map (labels on the map, its description for screen readers, the data credit)
   map:
     landmark: "Patrakarpuram crossing"
-    door: "Blue\u00A0door · 1st\u00A0floor"
-    alt: "Map of the lanes around {clinic}: the way from the Patrakarpuram crossing to the blue door, first floor."
+    door: "Blue\u00A0signboard · 1st\u00A0floor"
+    alt: "Map of the lanes around {clinic}: the way from the Patrakarpuram crossing to the clinic’s gate, with the blue signboard."
     credit: "Map data © OpenStreetMap contributors"
 
 questions:

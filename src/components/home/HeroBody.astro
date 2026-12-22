@@ -31,7 +31,7 @@
    "Call to book" (bookControl); reviews off → no rating line. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { bookControl, homeKeys, reviewsMode, shownRoles, telHref } from '../../lib/switches.ts';
+import { bookControl, homeKeys, reviewsMode, shownRoles } from '../../lib/switches.ts';
 import { careVisible } from '../../lib/content.ts';
 import { carePageOf, problem } from '../../lib/problems.ts';
 import Button from '../ui/Button.astro';
@@ -52,7 +52,6 @@ const { site } = Astro.props;
 const k = homeKeys(site);
 const roles = shownRoles(site);
 const book = bookControl(site);
-const em = site.practice.emergency;
 const headline = site.rich(k.heroHeadline);
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 const doctorOf = (role: Role) => site.practice.doctors.find((d) => d.role === role)!;
@@ -228,13 +227,6 @@ const title = site.rich('home:body.title');
                 <span><b aria-hidden="true">{google.rating.toFixed(1)}</b><span class="va-sr">{site.t('rating.stars', { n: google.rating.toFixed(1) })}</span> · <span class="hb-proof-t">{site.t('home:reviews.count')}</span></span>
               </a>
             )}
-            <p class="hb-emg">
-              <span class="hb-emg-dot" aria-hidden="true"></span>
-              <span class="hb-emg-t">{site.t('emergency.chipLabel')}</span>
-              <a href={telHref(site, em.general)} aria-label={site.t('actions.callEmergency')}>{em.general}</a>
-              <span aria-hidden="true">·</span>
-              <a href={telHref(site, em.ambulance)} aria-label={site.t('actions.callAmbulance')}>{em.ambulance}</a>
-            </p>
             <ul class="hb-docs" role="list">
               {roles.map((role) => {
                 const d = doctorOf(role);
@@ -527,9 +519,8 @@ const title = site.rich('home:body.title');
   /* the hero's ground runs up behind the header and the top line, so its light has no edge under them (--hb-over: their
      height; 0 while the notice strip shows, and in the stage, which starts at the page's top by itself) */
   .hb-hero.va-band { margin-top: calc(-1 * var(--hb-over, 0px)); padding-block: calc(20px + var(--hb-over, 0px)) 64px; overflow: clip; }
-  html:not(:has(.sf-notice)) .hb { --hb-over: 52px; }
-  @media (min-width: 721px) { html:not(:has(.sf-notice)) .hb { --hb-over: 72px; } }
-  @media (min-width: 900px) { html:not(:has(.sf-notice)) .hb { --hb-over: 108px; } }
+  html:not(:has(.sf-notice)) .hb { --hb-over: calc(52px + var(--top-h, 0px)); }
+  @media (min-width: 721px) { html:not(:has(.sf-notice)) .hb { --hb-over: calc(72px + var(--top-h, 0px)); } }
   .hb-hero.va-section { --lp-1: rgb(236 172 156 / 0.40); --lp-2: rgb(164 196 240 / 0.44); }
   [data-theme="night"] .hb-hero.va-section { --lp-1: rgb(235 160 150 / 0.18); --lp-2: rgb(128 160 230 / 0.19); }
   .hb-hero > .va-living { --lp-edge: 1; }
@@ -556,17 +547,6 @@ const title = site.rich('home:body.title');
   .hb-proof b { font-weight: 700; color: var(--ink); }
   .hb-proof-t { text-decoration: underline 1px; text-decoration-color: color-mix(in oklab, var(--ink) 32%, transparent); text-underline-offset: 0.24em; transition: text-decoration-color 200ms var(--ease-out); }
   @media (hover: hover) { .hb-proof:hover .hb-proof-t { text-decoration-color: currentColor; } }
-  /* the emergency chip (phones only: on laptops the top line carries the numbers): chunk 04's quiet outlined chip */
-  .hb-emg { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; min-height: 36px; padding: 0 14px 0 12px; border-radius: var(--r-pill);
-    background: color-mix(in srgb, var(--paper) 55%, transparent); color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.2; font-weight: 600;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 20%, transparent); font-variant-numeric: tabular-nums lining-nums; }
-  .hb-emg-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--artery-bright); }
-  [data-theme="night"] .hb-emg-dot { background: var(--artery); }
-  .hb-emg-t { margin-right: 2px; }
-  .hb-emg a { position: relative; color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in oklab, var(--ink) 45%, transparent); text-underline-offset: 0.22em; }
-  .hb-emg a::after { content: ''; position: absolute; inset: -12px -10px; }
-  .hb-emg:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
   /* the doctor rows: a porcelain initials medallion, the name, the role; each a link to that doctor's card below */
   .hb-docs { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
   .hb-doc { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 2px 10px 2px 2px; margin-left: -2px; border-radius: var(--r-pill);
@@ -691,7 +671,6 @@ const title = site.rich('home:body.title');
     .hb-proof { margin-top: 8px; gap: 10px; font-size: var(--fs-body); }
     .hb-doc-n { font-size: var(--fs-lead); }
     .hb-doc-r, .hb-doc-s { font-size: var(--fs-small); }
-    .hb-emg { display: none; }
     .hb-docs { margin: 36px -26px 0 0; gap: 12px; }   /* a doctor's role may reach into the gap before the case */
     .hb-med { width: 48px; height: 48px; font-size: 17px; }
     .hb-acts { display: flex; }
