@@ -12,6 +12,9 @@ const door = z.enum(['general', 'women']);
 const session = z.object({ days: z.array(z.number().int().min(0).max(6)).min(1), from: hhmm, to: hhmm });
 const dateRange = z.object({ from: isoDate, to: isoDate });
 
+/** a degree's, course's or certificate's short id; `registration` is kept for the council's own certificate */
+const recordId = z.string().regex(/^[a-z][a-z0-9-]*$/);
+
 const doctor = z.object({
   order: z.number().int(),
   gender: z.enum(['male', 'female']),
@@ -19,19 +22,24 @@ const doctor = z.object({
   initials: z.string().min(1),
   initialsHi: z.string().min(1).optional(),
   name: z.object({ full: localized, short: localized, first: localized, slug: z.string().regex(/^[a-z][a-z-]*$/) }),
-  degrees: z.array(z.object({ degree: z.string(), college: z.string(), collegeShort: localized, year: z.number().int() })).min(1),
+  degrees: z.array(z.object({ id: recordId, degree: z.string(), college: localized, collegeShort: localized, year: z.number().int() })).min(1),
   council: localized,
-  councilFull: z.string(),
+  councilFull: localized,
   registration: z.string().min(1),
   inPracticeSince: z.number().int(),
   languages: z.array(z.enum(['en', 'hi'])).min(1),
-  training: z.array(z.object({ title: z.string(), issuer: z.string(), year: z.number().int() })),
-  memberships: z.array(z.string()),
-  certificates: z.array(z.unknown()),
+  training: z.array(z.object({ id: recordId, title: localized, issuer: localized, year: z.number().int() })),
+  experience: z.array(z.object({ from: z.number().int(), to: z.number().int().optional(), role: localized, place: localized })).optional(),
+  memberships: z.array(localized),
+  certificates: z.array(z.object({ id: recordId, photo: z.string().regex(/^[a-z0-9-]+$/) })),
   fee: z.number().int().positive(),
   videoFee: z.number().int().positive(),
   sessions: z.array(session).min(1),
   leave: z.array(dateRange),
+}).superRefine((d, ctx) => {
+  const ids = [...d.degrees.map((x) => x.id), ...d.training.map((x) => x.id), 'registration'];
+  if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: `an id is used twice among this doctor's degrees and training (${ids.join(', ')})` });
+  for (const c of d.certificates) if (!ids.includes(c.id)) ctx.addIssue({ code: 'custom', message: `certificates: "${c.id}" is not one of ${ids.join(', ')}` });
 });
 
 /* A patient's review (chunk 05 §7.6; D-043: each review is about one doctor, named in `mentions`, and never names

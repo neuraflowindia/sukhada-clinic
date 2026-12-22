@@ -83,7 +83,7 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
               <DoorMenu site={site} door={door} id={`sf-door-${door}`} />
             </li>
           ))}
-          {roles.length > 0 && <li><a class="sf-nav-i" href={homeAt('doctors')}>{roles.length > 1 ? t('nav.ourDoctors') : t('nav.ourDoctor')}</a></li>}
+          {roles.length > 0 && <li><a class="sf-nav-i" href={homeAt('doctors')} aria-current={current === 'doctors' ? 'true' : undefined}>{roles.length > 1 ? t('nav.ourDoctors') : t('nav.ourDoctor')}</a></li>}
           {roles.length > 0 && <li><a class="sf-nav-i" href={homeAt('timings')}>{t('nav.timings')}</a></li>}
           <li><a class="sf-nav-i" href={site.routes.path('visit', lang)} aria-current={isCurrent('visit')}>{t('nav.visitUs')}</a></li>
         </ul>

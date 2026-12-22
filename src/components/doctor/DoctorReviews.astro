@@ -1,0 +1,15 @@
+---
+/* A doctor's page, section 5 — "What patients say" (chunk 07 plan §5.5): only this doctor's reviews, in Home's moving row
+   (parts/ReviewsRow.astro). The rating line names the clinic, because the rating is the clinic's and not the doctor's. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import ReviewsRow from '../parts/ReviewsRow.astro';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  w: string;
+}
+const { site, role, w } = Astro.props;
+---
+<ReviewsRow site={site} role={role} ground="blush" count={site.t(`${w}.reviews.count`)} />

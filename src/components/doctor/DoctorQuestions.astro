@@ -1,0 +1,20 @@
+---
+/* A doctor's page, section 6 — "Frequently asked questions" (chunk 07 plan §5.6): the questions people ask about this
+   doctor, in the shared section (parts/QuestionsSection.astro). */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import QuestionsSection from '../parts/QuestionsSection.astro';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  w: string;
+}
+const { site, role } = Astro.props;
+/** in order, the first one open; a doctor joins this list together with the words of the page */
+const IDS: Partial<Record<Role, string[]>> = {
+  physician: ['first-diabetes-visit', 'home-visit', 'tests', 'heart-specialist', 'medical-certificate', 'walk-in'],
+};
+const ids = IDS[role] ?? [];
+---
+{ids.length > 0 && <QuestionsSection site={site} ids={ids} ground="sage" />}

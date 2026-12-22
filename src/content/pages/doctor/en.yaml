@@ -1,0 +1,55 @@
+# A doctor's page (T2, /doctors/<role>), English: every paragraph by id (chunk 07 plan §5).
+# Read with `site.t('doctor:physician.record.title')`: one group per doctor, under the doctor's role id. A doctor
+# without a group here has no page yet (the address shows the not-found page).
+# Names, fees, years, colleges and numbers come from practice.yaml, never typed here. Words both pages share stay in
+# home/en.yaml (role, seal, reviews, questions) and in words/en.yaml.
+# The doctor's own words (`words`) are invented until he approves or replaces them (invented-details list).
+
+physician:
+  meta:
+    title: "{physician.full} · Consultant physician and diabetologist in {area}, {city}"
+    description: "{physician.full} treats diabetes, high BP, thyroid, fever and other everyday illnesses in {area}, {city}. See the week’s timings, qualifications and fees, and book a visit."
+  head:
+    # {years} = this year less inPracticeSince
+    years: "{years} years in practice"
+    # {degree} = home doctors.degree.<role>, {college} = the last degree's collegeShort
+    degree: "{degree}, {college}"
+    fee: "{fee} at the clinic"
+    videoFee: "{fee} by video"
+    # the picture's description for screen readers
+    picture: "A consulting desk by a window, with a nameplate, a stethoscope, a blood-sugar meter, a pad and a pen."
+    # the week strip's accessible name
+    week: "{physician}’s timings for the next seven days"
+    # the strip's own name, on the page
+    hours: "{physician}’s hours"
+  care:
+    title: "What {physician} *looks after*"
+    # the list's accessible name
+    list: "Health problems"
+  record:
+    title: "*Experience* and qualifications"
+    # the years of a post: the present one, and one that has ended ({to} in two figures)
+    since: "Since {year}"
+    span: "{from}–{to}"
+    registered: "Registered with the {council}"
+    number: "Registration no. {registration}"
+    check: "Check it on the National Medical Commission’s register"
+    member: "Member of"
+    # the frames' names on the wall, by the ids in practice.yaml (`degrees`, `training`), and the registration
+    wall: "Certificates"
+    frames:
+      mbbs: "MBBS"
+      md: "MD Medicine"
+      diabetes: "Diabetes management"
+      hypertension: "High blood pressure"
+      registration: "Medical council registration"
+    open: "See {name}"
+  words:
+    # the heading of the section, in the doctor's own voice (the page adds the quotation marks)
+    title: "I would rather see you *early* with a small worry than late with a big one."
+    note: "Most people come to me with something ordinary: a fever that will not settle, sugar that has crept up, a parent who is not eating well. I listen first, examine you properly and explain what I find in plain words. I ask for a test only when its result will change what we do. You leave with a written plan and a date to come back."
+  reviews:
+    count: "{reviewCount} reviews of {clinic} on Google"
+  visit:
+    title: "See {physician}"
+    find: "How to find us"

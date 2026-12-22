@@ -1,5 +1,6 @@
 /* organ-callout.ts — opens, places, swaps and closes the organ card (OrganCallout.astro draws it; chunk 06 plan §4.0,
-   §5 timeline O). HeroBody.astro's script calls setupCallout() once and hands it the figure copies.
+   §5 timeline O). HeroBody.astro's script calls setupCallout() once and hands it the figure copies. A doctor's page
+   (doctor/doctor-care.ts) calls it without a figure: the card is then always the sheet, and nothing is lit.
 
    Opening (timeline O): the organ lights and the others step back (0 ms) → the leader draws from the organ (40 ms, 240 ms) →
    the card arrives 14 px from the figure's side, growing from the leader's height (80 ms, 320 ms); what it covers steps
@@ -22,12 +23,12 @@ const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 export interface CalloutHost {
-  /** the hero-and-band root ([data-hb]) */
+  /** the element that holds the card ([data-oc]) and the links that open it ([data-problem]) */
   root: HTMLElement;
-  /** every figure copy with its handle; `band` marks the one the labels point at */
-  figures: { el: HTMLElement; handle: BodyFigureHandle; band: boolean }[];
+  /** every figure copy with its handle; `band` marks the one the labels point at. None: no body on this page */
+  figures?: { el: HTMLElement; handle: BodyFigureHandle; band: boolean }[];
   /** true while the figure stays put under a small scroll (the sticky stage), so the card need not follow the page */
-  pinnedStage: () => boolean;
+  pinnedStage?: () => boolean;
 }
 export interface Callout {
   /** Opens a problem's card (or swaps to it); `by` is what was clicked, `fig` the figure copy the organ is on. */
@@ -52,6 +53,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
   const line = lead.querySelector<HTMLElement>('.oc-line')!;
   const bead = lead.querySelector<HTMLElement>('.oc-bead')!;
   const arm = Number(oc.dataset.arm) || 0.1;
+  const figures = host.figures ?? [];
   const templates = new Map($$<HTMLTemplateElement>('template[data-oc-tpl]', oc).map((t) => [t.dataset.ocTpl!, t]));
   const panels = new Map<string, Panel>();
   const openers = $$('[data-problem]', host.root).filter((el) => el.matches('a'));
@@ -66,7 +68,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
 
   let openId: string | null = null;
   let opener: HTMLElement | null = null;
-  let figure: CalloutHost['figures'][number] | null = null;
+  let figure: (typeof figures)[number] | null = null;
   let closing = 0;
   let y0 = 0;
   let anims: Animation[] = [];
@@ -132,7 +134,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
   /* ---------- place ---------- */
   const place = (p: Panel): void => {
     if (sheet()) { card.removeAttribute('style'); oc.dataset.lead = 'off'; more(); reveal(p); return; }
-    const fr = (figure ?? host.figures[0]!).el.getBoundingClientRect();
+    const fr = (figure ?? figures[0]!).el.getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const head = document.querySelector('[data-sf-head]')?.getBoundingClientRect();
     const under = Math.max(72, head && head.top < 60 ? head.bottom : 72) + 12;
@@ -198,7 +200,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
     a.classList.toggle('is-on', on);
     a.setAttribute('aria-expanded', String(on));
   });
-  const heading = (): void => body.querySelector<HTMLElement>('.oc-h')?.focus({ preventScroll: true });
+  const heading = (): void => body.querySelector<HTMLElement>('.pc-h')?.focus({ preventScroll: true });
 
   /* ---------- swap: the paper, the button and the leader glide; the words cross-fade ---------- */
   const swap = (id: string, p: Panel): void => {
@@ -249,8 +251,8 @@ export function setupCallout(host: CalloutHost): Callout | null {
     if (!p) return false;
     const was = oc.dataset.state;
     if (was === 'open' && openId === id) return true;      // a second click on the same organ keeps its card
-    host.figures.forEach((f) => { f.handle.cue(false); if (f !== figure) f.handle.pin(null); });
-    const next = host.figures.find((f) => f.el === fig) ?? host.figures.find((f) => f.band) ?? null;
+    figures.forEach((f) => { f.handle.cue(false); if (f !== figure) f.handle.pin(null); });
+    const next = figures.find((f) => f.el === fig) ?? figures.find((f) => f.band) ?? null;
     if (figure && figure !== next) figure.handle.pin(null);
     figure = next;
     opener = by;
@@ -261,7 +263,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
       swap(id, p);
     } else {
       calm();
-      const form = LAPTOP.matches ? 'card' : 'sheet';
+      const form = LAPTOP.matches && figures.length ? 'card' : 'sheet';
       if (card.open && card.dataset.form !== form) card.close();
       card.dataset.form = form;
       oc.dataset.form = form;
@@ -347,7 +349,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
   card.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab' || sheet() || !opener) return;
     if (!e.shiftKey && e.target === shut) close();         // the browser's own Tab then goes on to the next label
-    else if (e.shiftKey && (e.target as Element).matches('.oc-h')) { e.preventDefault(); close(); }
+    else if (e.shiftKey && (e.target as Element).matches('.pc-h')) { e.preventDefault(); close(); }
   });
   let pressIn = false;                                     // the press began in the card, or in a window above it
   document.addEventListener('pointerdown', (e) => {
@@ -370,7 +372,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
     if (oc.dataset.state !== 'open' || sheet()) return;
     const dy = window.scrollY - y0;
     if (Math.abs(dy) > SCROLL_CLOSE) close();
-    else if (!host.pinnedStage()) follow(dy);
+    else if (!host.pinnedStage?.()) follow(dy);
   }, { passive: true });
   LAPTOP.addEventListener('change', close);
   let vw = window.innerWidth;

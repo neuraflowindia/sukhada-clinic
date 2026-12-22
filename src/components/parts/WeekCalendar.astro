@@ -18,7 +18,11 @@
    Markup and model: ./week-calendar.ts (the same function draws the board on the server and, when the day differs,
    in the browser). Entrance: timeline K (data-enter="week"); reduced motion: settled at once.
 
-   Usage: <WeekCalendar site={site} />  ·  <WeekCalendar site={site} roles={['gynaecologist']} /> */
+   Layout `strip` (chunk 07 §5.1, D-058), for a doctor's page: laptops get seven small day columns with the hours in
+   words only, morning above evening (a small sun and moon say which); phones and tablets seven rows, morning beside
+   evening. No axis and no "now" mark. The same markup, model and script; only the look differs.
+
+   Usage: <WeekCalendar site={site} />  ·  <WeekCalendar site={site} roles={['physician']} layout="strip" label="…" /> */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { bookControl, shownRoles } from '../../lib/switches.ts';
@@ -28,9 +32,16 @@ interface Props {
   site: SiteState;
   /** which doctors (default: every doctor shown on the site, in order) */
   roles?: Role[];
+  layout?: 'board' | 'strip';
+  /** the strip's own name, on the page ("Dr. Arjun's hours") */
+  title?: string;
+  /** the region's name for screen readers (default: Home's) */
+  label?: string;
+  /** the entrance's trigger: the board waits for the scroll; on the first screen it plays on load */
+  onLoad?: boolean;
   class?: string;
 }
-const { site, roles: only, class: extra } = Astro.props;
+const { site, roles: only, layout = 'board', title, label, onLoad = false, class: extra } = Astro.props;
 const shown = shownRoles(site);
 const roles = (only ?? shown).filter((r) => shown.includes(r));
 const t = site.t;
@@ -56,7 +67,7 @@ const input: WeekInput = {
   holidays: site.settings.holidays,
   live: !!site.switches.openNow,
   words: {
-    boardLabel: t('home:timings.boardLabel'),
+    boardLabel: label ?? t('home:timings.boardLabel'),
     today: t('status.today'),
     closed: t('status.dayClosed'),
     onLeave: t('home:timings.onLeave'),
@@ -71,8 +82,9 @@ const html = roles.length ? renderWeek(input, site.now) : '';
 const json = JSON.stringify(input).replace(/</g, '\\u003c');
 ---
 {roles.length > 0 && (
-  <div class:list={['wk', extra]} role="region" aria-label={input.words.boardLabel} data-week data-enter="week" data-doctors={roles.length}>
+  <div class:list={['wk', layout === 'strip' && 'wk--strip', extra]} role="region" aria-label={input.words.boardLabel} data-week data-enter={onLoad ? undefined : 'week'} data-enter-load={onLoad ? 'week' : undefined} data-doctors={roles.length}>
     <script type="application/json" data-wk-input set:html={json} />
+    {title && <p class="wk-title">{title}</p>}
     <div class="wk-body" data-wk-body set:html={html} />
   </div>
 )}
@@ -211,6 +223,9 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
   html:not([data-motion="reduce"]) .wk.is-pre .wk-day { translate: 0 16px; }
   html:not([data-motion="reduce"]) .wk.is-in .wk-day { translate: 0 0; transition: translate 480ms var(--ease-out) calc(var(--i, 0) * 60ms); }
   html:not([data-motion="reduce"]) .wk.is-pre .wk-fill { clip-path: inset(0 0 100% 0); }
+  /* on a first screen: hidden from the first painted frame, so the blocks never show, hide and come back */
+  html[data-motion="full"] .wk[data-enter-load]:not(.is-pre):not(.is-in) .wk-day { translate: 0 16px; }
+  html[data-motion="full"] .wk[data-enter-load]:not(.is-pre):not(.is-in) .wk-fill { clip-path: inset(0 0 100% 0); }
   html:not([data-motion="reduce"]) .wk.is-in .wk-fill { clip-path: inset(0 0 0 0);
     transition: clip-path 600ms var(--ease-out) calc(120ms + min(var(--k, 0), 24) * 40ms), box-shadow var(--dur-2) var(--ease-out); }
   html:not([data-motion="reduce"]) .wk.is-pre .wk-day.is-today { transform: none; box-shadow: var(--sh-card); }
@@ -271,6 +286,9 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
     .wk-grid.is-one .wk-track { grid-template-columns: none; }
     .wk-lane { height: var(--wk-lane); }
     .wk-block { top: 0; height: 100%; left: calc(var(--a) * 100%); right: auto; width: calc(var(--b) * 100%); display: grid; place-items: center start; padding: 0 0 0 7px; border-radius: 8px; }
+    /* "On leave" is longer than an evening: its block widens, towards the middle of the day */
+    .wk-block.is-leave { min-width: max-content; padding-right: 7px; }
+    .wk-block.is-leave.is-late { left: auto; right: calc(100% - (var(--a) + var(--b)) * 100%); }
     .wk-fill { box-shadow: none; }
     .wk-time, .wk-leave { font-size: var(--wk-fs); line-height: 1; white-space: nowrap; letter-spacing: -0.02em; }
     .wk-day:not(.is-live) .wk-time > span { background: none; }
@@ -283,7 +301,7 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
     .wk-now-line { left: calc(var(--now) * 100%); right: auto; top: 0; bottom: 0; width: 1.5px; height: auto; transform-origin: 50% 0; }
     .wk-now-chip { right: auto; top: -22px; left: clamp(0px, calc(var(--now) * 100% - 44px), calc(100% - 88px)); max-width: none; transform: none;
       white-space: nowrap; text-align: center; padding: 2px 8px 3px; }
-    html:not([data-motion="reduce"]) .wk.is-pre .wk-fill { clip-path: inset(0 100% 0 0); }
+    html:not([data-motion="reduce"]) .wk.is-pre .wk-fill, html[data-motion="full"] .wk[data-enter-load]:not(.is-pre):not(.is-in) .wk-fill { clip-path: inset(0 100% 0 0); }
     html:not([data-motion="reduce"]) .wk.is-pre .wk-now-line { transform: scaleY(0); }
   }
   /* tablets: the same rows with more air */
@@ -300,4 +318,62 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
     .wk-day { column-gap: 8px; padding-inline: 6px; }
     .wk-tick .wk-tw { font-size: 0.75rem; letter-spacing: -0.02em; }
   }
+
+  /* ---------- the strip (a doctor's page): one doctor, so no legend, no axis: the hours in words ---------- */
+  .wk--strip .wk-legend, .wk--strip .wk-axis, .wk--strip .wk-now { display: none; }
+  .wk-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; color: var(--ink); font-variation-settings: 'opsz' 28; text-wrap: balance; }
+  .wk-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
+  .wk--strip .wk-track { background: none; }
+  .wk--strip .wk-block { position: relative; top: auto; left: auto; right: auto; width: auto; height: auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 4px 6px; border-radius: 12px; }
+  .wk--strip .wk-fill { box-shadow: none; border-radius: inherit; }
+  /* morning, evening: a small sun, a small moon before the hours */
+  .wk--strip .wk-block::before { content: ''; position: relative; z-index: 2; flex: none; width: 18px; height: 18px; background: currentColor; opacity: 0.72;
+    -webkit-mask: var(--wk-part) center / contain no-repeat; mask: var(--wk-part) center / contain no-repeat;
+    --wk-part: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='4.2'/%3E%3Cg stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M10 1.6v1.8M10 16.6v1.8M1.6 10h1.8M16.6 10h1.8M4.1 4.1l1.2 1.2M14.7 14.7l1.2 1.2M4.1 15.9l1.2-1.2M14.7 5.3l1.2-1.2'/%3E%3C/g%3E%3C/svg%3E"); }
+  .wk--strip .wk-block.is-late::before { --wk-part: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M16.9 12.4A7.4 7.4 0 0 1 7.6 3.1a7.4 7.4 0 1 0 9.3 9.3z'/%3E%3C/svg%3E"); }
+  .wk--strip .wk-time { display: inline-flex; white-space: nowrap; letter-spacing: -0.01em; }
+  .wk--strip .wk-time > span { background: none; }
+  .wk--strip .wk-time .wk-part { display: inline !important; margin-left: 0.22em; }
+  .wk--strip .wk-tip { bottom: calc(100% + 6px); }
+
+  @media (min-width: 1100px) {
+    .wk--strip { --wk-head: 44px; padding: 18px 20px 20px 28px; display: grid; grid-template-columns: 124px minmax(0, 1fr); column-gap: 20px; align-items: center; }
+    .wk--strip:not(:has(> .wk-title)) { grid-template-columns: minmax(0, 1fr); padding-left: 20px; }
+    .wk--strip .wk-grid { display: block; }
+    .wk--strip .wk-days { gap: 10px; }
+    .wk--strip .wk-grid.has-gap .wk-day { display: block; padding: 6px 8px 10px; border-radius: 18px; background: var(--wk-col); }
+    .wk--strip .wk-grid.has-gap .wk-day:is(.is-today, .is-closed)::before, .wk--strip .wk-grid.has-gap .wk-day::before, .wk--strip .wk-grid.has-gap .wk-day::after { content: none; }
+    .wk--strip .wk-grid.has-gap .wk-day.is-today { background: var(--paper); box-shadow: var(--sh-card-lift); }
+    [data-theme="night"] .wk--strip .wk-grid.has-gap .wk-day.is-today { background: var(--raised); }
+    .wk--strip .wk-grid.has-gap .wk-day.is-closed { background: var(--wk-quiet); }
+    .wk--strip .wk-head { height: var(--wk-head); padding: 0; }
+    .wk--strip .wk-track { display: block; height: auto; }
+    .wk--strip .wk-lane { display: grid; gap: 6px; }
+    .wk--strip .wk-block { min-height: 44px; }
+    .wk--strip .wk-closed { padding: 0; display: grid; place-items: center; min-height: 94px; }
+    .wk--strip .wk-block:lang(hi):not(:lang(hi-Latn)) { padding-top: 4px; }
+  }
+  @media (min-width: 1100px) and (max-width: 1279px) {
+    .wk--strip { padding: 14px 14px 16px 20px; grid-template-columns: 108px minmax(0, 1fr); column-gap: 18px; }
+    .wk--strip .wk-days { gap: 6px; }
+    .wk--strip .wk-grid.has-gap .wk-day { padding-inline: 6px; }
+    .wk--strip .wk-block { gap: 5px; padding-inline: 3px; }
+    .wk--strip .wk-block::before { width: 16px; height: 16px; }
+    html[data-text-size="large"] .wk--strip .wk-title { font-size: 20px; }
+  }
+  @media (max-width: 1099px) {
+    .wk--strip { padding: 20px 12px 12px; }
+    .wk--strip .wk-title { padding: 0 8px 12px; }
+    .wk--strip .wk-day { min-height: 56px; padding-block: 6px; }
+    .wk--strip .wk-day.is-today.is-live:not(.is-closed) { padding-top: 6px; }
+    .wk--strip .wk-lane { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; height: auto; }
+    .wk--strip .wk-block { min-height: 44px; }
+    .wk--strip .wk-block.is-late { grid-column: 2; }
+    .wk--strip .wk-block.is-leave { min-width: 0; }
+    .wk--strip .wk-block:active { scale: 0.98; }
+    .wk--strip .wk-closed { padding-left: 14px; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .wk--strip { padding: 26px 28px 24px; } .wk--strip .wk-title { padding: 0 14px 14px; } .wk--strip .wk-lane { gap: 12px; } }
+  @media (max-width: 379px) { .wk--strip { --wk-label: 72px; } .wk--strip .wk-block { gap: 4px; padding-inline: 3px; } .wk--strip .wk-block::before { width: 15px; height: 15px; } }
+  @media (max-width: 720px) { html[data-text-size="large"] .wk--strip { --wk-label: 78px; } html[data-text-size="large"] .wk--strip .wk-block { gap: 4px; padding-inline: 3px; } }
 </style>

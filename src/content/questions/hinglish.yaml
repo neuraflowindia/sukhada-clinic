@@ -63,3 +63,26 @@ deliveries:
   parts:
     hospital: "Vibhuti Khand ke Saanvi Maternity Hospital mein, clinic se das minute door. {gynaecologist} wahan aapki delivery karti hain, aur usse pehle ke check-up yahin hote hain."
     choose: "{gynaecologist} delivery ke liye hospital chunne mein madad karti hain aur aapke records pehle se bhej deti hain."
+
+heart-specialist:
+  q: "Kya {physician} heart specialist hain?"
+  parts:
+    no: "Nahi, woh physician hain. High BP aur dil ki aam takleefon ka ilaaj karte hain, aur ECG yahin karte hain. Cardiologist ki zaroorat ho, toh aapko unke paas bhejte hain."
+
+first-diabetes-visit:
+  q: "Diabetes ki pehli visit mein kya hota hai?"
+  parts:
+    visit: "{physician} aapki reports, dawaiyan aur din bhar ka khaana dekhte hain. BP, wazan aur pairon ki jaanch karte hain, aur sugar test yahin ho jaata hai."
+    plan: "Aap khaane, kasrat aur dawaiyon ka plan aur agle test ki tareekh lekar jaate hain."
+
+home-visit:
+  q: "Kya {physician} mere maata-pita ko ghar aakar dekh sakte hain?"
+  parts:
+    yes: "Haan, {area} mein, un buzurg patients ke liye jo clinic nahi aa sakte."
+    ask: "Samay poochhne ke liye {contactUs}."
+
+medical-certificate:
+  q: "Kya medical certificate mil sakta hai?"
+  parts:
+    yes: "Haan, bimaari ki chhutti, fitness ya safar ke liye. {physician} pehle aapki jaanch karte hain, aur medically sahi ho tabhi dete hain."
+    visit: "Bina visit ke certificate nahi milta."

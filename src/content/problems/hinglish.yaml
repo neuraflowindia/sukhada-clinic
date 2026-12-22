@@ -10,6 +10,7 @@ physician:
     p4: "Baal jhadna"
     p5: "Dil tez dhadakna"
     when: "Kuch hafton mein pichhli report lekar aayein; pregnant hain toh jaldi aayein."
+    danger: "Gale ki soojan se saans lene mein takleef: turant hospital jaayein, ya {emergency} par call karein."
   lungs:
     medical: "Respiratory diseases"
     about: "Khaansi aur saans phoolne ki kai wajah hoti hain, mamooli infection se asthma tak. Doctor seena jaanch kar wajah dhoondhte hain."
@@ -47,7 +48,7 @@ physician:
     p4: "Zyada thakaan"
     p5: "Ghaav der se bharna"
     when: "Is hafte aayein; latest sugar report ho toh saath laayein."
-    danger: "Bahut zyada neend, uljhan ya behoshi: turant {emergency} par call karein."
+    danger: "Uljhan, bahut zyada neend, behoshi, ya kapkapi jo meetha khaane se na ruke: turant {emergency} par call karein."
   kidneys:
     medical: "Urinary infection aur kidney disease"
     about: "Kidney khoon saaf karke peshaab banati hai. Aasaan test se samajh aata hai ki takleef infection ki hai, pathri ki ya kidney ki."
@@ -60,13 +61,13 @@ physician:
     danger: "Din bhar peshaab na aaye, uljhan ho ya bahut neend aaye: turant hospital jaayein, ya {emergency} par call karein."
   fever:
     medical: "Acute febrile illness"
-    about: "Bukhaar aksar infection se hota hai. Doctor pata karte hain ki viral hai, dengue, malaria, typhoid ya kuch aur."
+    about: "Bukhaar aksar infection se hota hai. Doctor pata karte hain ki kaun sa hai, jaise dengue, malaria ya typhoid."
     p1: "Bukhaar baar-baar aana"
     p2: "Thand aur kapkapi"
     p3: "Sar aur badan dard"
     p4: "Gala kharaab ya khaansi"
     when: "Ek din se zyada ho toh aaj hi aayein; report ho toh saath laayein."
-    danger: "Khoon behna, gardan akadna, daura, uljhan ya pet mein tez dard: turant hospital jaayein, ya {emergency} par call karein."
+    danger: "Saans lene mein takleef, khoon behna, gardan akadna, daura, uljhan ya pet mein tez dard: turant hospital jaayein, ya {emergency} par call karein."
   tiredness:
     medical: "Fatigue"
     about: "Aksar wajah mil jaati hai: khoon ki kami, thyroid, sugar ya kam neend. Doctor baat karke, jaanch aur kuch blood test se dekhte hain."

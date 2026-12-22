@@ -1,0 +1,5 @@
+/* panel.css — every style the booking panel needs beyond the page's own, as one sheet that loader.ts fetches with the panel
+   itself on the first sign of intent. Never imported by a component: that would put it on every page. */
+@import '../../../styles/fields.css';
+@import '../../../styles/chips.css';
+@import './booking.css';

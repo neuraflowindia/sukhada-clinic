@@ -36,7 +36,7 @@ groups:
       - { key: show.gynaecologist, label: "Show the gynaecologist", default: true, off: "A one-doctor site: her page, Women’s health and its care pages show the not-found page; her card, calendar lane, labels and reviews go." }
       - { key: children, label: "Children seen by the physician", default: true, off: "“Adults and children from 1 year” reads “Adults”; “Do you see children?” answers “Dr. Arjun sees adults.”" }
       - { key: homeVisits, label: "Home visits for older patients", default: true, off: "The home-visits lines go." }
-      - { key: certificates, label: "Doctors’ certificates", default: true, off: "The certificates (real photographs only) leave the doctors’ pages." }
+      - { key: certificates, label: "Doctors’ certificates", default: true, off: "The wall of framed certificates leaves the doctors’ pages; the qualifications stay, in words." }
   - label: "Care pages"
     switches:
       - { key: care.diabetes, label: "Diabetes care", default: true, off: "The page shows the not-found page with a link to its door; its menu link and its label on Home go (the organ stays, without a dot)." }

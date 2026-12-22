@@ -28,10 +28,36 @@ export interface DateRange {
 }
 
 export interface Degree {
+  /** short and stable: the words `doctor:<role>.record.frames.<id>` name it, `certificates` point to it */
+  id: string;
   degree: string;
-  college: string;
+  college: Localized;
   collegeShort: Localized;
   year: number;
+}
+
+export interface Training {
+  /** as a degree's id */
+  id: string;
+  title: Localized;
+  issuer: Localized;
+  year: number;
+}
+
+/** A real photograph of one of the doctor's documents: it fills that document's frame on the doctor's page. */
+export interface Certificate {
+  /** a degree's or course's id, or `registration` */
+  id: string;
+  /** the picture's key (src/assets/certificates/<key>.jpg, made by scripts/make-images.mjs) */
+  photo: string;
+}
+
+/** one post: the years, what the doctor was there, and where */
+export interface Post {
+  from: number;
+  to?: number;
+  role: Localized;
+  place: Localized;
 }
 
 export interface Doctor {
@@ -46,13 +72,15 @@ export interface Doctor {
   name: { full: Localized; short: Localized; first: Localized; slug: string };
   degrees: Degree[];
   council: Localized;
-  councilFull: string;
+  councilFull: Localized;
   registration: string;
   inPracticeSince: number;
   languages: Array<'en' | 'hi'>;
-  training: Array<{ title: string; issuer: string; year: number }>;
-  memberships: string[];
-  certificates: unknown[];
+  training: Training[];
+  /** where the doctor has worked, newest first; `to` is left out for the present post */
+  experience?: Post[];
+  memberships: Localized[];
+  certificates: Certificate[];
   fee: number;
   videoFee: number;
   sessions: Session[];

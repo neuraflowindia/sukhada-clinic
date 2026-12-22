@@ -1,0 +1,42 @@
+# A doctor's page (T2), Hinglish: the same keys as en.yaml (text only). Placeholders and *key word* markers as in
+# English; written as the doctor would say it, checked by the native reader (chunk 08).
+
+physician:
+  meta:
+    title: "{physician.full} · {area}, {city} mein consultant physician aur diabetologist"
+    description: "{physician.full} {area}, {city} mein diabetes, high BP, thyroid, bukhaar aur roz ki doosri bimaariyon ka ilaaj karte hain. Is hafte ki timings, qualifications aur fees dekhein, aur visit book karein."
+  head:
+    years: "{years} saal ka experience"
+    degree: "{degree}, {college}"
+    fee: "Clinic par {fee}"
+    videoFee: "Video par {fee}"
+    picture: "Khidki ke paas doctor ki table: uspar nameplate, stethoscope, sugar naapne ki machine, pad aur pen."
+    week: "{physician} ki agle saat din ki timings"
+    hours: "{physician} ki timings"
+  care:
+    title: "{physician} kin *takleefon* ka ilaaj karte hain"
+    list: "Sehat ki takleefein"
+  record:
+    title: "*Experience* aur qualifications"
+    since: "{year} se"
+    span: "{from}–{to}"
+    registered: "{council} mein registered"
+    number: "Registration no. {registration}"
+    check: "National Medical Commission ke register mein dekhein"
+    member: "Member"
+    wall: "Certificates"
+    frames:
+      mbbs: "MBBS"
+      md: "MD Medicine"
+      diabetes: "Diabetes management"
+      hypertension: "High blood pressure"
+      registration: "Medical council registration"
+    open: "{name} dekhein"
+  words:
+    title: "Main chahta hoon ki aap chhoti takleef mein hi *jaldi* aa jaayein, uske badhne ka intezaar na karein."
+    note: "Zyadatar log mere paas aam takleefein lekar aate hain: bukhaar jo utar nahi raha, sugar jo dheere-dheere badh gayi hai, ghar ke buzurg jo theek se kha nahi rahe. Main pehle aapki baat sunta hoon, dhyaan se jaanch karta hoon, aur jo bhi nikle, seedhe shabdon mein samjhata hoon. Test tabhi likhta hoon jab uske nateeje se ilaaj mein farq pade. Aap likha hua plan aur agli baar aane ki tareekh lekar ghar jaate hain."
+  reviews:
+    count: "Google par {clinic} ke {reviewCount} reviews"
+  visit:
+    title: "{physician} ko dikhayein"
+    find: "Clinic ka raasta"

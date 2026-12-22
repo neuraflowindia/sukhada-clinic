@@ -16,9 +16,6 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import spriteUrl from '../../../assets/icons/sprite.svg?url';
-import '../../../styles/fields.css';
-import '../../../styles/chips.css';
-import './booking.css';
 import type { BookingChip, BookingData, Role } from './types';
 
 const data = JSON.parse(document.getElementById('bk-data')?.textContent ?? '{}') as BookingData;

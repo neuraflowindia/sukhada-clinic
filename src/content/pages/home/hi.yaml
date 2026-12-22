@@ -52,7 +52,7 @@ body:
       familyPlanning: "फ़ैमिली प्लानिंग"
   # chunk 06 (N6): the organ's card (see en.yaml)
   callout:
-    problems: "लोग अक्सर इनके लिए आते हैं"
+    problems: "लोग अक्सर इन तकलीफ़ों में आते हैं"
     when: "कब आएँ:"
     previous: "पिछला:"
     next: "अगला:"

@@ -147,7 +147,7 @@ function baseVars(practice: Practice, settings: Settings, lang: Lang, now: Date,
   }
   words.addVars(vars);
   const age = settings.minChildAge;
-  words.addVars({ minChildAge: words.t(age === 1 ? 'grammar.year' : 'grammar.years', { n: age }) });
+  words.addVars({ minChildAge: words.t(age === 1 ? 'grammar.year' : 'grammar.years', { n: age }).replace(' ', '\u00a0') });
   return vars;
 }
 

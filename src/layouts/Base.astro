@@ -85,16 +85,16 @@ const firstPaint = `(function(){var d=document.documentElement,n=navigator,m=win
     {seo?.alternates?.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
     {/* the first screen's faces, per language (fix round 1, P2/P3/P5): English and Hinglish preload the headline's
-        serif and the body face (Atkinson, 19 KB), so the hero's lines are set in their own fonts from the first frame and
-        never re-wrap (the 0.113 layout shift). The italic (60 KB) is not preloaded: no first screen has an italic word, and
+        serif and the body face (Atkinson, 13 KB), so the hero's lines are set in their own fonts from the first frame and
+        never re-wrap (the 0.113 layout shift). The italic (44 KB) is not preloaded: no first screen has an italic word, and
         it would hold back the figure, the page's largest paint; Hindi preloads its Devanagari headline serif
         and the two small Latin faces its first screen sets (Atkinson for Latin words, the digits face for times:
-        24 KB together), so today's line never re-wraps when they arrive; Hindi has no italic, and i18n.css keeps every
+        18 KB together), so today's line never re-wraps when they arrive; Hindi has no italic, and i18n.css keeps every
         Hindi page upright, so /hi never downloads the Latin italic. Everything else loads when first used. */}
-    {lang !== 'hi' && <link rel="preload" href="/fonts/source-serif-4-roman-latin.woff2" as="font" type="font/woff2" crossorigin />}
-    {lang !== 'hi' && <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang !== 'hi' && <link rel="preload" href="/fonts/source-serif-4-roman-latin-core.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang !== 'hi' && <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-core.woff2" as="font" type="font/woff2" crossorigin />}
     {lang === 'hi' && <link rel="preload" href="/fonts/noto-serif-devanagari.woff2" as="font" type="font/woff2" crossorigin />}
-    {lang === 'hi' && <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang === 'hi' && <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-core.woff2" as="font" type="font/woff2" crossorigin />}
     {lang === 'hi' && <link rel="preload" href="/fonts/source-sans-3-digits.woff2" as="font" type="font/woff2" crossorigin />}
     {lang === 'hi' && <link rel="stylesheet" href="/fonts/fonts-hi.css" />}
 

@@ -23,6 +23,8 @@ img, svg, canvas, video, picture { display: block; max-width: 100%; }
 img { height: auto; }
 button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--vein); color: var(--on-vein); }
+/* Devanagari's own spaces are narrow at heading sizes: a little more between the words */
+:is(h1, h2, h3):lang(hi):not(:lang(hi-Latn)) { word-spacing: 0.08em; }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; box-shadow: 0 0 0 6px var(--focus-halo); }
 html { scrollbar-color: var(--line-strong) var(--ground); scrollbar-width: thin; }

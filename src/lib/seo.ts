@@ -1,6 +1,7 @@
 /* seo.ts — the page's head data from practice.yaml: schema.org JSON-LD (a MedicalClinic with its two Physicians),
    Open Graph fields, the canonical address and the language alternates. Base.astro renders what `seoHead()` returns.
    Follows the switches: a hidden doctor is left out; the phone and email only while `call` / `email` are on.
+   Colleges, memberships and the council go out under their English names in every language.
    No aggregate rating is marked up: the rating belongs to Google's own listing. */
 
 import { LANG_META } from './i18n.ts';
@@ -44,10 +45,10 @@ export function buildJsonLd(site: SiteState): Record<string, unknown> {
     url: absolute(site, site.routes.path(`doctor:${d.role}`, lang)),
     medicalSpecialty: SPECIALTY[d.role],
     knowsLanguage: d.languages.map((l) => LANGUAGE_NAMES[l]),
-    alumniOf: [...new Set(d.degrees.map((g) => g.college))].map((name) => ({ '@type': 'CollegeOrUniversity', name })),
+    alumniOf: [...new Set(d.degrees.map((g) => g.college.en))].map((name) => ({ '@type': 'CollegeOrUniversity', name })),
     hasCredential: d.degrees.map((g) => ({ '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: g.degree })),
-    memberOf: d.memberships.map((name) => ({ '@type': 'Organization', name })),
-    identifier: { '@type': 'PropertyValue', propertyID: d.councilFull, value: d.registration },
+    memberOf: d.memberships.map((m) => ({ '@type': 'Organization', name: m.en })),
+    identifier: { '@type': 'PropertyValue', propertyID: d.councilFull.en, value: d.registration },
     openingHoursSpecification: hours([d]),
     worksFor: { '@id': clinicId },
   }));

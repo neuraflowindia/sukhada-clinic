@@ -114,3 +114,43 @@ deliveries:
   parts:
     hospital: "At Saanvi Maternity Hospital in Vibhuti Khand, ten minutes from the clinic. {gynaecologist} does your delivery there, and you come here for your check-ups before it."
     choose: "{gynaecologist} helps you choose a hospital for your delivery and sends your records ahead."
+
+# chunk 07 §5.6: the four questions of Dr. Arjun's page. What they say about his practice is invented until he
+# confirms it (invented-details list, "Dr. Arjun's page").
+heart-specialist:
+  when: "show.physician"
+  order:
+    - { part: no }
+  q: "Is {physician} a heart specialist?"
+  parts:
+    no: "No, he is a physician. He treats high BP and common heart problems, and does the ECG here. When you need a cardiologist, he sends you to one."
+
+first-diabetes-visit:
+  when: "show.physician"
+  order:
+    - { part: visit }
+    - { part: plan }
+  q: "What happens at a first diabetes visit?"
+  parts:
+    visit: "{physician} goes through your reports, your medicines and what you eat in a day. He checks your BP, weight and feet, and tests your sugar here."
+    plan: "You leave with a plan for food, exercise and medicines, and the date of your next test."
+
+home-visit:
+  when: "homeVisits & show.physician"
+  order:
+    - { part: yes }
+    - { part: ask }
+  q: "Can {physician} see my parent at home?"
+  parts:
+    yes: "Yes, in {area}, for older patients who cannot travel."
+    ask: "{contactUs} to ask for a time."
+
+medical-certificate:
+  when: "show.physician"
+  order:
+    - { part: yes }
+    - { part: visit }
+  q: "Can I get a medical certificate?"
+  parts:
+    yes: "Yes, for sick leave, fitness or travel, once {physician} has examined you and it is medically right."
+    visit: "He does not give one without a visit."

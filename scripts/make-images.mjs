@@ -5,12 +5,16 @@
 // Sources (kept in git):  src/assets/plates/<key>.png          colour plates (transparent)
 //                         src/assets/plate-shadows/<key>.webp  baked shadows (scripts/make-plate-shadows.mjs)
 //                         src/assets/portraits/<key>.(jpg|png|webp)  real portraits, when they arrive
+//                         src/assets/certificates/<key>.(jpg|png|webp)  photographs of the doctors' certificates, when they arrive
+//                         src/assets/desk/<key>.(png|webp)     a doctor's desk: the room and its things (scripts/make-desk-layers.mjs)
 //                         src/assets/body/<key>.png            the body figure's layers and organ atlas (scripts/make-body-layers.mjs)
 // Outputs (built, not in git):
-//   public/img/plates/<key>.<hash>.<width>.(avif|webp)    widths 256, 512, 1024 (and 1536 for the hero's two signs),
+//   public/img/plates/<key>.<hash>.<width>.(avif|webp)    widths 128, 256, 512, 1024 (and 1536 for the hero's two signs),
 //                                                          never wider than the source
 //   public/img/plates/shadows/<key>.<hash>.webp            the shadow (a CSS mask: one file, no srcset)
 //   public/img/portraits/<key>.<hash>.<width>.(avif|webp)
+//   public/img/certificates/<key>.<hash>.<width>.(avif|webp)   also 1536: the certificate opens large
+//   public/img/desk/<key>.<hash>.<width>.(avif|webp)
 //   public/img/body/<key>.<hash>.<width>.(avif|webp)       the bare figure and the atlas at the 768- and 1024-tall sizes, the
 //                                                          vessels at 768 tall only (colour and alpha resized separately)
 //   src/generated/images.json                               the manifest the Plate and PortraitFrame components read
@@ -25,6 +29,7 @@ import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (...p) => path.join(root, ...p);
+const THUMB = 128;   // a problem's picture in a row (52 to 64 px wide on the page)
 const WIDTHS = [256, 512, 1024];
 const HERO = new Set(['stethoscope', 'uterus-bisque']);   // the hero's two objects (D-035/D-037: the stethoscope and the bisque womb model): also 1536
 const ENC = { avif: { quality: 58, effort: 4 }, webp: { quality: 82, alphaQuality: 90, effort: 5 } };
@@ -68,7 +73,7 @@ async function prune(dir, keep) {
   for (const f of await list(dir, /\.[0-9a-f]{10}\.(\d+\.)?(avif|webp)$/)) if (!keep.has(f)) await rm(path.join(dir, f));
 }
 
-const manifest = { plates: {}, shadows: {}, portraits: {}, body: {} };
+const manifest = { plates: {}, shadows: {}, portraits: {}, certificates: {}, desk: {}, body: {} };
 
 /* plates */
 const plateOut = rel('public/img/plates');
@@ -76,7 +81,7 @@ await mkdir(plateOut, { recursive: true });
 const plateFiles = new Set();
 for (const f of await list(rel('src/assets/plates'), /\.png$/)) {
   const key = f.replace(/\.png$/, '');
-  const wanted = HERO.has(key) ? [...WIDTHS, 1536] : WIDTHS;
+  const wanted = [THUMB, ...WIDTHS, ...(HERO.has(key) ? [1536] : [])];
   const { entry, files } = await pictureSet(rel('src/assets/plates', f), key, plateOut, '/img/plates', wanted);
   manifest.plates[key] = entry;
   files.forEach((x) => plateFiles.add(x));
@@ -98,28 +103,43 @@ for (const f of await list(rel('src/assets/plate-shadows'), /\.webp$/)) {
 }
 await prune(shadowOut, shadowFiles);
 
-/* portraits (none yet: the designed frames stand in until the real photographs come) */
-const portraitSrc = rel('src/assets/portraits');
-const portraitList = await list(portraitSrc, /\.(jpe?g|png|webp)$/i);
-if (portraitList.length) {
-  const portraitOut = rel('public/img/portraits');
-  await mkdir(portraitOut, { recursive: true });
+/* photographs (none yet: designed frames stand until the real ones come): the doctors' portraits and their certificates */
+for (const [kind, widths] of [['portraits', WIDTHS], ['certificates', [...WIDTHS, 1536]]]) {
+  const from = rel('src/assets', kind);
+  const photos = await list(from, /\.(jpe?g|png|webp)$/i);
+  if (!photos.length) continue;
+  const out = rel('public/img', kind);
+  await mkdir(out, { recursive: true });
   const keep = new Set();
-  for (const f of portraitList) {
+  for (const f of photos) {
     const key = f.replace(/\.[^.]+$/, '');
-    const { entry, files } = await pictureSet(path.join(portraitSrc, f), key, portraitOut, '/img/portraits', WIDTHS);
-    manifest.portraits[key] = entry;
+    const { entry, files } = await pictureSet(path.join(from, f), key, out, `/img/${kind}`, widths);
+    manifest[kind][key] = entry;
     files.forEach((x) => keep.add(x));
   }
-  await prune(portraitOut, keep);
+  await prune(out, keep);
 }
+
+/* a doctor's desk (chunk 07 §5.1; scripts/make-desk-layers.mjs): the room, wide and with little detail, and the things set down on it */
+const DESK_WIDTHS = { 'desk-room': [1400, 2100], 'desk-room-phone': [860], 'desk-light': [420], 'desk-plate': [280, 558], 'desk-meter': [180, 303], 'desk-pad': [220, 384], 'desk-stethoscope': [240, 422] };
+const deskOut = rel('public/img/desk');
+await mkdir(deskOut, { recursive: true });
+const deskFiles = new Set();
+for (const f of await list(rel('src/assets/desk'), /\.(png|webp)$/)) {
+  const key = f.replace(/\.[^.]+$/, '');
+  const { entry, files } = await pictureSet(rel('src/assets/desk', f), key, deskOut, '/img/desk', DESK_WIDTHS[key] ?? WIDTHS);
+  manifest.desk[key] = entry;
+  files.forEach((x) => deskFiles.add(x));
+}
+await prune(deskOut, deskFiles);
 
 /* the body figure's layers (chunk 05 §7.2, §10.1; scripts/make-body-layers.mjs): the bare figure, the two vessel layers
    and the organ atlas. Their colour under the see-through parts is a smooth spread (it encodes far smaller than black
    edges), and sharp's ordinary resize premultiplies alpha, which would undo it: so colour and alpha are resized
    separately and joined again. Widths follow the figure's height: the bare figure and the atlas at the 1024- and
    768-tall sizes; the vessels only at 768 tall on every screen (quieter by design, and inside their 60 KB budget). */
-const BODY_ENC = { avif: { quality: 50, effort: 6, chromaSubsampling: '4:2:0' }, webp: { quality: 82, alphaQuality: 90, effort: 5 } };
+const BODY_ENC = { avif: { quality: 50, effort: 9, chromaSubsampling: '4:2:0' }, webp: { quality: 82, alphaQuality: 90, effort: 5 } };
+const VESSEL_QUALITY = 38;   // AVIF, the two vessel layers: thin lines, looked at against 50 side by side, no difference at their size
 const BODY_HEIGHTS = { 'body-bare': [768, 1024], 'body-organs': [768, 1024], 'body-arteries': [768], 'body-veins': [768] };
 const BODY_FIGURE_H = 1536;   // the layers' canvas height; the atlas scales with the figure
 async function bodySet(srcPath, key, outDir, urlDir) {
@@ -127,7 +147,8 @@ async function bodySet(srcPath, key, outDir, urlDir) {
   const s = await stat(srcPath);
   const meta = await sharp(buf).metadata();
   const widths = [...new Set((BODY_HEIGHTS[key] ?? [768, 1024]).map((h) => Math.round((meta.width * h) / BODY_FIGURE_H)))].sort((a, b) => a - b);
-  const hash = createHash('sha1').update(buf).update(VERSION + 'body2' + JSON.stringify(BODY_ENC) + widths.join(',')).digest('hex').slice(0, 10);
+  const enc = /arteries|veins/.test(key) ? { ...BODY_ENC, avif: { ...BODY_ENC.avif, quality: VESSEL_QUALITY } } : BODY_ENC;
+  const hash = createHash('sha1').update(buf).update(VERSION + 'body2' + JSON.stringify(enc) + widths.join(',')).digest('hex').slice(0, 10);
   const entry = { w: meta.width, h: meta.height, widths, avif: {}, webp: {} };
   for (const w of widths) {
     const h = Math.round((meta.height * w) / meta.width);
@@ -137,7 +158,7 @@ async function bodySet(srcPath, key, outDir, urlDir) {
       await ensure(path.join(outDir, name), s, async (out) => {
         const rgb = await sharp(buf).removeAlpha().resize(w, h).raw().toBuffer({ resolveWithObject: true });
         const alpha = await sharp(buf).extractChannel(3).resize(w, h).raw().toBuffer();
-        await sharp(rgb.data, { raw: { width: w, height: h, channels: 3 } }).joinChannel(alpha, { raw: { width: w, height: h, channels: 1 } })[fmt](BODY_ENC[fmt]).toFile(out); // not rgb.info: its premultiplied flag would divide the colour by the blue channel
+        await sharp(rgb.data, { raw: { width: w, height: h, channels: 3 } }).joinChannel(alpha, { raw: { width: w, height: h, channels: 1 } })[fmt](enc[fmt]).toFile(out); // not rgb.info: its premultiplied flag would divide the colour by the blue channel
       });
     }
   }

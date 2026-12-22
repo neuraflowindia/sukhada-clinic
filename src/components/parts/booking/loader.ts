@@ -1,9 +1,11 @@
 /* loader.ts — the booking panel's loader (well under 3 KB). Every Book control is a real link to /book (?doctor=…);
    this only watches for intent. On the first pointer-down or keyboard focus on a Book control it starts importing the
-   Preact island (island.tsx); a click then opens the panel over the page instead of leaving it. A click with Ctrl, ⌘,
+   Preact island (island.tsx) and its styles (panel.css); a click then opens the panel over the page instead of leaving it. A click with Ctrl, ⌘,
    Shift, Alt or the middle button, or any failure to load, simply follows the link.
    A Book control is any link marked data-book, or any link to this language's /book address (so sections need no
    extra attribute). The doctor comes from data-book="physician|gynaecologist" or the link's ?doctor= value. */
+
+import panelCss from './panel.css?url';
 
 type Island = typeof import('./island');
 let island: Promise<Island> | null = null;
@@ -28,8 +30,20 @@ function control(t: EventTarget | null): HTMLAnchorElement | null {
   }
 }
 
+/** The panel's styles; the panel opens only once they are in. */
+function styles(): Promise<void> {
+  return new Promise((done, failed) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = panelCss;
+    link.onload = () => done();
+    link.onerror = () => { link.remove(); failed(new Error('booking styles')); };
+    document.head.append(link);
+  });
+}
+
 function load(): Promise<Island> {
-  island ??= import('./island');
+  island ??= Promise.all([import('./island'), styles()]).then(([m]) => m);
   return island;
 }
 

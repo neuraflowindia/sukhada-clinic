@@ -1,0 +1,261 @@
+---
+/* A doctor's page, section 2 — "What Dr. Arjun looks after" (chunk 07 plan §5.2, §6 timeline I).
+   Its job: "does he treat what we have?" answered by looking, not by hunting.
+   Ground: sky, with the living light.
+
+   Laptops (1,100 px and up): a file and its index. On the left his problems, one row each; the chosen row is a paper
+   tab of the card on the right (one piece of paper: the tab runs into the card's edge with rounded inner corners). The
+   card is always open, the first problem from the start; its picture stands large on a pool of light, past the card's
+   upper right corner. All problems' words lie in one grid cell, so the card has one height, the tallest of them in this
+   language and width, and nothing below it ever moves. A vertical tab list for the keyboard: arrows, Home, End.
+   Phones and tablets: the same problems as full rows, each with its picture in a small lit tray; a tap opens the same
+   sheet as on Home (home/OrganCallout.astro), with the one before and the one after.
+   Without scripts: the rows are links, and every problem's words stand open in the card, one under the other.
+
+   Names, order and switches: lib/problems.ts (a problem whose care page is switched off is left out, as on Home). Words:
+   content/problems. The pictures of the problems that are not open load only when a pointer or the focus reaches
+   their row.
+   The light: [data-dcare-light] is the window's patch of light across the card's upper left; the head section drives
+   its strength through --care-light (0 to 1; 1 when nothing sets it). The pool under the picture brightens with it.
+
+   Timeline I, choosing: the words change at once and the tab glides to its row (260 ms); the old picture sinks 12 px
+   and fades (140 ms), the new one rises 20 px with its shadow (320 ms). Transitions only, so a new choice starts from
+   what is on the screen and quick choices never queue; by keyboard everything changes at once.
+   Entrance: the card rises 16 px, the rows settle 40 ms apart; the words are readable from the first frame. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { problemsOf } from '../../lib/problems.ts';
+import { bookControl } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import LivingGround from '../parts/LivingGround.astro';
+import ProblemCard from '../parts/ProblemCard.astro';
+import OrganCallout, { type CalloutItem } from '../home/OrganCallout.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  w: string;
+}
+const { site, role, w } = Astro.props;
+const sun = pictureSet('desk', 'desk-light');
+
+/** each problem's picture (a key of the plate registry: src/assets/plates/<key>.png) */
+const PICTURE: Record<Role, Record<string, string>> = {
+  physician: {
+    sugar: 'glucometer', heart: 'bp-gauge', thyroid: 'thyroid', fever: 'thermometer', lungs: 'lungs', stomach: 'stomach',
+    kidneys: 'kidneys', tiredness: 'blood-tube', olderParent: 'pill-organiser',
+  },
+  gynaecologist: {
+    pregnancy: 'pregnancy', periods: 'uterus', pcos: 'ovary', tryingForBaby: 'ovary', menopause: 'ovary', discharge: 'uterus',
+    familyPlanning: 'prescription-pad',
+  },
+};
+const list = problemsOf(site, role).map((p) => {
+  const picture = PICTURE[role][p.key]!;
+  return { ...p, id: `${role}.${p.key}`, uid: `care-${p.key}`, text: site.t(p.name), picture, pic: pictureSet('plates', picture) };
+});
+const items: CalloutItem[] = list.map((p) => ({ id: p.id, role, name: p.text, picture: p.picture, organs: [], at: null }));
+const title = site.rich(`${w}.care.title`);
+const book = bookControl(site, role);
+const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+---
+{list.length > 0 && (
+  <section class="va-section va-band band--sky dcare" id="care" aria-labelledby="dcare-title" data-dcare>
+    <LivingGround site={site} />
+    <div class="dcare-wrap">
+      <h2 class="t-h1 dcare-title" id="dcare-title" data-reveal="head">{title.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h2>
+      <div class="dcare-set" style={`--count:${list.length}`} data-enter="dcare">
+        <div class="dcare-index">
+          <span class="dcare-tab" aria-hidden="true"><span class="dcare-tab-in"><i></i></span></span>
+          <ul class="dcare-list" role="list" aria-label={site.t(`${w}.care.list`)} data-dcare-list>
+            {list.map((p, i) => (
+              <li style={`--i:${i}`}>
+                <a class="dcare-row" id={`${p.uid}-tab`} href={`#${p.uid}`} data-problem={p.id} data-open={i === 0 ? '' : undefined}>
+                  <span class="dcare-thumb" aria-hidden="true">
+                    <picture>
+                      <source type="image/avif" srcset={srcset(p.pic, 'avif')} sizes="64px" />
+                      <img src={fallbackSrc(p.pic)} srcset={srcset(p.pic, 'webp')} sizes="64px" alt="" width={p.pic.w} height={p.pic.h} loading="lazy" decoding="async" />
+                    </picture>
+                  </span>
+                  <span class="dcare-name">{p.text}</span>
+                  <Icon name="chevron-right" size="sm" class="dcare-go" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="dcare-card pc-tint" data-role={role}>
+          <span class="dcare-paper" aria-hidden="true"></span>
+          <span class="dcare-light" aria-hidden="true" data-dcare-light><picture><source type="image/avif" srcset={sun.avif['420']} /><img src={fallbackSrc(sun)} width={sun.w} height={sun.h} alt="" loading="lazy" decoding="async" /></picture></span>
+          <div class="dcare-panels">
+            {list.map((p, i) => (
+              <ProblemCard site={site} problem={p.id} name={p.text} picture={p.picture} look="standing" uid={p.uid}
+                class="dcare-panel" id={p.uid} data-panel={p.id} data-open={i === 0 ? '' : undefined} data-ready={i === 0 ? '' : undefined} />
+            ))}
+          </div>
+          {book && (
+            <div class="dcare-foot">
+              <Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+    <OrganCallout site={site} items={items} />
+  </section>
+)}
+
+<script>
+  import { ready, $$ } from '../../scripts/env';
+  import { setupCare } from './doctor-care';
+  ready(() => $$('[data-dcare]').forEach(setupCare));
+</script>
+
+<style is:global>
+  .dcare { --dcare-side: 20px; overflow: clip; }
+  @media (max-width: 389px) { .dcare { --dcare-side: 16px; } }
+  @media (min-width: 721px) { .dcare { --dcare-side: 48px; } }
+  .dcare-wrap { position: relative; width: min(100% - 2 * var(--dcare-side), var(--content)); margin-inline: auto; }
+  .dcare-title { margin: 0; text-wrap: balance; }
+  .dcare-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
+  .dcare-set { margin-top: var(--gap-head); }
+  .dcare-list { margin: 0; padding: 0; list-style: none; }
+  .dcare-row { color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .dcare-name { min-width: 0; text-wrap: balance; }
+
+  /* ========== phones and tablets: one row for each problem ========== */
+  @media (max-width: 1099px) {
+    html[data-js="on"] .dcare-card { display: none; }
+    html:not([data-js="on"]) .dcare-card { margin-top: 24px; }
+    .dcare-tab { display: none; }
+    .dcare-list { display: grid; gap: 10px; }
+    .dcare-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 72px; padding: 8px 16px 8px 8px; border-radius: 22px;
+      background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--dcare-row-sh); font-size: var(--fs-body); font-weight: 600; line-height: 1.25;
+      transition: scale 140ms var(--ease-out), background-color 140ms var(--ease-out); }
+    .dcare { --dcare-row-sh: inset 0 1px 0 rgb(255 255 255 / 0.95), 0.25px 1px 1px rgb(13 21 38 / 0.10), 1px 4px 8px -3px rgb(30 43 82 / 0.14), 3px 12px 18px -12px rgb(30 43 82 / 0.24); }
+    [data-theme="night"] .dcare { --dcare-row-sh: inset 0 1px 0 rgb(255 255 255 / 0.07), 0.25px 1px 0 rgb(0 0 0 / 0.5), 1px 4px 8px -3px rgb(0 0 0 / 0.4), 3px 12px 18px -12px rgb(0 0 0 / 0.5); }
+    @supports (corner-shape: squircle) { .dcare-row { corner-shape: squircle; border-radius: 36px; } }
+    .dcare-row:active { scale: 0.985; }
+    .dcare-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+    .dcare-go { color: var(--vein); }
+    /* the object in its lit tray, as on the sheet it opens */
+    .dcare-thumb { position: relative; width: 56px; height: 56px; border-radius: 16px;
+      background: radial-gradient(76% 56% at 26% 12%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 72%), linear-gradient(162deg, #F5F8FD 0%, #D3DEF0 100%);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -14px 18px -16px rgb(30 43 82 / 0.20); }
+    [data-theme="night"] .dcare-thumb { background: radial-gradient(76% 56% at 26% 12%, rgb(220 230 255 / 0.14), rgb(220 230 255 / 0) 72%), linear-gradient(162deg, #2E3A5C 0%, #1C243B 100%);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), inset 0 -14px 18px -16px rgb(0 0 0 / 0.5); }
+    @supports (corner-shape: squircle) { .dcare-thumb { corner-shape: squircle; border-radius: 27px; } }
+    .dcare-thumb img { position: absolute; left: 50%; top: 50%; width: 50px; height: 48px; max-width: none; object-fit: contain; translate: -50% -50%;
+      filter: var(--plate-filter) drop-shadow(1px 4px 4px rgb(30 43 82 / 0.26)); }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) {
+    .dcare-list { gap: 12px; }
+    .dcare-row { grid-template-columns: 64px minmax(0, 1fr) auto; column-gap: 20px; min-height: 84px; padding: 10px 24px 10px 10px; font-size: var(--fs-lead); }
+    .dcare-thumb { width: 64px; height: 64px; }
+    .dcare-thumb img { width: 56px; height: 54px; }
+  }
+
+  /* ========== laptops: the file and its index ========== */
+  @media (min-width: 1100px) {
+    .dcare { --dcare-pad: clamp(32px, calc(32px + (100vw - 1210px) * 0.0197), 46px);
+      --dcare-index: clamp(330px, calc(338px + (100vw - 1210px) * 0.127), 428px);
+      --dcare-inset: 38px; --dcare-fillet: 18px; }
+    .dcare-set { display: grid; grid-template-columns: var(--dcare-index) minmax(0, 1fr); align-items: stretch; margin-top: clamp(28px, 4.4vh, 48px); }
+    .dcare-set:lang(hi):not(:lang(hi-Latn)) { margin-top: clamp(16px, 2.6vh, 32px); }
+    .dcare-thumb, .dcare-row .dcare-go.dcare-go { display: none; }
+
+    /* the index: equal rows over the card's height, inside its rounded corners */
+    .dcare-index { position: relative; z-index: 2; margin-block: var(--dcare-inset); }
+    html:not([data-js="on"]) .dcare-index { align-self: start; }
+    .dcare-list { position: relative; display: grid; grid-auto-rows: minmax(52px, 1fr); height: 100%; }
+    .dcare-list > li { display: grid; }
+    .dcare-row { position: relative; display: flex; align-items: center; padding: 6px 24px; border-radius: 18px; font-size: var(--fs-lead); font-weight: 500; line-height: 1.2; color: var(--ink-soft);
+      transition: color 160ms var(--ease-out); }
+    .dcare-row[data-open] { color: var(--ink); font-weight: 650; }
+    .dcare-name { transition: translate 260ms var(--ease-out); }
+    .dcare-row[data-open] .dcare-name { translate: 4px 0; }
+    .dcare-row:active .dcare-name { translate: 2px 0; transition-duration: 90ms; }
+    .dcare-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
+    /* pointing at another problem: a breath of paper under its name */
+    .dcare-row::before { content: ''; position: absolute; inset: 3px 14px 3px 0; z-index: -1; border-radius: 16px; background: var(--dcare-paper); opacity: 0; transition: opacity 160ms var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) {
+      .dcare-row:not([data-open]):hover { color: var(--ink); }
+      .dcare-row:not([data-open]):hover::before { opacity: 0.5; }
+    }
+    .dcare-row:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -4px; }
+
+    /* the chosen row's tab: the card's own paper, drawn over the card's edge and cut there, so no shadow falls between them */
+    .dcare-tab { position: absolute; inset: 0 -3px 0 0; clip-path: inset(-60px 0 -60px -60px); pointer-events: none; }
+    .dcare-tab-in { position: absolute; inset: 0 0 auto; height: calc(100% / var(--count)); transform: translateY(calc(var(--n, 0) * 100%)); transition: transform 260ms var(--ease-out);
+      filter: drop-shadow(0.25px 1px 0.5px rgb(13 21 38 / 0.14)) drop-shadow(1px 5px 6px rgb(30 43 82 / 0.13)); }
+    [data-theme="night"] .dcare-tab-in { filter: drop-shadow(0.25px 1px 0.5px rgb(0 0 0 / 0.5)) drop-shadow(1px 5px 6px rgb(0 0 0 / 0.35)); }
+    .dcare-tab-in::before { content: ''; position: absolute; inset: 0; border-radius: 20px 0 0 20px; background: var(--dcare-paper); }
+    @supports (corner-shape: squircle) { .dcare-tab-in::before { corner-shape: squircle; border-radius: 34px 0 0 34px; } }
+    .dcare-tab-in i, .dcare-tab-in::after { content: ''; position: absolute; right: 0; width: var(--dcare-fillet); height: var(--dcare-fillet); }
+    .dcare-tab-in i { bottom: calc(100% - 0.5px); background: radial-gradient(circle at 0 0, transparent calc(var(--dcare-fillet) - 0.5px), var(--dcare-paper) var(--dcare-fillet)); }
+    .dcare-tab-in::after { top: calc(100% - 0.5px); background: radial-gradient(circle at 0 100%, transparent calc(var(--dcare-fillet) - 0.5px), var(--dcare-paper) var(--dcare-fillet)); }
+
+    /* the card: white porcelain, its left side plain paper so the tab and the card are one piece */
+    .dcare { --dcare-paper: #FFFFFF; }
+    /* at night the paper is a clear step lighter than the band, and its softer words a step brighter with it */
+    [data-theme="night"] .dcare { --dcare-paper: #29334F; }
+    [data-theme="night"] .dcare-card { --ink-soft: #C0CAD4; }
+    .dcare-card { position: relative; z-index: 1; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding: var(--dcare-pad); border-radius: var(--r-xl); }
+    .dcare-paper { position: absolute; inset: 0; z-index: -2; border-radius: inherit; background-color: var(--dcare-paper);
+      background-image: radial-gradient(calc(var(--dcare-stage) * 0.86) calc(var(--dcare-stage) * 0.80) at calc(100% - var(--dcare-stage) * 0.52) calc(var(--dcare-stage) * 0.44), rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 62%),
+        radial-gradient(calc(var(--dcare-stage) * 1.7) calc(var(--dcare-stage) * 1.45) at calc(100% - var(--dcare-stage) * 0.40) calc(var(--dcare-stage) * 0.42), var(--pc-lo) 0%, color-mix(in srgb, var(--pc-lo) 62%, transparent) 42%, transparent 100%),
+        linear-gradient(90deg, transparent 30%, rgb(236 231 222 / 0.36) 100%);
+      box-shadow: var(--dcare-sh); }
+    .dcare { --dcare-stage: clamp(240px, calc(240px + (100vw - 1210px) * 0.155), 350px);
+      --dcare-sh: inset 0 1px 0 rgb(255 255 255 / 0.95), 0.25px 1px 1px rgb(13 21 38 / 0.12), 1px 4px 8px -2px rgb(30 43 82 / 0.10), 5px 20px 32px -12px rgb(30 43 82 / 0.20), 12px 48px 72px -28px rgb(30 43 82 / 0.30); }
+    [data-theme="night"] .dcare { --dcare-sh: inset 0 1px 0 rgb(255 255 255 / 0.08), 0.25px 1px 0 rgb(0 0 0 / 0.5), 1px 4px 8px -2px rgb(0 0 0 / 0.4), 5px 20px 32px -12px rgb(0 0 0 / 0.5), 12px 48px 72px -28px rgb(0 0 0 / 0.55); }
+    [data-theme="night"] .dcare-paper { background-image: radial-gradient(calc(var(--dcare-stage) * 0.9) calc(var(--dcare-stage) * 0.84) at calc(100% - var(--dcare-stage) * 0.52) calc(var(--dcare-stage) * 0.50), rgb(183 200 240 / 0.12), rgb(183 200 240 / 0) 68%),
+        radial-gradient(calc(var(--dcare-stage) * 1.7) calc(var(--dcare-stage) * 1.45) at calc(100% - var(--dcare-stage) * 0.40) calc(var(--dcare-stage) * 0.42), #3D4D7C 0%, rgb(61 77 124 / 0.5) 42%, transparent 100%); }
+    @supports (corner-shape: squircle) { .dcare-card { border-radius: 48px; } .dcare-paper, .dcare-light { corner-shape: squircle; } }
+
+    /* the window's light from the desk above, come to rest where the picture stands; it never lies under the words */
+    .dcare-light { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: var(--care-light, 1); }
+    .dcare-light img { position: absolute; right: 0; top: 0; width: 62%; max-width: none; height: auto; opacity: var(--dcare-sun);
+      --in: radial-gradient(calc(var(--dcare-stage) * 0.72) calc(var(--dcare-stage) * 0.66) at calc(100% - var(--dcare-stage) * 0.52) calc(var(--dcare-stage) * 0.40), #000 46%, transparent); -webkit-mask-image: var(--in); mask-image: var(--in); }
+    /* and on the pool under the picture, which brightens with it */
+    .dcare-light::after { content: ''; position: absolute; inset: 0; background: radial-gradient(calc(var(--dcare-stage) * 0.86) calc(var(--dcare-stage) * 0.80) at calc(100% - var(--dcare-stage) * 0.52) calc(var(--dcare-stage) * 0.46), var(--dcare-pool), transparent 64%); }
+    .dcare { --dcare-pool: rgb(255 253 247 / 0.9); --dcare-sun: 0.5; }
+    [data-theme="night"] .dcare { --dcare-pool: rgb(214 214 236 / 0.12); --dcare-sun: 0.1; }
+
+    /* one cell for all: the card is as tall as the tallest of them */
+    .dcare-panels { display: grid; flex: 1 1 auto; }
+    .dcare-panel { min-width: 0; }
+    html[data-js="on"] .dcare-panel { grid-area: 1 / 1; }
+    html[data-js="on"] .dcare-panel > :not(.pc-obj) { visibility: hidden; }
+    html[data-js="on"] .dcare-panel[data-open] > :not(.pc-obj) { visibility: visible; }
+    html:not([data-js="on"]) .dcare-panel + .dcare-panel { margin-top: 56px; }
+    .dcare-panel:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 10px; border-radius: 12px; }
+    .dcare-foot { margin-top: 24px; display: flex; }
+    .dcare-foot .va-btn { min-width: 280px; }
+
+    /* the picture: past the card's upper right corner; it changes after the words */
+    .dcare-panel .pc-obj { translate: calc(var(--dcare-pad) * 0.8) calc(var(--dcare-pad) * -1.7); align-self: start; margin-bottom: calc(var(--dcare-pad) * -1.7); }
+    html[data-js="on"] .dcare-panel:not([data-ready]) .pc-obj picture { display: none; }
+    html[data-js="on"] .dcare-panel .pc-obj { opacity: 0; transform: translateY(20px); visibility: hidden; }
+    html[data-js="on"] .dcare-panel[data-out] .pc-obj { transform: translateY(12px); visibility: visible; transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out); }
+    html[data-js="on"] .dcare-panel[data-open]:not([data-wait]) .pc-obj { opacity: 1; transform: none; visibility: visible; transition: opacity 200ms var(--ease-out), transform 320ms var(--ease-out); }
+    /* by keyboard, and where the device asks for less motion, everything changes at once */
+    :is(.dcare[data-still], html[data-motion="reduce"] .dcare) :is(.dcare-tab-in, .dcare-name, .dcare-panel .pc-obj, .dcare-row) { transition: none !important; }
+
+    /* entrance: the card rises, the rows settle one after another; nothing is faded */
+    .dcare-set[data-enter].is-pre, .dcare-set[data-enter].is-in { opacity: 1; }
+    html:not([data-motion="reduce"]) .dcare-set.is-pre { transform: translate3d(0, 16px, 0); }
+    html:not([data-motion="reduce"]) .dcare-set.is-in { transform: none; transition: transform 600ms var(--ease-out); }
+    html:not([data-motion="reduce"]) .dcare-set.is-pre .dcare-list > li { transform: translate3d(0, 14px, 0); }
+    html:not([data-motion="reduce"]) .dcare-set.is-in .dcare-list > li { transform: none; transition: transform 500ms var(--ease-out) calc(var(--i) * 40ms); }
+    html:not([data-motion="reduce"]) .dcare-set.is-pre .pc-obj img { translate: 0 18px; }
+    html:not([data-motion="reduce"]) .dcare-set.is-in .pc-obj img { translate: 0 0; transition: translate 700ms var(--ease-out) 120ms; }
+  }
+  @media (max-width: 1099px) {
+    .dcare-set[data-enter].is-pre, .dcare-set[data-enter].is-in { opacity: 1; }
+    html:not([data-motion="reduce"]) .dcare-set.is-pre .dcare-list > li { transform: translate3d(0, 14px, 0); }
+    html:not([data-motion="reduce"]) .dcare-set.is-in .dcare-list > li { transform: none; transition: transform 500ms var(--ease-out) calc(var(--i) * 40ms); }
+  }
+</style>

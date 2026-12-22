@@ -1,5 +1,5 @@
 /* routes.ts — every address of the site (site map §2, §7, §10, §11), for 24 pages × 3 languages.
-   The single catch-all page (src/pages/[...path].astro) asks `resolve()` which page and language an address is;
+   Every page route (src/pages, through src/lib/open-page.ts) asks `resolve()` which page and language an address is;
    everything else asks `path()` for an address (links to pages not built yet already carry their final addresses)
    and `alternates()` for the language switch and, later, hreflang. Pure: no Astro imports.
 

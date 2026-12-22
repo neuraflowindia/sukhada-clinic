@@ -33,6 +33,7 @@ import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { bookControl, homeKeys, reviewsMode, shownRoles, telHref } from '../../lib/switches.ts';
 import { careVisible } from '../../lib/content.ts';
+import { carePageOf, problem } from '../../lib/problems.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import LivingGround from '../parts/LivingGround.astro';
@@ -79,42 +80,42 @@ const rootVars = `--hb-kh:${KH.toFixed(5)};--hb-k:${(KH / KB).toFixed(5)};--hb-h
 const SIZES = '(max-width: 759px) 125vw, 560px';
 const bare = pictureSet('body', 'body-bare');
 
-/* ---------- the labels (words: home:body.*; links: the words manifest's table) ---------- */
+/* ---------- the labels (names and care pages: lib/problems.ts; here only where each one sits on the figure) ---------- */
 type Side = 'a' | 'm';
 /* `at`: the label's own point inside an organ's box (fractions of it), where the meta's edge points would put two
    labels on one spot (the womb: the body for Pregnancy, the lower womb for Periods, the tube for Trying for a baby) */
 /* `pic`: the picture on the problem's card (plate registry); `show`: the organ a chip's card lights, for a chip that has one */
 /* `pin`: the card's pointer ends in the middle of the organ, where its near edge is hidden behind another one (the stomach) */
-interface Def { key: string; pin?: 'middle'; organs: string[]; anchor?: string; at?: { organ: string; rx: number; ry: number }; care: string | null; lower?: boolean; pic: string; show?: string[] }
+interface Def { key: string; pin?: 'middle'; organs: string[]; anchor?: string; at?: { organ: string; rx: number; ry: number }; lower?: boolean; pic: string; show?: string[] }
 const GROUPS: Record<Role, { side: Side; door: 'general' | 'women'; labels: Def[]; chips: Def[] }> = {
   physician: {
     side: 'a', door: 'general',
     labels: [
-      { key: 'thyroid', organs: ['thyroid'], anchor: 'thyroid', care: 'thyroid', pic: 'thyroid' },
-      { key: 'lungs', organs: ['lung-l', 'lung-r'], anchor: 'lung-l', care: null, lower: true, pic: 'lungs' },
-      { key: 'heart', organs: ['heart'], anchor: 'heart', care: 'heart-and-blood-pressure', pic: 'heart' },
-      { key: 'stomach', pin: 'middle', organs: ['stomach'], anchor: 'stomach', care: null, pic: 'stomach' },
-      { key: 'sugar', organs: ['pancreas'], anchor: 'pancreas', care: 'diabetes', pic: 'pancreas' },
-      { key: 'kidneys', organs: ['kidney-l', 'kidney-r'], anchor: 'kidney-l', care: null, pic: 'kidneys' },
+      { key: 'thyroid', organs: ['thyroid'], anchor: 'thyroid', pic: 'thyroid' },
+      { key: 'lungs', organs: ['lung-l', 'lung-r'], anchor: 'lung-l', lower: true, pic: 'lungs' },
+      { key: 'heart', organs: ['heart'], anchor: 'heart', pic: 'heart' },
+      { key: 'stomach', pin: 'middle', organs: ['stomach'], anchor: 'stomach', pic: 'stomach' },
+      { key: 'sugar', organs: ['pancreas'], anchor: 'pancreas', pic: 'pancreas' },
+      { key: 'kidneys', organs: ['kidney-l', 'kidney-r'], anchor: 'kidney-l', pic: 'kidneys' },
     ],
     chips: [
-      { key: 'fever', organs: [], care: 'fever-and-infections', pic: 'thermometer' },
-      { key: 'tiredness', organs: [], care: null, pic: 'reports-and-medicines' },
-      { key: 'olderParent', organs: [], care: 'older-parents', pic: 'bp-cuff' },
+      { key: 'fever', organs: [], pic: 'thermometer' },
+      { key: 'tiredness', organs: [], pic: 'reports-and-medicines' },
+      { key: 'olderParent', organs: [], pic: 'bp-cuff' },
     ],
   },
   gynaecologist: {
     side: 'm', door: 'women',
     labels: [
-      { key: 'periods', organs: ['womb'], at: { organ: 'womb', rx: 0.549, ry: 0.681 }, care: 'periods', pic: 'uterus' },
-      { key: 'pregnancy', organs: ['womb'], at: { organ: 'womb', rx: 0.584, ry: 0.135 }, care: 'pregnancy', pic: 'pregnancy' },
-      { key: 'pcos', organs: ['ovary-l', 'ovary-r'], anchor: 'ovary-r', care: 'pcos', pic: 'ovary' },
-      { key: 'tryingForBaby', organs: ['womb', 'ovary-l', 'ovary-r'], at: { organ: 'womb', rx: 0.776, ry: 0.144 }, care: 'trying-for-a-baby', pic: 'ovary' },
+      { key: 'periods', organs: ['womb'], at: { organ: 'womb', rx: 0.549, ry: 0.681 }, pic: 'uterus' },
+      { key: 'pregnancy', organs: ['womb'], at: { organ: 'womb', rx: 0.584, ry: 0.135 }, pic: 'pregnancy' },
+      { key: 'pcos', organs: ['ovary-l', 'ovary-r'], anchor: 'ovary-r', pic: 'ovary' },
+      { key: 'tryingForBaby', organs: ['womb', 'ovary-l', 'ovary-r'], at: { organ: 'womb', rx: 0.776, ry: 0.144 }, pic: 'ovary' },
     ],
     chips: [
-      { key: 'menopause', organs: [], care: 'menopause', pic: 'ovary', show: ['ovary-l', 'ovary-r'] },
-      { key: 'discharge', organs: [], care: 'infections-and-discharge', pic: 'uterus', show: ['womb'] },
-      { key: 'familyPlanning', organs: [], care: 'contraception', pic: 'prescription-pad' },
+      { key: 'menopause', organs: [], pic: 'ovary', show: ['ovary-l', 'ovary-r'] },
+      { key: 'discharge', organs: [], pic: 'uterus', show: ['womb'] },
+      { key: 'familyPlanning', organs: [], pic: 'prescription-pad' },
     ],
   },
 };
@@ -140,16 +141,15 @@ function anchorOf(d: Def, side: Side): { x: number; y: number } | null {
 }
 const doorHref = (id: 'general' | 'women') => site.routes.path(`door:${id}`, site.lang);
 /** a label's link: its care page while switched on; the door page while the page does not exist yet; null = drawn no more */
-function hrefOf(d: Def, door: 'general' | 'women'): string | null {
-  if (!d.care) return doorHref(door);
-  const page = site.care.pages.find((p) => p.id === d.care);
+function hrefOf(role: Role, d: Def, door: 'general' | 'women'): string | null {
+  const page = carePageOf(site, problem(role, d.key));
   if (!page) return doorHref(door);
   return careVisible(site, page) ? site.routes.path(`care:${page.id}`, site.lang) : null;
 }
 const H0 = 800;   // the band figure's height at 1920 × 1080: the server's label layout (the page redraws it on resize)
 const pre = roles.map((role) => {
   const g = GROUPS[role];
-  const withLinks = (list: Def[]) => list.map((d) => ({ d, href: hrefOf(d, g.door) })).filter((x) => x.href !== null) as { d: Def; href: string }[];
+  const withLinks = (list: Def[]) => list.map((d) => ({ d, href: hrefOf(role, d, g.door) })).filter((x) => x.href !== null) as { d: Def; href: string }[];
   const all = withLinks(g.labels).map((x) => ({ ...x, a: anchorOf(x.d, g.side) }));
   const onFigure = all.filter((x) => x.a);
   /* labels whose organ the picture does not show become chips beside the others (plan §10.1) */
@@ -163,7 +163,7 @@ const band = layoutBand(pre.map((x) => ({ side: x.g.side, specs: x.specs, more: 
 const groups = pre.map(({ role, g, onFigure, chips }, gi) => {
   const doc = doctorOf(role);
   const short = doc.name.short[site.lang];
-  const labelKey = (d: Def) => `home:body.${d.organs.length ? 'labels' : 'chips'}.${role}.${d.key}`;
+  const labelKey = (d: Def) => problem(role, d.key).name;
   const lay = band[gi]!;
   return {
     role, side: g.side, short, initials: doc.initials,

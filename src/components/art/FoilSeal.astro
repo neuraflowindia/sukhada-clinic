@@ -1,0 +1,154 @@
+---
+/* FoilSeal — the pressed seals of the doctor's record (chunk 07 plan §5.3): rendered objects made of filled shapes and
+   gradients only (no strokes), lit by the site's one window at the upper left. It belongs to no institution: its centre
+   is a plain embossed rosette, never an emblem.
+     kind="gold"     a scalloped gold foil seal: a pleated rim, a raised ring, the embossed rosette
+     kind="indigo"   a pleated indigo ribbon rosette with a gold button at its centre
+     ribbon          two indigo ribbon tails hang from under it
+     kind="weave"    the soft woven rosette printed on the papers (overlapping petals of one faint ink; `color` sets it)
+   The shapes are drawn once per page: put <FoilSeal defs /> before the first use; each seal is then a small <use>.
+   Sizes: the caller gives a width (24 px and up); the drawing scales. Always decorative. */
+interface Props {
+  defs?: boolean;
+  kind?: 'gold' | 'indigo' | 'weave';
+  ribbon?: boolean;
+  class?: string;
+}
+const { defs = false, kind = 'gold', ribbon = false, class: cls } = Astro.props;
+
+const n = (x: number) => String(Math.round(x * 100) / 100);
+const at = (r: number, a: number): string => `${n(Math.cos(a) * r)} ${n(Math.sin(a) * r)}`;
+const TAU = Math.PI * 2;
+
+/** a disc with `count` soft scallops */
+function scallop(r: number, depth: number, count: number): string {
+  const pts: string[] = [];
+  const steps = count * 6;
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * TAU;
+    pts.push(at(r + depth * Math.cos(count * a), a));
+  }
+  return `M${pts.join('L')}Z`;
+}
+/** every second pleat of a ring, from r0 to r1 */
+function pleats(r0: number, r1: number, count: number, shift: number, share = 0.5): string {
+  let d = '';
+  for (let i = 0; i < count; i++) {
+    const a = ((i + shift) / count) * TAU;
+    const b = a + (TAU / count) * share;
+    d += `M${at(r0, a)}L${at(r1, a)}L${at(r1, b)}L${at(r0, b)}Z`;
+  }
+  return d;
+}
+/** a flower of `count` leaf-shaped petals from r0 to r1, `w` wide */
+function petals(r0: number, r1: number, w: number, count: number, turn = 0): string {
+  let d = '';
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * TAU + turn;
+    const mid = r0 + (r1 - r0) * 0.6;
+    const side = (s: number) => `${n(Math.cos(a) * mid - Math.sin(a) * w * s)} ${n(Math.sin(a) * mid + Math.cos(a) * w * s)}`;
+    d += `M${at(r0, a)}Q${side(1)} ${at(r1, a)}Q${side(-1)} ${at(r0, a)}Z`;
+  }
+  return d;
+}
+const bloom = petals(5, 27, 6.4, 12, Math.PI / 12);
+const heart = petals(3, 16, 4.6, 12);
+/** the woven rosette: turned ellipses in one path, filled even-odd, so every crossing opens and closes a small facet */
+function woven(rx: number, ry: number, count: number): string {
+  return Array.from({ length: count }, (_, i) => {
+    const deg = (i * 180) / count;
+    const a = (deg * Math.PI) / 180;
+    const p = `${n(Math.cos(a) * rx)} ${n(Math.sin(a) * rx)}`;
+    const q = `${n(-Math.cos(a) * rx)} ${n(-Math.sin(a) * rx)}`;
+    return `M${p}A${rx} ${ry} ${n(deg)} 0 1 ${q}A${rx} ${ry} ${n(deg)} 0 1 ${p}Z`;
+  }).join('');
+}
+const weave = woven(51, 27, 20);
+---
+{defs ? (
+  <svg class="fs-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="fs-foil" x1="0.12" y1="0.04" x2="0.86" y2="0.98">
+        <stop offset="0" stop-color="#FFF6D8" /><stop offset="0.2" stop-color="#EBCF8C" /><stop offset="0.42" stop-color="#C99F4F" />
+        <stop offset="0.55" stop-color="#EED79C" /><stop offset="0.74" stop-color="#B98B3C" /><stop offset="1" stop-color="#7E5A1E" />
+      </linearGradient>
+      <linearGradient id="fs-foil-in" x1="0.12" y1="0.04" x2="0.86" y2="0.98">
+        <stop offset="0" stop-color="#7F5B20" /><stop offset="0.5" stop-color="#BC9145" /><stop offset="1" stop-color="#FFF1C6" />
+      </linearGradient>
+      <radialGradient id="fs-field" cx="0.34" cy="0.26" r="0.95">
+        <stop offset="0" stop-color="#FAE9B9" /><stop offset="0.42" stop-color="#DDB969" /><stop offset="0.8" stop-color="#B4883A" /><stop offset="1" stop-color="#966D29" />
+      </radialGradient>
+      <radialGradient id="fs-boss" cx="0.34" cy="0.28" r="0.85">
+        <stop offset="0" stop-color="#FFF9E2" /><stop offset="0.45" stop-color="#E6C679" /><stop offset="1" stop-color="#8C6524" />
+      </radialGradient>
+      <linearGradient id="fs-silk" x1="0.1" y1="0.05" x2="0.9" y2="0.95">
+        <stop offset="0" stop-color="#6D83C4" /><stop offset="0.4" stop-color="#3B4F8E" /><stop offset="1" stop-color="#1B2750" />
+      </linearGradient>
+      <linearGradient id="fs-tail" x1="0" y1="0" x2="1" y2="0.12">
+        <stop offset="0" stop-color="#2A3A70" /><stop offset="0.32" stop-color="#5A70B4" /><stop offset="0.55" stop-color="#3A4D8B" /><stop offset="1" stop-color="#1E2B57" />
+      </linearGradient>
+      <linearGradient id="fs-tail-shade" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="66">
+        <stop offset="0" stop-color="#0B1230" stop-opacity="0.75" /><stop offset="1" stop-color="#0B1230" stop-opacity="0" />
+      </linearGradient>
+      <radialGradient id="fs-shine" cx="0.3" cy="0.2" r="0.6">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.62" /><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.12" /><stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
+      </radialGradient>
+
+      <symbol id="fs-tails" viewBox="-52 -52 104 148" overflow="visible">
+        <g transform="rotate(13)"><path d="M-19 28H3V92L-8 82L-19 92Z" fill="url(#fs-tail)" /><path d="M-19 28H3V92L-8 82L-19 92Z" fill="url(#fs-tail-shade)" /></g>
+        <g transform="rotate(-13)"><path d="M-3 28H19V92L8 82L-3 92Z" fill="url(#fs-tail)" /><path d="M-3 28H19V92L8 82L-3 92Z" fill="url(#fs-tail-shade)" /></g>
+      </symbol>
+      <symbol id="fs-gold" viewBox="-52 -52 104 104" overflow="visible">
+        <path d={scallop(48.6, 1.7, 36)} fill="url(#fs-foil)" />
+        <path d={pleats(40, 47.4, 72, 0.25)} fill="#FFFBEA" fill-opacity="0.34" />
+        <path d={pleats(40, 47.4, 72, 0.75)} fill="#5B3D0E" fill-opacity="0.2" />
+        <circle r="40.5" fill="url(#fs-foil-in)" />
+        <circle r="38.6" fill="url(#fs-foil)" />
+        <circle r="34" fill="url(#fs-foil-in)" />
+        <circle r="32.4" fill="url(#fs-field)" />
+        <path d={bloom} transform="translate(0.9 1.3)" fill="#6B4A14" fill-opacity="0.5" />
+        <path d={bloom} transform="translate(-0.7 -0.9)" fill="#FFFAE4" fill-opacity="0.85" />
+        <path d={bloom} fill="url(#fs-field)" />
+        <path d={heart} transform="translate(0.7 1)" fill="#6B4A14" fill-opacity="0.45" />
+        <path d={heart} fill="#F1D997" />
+        <circle r="5.4" cx="0.5" cy="0.8" fill="#6B4A14" fill-opacity="0.5" />
+        <circle r="5" fill="url(#fs-boss)" />
+        <circle r="48" fill="url(#fs-shine)" />
+      </symbol>
+      <symbol id="fs-indigo" viewBox="-52 -52 104 104" overflow="visible">
+        <path d={scallop(48, 2.2, 24)} fill="url(#fs-silk)" />
+        <path d={pleats(24, 49, 24, 0.5)} fill="#C3D0F6" fill-opacity="0.26" />
+        <path d={pleats(24, 48, 24, 0, 0.28)} fill="#0C1434" fill-opacity="0.42" />
+        <path d={scallop(33, 1.6, 24)} transform="translate(0.8 1.6)" fill="#0A102A" fill-opacity="0.5" />
+        <path d={scallop(33, 1.6, 24)} fill="url(#fs-silk)" />
+        <path d={pleats(18, 33.6, 24, 0, 0.46)} fill="#D2DCF8" fill-opacity="0.24" />
+        <circle r="21.4" cx="0.8" cy="1.8" fill="#080D24" fill-opacity="0.55" />
+        <circle r="20.6" fill="url(#fs-foil)" />
+        <circle r="17.6" fill="url(#fs-foil-in)" />
+        <circle r="16.6" fill="url(#fs-field)" />
+        <g transform="scale(0.52)">
+          <path d={bloom} transform="translate(1.4 1.9)" fill="#6B4A14" fill-opacity="0.5" />
+          <path d={bloom} fill="#F3DDA0" />
+          <circle r="5.4" fill="url(#fs-boss)" />
+        </g>
+        <circle r="48" fill="url(#fs-shine)" opacity="0.7" />
+      </symbol>
+      <symbol id="fs-weave" viewBox="-52 -52 104 104">
+        <path d={weave} fill="currentColor" fill-rule="evenodd" />
+      </symbol>
+    </defs>
+  </svg>
+) : (
+  <svg class:list={['fs', `fs--${kind}`, cls]} viewBox={ribbon ? '-52 -52 104 148' : '-52 -52 104 104'} aria-hidden="true" focusable="false">
+    {ribbon && <use href="#fs-tails" x="-52" y="-52" width="104" height="148" />}
+    <use href={`#fs-${kind}`} x="-52" y="-52" width="104" height="104" />
+  </svg>
+)}
+
+<style is:global>
+  .fs-defs { position: absolute; }
+  .fs { display: block; overflow: visible; }
+  /* the seal stands on the paper: contact, then a soft fall, down and slightly right */
+  .fs--gold, .fs--indigo { filter: drop-shadow(0.4px 1.4px 0.8px rgb(44 28 8 / 0.42)) drop-shadow(1.2px 4.5px 5px rgb(44 28 8 / 0.24)); }
+  [data-theme="night"] :is(.fs--gold, .fs--indigo) { filter: brightness(0.9) drop-shadow(0.4px 1.4px 0.8px rgb(0 0 0 / 0.55)) drop-shadow(1.2px 4.5px 5px rgb(0 0 0 / 0.36)); }
+</style>

@@ -1,21 +1,19 @@
 ---
-/* The single route of the site: every address comes here. routes.ts says which page and language it is
-   (site map §2, §7, §11); this renders that page type's template from src/templates/ (T1–T11, one file each).
-   A known page whose template is not built yet, an unknown address and a switched-off page all render T11 with a 404.
+/* Every address that has no route file of its own comes here (Home and the doctors' pages have theirs: src/lib/open-page.ts
+   says why). routes.ts says which page and language it is (site map §2, §7, §11); this renders that page type's template
+   from src/templates/ (one file each). A known page whose template is not built yet, an unknown address and a switched-off
+   page all render T11 with a 404.
    Under `astro dev` only, /_<name> renders src/dev/<name>.astro (the review panel is /_review). */
-import { getSiteState } from '../lib/site-state.ts';
+import { openPage } from '../lib/open-page.ts';
 import { DEV_COOKIE, overridesFromForm, serializeOverrides } from '../lib/dev-overrides.ts';
 import type { Template } from '../lib/routes.ts';
 import NotFound from '../templates/NotFound.astro';
 
-const site = await getSiteState(Astro);
+const { site, response, reason } = await openPage(Astro);
+if (response) return response;
 const route = site.route;
 
-if (route.kind === 'redirect') return Astro.redirect(route.to, route.status);
-
-const TEMPLATE_FILES: Record<Template, string> = {
-  T1: 'Home',
-  T2: 'Doctor',
+const TEMPLATE_FILES: Partial<Record<Template, string>> = {
   T3: 'Practice',
   T4: 'Door',
   T6: 'Practical',
@@ -23,19 +21,16 @@ const TEMPLATE_FILES: Record<Template, string> = {
   T8: 'Library',
   T9: 'Booking',
   T10: 'Policy',
-  T11: 'NotFound',
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any .astro component
 type AnyComponent = (props: any) => any;
 type Loader = () => Promise<{ default: AnyComponent }>;
-const templates = import.meta.glob('../templates/*.astro') as Record<string, Loader>;
+const templates = import.meta.glob(['../templates/*.astro', '!../templates/{Home,Doctor,NotFound,ClockData}.astro']) as Record<string, Loader>;
 const devPages = (import.meta.env.DEV ? import.meta.glob('../dev/*.astro') : {}) as Record<string, Loader>;
 
 let Component: AnyComponent | null = null;
-let notFoundReason = route.kind === 'notFound' ? route.reason : ({ kind: 'unknown' } as const);
 
 if (route.kind === 'dev' && import.meta.env.DEV) {
-  Astro.response.headers.set('Cache-Control', 'no-store');
   if (route.name === 'review' && Astro.request.method === 'POST') {
     const form = await Astro.request.formData();
     if (form.get('action') === 'reset') Astro.cookies.delete(DEV_COOKIE, { path: '/' });
@@ -45,12 +40,11 @@ if (route.kind === 'dev' && import.meta.env.DEV) {
   }
   const load = devPages[`../dev/${route.name}.astro`];
   if (load) Component = (await load()).default;
-} else if (route.kind === 'page') {
+} else if (route.kind === 'page' && !reason) {
   const load = templates[`../templates/${TEMPLATE_FILES[route.template]}.astro`];
   if (load) Component = (await load()).default;
 }
 
 if (!Component) Astro.response.status = 404;
-if (import.meta.env.DEV) Astro.response.headers.set('Cache-Control', 'no-store');
 ---
-{Component ? <Component site={site} /> : <NotFound site={site} reason={notFoundReason} />}
+{Component ? <Component site={site} /> : <NotFound site={site} reason={reason ?? { kind: 'unknown' }} />}

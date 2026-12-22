@@ -1,0 +1,42 @@
+# A doctor's page (T2), हिंदी: the same keys as en.yaml (text only). Placeholders and *key word* markers as in
+# English; written as the doctor would say it, checked by the native reader (chunk 08).
+
+physician:
+  meta:
+    title: "{physician.full} · {area}, {city} में कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ"
+    description: "{physician.full} {area}, {city} में डायबिटीज़, हाई बीपी, थायरॉइड, बुख़ार और रोज़ की दूसरी बीमारियों का इलाज करते हैं। इस हफ़्ते का समय, योग्यता और फ़ीस देखें, और अपॉइंटमेंट बुक करें।"
+  head:
+    years: "{years} साल का अनुभव"
+    degree: "{degree}, {college}"
+    fee: "क्लिनिक पर {fee}"
+    videoFee: "वीडियो पर {fee}"
+    picture: "खिड़की के पास डॉक्टर की मेज़: उस पर नेमप्लेट, स्टेथोस्कोप, शुगर नापने की मशीन, पैड और पेन।"
+    week: "{physician} का अगले सात दिनों का समय"
+    hours: "{physician} का समय"
+  care:
+    title: "{physician} किन *तकलीफ़ों* का इलाज करते हैं"
+    list: "सेहत की तकलीफ़ें"
+  record:
+    title: "*अनुभव* और योग्यता"
+    since: "{year} से"
+    span: "{from}–{to}"
+    registered: "{council} में रजिस्टर्ड"
+    number: "रजिस्ट्रेशन\u00A0नं. {registration}"
+    check: "नेशनल मेडिकल कमीशन के रजिस्टर में देखें"
+    member: "सदस्य"
+    wall: "सर्टिफ़िकेट"
+    frames:
+      mbbs: "एमबीबीएस"
+      md: "एमडी मेडिसिन"
+      diabetes: "डायबिटीज़ मैनेजमेंट"
+      hypertension: "हाई ब्लड प्रेशर"
+      registration: "मेडिकल काउंसिल रजिस्ट्रेशन"
+    open: "{name} देखें"
+  words:
+    title: "मैं चाहता हूँ कि आप छोटी तकलीफ़ में ही *जल्दी* आ जाएँ, उसके बढ़ने का इंतज़ार न करें।"
+    note: "ज़्यादातर लोग मेरे पास आम तकलीफ़ें लेकर आते हैं: बुख़ार जो उतर नहीं रहा, शुगर जो धीरे-धीरे बढ़ गई है, घर के बुज़ुर्ग जो ठीक से खा नहीं रहे। मैं पहले आपकी बात सुनता हूँ, ध्यान से जाँच करता हूँ, और जो भी निकले, सीधे शब्दों में समझाता हूँ। टेस्ट तभी लिखता हूँ जब उसके नतीजे से इलाज में फ़र्क़ पड़े। आप लिखा हुआ प्लान और अगली बार आने की तारीख़ लेकर घर जाते हैं।"
+  reviews:
+    count: "गूगल पर {clinic} के {reviewCount} रिव्यू"
+  visit:
+    title: "{physician} को दिखाएँ"
+    find: "क्लिनिक का रास्ता"

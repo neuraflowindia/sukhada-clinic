@@ -1,0 +1,431 @@
+---
+/* A doctor's page, section 3 — "Experience and qualifications" (chunk 07 plan §5.3, §6 timeline G).
+   Its job: proof anyone can check, beside the framed wall every Indian patient knows from a doctor's chamber.
+   Ground: porcelain with the pale arch on the right; the wall is that same porcelain under a pool of window light.
+
+   Left, the record. First the registration on a lifted porcelain plaque, the strongest thing in the column: the
+   council, the number large in level figures, a gold seal beside it, and the link to the national register (another
+   site, in a new tab). Then the experience: each post, newest first, the years in the display serif, what the doctor was
+   there, and where. Last, on the same two columns, the memberships. The degrees and courses are told once, on the wall;
+   where there is no wall (`certificates` off) or no post in the data, they stand here too, oldest first.
+   Right, the wall: one frame for each degree and course (the council's only once its photograph exists: its number
+   stands on the plaque already). Each is a finished object: a porcelain moulding, a gilt slip, a mount cut
+   with a bevel, warm paper with the document's short name, its year (the council's: its number) and who gives it, a
+   pressed seal, and glass over all. Nothing on a paper imitates the real certificate: no signature, no emblem.
+   A real photograph (practice.yaml `certificates`) fills its frame; only then the frame is a button that opens it large
+   in a <dialog> (Escape, the close button or a press outside closes it; the focus goes back to the frame).
+
+   The hang is worked out here for any doctor (`hang`), in hundredths of the wall's width, so a scaled wall keeps it:
+     laptops and tablets   the degrees, large, over the courses, a little smaller;
+     phones                the same two rows, all of one width;
+     with the council's    it hangs in the middle of the courses (laptops), between the degrees (phones).
+   Laptops ≥ 1,100 px: the two columns. Below: heading, record, wall. `certificates` off: no wall, and on laptops the
+   record takes the width (the plaque and the memberships left, the posts and years right).
+
+   Timeline G (the words are readable from the first frame, never faded):
+     1. the frames are hung one after another as the wall is reached: each comes down 18 px and turns 1.5° level, 60 ms
+        apart, 500 ms, --ease-out, its shadow falling behind it as it settles;
+     2. one glint crosses the gold seal of the plaque as it is reached (900 ms);
+     3. one band of light crosses the five panes of glass, tied to the scroll (scroll-driven animations; elsewhere the
+        glass simply rests);
+     4. at rest the window's light on the wall drifts very slowly, only while the section is on screen (it follows the
+        living ground's own data-live).
+   Reduced motion: everything is in place at once; no band, no drift. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import Icon from '../ui/Icon.astro';
+import Link from '../ui/Link.astro';
+import FoilSeal from '../art/FoilSeal.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  w: string;
+}
+const { site, role, w } = Astro.props;
+const lang = site.lang;
+const d = site.practice.doctors.find((x) => x.role === role)!;
+const REGISTER = 'https://www.nmc.org.in/information-desk/indian-medical-register/';
+
+const title = site.rich(`${w}.record.title`);
+const frameName = (id: string): string => site.t(`${w}.record.frames.${id}`);
+/* the number stands larger than the words around it, wherever a language puts it */
+const [numBefore = '', numAfter = ''] = site.t(`${w}.record.number`, { registration: '{n}' }).split('{n}');
+
+/* ---------- the posts, and the years of study ---------- */
+interface Line { when: string; name: string; lines: string[] }
+const posts: Line[] = (d.experience ?? []).map((p) => ({
+  when: p.to ? site.t(`${w}.record.span`, { from: String(p.from), to: String(p.to).slice(-2) }) : site.t(`${w}.record.since`, { year: String(p.from) }),
+  name: p.role[lang],
+  lines: [p.place[lang]],
+}));
+const studies = [
+  ...d.degrees.map((g) => ({ year: g.year, name: frameName(g.id), lines: [g.college[lang]] })),
+  ...d.training.map((c) => ({ year: c.year, name: frameName(c.id), lines: [c.title[lang], c.issuer[lang]] })),
+].sort((a, b) => a.year - b.year).map((y): Line => ({ when: String(y.year), name: y.name, lines: y.lines }));
+
+/* ---------- the wall ---------- */
+interface Paper {
+  id: string;
+  kind: 'degree' | 'course' | 'council';
+  name: string;
+  /** the year, or the council's registration number */
+  mark: string;
+  by: string;
+  /** for the smallest papers */
+  byShort: string;
+  /** a course's full title, for screen readers */
+  full?: string;
+  photo: ReturnType<typeof pictureSet> | null;
+}
+const photoOf = (id: string) => {
+  const c = d.certificates.find((x) => x.id === id);
+  return c ? pictureSet('certificates', c.photo) : null;
+};
+const degrees: Paper[] = d.degrees.map((g) => ({ id: g.id, kind: 'degree', name: frameName(g.id), mark: String(g.year), by: g.college[lang], byShort: g.collegeShort[lang], photo: photoOf(g.id) }));
+const courses: Paper[] = d.training.map((c) => ({ id: c.id, kind: 'course', name: frameName(c.id), mark: String(c.year), by: c.issuer[lang], byShort: c.issuer[lang], full: c.title[lang], photo: photoOf(c.id) }));
+const council: Paper = { id: 'registration', kind: 'council', name: frameName('registration'), mark: d.registration, by: d.councilFull[lang], byShort: d.council[lang], photo: photoOf('registration') };
+const between = (list: Paper[]): Paper[] => (council.photo ? [...list.slice(0, Math.ceil(list.length / 2)), council, ...list.slice(Math.ceil(list.length / 2))] : list);
+
+interface Place { x: number; y: number; w: number; r: number }
+interface Row { papers: Paper[]; width: (p: Paper, i: number) => number; ratio: number; gap: number }
+/** Hangs rows of frames, each row centred on the wall and its frames on one level through their middles. */
+function hang(rows: Row[], rowGap: number): { height: number; places: Map<string, Place> } {
+  const places = new Map<string, Place>();
+  let y = 0;
+  rows.filter((r) => r.papers.length).forEach((row, n) => {
+    if (n) y += rowGap;
+    const widths = row.papers.map(row.width);
+    const tall = Math.max(...widths) * row.ratio;
+    let x = (100 - widths.reduce((a, b) => a + b, 0) - row.gap * (widths.length - 1)) / 2;
+    row.papers.forEach((p, i) => {
+      const wide = widths[i]!;
+      places.set(p.id, { x, y: y + (tall - wide * row.ratio) / 2, w: wide, r: row.ratio });
+      x += wide + row.gap;
+    });
+    y += tall;
+  });
+  return { height: y, places };
+}
+const wide = hang([
+  { papers: degrees, width: (_p, i) => (i === degrees.length - 1 ? 46 : 41), ratio: 1.27, gap: 7 },
+  { papers: between(courses), width: (p) => (!council.photo ? 40 : p.kind === 'council' ? 33 : 29), ratio: council.photo ? 1.46 : 1.2, gap: council.photo ? 4.5 : 7 },
+], 6);
+const narrow = hang([
+  { papers: between(degrees), width: (p) => (!council.photo ? 47 : p.kind === 'council' ? 34 : 30), ratio: council.photo ? 1.62 : 1.34, gap: council.photo ? 3 : 6 },
+  { papers: courses, width: () => 47, ratio: 1.34, gap: 6 },
+], 6);
+const papers = [...degrees, ...between(courses)];
+const n = (x: number) => Math.round(x * 100) / 100;
+const place = (p: Paper, i: number): string => {
+  const a = wide.places.get(p.id)!;
+  const b = narrow.places.get(p.id)!;
+  return `--i:${i};--x:${n(a.x)};--y:${n(a.y)};--w:${n(a.w)};--r:${a.r};--nx:${n(b.x)};--ny:${n(b.y)};--nw:${n(b.w)};--nr:${b.r}`;
+};
+const walled = !!site.switches.certificates;
+const rows = walled && posts.length ? posts : [...posts, ...studies];
+const dialogId = (p: Paper) => `dr-cert-${p.id}`;
+---
+<section class:list={['va-section va-band band--porcelain dr', !walled && 'dr--bare']} id="record" aria-labelledby="dr-title" data-dr>
+  <LivingGround site={site} arch="right" />
+  <FoilSeal defs />
+  <div class="dr-wrap">
+    <h2 class="dr-title" id="dr-title" data-reveal="head">{title.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h2>
+
+    <div class="dr-record">
+      <div class="dr-reg" data-enter="dr-reg">
+        <span class="dr-reg-seal" aria-hidden="true"><FoilSeal kind="gold" ribbon /><span class="dr-reg-shine"><span class="va-glint"></span></span></span>
+        <div class="dr-reg-words">
+          <p class="dr-reg-by">{site.t(`${w}.record.registered`, { council: d.councilFull[lang] })}</p>
+          <p class="dr-reg-no"><span>{numBefore.trim()}</span> <b>{d.registration}</b>{numAfter.trim() && <> <span>{numAfter.trim()}</span></>}</p>
+        </div>
+        <Link href={REGISTER} label={site.t(`${w}.record.check`)} solo external class="dr-reg-check" />
+      </div>
+
+      <ol class="dr-years" role="list">
+        {rows.map((y) => (
+          <li class="dr-row">
+            <span class="dr-year">{y.when}</span>
+            <div class="dr-what">
+              <h3 class="dr-name">{y.name}</h3>
+              {y.lines.map((line) => <p class="dr-line">{line}</p>)}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {d.memberships.length > 0 && (
+        <div class="dr-row dr-member">
+          <h3 class="dr-member-h" id="dr-member">{site.t(`${w}.record.member`)}</h3>
+          <ul class="dr-what" role="list" aria-labelledby="dr-member">
+            {d.memberships.map((m) => <li class="dr-line">{m[lang]}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+
+    {walled && (
+      <div class="dr-wall" style={`--h:${n(wide.height)};--nh:${n(narrow.height)}`}>
+        <span class="dr-window" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <ul class="dr-frames" role="list" aria-label={site.t(`${w}.record.wall`)} data-enter="dr-frames">
+          {papers.map((p, i) => {
+            const glass = <span class="dr-glass" aria-hidden="true"><span class="dr-band"></span></span>;
+            return (
+              <li class={`dr-f dr-f--${p.kind}`} style={place(p, i)}>
+                {p.photo ? (
+                  <button class="dr-rim dr-rim--photo" type="button" aria-haspopup="dialog" aria-label={site.t(`${w}.record.open`, { name: p.name })} commandfor={dialogId(p)} command="show-modal" data-dr-open={dialogId(p)}>
+                    <picture>
+                      <source type="image/avif" srcset={srcset(p.photo, 'avif')} sizes="(max-width: 720px) 45vw, 300px" />
+                      <img src={fallbackSrc(p.photo)} srcset={srcset(p.photo, 'webp')} sizes="(max-width: 720px) 45vw, 300px" width={p.photo.w} height={p.photo.h} alt="" loading="lazy" decoding="async" />
+                    </picture>
+                    {glass}
+                  </button>
+                ) : (
+                  <div class="dr-rim">
+                    <div class="dr-mount">
+                      <div class="dr-paper">
+                        <FoilSeal kind="weave" class="dr-weave" />
+                        <p class="dr-p-name">{p.name}{p.full && <span class="va-sr">{` (${p.full})`}</span>}</p>
+                        <p class="dr-p-mark">{p.mark}</p>
+                        <p class="dr-p-by"><span class="dr-p-long">{p.by}</span><span class="dr-p-short">{p.byShort}</span></p>
+                        <FoilSeal kind={p.kind === 'course' ? 'indigo' : 'gold'} ribbon class="dr-p-seal" />
+                      </div>
+                    </div>
+                    {glass}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    )}
+  </div>
+
+  {walled && papers.filter((p) => p.photo).map((p) => (
+    <dialog class="dr-big" id={dialogId(p)} aria-label={p.name} closedby="any" data-dr-big>
+      <div class="dr-big-panel">
+        <button class="dr-big-x" type="button" commandfor={dialogId(p)} command="close" aria-label={site.t('actions.close')} data-dr-close autofocus><Icon name="close" /></button>
+        <picture>
+          <source type="image/avif" srcset={srcset(p.photo!, 'avif')} sizes="92vw" />
+          <img src={fallbackSrc(p.photo!)} srcset={srcset(p.photo!, 'webp')} sizes="92vw" width={p.photo!.w} height={p.photo!.h} alt={p.name} loading="lazy" decoding="async" style={`--ar:${n(p.photo!.w / p.photo!.h)}`} />
+        </picture>
+      </div>
+    </dialog>
+  ))}
+</section>
+
+<script>
+  /* The certificates open by themselves where the browser knows command buttons and closedby (the markup says both).
+     Elsewhere this does the same: open, close, a press outside. Escape and the focus going back are the dialog's own. */
+  const bigs = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[data-dr-big]'));
+  if (bigs.length) {
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelectorAll<HTMLElement>('[data-dr-open]').forEach((b) => b.addEventListener('click', () => {
+        const big = document.getElementById(b.dataset.drOpen!) as HTMLDialogElement | null;
+        if (big && !big.open) big.showModal();
+      }));
+      bigs.forEach((big) => big.querySelector('[data-dr-close]')?.addEventListener('click', () => big.close()));
+    }
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      bigs.forEach((big) => big.addEventListener('click', (e) => { if (e.target === big) big.close(); }));
+    }
+  }
+</script>
+
+<style is:global>
+  /* ---------- the section ---------- */
+  .dr { overflow-x: clip; --dr-side: 48px; --dr-year-w: 5.6em; }
+  .dr-wrap { position: relative; width: min(var(--content), 100% - 2 * var(--dr-side)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .dr-title { margin: 0 0 var(--gap-head); font-family: var(--font-display); font-weight: 600; font-size: var(--fs-section); line-height: var(--lh-head);
+    letter-spacing: var(--tracking-head); color: var(--ink); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .dr-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
+  .dr-record { position: relative; z-index: 1; display: grid; align-content: start; gap: 36px; min-width: 0; }
+
+  /* ---------- the registration: a lifted porcelain plaque with its gold seal ---------- */
+  .dr-reg { position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: center; padding: 24px 28px 14px 24px; border-radius: var(--r-xl); }
+  .dr-reg::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-color: var(--paper); background-image: var(--card-face);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), 0.25px 1px 1px rgb(13 21 38 / 0.10), 1px 4px 8px -2px rgb(30 43 82 / 0.10), 4px 18px 28px -12px rgb(30 43 82 / 0.20), 10px 42px 64px -28px rgb(30 43 82 / 0.26); }
+  [data-theme="night"] .dr-reg::before { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0.25px 1px 0 rgb(0 0 0 / 0.5), 1px 4px 8px -2px rgb(0 0 0 / 0.4), 4px 18px 28px -12px rgb(0 0 0 / 0.5), 10px 42px 64px -28px rgb(0 0 0 / 0.55); }
+  @supports (corner-shape: squircle) { .dr-reg { corner-shape: squircle; border-radius: calc(var(--r-xl) * 1.6); } .dr-reg::before { corner-shape: squircle; } }
+  .dr-reg-seal { position: relative; display: block; width: 84px; margin-bottom: -14px; }
+  .dr-reg-shine { position: absolute; left: 4%; top: 2.5%; width: 92%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+  .dr-reg-by { margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
+  .dr-reg-no { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.1; color: var(--ink); }
+  .dr-reg-no b { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--fs-h2) * 1.18); line-height: 1.05; letter-spacing: 0.02em; font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 40; }
+  /* the words may take two lines; the icon always stays with the last word (its room is the words' own end padding) */
+  .dr-reg-check { display: block; grid-column: 1 / -1; justify-self: start; margin-top: 12px; padding-block: 8px; line-height: 1.6; text-wrap: balance; }
+  .dr-reg-check > .va-link { padding-right: 28px; }
+  .dr-reg-check > .va-link-tail { display: inline-block; margin-left: -20px; vertical-align: -0.15em; }
+
+  /* ---------- the years: two columns, separated by space and tone alone ---------- */
+  .dr-years, .dr-record ul { margin: 0; padding: 0; list-style: none; }
+  .dr-years { display: grid; gap: 22px; }
+  .dr-row { display: grid; grid-template-columns: calc(var(--dr-year-w) * 1) minmax(0, 1fr); font-size: var(--fs-h3); align-items: baseline; }
+  .dr-year { font-family: var(--font-display); font-weight: 500; line-height: 1.2; white-space: nowrap; color: var(--dr-gilt); font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 28; }
+  .dr { --dr-gilt: #7A5716; }
+  [data-theme="night"] .dr { --dr-gilt: #E3C27A; }
+  .dr-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: inherit; line-height: 1.2; color: var(--ink); font-variation-settings: 'opsz' 28; }
+  .dr-line { margin: 5px 0 0; font-size: var(--fs-small); line-height: 1.42; color: var(--ink-soft); text-wrap: pretty; }
+  .dr-line + .dr-line { margin-top: 1px; }
+  .dr-member-h { margin: 0; white-space: nowrap; font-family: var(--font-text); font-size: var(--fs-small); font-weight: 600; line-height: 1.42; color: var(--dr-gilt); }
+  .dr-member .dr-line { margin-top: 0; color: var(--ink); }
+  .dr-member .dr-line + .dr-line { margin-top: 4px; }
+  :is(.dr-line, .dr-reg-by, .dr-member-h):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  .dr-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.35; }
+
+  /* ---------- the wall: the page's own porcelain under a pool of window light ---------- */
+  .dr-wall { position: relative; width: 100%; max-width: 640px; margin: 48px auto 0; aspect-ratio: 100 / var(--h);
+    --rim: linear-gradient(148deg, #FFFFFF 0%, #FBF9F5 30%, #EDE8E0 64%, #D6CEC2 100%);
+    --rim-edge: inset 1px 1.5px 0.5px #fff, inset -1px -1.5px 1.5px rgb(96 78 54 / 0.24), inset 2.5px 4px 4px -1px rgb(255 255 255 / 0.9), inset -2.5px -4px 5px -1px rgb(110 92 66 / 0.18);
+    --slip: rgb(203 164 84); --gilt: linear-gradient(140deg, #8A6626 0%, #C79C4C 30%, #F6E3AE 52%, #C2974A 72%, #FBEFC9 100%);
+    --mount: linear-gradient(160deg, #FEFDFB 0%, #F6F2EB 100%); --mount-in: inset 2px 4px 7px -1px rgb(70 50 26 / 0.34), inset -1px -1px 2px rgb(255 255 255 / 0.8);
+    --leaf: radial-gradient(120% 90% at 26% 8%, #FFFDF5 0%, #FCF5E3 46%, #F3E8CD 100%); --leaf-in: inset 1px 1.5px 2px rgb(80 58 28 / 0.26);
+    --p-ink: #1E2B52; --p-gilt: #75530F; --p-by: #45392A; --p-weave: #B88A34;
+    --fall: 0 0 4px rgb(96 78 54 / 0.24), 0.5px 2px 1.5px rgb(40 28 14 / 0.30), 2px 8px 10px -3px rgb(48 36 22 / 0.26), 6px 24px 30px -12px rgb(48 38 30 / 0.34), 14px 56px 66px -26px rgb(44 40 52 / 0.32);
+    --sheen: linear-gradient(124deg, rgb(255 255 255 / 0.44) 0%, rgb(255 255 255 / 0.16) 24%, rgb(255 255 255 / 0) 25%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.10) 71%, rgb(255 255 255 / 0.03) 90%);
+    --pane: rgb(255 255 255 / 0.86); --pane-soft: rgb(255 253 247 / 0.62); }
+  [data-theme="night"] .dr-wall {
+    --rim: linear-gradient(148deg, #4A5570 0%, #37425B 34%, #283249 70%, #1D2538 100%);
+    --rim-edge: inset 1px 1.5px 0.5px rgb(255 255 255 / 0.22), inset -1px -1.5px 1.5px rgb(0 0 0 / 0.45);
+    --slip: rgb(176 138 66); --gilt: linear-gradient(140deg, #5E4519 0%, #A47F3A 30%, #E6CC8C 52%, #97722F 72%, #D9BC78 100%);
+    --mount: linear-gradient(160deg, #39445E 0%, #2B354C 100%); --mount-in: inset 2px 4px 8px -1px rgb(0 0 0 / 0.6);
+    --leaf: radial-gradient(120% 90% at 40% 6%, #EADFC5 0%, #D9CBAA 50%, #BFAE8A 100%); --leaf-in: inset 1px 1.5px 3px rgb(30 20 6 / 0.5);
+    --p-ink: #18223F; --p-gilt: #553A08; --p-by: #332919; --p-weave: #8F6820;
+    --fall: 0 0 4px rgb(0 0 0 / 0.3), 0.5px 2px 1px rgb(0 0 0 / 0.55), 2px 8px 10px -3px rgb(0 0 0 / 0.5), 6px 24px 30px -12px rgb(0 0 0 / 0.55), 14px 56px 66px -26px rgb(0 0 0 / 0.55);
+    --sheen: linear-gradient(124deg, rgb(255 240 214 / 0.16) 0%, rgb(255 240 214 / 0.05) 24%, rgb(255 255 255 / 0) 25%); }
+  .dr-frames { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+
+  /* the window's light thrown on the wall: four tall panes, skewed by the low sun, over a soft pool */
+  .dr-window { position: absolute; left: -6%; top: -7%; width: 112%; height: 108%; pointer-events: none; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3.5%;
+    transform: skew(-9deg, 5deg); }
+  .dr-window::before { content: ''; position: absolute; inset: -16% -14%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), rgb(255 252 244 / 0.4) 55%, rgb(255 252 244 / 0)); }
+  /* each pane's soft edge is its own mask, painted once */
+  .dr-window > i { position: relative; background: linear-gradient(158deg, var(--pane), var(--pane-soft) 70%);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+  /* by night a lamp: one warm pool, no panes */
+  [data-theme="night"] .dr-window > i { display: none; }
+  [data-theme="night"] .dr-window::before { background: radial-gradient(closest-side, rgb(255 206 150 / 0.20), rgb(255 206 150 / 0.09) 52%, rgb(255 206 150 / 0)); }
+
+  /* ---------- one frame ---------- */
+  .dr-f { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) / var(--h) * 100%); width: calc(var(--w) * 1%); aspect-ratio: 1 / var(--r); container-type: inline-size; transform-origin: 50% 0; }
+  .dr-f::before { content: ''; position: absolute; inset: 0; border-radius: 7px; box-shadow: var(--fall); }
+  .dr-rim { position: absolute; inset: 0; padding: clamp(5px, 4.7cqw, 14px); border-radius: 7px; background: var(--rim); box-shadow: var(--rim-edge); }
+  .dr-mount { position: relative; height: 100%; padding: clamp(4px, 6.6cqw, 22px); border-radius: 2px; background: var(--mount); box-shadow: var(--mount-in); }
+  /* the bevel of the mount: a gilt slip, wide enough to catch the light */
+  .dr-mount::before { content: ''; position: absolute; inset: calc(clamp(4px, 6.6cqw, 22px) - clamp(2px, 1.5cqw, 5px)); background: var(--gilt); box-shadow: 0 0 0 0.5px rgb(90 64 20 / 0.28); }
+  .dr-paper { position: relative; isolation: isolate; overflow: hidden; height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8.5cqw 4cqw 0;
+    background: var(--leaf); box-shadow: var(--leaf-in); }
+  .dr-weave { position: absolute; z-index: -1; left: 50%; bottom: -38cqw; width: 96cqw; max-width: none; margin-left: -48cqw; aspect-ratio: 1; color: var(--p-weave); opacity: 0.17; }
+  .dr-f--course .dr-weave { bottom: -54cqw; }   /* below the lines of a longer name */
+  .dr-paper p { margin: 0; }
+  .dr-p-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(16px, 9.4cqw, 27px); line-height: 1.12; letter-spacing: -0.005em; color: var(--p-ink); font-variation-settings: 'opsz' 36; text-wrap: balance; }
+  .dr-paper .dr-p-mark { margin-top: 1.8cqw; font-family: var(--font-display); font-weight: 500; font-size: clamp(16px, 7.4cqw, 21px); line-height: 1.2; letter-spacing: 0.05em; color: var(--p-gilt); font-variant-numeric: lining-nums tabular-nums; }
+  .dr-paper .dr-p-by { margin-top: 2.4cqw; font-size: clamp(15px, 6.3cqw, 17px); line-height: 1.25; color: var(--p-by); text-wrap: balance; }
+  .dr-p-short { display: none; }
+  .dr-p-seal { width: 22cqw; margin-block: auto 4cqw; flex: none; }
+  .dr-p-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.24; }
+  .dr-p-by:lang(hi):not(:lang(hi-Latn)) { line-height: 1.32; }
+  /* the smallest papers (a phone's first row): a smaller seal, so three lines of name keep their air */
+  @container (max-width: 130px) { .dr-f--council .dr-p-seal { width: 18.5cqw; } .dr-paper { padding-top: 7cqw; } }
+
+  /* the glass: one diagonal sheen; and the band of light, one across the whole wall, seen through each pane */
+  .dr-glass { position: absolute; inset: clamp(5px, 4.7cqw, 14px); overflow: hidden; pointer-events: none; background: var(--sheen); border-radius: 2px; }
+  .dr-band { position: absolute; top: 0; bottom: 0; left: calc((var(--x) / var(--w)) * -100%); width: calc(10000% / var(--w)); opacity: 0; }
+  .dr-band::before { content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 24%; background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.32) 46%, rgb(255 248 228 / 0.24) 58%, rgb(255 255 255 / 0)); transform: skewX(-14deg); }
+  [data-theme="night"] .dr-band::before { background: linear-gradient(100deg, rgb(255 226 180 / 0), rgb(255 226 180 / 0.26) 50%, rgb(255 226 180 / 0)); }
+
+  /* ---------- a frame with its photograph: a button ---------- */
+  button.dr-rim { display: block; width: 100%; height: 100%; border: 0; margin: 0; font: inherit; cursor: zoom-in; transition: transform 220ms var(--ease-out); }
+  /* whatever its shape, the whole certificate shows, on the mount, with the same gilt slip round it */
+  .dr-rim--photo picture { display: grid; grid-template: 100% / 100%; place-items: center; height: 100%; padding: clamp(4px, 6.6cqw, 22px); border-radius: 2px; background: var(--mount); box-shadow: var(--mount-in); }
+  .dr-rim--photo img { grid-area: 1 / 1; display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; box-shadow: 0 0 0 clamp(2px, 1.5cqw, 5px) var(--slip), 0 0 0 calc(clamp(2px, 1.5cqw, 5px) + 0.5px) rgb(90 64 20 / 0.28); }
+  [data-theme="night"] .dr-rim--photo img { filter: brightness(0.86); }
+  .dr-rim--photo .dr-glass { box-shadow: inset 2px 4px 7px -1px rgb(40 28 12 / 0.4); }
+  @media (hover: hover) and (pointer: fine) { button.dr-rim:hover { transform: translate3d(0, -3px, 0); } }
+  button.dr-rim:active { transform: scale(0.985); transition-duration: 120ms; }
+
+  /* the certificate, large */
+  .dr-big { padding: 0; margin: auto; border: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; overflow: visible;
+    opacity: 1; transform: none; transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete; }
+  .dr-big:not([open]) { opacity: 0; transform: scale(0.96); transition-duration: 180ms; }
+  @starting-style { .dr-big[open] { opacity: 0; transform: scale(0.96); } }
+  .dr-big::backdrop { background: rgb(13 21 38 / 0.62); opacity: 0; transition: opacity 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete; }
+  .dr-big[open]::backdrop { opacity: 1; }
+  @starting-style { .dr-big[open]::backdrop { opacity: 0; } }
+  html:has(.dr-big[open]) { overflow: hidden; }
+  html[data-motion="reduce"] .dr-big { transform: none !important; }
+  .dr-big-panel { position: relative; padding: clamp(8px, 1.4vw, 18px); border-radius: var(--r-md); background: var(--card-face), var(--raised); box-shadow: var(--sh-overlay); }
+  .dr-big img { display: block; width: min(92vw - 36px, (100dvh - 72px) * var(--ar)); height: auto; border-radius: 4px; }
+  .dr-big-x { position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--raised); color: var(--ink); cursor: pointer; box-shadow: var(--sh-2), inset 0 1px 0 var(--top-light); }
+  .dr-big-x:hover { color: var(--vein); }
+
+  /* ---------- timeline G ---------- */
+  .dr :is(.dr-reg, .dr-frames)[data-enter]:is(.is-pre, .is-in) { opacity: 1; transition: none; }
+  .dr-frames.is-pre .dr-f { transform: translate3d(0, -18px, 0) rotate(1.5deg); }
+  .dr-frames.is-pre .dr-f:nth-child(even) { transform: translate3d(0, -18px, 0) rotate(-1.5deg); }
+  .dr-frames.is-pre .dr-f::before { opacity: 0; }
+  .dr-frames.is-in .dr-f { transition: transform 500ms var(--ease-out) calc(var(--i) * 60ms); }
+  .dr-frames.is-in .dr-f::before { transition: opacity 420ms var(--ease-out) calc(140ms + var(--i) * 60ms); }
+  .dr-reg.is-in .va-glint::before { animation: va-glint 900ms var(--ease-inout) 260ms 1 both; }
+
+  @keyframes dr-cross { 0% { opacity: 0; transform: translate3d(-24%, 0, 0); } 12%, 88% { opacity: 1; } 100% { opacity: 0; transform: translate3d(100%, 0, 0); } }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion="reduce"]) .dr-wall { view-timeline: --dr-wall block; }
+    html:not([data-motion="reduce"]) .dr-band { animation: dr-cross linear both; animation-timeline: --dr-wall; animation-range: cover 24% cover 50%; }
+  }
+  /* at rest: the window's light drifts, one slow breath, only while the section is on screen */
+  @keyframes dr-drift { from { transform: skew(-9deg, 5deg) translate3d(-1.2%, 0, 0); } to { transform: skew(-9deg, 5deg) translate3d(1.8%, 0.8%, 0); } }
+  .dr > .va-living[data-live] ~ .dr-wrap .dr-window { animation: dr-drift 14s var(--ease-inout) infinite alternate paused; }
+  .dr > .va-living[data-live="on"] ~ .dr-wrap .dr-window { animation-play-state: running; }
+  html:is([data-motion="reduce"], [data-tier="lite"]) .dr .dr-window { animation: none !important; }
+  html[data-motion="reduce"] .dr-frames .dr-f { transform: none !important; transition: none !important; }
+
+  /* ---------- laptops: the record left, the wall right ---------- */
+  @media (min-width: 1100px) {
+    .dr-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr); column-gap: clamp(44px, 5.4vw, 104px); }
+    .dr-title { grid-column: 1 / -1; margin-bottom: 44px; }
+    .dr-wall { margin: 0; justify-self: end; align-self: center; }
+    .dr-reg-seal { width: 92px; }
+    /* no wall: the record takes the width */
+    .dr--bare .dr-wrap { grid-template-columns: minmax(0, 1fr); }
+    .dr--bare .dr-record { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); column-gap: clamp(56px, 6.5vw, 112px); row-gap: 36px; }
+    .dr--bare .dr-years { grid-column: 2; grid-row: 1 / span 2; }
+    .dr--bare .dr-member { grid-row: 2; align-self: start; }
+    .dr--bare .dr-record { grid-template-rows: auto 1fr; }
+  }
+  /* his 1,210 px view and the like: closer rows, so the heading, the record and the wall stand in one view */
+  @media (min-width: 1100px) and (max-width: 1439px) {
+    .dr { --dr-year-w: 5.3em; }
+    .dr-wrap { column-gap: 48px; }
+    .dr-title { margin-bottom: 32px; }
+    .dr-record { gap: 26px; }
+    .dr-years { gap: 15px; }
+    .dr-reg { padding: 22px 20px 8px 22px; column-gap: 20px; }
+    .dr-reg-seal { width: 82px; }
+    .dr-reg-check { margin-top: 12px; font-size: var(--fs-small); }
+  }
+
+  @media (max-width: 1099px) { .dr-window { top: 0; height: 100%; } }
+
+  /* ---------- phones: the same rows, one width ---------- */
+  @media (max-width: 720px) {
+    .dr { --dr-side: 20px; --dr-year-w: 5.5em; }
+    .dr-title { margin-bottom: 28px; }
+    .dr-record { gap: 32px; }
+    .dr-reg { padding: 20px 18px 8px 16px; column-gap: 16px; }
+    .dr-reg-seal { width: 68px; }
+    .dr-reg-no b { font-size: calc(var(--fs-h2) * 1.4); }
+    .dr-reg-no { column-gap: 10px; }
+    /* two lines on a phone: the icon follows the last word */
+    .dr-reg-check { padding-block: 2px 8px; }
+    .dr-wall { margin-top: 44px; aspect-ratio: 100 / var(--nh); }
+    .dr-f { left: calc(var(--nx) * 1%); top: calc(var(--ny) / var(--nh) * 100%); width: calc(var(--nw) * 1%); aspect-ratio: 1 / var(--nr); }
+    .dr-band { left: calc((var(--nx) / var(--nw)) * -100%); width: calc(10000% / var(--nw)); }
+    .dr-f:is(.dr-f--degree, .dr-f--council) .dr-p-long { display: none; }
+    .dr-f:is(.dr-f--degree, .dr-f--council) .dr-p-short { display: inline; }
+  }
+</style>

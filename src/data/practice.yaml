@@ -89,21 +89,53 @@ doctors:
     # Degree names as the owner gave them (15 Dec 2026); colleges and years invented. `collegeShort` is the
     # abbreviation the doctors' quiet line shows ("MD Medicine · KGMU · 17 years in practice"); Home's
     # `doctors.degree.<role>` words follow the last degree here (change both together).
+    # Each degree and course has a short, stable `id`: the doctor's page names it with the words
+    # `doctor:<role>.record.frames.<id>`, and a certificate's photograph is tied to it.
     degrees:
-      - { degree: "MBBS", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }, year: 2004 }
-      - { degree: "MD Medicine", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }, year: 2008 }
+      - id: mbbs
+        degree: "MBBS"
+        college: { en: "King George’s Medical University (KGMU), Lucknow", hinglish: "King George’s Medical University (KGMU), Lucknow", hi: "किंग जॉर्ज मेडिकल यूनिवर्सिटी (केजीएमयू), लखनऊ" }
+        collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }
+        year: 2004
+      - id: md
+        degree: "MD Medicine"
+        college: { en: "King George’s Medical University (KGMU), Lucknow", hinglish: "King George’s Medical University (KGMU), Lucknow", hi: "किंग जॉर्ज मेडिकल यूनिवर्सिटी (केजीएमयू), लखनऊ" }
+        collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }
+        year: 2008
     council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
-    councilFull: "Uttar Pradesh Medical Council"
+    councilFull: { en: "Uttar Pradesh Medical Council", hinglish: "Uttar Pradesh Medical Council", hi: "उत्तर प्रदेश मेडिकल काउंसिल" }
     registration: "61842"
     inPracticeSince: 2009
     languages: [en, hi]
     training:
-      - { title: "Certificate Course in Evidence-Based Diabetes Management (CCEBDM)", issuer: "Public Health Foundation of India", year: 2015 }
-      - { title: "Certificate Course in Management of Hypertension (CCMH)", issuer: "Public Health Foundation of India", year: 2017 }
+      - id: diabetes
+        title: { en: "Certificate Course in Evidence-Based Diabetes Management (CCEBDM)", hinglish: "Certificate Course in Evidence-Based Diabetes Management (CCEBDM)", hi: "सर्टिफ़िकेट कोर्स इन एविडेंस-बेस्ड डायबिटीज़ मैनेजमेंट (सीसीईबीडीएम)" }
+        issuer: { en: "Public Health Foundation of India", hinglish: "Public Health Foundation of India", hi: "पब्लिक हेल्थ फ़ाउंडेशन ऑफ़ इंडिया" }
+        year: 2015
+      - id: hypertension
+        title: { en: "Certificate Course in Management of Hypertension (CCMH)", hinglish: "Certificate Course in Management of Hypertension (CCMH)", hi: "सर्टिफ़िकेट कोर्स इन मैनेजमेंट ऑफ़ हाइपरटेंशन (सीसीएमएच)" }
+        issuer: { en: "Public Health Foundation of India", hinglish: "Public Health Foundation of India", hi: "पब्लिक हेल्थ फ़ाउंडेशन ऑफ़ इंडिया" }
+        year: 2017
+    # Where he has worked, newest first; the present post has no `to`. The doctor's page shows it beside the certificates.
+    experience:
+      - from: 2014
+        role: { en: "Consultant physician and diabetologist", hinglish: "Consultant physician aur diabetologist", hi: "कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ" }
+        place: { en: "Sukhada Clinic, Gomti Nagar", hinglish: "Sukhada Clinic, Gomti Nagar", hi: "सुखदा क्लिनिक, गोमती\u00A0नगर" }
+      - from: 2012
+        to: 2014
+        role: { en: "Consultant physician", hinglish: "Consultant physician", hi: "कंसल्टेंट फ़िज़िशियन" }
+        place: { en: "Riverbank Hospital, Lucknow: medical wards and diabetes clinic", hinglish: "Riverbank Hospital, Lucknow: medical wards aur diabetes clinic", hi: "रिवरबैंक हॉस्पिटल, लखनऊ: मेडिकल वार्ड और डायबिटीज़ क्लिनिक" }
+      - from: 2009
+        to: 2012
+        role: { en: "Senior resident, Medicine", hinglish: "Senior resident, Medicine", hi: "सीनियर रेज़िडेंट, मेडिसिन" }
+        place: { en: "KGMU, Lucknow: medical wards, emergency and intensive care", hinglish: "KGMU, Lucknow: medical wards, emergency aur ICU", hi: "केजीएमयू, लखनऊ: मेडिकल वार्ड, इमरजेंसी और आईसीयू" }
     memberships:
-      - "Association of Physicians of India"
-      - "Research Society for the Study of Diabetes in India"
-    # Real photographs only (chunks 04 and 08).
+      - { en: "Association of Physicians of India", hinglish: "Association of Physicians of India", hi: "एसोसिएशन ऑफ़ फ़िज़िशियंस ऑफ़ इंडिया" }
+      - { en: "Research Society for the Study of Diabetes in India", hinglish: "Research Society for the Study of Diabetes in India", hi: "रिसर्च सोसाइटी फ़ॉर द स्टडी ऑफ़ डायबिटीज़ इन इंडिया" }
+    # Real photographs only. One entry fills one frame on the doctor's page, and that frame then opens large:
+    #   - { id: md, photo: arjun-md-2008 }
+    # `id` is a degree's or course's id above, or `registration`; `photo` is the picture's key: the file name,
+    # without its ending, in src/assets/certificates/ (scripts/make-images.mjs makes the sizes the page serves).
     certificates: []
     fee: 700
     videoFee: 500
@@ -124,18 +156,29 @@ doctors:
       first: { en: "Meera", hinglish: "Meera", hi: "मीरा" }
       slug: "meera"
     degrees:
-      - { degree: "MBBS", college: "Institute of Medical Sciences, Banaras Hindu University, Varanasi", collegeShort: { en: "IMS-BHU", hinglish: "IMS-BHU", hi: "आईएमएस-बीएचयू" }, year: 2006 }
-      - { degree: "MS Obstetrics and Gynaecology", college: "King George’s Medical University (KGMU), Lucknow", collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }, year: 2010 }
+      - id: mbbs
+        degree: "MBBS"
+        college: { en: "Institute of Medical Sciences, Banaras Hindu University, Varanasi", hinglish: "Institute of Medical Sciences, Banaras Hindu University, Varanasi", hi: "इंस्टीट्यूट ऑफ़ मेडिकल साइंसेज़, बनारस हिंदू यूनिवर्सिटी, वाराणसी" }
+        collegeShort: { en: "IMS-BHU", hinglish: "IMS-BHU", hi: "आईएमएस-बीएचयू" }
+        year: 2006
+      - id: ms
+        degree: "MS Obstetrics and Gynaecology"
+        college: { en: "King George’s Medical University (KGMU), Lucknow", hinglish: "King George’s Medical University (KGMU), Lucknow", hi: "किंग जॉर्ज मेडिकल यूनिवर्सिटी (केजीएमयू), लखनऊ" }
+        collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }
+        year: 2010
     council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
-    councilFull: "Uttar Pradesh Medical Council"
+    councilFull: { en: "Uttar Pradesh Medical Council", hinglish: "Uttar Pradesh Medical Council", hi: "उत्तर प्रदेश मेडिकल काउंसिल" }
     registration: "73519"
     inPracticeSince: 2011
     languages: [en, hi]
     training:
-      - { title: "Fellowship of the Indian College of Obstetricians and Gynaecologists (FICOG)", issuer: "Indian College of Obstetricians and Gynaecologists", year: 2019 }
+      - id: ficog
+        title: { en: "Fellowship of the Indian College of Obstetricians and Gynaecologists (FICOG)", hinglish: "Fellowship of the Indian College of Obstetricians and Gynaecologists (FICOG)", hi: "फ़ेलोशिप ऑफ़ द इंडियन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स (एफ़आईसीओजी)" }
+        issuer: { en: "Indian College of Obstetricians and Gynaecologists", hinglish: "Indian College of Obstetricians and Gynaecologists", hi: "इंडियन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स" }
+        year: 2019
     memberships:
-      - "Federation of Obstetric and Gynaecological Societies of India (FOGSI)"
-      - "Lucknow Obstetric and Gynaecological Society"
+      - { en: "Federation of Obstetric and Gynaecological Societies of India (FOGSI)", hinglish: "Federation of Obstetric and Gynaecological Societies of India (FOGSI)", hi: "फ़ेडरेशन ऑफ़ ऑब्स्टेट्रिक एंड गायनेकोलॉजिकल सोसाइटीज़ ऑफ़ इंडिया (फ़ॉग्सी)" }
+      - { en: "Lucknow Obstetric and Gynaecological Society", hinglish: "Lucknow Obstetric and Gynaecological Society", hi: "लखनऊ ऑब्स्टेट्रिक एंड गायनेकोलॉजिकल सोसाइटी" }
     certificates: []
     fee: 900
     videoFee: 600

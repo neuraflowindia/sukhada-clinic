@@ -16,6 +16,7 @@ physician:
     p4: "Hair fall"
     p5: "Racing heartbeat"
     when: "Come in the next few weeks with your last report; sooner if you are pregnant."
+    danger: "A swelling in the neck that makes breathing hard: go to hospital now, or call {emergency}."
   lungs:
     medical: "Respiratory diseases"
     about: "Cough and breathlessness have many causes, from a simple infection to asthma. The doctor listens to your chest and finds yours."
@@ -53,7 +54,7 @@ physician:
     p4: "Unusual tiredness"
     p5: "Slow-healing wounds"
     when: "Come this week, with your latest sugar report if you have one."
-    danger: "Unusual sleepiness, confusion or fainting: call {emergency} now."
+    danger: "Confusion, unusual sleepiness, fainting, or shaking that sugar does not stop: call {emergency} now."
   kidneys:
     medical: "Urinary infection and kidney disease"
     about: "The kidneys clean the blood and make urine. Simple tests help show if the trouble is an infection, a stone or the kidneys."
@@ -66,13 +67,13 @@ physician:
     danger: "No urine all day, or confusion or unusual sleepiness: go to hospital now, or call {emergency}."
   fever:
     medical: "Acute febrile illness"
-    about: "Fever usually means the body is fighting an infection. The doctor finds out which: viral, dengue, malaria, typhoid or another."
+    about: "Fever usually means the body is fighting an infection. The doctor finds out which one, such as dengue, malaria or typhoid."
     p1: "Fever that keeps returning"
     p2: "Chills and shivering"
     p3: "Headache and body ache"
     p4: "Sore throat or cough"
     when: "Come today if it has lasted more than a day, with any test reports."
-    danger: "Bleeding, a stiff neck, a fit, confusion or severe stomach pain: go to hospital now, or call {emergency}."
+    danger: "Trouble breathing, bleeding, a stiff neck, a fit, confusion or severe stomach pain: go to hospital now, or call {emergency}."
   tiredness:
     medical: "Fatigue"
     about: "Often there is a clear reason: low iron, thyroid, sugar or poor sleep. The doctor asks, examines and does a few blood tests."

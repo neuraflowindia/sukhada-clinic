@@ -30,9 +30,9 @@ actions:
   callWhatsapp: "कॉल · व्हाट्सऐप"
   callToBook: "बुक करने के लिए कॉल करें"
   whatsappToBook: "बुक करने के लिए व्हाट्सऐप करें"
-  bookWith: "{doctor} के साथ बुक करें"
-  callToBookWith: "{doctor} के साथ बुक करने के लिए कॉल करें"
-  whatsappToBookWith: "{doctor} के साथ बुक करने के लिए व्हाट्सऐप करें"
+  bookWith: "{doctor} से अपॉइंटमेंट लें"
+  callToBookWith: "{doctor} से अपॉइंटमेंट के लिए कॉल करें"
+  whatsappToBookWith: "{doctor} से अपॉइंटमेंट के लिए व्हाट्सऐप करें"
   aboutDoctor: "{doctor} के बारे में"
   directions: "रास्ता देखें"
   orCall: "या {phone} पर कॉल करें"
@@ -71,7 +71,7 @@ status:
 # 0006-qa/2026-12-15-chunk-04/words-key-list.md).
 bar:
   open: "{time} तक खुला"
-  opensToday: "आज {time} से"
+  opensToday: "{time} खुलेगा"
   opensOn: "{day} {time} से"
 
 emergency:

@@ -9,7 +9,7 @@ import node from '@astrojs/node';
 // (`node dist/server/entry.mjs`). Never used for a deployment; everything else in the build is identical.
 const measuring = process.env.MEASURE === '1';
 
-// The whole site is drawn by the server (one catch-all route, src/pages/[...path].astro).
+// The whole site is drawn by the server (the routes in src/pages, all opened by src/lib/open-page.ts).
 // On Vercel every page is cached for 60 seconds (ISR), so a switch changed by the practice shows within
 // about a minute without a rebuild. Booking addresses and the site's own endpoints are never cached.
 // Nothing is deployed in this chunk; `npm run dev` runs it on this computer.

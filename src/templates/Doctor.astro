@@ -1,0 +1,54 @@
+---
+/* T2 A doctor's page (/doctors/<role>; chunk 07 plan §5): one template, one doctor at a time. A thin shell that renders
+   the page's sections in order, each one file in src/components/doctor/ (or a part it shares with Home), and each given
+   `site`, `role` and `w`, the prefix of this doctor's words ("doctor:physician").
+   A doctor whose words are not written yet has no page: the route shows the not-found page instead (src/lib/open-page.ts).
+   A Seam goes between every two drawn sections, in the ground of the section that follows; no two neighbouring joins
+   share a shape. The footer draws its own. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Seam from '../components/parts/Seam.astro';
+import { reviewsMode } from '../lib/switches.ts';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+import type { Role } from '../lib/types.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const role = (site.route.kind === 'page' ? site.route.page.split(':')[1] : 'physician') as Role;
+const w = `doctor:${role}`;
+
+/** The page's sections, in order: the file names in src/components/doctor/. */
+const ORDER = ['DoctorHead', 'DoctorCare', 'DoctorRecord', 'DoctorWords', 'DoctorReviews', 'DoctorQuestions', 'DoctorNext'] as const;
+type Name = (typeof ORDER)[number];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any .astro component
+type AnyComponent = (props: any) => any;
+const modules = import.meta.glob('../components/doctor/*.astro', { eager: true }) as Record<string, { default: AnyComponent }>;
+/** The join before each section: the ground that follows and how the two meet. */
+const JOIN: Partial<Record<Name, { to: 'porcelain' | 'sky' | 'blush' | 'sage' | 'deep'; shape: 'arc' | 'sweep' | 'sweep-left' | 'dip' | 'slide'; lift?: boolean }>> = {
+  DoctorCare: { to: 'sky', shape: 'sweep', lift: true },
+  DoctorRecord: { to: 'porcelain', shape: 'dip' },
+  DoctorWords: { to: 'deep', shape: 'arc', lift: true },
+  DoctorReviews: { to: 'blush', shape: 'slide' },
+  DoctorQuestions: { to: 'sage', shape: 'sweep-left', lift: true },
+  DoctorNext: { to: 'sky', shape: 'dip' },
+};
+/** what a switch leaves out draws nothing, so no join is drawn for it either */
+const drawn = (name: Name) => name !== 'DoctorReviews' || reviewsMode(site) !== 'off';
+const sections = ORDER.map((name) => ({ name, Section: modules[`../components/doctor/${name}.astro`]?.default }))
+  .filter((s): s is { name: Name; Section: AnyComponent } => !!s.Section && drawn(s.name))
+  .map((s, i) => ({ ...s, seam: i > 0 ? JOIN[s.name] ?? null : null }));
+const title = site.t(`${w}.meta.title`);
+const description = site.t(`${w}.meta.description`);
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} current="doctors">
+  {sections.map(({ Section, seam }) => (
+    <>
+      {seam && <Seam to={seam.to} shape={seam.shape} lift={seam.lift} />}
+      <Section site={site} role={role} w={w} />
+    </>
+  ))}
+  <ClockData site={site} />
+</SiteFrame>
