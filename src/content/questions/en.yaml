@@ -17,6 +17,7 @@ cost:
     - { part: askFees, when: "!fees & !booking" }
     - { part: pay, when: "payment" }
     - { part: payAtClinic, when: "!payment" }
+    - { part: tests }
     - { part: receipts }
   q: "What does a visit cost?"
   parts:
@@ -27,6 +28,7 @@ cost:
     askFees: "Please ask us about fees {channels}."
     pay: "You can pay by UPI, card or cash."
     payAtClinic: "You pay at the clinic after you are seen: UPI, card or cash."
+    tests: "Tests are extra, and we tell you the price before any test."
     receipts: "We give receipts for insurance claims."
 
 family:
@@ -154,3 +156,14 @@ medical-certificate:
   parts:
     yes: "Yes, for sick leave, fitness or travel, once {physician} has examined you and it is medically right."
     visit: "He does not give one without a visit."
+
+# chunk 08 (after the review): the condition page. The clinic's own way of doing it is invented (invented-details list).
+fasting:
+  when: "show.physician"
+  order:
+    - { part: no }
+    - { part: medicines }
+  q: "Do I need to come fasting?"
+  parts:
+    no: "No. Eat as usual. If you need a fasting test, we give you a morning time for it."
+    medicines: "Take your regular medicines as usual, and bring the strips."

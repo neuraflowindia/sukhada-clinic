@@ -178,7 +178,8 @@ const em = site.practice.emergency;
   @keyframes sf-fade { from { opacity: 0; } }
   .sf-sheet-door .sf-mplate { width: 52px; display: grid; place-items: center; }
   .sf-sheet-door .sf-mplate img { max-width: 52px; height: auto; max-height: 52px; }
-  .sf-sheet-sub { display: grid; padding: 0 14px 12px 80px; }
+  /* (two classes: base.css clears the padding of every ul[role="list"]) */
+  .sf-sheet-door > .sf-sheet-sub { display: grid; padding: 0 14px 12px 80px; }
   .sf-sheet-sub a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; color: var(--ink); text-decoration: none; font-size: var(--fs-ui); border-top: 1px solid var(--divider); }
   .sf-sheet-sub a:hover { color: var(--vein); }
   .sf-sheet-all { color: var(--vein) !important; font-weight: 600; }

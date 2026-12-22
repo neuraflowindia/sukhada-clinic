@@ -41,6 +41,8 @@ interface ImageManifest {
   certificates: Record<string, PictureSet>;
   /** a doctor's desk: the room and the things set down on it (scripts/make-desk-layers.mjs) */
   desk: Record<string, PictureSet>;
+  /** the condition page's three instruments and their tray */
+  tray: Record<string, PictureSet>;
   /** the body figure's layers and organ atlas (chunk 05 §10.1; scripts/make-body-layers.mjs) */
   body: Record<string, PictureSet>;
 }
@@ -49,7 +51,7 @@ const manifest: ImageManifest | undefined = Object.values(manifestFile)[0];
 const NO_MANIFEST = 'src/generated/images.json is missing: run `npm run images` (it runs by itself before dev, build and check)';
 
 /** The picture set of a plate, a portrait, a certificate or the body figure's layers. */
-export function pictureSet(kind: 'plates' | 'portraits' | 'certificates' | 'desk' | 'body', key: string): PictureSet {
+export function pictureSet(kind: 'plates' | 'portraits' | 'certificates' | 'desk' | 'tray' | 'body', key: string): PictureSet {
   if (!manifest) throw new Error(NO_MANIFEST);
   const set = manifest[kind]?.[key];
   if (!set) throw new Error(`No ${kind} picture "${key}" in src/generated/images.json: run \`npm run images\``);

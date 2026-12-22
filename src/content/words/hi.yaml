@@ -34,6 +34,8 @@ actions:
   callToBookWith: "{doctor} से अपॉइंटमेंट के लिए कॉल करें"
   whatsappToBookWith: "{doctor} से अपॉइंटमेंट के लिए व्हाट्सऐप करें"
   aboutDoctor: "{doctor} के बारे में"
+  readMore: "और पढ़ें"
+  readMoreAbout: "{problem} के बारे में और पढ़ें"
   directions: "रास्ता देखें"
   orCall: "या {phone} पर कॉल करें"
   continue: "आगे बढ़ें"

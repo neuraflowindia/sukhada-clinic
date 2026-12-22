@@ -37,7 +37,7 @@ physician:
     p3: "Pet mein dard"
     p4: "Ji machalna ya ulti"
     p5: "Kabz ya dast"
-    when: "Baar-baar ho toh aayein; wazan ghat raha ho toh isi hafte aayein."
+    when: "Baar-baar ho toh aayein; wazan ghate ya khaana gale mein atke toh isi hafte aayein."
     danger: "Seene mein dard ya dabaav ke saath pasina ya saans phoolna, ulti mein khoon, kaala mal ya achaanak tez dard: turant {emergency} par call karein."
   sugar:
     medical: "Diabetes mellitus"
@@ -48,7 +48,7 @@ physician:
     p4: "Zyada thakaan"
     p5: "Ghaav der se bharna"
     when: "Is hafte aayein; latest sugar report ho toh saath laayein."
-    danger: "Uljhan, bahut zyada neend, behoshi, ya kapkapi jo meetha khaane se na ruke: turant {emergency} par call karein."
+    danger: "Behki-behki baatein, bahut zyada neend, behoshi, ya kapkapi jo meetha khaane se na ruke: turant {emergency} par call karein."
   kidneys:
     medical: "Urinary infection aur kidney disease"
     about: "Kidney khoon saaf karke peshaab banati hai. Aasaan test se samajh aata hai ki takleef infection ki hai, pathri ki ya kidney ki."
@@ -58,7 +58,7 @@ physician:
     p4: "Peshaab mein khoon"
     p5: "Pairon mein soojan"
     when: "Is hafte aayein; bukhaar, kamar dard ya peshaab mein khoon ho toh aaj hi."
-    danger: "Din bhar peshaab na aaye, uljhan ho ya bahut neend aaye: turant hospital jaayein, ya {emergency} par call karein."
+    danger: "Peshaab na utre, din bhar bahut kam aaye, behki-behki baatein hon ya bahut neend aaye: turant hospital jaayein, ya {emergency} par call karein."
   fever:
     medical: "Acute febrile illness"
     about: "Bukhaar aksar infection se hota hai. Doctor pata karte hain ki kaun sa hai, jaise dengue, malaria ya typhoid."
@@ -67,7 +67,7 @@ physician:
     p3: "Sar aur badan dard"
     p4: "Gala kharaab ya khaansi"
     when: "Ek din se zyada ho toh aaj hi aayein; report ho toh saath laayein."
-    danger: "Saans lene mein takleef, khoon behna, gardan akadna, daura, uljhan ya pet mein tez dard: turant hospital jaayein, ya {emergency} par call karein."
+    danger: "Saans lene mein takleef, khoon behna, gardan akadna, daura, behki-behki baatein ya pet mein tez dard: turant hospital jaayein, ya {emergency} par call karein."
   tiredness:
     medical: "Fatigue"
     about: "Aksar wajah mil jaati hai: khoon ki kami, thyroid, sugar ya kam neend. Doctor baat karke, jaanch aur kuch blood test se dekhte hain."
@@ -75,7 +75,7 @@ physician:
     p2: "Sharir mein kamzori"
     p3: "Neend theek na aana"
     p4: "Chakkar aana"
-    when: "Is hafte aayein; haal ki koi blood report ho toh saath laayein."
+    when: "Is hafte aayein, blood report ho toh saath laayein; chakkar aaye ya saans phoole toh aaj hi."
   olderParent:
     medical: "Care of older adults"
     about: "Doctor BP, sugar, chaal, yaaddaasht aur unki har dawai dekhte hain, taaki chhoti takleef jaldi pakad mein aaye."
@@ -84,7 +84,7 @@ physician:
     p3: "Baatein bhoolna"
     p4: "Kamzori ya wazan ghatna"
     when: "Unki saari dawaiyan saath laayein; chaahein toh aap bhi andar baithein."
-    danger: "Achaanak chehra ya baanh kamzor pade, boli ladkhadaye, ya girkar sar par chot lage: turant {emergency} par call karein."
+    danger: "Achaanak behki-behki baatein, chehra ya baanh kamzor pade, boli ladkhadaye, ya girkar sar par chot lage: turant {emergency} par call karein."
 
 gynaecologist:
   periods:

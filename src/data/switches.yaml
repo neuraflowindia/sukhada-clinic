@@ -39,11 +39,15 @@ groups:
       - { key: certificates, label: "Doctors’ certificates", default: true, off: "The wall of framed certificates leaves the doctors’ pages; the qualifications stay, in words." }
   - label: "Care pages"
     switches:
-      - { key: care.diabetes, label: "Diabetes care", default: true, off: "The page shows the not-found page with a link to its door; its menu link and its label on Home go (the organ stays, without a dot)." }
+      - { key: care.diabetes, label: "Diabetes care", default: true, off: "Its section of its door’s page, its menu link, its label on Home and its row on the doctor’s page go together (the organ stays, without a dot)." }
       - { key: care.heart-and-blood-pressure, label: "Heart health and blood pressure", default: true, off: "As for every care page." }
-      - { key: care.fever-and-infections, label: "Fever and infections", default: true, off: "As for every care page." }
-      - { key: care.older-parents, label: "Care for older parents", default: true, off: "As for every care page." }
       - { key: care.thyroid, label: "Thyroid", default: true, off: "As for every care page." }
+      - { key: care.fever-and-infections, label: "Fever and infections", default: true, off: "As for every care page." }
+      - { key: care.cough-and-breathing, label: "Cough and breathing", default: true, off: "As for every care page." }
+      - { key: care.kidney-and-urine, label: "Kidney and urine problems", default: true, off: "As for every care page." }
+      - { key: care.acidity-and-stomach, label: "Acidity and stomach", default: true, off: "As for every care page." }
+      - { key: care.tiredness, label: "Tiredness", default: true, off: "As for every care page." }
+      - { key: care.older-parents, label: "Care for older parents", default: true, off: "As for every care page." }
       - { key: care.pregnancy, label: "Pregnancy care", default: true, off: "As for every care page." }
       - { key: care.periods, label: "Period problems", default: true, off: "As for every care page." }
       - { key: care.contraception, label: "Contraception and family planning", default: true, off: "As for every care page." }
@@ -54,6 +58,7 @@ groups:
       - { key: care.pcos, label: "PCOS", default: true, off: "As for every care page." }
       - { key: care.trying-for-a-baby, label: "Trying for a baby", default: true, off: "As for every care page." }
       - { key: care.menopause, label: "Menopause and midlife health", default: true, off: "As for every care page." }
+      - { key: numberCheck, label: "Type your number", default: true, off: "The charts stay complete; only the field where a visitor types a number goes." }
   - label: "Services"
     switches:
       - { key: deliveries, label: "Deliveries at the partner hospital", default: true, off: "“Where your baby is born” becomes “Choosing where to deliver”." }

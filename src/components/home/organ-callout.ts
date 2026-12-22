@@ -336,6 +336,18 @@ export function setupCallout(host: CalloutHost): Callout | null {
     }, { once: true });
   });
 
+  /* a link in the card leads to another page ("Read more"): the card is put away as this page is left, so Back finds the
+     page free to scroll, with the focus on the label the card came from */
+  window.addEventListener('pagehide', () => {
+    if (oc.dataset.state !== 'open') return;
+    state('shut');
+    settle();
+    follow(0);
+    card.close();
+    body.replaceChildren();
+    opener?.focus({ preventScroll: true });
+  });
+
   /* ---------- closing: the button, Esc, a click outside, 80 px of scrolling, a change of layout ---------- */
   shut.addEventListener('click', close);
   card.addEventListener('cancel', (e) => { e.preventDefault(); close(); });

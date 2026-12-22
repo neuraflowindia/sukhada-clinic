@@ -3,7 +3,7 @@
    (home/Questions.astro) and a doctor's page (doctor/DoctorQuestions.astro).
    Props:
      ids      the questions, by their id in content/questions, in order; the first one shown stands open
-     ground   the band the section stands on: 'porcelain' (default) or 'sage'
+     ground   the band the section stands on: 'porcelain' (default), 'sage' or 'blush'
      mirror   the living light's sides swapped
    Job: the last doubts before booking, answered in place, and a way to ask the rest.
    Ground: the living light (parts/LivingGround); no margin art and nothing decorative at the
@@ -40,7 +40,7 @@ import LivingGround from './LivingGround.astro';
 interface Props {
   site: SiteState;
   ids: string[];
-  ground?: 'porcelain' | 'sage';
+  ground?: 'porcelain' | 'sage' | 'blush';
   mirror?: boolean;
 }
 const { site, ids, ground = 'porcelain', mirror = false } = Astro.props;

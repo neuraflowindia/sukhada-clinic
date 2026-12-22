@@ -1,0 +1,107 @@
+---
+/* ConditionContents — the list that follows the reader (chunk 08 plan §4.2, §6 timeline C): the nine problems under their
+   three headings, with the one being read on a raised paper face that glides to the next one.
+   Laptops (1,100 px and up): a column at the left that stands still while the three chapters pass; it lies over the
+   three grounds as one sheet of paper and leaves with the last problem.
+   Phones and tablets: one slim bar (48 px) under the top of the screen with the name of the problem being read; a tap
+   opens the nine names under it, a tap on a name goes there. When the site's own bar comes back (scrolling up), it moves
+   down under it.
+   Without scripts: laptops keep the list as plain links; phones have the same links in the page's head.
+   The wrapper around the chapters (templates/Condition.astro, [data-cn-body]) holds it; behaviour: condition-contents.ts. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Chapter } from '../../lib/condition.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+  w: string;
+  chapters: Chapter[];
+}
+const { site, w, chapters } = Astro.props;
+const label = site.t(`${w}.contents.label`);
+const first = chapters[0]?.sections[0];
+---
+<div class="cnc">
+  <nav class="cnc-nav" aria-label={label} data-cnc>
+    <button type="button" class="cnc-bar" aria-expanded="false" aria-controls="cnc-list" data-cnc-bar>
+      <span class="va-sr">{label}: </span><b data-cnc-now>{first && site.t(first.name)}</b><Icon name="chevron-down" />
+    </button>
+    <div class="cnc-list" id="cnc-list" data-cnc-list>
+      <span class="cnc-face" aria-hidden="true" data-cnc-face></span>
+      {chapters.map((c) => (
+        <div class="cnc-group">
+          <p id={`cnc-${c.id}`}>{site.t(`${w}.chapters.${c.id}`)}</p>
+          <ul role="list" aria-labelledby={`cnc-${c.id}`}>
+            {c.sections.map((x) => <li><a href={`#${x.id}`} data-cnc-to={x.id}>{site.t(x.name)}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </nav>
+</div>
+
+<script>
+  import { ready, $$ } from '../../scripts/env';
+  import { setupContents } from './condition-contents';
+  ready(() => $$('[data-cnc]').forEach(setupContents));
+</script>
+
+<style is:global>
+  .cnc-list ul { margin: 0; padding: 0; list-style: none; }
+  .cnc-list p { margin: 0; text-wrap: balance; }
+  .cnc-list a { position: relative; display: flex; align-items: center; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color 160ms var(--ease-out); }
+  .cnc-list a[aria-current] { color: var(--ink); font-weight: 650; }
+  .cnc-face { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transform: translateY(var(--y, 0px)); }
+
+  /* ---------- laptops: one sheet at the left ---------- */
+  @media (min-width: 1100px) {
+    .cnc { position: absolute; z-index: 5; inset: 0 auto 0 max(48px, calc((100% - var(--content)) / 2)); width: var(--cnc-w); padding-block: calc(var(--section-pad) + 4px); pointer-events: none; }
+    .cnc-nav { position: sticky; top: calc(var(--header-h) + 28px); pointer-events: auto; }
+    .cnc-bar { display: none; }
+    .cnc-list { position: relative; isolation: isolate; display: grid; gap: 14px; padding: 18px 10px 12px; border-radius: 24px; background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); }
+    @supports (corner-shape: squircle) { .cnc-list { corner-shape: squircle; border-radius: 40px; } }
+    .cnc-list p { padding-inline: 10px; margin-bottom: 3px; font-size: 1.0625rem; font-weight: 450; line-height: 1.25; color: var(--ink-soft); }
+    .cnc-list a { min-height: 38px; padding: 5px 10px; border-radius: 12px; font-size: var(--fs-small); font-weight: 500; line-height: 1.22; }
+    @media (hover: hover) and (pointer: fine) { .cnc-list a:hover { color: var(--vein); } }
+    .cnc-list a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -2px; }
+    .cnc-face { z-index: -1; left: 6px; right: 6px; height: var(--h, 38px); border-radius: 12px; background: var(--vein-tint); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px color-mix(in srgb, var(--vein) 14%, transparent), 0 1px 2px rgb(13 21 38 / 0.10); }
+    [data-theme="night"] .cnc-face { background: #3A476F; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 1px 2px rgb(0 0 0 / 0.4); }
+    .cnc-nav[data-now] .cnc-face { opacity: 1; }
+    html:not([data-motion="reduce"]) .cnc-nav[data-moves] .cnc-face { transition: transform 220ms var(--ease-out), height 220ms var(--ease-out), opacity 160ms; }
+    :is(.cnc-list p, .cnc-list a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
+  }
+  @media (min-width: 1600px) { .cnc-list { padding: 24px 14px 16px; gap: 20px; } .cnc-list a { min-height: 44px; } }
+  @media (min-width: 1100px) and (max-height: 720px) { .cnc-nav { top: calc(var(--header-h) + 12px); } .cnc-list { gap: 8px; padding-block: 12px 8px; } .cnc-list a { min-height: 34px; padding-block: 3px; } }
+
+  /* ---------- phones and tablets: the slim bar ---------- */
+  @media (max-width: 1099px) {
+    html:not([data-js="on"]) .cnc { display: none; }
+    .cnc { position: absolute; z-index: 18; inset: 0; pointer-events: none; }
+    .cnc-nav { position: sticky; top: 0; pointer-events: auto; transform: translateY(0); }
+    html[data-motion="full"] .cnc-nav { transition: transform 220ms var(--ease-out); }
+    .cnc-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 48px; padding: 0 20px; border: 0; background: var(--paper); color: var(--ink); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 1px 0 var(--divider), 2px 8px 18px -12px rgb(30 43 82 / 0.30); }
+    .cnc-bar b { min-width: 0; font-size: var(--fs-ui); font-weight: 650; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cnc-bar .ico { flex: none; color: var(--vein); transition: rotate 220ms var(--ease-out); }
+    .cnc-bar[aria-expanded="true"] .ico { rotate: 180deg; }
+    .cnc-bar:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+    .cnc-list { position: absolute; left: 0; right: 0; top: 100%; display: grid; gap: 4px; max-height: calc(100svh - 52px - var(--bar-h)); overflow-y: auto; overscroll-behavior: contain; padding: 6px 10px 12px; border-radius: 0 0 24px 24px; background: var(--paper); box-shadow: 0 1px 0 var(--divider), 4px 24px 36px -16px rgb(30 43 82 / 0.42);
+      visibility: hidden; clip-path: inset(0 0 100% 0); }
+    html[data-motion="full"] .cnc-list { transition: clip-path 260ms var(--ease-out), visibility 0s linear 260ms; }
+    .cnc-nav[data-open] .cnc-list { visibility: visible; clip-path: inset(0 -20px -60px -20px); transition-delay: 0s; }
+    .cnc-list p { padding: 6px 12px 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
+    .cnc-list a { min-height: 44px; padding: 5px 12px; border-radius: 14px; font-size: var(--fs-lead); font-weight: 550; line-height: 1.25; color: var(--ink); }
+    .cnc-list a[aria-current] { background: var(--vein-tint); }
+    [data-theme="night"] .cnc-list a[aria-current] { background: #3A476F; }
+    .cnc-list a:active { background: var(--vein-tint); }
+    .cnc-list a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) {
+    /* tucked under the site's bar, so nothing of the page shows between the two */
+    .cnc-nav { top: calc(var(--header-h) - 14px); }
+    .cnc-bar { padding: 8px 48px 0; height: 60px; }
+    .cnc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 36px; }
+  }
+  /* the phone's own bar is back: this one stands under it */
+  @media (max-width: 720px) { html:has(.sf-head[data-phone="back"]) .cnc-nav { transform: translateY(var(--header-h)); } }
+</style>

@@ -1,0 +1,193 @@
+# A condition page (T4, /internal-medicine and later /womens-health), English: every paragraph by id (chunk 08 plan §4).
+# Read with `site.t('condition:general.head.picture')`: one group per door (care.yaml `doors`). A door without a group here has
+# no page yet (the address shows the not-found page).
+# A problem's name, overview, "when to come" and danger line are not here: they are its card's own words
+# (home/en.yaml `body.labels|chips`, content/problems/en.yaml), so a problem is written once (D-085).
+# Every medical line here is sourced in 0006-qa/2026-12-22-chunk-08/sources.md and waits for the doctor's own approval.
+# The limits of the two charts are numbers, not words: src/data/number-bands.ts.
+
+general:
+  meta:
+    title: "Internal medicine and diabetes in {area}, {city} · {physician.full}"
+    description: "Sugar, BP, thyroid, fever, cough and more: what your reading means, when to come and when to go to hospital. {physician.full}, {clinic}, {city}."
+  head:
+    title: "Internal medicine and *diabetes*"
+    fee: "{fee} at the clinic"
+    videoFee: "{fee} by video"
+    # the picture's three links, for screen readers
+    toGauge: "BP gauge: go to BP and heart"
+    toMeter: "Sugar meter: go to Sugar"
+    toThermometer: "Thermometer: go to Fever"
+  contents:
+    # the list's accessible name; the phone bar's button
+    label: "Problems on this page"
+  chapters:
+    number: "A number on your report"
+    week: "It started this week"
+    while: "It has been going on a while"
+  # words every problem uses
+  visit: "At your visit"
+  when: "When to come"
+  chart:
+    # read before the row that a typed number belongs to: "162: Diabetes range."
+    yours: "{number}: {band}."
+    check: "Please check the number."
+    # {call} in a row's words is where its "Call 112" stands
+    treated: "Already on treatment? Your own target may be different: ask {physician}."
+    or: "or"
+    and: "and"
+    # the numbers of a row: "under 70", "70 to 99", "250 or more"
+    under: "under {n}"
+    range: "{a} to {b}"
+    from: "{n} or more"
+  steps:
+    home: "At home"
+    clinic: "Come to the clinic"
+    hospital: "Go to hospital"
+    # the note beside the first problem of the chapter
+    water: "If a doctor has limited your water for your heart or kidneys, keep to that limit."
+  problems:
+    sugar:
+      more: "Most people feel nothing at first, so a report is often the first sign."
+      when: "Very thirsty, passing urine often, or losing weight without trying? Come this week, whatever your number."
+      visit:
+        v1: "BP, feet and kidneys checked, not only sugar."
+        v2: "A food and medicine plan you can follow at home."
+        v3: "The date of your next test."
+      chart:
+        title: "What does your sugar number mean?"
+        field: "Your number"
+        kinds: "Which test is it?"
+        fasting: "Fasting"
+        after: "2 hours after food"
+        hba1c: "HbA1c"
+        low: "Low"
+        inRange: "In range"
+        borderline: "Borderline"
+        diabetes: "Diabetes range"
+        veryHigh: "Very high"
+        lowDo: "If this is now: 3 teaspoons of sugar in water, check again in 15 minutes, then eat. Too drowsy to swallow: nothing by mouth. {call}"
+        inRangeDo: "Test again in a year."
+        borderlineDo: "Come within a month. Food and walking matter most now."
+        diabetesDo: "One report is not the last word. Come this week and bring it."
+        veryHighDo: "With vomiting, drowsiness or fast breathing: {call} Otherwise come today; if we are closed, go to a hospital."
+        adults: "For adults who are not pregnant. Pregnant? Call us with your reading."
+    heart:
+      more: "One high reading is not an illness; a few readings on different days tell the truth."
+      when: "Breathless on walking, swollen feet or an uneven heartbeat? Come this week, whatever your reading."
+      visit:
+        v1: "BP in both arms, and an ECG at the clinic."
+        v2: "Blood tests for cholesterol, sugar and kidneys, sent to the laboratory."
+        v3: "If you need an echo or a treadmill test, {physician} sends you to a heart specialist."
+      chart:
+        title: "What does your BP reading mean?"
+        field: "Your reading"
+        upper: "Upper number"
+        lower: "Lower number"
+        low: "Low"
+        inRange: "In range"
+        raised: "A little high"
+        high: "High"
+        veryHigh: "Very high"
+        lowDo: "Dizzy or faint: lie down and call us now; if we are closed, go to a hospital. Feeling well: tell us at your next visit."
+        inRangeDo: "Measure again in a year."
+        raisedDo: "Less salt, more walking; measure again in a month. If it was 135/85 or more at home, come this week."
+        highDo: "Come this week, with a few readings from home."
+        veryHighDo: "With chest pain, breathlessness, severe headache, confusion, or trouble speaking or seeing: {call} Otherwise sit quietly for five minutes and measure again. Still this high: come today; if we are closed, go to a hospital."
+        adults: "For adults who are not pregnant. Pregnant? 140/90 or more is high: call us the same day. 160/110 or more: go to a hospital."
+      measure:
+        title: "Measuring at home"
+        m1: "Sit quietly for five minutes, your arm resting at heart height."
+        m2: "No tea, coffee, tobacco or exercise in the half hour before."
+        m3: "Take two readings, one minute apart, and write both down."
+        m4: "At home, 135/85 already counts as high."
+    thyroid:
+      visit:
+        v1: "Your neck and your pulse examined."
+        v2: "TSH and T4, sent to the laboratory."
+        v3: "A repeat test about six weeks after a medicine starts or changes."
+      chart:
+        title: "What does your TSH mean?"
+        high: "TSH high"
+        inRange: "TSH in range"
+        low: "TSH low"
+        highMeans: "The gland is usually slow. The body slows down with it."
+        inRangeMeans: "Usually no thyroid trouble."
+        lowMeans: "The gland is usually too fast."
+        range: "Every laboratory prints its own range beside the number. A T4 test confirms what the TSH suggests."
+        pregnant: "Pregnant or trying for a baby? The range is different: call us."
+    fever:
+      more: "By mouth, 100.4 °F or more is a fever; under the arm, 99 °F."
+      visit:
+        v1: "Which fever it is: a blood count, and tests for dengue, malaria or typhoid when they fit."
+      home1: "Rest and drink plenty."
+      home2: "Paracetamol only, as the strip says; many cold medicines already contain it. No ibuprofen or aspirin until dengue is ruled out."
+      home3: "If you take aspirin every day for your heart, do not stop it: call us the same day."
+      clinicMore: "Come today, too, if it reaches 103 °F."
+      hospitalMore: "Fever just gone, but feeling worse, vomiting or bleeding: go now."
+    lungs:
+      visit:
+        v1: "Your chest, and the oxygen in your blood with a clip on the finger."
+        v2: "A chest X-ray, or a sputum test for TB when a cough has lasted two weeks."
+        v3: "How to use an inhaler properly, if you need one."
+      home1: "Rest, warm drinks, and no smoke in the house."
+      home2: "Keep using your inhaler as you were shown."
+      hospitalMore: "Coughing up blood while we are closed: go now."
+    kidneys:
+      visit:
+        v1: "A urine test and a kidney blood test, sent to the laboratory."
+        v2: "An ultrasound when needed."
+      home1: "Drink water through the day, unless a doctor has limited it."
+      home2: "No leftover antibiotics: they may be the wrong ones."
+      home3: "If your kidneys are weak, no ibuprofen or diclofenac."
+      clinicMore: "A high creatinine on your report: come this week."
+      hospitalMore: "Fever with back pain while we are closed: go now."
+    stomach:
+      notes:
+        title: "What often sets it off"
+        n1: "Late, heavy dinners"
+        n2: "Painkillers taken often"
+        n3: "Tobacco and alcohol"
+        n4: "Tea, coffee and chillies"
+      try: "Try smaller meals, and nothing for three hours before bed. Do not stop a prescribed medicine on your own."
+      visit:
+        v1: "Every medicine you take: some of them hurt the stomach."
+        v2: "A test for infection, or a camera test, only when needed."
+    tiredness:
+      notes:
+        title: "What a blood test can show"
+        n1: "Low iron"
+        n2: "A slow thyroid"
+        n3: "High sugar"
+        n4: "Low vitamin B12 or D"
+      visit:
+        v1: "Sleep, mood, food and medicines first."
+        v2: "Then only the tests that fit."
+    olderParent:
+      list:
+        title: "One visit, nine checks"
+        c1: "BP, sitting and standing"
+        c2: "Sugar"
+        c3: "Heart"
+        c4: "Balance"
+        c5: "Memory"
+        c6: "Eyes and ears"
+        c7: "Weight"
+        c8: "Mood and sleep"
+        c9: "Every medicine"
+      visit:
+        v1: "One clear list of medicines, with duplicates removed."
+        v2: "The date of the next check-up."
+      book: "Book for your parent"
+  also:
+    title: "Also *ask us* about"
+    a1: "Headaches"
+    a2: "Body and joint pain"
+    a3: "Allergies"
+    a4: "Skin rashes"
+    a5: "High cholesterol"
+    a6: "Vaccines"
+    a7: "A second look at old reports"
+    a8: "Medicines you may no longer need"
+  # shown only when care.yaml gives the door an `approved` date: the doctor has read and approved every line of the page
+  approved: "Read and approved by {physician.full} on {date}."

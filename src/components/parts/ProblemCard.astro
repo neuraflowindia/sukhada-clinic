@@ -6,6 +6,9 @@
                 the picture stands small in a lit tray beside the name
      standing   the open card of "What Dr. Arjun looks after" on laptops (doctor/DoctorCare.astro): the picture stands
                 large on a pool of light in its doctor's quiet colour, past the card's upper right corner
+   "Read more" ends the overview and leads to the problem's section of its door's page; while that door has no page, or for
+   a problem without a section, it is not there (lib/problems.ts, problemHref). The overview's last word stays with it on
+   one line, so it never stands on a line alone.
    The two doctors' quiet colours come from an ancestor with the class `pc-tint` (Dr. Arjun's sky; data-role
    "gynaecologist" turns it to Dr. Meera's blush).
    Props:
@@ -15,9 +18,12 @@
      uid       the start of the ids inside (`<uid>-h` names the card; one card of a uid may be in the page at a time)
      class     extra classes on the outer element; anything else (data-*, id) goes on it too */
 import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { problem as problemOf, problemHref } from '../../lib/problems.ts';
 import { telHref } from '../../lib/switches.ts';
 import Icon from '../ui/Icon.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import '../../styles/danger.css';
 
 interface Props {
   site: SiteState;
@@ -37,6 +43,8 @@ const lines = ['p1', 'p2', 'p3', 'p4'].filter((p) => site.has(`${key}.${p}`)).ma
 const num = site.practice.emergency.general;
 /* the danger line, split round its number, which stands strong in it */
 const danger = site.has(`${key}.danger`) ? site.t(`${key}.danger`, { emergency: '{emergency}' }).split('{emergency}') : null;
+const [role, id] = problem.split('.') as [Role, string];
+const more = problemHref(site, problemOf(role, id));
 const standing = look === 'standing';
 /* the standing picture's box is 240 px at 1,210 and 350 px at 1,920; a tall picture is narrower than its box */
 const narrow = Math.min(1, pic.w / pic.h);
@@ -65,7 +73,7 @@ const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${M
       <p class="pc-med">{site.t(`${key}.medical`)}</p>
     </div>
   </div>
-  <p class="pc-about">{site.t(`${key}.about`)}</p>
+  <p class="pc-about">{site.t(`${key}.about`)}{more && <>{'\u00A0'}<a class="va-link pc-more" href={more} aria-label={site.t('actions.readMoreAbout', { problem: name })}>{site.t('actions.readMore')}</a></>}</p>
   <div class="pc-probs">
     <p id={`${uid}-p`}>{site.t('home:body.callout.problems')}</p>
     <ul role="list" aria-labelledby={`${uid}-p`}>{lines.map((p) => <li>{p}</li>)}</ul>
@@ -108,32 +116,23 @@ const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${M
   .pc-med:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-family: var(--font-text); line-height: 1.5; }
 
   .pc-about { margin: 0; font-size: var(--fs-body); line-height: 1.42; color: var(--ink); text-wrap: pretty; }
-  .pc-probs, .pc-when, .pc-danger { margin: 0; font-size: var(--fs-ui); line-height: 1.38; color: var(--ink-soft); }
+  .pc-more { position: relative; font-weight: 600; white-space: nowrap; }
+  .pc-more:lang(hi):not(:lang(hi-Latn)) { line-height: inherit; }
+  .pc-probs, .pc-when { margin: 0; font-size: var(--fs-ui); line-height: 1.38; color: var(--ink-soft); }
   .pc-probs p { margin: 0 0 3px; font-weight: var(--wght-text-strong); color: var(--ink); }
   .pc-probs ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 16px; margin: 0; padding: 0; list-style: none; }
   .pc-probs li { position: relative; padding-left: 13px; text-wrap: pretty; }
   .pc-probs li::before { content: ''; position: absolute; left: 0; top: 0.58em; width: 5px; height: 5px; border-radius: 50%; background: var(--vein); opacity: 0.75; }
-  .pc-when, .pc-danger { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }
-  .pc-when > span, .pc-danger > span { text-wrap: pretty; }
-  .pc-when > .ico, .pc-danger > .ico { margin-top: 0.14em; }
+  .pc-when { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }
+  .pc-when > span { text-wrap: pretty; }
+  .pc-when > .ico { margin-top: 0.14em; }
   .pc-when > .ico { color: var(--vein); }
-  .pc-danger { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 10px 10px 10px 12px; border-radius: 14px; background: var(--artery-tint); color: var(--artery-text); font-weight: 500; }
-  @supports (corner-shape: squircle) { .pc-danger { corner-shape: squircle; border-radius: 24px; } }
-  .pc-danger b { font-weight: 750; font-variant-numeric: tabular-nums lining-nums; }
-  .pc-danger > .ico { align-self: start; }
-  /* the one thing to do now, clearly another button than Book */
-  .pc-call { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 4px 15px 5px 12px; border-radius: var(--r-pill); white-space: nowrap; text-decoration: none;
-    font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: #fff; background: linear-gradient(180deg, #A8333B 0%, #8A242B 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 1px rgb(80 14 18 / 0.35), 0 5px 9px -4px rgb(80 14 18 / 0.45); transition: transform 160ms var(--ease-out); }
-  .pc-call::after { content: ''; position: absolute; inset: -4px; }
-  [data-theme="night"] .pc-call { color: #2A0B0E; background: linear-gradient(180deg, #F0B0A4 0%, #DE8F83 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 1px rgb(0 0 0 / 0.5); }
-  @media (hover: hover) and (pointer: fine) { .pc-call:hover { transform: translateY(-1px); } }
-  .pc-call:active { transform: scale(0.97); transition-duration: 90ms; }
-  @media (max-width: 1099px) { .pc-call { min-height: 44px; } }
-  :is(.pc-about, .pc-probs, .pc-when, .pc-danger):lang(hi):not(:lang(hi-Latn)) { line-height: 1.52; }
+  @media (max-width: 1099px) { .pc-more::after { content: ''; position: absolute; inset: -14px -8px; } }
+  :is(.pc-about, .pc-probs, .pc-when):lang(hi):not(:lang(hi-Latn)) { line-height: 1.52; }
 
   @media (min-width: 1100px) {
     .pc-about { font-size: var(--fs-ui); }
-    .pc-probs, .pc-when, .pc-danger { font-size: var(--fs-small); }
+    .pc-probs, .pc-when, .pc .pc-danger { font-size: var(--fs-small); }
   }
   /* very low windows: no picture, smaller gaps */
   @media (min-width: 1100px) and (max-height: 699px) {

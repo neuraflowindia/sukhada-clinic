@@ -43,7 +43,7 @@ physician:
     p3: "Stomach pain"
     p4: "Nausea or vomiting"
     p5: "Constipation or loose motions"
-    when: "Come if it keeps coming back; come this week if you are losing weight."
+    when: "Come if it keeps coming back; this week if you lose weight or food sticks in your throat."
     danger: "Chest pain or pressure with sweating or breathlessness, vomiting blood, black stools or sudden severe pain: call {emergency} now."
   sugar:
     medical: "Diabetes mellitus"
@@ -64,7 +64,7 @@ physician:
     p4: "Blood in the urine"
     p5: "Swollen feet"
     when: "Come this week; come today with fever, back pain or blood in the urine."
-    danger: "No urine all day, or confusion or unusual sleepiness: go to hospital now, or call {emergency}."
+    danger: "Cannot pass urine, or hardly any all day; confusion or unusual sleepiness: go to hospital now, or call {emergency}."
   fever:
     medical: "Acute febrile illness"
     about: "Fever usually means the body is fighting an infection. The doctor finds out which one, such as dengue, malaria or typhoid."
@@ -81,7 +81,7 @@ physician:
     p2: "Weakness in the body"
     p3: "Poor sleep"
     p4: "Dizzy spells"
-    when: "Come this week, with any recent blood reports."
+    when: "Come this week, with any recent blood reports; today if you feel faint or breathless."
   olderParent:
     medical: "Care of older adults"
     about: "The doctor checks BP, sugar, balance, memory and every medicine they take, so that small problems are noticed early."
@@ -90,7 +90,7 @@ physician:
     p3: "Poor memory"
     p4: "Weakness or weight loss"
     when: "Bring every medicine they take, and sit in with them if you like."
-    danger: "Sudden weakness of the face or arm, slurred speech, or a fall with a head injury: call {emergency} now."
+    danger: "Sudden confusion, weakness of the face or arm, slurred speech, or a fall with a head injury: call {emergency} now."
 
 gynaecologist:
   periods:

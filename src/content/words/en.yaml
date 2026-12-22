@@ -38,6 +38,9 @@ actions:
   callToBookWith: "Call to book with {doctor}"
   whatsappToBookWith: "WhatsApp to book with {doctor}"
   aboutDoctor: "About {doctor}"
+  # the end of a problem card’s first paragraph; the second is what a screen reader says
+  readMore: "Read more"
+  readMoreAbout: "Read more about {problem}"
   directions: "Directions"
   orCall: "or call {phone}"
   continue: "Continue"

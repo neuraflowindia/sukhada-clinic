@@ -1,8 +1,9 @@
 /* problems.ts — each doctor's problems, in one place: read by Home's body band (HeroBody.astro, which adds where each
-   one sits on the figure) and by a doctor's page ("What Dr. Arjun looks after", DoctorCare.astro). The words of a
-   problem's card are in content/problems/<lang>.yaml under "<role>.<key>"; its everyday name is Home's. */
+   one sits on the figure), by a doctor's page ("What Dr. Arjun looks after", DoctorCare.astro) and by the condition
+   page (condition.ts). The words of a problem's card are in content/problems/<lang>.yaml under "<role>.<key>"; its
+   everyday name is Home's; its address is problemHref(). */
 import type { SiteState } from './site-state.ts';
-import type { CarePage, Role } from './types.ts';
+import { DOOR_OF_ROLE, type CarePage, type DoorId, type Lang, type Role } from './types.ts';
 import { careVisible } from './content.ts';
 
 export interface Problem {
@@ -25,10 +26,10 @@ export const PROBLEMS: Record<Role, Problem[]> = {
     ['heart', 'labels', 'heart-and-blood-pressure'],
     ['thyroid', 'labels', 'thyroid'],
     ['fever', 'chips', 'fever-and-infections'],
-    ['lungs', 'labels', null],
-    ['stomach', 'labels', null],
-    ['kidneys', 'labels', null],
-    ['tiredness', 'chips', null],
+    ['lungs', 'labels', 'cough-and-breathing'],
+    ['kidneys', 'labels', 'kidney-and-urine'],
+    ['stomach', 'labels', 'acidity-and-stomach'],
+    ['tiredness', 'chips', 'tiredness'],
     ['olderParent', 'chips', 'older-parents'],
   ]),
   gynaecologist: of('gynaecologist', [
@@ -60,4 +61,16 @@ export function problemsOf(site: SiteState, role: Role): Problem[] {
     const page = carePageOf(site, p);
     return !page || careVisible(site, page);
   });
+}
+
+/** A door has a page once that page's words are written (content/pages/condition/<lang>.yaml, one group per door). */
+export function doorHasPage(site: SiteState, door: DoorId): boolean {
+  return site.has(`condition:${door}.meta.title`);
+}
+
+/** The address of the problem's section on its door's page, or null: no page yet, no section of its own, or switched off. */
+export function problemHref(site: SiteState, p: Problem, lang: Lang = site.lang): string | null {
+  const page = carePageOf(site, p);
+  if (!page || !careVisible(site, page) || !doorHasPage(site, DOOR_OF_ROLE[p.role])) return null;
+  return site.routes.path(`care:${page.id}`, lang);
 }

@@ -9,7 +9,7 @@ chips:
   fever:
     label: "Bukhaar"
     when: "Agar bukhaar ek din se zyada se hai, toh aaj hi aayein."
-    dangerLine: "Turant hospital jaayein agar khoon beh raha ho, gardan akad gayi ho, daura pada ho, dimaag mein uljhan ho ya pet mein tez dard ho."
+    dangerLine: "Turant hospital jaayein agar khoon beh raha ho, gardan akad gayi ho, daura pada ho, behki-behki baatein hon ya pet mein tez dard ho."
   sugar:
     label: "Sugar (diabetes)"
     when: "Is hafte aayein, aur latest sugar report ho toh saath laayein. Har visit par lagaataar dekhbhaal."

@@ -1,0 +1,84 @@
+---
+/* T4 A condition page (/internal-medicine; chunk 08 plan): one page for everything a doctor looks after, one door at a time.
+   The head; then three chapters in the order families meet a problem (a number on a report, this week, a while), each on its own
+   ground, with the list of problems standing beside all three (ConditionContents); then "We also see", questions and
+   "See Dr. Arjun". What stands in which chapter: lib/condition.ts. Words: content/pages/condition, one group per door; a door
+   without words has no page (lib/open-page.ts).
+   A Seam goes between every two grounds, in the colour of the one that follows; no two neighbours share a shape. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Seam from '../components/parts/Seam.astro';
+import LivingGround from '../components/parts/LivingGround.astro';
+import QuestionsSection from '../components/parts/QuestionsSection.astro';
+import ConditionHead from '../components/condition/ConditionHead.astro';
+import ConditionContents from '../components/condition/ConditionContents.astro';
+import ConditionProblem from '../components/condition/ConditionProblem.astro';
+import AlsoSee from '../components/condition/AlsoSee.astro';
+import DoctorNext from '../components/doctor/DoctorNext.astro';
+import { chaptersOf, roleOfDoor, type ChapterId } from '../lib/condition.ts';
+import Icon from '../components/ui/Icon.astro';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+import type { DoorId } from '../lib/types.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const door = (site.route.kind === 'page' ? site.route.page.split(':')[1] : 'general') as DoorId;
+const role = roleOfDoor(door);
+const w = `condition:${door}`;
+const chapters = chaptersOf(site, door);
+const LOOK: Record<ChapterId, { ground: 'sky' | 'porcelain' | 'sage'; shape: 'arc' | 'sweep' | 'sweep-left' | 'dip' | 'slide'; lift?: boolean; mirror?: boolean }> = {
+  number: { ground: 'sky', shape: 'sweep', lift: true },
+  week: { ground: 'porcelain', shape: 'dip', mirror: true },
+  while: { ground: 'sage', shape: 'sweep-left', lift: true },
+};
+const QUESTIONS: Partial<Record<DoorId, string[]>> = { general: ['fasting', 'tests', 'cost', 'bring', 'video', 'home-visit', 'walk-in'] };
+const approved = site.care.doors.find((d) => d.id === door)?.approved;
+const approvedOn = approved && new Intl.DateTimeFormat(site.lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${approved}T00:00:00Z`));
+const last = chapters[chapters.length - 1];
+const title = site.t(`${w}.meta.title`);
+const description = site.t(`${w}.meta.description`);
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })}>
+  <ConditionHead site={site} role={role} w={w} chapters={chapters} />
+  <div class="cn-body" data-cn-body>
+    <ConditionContents site={site} w={w} chapters={chapters} />
+    {chapters.map((c) => (
+      <>
+        <Seam to={LOOK[c.id].ground} shape={LOOK[c.id].shape} lift={LOOK[c.id].lift} />
+        <section class={`va-section va-band band--${LOOK[c.id].ground} cn-chapter`} aria-labelledby={`cn-${c.id}`}>
+          <LivingGround site={site} mirror={LOOK[c.id].mirror} />
+          <div class="cn-col">
+            <h2 class="t-h1 cn-title" id={`cn-${c.id}`} data-reveal="head">{site.t(`${w}.chapters.${c.id}`)}</h2>
+            {c.sections.map((s, i) => <ConditionProblem site={site} section={s} w={w} first={i === 0} />)}
+            {approvedOn && c === last && <p class="cn-approved"><Icon name="check" size="sm" />{site.t(`${w}.approved`, { date: approvedOn })}</p>}
+          </div>
+        </section>
+      </>
+    ))}
+  </div>
+  <Seam to="deep" shape="arc" lift />
+  <AlsoSee site={site} role={role} w={w} />
+  <Seam to="blush" shape="slide" />
+  <QuestionsSection site={site} ids={QUESTIONS[door] ?? []} ground="blush" />
+  <Seam to="sky" shape="sweep-left" lift />
+  <DoctorNext site={site} role={role} w={`doctor:${role}`} who />
+  <ClockData site={site} />
+</SiteFrame>
+
+<style is:global>
+  .cn-body { --cnc-w: 0px; --cn-gap: 0px; position: relative; }
+  .cn-chapter { overflow: clip; }
+  .cn-col { position: relative; width: min(100% - 40px, var(--content)); margin-inline: auto; }
+  .cn-approved { display: flex; align-items: center; gap: 10px; margin: 40px 0 0; font-size: var(--fs-ui); line-height: 1.4; color: var(--ink-soft); }
+  .cn-title { margin: 0; text-wrap: balance; }
+  @media (max-width: 389px) { .cn-col { width: min(100% - 32px, var(--content)); } }
+  @media (max-width: 720px) { .cn-title { font-size: calc(var(--fs-h1) * 1.2); } .cn-body .cn-chapter { padding-top: calc(var(--section-pad) + 8px); } }
+  @media (min-width: 721px) { .cn-col { width: min(100% - 96px, var(--content)); } }
+  @media (min-width: 1100px) {
+    .cn-body { --cnc-w: clamp(204px, calc(204px + (100vw - 1210px) * 0.08), 260px); --cn-gap: clamp(36px, calc(36px + (100vw - 1210px) * 0.06), 80px); }
+    .cn-col { padding-left: calc(var(--cnc-w) + var(--cn-gap)); }
+  }
+</style>

@@ -1,0 +1,304 @@
+---
+/* NumberChart — "What does your number mean?" (chunk 08 plan §4.4, §6 timeline N, D-083). It reads as a printed chart
+   does: every row, what it means and how soon to come, is always on the page, with or without scripts. Typing a number
+   only finds the reader's own row: the instrument shows the number, the row rises, and a bead stands at its place on the
+   coloured scale down the left edge. Never a diagnosis; nothing typed is kept or sent.
+
+     chart="sugar"   three tests, each with its own limits. The three column heads are the choice (a radio group); nothing
+                     is chosen for the reader, because a wrong guess would give a wrong answer.
+     chart="bp"      two numbers; the worse of the two decides the row.
+     chart="tsh"     three rows in words: a laboratory prints its own range, so the reader copies high, in range or low
+                     from the report. No field.
+
+   Limits: src/data/number-bands.ts, the one place they are written. Behaviour: number-chart.ts.
+   Switch `numberCheck` off → no field and nothing to choose; the chart stays complete.
+   Once typed, the answer says which test, which row and what to do. On phones, where the row is below the screen, it does so
+   in full under the number, with "Call 112" where the row has one; on laptops the raised row stands beside it, so only
+   the row's name is shown (screen readers hear all of it everywhere).
+   "Call 112" in a printed row is a plain red link; it is a full button only in the reader's own row.
+   Laptops: the instrument stands on the ground at the left with the two notes under it, the chart on paper at the right. Phones: the instrument beside
+   its field, then the chart; a row's limits stand under the three heads, which stay in view while the rows pass. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { telHref } from '../../lib/switches.ts';
+import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, SUGAR_KINDS, type Range } from '../../data/number-bands.ts';
+import Icon from '../ui/Icon.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  site: SiteState;
+  chart: 'sugar' | 'bp' | 'tsh';
+  /** the page's words: "condition:general" */
+  w: string;
+  /** the instrument's key in the plate registry */
+  picture: string;
+}
+const { site, chart, w, picture } = Astro.props;
+const t = (key: string, vars?: Record<string, string>) => site.t(`${w}.${key}`, vars);
+const own = `problems.${{ sugar: 'sugar', bp: 'heart', tsh: 'thyroid' }[chart]}.chart`;
+const typed = chart !== 'tsh' && !!site.switches.numberCheck;
+const pic = pictureSet('plates', picture);
+const num = site.practice.emergency.general;
+const uid = `nc-${chart}`;
+
+/** a row's numbers in words: "under 70", "70 to 99", "250 or more" */
+const words = ([from, below]: Range, step: number, unit = '') => {
+  const say = (n: number) => `${step < 1 ? n.toFixed(1) : n}`;
+  if (from === null) return t('chart.under', { n: `${say(below!)}${unit}` });
+  if (below === null) return t('chart.from', { n: `${say(from)}${unit}` });
+  return t('chart.range', { a: say(from), b: `${say(Math.round((below - step) * 10) / 10)}${unit}` });
+};
+/** the coloured scale: how far a row is from "in range" (also said in words by its name) */
+const TONE: Record<string, string> = { low: 'low', inRange: 'ok', borderline: 'near', raised: 'near', diabetes: 'high', high: 'high', veryHigh: 'top' };
+/* where "Call 112" stands in a row's words */
+const CALL = '{call}';
+const call = site.t('actions.callEmergency', { emergency: num });
+const stop = site.lang === 'hi' ? '।' : '.';
+
+const rows = chart === 'sugar'
+  ? SUGAR_BANDS.map((band) => ({ band, tone: TONE[band], name: t(`${own}.${band}`), does: t(`${own}.${band}Do`, { call: CALL }), cells: SUGAR_KINDS.map((k) => { const r = SUGAR[band][k]; return { col: k as string, text: r ? words(r, k === 'hba1c' ? 0.1 : 1, k === 'hba1c' ? '%' : '') : '' }; }) }))
+  : chart === 'bp'
+    ? BP_BANDS.map((band) => { const r = BP[band]; return { band, tone: TONE[band], name: t(`${own}.${band}`), does: t(`${own}.${band}Do`, { call: CALL }), cells: [{ col: 'upper', text: words(r.upper, 1) }, { col: 'join', text: r.join ? t(`chart.${r.join}`) : '' }, { col: 'lower', text: r.lower ? words(r.lower, 1) : '' }] }; })
+    : (['low', 'inRange', 'high'] as const).map((band) => ({ band, tone: { low: 'low', inRange: 'ok', high: 'high' }[band], name: t(`${own}.${band}`), does: t(`${own}.${band}Means`), cells: [] }));
+const heads = chart === 'sugar'
+  ? SUGAR_KINDS.map((k) => ({ col: k as string, text: t(`${own}.${k}`), unit: k === 'hba1c' ? '%' : 'mg/dL' }))
+  : chart === 'bp' ? [{ col: 'upper', text: t(`${own}.upper`), unit: '' }, { col: 'join', text: '', unit: '' }, { col: 'lower', text: t(`${own}.lower`), unit: '' }] : [];
+/* what the script needs besides the limits: the rows' names and advice, the tests' names and the two messages */
+const say = typed ? { names: Object.fromEntries(rows.map((r) => [r.band, r.name])), does: Object.fromEntries(rows.map((r) => [r.band, r.does.replace(CALL, `${call}${stop}`)])), calls: rows.filter((r) => r.does.includes(CALL)).map((r) => r.band), tests: chart === 'sugar' ? Object.fromEntries(SUGAR_KINDS.map((k) => [k, t(`${own}.${k}`)])) : {}, yours: t('chart.yours', { number: '{number}', band: '{band}' }), check: t('chart.check'), kinds: chart === 'sugar' ? t(`${own}.kinds`) : '' } : null;
+const notes = chart === 'tsh' ? [t(`${own}.range`), t(`${own}.pregnant`)] : [t(`${own}.adults`), t('chart.treated')];
+/* the blank screen's place on the instrument, in parts of the picture */
+const SCREEN: Record<string, [number, number, number, number]> = { 'sugar-meter': [55 / 802, 310 / 820, 500 / 802, 231 / 820], 'bp-monitor': [113 / 789, 113 / 820, 346 / 789, 415 / 820] };
+const screen = SCREEN[picture]?.map((n) => `${Math.round(n * 10000) / 100}%`);
+const sizes = '(max-width: 720px) 150px, 300px';
+---
+<div class={`nc nc--${chart}`} data-nc={typed ? chart : undefined} data-say={say ? JSON.stringify(say) : undefined} data-enter="nc" role="group" aria-labelledby={`${uid}-t`}>
+  <div class="nc-side">
+    <div class="nc-thing" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
+        <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+      </picture>
+      {screen && (
+        <span class="nc-screen" lang="en" style={`left:${screen[0]};top:${screen[1]};width:${screen[2]};height:${screen[3]}`} data-nc-screen>
+          {(chart === 'bp' ? ['upper', 'lower'] : ['sugar']).map((k) => <b data-nc-figure={k} data-ghost="888"></b>)}
+        </span>
+      )}
+    </div>
+    {typed && (
+      <form class="nc-form" data-nc-form novalidate autocomplete="off">
+        {chart === 'sugar' ? (
+          <div class="nc-one">
+            <label for={`${uid}-n`}>{t(`${own}.field`)}</label>
+            <span class="nc-field"><input id={`${uid}-n`} type="text" inputmode="decimal" maxlength="5" enterkeyhint="done" data-nc-in="sugar" aria-describedby={`${uid}-out`} /><i data-nc-unit>mg/dL</i></span>
+          </div>
+        ) : (
+          <fieldset class="nc-two">
+            <legend>{t(`${own}.field`)}</legend>
+            {(['upper', 'lower'] as const).map((k) => (
+              <div><label for={`${uid}-${k}`}>{t(`${own}.${k}`)}</label><span class="nc-field"><input id={`${uid}-${k}`} type="text" inputmode="numeric" maxlength="3" enterkeyhint={k === 'upper' ? 'next' : 'done'} data-nc-in={k} aria-describedby={`${uid}-out`} /></span></div>
+            ))}
+          </fieldset>
+        )}
+        <div class="nc-answer" data-nc-answer>
+          <p class="nc-out" id={`${uid}-out`} role="status" data-nc-out></p>
+          <a class="pc-call nc-answer-call" href={telHref(site, num)} hidden data-nc-call><Icon name="phone" size="sm" />{call}</a>
+        </div>
+      </form>
+    )}
+  </div>
+
+  <div class="nc-chart">
+    <h4 class="nc-title" id={`${uid}-t`}>{t(`${own}.title`)}</h4>
+    <div class="nc-paper" data-nc-paper>
+      <span class="nc-face" aria-hidden="true" data-nc-face></span>
+      {chart === 'sugar' && (
+        <div class="nc-heads" role={typed ? 'radiogroup' : undefined} aria-label={typed ? t(`${own}.kinds`) : undefined} data-nc-heads>
+          {heads.map((h) => typed
+            ? <label class="nc-head" data-col={h.col}><input type="radio" name={`${uid}-kind`} value={h.col} /><span>{h.text}</span><small>{h.unit}</small></label>
+            : <span class="nc-head" data-col={h.col} aria-hidden="true"><span>{h.text}</span><small>{h.unit}</small></span>)}
+        </div>
+      )}
+      {chart === 'bp' && <div class="nc-heads" aria-hidden="true">{heads.map((h) => <span class="nc-head" data-col={h.col}><span>{h.text}</span></span>)}</div>}
+      <table role="table" aria-labelledby={`${uid}-t`}>
+        <thead class="va-sr"><tr role="row"><td></td>{heads.map((h) => (h.col === 'join' ? <td></td> : <th role="columnheader" scope="col">{h.text} {h.unit}</th>))}<td></td></tr></thead>
+        <tbody role="rowgroup">
+          {rows.map((r) => (
+            <tr role="row" class="nc-row" data-band={r.band} data-tone={r.tone}>
+              <th role="rowheader" scope="row" class="nc-name">{r.name}</th>
+              {r.cells.map((c) => <td role="cell" class={`nc-num nc-num--${c.col}`} data-col={c.col}>{c.text}</td>)}
+              <td role="cell" class="nc-do">{r.does.split(CALL).map((part, i) => <>{i > 0 && <a class="pc-call nc-call" href={telHref(site, num)}><Icon name="phone" size="sm" />{call}</a>}{i > 0 && <i class="nc-stop">{stop}</i>}{part}</>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <span class="nc-bead" aria-hidden="true" data-nc-bead></span>
+    </div>
+  </div>
+  <div class="nc-notes">{notes.map((n) => <p>{n}</p>)}</div>
+</div>
+
+<script>
+  import { ready, $$ } from '../../scripts/env';
+  import { setupNumberChart } from './number-chart';
+  ready(() => $$('[data-nc]').forEach(setupNumberChart));
+</script>
+
+<style is:global>
+  .nc { --nc-low: #8FA9DD; --nc-ok: #6FA383; --nc-near: #E0B44E; --nc-high: #DB8C60; --nc-top: #C2454A;
+    --nc-pad: 16px; --nc-cols: repeat(3, minmax(0, 1fr)); display: grid; gap: 20px; }
+  [data-theme="night"] .nc { --nc-top: #D9686A; }
+  .nc--bp { --nc-cols: minmax(0, 1fr) 36px minmax(0, 1fr); }
+  .nc-row[data-tone="low"] { --tone: var(--nc-low); } .nc-row[data-tone="ok"] { --tone: var(--nc-ok); } .nc-row[data-tone="near"] { --tone: var(--nc-near); }
+  .nc-row[data-tone="high"] { --tone: var(--nc-high); } .nc-row[data-tone="top"] { --tone: var(--nc-top); }
+
+  /* ---------- the instrument and its field ---------- */
+  .nc-side { display: grid; gap: 18px; min-width: 0; align-content: start; }
+  .nc-thing { position: relative; container-type: inline-size; }
+  .nc-thing img { display: block; width: 100%; height: auto; filter: var(--plate-filter) drop-shadow(2px 9px 9px rgb(30 43 82 / 0.24)) drop-shadow(6px 26px 26px rgb(30 43 82 / 0.16)); }
+  .nc-screen { position: absolute; display: grid; align-content: space-evenly; justify-items: end; padding: 3% 9%; }
+  .nc-screen b { position: relative; display: block; min-width: 1.75em; text-align: right; font-family: var(--font-text); font-weight: 550; line-height: 1; font-variant-numeric: lining-nums tabular-nums; color: #EAF4F6; text-shadow: 0 0 0.45em rgb(180 226 236 / 0.5); }
+  /* the unlit segments of a real display, and the figure over them */
+  .nc-screen b::before { content: attr(data-ghost); position: absolute; right: 0; top: 0; color: rgb(214 232 238 / 0.09); text-shadow: none; }
+  .nc-screen b:empty::after { content: '0'; visibility: hidden; }
+  .nc-screen b:not(:empty)::before { content: none; }
+  .nc--sugar .nc-screen b { font-size: 25cqw; } .nc--bp .nc-screen { padding-right: 14%; } .nc--bp .nc-screen b { font-size: 19cqw; }
+  .nc-form { display: grid; gap: 10px; margin: 0; }
+  .nc-form label, .nc-form legend { font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; color: var(--ink); }
+  .nc-one { display: grid; gap: 6px; }
+  .nc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .nc-two legend { padding: 0; margin-bottom: 6px; }
+  .nc-two label { display: block; margin-bottom: 4px; font-size: var(--fs-small); font-weight: 500; color: var(--ink-soft); }
+  .nc-field { position: relative; display: block; }
+  .nc-field input { width: 100%; height: 56px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 16px; background: var(--paper); color: var(--ink); font: 600 calc(var(--fs-input) * 1.24) / 1 var(--font-text); font-variant-numeric: lining-nums tabular-nums;
+    box-shadow: inset 0 2px 4px rgb(13 21 38 / 0.06); transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+  .nc-field input:focus { outline: none; border-color: var(--vein); box-shadow: 0 0 0 4px var(--focus-halo); }
+  .nc-field i { position: absolute; right: 16px; top: 50%; translate: 0 -50%; font-style: normal; font-size: var(--fs-small); color: var(--ink-soft); pointer-events: none; }
+  .nc-out { margin: 0; min-height: 1.35em; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+  .nc-out b { font-weight: 650; }
+  .nc-answer-call { justify-self: start; margin-top: 10px; }
+  .nc .nc-answer-call[hidden] { display: none; }
+  .nc-out[data-state="check"] b { color: var(--artery-text); }
+
+  /* ---------- the chart ---------- */
+  .nc .nc-title { margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); text-wrap: balance; }
+  .nc-chart { min-width: 0; }
+  .nc-paper { position: relative; isolation: isolate; border-radius: var(--r-lg); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); color: var(--ink); }
+  @supports (corner-shape: squircle) { .nc-paper { corner-shape: squircle; border-radius: 42px; } }
+  .nc-heads { display: grid; grid-template-columns: var(--nc-cols); gap: 8px; padding: var(--nc-pad) var(--nc-pad) 6px calc(var(--nc-pad) + 22px); }
+  .nc-head { position: relative; display: grid; align-content: center; justify-items: center; gap: 1px; min-height: 44px; text-align: center; font-size: var(--fs-small); font-weight: 600; line-height: 1.2; color: var(--ink); }
+  .nc-head span { text-wrap: balance; }
+  .nc-head small { font-size: max(15px, var(--fs-float)); font-weight: 500; color: var(--ink-soft); }
+  /* a head that can be chosen */
+  label.nc-head { min-height: 56px; padding: 6px 6px 7px; border-radius: 14px; cursor: pointer; background: linear-gradient(180deg, #FFFFFF, #F1F4FA); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--line-strong) 62%, transparent), 0 1px 2px rgb(13 21 38 / 0.08); -webkit-tap-highlight-color: transparent;
+    transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), scale 140ms var(--ease-out), color 160ms; }
+  [data-theme="night"] label.nc-head { background: linear-gradient(180deg, #2E395B, #263050); }
+  label.nc-head input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  label.nc-head:active { scale: 0.97; }
+  @media (hover: hover) and (pointer: fine) { label.nc-head:hover { box-shadow: inset 0 0 0 1.5px var(--vein-mid), 0 2px 6px rgb(30 43 82 / 0.14); } }
+  label.nc-head:has(input:checked) { color: var(--on-vein); background: var(--btn-face); box-shadow: var(--btn-bevel), var(--sh-btn); }
+  label.nc-head:has(input:checked) small { color: inherit; opacity: 0.86; }
+  label.nc-head:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  /* a number is in, the test is not chosen yet: the three heads ask */
+  @keyframes nc-ask { 0%, 100% { /* line-ok: asks for a choice */ box-shadow: inset 0 0 0 2px var(--vein), 0 0 0 0 var(--focus-halo); } 50% { /* line-ok: the same */ box-shadow: inset 0 0 0 2px var(--vein), 0 0 0 6px var(--focus-halo); } }
+  .nc[data-ask] label.nc-head { /* line-ok: asks for a choice */ box-shadow: inset 0 0 0 2px var(--vein); }
+  html[data-motion="full"] .nc[data-ask] label.nc-head { animation: nc-ask 900ms var(--ease-inout) 2; }
+
+  .nc table { display: block; width: 100%; border-collapse: collapse; }
+  .nc tbody { display: block; padding: 4px 0 10px; }
+  .nc-row { position: relative; scroll-margin-block: 124px 84px; display: grid; grid-template-columns: var(--nc-cols); column-gap: 8px; padding: 10px var(--nc-pad) 11px calc(var(--nc-pad) + 22px); }
+  .nc-row + .nc-row::after { content: ''; position: absolute; left: calc(var(--nc-pad) + 22px); right: var(--nc-pad); top: 0; height: 1px; background: var(--divider); transition: opacity 160ms; }
+  /* the scale down the left edge */
+  .nc-row::before { content: ''; position: absolute; left: var(--nc-pad); top: 0; bottom: 0; width: 8px; background: var(--tone); }
+  .nc-row:first-child::before { top: 8px; border-radius: 8px 8px 0 0; } .nc-row:last-child::before { bottom: 8px; border-radius: 0 0 8px 8px; }
+  .nc-name { grid-column: 1 / -1; text-align: start; font-size: var(--fs-body); font-weight: 650; line-height: 1.25; padding: 0; }
+  .nc td { padding: 0; }
+  .nc-num { font-size: var(--fs-small); font-weight: 550; line-height: 1.3; text-align: center; font-variant-numeric: lining-nums tabular-nums; margin-block: 3px 4px; border-radius: 8px; transition: background-color 160ms var(--ease-out), color 160ms; }
+  .nc-num--join { color: var(--ink-soft); font-weight: 450; }
+  .nc-do { grid-column: 1 / -1; font-size: var(--fs-ui); font-weight: 420; line-height: 1.42; color: var(--ink-soft); text-wrap: pretty; }
+  .nc .nc-call { gap: 5px; min-height: 0; padding: 0; font-size: inherit; border-radius: 6px; color: var(--artery-text); background: none; box-shadow: none; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  [data-theme="night"] .nc .nc-call { color: var(--artery-text); background: none; box-shadow: none; }
+  .nc .nc-call::after { inset: -10px -6px; }
+  .nc-stop { font-style: normal; } .nc-row[data-on] .nc-stop { display: none; }
+  .nc .nc-call .ico { width: 1em; height: 1em; }
+  .nc .nc-row[data-on] .nc-call { gap: 7px; min-height: 34px; padding: 3px 13px 4px 10px; margin: 2px 0; border-radius: var(--r-pill); font-size: var(--fs-small); vertical-align: middle; text-decoration: none; color: #fff; background: linear-gradient(180deg, #A8333B 0%, #8A242B 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 1px rgb(80 14 18 / 0.35), 0 5px 9px -4px rgb(80 14 18 / 0.45); }
+  [data-theme="night"] .nc .nc-row[data-on] .nc-call { color: #2A0B0E; background: linear-gradient(180deg, #F0B0A4 0%, #DE8F83 100%); }
+  .nc-notes { display: grid; gap: 6px; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); }
+  .nc-notes p { margin: 0; text-wrap: pretty; }
+  .nc :is(.nc-name, .nc-num, .nc-do, .nc-head, .nc-title, .nc-out, .nc-form label, .nc-form legend, .nc-notes):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+
+  /* the chosen test's column, and the reader's own row */
+  .nc[data-kind="fasting"] [data-col="fasting"].nc-num, .nc[data-kind="after"] [data-col="after"].nc-num, .nc[data-kind="hba1c"] [data-col="hba1c"].nc-num { background-color: var(--vein-tint); font-weight: 700; }
+  [data-theme="night"] .nc[data-kind] .nc-num { --vein-tint: #3A476F; }
+  .nc-face { position: absolute; z-index: -1; left: calc(var(--nc-pad) + 4px); right: -6px; top: 0; height: var(--h, 60px); border-radius: 18px; opacity: 0; transform: translateY(var(--y, 0px)); pointer-events: none;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--face-tone, var(--nc-ok)) 26%, var(--paper)), color-mix(in srgb, var(--face-tone, var(--nc-ok)) 10%, var(--paper)) 60%);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--face-tone, var(--nc-ok)) 62%, transparent), 1px 4px 8px -2px rgb(30 43 82 / 0.16), 4px 16px 24px -12px rgb(30 43 82 / 0.32); }
+  @supports (corner-shape: squircle) { .nc-face { corner-shape: squircle; border-radius: 30px; } }
+  .nc[data-band] .nc-face { opacity: 1; }
+  .nc-row[data-on]::after, .nc-row[data-on] + .nc-row::after { opacity: 0; }
+  .nc-row[data-on] .nc-do { color: var(--ink); font-weight: 550; }
+  .nc-bead { position: absolute; left: calc(var(--nc-pad) + 4px); top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; opacity: 0; transform: translateY(var(--by, 0px)); pointer-events: none;
+    background: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #F1ECE4 58%, #D8CFC2 100%); /* line-ok: the marker on the scale */ box-shadow: 0 0 0 2.5px var(--vein), 0.5px 2px 3px 2px rgb(13 21 38 / 0.28); }
+  .nc[data-band] .nc-bead { opacity: 1; }
+  /* timeline N: the first answer appears in its place, later ones travel */
+  .nc[data-moves] .nc-face { transition: transform 260ms var(--ease-out), height 260ms var(--ease-out), background 200ms, opacity 160ms; }
+  .nc[data-moves] .nc-bead { transition: transform 420ms var(--ease-out), opacity 160ms; }
+  .nc-face, .nc-bead { transition: opacity 160ms var(--ease-out); }
+  html[data-motion="reduce"] .nc :is(.nc-face, .nc-bead) { transition: none; }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 720px) {
+    .nc--sugar .nc-side, .nc--bp .nc-side { grid-template-columns: 132px minmax(0, 1fr); align-items: center; column-gap: 18px; }
+    .nc:not([data-nc]) .nc-side { grid-template-columns: 150px; justify-content: center; }
+    .nc--tsh .nc-thing img { width: auto; height: 220px; margin-inline: auto; }
+    .nc { --nc-pad: 12px; }
+    .nc .nc-row[data-on] .nc-call { min-height: 44px; }
+    /* the answer in full, on its own paper, under the instrument and the field */
+    .nc-form { display: contents; }
+    .nc-answer { grid-column: 1 / -1; display: grid; }
+    .nc-answer:has([data-state="found"]) { padding: 14px 16px 15px; border-radius: 18px; background: linear-gradient(90deg, color-mix(in srgb, var(--face-tone, var(--nc-ok)) 24%, var(--paper)), color-mix(in srgb, var(--face-tone, var(--nc-ok)) 9%, var(--paper)) 70%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--face-tone, var(--nc-ok)) 55%, transparent), var(--sh-contact); }
+    /* the three tests stay in view while their rows pass, under the slim bar with the problem's name */
+    .nc-paper { overflow: clip; }
+    .nc-face { right: 5px; }
+    .nc-heads { position: sticky; z-index: 2; top: 48px; padding-block: 10px 8px; background: var(--paper); box-shadow: 0 8px 8px -8px rgb(30 43 82 / 0.20); transition: top 220ms var(--ease-out); }
+    html:has(.sf-head[data-phone="back"]) .nc-heads { top: calc(48px + var(--header-h)); }
+    .nc-row { scroll-margin-block: 210px 84px; }
+  }
+  /* ---------- tablets and laptops ---------- */
+  @media (min-width: 721px) {
+    /* the raised row stands beside the answer: what to do is read there */
+    .nc-out span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .nc .nc-answer-call { display: none; }
+    .nc { --nc-pad: 18px; --nc-name: clamp(132px, calc(132px + (100vw - 1210px) * 0.05), 164px); grid-template-columns: minmax(200px, 5fr) minmax(0, 12fr); column-gap: clamp(28px, 3vw, 52px); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
+    .nc-side { grid-area: 1 / 1; padding-top: 4px; }
+    .nc-chart { grid-area: 1 / 2 / 3 / 3; }
+    .nc-notes { grid-area: 2 / 1; font-size: var(--fs-small); color: var(--ink-soft); }
+    .nc-heads { grid-template-columns: var(--nc-name) var(--nc-cols); padding-bottom: 4px; }
+    .nc-heads > :first-child { grid-column: 2; }
+    .nc-row { grid-template-columns: var(--nc-name) var(--nc-cols); align-items: baseline; padding-block: 9px 10px; }
+    .nc-name { grid-column: 1; }
+    .nc-num { margin: 0; font-size: var(--fs-ui); padding: 2px 0; }
+    .nc-do { margin-top: 1px; font-size: var(--fs-small); }
+    /* three short rows: the notes stand under them, beside the gland */
+    .nc--tsh .nc-side { grid-area: 1 / 1 / 3 / 2; } .nc--tsh .nc-chart { grid-area: 1 / 2; } .nc--tsh .nc-notes { grid-area: 2 / 2; font-size: var(--fs-ui); }
+    .nc--tsh .nc-thing img { width: auto; height: clamp(300px, 26vw, 380px); margin-inline: auto; }
+    .nc--tsh .nc-row { grid-template-columns: 168px minmax(0, 1fr); padding-block: 16px; }
+    .nc--tsh .nc-do { grid-column: 2; margin: 0; font-size: var(--fs-body); }
+  }
+
+  @media (min-width: 721px) and (max-width: 1099px) {
+    .nc { --nc-pad: 14px; --nc-name: 112px; grid-template-columns: minmax(170px, 4fr) minmax(0, 12fr); column-gap: 24px; }
+    .nc-heads, .nc-row { column-gap: 6px; }
+    .nc-num { font-size: var(--fs-small); white-space: nowrap; }
+  }
+  @media (min-width: 721px) and (max-width: 860px) {
+    .nc { --nc-pad: 10px; --nc-name: 100px; grid-template-columns: minmax(150px, 3fr) minmax(0, 12fr); column-gap: 18px; }
+    .nc-heads, .nc-row { column-gap: 4px; }
+    .nc-num { white-space: normal; text-wrap: balance; }
+  }
+
+  /* entrance: the instrument is set down, the paper rises; the words are never faded */
+  .nc[data-enter].is-pre, .nc[data-enter].is-in { opacity: 1; }
+  html:not([data-motion="reduce"]) .nc.is-pre .nc-paper { transform: translate3d(0, 16px, 0); }
+  html:not([data-motion="reduce"]) .nc.is-in .nc-paper { transform: none; transition: transform 600ms var(--ease-out); }
+  html:not([data-motion="reduce"]) .nc.is-pre .nc-thing { transform: translate3d(0, -22px, 0) rotate(-1.5deg); }
+  html:not([data-motion="reduce"]) .nc.is-in .nc-thing { transform: none; transition: transform 640ms var(--ease-out) 90ms; }
+</style>

@@ -1,0 +1,52 @@
+---
+/* A condition page's "We also see" (chunk 08 plan §4.6): everything else that brings people to this doctor, in one look,
+   on the deep band, with Book. A plain list in two columns; nothing to open, nowhere to get lost. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookControl } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import LivingGround from '../parts/LivingGround.astro';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  w: string;
+}
+const { site, role, w } = Astro.props;
+const title = site.rich(`${w}.also.title`);
+const list = Array.from({ length: 9 }, (_, i) => `${w}.also.a${i + 1}`).filter((k) => site.has(k)).map((k) => site.t(k));
+const book = bookControl(site, role);
+const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+---
+<section class="va-section va-band band--deep als" aria-labelledby="als-title">
+  <LivingGround site={site} mirror />
+  <div class="als-in">
+    <div class="als-side">
+      <h2 class="t-h1 als-title" id="als-title" data-reveal="head">{title.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h2>
+      {book && <Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} class="als-book" />}
+    </div>
+    <ul class="als-list" role="list" data-enter="als">{list.map((x) => <li data-enter-item>{x}</li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .als { overflow: clip; }
+  .als-in { position: relative; width: min(100% - 40px, var(--content)); margin-inline: auto; display: grid; gap: 28px; }
+  .als-side { display: contents; }
+  .als-title { margin: 0; }
+  .als-list { margin: 0; padding: 0; list-style: none; }
+  .als-list li { padding: 13px 0; font-size: var(--fs-lead); font-weight: 500; line-height: 1.3; color: var(--deep-ink); box-shadow: 0 1px 0 var(--deep-line); text-wrap: balance; }
+  .als-list li:last-child { box-shadow: none; }
+  .als-list li:lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+  @media (max-width: 720px) { .als-in :global(.als-book) { order: 3; justify-self: stretch; } }
+  @media (min-width: 721px) {
+    .als-in { width: min(100% - 96px, var(--content)); grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); column-gap: clamp(40px, 6vw, 110px); }
+    .als-side { display: grid; gap: 32px; justify-items: start; align-content: start; }
+    .als-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 4vw, 64px); }
+    .als-list li { padding: 17px 0; font-family: var(--font-display); font-size: calc(var(--fs-h3) * 1.02); }
+    .als-list li:nth-last-child(2):nth-child(odd) { box-shadow: none; }
+  }
+  .als-list:global([data-enter].is-pre), .als-list:global([data-enter].is-in) { opacity: 1; }
+  :global(html:not([data-motion="reduce"])) .als-list:global(.is-pre) li { transform: translate3d(0, 16px, 0); }
+  :global(html:not([data-motion="reduce"])) .als-list:global(.is-in) li { transform: none; transition: transform 460ms var(--ease-out) calc(var(--i, 0) * 45ms); }
+</style>

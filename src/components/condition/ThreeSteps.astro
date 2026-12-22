@@ -1,0 +1,65 @@
+---
+/* ThreeSteps — "At home · Come to the clinic · Go to hospital" (chunk 08 plan §4.5, §6 timeline T, D-084): for something
+   that started suddenly, how far to go and when. Three papers side by side, each a little higher than the one before, as
+   the need rises; each has its icon and its heading, so colour is never the only sign. The card's own "when" and danger
+   lines are the second and the third; nothing is said twice. Phones: one under the other, joined by a line. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Section } from '../../lib/condition.ts';
+import { telHref } from '../../lib/switches.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+  section: Section;
+  w: string;
+}
+const { site, section, w } = Astro.props;
+const card = `problems:${section.role}.${section.key}`;
+const own = `${w}.problems.${section.key}`;
+const some = (keys: string[]) => keys.filter((k) => site.has(k)).map((k) => site.t(k));
+const num = site.practice.emergency.general;
+const steps = [
+  { id: 'home', icon: 'home', lines: some([`${own}.home1`, `${own}.home2`, `${own}.home3`]) },
+  { id: 'clinic', icon: 'stethoscope', lines: some([`${card}.when`, `${own}.clinicMore`]) },
+  { id: 'hospital', icon: 'ambulance', lines: some([`${own}.hospitalMore`, `${card}.danger`]) },
+] as const;
+---
+<ol class="t3" role="list" data-enter="t3">
+  {steps.map((s) => (
+    <li class={`t3-step t3-step--${s.id}`} data-enter-item>
+      <h4 class="t3-h"><span class="t3-disc" aria-hidden="true"><Icon name={s.icon} /></span>{site.t(`${w}.steps.${s.id}`)}</h4>
+      {s.lines.map((line) => <p>{line}</p>)}
+      {s.id === 'hospital' && <a class="pc-call t3-call" href={telHref(site, num)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency', { emergency: num })}</a>}
+    </li>
+  ))}
+</ol>
+
+<style is:global>
+  .t3 { --t3-home: #E3F0E7; --t3-clinic: #DCE7F6; --t3-hospital: #F7DDDA; display: grid; gap: 12px; }
+  [data-theme="night"] .t3 { --t3-home: #233C38; --t3-clinic: #26365E; --t3-hospital: #4A2935; }
+  .t3-step { position: relative; display: grid; align-content: start; gap: 9px; padding: 16px 18px 18px; border-radius: 24px; color: var(--ink);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--t3) 74%, var(--paper)) 0%, var(--t3) 100%); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent), 0.25px 1px 1px rgb(13 21 38 / 0.14), 2px 9px 14px -8px rgb(30 43 82 / 0.26), 5px 22px 30px -18px rgb(30 43 82 / 0.24); }
+  [data-theme="night"] .t3-step { --top-light: rgb(255 255 255 / 0.10); }
+  @supports (corner-shape: squircle) { .t3-step { corner-shape: squircle; border-radius: 42px; } }
+  .t3-step--home { --t3: var(--t3-home); --t3-ink: var(--lymph-text); } .t3-step--clinic { --t3: var(--t3-clinic); --t3-ink: var(--vein); } .t3-step--hospital { --t3: var(--t3-hospital); --t3-ink: var(--artery-text); }
+  .t3-h.t3-h { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; font-size: var(--fs-lead); font-weight: 650; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+  .t3-disc { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--t3-ink); background: var(--paper); box-shadow: var(--sh-contact); }
+  .t3-step p { margin: 0; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  .t3-step p:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  .t3-call { justify-self: start; min-height: 46px; margin-top: 4px; padding-inline: 16px 20px; font-size: var(--fs-ui); }
+
+  @media (min-width: 960px) {
+    .t3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.5vw, 22px); align-items: end; }
+    .t3-step { padding: 22px 22px 24px; min-height: 100%; }
+    .t3-step--home { margin-top: 36px; min-height: calc(100% - 36px); } .t3-step--clinic { margin-top: 18px; min-height: calc(100% - 18px); }
+    .t3-h.t3-h { flex-direction: column; align-items: start; gap: 12px; }
+    .t3-disc { width: 46px; height: 46px; }
+    .t3-step p { font-size: var(--fs-small); }
+    .t3-call { align-self: end; }
+  }
+
+  /* timeline T: the papers rise one after another, their words readable throughout */
+  .t3[data-enter].is-pre, .t3[data-enter].is-in { opacity: 1; }
+  html:not([data-motion="reduce"]) .t3.is-pre .t3-step { transform: translate3d(0, 24px, 0); }
+  html:not([data-motion="reduce"]) .t3.is-in .t3-step { transform: none; transition: transform 460ms var(--ease-out) calc(var(--i, 0) * 80ms); }
+</style>

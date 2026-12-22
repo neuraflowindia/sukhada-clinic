@@ -1,0 +1,74 @@
+/* number-bands.ts — the limits of the condition page's two charts (chunk 08 plan §4.4, D-083): the one place they are
+   written. The chart prints them, and the same numbers decide which row a typed reading belongs to.
+   For adults who are not pregnant. Sources: 0006-qa/2026-12-22-chunk-08/sources.md (ICMR's treatment workflows first).
+   A range is [from, below]: from this number up to, but not including, that one; null = no limit on that side.
+   Changing a limit is a medical decision: the doctor's, never the website's. */
+
+export type Range = readonly [from: number | null, below: number | null];
+
+export const SUGAR_KINDS = ['fasting', 'after', 'hba1c'] as const;
+export type SugarKind = (typeof SUGAR_KINDS)[number];
+export const SUGAR_BANDS = ['low', 'inRange', 'borderline', 'diabetes', 'veryHigh'] as const;
+export type SugarBand = (typeof SUGAR_BANDS)[number];
+
+/** mg/dL for the two blood sugars, % for HbA1c (which has no low and no very high row) */
+export const SUGAR: Record<SugarBand, Partial<Record<SugarKind, Range>>> = {
+  low: { fasting: [null, 70], after: [null, 70] },
+  inRange: { fasting: [70, 100], after: [70, 140], hba1c: [null, 5.7] },
+  borderline: { fasting: [100, 126], after: [140, 200], hba1c: [5.7, 6.5] },
+  diabetes: { fasting: [126, 250], after: [200, 300], hba1c: [6.5, null] },
+  veryHigh: { fasting: [250, null], after: [300, null] },
+};
+
+export const BP_BANDS = ['low', 'inRange', 'raised', 'high', 'veryHigh'] as const;
+export type BpBand = (typeof BP_BANDS)[number];
+export interface BpRow {
+  upper: Range;
+  /** how the two numbers go together; null: the upper number alone decides */
+  join: 'and' | 'or' | null;
+  lower: Range | null;
+}
+/** mmHg */
+export const BP: Record<BpBand, BpRow> = {
+  low: { upper: [null, 90], join: null, lower: null },
+  inRange: { upper: [null, 120], join: 'and', lower: [null, 80] },
+  raised: { upper: [120, 140], join: 'or', lower: [80, 90] },
+  high: { upper: [140, 180], join: 'or', lower: [90, 110] },
+  veryHigh: { upper: [180, null], join: 'or', lower: [110, null] },
+};
+
+/** Readings outside these cannot be right (a slip of the finger, another unit): they are not judged. */
+export const POSSIBLE = {
+  fasting: [20, 900],
+  after: [20, 900],
+  hba1c: [3, 20],
+  upper: [50, 280],
+  lower: [25, 180],
+} as const satisfies Record<SugarKind | 'upper' | 'lower', readonly [number, number]>;
+
+const within = (n: number, [from, below]: Range): boolean => (from === null || n >= from) && (below === null || n < below);
+export const possible = (what: keyof typeof POSSIBLE, n: number): boolean => Number.isFinite(n) && n >= POSSIBLE[what][0] && n <= POSSIBLE[what][1];
+
+/** The row a sugar reading belongs to; null when the number cannot be right. */
+export function sugarBand(kind: SugarKind, n: number): SugarBand | null {
+  if (!possible(kind, n)) return null;
+  return SUGAR_BANDS.find((b) => { const r = SUGAR[b][kind]; return !!r && within(n, r); }) ?? null;
+}
+
+/** The row a BP reading belongs to and the number that decides it: the worse of the two. Null when it cannot be right. */
+export function bpBand(upper: number, lower: number): { band: BpBand; by: 'upper' | 'lower' } | null {
+  if (!possible('upper', upper) || !possible('lower', lower) || upper <= lower) return null;
+  const high: BpBand[] = ['veryHigh', 'high', 'raised'];
+  for (const band of high) {
+    const r = BP[band];
+    if (within(upper, r.upper)) return { band, by: 'upper' };
+    if (r.lower && within(lower, r.lower)) return { band, by: 'lower' };
+  }
+  return within(upper, BP.low.upper) ? { band: 'low', by: 'upper' } : { band: 'inRange', by: 'upper' };
+}
+
+/** How far into its range a number lies, 0 to 1 (an open end is closed by what is possible). */
+export function depth(n: number, [from, below]: Range, [least, most]: readonly [number, number]): number {
+  const a = from ?? least, b = below ?? most;
+  return Math.min(1, Math.max(0, (n - a) / (b - a)));
+}

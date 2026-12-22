@@ -55,7 +55,7 @@ chips:
   tiredness:
     doctors: [physician]
     danger: none
-    care: "door:family"
+    care: tiredness
     lights: { door: family, strength: low }
     label: "Tiredness"
     when: "Come this week; a few simple blood tests often find the reason."
@@ -70,7 +70,7 @@ chips:
   cough:
     doctors: [physician]
     danger: line
-    care: fever-and-infections
+    care: cough-and-breathing
     lights: { door: family, strength: low }
     label: "Cough and cold"
     when: "Come if it lasts more than a week."

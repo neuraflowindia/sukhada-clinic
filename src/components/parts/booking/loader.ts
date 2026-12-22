@@ -3,7 +3,8 @@
    Preact island (island.tsx) and its styles (panel.css); a click then opens the panel over the page instead of leaving it. A click with Ctrl, ⌘,
    Shift, Alt or the middle button, or any failure to load, simply follows the link.
    A Book control is any link marked data-book, or any link to this language's /book address (so sections need no
-   extra attribute). The doctor comes from data-book="physician|gynaecologist" or the link's ?doctor= value. */
+   extra attribute). The doctor comes from data-book="physician|gynaecologist" or the link's ?doctor= value;
+   data-book-for="other" on it opens the panel with "Someone else" chosen ("Book for your parent"). */
 
 import panelCss from './panel.css?url';
 
@@ -66,7 +67,7 @@ document.addEventListener('click', (e) => {
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   load().then(
-    (m) => m.openBooking(doctorOf(a), a),
+    (m) => m.openBooking(doctorOf(a), a, a.dataset.bookFor === 'other'),
     () => { island = null; location.href = a.href; },
   );
 });

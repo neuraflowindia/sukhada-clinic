@@ -1,4 +1,6 @@
-# The two doors (condition pages) and their 15 problems (website plan §1.3, §1.4, §3.5, §3.6; site map §2; chunk 05 §6.2, D-043).
+# The two doors (condition pages) and their 19 problems (website plan §1.3, §1.4, §3.5, §3.6; site map §2; chunk 05 §6.2, D-043).
+# A door has a page once its words are in content/pages/condition (lib/problems.ts, lib/open-page.ts). The first door's nine
+# problems stand in its page's order (chunk 08 §4) and carry Home's everyday names in the menu.
 # Menus, tiles, the "You are here" line, routes and the finder read this file. D-064 (chunk 06): a problem is a section of its
 # door's page, not a page of its own; its address is the door's path with "#<id>".
 #   title / menu  a door's full name / its short name for menus and the figure's heading rows (D-072)
@@ -7,6 +9,8 @@
 #   with:     the other doctor, where a condition plainly involves them as a medical fact (chunk 06 words it;
 #             never a selling line, D-043). It does not keep a page on when its lead is hidden.
 #   plates:   plate keys from plates.yaml (owned by the plates stream); empty = no plate
+#   approved      optional, on a door: the date ("2027-01-15") on which its doctor read and approved every line of its page;
+#                 the page then says so under its last problem
 #   variant:  standard | twoDoctor | quiet   (chunk 06 decides the care-page layouts)
 #   listed:   false keeps a page out of menus and tiles (reached only by its quiet links)
 # The switch key of each page is `care.<id>`. "Care we share" (/care-we-share) was retired on 16 Dec 2026 (D-043);
@@ -18,8 +22,8 @@ doors:
     path: /internal-medicine
     lead: physician
     plates: [thermometer, glucometer]
-    title: { en: "Internal medicine and diabetes", hinglish: "Medicine aur diabetes", hi: "मेडिसिन और डायबिटीज़" }
-    menu: { en: "Internal medicine", hinglish: "Internal medicine", hi: "मेडिसिन और डायबिटीज़" }
+    title: { en: "Internal medicine and diabetes", hinglish: "Internal medicine aur diabetes", hi: "इंटरनल मेडिसिन और डायबिटीज़" }
+    menu: { en: "Internal medicine", hinglish: "Internal medicine", hi: "इंटरनल मेडिसिन" }
   - id: women
     path: /womens-health
     lead: gynaecologist
@@ -34,28 +38,14 @@ pages:
     plates: [pancreas]
     variant: standard
     title: { en: "Diabetes care", hinglish: "Diabetes (sugar) ki care", hi: "डायबिटीज़ (शुगर) की देखभाल" }
-    menu: { en: "Diabetes", hinglish: "Diabetes (sugar)", hi: "डायबिटीज़ (शुगर)" }
+    menu: { en: "Sugar (diabetes)", hinglish: "Sugar (diabetes)", hi: "शुगर (डायबिटीज़)" }
   - id: heart-and-blood-pressure
     door: general
     lead: physician
     plates: [heart]
     variant: standard
     title: { en: "Heart health and blood pressure", hinglish: "Dil ki sehat aur BP", hi: "दिल की सेहत और बीपी" }
-    menu: { en: "Heart health and BP", hinglish: "Dil aur BP", hi: "दिल और बीपी" }
-  - id: fever-and-infections
-    door: general
-    lead: physician
-    plates: [lungs]
-    variant: standard
-    title: { en: "Fever and infections", hinglish: "Bukhaar aur infection", hi: "बुख़ार और संक्रमण" }
-    menu: { en: "Fever and infections", hinglish: "Bukhaar aur infection", hi: "बुख़ार और संक्रमण" }
-  - id: older-parents
-    door: general
-    lead: physician
-    plates: [stethoscope]
-    variant: standard
-    title: { en: "Care for older parents", hinglish: "Bade-buzurgon ki care", hi: "बुज़ुर्ग माता-पिता की देखभाल" }
-    menu: { en: "Older parents", hinglish: "Bade-buzurg", hi: "बुज़ुर्ग माता-पिता" }
+    menu: { en: "BP and heart", hinglish: "BP aur dil", hi: "बीपी और दिल" }
   - id: thyroid
     door: general
     lead: physician
@@ -64,6 +54,48 @@ pages:
     variant: twoDoctor
     title: { en: "Thyroid", hinglish: "Thyroid", hi: "थायरॉइड" }
     menu: { en: "Thyroid", hinglish: "Thyroid", hi: "थायरॉइड" }
+  - id: fever-and-infections
+    door: general
+    lead: physician
+    plates: [lungs]
+    variant: standard
+    title: { en: "Fever and infections", hinglish: "Bukhaar aur infection", hi: "बुख़ार और संक्रमण" }
+    menu: { en: "Fever", hinglish: "Bukhaar", hi: "बुख़ार" }
+  - id: cough-and-breathing
+    door: general
+    lead: physician
+    plates: [lungs]
+    variant: standard
+    title: { en: "Cough and breathing", hinglish: "Khaansi aur saans", hi: "खाँसी और साँस" }
+    menu: { en: "Cough and breathing", hinglish: "Khaansi aur saans", hi: "खाँसी और साँस" }
+  - id: kidney-and-urine
+    door: general
+    lead: physician
+    plates: []
+    variant: standard
+    title: { en: "Kidney and urine problems", hinglish: "Kidney aur peshaab ki takleef", hi: "किडनी और पेशाब की तकलीफ़" }
+    menu: { en: "Kidney and urine problems", hinglish: "Kidney aur peshaab ki takleef", hi: "किडनी और पेशाब की तकलीफ़" }
+  - id: acidity-and-stomach
+    door: general
+    lead: physician
+    plates: []
+    variant: standard
+    title: { en: "Acidity and stomach", hinglish: "Acidity aur pet", hi: "एसिडिटी और पेट" }
+    menu: { en: "Acidity and stomach", hinglish: "Acidity aur pet", hi: "एसिडिटी और पेट" }
+  - id: tiredness
+    door: general
+    lead: physician
+    plates: []
+    variant: standard
+    title: { en: "Tiredness", hinglish: "Thakaan", hi: "थकान" }
+    menu: { en: "Tiredness", hinglish: "Thakaan", hi: "थकान" }
+  - id: older-parents
+    door: general
+    lead: physician
+    plates: [stethoscope]
+    variant: standard
+    title: { en: "Care for older parents", hinglish: "Bade-buzurgon ki care", hi: "बुज़ुर्ग माता-पिता की देखभाल" }
+    menu: { en: "An older parent’s check-up", hinglish: "Bade-buzurgon ka check-up", hi: "बुज़ुर्ग माता-पिता का चेक-अप" }
   - id: pregnancy
     door: women
     lead: gynaecologist

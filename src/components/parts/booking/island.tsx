@@ -8,7 +8,8 @@
      - "Which doctor?" Dr. Arjun / Dr. Meera as large rows (fee while `fees` is on); a doctor whose online booking is off
        shows "Call to book with …" instead; "Not sure? Help me choose" lists the finder's everyday words: choosing one
        chooses the leading doctor (and shows the danger line first where the finder has one);
-     - a Book control that already chose the doctor ("Book with Dr. Meera") skips the doctor list (shown, with Change).
+     - a Book control that already chose the doctor ("Book with Dr. Meera") skips the doctor list (shown, with Change);
+       one that is for someone else ("Book for your parent", data-book-for="other") opens with "Someone else" chosen.
    "Continue" checks the step and says plainly what is missing; the next steps arrive with chunk 04. The choices are
    kept for the visit (sessionStorage). Esc, the close button or a press on the dim area closes it; focus returns to
    the Book control that opened it. Every word comes from the page (BookingMount.astro); none is written here. */
@@ -81,7 +82,7 @@ function Field(props: { id: string; label: string; error?: string; children: Com
 /* ---------- the panel ---------- */
 type Errors = Partial<Record<'who' | 'name' | 'age' | 'relation' | 'guardian' | 'doctor', string>>;
 
-function Panel({ api }: { api: { open?: (doctor: string | null, opener: HTMLElement | null) => void } }) {
+function Panel({ api }: { api: { open?: (doctor: string | null, opener: HTMLElement | null, forOther?: boolean) => void } }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const head = useRef<HTMLHeadingElement>(null);
   const [s, setS] = useState<State>(restore);
@@ -102,10 +103,11 @@ function Panel({ api }: { api: { open?: (doctor: string | null, opener: HTMLElem
     });
   };
 
-  api.open = (doctor) => {
+  api.open = (doctor, _opener, forOther) => {
     const d = data.doctors.find((x) => x.role === doctor && x.bookable);
     if (d) { set({ doctor: d.role, chip: null }); setLocked(true); setHelp(false); }
     else { setLocked(false); }
+    if (forOther && data.forOther) set({ who: 'other' });
     setErrors({});
     /* one panel at a time: the menu sheet or an open menu gives way to booking */
     document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((x) => { if (x !== dialog.current) x.close(); });
@@ -290,13 +292,13 @@ function Panel({ api }: { api: { open?: (doctor: string | null, opener: HTMLElem
   );
 }
 
-const api: { open?: (doctor: string | null, opener: HTMLElement | null) => void } = {};
+const api: { open?: (doctor: string | null, opener: HTMLElement | null, forOther?: boolean) => void } = {};
 const host = document.createElement('div');
 host.className = 'bk-host';
 document.body.appendChild(host);
 render(<Panel api={api} />, host);
 
-/** Opens the panel; `doctor` is the role a Book control already chose (or null). */
-export function openBooking(doctor: string | null, opener: HTMLElement | null): void {
-  api.open?.(doctor, opener);
+/** Opens the panel; `doctor` is the role a Book control already chose (or null), `forOther` chooses "Someone else". */
+export function openBooking(doctor: string | null, opener: HTMLElement | null, forOther = false): void {
+  api.open?.(doctor, opener, forOther);
 }

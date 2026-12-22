@@ -35,13 +35,13 @@ const care = toCare(read('src/data/care.yaml'));
 const catalogue = toSwitchCatalogue(read('src/data/switches.yaml'));
 const defaults = deriveSwitches(catalogue.defaults);
 console.log(`Data: ${practice.doctors.length} doctors, ${care.pages.length} care pages, ${catalogue.defs.length} switches (off by default: ${catalogue.defs.filter((d) => !d.default).map((d) => d.key).join(', ')})`);
-if (care.pages.length !== 15)
-    fail(`care.yaml has ${care.pages.length} care pages, expected 15`);
+if (care.pages.length !== 19)
+    fail(`care.yaml has ${care.pages.length} care pages, expected 19`);
 /* D-043: two doors, one doctor each; "Care we share" is retired and its five pages are filed under a door each */
 const doorIds = care.doors.map((d) => d.id).join(',');
 if (doorIds !== 'general,women')
     fail(`care.yaml doors are "${doorIds}", expected "general,women"`);
-const FILED = { general: ['diabetes', 'heart-and-blood-pressure', 'fever-and-infections', 'older-parents', 'thyroid'], women: ['pregnancy', 'periods', 'contraception', 'screening', 'infections-and-discharge', 'pregnancy-loss', 'pregnancy-with-diabetes-or-bp', 'pcos', 'trying-for-a-baby', 'menopause'] };
+const FILED = { general: ['diabetes', 'heart-and-blood-pressure', 'thyroid', 'fever-and-infections', 'cough-and-breathing', 'kidney-and-urine', 'acidity-and-stomach', 'tiredness', 'older-parents'], women: ['pregnancy', 'periods', 'contraception', 'screening', 'infections-and-discharge', 'pregnancy-loss', 'pregnancy-with-diabetes-or-bp', 'pcos', 'trying-for-a-baby', 'menopause'] };
 for (const [door, ids] of Object.entries(FILED)) {
     const got = care.pages.filter((p) => p.door === door).map((p) => p.id).join(',');
     if (got !== ids.join(','))

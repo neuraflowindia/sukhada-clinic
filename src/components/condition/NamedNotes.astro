@@ -1,0 +1,66 @@
+---
+/* NamedNotes — four short notes round one picture (chunk 08 plan §4.3, §6 timeline T): what often sets a stomach off;
+   what a blood test can show behind tiredness. The picture stands in a pool of light; the notes lie round it like
+   labels on a doctor's desk. Phones: the picture, then the notes two by two. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Section } from '../../lib/condition.ts';
+import Icon from '../ui/Icon.astro';
+import type { IconName } from '../ui/icons.ts';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  site: SiteState;
+  section: Section;
+  w: string;
+}
+const { site, section, w } = Astro.props;
+const own = `${w}.problems.${section.key}`;
+const pic = pictureSet('plates', section.picture);
+/* each note's icon, in the notes' order */
+const ICONS: Record<string, readonly IconName[]> = { stomach: ['meal', 'pill', 'tobacco', 'cup'], tiredness: ['drop', 'thyroid', 'cubes', 'pill'] };
+const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.notes.${n}`), icon: ICONS[section.key]?.[i] }));
+---
+<div class="nn">
+  <h4 class="nn-h" id={`${section.id}-n`}>{site.t(`${own}.notes.title`)}</h4>
+  <div class="nn-set" data-enter="nn">
+    <picture class="nn-thing" aria-hidden="true">
+      <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 720px) 150px, 260px" />
+      <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 720px) 150px, 260px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+    </picture>
+    <ul class="nn-list" role="list" aria-labelledby={`${section.id}-n`}>
+      {notes.map((n) => <li data-enter-item>{n.icon && <span class="nn-disc" aria-hidden="true"><Icon name={n.icon} /></span>}<span>{n.text}</span></li>)}
+    </ul>
+  </div>
+  {site.has(`${own}.try`) && <p class="nn-try">{site.t(`${own}.try`)}</p>}
+</div>
+
+<style is:global>
+  .nn { display: grid; gap: 14px; }
+  .nn > :is(.nn-h, .nn-try) { position: relative; z-index: 1; }
+  .nn-h.nn-h { font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); }
+  .nn-set { position: relative; display: grid; gap: 14px; }
+  .nn-set::before { content: ''; position: absolute; left: 50%; top: 88px; width: 340px; height: 240px; translate: -50% -50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0)); pointer-events: none; }
+  [data-theme="night"] .nn-set::before { background: radial-gradient(closest-side, rgb(200 214 246 / 0.17), rgb(200 214 246 / 0)); }
+  .nn-thing { position: relative; justify-self: center; width: 170px; height: 160px; }
+  .nn-thing img { width: 100%; height: 100%; object-fit: contain; filter: var(--plate-filter) drop-shadow(2px 8px 8px rgb(30 43 82 / 0.24)) drop-shadow(5px 22px 24px rgb(30 43 82 / 0.16)); }
+  .nn-list { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .nn-list li { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 18px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.28; color: var(--ink); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); text-wrap: balance; }
+  @supports (corner-shape: squircle) { .nn-list li { corner-shape: squircle; border-radius: 30px; } }
+  .nn-disc { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--vein); background: var(--vein-tint); }
+  [data-theme="night"] .nn-disc { background: #3A476F; }
+  .nn-list li:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+  .nn-try { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink); text-wrap: pretty; max-width: 72ch; }
+  @media (min-width: 721px) {
+    .nn { gap: 18px; }
+    .nn-set { height: clamp(250px, 23vw, 310px); }
+    .nn-set::before { top: 50%; width: 620px; height: 420px; }
+    .nn-thing { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 240px; height: 100%; }
+    .nn-list { position: absolute; inset: 0; display: block; }
+    .nn-list li { position: absolute; width: min(290px, 35%); min-height: 78px; padding: 14px 18px 14px 16px; gap: 14px; font-size: var(--fs-body); } .nn-disc { width: 46px; height: 46px; }
+    .nn-list li:nth-child(1) { left: 2%; top: 8%; } .nn-list li:nth-child(2) { right: 0; top: 0; } .nn-list li:nth-child(3) { left: 0; bottom: 2%; } .nn-list li:nth-child(4) { right: 3%; bottom: 8%; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .nn-thing { width: 210px; } .nn-list li { width: 34%; padding: 12px 14px; gap: 10px; } .nn-disc { width: 40px; height: 40px; } }
+  .nn-set[data-enter].is-pre, .nn-set[data-enter].is-in { opacity: 1; }
+  html:not([data-motion="reduce"]) .nn-set.is-pre li { transform: translate3d(0, 24px, 0); }
+  html:not([data-motion="reduce"]) .nn-set.is-in li { transform: none; transition: transform 460ms var(--ease-out) calc(var(--i, 0) * 80ms); }
+</style>

@@ -7,6 +7,7 @@
 //                         src/assets/portraits/<key>.(jpg|png|webp)  real portraits, when they arrive
 //                         src/assets/certificates/<key>.(jpg|png|webp)  photographs of the doctors' certificates, when they arrive
 //                         src/assets/desk/<key>.(png|webp)     a doctor's desk: the room and its things (scripts/make-desk-layers.mjs)
+//                         src/assets/tray/<key>.png            the three instruments and their tray (0003-generated-assets/…/processed/cut-tray.py)
 //                         src/assets/body/<key>.png            the body figure's layers and organ atlas (scripts/make-body-layers.mjs)
 // Outputs (built, not in git):
 //   public/img/plates/<key>.<hash>.<width>.(avif|webp)    widths 128, 256, 512, 1024 (and 1536 for the hero's two signs),
@@ -14,7 +15,7 @@
 //   public/img/plates/shadows/<key>.<hash>.webp            the shadow (a CSS mask: one file, no srcset)
 //   public/img/portraits/<key>.<hash>.<width>.(avif|webp)
 //   public/img/certificates/<key>.<hash>.<width>.(avif|webp)   also 1536: the certificate opens large
-//   public/img/desk/<key>.<hash>.<width>.(avif|webp)
+//   public/img/desk/<key>.<hash>.<width>.(avif|webp)       and public/img/tray/ in the same way
 //   public/img/body/<key>.<hash>.<width>.(avif|webp)       the bare figure and the atlas at the 768- and 1024-tall sizes, the
 //                                                          vessels at 768 tall only (colour and alpha resized separately)
 //   src/generated/images.json                               the manifest the Plate and PortraitFrame components read
@@ -73,7 +74,7 @@ async function prune(dir, keep) {
   for (const f of await list(dir, /\.[0-9a-f]{10}\.(\d+\.)?(avif|webp)$/)) if (!keep.has(f)) await rm(path.join(dir, f));
 }
 
-const manifest = { plates: {}, shadows: {}, portraits: {}, certificates: {}, desk: {}, body: {} };
+const manifest = { plates: {}, shadows: {}, portraits: {}, certificates: {}, desk: {}, tray: {}, body: {} };
 
 /* plates */
 const plateOut = rel('public/img/plates');
@@ -122,16 +123,20 @@ for (const [kind, widths] of [['portraits', WIDTHS], ['certificates', [...WIDTHS
 
 /* a doctor's desk (chunk 07 §5.1; scripts/make-desk-layers.mjs): the room, wide and with little detail, and the things set down on it */
 const DESK_WIDTHS = { 'desk-room': [1400, 2100], 'desk-room-phone': [860], 'desk-light': [420], 'desk-plate': [280, 558], 'desk-meter': [180, 303], 'desk-pad': [220, 384], 'desk-stethoscope': [240, 422] };
-const deskOut = rel('public/img/desk');
-await mkdir(deskOut, { recursive: true });
-const deskFiles = new Set();
-for (const f of await list(rel('src/assets/desk'), /\.(png|webp)$/)) {
-  const key = f.replace(/\.[^.]+$/, '');
-  const { entry, files } = await pictureSet(rel('src/assets/desk', f), key, deskOut, '/img/desk', DESK_WIDTHS[key] ?? WIDTHS);
-  manifest.desk[key] = entry;
-  files.forEach((x) => deskFiles.add(x));
+/* the condition page's three instruments on their tray (chunk 08 §4.1), cut apart in the same way */
+const TRAY_WIDTHS = { tray: [700, 1349], 'tray-gauge': [440, 862], 'tray-meter': [210, 409], 'tray-thermometer': [350, 693] };
+for (const [kind, sizes] of [['desk', DESK_WIDTHS], ['tray', TRAY_WIDTHS]]) {
+  const out = rel('public/img', kind);
+  await mkdir(out, { recursive: true });
+  const keep = new Set();
+  for (const f of await list(rel('src/assets', kind), /\.(png|webp)$/)) {
+    const key = f.replace(/\.[^.]+$/, '');
+    const { entry, files } = await pictureSet(rel('src/assets', kind, f), key, out, `/img/${kind}`, sizes[key] ?? WIDTHS);
+    manifest[kind][key] = entry;
+    files.forEach((x) => keep.add(x));
+  }
+  await prune(out, keep);
 }
-await prune(deskOut, deskFiles);
 
 /* the body figure's layers (chunk 05 §7.2, §10.1; scripts/make-body-layers.mjs): the bare figure, the two vessel layers
    and the organ atlas. Their colour under the see-through parts is a smooth spread (it encodes far smaller than black

@@ -153,6 +153,8 @@ export interface Door {
   title: Localized;
   /** the short name: menus, the figure's heading rows */
   menu: Localized;
+  /** the date on which its doctor approved every line of its page ("2027-01-15") */
+  approved?: string;
 }
 
 export interface CarePage {

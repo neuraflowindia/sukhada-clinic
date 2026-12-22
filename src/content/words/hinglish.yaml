@@ -35,6 +35,8 @@ actions:
   callToBookWith: "{doctor} se appointment ke liye call karein"
   whatsappToBookWith: "{doctor} se appointment ke liye WhatsApp karein"
   aboutDoctor: "{doctor} ke baare mein"
+  readMore: "Aur padhein"
+  readMoreAbout: "{problem} ke baare mein aur padhein"
   directions: "Raasta dekhein"
   orCall: "ya {phone} par call karein"
   continue: "Aage badhein"

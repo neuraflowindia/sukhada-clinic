@@ -1,0 +1,43 @@
+---
+/* DoctorLine — who the doctor is, in three short lines: the full name (a link to the doctor's own page), what they are,
+   and years, degree and college. For a page that says "Book with Dr. …" and is not the doctor's own (chunk 08, after the
+   review: "nothing on the page says who he is"). Every word and number is the doctor page's; nothing is written here.
+   Callers: condition/ConditionHead.astro, doctor/DoctorNext.astro (`who`). */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { india } from '../../lib/clock.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  /** false where the name already stands above as the heading */
+  name?: boolean;
+  class?: string;
+}
+const { site, role, name = true, class: cls } = Astro.props;
+const d = site.practice.doctors.find((x) => x.role === role)!;
+const last = d.degrees[d.degrees.length - 1]!;
+const w = `doctor:${role}.head`;
+const facts = [
+  site.t(`${w}.years`, { years: String(india(site.now).wall.getUTCFullYear() - d.inPracticeSince) }),
+  site.t(`${w}.degree`, { degree: site.t(`home:doctors.degree.${role}`), college: last.collegeShort[site.lang] }),
+];
+---
+<div class:list={['dl', cls]}>
+  {name && <a class="dl-name" href={site.routes.path(`doctor:${role}`, site.lang)}><span class="va-link">{d.name.full[site.lang]}</span><Icon name="arrow-right" size="sm" /></a>}
+  <p>{site.t(`home:doctors.role.${role}`)}</p>
+  <p class="dl-facts">{facts.map((f, i) => <>{i > 0 && ' · '}<span>{f}</span></>)}</p>
+</div>
+
+<style>
+  .dl { display: grid; gap: 2px; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink); }
+  .dl p { margin: 0; text-wrap: balance; }
+  .dl-name { position: relative; justify-self: start; display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-lead); font-weight: 650; line-height: 1.3; color: var(--ink); text-decoration: none; }
+  .dl-name::after { content: ''; position: absolute; inset: -8px -10px; }
+  .dl-name :global(.ico) { color: var(--vein); transition: translate 220ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .dl-name:hover :global(.ico) { translate: 4px 0; } }
+  .dl-facts { color: var(--ink-soft); font-weight: 500; }
+  .dl-facts span { white-space: nowrap; }
+  .dl :is(p, a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+</style>

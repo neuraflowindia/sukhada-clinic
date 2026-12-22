@@ -1,0 +1,179 @@
+# A condition page (T4), Hinglish: the same keys as en.yaml. The charts' limits are numbers: src/data/number-bands.ts.
+
+general:
+  meta:
+    title: "{area}, {city} mein internal medicine aur diabetes · {physician.full}"
+    description: "Sugar, BP, thyroid, bukhaar, khaansi aur bhi: aapki reading ka matlab, kab aana hai aur kab hospital jaana hai. {physician.full}, {clinic}, {city}."
+  head:
+    title: "Internal medicine aur *diabetes*"
+    fee: "Clinic par {fee}"
+    videoFee: "Video par {fee}"
+    toGauge: "BP gauge: BP aur dil par jaayein"
+    toMeter: "Sugar meter: Sugar par jaayein"
+    toThermometer: "Thermometer: Bukhaar par jaayein"
+  contents:
+    label: "Is page ki takleefein"
+  chapters:
+    number: "Report mein koi number"
+    week: "Isi hafte shuru hua"
+    while: "Kaafi samay se chal raha hai"
+  visit: "Clinic mein kya hoga"
+  when: "Kab aana hai"
+  chart:
+    yours: "{number}: {band}."
+    check: "Number dobara dekh lein."
+    treated: "Ilaaj chal raha hai? Aapka target alag ho sakta hai: {physician} se poochhein."
+    or: "ya"
+    and: "aur"
+    under: "{n} se kam"
+    range: "{a} se {b}"
+    from: "{n} ya zyada"
+  steps:
+    home: "Ghar par"
+    clinic: "Clinic aayein"
+    hospital: "Hospital jaayein"
+    water: "Dil ya kidney ki wajah se doctor ne paani kam peene ko kaha ho, toh utna hi piyein."
+  problems:
+    sugar:
+      more: "Shuru mein aksar kuch mehsoos nahi hota, isliye report se hi pehle pata chalta hai."
+      when: "Bahut pyaas, baar-baar peshaab, ya bina koshish wazan ghat raha hai? Number jo bhi ho, isi hafte aayein."
+      visit:
+        v1: "Sirf sugar nahi, BP, pair aur kidney ki bhi jaanch."
+        v2: "Khaane aur dawai ka plan, jo ghar par nibh sake."
+        v3: "Agle test ki taareekh."
+      chart:
+        title: "Aapke sugar number ka matlab"
+        field: "Aapka number"
+        kinds: "Kaun sa test hai?"
+        fasting: "Khaali pet"
+        after: "Khaane ke 2 ghante baad"
+        hba1c: "HbA1c"
+        low: "Kam"
+        inRange: "Theek"
+        borderline: "Borderline"
+        diabetes: "Diabetes range"
+        veryHigh: "Bahut zyada"
+        lowDo: "Abhi itni hai toh 3 chammach (chai wale) cheeni paani mein gholkar piyein, 15 minute baad phir naapein, phir khaana khaayein. Itni susti ho ki nigal na sakein, toh munh se kuch na dein. {call}"
+        inRangeDo: "Ek saal baad phir test karaayein."
+        borderlineDo: "Ek mahine ke andar aayein. Abhi khaana aur paidal chalna sabse zaroori hai."
+        diabetesDo: "Ek report aakhri baat nahi hoti. Isi hafte report lekar aayein."
+        veryHighDo: "Ulti, bahut zyada susti ya tez saans ho toh: {call} Nahi toh aaj hi aayein; hum band hon toh hospital jaayein."
+        adults: "Yeh adults ke liye hai, pregnancy ke liye nahi. Pregnant hain? Apni reading lekar call karein."
+    heart:
+      more: "Ek baar zyada aana bimaari nahi hai; alag-alag din ki kuch readings se sahi pata chalta hai."
+      when: "Chalne par saans phoolna, pairon mein soojan ya dhadkan ka uneven hona? Reading jo bhi ho, isi hafte aayein."
+      visit:
+        v1: "Dono baazuon mein BP, aur clinic mein hi ECG."
+        v2: "Cholesterol, sugar aur kidney ke blood test, sample laboratory jaata hai."
+        v3: "Echo ya treadmill test chahiye ho, toh {physician} aapko heart specialist ke paas bhejte hain."
+      chart:
+        title: "Aapki BP reading ka matlab"
+        field: "Aapki reading"
+        upper: "Upar wala number"
+        lower: "Neeche wala number"
+        low: "Kam"
+        inRange: "Theek"
+        raised: "Thoda zyada"
+        high: "Zyada"
+        veryHigh: "Bahut zyada"
+        lowDo: "Chakkar aaye ya behoshi lage: let jaayein aur abhi hamein call karein; hum band hon toh hospital jaayein. Tabiyat theek hai: agli baar aayein toh bataayein."
+        inRangeDo: "Ek saal baad phir naapein."
+        raisedDo: "Namak kam, paidal chalna zyada; ek mahine baad phir naapein. Ghar par 135/85 ya zyada aaya ho, toh isi hafte aayein."
+        highDo: "Isi hafte aayein, ghar ki kuch readings saath laayein."
+        veryHighDo: "Seene mein dard, saans phoolna, tez sar dard, behki-behki baatein, ya bolne ya dekhne mein dikkat ho toh: {call} Nahi toh paanch minute shaanti se baithkar phir naapein. Ab bhi itna ho toh aaj hi aayein; hum band hon toh hospital jaayein."
+        adults: "Yeh adults ke liye hai, pregnancy ke liye nahi. Pregnant hain? 140/90 ya zyada high hai: usi din call karein. 160/110 ya zyada ho toh hospital jaayein."
+      measure:
+        title: "Ghar par BP kaise naapein"
+        m1: "Paanch minute shaanti se baithein, baazu dil ki oonchaai par tika ho."
+        m2: "Aadhe ghante pehle se chai, coffee, tambaku ya exercise nahi."
+        m3: "Ek minute ke antar par do baar naapein, dono likh lein."
+        m4: "Ghar par 135/85 bhi zyada maana jaata hai."
+    thyroid:
+      visit:
+        v1: "Gale aur nabz ki jaanch."
+        v2: "TSH aur T4, sample laboratory jaata hai."
+        v3: "Dawai shuru ho ya badle, toh karib chhah hafte baad phir test."
+      chart:
+        title: "Aapke TSH ka matlab"
+        high: "TSH zyada"
+        inRange: "TSH theek"
+        low: "TSH kam"
+        highMeans: "Gland aksar dheemi hoti hai. Uske saath sharir bhi dheema pad jaata hai."
+        inRangeMeans: "Aksar thyroid ki koi takleef nahi."
+        lowMeans: "Gland aksar zyada tez hoti hai."
+        range: "Har laboratory number ke saath apni range chhaapti hai. TSH ki baat T4 test se pakki hoti hai."
+        pregnant: "Pregnant hain ya baby plan kar rahe hain? Range alag hoti hai: hamein call karein."
+    fever:
+      more: "Munh se 100.4 °F ya zyada ho toh bukhaar hai; baghal mein 99 °F."
+      visit:
+        v1: "Kaun sa bukhaar hai: blood count, aur zaroorat ho toh dengue, malaria ya typhoid ka test."
+      home1: "Aaraam karein aur khoob paani piyein."
+      home2: "Sirf paracetamol, jaise patte par likha hai; sardi ki kai dawaiyon mein yeh pehle se hota hai. Jab tak dengue na hone ka pata na chale, ibuprofen ya aspirin na lein."
+      home3: "Dil ke liye roz aspirin lete hain toh band na karein: usi din hamein call karein."
+      clinicMore: "103 °F tak pahunche, toh bhi aaj hi aayein."
+      hospitalMore: "Bukhaar abhi utra ho par tabiyat bigde, ulti ho ya khoon aaye: turant jaayein."
+    lungs:
+      visit:
+        v1: "Seene ki jaanch, aur ungli par clip lagaakar khoon mein oxygen."
+        v2: "Chest X-ray, ya khaansi do hafte se ho toh TB ke liye balgam ka test."
+        v3: "Inhaler ki zaroorat ho toh use sahi lene ka tareeka."
+      home1: "Aaraam, garam cheezein peena, aur ghar mein dhuaan nahi."
+      home2: "Inhaler waise hi lete rahein jaise bataaya gaya tha."
+      hospitalMore: "Khaansi mein khoon aaye aur hum band hon: turant jaayein."
+    kidneys:
+      visit:
+        v1: "Urine test aur kidney ka blood test, sample laboratory jaata hai."
+        v2: "Zaroorat ho toh ultrasound."
+      home1: "Din bhar paani peete rahein, jab tak doctor ne kam peene ko na kaha ho."
+      home2: "Pehle ki bachi antibiotic na lein: woh galat ho sakti hai."
+      home3: "Kidney kamzor hai toh ibuprofen ya diclofenac na lein."
+      clinicMore: "Report mein creatinine zyada ho toh isi hafte aayein."
+      hospitalMore: "Bukhaar ke saath kamar dard ho aur hum band hon: turant jaayein."
+    stomach:
+      notes:
+        title: "Aksar kis cheez se badhta hai"
+        n1: "Der raat bhaari khaana"
+        n2: "Baar-baar painkiller"
+        n3: "Tambaku aur sharaab"
+        n4: "Chai, coffee aur mirch"
+      try: "Thoda-thoda khaayein, aur sone se teen ghante pehle kuch na khaayein. Doctor ki likhi dawai apne aap band na karein."
+      visit:
+        v1: "Aap jo bhi dawai lete hain, sab dekhte hain: kuch dawaiyan pet ko nuksaan karti hain."
+        v2: "Infection ka test ya camera test, sirf zaroorat ho tab."
+    tiredness:
+      notes:
+        title: "Blood test se kya pata chal sakta hai"
+        n1: "Iron ki kami"
+        n2: "Dheema thyroid"
+        n3: "Zyada sugar"
+        n4: "Vitamin B12 ya D ki kami"
+      visit:
+        v1: "Pehle neend, mann, khaana aur dawaiyan."
+        v2: "Phir sirf wahi test jo zaroori hon."
+    olderParent:
+      list:
+        title: "Ek visit, nau jaanch"
+        c1: "BP, baithkar aur khade hokar"
+        c2: "Sugar"
+        c3: "Dil"
+        c4: "Chalne mein santulan"
+        c5: "Yaaddaasht"
+        c6: "Aankh aur kaan"
+        c7: "Wazan"
+        c8: "Mann aur neend"
+        c9: "Har dawai"
+      visit:
+        v1: "Dawaiyon ki ek saaf list; do baar likhi dawai hata di jaati hai."
+        v2: "Agli jaanch ki taareekh."
+      book: "Mummy-papa ke liye book karein"
+  also:
+    title: "Inke baare mein bhi *poochhein*"
+    a1: "Sar dard"
+    a2: "Badan aur jodon ka dard"
+    a3: "Allergy"
+    a4: "Skin par daane"
+    a5: "High cholesterol"
+    a6: "Teeke (vaccines)"
+    a7: "Purani reports dobara samajhna"
+    a8: "Dawaiyan jo shaayad ab zaroori na hon"
+  approved: "{physician.full} ne {date} ko padhkar manzoori di."

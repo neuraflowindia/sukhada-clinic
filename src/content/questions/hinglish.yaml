@@ -11,6 +11,7 @@ cost:
     askFees: "Fees ke baare mein humse {channels} poochhein."
     pay: "Aap UPI, card ya cash se payment kar sakte hain."
     payAtClinic: "Doctor ko dikhane ke baad aap clinic par payment karte hain: UPI, card ya cash."
+    tests: "Test ke paise alag hain, aur har test se pehle hum price bataate hain."
     receipts: "Insurance claim ke liye hum receipt dete hain."
 
 family:
@@ -86,3 +87,9 @@ medical-certificate:
   parts:
     yes: "Haan, bimaari ki chhutti, fitness ya safar ke liye. {physician} pehle aapki jaanch karte hain, aur medically sahi ho tabhi dete hain."
     visit: "Bina visit ke certificate nahi milta."
+
+fasting:
+  q: "Kya khaali pet aana hai?"
+  parts:
+    no: "Nahi. Roz ki tarah khaakar aayein. Khaali pet wala test chahiye ho, toh hum uske liye subah ka time dete hain."
+    medicines: "Apni roz ki dawaiyan waise hi lein, aur unke patte saath laayein."

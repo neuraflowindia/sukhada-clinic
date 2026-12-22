@@ -1,0 +1,37 @@
+/* check-bands.mjs — proves the two number charts of the condition page (src/data/number-bands.ts): every edge of every row,
+   mixed BP pairs, impossible numbers, and that the printed rows leave no gap and never overlap.
+   Run from the website folder:  node scripts/check-bands.mjs   (exits with code 1 if anything is wrong) */
+import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, SUGAR_KINDS, bpBand, depth, sugarBand } from '../src/data/number-bands.ts';
+
+let bad = 0, n = 0;
+const is = (what, got, want) => { n++; if (got !== want) { bad++; console.log(`  FAIL ${what}: ${got}, expected ${want}`); } };
+
+const SUGARS = {
+  fasting: [[20, 'low'], [69, 'low'], [70, 'inRange'], [99, 'inRange'], [100, 'borderline'], [125, 'borderline'], [126, 'diabetes'], [249, 'diabetes'], [250, 'veryHigh'], [900, 'veryHigh'], [19, null], [901, null], [1620, null], [NaN, null]],
+  after: [[69, 'low'], [70, 'inRange'], [139, 'inRange'], [140, 'borderline'], [199, 'borderline'], [200, 'diabetes'], [299, 'diabetes'], [300, 'veryHigh'], [5, null]],
+  hba1c: [[3, 'inRange'], [5.6, 'inRange'], [5.7, 'borderline'], [6.4, 'borderline'], [6.5, 'diabetes'], [14, 'diabetes'], [2.9, null], [162, null]],
+};
+for (const [kind, rows] of Object.entries(SUGARS)) for (const [v, want] of rows) is(`${kind} ${v}`, sugarBand(kind, v), want);
+
+const PAIRS = [
+  /* the upper number's edges, the lower one in range */
+  [89, 60, 'low', 'upper'], [90, 60, 'inRange', 'upper'], [119, 79, 'inRange', 'upper'], [120, 79, 'raised', 'upper'], [139, 79, 'raised', 'upper'],
+  [140, 79, 'high', 'upper'], [179, 79, 'high', 'upper'], [180, 79, 'veryHigh', 'upper'],
+  /* the lower number's edges, the upper one in range */
+  [118, 80, 'raised', 'lower'], [118, 89, 'raised', 'lower'], [118, 90, 'high', 'lower'], [118, 109, 'high', 'lower'], [118, 110, 'veryHigh', 'lower'],
+  /* mixed: the worse decides */
+  [134, 112, 'veryHigh', 'lower'], [118, 92, 'high', 'lower'], [88, 60, 'low', 'upper'], [88, 84, 'raised', 'lower'], [150, 85, 'high', 'upper'], [185, 95, 'veryHigh', 'upper'], [116, 74, 'inRange', 'upper'],
+];
+for (const [u, l, band, by] of PAIRS) { const r = bpBand(u, l); is(`${u}/${l}`, r?.band, band); is(`${u}/${l} decided by`, r?.by, by); }
+for (const [u, l] of [[80, 120], [100, 100], [12, 8], [1200, 80], [120, 200], [NaN, 80]]) is(`${u}/${l}`, bpBand(u, l), null);
+
+/* the printed rows: each begins where the one before ends */
+const chain = (what, ranges) => ranges.slice(1).forEach((r, i) => is(`${what}: row ${i + 2} begins where row ${i + 1} ends`, r[0], ranges[i][1]));
+for (const kind of SUGAR_KINDS) chain(`sugar, ${kind}`, SUGAR_BANDS.map((b) => SUGAR[b][kind]).filter(Boolean));
+chain('BP, lower', BP_BANDS.map((b) => BP[b].lower).filter(Boolean));
+chain('BP, upper', BP_BANDS.filter((b) => b !== 'low').map((b) => BP[b].upper));
+is('depth, middle', depth(113, [100, 126], [20, 900]), 0.5);
+is('depth, beyond', depth(2000, [250, null], [20, 900]), 1);
+
+console.log(bad ? `${bad} of ${n} checks failed` : `number charts: ${n} checks passed`);
+process.exit(bad ? 1 : 0);

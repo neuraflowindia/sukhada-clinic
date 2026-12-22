@@ -12,14 +12,17 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import StatusCapsule from '../ui/StatusCapsule.astro';
 import LivingGround from '../parts/LivingGround.astro';
+import DoctorLine from '../parts/DoctorLine.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 
 interface Props {
   site: SiteState;
   role: Role;
   w: string;
+  /** on a page that is not the doctor's own: the full name as the heading, who they are under it, and a way to their page */
+  who?: boolean;
 }
-const { site, role, w } = Astro.props;
+const { site, role, w, who = false } = Astro.props;
 const s = site.switches;
 const book = bookControl(site, role);
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
@@ -29,6 +32,7 @@ const fees = s.fees
   ? [site.t(`${w}.head.fee`, { fee: formatRupees(d.fee) }), ...(s[`videoFor.${role}`] ? [site.t(`${w}.head.videoFee`, { fee: formatRupees(d.videoFee) })] : [])]
   : [];
 const ways = [
+  ...(who ? [{ icon: 'user' as const, href: site.routes.path(`doctor:${role}`, site.lang), text: site.t('actions.aboutDoctor', { doctor: d.name.short[site.lang] }), out: false }] : []),
   ...(s.call && book?.kind !== 'call' ? [{ icon: 'phone' as const, href: telHref(site), text: site.t('actions.call'), out: false }] : []),
   ...(s.whatsapp && book?.kind !== 'whatsapp' ? [{ icon: 'whatsapp' as const, href: whatsappHref(site), text: site.t('actions.whatsapp'), out: true }] : []),
   { icon: 'map-pin' as const, href: `${site.routes.path('home', site.lang)}#visit-us`, text: site.t(`${w}.visit.find`), out: false },
@@ -41,7 +45,8 @@ const ways = [
       <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 720px) 150px, 300px" />
       <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 720px) 150px, 300px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
     </picture>
-    <h2 class="t-h1 dn-title" id="dn-title">{site.t(`${w}.visit.title`)}</h2>
+    <h2 class="t-h1 dn-title" id="dn-title">{who ? d.name.full[site.lang] : site.t(`${w}.visit.title`)}</h2>
+    {who && <DoctorLine site={site} role={role} name={false} class="dn-who" />}
     <StatusCapsule site={site} line={`row:${role}`} tone="neutral" class="dn-in" />
     {book && <Button href={book.href} label={book.label} icon={icons[book.kind]} class="dn-book" />}
     {fees.length > 0 && <p class="dn-fees">{fees.join(' · ')}</p>}
@@ -56,6 +61,7 @@ const ways = [
     background-color: var(--raised); background-image: var(--card-face); box-shadow: var(--sh-overlay); }
   @supports (corner-shape: squircle) { .dn-card { corner-shape: squircle; border-radius: 48px; } }
   .dn-title { margin: 0; }
+  .dn-card :global(.dn-who) { justify-items: center; margin-top: -8px; }
   .dn-fees { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; color: var(--ink); }
   .dn-card :global(.dn-book) { min-width: min(100%, 300px); }
   .dn-ways { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; }
