@@ -1,0 +1,46 @@
+---
+/* T9 My booking (/my-booking; chunk 09 plan §4.8): a visit found again with the mobile number and a code, or by the private link in
+   its confirmation. The steps are components/parts/booking/my-booking.tsx. Never listed by search engines. */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Plate from '../components/art/Plate.astro';
+import Button from '../components/ui/Button.astro';
+import LivingGround from '../components/parts/LivingGround.astro';
+import { bookingData, inlineJson } from '../components/parts/booking/data.ts';
+import { telHref, whatsappHref } from '../lib/switches.ts';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+import '../styles/fields.css';
+import '../components/parts/booking/booking.css';
+import '../components/parts/booking/pages.css';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+const title = site.t('booking:my.metaTitle');
+const description = site.t('booking:my.metaDescription');
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })}>
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="va-section va-band band--sky bp bp--my" aria-labelledby="bp-title">
+    <LivingGround site={site} />
+    <div class="bp-in">
+      <h1 class="t-h1 bp-title" id="bp-title" >{site.rich('booking:my.title').map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}</h1>
+      <div class="bp-card" data-my-booking>
+        <div class="bk-state">
+          <p class="bk-state-t">{site.t('booking:my.cannot')}</p>
+          {s.call && <Button label={site.t('actions.callNumber', { phone: site.practice.clinic.phone.display })} icon="phone" href={telHref(site)} />}
+          {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" href={whatsappHref(site)} target="_blank" rel="noopener" />}
+        </div>
+      </div>
+      <div class="bp-side"><Plate site={site} plate="phone-and-card" sizes="(max-width: 720px) 240px, 380px" enter="none" decorative class="bp-plate" /></div>
+    </div>
+  </section>
+  <ClockData site={site} />
+  <script is:inline type="application/json" id="booking-data" set:html={inlineJson(bookingData(site))}></script>
+</SiteFrame>
+<script>
+  import '../components/parts/booking/my-booking.tsx';
+</script>

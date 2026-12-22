@@ -1,0 +1,61 @@
+/* pages.css — /book and /my-booking: a title and help at the left, the steps on one porcelain card at the right. */
+.bp { padding-block: 56px 96px; overflow: clip; }
+/* the light keeps its place while the steps change the page's height */
+.bp > .va-living { inset-block: 0 auto; height: 1400px; }
+.bp-in { position: relative; display: grid; grid-template-columns: minmax(0, 394px) minmax(0, 640px); justify-content: center; column-gap: clamp(40px, 7vw, 120px); row-gap: 32px; width: min(100% - 40px, var(--content)); margin-inline: auto; align-items: start; grid-template-rows: auto 1fr; }
+.bp-title { margin: 12px 0 0; }
+.bp-card { grid-column: 2; grid-row: 1 / span 2; min-width: 0; padding: 26px 32px 0; border-radius: var(--r-xl); background: var(--bk-ground); box-shadow: var(--sh-card); scroll-margin-top: 96px; }
+@supports (corner-shape: squircle) { .bp-card { corner-shape: squircle; border-radius: 48px; } }
+.bp-card .bk-head { display: flex; align-items: center; gap: 12px; padding: 0 0 16px; min-height: 64px; }
+.bp-card > :is(.bk-state, .bk-form) { padding-bottom: 32px; }
+.bp-side { display: grid; gap: 36px; align-content: start; }
+.bp-side :is(h2) { margin: 0 0 14px; }
+.bp-talk-b { display: grid; width: max-content; gap: 10px; }
+.bp-bring ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bp-bring li { display: flex; gap: 12px; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); }
+.bp-bring li svg { flex: none; margin-top: 0.1em; color: var(--vein); }
+.bp-plate { width: 280px; margin: 24px 0 0; }
+.bp--my .bp-plate { width: min(88%, 360px); margin-top: 0; }
+.bp-wait { display: grid; gap: 14px; padding: 6px 0 32px; }
+.bp-wait-1 { height: 88px !important; }
+.bp-wait-2 { height: 120px !important; }
+.bp-wait-3 { height: 220px !important; }
+
+/* a step that shows the phone number itself needs it once */
+.bp-in:has(.bk-reach) .bp-talk { display: none; }
+
+/* where "Prefer to talk?" stands beside the steps, their foot need not offer it again */
+.bp-in:has(.bp-talk) :is(.bk-ask-us, .bk-ends:not(:has(.bk-sos, .va-link:not(.bk-ask-us)))) { display: none; }
+
+/* /book says what to bring beside the steps */
+.bp-in:has(.bp-bring) .bk-bring { display: none; }
+
+/* the head of the steps, as in the panel */
+.bp-card .bk-title, .bk-form > .bk-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 36; outline: none; text-wrap: balance; }
+.bp-card .bk-count { flex: none; font-size: var(--fs-small); color: var(--ink-soft); white-space: nowrap; }
+.bp-card .bk-x { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-left: -10px; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); }
+.bp-card .bk-x:active { transform: scale(0.95); }
+
+/* the visits */
+.my-visit { display: grid; gap: 14px; }
+.my-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.my-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 16px; border: 0; border-radius: var(--r-md); background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; text-align: left; }
+button.my-row { background: var(--paper); box-shadow: var(--sh-card); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.my-row:active { transform: scale(0.99); }
+.my-row-t { flex: 1; display: grid; gap: 1px; font-size: var(--fs-ui); line-height: 1.4; }
+.my-row-t span { font-size: var(--fs-small); color: var(--ink-soft); }
+.my-another { justify-self: start; margin-left: -10px; }
+
+@media (max-width: 960px) {
+  .bp { padding-block: 24px 56px; }
+  .bp-in { grid-template-columns: minmax(0, 640px); grid-template-rows: none; row-gap: 20px; width: min(100% - 24px, var(--content)); }
+  .bp-title { margin: 0 4px; }
+  .bp-card { grid-column: 1; grid-row: auto; padding: 16px 16px 0; scroll-margin-top: 12px; }
+  .bp-card .bk-head { min-height: 48px; padding-bottom: 10px; }
+  .bp-card .bk-x { width: 44px; height: 44px; background: none; box-shadow: none; }
+  .bp-side { gap: 28px; padding: 12px 4px 0; }
+  .bp-in:has(.bp-wait, .bk-bar) .bp-side { visibility: hidden; }     /* what stands below the steps comes with them, so it never jumps */
+  .bp-talk-b { display: flex; width: auto; flex-wrap: wrap; }
+  .bp-plate { width: 220px; }
+}
+@media (max-width: 374px) { .bp-card { padding-inline: 12px; } }

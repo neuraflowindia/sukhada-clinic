@@ -1,24 +1,20 @@
-/* loader.ts — the booking panel's loader (well under 3 KB). Every Book control is a real link to /book (?doctor=…);
-   this only watches for intent. On the first pointer-down or keyboard focus on a Book control it starts importing the
-   Preact island (island.tsx) and its styles (panel.css); a click then opens the panel over the page instead of leaving it. A click with Ctrl, ⌘,
-   Shift, Alt or the middle button, or any failure to load, simply follows the link.
-   A Book control is any link marked data-book, or any link to this language's /book address (so sections need no
-   extra attribute). The doctor comes from data-book="physician|gynaecologist" or the link's ?doctor= value;
-   data-book-for="other" on it opens the panel with "Someone else" chosen ("Book for your parent"). */
+/* loader.ts — the booking panel's loader (well under 3 KB). Every Book control is a real link to /book (?doctor=…); this
+   only watches for intent. At the first touch or keyboard focus on one it fetches the panel (island.tsx), its styles and its
+   words (/booking-data/<language>.json) together, and asks the booking system for the free times; the click then opens the
+   panel over the page instead of leaving it. A click with Ctrl, ⌘, Shift, Alt or the middle button, or any failure to
+   load, simply follows the link.
+   A Book control is any link marked data-book, or any link to this language's /book address (so sections need no extra
+   attribute). The doctor comes from data-book="physician|gynaecologist" or the link's ?doctor= value; data-book-for="other"
+   opens the booking for someone else. */
 
 import panelCss from './panel.css?url';
+import type { Panels } from './island';
+import type { BookingData, Role } from './types';
 
-type Island = typeof import('./island');
-let island: Promise<Island> | null = null;
-
-function bookPath(): string {
-  try {
-    return (JSON.parse(document.getElementById('bk-data')?.textContent ?? '{}') as { bookPath?: string }).bookPath ?? '/book';
-  } catch {
-    return '/book';
-  }
-}
-const path = bookPath();
+const mount = document.querySelector<HTMLElement>('[data-bk-path]');
+const path = mount?.dataset.bkPath ?? '/book';
+const source = mount?.dataset.bkData ?? '';
+let panels: Promise<Panels> | null = null;
 
 function control(t: EventTarget | null): HTMLAnchorElement | null {
   const a = t instanceof Element ? t.closest('a') : null;
@@ -42,23 +38,24 @@ function styles(): Promise<void> {
     document.head.append(link);
   });
 }
+const words = (): Promise<BookingData> => fetch(source).then((r) => { if (!r.ok) throw new Error('booking words'); return r.json() as Promise<BookingData>; });
 
-function load(): Promise<Island> {
-  island ??= Promise.all([import('./island'), styles()]).then(([m]) => m);
-  return island;
+function load(role: Role | null): Promise<Panels> {
+  panels ??= Promise.all([import('./island'), words(), styles()]).then(([m, data]) => {
+    const p = m.setup(data);
+    p.warm(role);
+    return p;
+  });
+  return panels;
 }
 
-function doctorOf(a: HTMLAnchorElement): string | null {
-  const d = a.getAttribute('data-book');
-  if (d === 'physician' || d === 'gynaecologist') return d;
-  try {
-    return new URL(a.href, location.href).searchParams.get('doctor');
-  } catch {
-    return null;
-  }
+function doctorOf(a: HTMLAnchorElement): Role | null {
+  let d = a.getAttribute('data-book');
+  if (!d) { try { d = new URL(a.href, location.href).searchParams.get('doctor'); } catch { d = null; } }
+  return d === 'physician' || d === 'gynaecologist' ? d : null;
 }
 
-const intent = (e: Event): void => { if (control(e.target)) void load().catch(() => { island = null; }); };
+const intent = (e: Event): void => { const a = control(e.target); if (a) load(doctorOf(a)).catch(() => { panels = null; }); };
 document.addEventListener('pointerdown', intent, { capture: true, passive: true });
 document.addEventListener('focusin', intent, { capture: true });
 
@@ -66,8 +63,8 @@ document.addEventListener('click', (e) => {
   const a = control(e.target);
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  load().then(
-    (m) => m.openBooking(doctorOf(a), a, a.dataset.bookFor === 'other'),
-    () => { island = null; location.href = a.href; },
+  load(doctorOf(a)).then(
+    (p) => p.open(doctorOf(a), a, a.dataset.bookFor === 'other'),
+    () => { panels = null; location.href = a.href; },
   );
 });

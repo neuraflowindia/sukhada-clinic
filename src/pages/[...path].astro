@@ -1,5 +1,5 @@
 ---
-/* Every address that has no route file of its own comes here (Home, the doctors' pages and the condition page have theirs:
+/* Every address that has no route file of its own comes here (Home, the doctors' pages, the condition page and booking have theirs:
    src/lib/open-page.ts says why). routes.ts says which page and language it is (site map §2, §7, §11); this renders that
    page type's template from src/templates/ (one file each). A known page whose template is not built yet, an unknown address and a switched-off
    page all render T11 with a 404.
@@ -18,13 +18,12 @@ const TEMPLATE_FILES: Partial<Record<Template, string>> = {
   T6: 'Practical',
   T7: 'Questions',
   T8: 'Library',
-  T9: 'Booking',
   T10: 'Policy',
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any .astro component
 type AnyComponent = (props: any) => any;
 type Loader = () => Promise<{ default: AnyComponent }>;
-const templates = import.meta.glob(['../templates/*.astro', '!../templates/{Home,Doctor,Condition,NotFound,ClockData}.astro']) as Record<string, Loader>;
+const templates = import.meta.glob(['../templates/*.astro', '!../templates/{Home,Doctor,Condition,Book,MyBooking,NotFound,ClockData}.astro']) as Record<string, Loader>;
 const devPages = (import.meta.env.DEV ? import.meta.glob('../dev/*.astro') : {}) as Record<string, Loader>;
 
 let Component: AnyComponent | null = null;

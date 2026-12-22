@@ -1,101 +1,294 @@
-/* booking.css — the booking panel's own look (loaded with the island, never at page load). The board's drawer
-   (overlays.css "Booking drawer"), rebuilt to the weight rules: only opacity and transform animate, the dim behind is a
-   flat tint (no blur), steps never animate height. Laptops: 480 px at the right, 16 px from the window's edges, 28 px
-   corners (48 px squircle), the overlay shadow; in 320 ms (40 px glide + fade), out 240 ms. Phones: a full-height sheet. */
-.bk-dialog { padding: 0; margin: 0; border: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; overflow: visible;
-  position: fixed; inset: 16px 16px 16px auto; width: min(480px, calc(100vw - 32px)); height: auto;
-  opacity: 1; translate: 0 0; transition: opacity 320ms var(--ease-out), translate 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
-.bk-dialog:not([open]) { opacity: 0; translate: 40px 0; transition-duration: 240ms; transition-timing-function: var(--ease-in); }
-@starting-style { .bk-dialog[open] { opacity: 0; translate: 40px 0; } }
-.bk-dialog::backdrop { background: var(--scrim); opacity: 0; transition: opacity 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
-.bk-dialog[open]::backdrop { opacity: 1; }
-@starting-style { .bk-dialog[open]::backdrop { opacity: 0; } }
-html:has(.bk-dialog[open]) { overflow: hidden; }
-html[data-motion="reduce"] .bk-dialog { translate: 0 0 !important; transition-duration: 200ms; }
+/* booking.css — the booking's steps and the visit slip, wherever they stand (the panel, /book, "My booking").
+   Never on a page before a visitor asks to book. Only opacity, transform and one mask move. */
+:root { --bk-ground: linear-gradient(180deg, #FFFFFF, #FBF8F4); --sl-edge: rgb(21 34 43 / 0.16); --sl-drop: rgb(30 43 82 / 0.16); }
+[data-theme="night"] { --bk-ground: linear-gradient(180deg, var(--raised), color-mix(in oklab, var(--raised) 70%, var(--paper))); --sl-edge: rgb(157 178 230 / 0.30); --sl-drop: rgb(0 0 0 / 0.45); }
 
-.bk-panel { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--r-xl);
-  background: linear-gradient(180deg, var(--raised), color-mix(in oklab, var(--raised) 70%, var(--paper))); box-shadow: var(--sh-overlay), 0 0 0 1px var(--divider); }
-@supports (corner-shape: squircle) { .bk-panel { corner-shape: squircle; border-radius: 48px; } }
-.bk-grab { display: none; }
-.bk-head { display: flex; align-items: flex-start; gap: 12px; padding: 22px 18px 12px 28px; }
-.bk-titles { flex: 1; min-width: 0; }
-.bk-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 36; outline: none; }
-.bk-step { margin: 4px 0 0; font-size: var(--fs-small); color: var(--ink-soft); }
-.bk-x { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer;
-  box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); transition: color var(--dur-2) var(--ease-out); }
-.bk-x:hover { color: var(--vein); }
+/* ---------------------------------------------------------------- the slip */
+.sl { --n: 10px; position: relative; display: grid; margin: 0; filter: drop-shadow(0 0 0.6px var(--sl-edge)) drop-shadow(0.25px 1px 0.5px var(--sl-edge)) drop-shadow(2px 8px 10px var(--sl-drop)); }
+.sl > * { grid-column: 1; }
+.sl-top { grid-row: 1; }
+.sl-mid { grid-row: 2; margin-top: -1px; }     /* one pixel over the part above: no hairline of the ground between them */
+.sl-stub { grid-row: 3; margin-top: -1px; }
+.sl-top, .sl-mid, .sl-stub { position: relative; min-width: 0; background: var(--sl-face, var(--paper)); padding: 16px 20px; }
+/* the notches: a quarter circle out of each corner where two parts meet */
+.sl-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; border-radius: var(--r-md) var(--r-md) 0 0;
+  mask: radial-gradient(circle var(--n) at 0 100%, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 100%, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 100% 0 / 51% 100% no-repeat; }
+.sl-mid { mask: radial-gradient(circle var(--n) at 0 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 100% 0 / 51% 100% no-repeat; border-radius: 0 0 var(--r-md) var(--r-md); padding-bottom: 18px; }
+.sl-stub { border-radius: 0 0 var(--r-md) var(--r-md);
+  mask: radial-gradient(circle var(--n) at 0 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 100% 0 / 51% 100% no-repeat; }
+.sl.is-booked .sl-mid { border-radius: 0;
+  mask: radial-gradient(circle var(--n) at 0 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 0 0 / 51% 51% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle var(--n) at 0 100%, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 0 100% / 51% 51% no-repeat, radial-gradient(circle var(--n) at 100% 100%, #0000 calc(var(--n) - 0.5px), #000 var(--n)) 100% 100% / 51% 51% no-repeat; }
+/* one part alone has nothing to tear from: plain round corners until the next opens */
+.sl:not(.is-open) .sl-top { mask: none; border-radius: var(--r-md); }
+/* the perforation: round dots between the notches, where it would tear */
+.sl :is(.sl-mid, .sl-stub)::before { content: ''; position: absolute; inset: 0 18px auto; height: 2px; background: radial-gradient(circle 1px, var(--line-strong) 98%, #0000) 0 0 / 8px 2px repeat-x; opacity: 0.55; }
+.sl-disc { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: color-mix(in oklab, var(--vein-tint) 70%, var(--paper)); color: var(--vein); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--line); }
+.sl-name { display: block; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 24; color: var(--ink); }
+.sl-place { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.4; }
+.sl-place p { margin: 2px 0 0; display: flex; align-items: center; gap: 0.35em; white-space: nowrap; }
+.sl-when { position: relative; }
+.sl-day { margin: 0; font-size: var(--fs-ui); font-weight: 600; color: var(--ink-soft); line-height: 1.35; }
+.sl-time { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h2); line-height: 1.2; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 36; color: var(--ink); }
+.sl-when > .bk-text { position: absolute; right: -8px; top: 50%; translate: 0 -50%; }
+.sl-row { display: flex; gap: 10px; margin: 8px 0 0; font-size: var(--fs-small); line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.sl-row svg { width: 20px; height: 20px; margin-top: 0.08em; color: var(--ink-soft); }
+.sl-stub { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.sl-stub p { margin: 0; }
+.sl-stub-l { font-size: var(--fs-small); color: var(--ink-soft); }
+.sl-stub-n { font-family: var(--font-text); font-size: var(--fs-h3); font-weight: 650; letter-spacing: 0.04em; }
+.sl.is-booked .sl-mid { padding: 20px 20px 20px; }
+.sl.is-booked .sl-when { padding-right: 100px; }
+.sl-row b { display: block; font-weight: 650; }
 
-.bk-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 28px 20px; display: grid; align-content: start; gap: 10px; }
-.bk-body > .va-f, .bk-other > .va-f { gap: 10px; }
-.bk-body > .va-f > legend { margin-bottom: 10px; }
-.bk-other { display: grid; gap: 4px; padding: 16px 16px 4px; border-radius: var(--r-lg); background: color-mix(in oklab, var(--paper) 70%, transparent); box-shadow: inset 0 0 0 1px var(--divider);
-  animation: bk-rise 220ms var(--ease-out) both; }
-.bk-age { max-width: 8ch; }
-.bk-body .va-radios { gap: 8px; }
-.bk-body .va-radio { padding: 0 16px 0 12px; gap: 10px; }
-.bk-guardian { gap: 4px; }
+/* the stamp */
+.sl-stamp { position: relative; z-index: 1; grid-row: 2; justify-self: end; align-self: start; margin: -20px 14px 0 0; width: 94px; height: 94px; rotate: -8deg; color: var(--vein); overflow: visible; pointer-events: none; }
+.sl-ring { fill: none; stroke: currentColor; stroke-width: 3; }
+.sl-ring--in { stroke-width: 1.2; }
+.sl-tick { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.sl-line { stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
+.sl-word { fill: currentColor; font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.02em; }
+.sl-word.is-long { font-size: 17px; }
+.sl-stamp.is-flat { color: var(--ink-soft); }
+.sl.is-cancelled { --sl-face: color-mix(in oklab, var(--ground-deep) 55%, var(--paper)); }
+.sl.is-cancelled .sl-time { text-decoration: line-through 2px; text-decoration-color: var(--ink-soft); }
 
-/* the doctors: large radio rows (the board's step 1) */
-.bk-doclist { display: grid; gap: 10px; }
-.bk-doc { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; min-height: 72px; padding: 12px 16px 12px 12px;
-  border: 0; border-radius: var(--r-md); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); cursor: pointer; text-align: left; font: inherit; width: 100%; }
-@supports (corner-shape: squircle) { .bk-doc { corner-shape: squircle; border-radius: 26px; } }
-.bk-doc:hover:not(.is-off) { box-shadow: inset 0 0 0 1.5px var(--vein-mid); background: color-mix(in oklab, var(--vein-tint) 30%, var(--paper)); }
-.bk-doc input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.bk-doc.is-chosen, .bk-doc:has(input:checked) { background: color-mix(in oklab, var(--vein-tint) 80%, var(--paper)); box-shadow: inset 0 0 0 2px var(--vein); }
-.bk-doc:has(input:focus-visible), .bk-doc:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.bk-doc-ico { grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); color: var(--vein); box-shadow: 0 0 0 1px var(--line); }
-.bk-doc-name { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; font-variation-settings: 'opsz' 24; }
-.bk-doc-role { grid-column: 2; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.35; }
-.bk-doc-fee { grid-column: 3; grid-row: 1 / span 2; font-size: var(--fs-small); font-weight: 600; color: var(--ink); text-align: right; white-space: nowrap; }
-.bk-doc.is-off { cursor: default; background: var(--ground-deep); box-shadow: inset 0 0 0 1px var(--line); }
-.bk-doc-call { grid-column: 2 / -1; justify-self: start; margin-top: 4px; font-weight: 600; font-size: var(--fs-small); }
-.bk-change { grid-column: 3; grid-row: 1 / span 2; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--vein); font: inherit; font-weight: 600; cursor: pointer; }
-.bk-change:hover { background: color-mix(in oklab, var(--vein-tint) 60%, transparent); }
-.bk-help { grid-template-columns: 44px minmax(0, 1fr) 24px; }
-.bk-help .bk-doc-ico { grid-row: auto; color: var(--ink-soft); }
-.bk-help .bk-doc-name { font-family: var(--font-text); font-size: var(--fs-ui); color: var(--vein); }
-.bk-help-chev { color: var(--vein); transition: transform var(--dur-2) var(--ease-out); }
-.bk-help.is-open .bk-help-chev { transform: rotate(180deg); }
-.bk-helplist { display: grid; gap: 12px; padding: 4px 2px 6px; animation: bk-rise 220ms var(--ease-out) both; }
-.bk-help-lead { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); }
+/* the slip opens downwards; its top never moves */
+.sl-mid { animation: sl-open 280ms var(--ease-out) both; }
+.sl.is-booked .sl-mid { animation-duration: 380ms; }
+.sl-stub { animation: sl-open 380ms var(--ease-out) 60ms both; }
+@keyframes sl-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.sl.is-fresh .sl-stamp { animation: sl-stamp 200ms var(--ease-in) 260ms both; }
+.sl.is-fresh .sl-tick { stroke-dasharray: 1; animation: sl-tick 320ms var(--ease-out) 460ms both; }
+@keyframes sl-stamp { from { opacity: 0; scale: 1.18; } to { opacity: 1; scale: 1; } }
+@keyframes sl-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.sl.is-still :is(.sl-mid, .sl-stub) { animation: none; }
+html[data-motion="reduce"] .sl :is(.sl-mid, .sl-stub, .sl-stamp, .sl-tick) { animation: none !important; }
+
+/* the titles take the focus to be read out; they are not controls and show no ring */
+.bk-title:focus-visible { outline: none; box-shadow: none; }
+
+/* ---------------------------------------------------------------- a step */
+/* what stands at the foot stands at the foot of the panel, however short the step */
+.bk-steps { display: flex; flex-direction: column; gap: 18px; min-height: 100%; box-sizing: border-box; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+.bk-step { display: grid; gap: 18px; align-content: start; animation: bk-in 220ms var(--ease-out) both; }
+.bk-steps.to-forward > .bk-step { --from: 16px; }
+.bk-steps.to-back > .bk-step { --from: -16px; }
+.bk-steps.is-details > .bk-step, .bk-steps.is-booked > .bk-step { --from: 0; animation-duration: 180ms; animation-delay: 80ms; }
+.bk-steps.is-booked > .bk-step { animation-duration: 240ms; animation-delay: 300ms; }
+@keyframes bk-in { from { opacity: 0; translate: var(--from, 0) 0; } }
+.bk-steps.is-leaving > .bk-step { opacity: 0; transition: opacity 100ms linear; animation: none; }
+html[data-motion="reduce"] .bk-step { --from: 0 !important; animation-duration: 150ms; animation-delay: 0ms !important; }
+
+.bk-text { flex: none; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--vein); font: inherit; font-size: var(--fs-small); font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .bk-text:hover { background: color-mix(in oklab, var(--vein-tint) 60%, transparent); } }
+.bk-text:active { background: var(--vein-tint); }
+.sl-top > .bk-text { margin-right: -8px; }
+.bk-bar { display: inline-block; width: 11ch; height: 0.8em; border-radius: 6px; background: var(--skeleton); vertical-align: -0.05em; }
+.bk-bar--fee { width: 4ch; }
+.bk-bar--h { width: 9ch; height: 1.2em; }
+.bk-bar--t { width: auto; height: 48px; border-radius: var(--r-sm); }
+.bk-live:empty { display: none; }
+.bk-notice { display: flex; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--nerve-tint); color: var(--nerve-text); font-size: var(--fs-small); font-weight: 600; line-height: 1.45; }
+.bk-notice svg { width: 20px; height: 20px; margin-top: 0.08em; }
+.bk-label { margin: 0; font-size: var(--fs-ui); font-weight: 600; }
+.bk-have { display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 6px 4px 14px; border-radius: var(--r-sm); background: var(--lymph-tint); color: var(--lymph-text); font-size: var(--fs-small); font-weight: 600; }
+.bk-have > span { flex: 1; }
+.bk-have .bk-text { color: inherit; text-decoration: underline 1.5px; text-underline-offset: 0.22em; }
+
+/* ---------------------------------------------------------------- which doctor */
+.bk-docs { display: grid; gap: 14px; }
+.bk-doc { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 20px; align-items: center; width: 100%; padding: 12px 20px 12px 12px; border: 0; border-radius: 28px; background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--sh-card); transition: transform var(--dur-1) var(--ease-out); }
+@supports (corner-shape: squircle) { .bk-doc { corner-shape: squircle; border-radius: 48px; } }
+@media (hover: hover) { button.bk-doc:hover { background: color-mix(in oklab, var(--vein-tint) 28%, var(--paper)); } button.bk-doc:hover .bk-art img { translate: 0 -3px; } }
+button.bk-doc:active { transform: scale(0.985); }
+/* each doctor's plate in its lit tray, as on Home's cards */
+.bk-art { --t-hi: #F5F8FD; --t-lo: #D3DEF0; --t-pool: rgb(255 255 255 / 0.9); --t-rim: rgb(30 43 82 / 0.13); position: relative; display: grid; place-items: center; width: 144px; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(60% 40% at 50% 58%, var(--t-pool), transparent), linear-gradient(162deg, var(--t-hi), var(--t-lo));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 8px 18px -12px var(--t-rim), inset 0 -18px 26px -20px var(--t-rim); }
+@supports (corner-shape: squircle) { .bk-art { corner-shape: squircle; border-radius: 30px; } }
+.bk-art--gynaecologist { --t-hi: #FDF8F8; --t-lo: #EFD9DF; --t-rim: rgb(98 40 58 / 0.13); }
+[data-theme="night"] .bk-art { --t-hi: #465682; --t-lo: #2A3557; --t-pool: rgb(200 216 250 / 0.4); --t-rim: rgb(0 0 0 / 0.45); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 8px 18px -12px var(--t-rim), inset 0 -18px 26px -20px var(--t-rim); }
+[data-theme="night"] .bk-art--gynaecologist { --t-hi: #54446C; --t-lo: #362B49; --t-pool: rgb(244 196 212 / 0.3); }
+.bk-art picture { display: contents; }
+.bk-art img { display: block; width: 90%; height: auto; filter: drop-shadow(0 6px 7px var(--t-rim)); transition: translate var(--dur-3) var(--ease-out); }
+.bk-art--gynaecologist img { width: 62%; }
+html[data-motion="reduce"] .bk-art img { translate: none !important; }
+.bk-doc-t { display: grid; gap: 2px; min-width: 0; }
+.bk-doc-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bk-doc-r { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.4; }
+.bk-doc-n { margin-top: 8px; font-size: var(--fs-small); font-weight: 600; color: var(--lymph-text); line-height: 1.4; min-height: 1.4em; text-wrap: balance; }
+.bk-doc-f { flex: none; font-size: var(--fs-ui); font-weight: 600; }
+.bk-doc-f .bk-bar { width: 4ch; }
+.bk-doc.is-off { cursor: default; background: color-mix(in oklab, var(--ground-deep) 50%, var(--paper)); box-shadow: inset 0 0 0 1px var(--line); }
+.bk-doc-call { grid-column: 1 / -1; margin-top: 8px; }
+.bk-help { display: grid; }
+.bk-help-b { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 4px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--vein); font: inherit; font-size: var(--fs-ui); font-weight: 600; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bk-help-b svg { transition: rotate var(--dur-2) var(--ease-out); }
+.bk-help.is-open .bk-help-b svg { rotate: 180deg; }
+.bk-help-in { display: grid; gap: 14px; padding: 16px 0 4px; animation: bk-in 220ms var(--ease-out) both; }
+.bk-helps { display: grid; gap: 10px; }
+.bk-helps-t { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); }
 .bk-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.bk-picked { display: grid; gap: 10px; }
-.bk-picked:empty { display: none; }
-.bk-picked-t { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink); font-weight: 600; }
-.bk-picked-t svg { color: var(--lymph); flex: none; margin-top: 2px; }
+.bk-picked { display: grid; gap: 14px; justify-items: start; scroll-margin: 20px; }
+.bk-picked > .va-btn { width: 100%; }
+.bk-picked-t { margin: 0; font-size: var(--fs-body); line-height: 1.5; font-weight: 600; }
 .bk-dangerline { display: flex; gap: 10px; margin: 0; color: var(--artery-text); font-size: var(--fs-small); font-weight: 650; line-height: 1.45; }
-.bk-dangerline svg { width: 20px; height: 20px; flex: none; }
-.bk-danger { display: grid; gap: 10px; padding: 18px; border-radius: var(--r-lg); background: var(--artery-tint); color: var(--ink);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--artery-text) 22%, transparent); }
+.bk-dangerline svg { width: 20px; height: 20px; }
+.bk-danger { display: grid; gap: 10px; justify-items: start; padding: 18px; border-radius: var(--r-lg); background: var(--artery-tint); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--artery-text) 22%, transparent); }
 .bk-danger p { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
 .bk-danger .bk-danger-h { display: flex; gap: 10px; align-items: center; color: var(--artery-text); font-weight: 650; }
-.bk-danger-call { justify-self: start; }
 
-.bk-small { margin: 6px 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.6; }
-.bk-sos { color: var(--artery-text); font-weight: 600; text-decoration: underline 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
-
-.bk-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px 18px 28px; border-top: 1px solid var(--line); background: var(--raised); }
-.bk-talk { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.4; }
-.bk-talk a { white-space: nowrap; }
-.bk-foot .bk-next { flex: none; margin-left: auto; }
-
-@keyframes bk-rise { from { opacity: 0; translate: 0 8px; } }
-html[data-motion="reduce"] :is(.bk-other, .bk-helplist) { animation-name: bk-fade; }
+/* ---------------------------------------------------------------- day and time */
+.bk-days { display: grid; gap: 6px; }
+.bk-dow, .bk-dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.bk-dow span { text-align: center; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.3; white-space: nowrap; }
+.bk-day { position: relative; display: grid; place-content: center; justify-items: center; height: 52px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-muted); font: inherit; font-size: var(--fs-ui); font-weight: 500; line-height: 1.1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@supports (corner-shape: squircle) { .bk-day, .bk-time, .bk-bar--t { corner-shape: squircle; border-radius: calc(var(--r-sm) * 1.7); } }
+.bk-day small { font-size: var(--fs-small); line-height: 1; font-weight: 600; }
+:lang(hi) .bk-day small { padding-top: 4px; }
+.bk-day.is-free, .bk-time:not(.is-gone) { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px color-mix(in oklab, var(--line-strong) 62%, transparent), var(--sh-contact); }
+.bk-day.is-none { opacity: 0.72; }
+.bk-day.is-none > span { text-decoration: line-through 1px; text-decoration-color: color-mix(in oklab, currentColor 55%, transparent); }
+.bk-day.is-waiting { cursor: default; }
+.bk-day.is-today::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+@media (hover: hover) { .bk-day.is-free:not([aria-pressed="true"]):hover, .bk-time:not(.is-gone, .is-tapped):hover { background: color-mix(in oklab, var(--vein-tint) 55%, var(--paper)); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1.5px var(--vein-mid), var(--sh-contact); } }
+.bk-day[aria-pressed="true"], .bk-time.is-tapped { background: var(--btn-face); color: var(--on-vein); box-shadow: var(--btn-bevel), var(--sh-contact); }
+.bk-dayline p, .bk-away { margin: 4px 0 0; font-size: var(--fs-small); line-height: 1.45; color: var(--ink); font-weight: 600; }
+.bk-away { font-weight: 400; color: var(--ink-soft); }
+.bk-times { display: grid; gap: 14px; animation: bk-fade 180ms var(--ease-out) both; }
 @keyframes bk-fade { from { opacity: 0; } }
+.bk-daytitle { margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; letter-spacing: var(--tracking-head); }
+.bk-session { display: grid; gap: 8px; }
+.bk-session-h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-small); color: var(--ink-soft); font-weight: 600; line-height: 1.3; }
+.bk-session-h svg { width: 20px; height: 20px; }
+.bk-session-n { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); }
+.bk-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 8px; }
+.bk-time { display: grid; place-items: center; height: 48px; padding: 0; border: 0; border-radius: var(--r-sm); font: inherit; font-size: var(--fs-ui); line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 90ms var(--ease-out); }
+.bk-time.is-gone { color: var(--ink-muted); opacity: 0.6; font-weight: 400; cursor: default; text-decoration: line-through 1px; }
+.bk-time:is(:active, .is-tapped):not(.is-gone) { transform: scale(0.97); }
+.bk-time.is-near:not(.is-tapped) { /* line-ok: the nearest free times after one was taken */ box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 2px var(--vein), var(--sh-contact); }
+.bk-link:focus-visible, .bk-day:focus-visible, .bk-time:focus-visible, .bk-doc:focus-visible, .bk-text:focus-visible, .bk-help-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.bk-kinds { display: grid; gap: 10px; }
+.va-seg.bk-kind { display: grid; grid-template-columns: 1fr 1fr; }
+.bk-kind .va-seg-i { padding: 4px 10px; flex-wrap: wrap; align-content: center; gap: 0 8px; }
+.bk-kind b { font-weight: 600; }
+.bk-slow p { margin: 0 0 12px; font-size: var(--fs-small); color: var(--ink-soft); }
 
+/* the segmented control where a page does not carry it (ui/Segmented.astro holds the site's own) */
+.va-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--ground-deep); max-width: 100%; box-shadow: inset 0.25px 1px 2px rgb(21 34 43 / 0.10); }
+.va-seg-i { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-soft); font: inherit; font-weight: 600; font-size: var(--fs-ui); line-height: 1.1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.va-seg-i > :not(.va-seg-face) { position: relative; z-index: 1; }
+.va-seg-face { position: absolute; inset: 0; border-radius: inherit; z-index: 0; opacity: 0; pointer-events: none; background: var(--card-face); box-shadow: inset 0 1px 0 var(--top-light), var(--sh-contact), 0 0 0 1px var(--divider); transition: opacity var(--dur-2) var(--ease-out); }
+.va-seg-i[aria-pressed="true"] { color: var(--vein); cursor: default; }
+.va-seg-i[aria-pressed="true"] > .va-seg-face { opacity: 1; }
+
+/* ---------------------------------------------------------------- details */
+.bk-form { display: grid; gap: 16px; }
+.bk-who { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.bk-who legend { padding: 0; margin-bottom: 10px; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
+.bk-who .va-seg { display: grid; grid-template-columns: 1fr 1fr; }
+.bk-group { margin: 6px 0 -4px; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.2; }
+.bk-f { gap: 8px; }
+.bk-f .va-f-hint { margin: 0; }
+.bk-star { color: var(--ink-soft); margin-left: 2px; }
+.bk-msg { min-height: 0; padding: 0; }
+.bk-msg:not(.is-on) { display: none; }
+.bk-pair { display: grid; grid-template-columns: minmax(0, 1fr) 142px; gap: 16px 12px; align-items: start; }
+.bk-ageline { grid-column: 1 / -1; display: grid; gap: 10px; justify-items: start; }
+.bk-ageline:empty { display: none; }
+.bk-ageline p { display: flex; gap: 10px; margin: 0; font-size: var(--fs-small); line-height: 1.45; font-weight: 600; }
+.bk-ageline svg { width: 20px; height: 20px; margin-top: 0.08em; color: var(--vein); }
+.bk-ageline .va-btn { width: 100%; }
+.bk-suffix { flex: none; padding-right: 14px; font-size: var(--fs-small); color: var(--ink-soft); pointer-events: none; }
+.bk-f--age .va-f-input { padding-right: 6px; }
+.bk-f--note textarea.va-f-input { min-height: 56px; padding: 15px 18px; resize: none; field-sizing: content; max-height: 12em; }
+.bk-check:empty { display: none; }
+.bk-quiet { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+.bk-foot { display: grid; gap: 10px; }
+.bk-main { width: 100%; min-height: 56px; }
+.bk-pay { display: flex; gap: 10px; margin: 0; font-size: var(--fs-small); line-height: 1.45; }
+.bk-pay svg { width: 20px; height: 20px; margin-top: 0.08em; color: var(--ink-soft); }
+
+/* ---------------------------------------------------------------- the code */
+.bk-code { display: grid; gap: 14px; }
+.bk-code > p { margin: 0; line-height: 1.5; }
+.bk-code .va-f-input { font-size: var(--fs-h2); font-weight: 600; letter-spacing: 0.3em; }
+.bk-code-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: var(--fs-small); color: var(--ink-soft); }
+.bk-code-more .bk-text { margin-inline: -10px; }
+
+/* ---------------------------------------------------------------- booked, and the states that stand in for a step */
+.bk-booked { display: grid; gap: 18px; }
+.bk-keep { display: flex; flex-wrap: wrap; gap: 10px; }
+.bk-keep > .va-btn { flex: 1 1 calc(50% - 5px); padding-inline: 10px; }
+.bk-after { display: grid; gap: 10px; }
+.bk-after p { margin: 0; line-height: 1.5; }
+.bk-lap { display: none; }
+@media (min-width: 721px) and (hover: hover) { .va-btn.bk-lap { display: inline-flex; } }
+.bk-state { display: grid; gap: 14px; padding: 8px 0 4px; }
+.bk-state p { margin: 0; line-height: 1.5; }
+.bk-state-t { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; }
+.bk-state > .va-btn { width: 100%; }
+.bk-wait { color: var(--vein); }
+.bk-wait > i { width: 9px; height: 9px; animation-iteration-count: infinite; }
+.bk-reach { display: flex; flex-wrap: wrap; gap: 10px; }
+.bk-reach > .va-btn { flex: 1 1 auto; padding-inline: 14px; }
+/* words, then call and WhatsApp as links */
+.bk-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; line-height: 1.5; }
+.bk-line > span { flex-basis: 100%; }
+.bk-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--vein); font-weight: 600; text-decoration: underline 1.5px; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 0.22em; white-space: nowrap; }
+.bk-link svg { width: 20px; height: 20px; }
+@media (hover: hover) { .bk-link:hover { text-decoration-color: currentColor; } }
+.bk-ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--fs-small); line-height: 1.45; }
+.bk-sos { display: inline-flex; align-items: center; gap: 8px; color: var(--artery-text); font-weight: 600; text-decoration: underline 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+.bk-sos svg { width: 20px; height: 20px; }
+
+/* laptops: the time of day stands at the side, so a whole day of times fits the panel */
+@media (min-width: 721px) {
+  .bk-session { grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 12px; }
+  .bk-session-h { min-height: 48px; }
+  .bk-session-n { align-self: center; }
+}
+
+/* ---------------------------------------------------------------- phones */
 @media (max-width: 720px) {
-  .bk-dialog { inset: 12px 0 0 0; width: 100%; }
-  .bk-dialog:not([open]) { translate: 0 56px; }
-  @starting-style { .bk-dialog[open] { translate: 0 56px; } }
-  .bk-dialog::backdrop { background: rgb(13 21 38 / 0.5); }
-  .bk-panel { border-radius: var(--r-xl) var(--r-xl) 0 0; }
-  @supports (corner-shape: squircle) { .bk-panel { border-radius: 48px 48px 0 0; } }
-  .bk-grab { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 10px auto 0; flex: none; }
-  .bk-head { padding: 8px 12px 8px 20px; }
-  .bk-title { font-size: var(--fs-h3); }
-  .bk-body { padding: 4px 16px 20px; }
-  .bk-foot { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
-  .bk-talk { display: none; }
-  .bk-foot .bk-next { width: 100%; }
+  .bk-steps, .bk-step { gap: 14px; }
+  .sl-top { padding: 12px 14px; gap: 2px 12px; }
+  .sl-mid { padding: 12px 14px 14px; }
+  .sl.is-booked .sl-mid { padding: 16px 14px; }
+  .sl-stub { padding: 12px 14px; }
+  .sl-disc { width: 44px; height: 44px; }
+  .sl-stamp { width: 84px; height: 84px; margin-right: 10px; }
+  /* while the details are typed the slip is two lines, so the fields come first */
+  .bk-steps.is-details .sl-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding-right: 72px; }
+  .bk-steps.is-details .sl-time { font-size: var(--fs-h3); }
+  .bk-steps.is-details .sl-mid { padding-block: 10px; }
+  .bk-day { height: 50px; }
+  .bk-times { gap: 12px; }
+  .bk-grid { gap: 6px 8px; }
+  .bk-pair { grid-template-columns: minmax(0, 1fr) 112px; }
+  .bk-keep > .va-btn { flex-basis: auto; }
+  .bk-keep > .va-btn:first-child { flex-basis: 100%; }
+  .bk-doc { gap: 0 14px; padding: 10px 14px 10px 10px; }
+  .bk-art { width: 92px; }
+  .bk-doc-n { margin-top: 6px; }
+}
+@media (max-width: 374px) {
+  .bk-dow, .bk-dates { gap: 4px; }
+}
+
+/* ---------------------------------------------------------------- paper: the slip alone */
+.bk-paper { display: none; }
+@media print {
+  html:has(> body > .bk-paper) body > :not(.bk-paper) { display: none !important; }
+  html:has(> body > .bk-paper), html:has(> body > .bk-paper) body { background: #fff !important; overflow: visible !important; }
+  .bk-paper { display: grid; gap: 18px; box-sizing: content-box; width: 110mm; margin: 0; padding: 8mm; color: #111; }
+  .bk-paper p { margin: 0; line-height: 1.5; }
+  .bk-paper-h { font-family: var(--font-display); font-size: 18pt; font-weight: 600; }
+  .bk-paper .sl { filter: none; --sl-face: #fff; }
+  .bk-paper .sl-row b { display: none; }
+  .bk-paper .sl > div { mask: none !important; border: 1px solid #555; }
+  .bk-paper .sl > div + div { border-top: 1.5px dashed #555; }
+  .bk-paper :is(.sl-name, .sl-time, .sl-day, .sl-row, .sl-stub p, .sl-place) { color: #111; }
 }

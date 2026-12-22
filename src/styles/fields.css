@@ -37,7 +37,7 @@ input[type="search"].va-f-input::-webkit-search-cancel-button { display: none; }
 .va-f.is-error .va-f-box::after { clip-path: inset(0 0 0 0); box-shadow: inset 0 0 0 2px var(--error); }
 .va-f.is-error .va-f-box:focus-within { box-shadow: inset 0 0 0 1.5px var(--line-strong), 0 0 0 4px color-mix(in oklab, var(--error) 14%, transparent); }
 .va-f.is-ok .va-f-box::after { clip-path: inset(0 0 0 0); box-shadow: inset 0 0 0 1.5px var(--lymph); }
-.va-f.is-disabled .va-f-box, .va-f-box:has(:disabled) { background: var(--ground-deep); box-shadow: inset 0 0 0 1px var(--line); }
+.va-f.is-disabled .va-f-box, .va-f-box:has(.va-f-input:disabled) { background: var(--ground-deep); box-shadow: inset 0 0 0 1px var(--line); }
 .va-f.is-disabled .va-f-input, .va-f-input:disabled { color: var(--ink-muted); cursor: not-allowed; -webkit-text-fill-color: var(--ink-muted); }
 .va-f.is-disabled > :is(label:not(.va-check), legend) { color: var(--ink-soft); }
 

@@ -1,0 +1,45 @@
+/* frame.css — the panel around the booking's steps. Only opacity and transform move; the dim behind is a flat tint. */
+.bk-dialog { padding: 0; margin: 0; border: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; overflow: visible;
+  position: fixed; inset: 16px 16px 16px auto; width: min(520px, calc(100vw - 32px)); height: auto;
+  opacity: 1; translate: 0 0; transition: opacity 320ms var(--ease-out), translate 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
+.bk-dialog:not([open]) { opacity: 0; translate: 40px 0; transition-duration: 240ms; transition-timing-function: var(--ease-in); }
+@starting-style { .bk-dialog[open] { opacity: 0; translate: 40px 0; } }
+.bk-dialog::backdrop { background: var(--scrim); opacity: 0; transition: opacity 320ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete; }
+.bk-dialog[open]::backdrop { opacity: 1; }
+@starting-style { .bk-dialog[open]::backdrop { opacity: 0; } }
+html:has(.bk-dialog[open]) { overflow: hidden; }
+html[data-motion="reduce"] .bk-dialog { translate: 0 0 !important; transition-duration: 200ms; }
+
+.bk-panel { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--r-xl); background: var(--bk-ground); box-shadow: var(--sh-overlay), 0 0 0 1px var(--divider); }
+@supports (corner-shape: squircle) { .bk-panel { corner-shape: squircle; border-radius: 48px; } }
+.bk-head { display: flex; align-items: center; gap: 12px; padding: 18px 18px 12px 28px; }
+.bk-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 36; outline: none; text-wrap: balance; }
+.bk-count { flex: none; font-size: var(--fs-small); color: var(--ink-soft); white-space: nowrap; }
+.bk-x { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); transition: color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+@media (hover: hover) { .bk-x:hover { color: var(--vein); } }
+.bk-x:active { transform: scale(0.95); }
+.bk-back { margin-left: -10px; }
+.bk-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 28px 0; }
+
+/* "Leave without booking?" stands on the content, which waits behind it */
+.bk-body[inert] { opacity: 0.35; transition: opacity 160ms var(--ease-out); }
+.bk-ask { position: absolute; inset: auto 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 22px; border-radius: var(--r-lg); background: var(--raised); box-shadow: var(--sh-overlay), 0 0 0 1px var(--divider); animation: bk-ask 220ms var(--ease-out) both; }
+.bk-ask p { grid-column: 1 / -1; margin: 0 0 4px; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; }
+@keyframes bk-ask { from { opacity: 0; translate: 0 12px; } }
+html[data-motion="reduce"] .bk-ask { animation: none; }
+
+@media (max-width: 720px) {
+  .bk-dialog { inset: 12px 0 0 0; width: 100%; height: calc(100dvh - 12px); }
+  .bk-dialog:not([open]) { translate: 0 56px; }
+  @starting-style { .bk-dialog[open] { translate: 0 56px; } }
+  .bk-dialog::backdrop { background: rgb(13 21 38 / 0.5); }
+  .bk-panel { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+  @supports (corner-shape: squircle) { .bk-panel { border-radius: 48px 48px 0 0; } }
+  .bk-head { min-height: 60px; padding: 8px 10px 4px 20px; gap: 8px; }
+  .bk-x { width: 44px; height: 44px; }
+  .bk-head .bk-x:last-child { background: none; box-shadow: none; }
+  .bk-back { background: none; box-shadow: none; margin-left: -12px; }
+  .bk-body { padding: 4px 16px 0; }
+}
+@media (max-width: 374px) { .bk-body { padding-inline: 12px; } }

@@ -1,0 +1,84 @@
+---
+/* T9 Booking on a page of its own: /book, and /book/confirmed, where it ends (chunk 09 plan §4.8). The steps are the panel's
+   own (components/parts/booking/book-page.tsx); at the left stand a person to talk to and what to bring. Without
+   scripts the page says how to book by phone. The phone's bottom bar is not here: its Book button would lead to this
+   page. Booking off, the address is a "not found" (lib/routes.ts). */
+import SiteFrame from '../components/parts/SiteFrame.astro';
+import ClockData from './ClockData.astro';
+import Plate from '../components/art/Plate.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import LivingGround from '../components/parts/LivingGround.astro';
+import { bookingData, inlineJson } from '../components/parts/booking/data.ts';
+import { telHref, whatsappHref } from '../lib/switches.ts';
+import { seoHead } from '../lib/seo.ts';
+import type { SiteState } from '../lib/site-state.ts';
+import '../styles/fields.css';
+import '../styles/chips.css';
+import '../components/parts/booking/booking.css';
+import '../components/parts/booking/pages.css';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const s = site.switches;
+const confirmed = site.route.kind === 'page' && site.route.page === 'bookConfirmed';
+const title = site.t('booking:page.metaTitle');
+const description = site.t('booking:page.metaDescription');
+const bring = [
+  { icon: 'report', text: site.t('booking:page.bringReports') },
+  { icon: 'pill', text: site.t('booking:page.bringMedicines') },
+  { icon: 'drop', text: site.t('booking:page.bringDiary') },
+] as const;
+---
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} booking={false} bar={false}>
+  {confirmed && <meta slot="head" name="robots" content="noindex" />}
+  <section class="va-section va-band band--sky bp" aria-labelledby="bp-title">
+    <LivingGround site={site} />
+    <div class="bp-in">
+      <h1 class="t-h1 bp-title" id="bp-title" >{confirmed ? site.t('booking:page.confirmedTitle') : site.rich('booking:page.title').map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}</h1>
+      <div class="bp-card" data-book-steps>
+        {confirmed ? (
+          <div class="bk-state">
+            <p class="bk-state-t">{site.t('booking:page.confirmedNone')}</p>
+            <Button label={site.t('footer.myBooking')} href={site.routes.path('myBooking', site.lang)} />
+          </div>
+        ) : (
+          <>
+            <div class="bp-wait" aria-hidden="true"><i class="bk-bar bk-bar--h" /><i class="bk-bar bk-bar--t bp-wait-1" /><i class="bk-bar bk-bar--t bp-wait-2" /><i class="bk-bar bk-bar--t bp-wait-3" /></div>
+            <noscript>
+              <style>.bp-wait, .bp-talk { display: none !important; } .bp-in .bp-side { visibility: visible !important; } .bp-card { padding-bottom: 28px !important; }</style>
+              <div class="bk-state">
+                <p class="bk-state-t">{site.t('booking:page.noScript')}</p>
+                {s.call && <Button label={site.t('actions.callNumber', { phone: site.practice.clinic.phone.display })} icon="phone" href={telHref(site)} />}
+                {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" href={whatsappHref(site)} target="_blank" rel="noopener" />}
+              </div>
+            </noscript>
+          </>
+        )}
+      </div>
+      <aside class="bp-side">
+        {(s.call || s.whatsapp) && (
+          <div class="bp-talk">
+            <h2 class="t-h3">{site.t('booking:page.talk')}</h2>
+            <div class="bp-talk-b">
+              {s.call && <Button kind="quiet" label={site.t('actions.callNumber', { phone: site.practice.clinic.phone.display })} icon="phone" href={telHref(site)} />}
+              {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" href={whatsappHref(site)} target="_blank" rel="noopener" />}
+            </div>
+          </div>
+        )}
+        <div class="bp-bring">
+          <h2 class="t-h3">{site.t('booking:page.bringTitle')}</h2>
+          <ul>{bring.map((b) => <li><Icon name={b.icon} size="sm" /><span>{b.text}</span></li>)}</ul>
+          <Plate site={site} plate="reports-and-medicines" sizes="(max-width: 720px) 220px, 300px" enter="none" decorative class="bp-plate" />
+        </div>
+      </aside>
+    </div>
+  </section>
+  <ClockData site={site} />
+  <script is:inline type="application/json" id="booking-data" set:html={inlineJson(bookingData(site))}></script>
+</SiteFrame>
+<script>
+  import '../components/parts/booking/book-page.tsx';
+</script>

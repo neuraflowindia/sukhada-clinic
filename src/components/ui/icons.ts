@@ -8,7 +8,7 @@ export const ICONS = [
   'arrow-left', 'arrow-right', 'user', 'heart', 'lungs', 'brain', 'bone', 'eye', 'stethoscope', 'child', 'sound-on',
   'sound-off', 'play', 'replay', 'plus', 'minus', 'pancreas', 'uterus', 'pregnancy', 'thyroid', 'drop', 'language',
   'sun', 'moon', 'textsize', 'star', 'star-line', 'external', 'mail', 'users', 'ambulance', 'hospital', 'directions',
-  'home', 'meal', 'pill', 'tobacco', 'cup', 'cubes',
+  'home', 'meal', 'pill', 'tobacco', 'cup', 'cubes', 'printer',
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

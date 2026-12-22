@@ -97,6 +97,7 @@ const MONTH: Record<Lang, string[]> = {
   hinglish: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
 };
+const MONTH_SHORT_HI = ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुल', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'];
 const AND: Record<Lang, string> = { en: 'and', hinglish: 'aur', hi: 'और' };
 
 /* ---------- India time ---------- */
@@ -272,6 +273,21 @@ export function formatDate(dateKey: string, lang: Lang, withMonth = true): strin
   if (lang === 'hi') return withMonth ? `${day}, ${d} ${month}` : `${day}, ${d}`;
   return withMonth ? `${day} ${d} ${month}` : `${day} ${d}`;
 }
+
+/** "22 December" / Hindi "22 दिसंबर". */
+export function formatDayMonth(dateKey: string, lang: Lang): string {
+  const [, m = 1, d = 1] = dateKey.split('-').map(Number);
+  return `${d} ${MONTH[lang][m - 1] ?? ''}`;
+}
+
+/** "Jan" / Hindi "जन": for a calendar key too small for the whole month. */
+export function monthShort(dateKey: string, lang: Lang): string {
+  const month = MONTH[lang][Number(dateKey.slice(5, 7)) - 1] ?? '';
+  return lang === 'hi' ? (MONTH_SHORT_HI[Number(dateKey.slice(5, 7)) - 1] ?? month) : month.slice(0, 3);
+}
+
+/** A weekday's short name ("Tue", "मंगल"), 0 = Sunday. */
+export const weekdayShort = (dow: number, lang: Lang): string => dayName(DAY_SHORT, lang, dow);
 
 function opensPhrase(t: ClockTemplates, lang: Lang, dayOffset: number, dow: number, at: number): string {
   const time = formatTime(at, lang);

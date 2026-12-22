@@ -3,7 +3,7 @@
    Why several route files and not one: Astro gives a route the styles of every template that the route file can reach.
    With one route for the whole site each page carried all the others' styles, and every new page type made Home heavier.
    So each large page type has its own thin route files (src/pages/index.astro, src/pages/doctors/[role].astro,
-   src/pages/internal-medicine.astro and their two language copies), and the rest share src/pages/[...path].astro. routes.ts still decides everything about an address.
+   src/pages/internal-medicine.astro, src/pages/book/, src/pages/my-booking.astro and their two language copies), and the rest share src/pages/[...path].astro. routes.ts still decides everything about an address.
    Never cached under `astro dev`. */
 import { getSiteState, type SiteState } from './site-state.ts';
 import { doorHasPage } from './problems.ts';

@@ -14,7 +14,6 @@ groups:
       - { key: payment.atClinic, label: "Let visitors choose “Pay at the clinic”", default: true, off: "The payment step offers only “Pay now”." }
       - { key: booking.forOther, label: "Booking for someone else", default: true, off: "Every booking is for the person booking; under-18 patients book by phone or WhatsApp." }
       - { key: booking.note, label: "The optional “what is it about” note", default: true, off: "The note field leaves the booking." }
-      - { key: booking.family, label: "Book another person straight after", default: true, off: "After a booking, the offer to book another person straight away goes." }
       - { key: video, label: "Video visits", default: true, off: "Video tags, the video fee and Home’s video line go; questions answer “All visits are at the clinic.”" }
       - { key: video.physician, label: "Video visits with the physician", default: true, off: "His video tag and video fee go." }
       - { key: video.gynaecologist, label: "Video visits with the gynaecologist", default: true, off: "Her video tag and video fee go." }

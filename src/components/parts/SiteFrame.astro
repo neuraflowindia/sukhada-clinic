@@ -3,7 +3,7 @@
    engines) plus the parts on every page (website plan §3.1; chunk 03 §4), in this order:
      skip link → top line (laptops) → header → notice strip (only while a notice or leave is set) →
      <main id="main"> (the page's own content: the default slot) → footer → phone action bar →
-     phone/tablet menu sheet → the booking panel's mount (its words and the ≤ 3 KB loader; only while booking is on).
+     phone/tablet menu sheet → the booking panel's mount (the ≤ 3 KB loader; only while booking is on).
    The practice's visitor-control switches are applied before first paint: `night` off forces the day look (Base's theme
    prop); `textSize` off keeps the standard size and `sound` off keeps sound off, even if a visitor chose otherwise before.
    Props:
@@ -13,6 +13,8 @@
      current      the page key whose header item carries aria-current (e.g. 'visit', 'door:women', 'care:pcos')
      main         true (default): the slot is wrapped in <main id="main">; false when the template draws its own
                   <main id="main"> (NotFound)
+     booking      true (default): the booking panel may open here; false on /book, which holds the same steps itself
+     bar          true (default): the phone's action bar; false on /book, where its Book button would lead to the page itself
    Slots: default (the page), "head" (extra tags inside <head>). */
 import Base from '../../layouts/Base.astro';
 import TopLine from './TopLine.astro';
@@ -33,8 +35,10 @@ interface Props {
   theme?: 'day' | 'night';
   current?: string;
   main?: boolean;
+  booking?: boolean;
+  bar?: boolean;
 }
-const { site, title, description, seo, theme, current, main = true } = Astro.props;
+const { site, title, description, seo, theme, current, main = true, booking = true, bar = true } = Astro.props;
 const s = site.switches;
 const forcedTheme = !s.night ? 'day' : theme;
 /* the practice switched a visitor control off: its saved choice no longer applies (runs right after Base's first-paint script) */
@@ -56,9 +60,9 @@ const keepScript = keep.length ? `(function(){var d=document.documentElement;${k
   <NoticeStrip site={site} />
   {main ? <main id="main" class="sf-main" tabindex="-1"><slot /></main> : <slot />}
   <SiteFooter site={site} />
-  <ActionBar site={site} />
+  {bar && <ActionBar site={site} />}
   <MenuSheet site={site} current={current} />
-  <BookingMount site={site} />
+  {booking && <BookingMount site={site} />}
 </Base>
 
 <script>
