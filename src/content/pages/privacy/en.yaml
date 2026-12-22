@@ -35,7 +35,8 @@ layout:
           - id: calendar
             when: "booking"
             rows:
-              - { id: calendar }
+              - { id: calendar, when: "video" }
+              - { id: calendarClinic, when: "!video" }
           - id: tax
             when: "booking"
             rows:
@@ -76,8 +77,9 @@ layout:
     when: "booking"
     blocks:
       - p1
-      - [l1, l2, l3]
-      - p2
+      - [{ b: l1, when: "video" }, { b: l1Clinic, when: "!video" }, l2, l3]
+      - { b: p2, when: "video" }
+      - { b: p2Clinic, when: "!video" }
       - b: p3
         link: "Google API Services User Data Policy"
         href: "https://developers.google.com/terms/api-services-user-data-policy"
@@ -133,6 +135,9 @@ keep:
       why: "To keep the website working and safe"
     calendar:
       what: "The time and booking number of your visit in the doctor’s calendar. For a video visit, your email too"
+      why: "So the doctor sees you on time"
+    calendarClinic:
+      what: "The time and booking number of your visit in the doctor’s calendar"
       why: "So the doctor sees you on time"
     fee:
       what: "Booking number, doctor, date and fee. Your name comes off after 12 months"
@@ -193,9 +198,11 @@ sections:
     title: "What we keep with Google"
     p1: "*You need no Google account, and there is nothing for you to do.* The clinic itself keeps three things there:"
     l1: "Your visit in the doctor’s calendar: the time and booking number, not your name. For a video visit, your email and the link for the call too."
+    l1Clinic: "Your visit in the doctor’s calendar: the time and booking number, not your name."
     l2: "The clinic’s list of bookings, in a Google sheet: your name, mobile number, email, your note, the doctor and the time. The company that runs our booking system keeps a second copy. After 12 months, your details leave both."
     l3: "The locked daily copy of the booking records, in the clinic’s Google Drive."
     p2: "In these Google accounts, our booking system uses only the account’s email address, and the entries and files it made itself. It adds, moves and removes your visit, and makes the link for a video visit. Each permission is kept encrypted and can be taken back at any time."
+    p2Clinic: "In these Google accounts, our booking system uses only the account’s email address, and the entries and files it made itself. It adds, moves and removes your visit. Each permission is kept encrypted and can be taken back at any time."
     p3: "Our use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements. We never sell it or use it for advertising."
   person:
     title: "The person to write to"

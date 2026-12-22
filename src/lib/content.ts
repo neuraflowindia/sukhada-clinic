@@ -3,7 +3,7 @@
 
 import { bookControl, shownRoles, type Control } from './switches.ts';
 import { evalCondition } from './switches.ts';
-import { DOOR_OF_ROLE, type CarePage, type DoorId, type Role } from './types.ts';
+import { DOOR_OF_ROLE, ROLES, type CarePage, type DoorId, type Role } from './types.ts';
 import type { SiteState } from './site-state.ts';
 
 export type Danger = 'none' | 'line' | 'first';
@@ -67,7 +67,7 @@ const FINDER_GROUP: Record<DoorId, string> = { general: 'family', women: 'women'
 /** Home's two doors with their chips (and the booking panel's "Help me choose"). A hidden doctor's door is left out. */
 export function finderDoors(site: SiteState): FinderDoor[] {
   const en = enData(site, 'finder') as { doors: Record<string, string[]>; chips: Record<string, ChipStructure> };
-  const shown = shownRoles(site);
+  const shown = shownRoles(site), hidden = ROLES.filter((r) => !shown.includes(r));
   const out: FinderDoor[] = [];
   for (const role of shown) {
     const door = DOOR_OF_ROLE[role];
@@ -91,7 +91,11 @@ export function finderDoors(site: SiteState): FinderDoor[] {
           mode = 'link';
         }
       }
-      const text = (field: string) => (site.has(`finder:chips.${id}.${field}`) ? site.t(`finder:chips.${id}.${field}`) : null);
+      /* a line that names a hidden doctor goes with that doctor */
+      const text = (field: string): string | null => {
+        const key = `finder:chips.${id}.${field}`;
+        return site.has(key) && !hidden.some((r) => site.words.raw(key).includes(`{${r}`)) ? site.t(key) : null;
+      };
       const both = doctors.length > 1;
       chips.push({
         id,
@@ -105,7 +109,7 @@ export function finderDoors(site: SiteState): FinderDoor[] {
         when: text('when'),
         dangerLine: text('dangerLine'),
         otherwise: text('otherwise'),
-        doctorNote: doctors.length === c.doctors.length ? text('doctorNote') : null,
+        doctorNote: text('doctorNote'),
         followUp: text('followUp'),
         under18: c.under18 ? site.t('finder:ui.under18') : null,
         lights: c.lights,

@@ -4,7 +4,7 @@ import { formatDate, formatTime, india, monthShort, weekdayShort } from '../../.
 import { dayGrid, type SessionGrid } from '../../../lib/booking/day-grid.ts';
 import { addDays, clockAlone, dayOf, dayTitle, nextFree, showMobile, tenDigits, weekday } from '../../../lib/booking/format.ts';
 import type { Flow, Form } from './flow.ts';
-import { Btn, Field, Ico, Msg, Notice, Reach, ReachLine, wired } from './pieces.tsx';
+import { Btn, CallUs, Field, Ico, Msg, Notice, Reach, ReachLine, wired } from './pieces.tsx';
 import { Slip } from './Slip.tsx';
 import { calendarLink, printSlip, shareLink } from './keep.ts';
 import type { BookingChip, BookingDoctor } from './types.ts';
@@ -19,6 +19,7 @@ export function DoctorStep({ f }: P) {
   const groups = data.doctors.map(({ role }) => ({ role, chips: data.chips.filter((c) => c.role === role) })).filter((g) => g.chips.length);
   return (
     <>
+      <Notice f={f} text={f.notice} />
       <div class="bk-docs">
         {data.doctors.map((d) => <DoctorCard f={f} d={d} />)}
       </div>
@@ -54,7 +55,7 @@ export function DoctorStep({ f }: P) {
 function DoctorCard({ f, d }: P & { d: BookingDoctor }) {
   const open = f.open(d.role);
   const free = f.firstFree(d.role);
-  const fee = f.fee('clinic', d.role);
+  const fee = f.fee(f.usual(d.role), d.role);
   const inner = (
     <>
       <span class={`bk-art bk-art--${d.role}`} aria-hidden="true">
@@ -73,7 +74,7 @@ function DoctorCard({ f, d }: P & { d: BookingDoctor }) {
         <span class="bk-doc-r">{d.years}</span>
         {open !== false && (
           <span class="bk-doc-n">
-            {free === undefined ? <i class="bk-bar" aria-hidden="true" /> : free === null ? f.w('doctor.none') : f.w('doctor.next', { when: nextFree(free, f.today, f.data.lang, f.data.w) })}
+            {free === undefined ? <i class="bk-bar" aria-hidden="true" /> : free === null ? f.w('doctor.none') : free === 'failed' ? f.w('time.failed') : f.w('doctor.next', { when: nextFree(free, f.today, f.data.lang, f.data.w) })}
           </span>
         )}
       </span>
@@ -143,7 +144,7 @@ export function TimeStep({ f }: P) {
   }
   return (
     <>
-      <Notice text={f.notice} />
+      <Notice f={f} text={f.notice} />
       <Kinds f={f} />
       <Days f={f} />
       <Times f={f} />
@@ -345,7 +346,7 @@ export function DetailsStep({ f }: P) {
       <div class="bk-check" ref={place} />
       <p class="bk-quiet">{f.w('details.privacy')} <a class="va-link" href={data.paths.privacy} target="_blank" rel="noopener">{data.w.privacy}</a></p>
       <div class="bk-foot">
-        <Notice text={f.notice} />
+        <Notice f={f} text={f.notice} />
         <p class="bk-pay"><Ico name="rupee" /><span>{f.w(f.kind === 'clinic' ? 'slip.pay' : 'details.payVideo')}</span></p>
         <Btn type="submit" class="bk-main" busy={f.busy} label={f.w(f.busy ? 'details.confirming' : 'details.confirm')} />
       </div>
@@ -361,7 +362,7 @@ function next(from: HTMLElement): boolean {
 }
 
 /* ================================================================ the code */
-export function CodeForm(p: { f: { w: Flow['w'] }; sentTo: string | null; code: { resendAt: number; error: string | null; busy: boolean; sendsLeft: number }; onCode(d: string): void; onResend(): void; onChange(): void; changeLabel: string }) {
+export function CodeForm(p: { f: { data: Flow['data']; w: Flow['w'] }; sentTo: string | null; code: { resendAt: number; error: string | null; busy: boolean; sendsLeft: number }; onCode(d: string): void; onResend(): void; onChange(): void; changeLabel: string; call?: boolean }) {
   const { f, code } = p;
   const [digits, setDigits] = useState('');
   const [now, setNow] = useState(Date.now());
@@ -373,9 +374,10 @@ export function CodeForm(p: { f: { w: Flow['w'] }; sentTo: string | null; code: 
     <div class="bk-code">
       {p.sentTo && <p>{p.sentTo}</p>}
       <Field id="bk-code" label={f.w('code.label')} required error={code.error ?? undefined}>
-        <input class="va-f-input t-num" ref={input} type="text" inputMode="numeric" autocomplete="one-time-code" maxLength={6} required value={digits} readOnly={code.busy}
+        <input class="va-f-input t-num" ref={input} type="text" inputMode="numeric" autocomplete="one-time-code" maxLength={12} required value={digits} readOnly={code.busy}
           onInput={(e) => { const d = tenDigits((e.target as HTMLInputElement).value).slice(0, 6); setDigits(d); if (d.length === 6) p.onCode(d); }} {...wired('bk-code', 'code', code.error ?? undefined)} />
       </Field>
+      {p.call !== false && <CallUs f={f} text={code.error} />}
       <div class="bk-code-more">
         {code.sendsLeft > 0 && (left > 0
           ? <span class="t-num">{f.w('code.resendIn', { time: `0:${String(left).padStart(2, '0')}` })}</span>
@@ -392,7 +394,7 @@ export function CodeStep({ f }: P) {
   return (
     <>
       <CodeForm f={f} sentTo={f.w('code.sent', { toPhone: `+91 ${d.slice(0, 5)} ${d.slice(5)}` })} code={c} onCode={(x) => void f.enterCode(x)} onResend={() => void f.resendCode()} onChange={() => f.back()} changeLabel={f.w('code.changeNumber')} />
-      <Notice text={f.notice} />
+      <Notice f={f} text={f.notice} />
     </>
   );
 }
@@ -435,7 +437,7 @@ export function Keep({ f, receipt }: { f: { data: Flow['data']; w: Flow['w'] }; 
       <Btn kind="quiet" icon="whatsapp" label={f.w('booked.share')} href={shareLink(receipt, data, d?.full ?? '')} newTab />
       <Btn kind="quiet" icon="calendar" label={f.w('booked.calendar')} href={cal.href} newTab={cal.newTab} onClick={cal.onClick} />
       {receipt.location && <Btn kind="quiet" icon="directions" label={f.w('booked.directions')} href={data.clinic.directions} newTab />}
-      <Btn kind="quiet" class="bk-lap" icon="printer" label={f.w('booked.print')} onClick={() => window.print()} />
+      <Btn kind="quiet" class="bk-lap" icon="printer" label={f.w('booked.print')} onClick={(e) => { printSlip(e.currentTarget as HTMLElement, data); window.print(); }} />
     </div>
   );
 }
@@ -502,7 +504,7 @@ export function Steps({ f }: P) {
 /** At the foot of every step: a person to ask; where the booking starts (or is closed), the emergency number first. */
 function Ends({ f }: P) {
   const { emergency, whatsapp } = f.data;
-  const start = f.depth === 0 && f.step !== 'code';
+  const start = f.depth === 0 || f.step === 'closed';
   /* a doctor who also sees patients by video, where the panel itself cannot book it */
   const video = f.step === 'time' && f.doctor?.video && !f.kinds.includes('video');
   const help = whatsapp && f.step !== 'closed';

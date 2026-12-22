@@ -85,7 +85,7 @@ export class Flow {
   private codes: PhoneCode | null = null;
   private listeners = new Set<() => void>();
   private startedAt = 0;
-  /** set while the booking itself goes back (a taken time): the next history move is its own */
+  /** set while the booking itself goes back (a taken time, a refusal after the code): the next history move is its own */
   private returning: (() => void) | null = null;
   /** the check-up the visitor came for, and what stands in the note because of it: a note nobody touched was not typed */
   private checkup: BookingData['checkups'][string] | null = null;
@@ -128,11 +128,12 @@ export class Flow {
     const t = this.timesOf();
     return t && t !== 'failed' ? t.days.find((d) => d.date === this.day) : undefined;
   }
-  /** the first free time of a doctor: undefined while not known, null when there is none */
+  /** what a doctor's visit is before anything is chosen: at the clinic, or by video while only that can be booked */
+  usual(role: Role): Kind { return !this.can('clinic', role) && this.can('video', role) ? 'video' : 'clinic'; }
+  /** the first free time of a doctor: undefined while not known, null when there is none, 'failed' when it could not be loaded */
   firstFree(role: Role): string | null | undefined {
-    const t = this.timesOf(role, 'clinic');
-    if (!t) return undefined;
-    return t === 'failed' ? null : t.days.find((d) => d.slots.length)?.slots[0]?.starts_at ?? null;
+    const t = this.timesOf(role, this.usual(role));
+    return t && t !== 'failed' ? t.days.find((d) => d.slots.length)?.slots[0]?.starts_at ?? null : t;
   }
   get adultFrom(): number { return this.policy?.site.ages.adult_from ?? 18; }
   get forOther(): boolean { return this.data.forOther && (this.policy?.site.booking_for_someone_else ?? true); }
@@ -209,7 +210,7 @@ export class Flow {
       this.slow = false;
       if (!p.open) { if (['doctor', 'time', 'details'].includes(this.step)) this.show('closed'); return; }
       if (this.step === 'closed') this.show(this.stack.at(-1) ?? 'time');
-      if (this.role && !this.can(this.kind)) this.kind = this.kinds[0] ?? 'clinic';
+      if (this.role && !this.can(this.kind)) this.kind = this.usual(this.role);
       this.draw();
       await this.loadTimes(fresh);
     } catch {
@@ -221,7 +222,7 @@ export class Flow {
 
   async loadTimes(fresh = false): Promise<void> {
     if (!this.policy?.open) return;
-    const wanted = this.role ? [[this.role, this.kind] as const] : this.data.doctors.filter((d) => this.open(d.role)).map((d) => [d.role, 'clinic'] as const);
+    const wanted = this.role ? [[this.role, this.kind] as const] : this.data.doctors.filter((d) => this.open(d.role)).map((d) => [d.role, this.usual(d.role)] as const);
     await Promise.all(wanted.map(async ([role, kind]) => {
       if (!this.can(kind, role)) return;
       const id = `${role}-${kind}`;
@@ -277,7 +278,7 @@ export class Flow {
     this.role = role;
     this.writeNote();
     this.notice = null;
-    if (this.policy && !this.can('clinic')) this.kind = this.kinds[0] ?? 'clinic';
+    if (this.policy && !this.can(this.kind)) this.kind = this.usual(role);
     this.settleDay();
     /* "Change" came here from the times: back to them, not a step further */
     if (this.stack.at(-2) === 'time') { this.back(); return; }
@@ -287,7 +288,7 @@ export class Flow {
   changeDoctor(): void { void this.forward('doctor'); void this.loadAll(); }
   private async loadAll(): Promise<void> {
     await Promise.all(this.data.doctors.filter((d) => this.open(d.role)).map(async (d) => {
-      const id = `${d.role}-clinic`;
+      const id = `${d.role}-${this.usual(d.role)}`;
       try { this.times.set(id, await this.engine.times(id)); } catch { if (!this.times.has(id)) this.times.set(id, 'failed'); }
       this.draw();
     }));
@@ -463,27 +464,31 @@ export class Flow {
     if (m.to === 'changed') { void this.changed(e as BookingError); return; }
     const word = !navigator.onLine ? 'errors.offline' : !sent && statusOf(e) === 0 ? 'errors.ours' : m.to === 'details' ? m.word : 'errors.other';
     this.notice = this.w(word);
-    if (this.step !== 'details') this.toDetails();
+    if (this.step !== 'details') void this.toDetails();
     this.draw();
   }
 
-  private toDetails(): void {
+  private async toDetails(): Promise<void> {
+    const deep = this.stack.length;
     while (this.stack.length > 1 && this.stack.at(-1) !== 'details') this.stack.pop();
     if (this.stack.at(-1) !== 'details') this.stack = [...this.stack.slice(0, 1), 'details'];
     this.show('details');
+    await this.unwind(deep - this.stack.length);
+  }
+  /** Steps left behind leave the browser's history too, so its next Back goes where the visitor expects. */
+  private async unwind(steps: number): Promise<void> {
+    if (steps < 1) return;
+    await new Promise<void>((done) => { this.returning = done; history.go(-steps); setTimeout(done, 500); });
+    this.returning = null;
   }
 
   /** The time went: the same day again, everything typed kept, the nearest free times pointed out. */
   private async returnToTimes(why: 'taken' | 'gone' | 'option'): Promise<void> {
     const lost = this.slot?.starts_at ?? null;
-    if (why === 'option') { await this.engine.policy(true).then((p) => { this.policy = p; }, () => {}); if (!this.can(this.kind)) this.kind = this.kinds[0] ?? 'clinic'; }
+    if (why === 'option') { await this.engine.policy(true).then((p) => { this.policy = p; }, () => {}); if (this.role && !this.can(this.kind)) this.kind = this.usual(this.role); }
     await this.loadTimes(true);
     const at = Math.max(0, this.stack.lastIndexOf('time'));
-    const steps = this.stack.length - 1 - at;
-    if (steps > 0) {
-      await new Promise<void>((done) => { this.returning = done; history.go(-steps); setTimeout(done, 500); });
-      this.returning = null;
-    }
+    await this.unwind(this.stack.length - 1 - at);
     this.stack = [...this.stack.slice(0, at), 'time'];
     this.direction = 'back';
     this.step = 'time';
@@ -509,7 +514,7 @@ export class Flow {
     const after = this.fee();
     this.notice = after && after !== before ? this.w('errors.fee', { fee: after }) : this.w('errors.changed');
     if (codeOf(e) === 'phone_code_required' && this.policy?.site.phone_code) this.notice = this.w('errors.notBooked');
-    this.toDetails();
+    await this.toDetails();
   }
 
   /** The answer to a try was lost: ask the booking system what became of it, and say only what it says. */
@@ -537,7 +542,7 @@ export class Flow {
   }
   private notBooked(): void {
     this.busy = false;
-    if (this.slot && this.form.name) { this.notice = this.w('errors.notBooked'); this.toDetails(); }
+    if (this.slot && this.form.name) { this.notice = this.w('errors.notBooked'); void this.toDetails(); }
     else this.show(this.policy && !this.policy.open ? 'closed' : this.stack[0]!);
   }
 
@@ -565,8 +570,9 @@ export class Flow {
       this.form = { ...BLANK };
       this.finish(kept, await this.engine.status(kept), false);
     } catch (e) {
-      if (codeOf(e) === 'access_unavailable') { visit.forget(); this.have = false; this.show(this.stack[0]!); }
-      else this.show(this.stack[0]!);
+      if (codeOf(e) === 'access_unavailable') { visit.forget(); this.have = false; }
+      else this.notice = this.w(navigator.onLine ? 'errors.ours' : 'errors.offline');
+      this.show(this.stack[0]!);
     }
   }
   /** Done: nothing of the visit stays in this browser. */

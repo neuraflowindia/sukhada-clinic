@@ -51,7 +51,7 @@ const measure = tool === 'bpChart' && !pregnant ? ['m1', 'm2', 'm3', 'm4'].map((
 const book = bookControl(site, role);
 const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 /* one strong Book in each view: the header's (laptops), the bar's (phones); a problem's own is the quiet one */
-const forParent = tool === 'checklist' && book?.kind === 'book';
+const forParent = tool === 'checklist' && book?.kind === 'book' && site.switches['booking.forOther'];
 const steps = tool === 'steps';
 const beside = steps || tool === 'checklist' || tool === 'rows';
 const pic = pictureSet('plates', section.picture);

@@ -99,5 +99,6 @@ settings:
   holidays: []
   # The after-hours line (Dr. Meera's pregnancy patients only); used by the emergency page later.
   afterHours: { display: "94150 41737", tel: "+919415041737" }
-  # The site's own address once online (used for canonical links and structured data).
-  siteUrl: "https://sukhadaclinic.in"
+  # The address the site is online at: canonical links, link previews, structured data, the site map, and the page a visitor
+  # sends to the family (/emergency). It must be an address of the clinic's own that opens this site.
+  siteUrl: "https://sukhada-clinic.vercel.app"

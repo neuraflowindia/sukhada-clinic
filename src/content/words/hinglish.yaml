@@ -161,6 +161,9 @@ doctor:
   specialty:
     physician: "Consultant physician aur diabetologist"
     gynaecologist: "Obstetrician aur gynaecologist"
+  anyone:
+    physician: "Physician"
+    gynaecologist: "Gynaecologist"
 
 languageNames:
   en: "English"
@@ -227,6 +230,6 @@ footer:
 notFound:
   title: "Yeh page nahi mila"
   everyday: "Ya chuniye, aapko kya takleef hai"
-  bookingOff: "Booking phone aur WhatsApp par hoti hai."
+  bookingOff: "Booking {channels} hoti hai."
   careOff: "Yeh ilaaj aapko {door} page par milega."
   home: "Home par jaayein"

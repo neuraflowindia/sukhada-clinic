@@ -49,6 +49,9 @@ keep:
     calendar:
       what: "Doctor ke calendar mein aapke appointment ka time aur booking number. Video appointment ho, toh aapka email bhi"
       why: "Taaki doctor aapko time par dekhein"
+    calendarClinic:
+      what: "Doctor ke calendar mein aapke appointment ka time aur booking number"
+      why: "Taaki doctor aapko time par dekhein"
     fee:
       what: "Booking number, doctor, date aur fees. 12 mahine baad isse aapka naam hat jaata hai"
       why: "Accounts aur tax ke liye"
@@ -108,9 +111,11 @@ sections:
     title: "Google par kya rehta hai"
     p1: "*Aapko Google account ki zaroorat nahi, aur aapko kuch karna bhi nahi hai.* Clinic khud wahan teen cheezein rakhta hai:"
     l1: "Doctor ke calendar mein aapka appointment: time aur booking number, aapka naam nahi. Video appointment ho, toh aapka email aur call ka link bhi."
+    l1Clinic: "Doctor ke calendar mein aapka appointment: time aur booking number, aapka naam nahi."
     l2: "Booking ki list, ek Google sheet mein: aapka naam, mobile number, email, aapka note, doctor aur time. Iski doosri copy hamara booking system chalane wali company rakhti hai. 12 mahine baad aapki details dono se hat jaati hain."
     l3: "Booking record ki locked copy, jo roz banti hai, clinic ke Google Drive mein."
     p2: "In Google accounts mein hamara booking system sirf account ka email address, aur apni banayi entries aur files istemaal karta hai. Woh aapka appointment likhta, badalta aur hatata hai, aur video appointment ka link banata hai. Har permission encrypted rehti hai aur kabhi bhi wapas li jaa sakti hai."
+    p2Clinic: "In Google accounts mein hamara booking system sirf account ka email address, aur apni banayi entries aur files istemaal karta hai. Woh aapka appointment likhta, badalta aur hatata hai. Har permission encrypted rehti hai aur kabhi bhi wapas li jaa sakti hai."
     p3: "Google APIs se mili jaankari ka hamara istemaal Google API Services User Data Policy ke hisaab se hai, jismein Limited Use ki sharten bhi hain. Hum use na bechte hain, na advertising ke liye istemaal karte hain."
   person:
     title: "Kisko likhein"

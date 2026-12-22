@@ -180,6 +180,11 @@ export function doctorState(doc: ClockDoctor, now: IndiaMoment, holidays: Holida
   const onLeaveToday = doc.leave.some((r) => inRange(now.dateKey, r));
   const holidayClosed = holidays.some((h) => h.date === now.dateKey && h.kind === 'closed');
   if (onLeaveToday && !holidayClosed && doc.sessions.some((s) => s.days.includes(now.dow))) return { state: 'away' };
+  return nextDay(doc, now, holidays);
+}
+
+/** The first sitting on a day after this one: also for a doctor who is away today, for the clinic opens with whoever is back first. */
+function nextDay(doc: ClockDoctor, now: IndiaMoment, holidays: Holiday[]): Extract<DoctorState, { state: 'next' | 'none' }> {
   for (let offset = 1; offset <= 60; offset++) {
     const day = dayKeyOffset(now, offset);
     const first = sessionsOn(doc, day.dateKey, day.dow, holidays)[0];
@@ -384,7 +389,8 @@ export function computeClock(input: ClockInput, now: Date): ClockView {
     /* the clinic's next opening: the earliest next session of any shown doctor */
     let best: { dayOffset: number; dow: number; at: number } | null = null;
     for (const d of doctors) {
-      const s = states[d.role]!;
+      const own = states[d.role]!;
+      const s = own.state === 'away' ? nextDay(d, at, holidays) : own;
       const cand = s.state === 'later' ? { dayOffset: 0, dow: at.dow, at: s.from } : s.state === 'next' ? s : null;
       if (cand && (!best || cand.dayOffset < best.dayOffset || (cand.dayOffset === best.dayOffset && cand.at < best.at))) best = cand;
     }
@@ -514,7 +520,7 @@ export function barStatus(input: ClockInput, bar: BarTemplates, now: Date, role?
   }
   let best: { dow: number; at: number; offset: number } | null = null;
   for (const d of doctors) {
-    const s = doctorState(d, at, holidays);
+    const s = nextDay(d, at, holidays);
     if (s.state === 'next' && (!best || s.dayOffset < best.offset || (s.dayOffset === best.offset && s.at < best.at))) {
       best = { dow: s.dow, at: s.at, offset: s.dayOffset };
     }

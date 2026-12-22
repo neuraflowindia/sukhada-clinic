@@ -172,6 +172,10 @@ doctor:
   specialty:
     physician: "Consultant physician and diabetologist"
     gynaecologist: "Obstetrician and gynaecologist"
+  # `{physician.who}` in an article while that doctor is hidden; it begins a sentence
+  anyone:
+    physician: "A physician"
+    gynaecologist: "A gynaecologist"
 
 # Names of languages as written inside a sentence (“Speaks English and Hindi”)
 languageNames:
@@ -239,6 +243,6 @@ footer:
 notFound:
   title: "We could not find this page"
   everyday: "Or choose what brings you in"
-  bookingOff: "Booking is by phone and WhatsApp."
+  bookingOff: "Booking is {channels}."
   careOff: "You will find this care on the {door} page."
   home: "Go to Home"

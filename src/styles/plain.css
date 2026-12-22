@@ -1,0 +1,18 @@
+/* plain.css — where the browser takes the colours, faces and shadows away: on paper, and in Windows high contrast.
+   Nothing here is seen on an ordinary screen. The emergency sheet, the policy pages and the booking slip have paper rules of
+   their own beside their styles. */
+
+/* On paper a browser leaves backgrounds out and prints white where they were, so a soft shadow would cover the letters beside
+   it: the drawn layers go, and the buttons keep their words in ink. */
+@media print {
+  [aria-hidden="true"] { background: none !important; }
+  .va-btn, .pc-call { color: #15222B !important; border: 0.3mm solid #15222B; /* line-ok: a button without its face */ }
+}
+
+/* High contrast: every button, field and choice shows its edge, the chosen one is filled, and the focus is a line. */
+@media (forced-colors: active) {
+  .va-btn, .va-chip--press, .va-chip--tag, .va-slot, .va-f-box, .bk-doc, .sf-lang-one, .em-plate, .em-map, label:has(> input:is([type="radio"], [type="checkbox"])) { border: 1px solid; /* line-ok: high contrast */ }
+  :is(.va-slot, .va-chip--press, .sf-sw-i, .va-seg-i):is([aria-pressed="true"], [aria-checked="true"], [aria-current]), label:has(> input:checked) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  .em-fig { forced-color-adjust: none; color: LinkText; text-shadow: none; }   /* the browser's plate behind so large a number would cover the words beside it */
+  :focus-visible, .va-f-box:focus-within, label:has(:focus-visible) { outline: 3px solid Highlight !important; outline-offset: 2px; }
+}

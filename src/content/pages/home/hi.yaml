@@ -4,7 +4,11 @@
 
 meta:
   title: "{clinic} · {area}, {city} में फ़िज़िशियन, डायबिटीज़ विशेषज्ञ और स्त्री रोग विशेषज्ञ"
-  description: "{physician.full}, कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ, और {gynaecologist.full}, स्त्री एवं प्रसूति रोग विशेषज्ञ, {area}, {city} में। ऑनलाइन, व्हाट्सऐप पर या फ़ोन से अपॉइंटमेंट बुक करें।"
+  description: "{physician.full}, कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ, और {gynaecologist.full}, स्त्री एवं प्रसूति रोग विशेषज्ञ, {area}, {city} में।"
+  titleOne: "{clinic} · {area}, {city} में {role}"
+  descriptionOne: "{doctor}, {role}, {area}, {city} में।"
+  book: "ऑनलाइन, {channels} अपॉइंटमेंट बुक करें।"
+  bookOffline: "{channels} अपॉइंटमेंट बुक करें।"
 
 hero:
   # chunk 05 §7.1 (no key word on purpose, as in English)

@@ -24,7 +24,8 @@ const card = document.querySelector<HTMLElement>('[data-my-booking]');
 
 type View = 'loading' | 'cannot' | 'failed' | 'number' | 'code' | 'visits';
 interface Code { channel: string; resendAt: number; sendsLeft: number; error: string | null; busy: boolean }
-interface Found { rows: VisitRow[]; next: VisitRow | null; now: string }
+/** `byLink`: opened by the private link, so there is no number to change */
+interface Found { rows: VisitRow[]; next: VisitRow | null; now: string; byLink?: boolean }
 interface Ctx { data: BookingData; w(key: string, vars?: Record<string, string | number>): string }
 
 function Visit({ c, receipt, fresh }: { c: Ctx; receipt: Receipt; fresh?: boolean }) {
@@ -43,7 +44,7 @@ function Visit({ c, receipt, fresh }: { c: Ctx; receipt: Receipt; fresh?: boolea
   );
 }
 
-function Row({ c, row, open }: { c: Ctx; row: VisitRow; open: (() => Promise<Receipt | null>) | null }) {
+function Row({ c, row, open, failed }: { c: Ctx; row: VisitRow; open: (() => Promise<Receipt | null>) | null; failed?: (e: unknown) => void }) {
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [busy, setBusy] = useState(false);
   const doctor = c.data.doctors.find((d) => d.role === row.resource_id);
@@ -55,7 +56,7 @@ function Row({ c, row, open }: { c: Ctx; row: VisitRow; open: (() => Promise<Rec
     </span>
   );
   if (!open) return <li class="my-row">{text}</li>;
-  return <li><button class="my-row" type="button" aria-busy={busy ? 'true' : undefined} onClick={() => { if (busy) return; setBusy(true); open().then(setReceipt, () => {}).finally(() => setBusy(false)); }}>{text}<Ico name="chevron-down" /></button></li>;
+  return <li><button class="my-row" type="button" aria-busy={busy ? 'true' : undefined} onClick={() => { if (busy) return; setBusy(true); open().then(setReceipt, failed).finally(() => setBusy(false)); }}>{text}<Ico name="chevron-down" /></button></li>;
 }
 
 function My({ data }: { data: BookingData }) {
@@ -80,7 +81,7 @@ function My({ data }: { data: BookingData }) {
     if (token) {
       try {
         const { booking } = await linkLookup().open(token);
-        if (booking) { setFirst(booking); setFound({ rows: [], next: null, now: new Date().toISOString() }); setView('visits'); return; }
+        if (booking) { setFirst(booking); setFound({ rows: [], next: null, now: new Date().toISOString(), byLink: true }); setView('visits'); return; }
         setNotice(c.w('my.linkGone'));
       } catch (e) {
         if (codeOf(e) !== 'link_unavailable') { setView('failed'); return; }
@@ -93,6 +94,8 @@ function My({ data }: { data: BookingData }) {
       setView(p.site.lookup === 'code' && p.site.channels.booking_confirmation.length ? 'number' : 'cannot');
     } catch { setView('failed'); }
   };
+  /** what "Try again" does */
+  const retry = useRef(open);
   useEffect(() => { void open(); }, []);
   /* a new view starts at its top */
   useEffect(() => { if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' }); }, [view]);
@@ -125,20 +128,28 @@ function My({ data }: { data: BookingData }) {
     } catch (e) { check.current?.spent(); refuse(e); }
     setBusy(false);
   };
+  /** The visits of a number whose code was right. That stays proven for a while: a failed answer is asked for again, not the code. */
+  const list = async (): Promise<void> => {
+    try {
+      const all = await lookup.list();
+      const rows = all.items.filter((r) => r.appointment_state === 'confirmed' || r.appointment_state === 'cancelled');
+      const next = rows.find((r) => r.appointment_state === 'confirmed' && Date.parse(r.ends_at) > Date.parse(all.server_now)) ?? null;
+      setFirst(next ? (await lookup.detail(next.request_id)).booking : null);
+      setFound({ rows, next, now: all.server_now });
+      setView('visits');
+    } catch (e) {
+      if (codeOf(e) === 'lookup_expired') { refuse(e); return; }
+      retry.current = list;
+      setView('failed');
+    }
+  };
   const enter = async (digits: string): Promise<void> => {
     if (!code || code.busy) return;
     setCode({ ...code, busy: true, error: null });
     try { await lookup.check(digits); } catch (e) { setCode({ ...code, busy: false, error: codeWords(c, e) }); return; }
-    try {
-      const list = await lookup.list();
-      const rows = list.items.filter((r) => r.appointment_state === 'confirmed' || r.appointment_state === 'cancelled');
-      const next = rows.find((r) => r.appointment_state === 'confirmed' && Date.parse(r.ends_at) > Date.parse(list.server_now)) ?? null;
-      setFirst(next ? (await lookup.detail(next.request_id)).booking : null);
-      setFound({ rows, next, now: list.server_now });
-      setView('visits');
-    } catch (e) { refuse(e); }
-    setCode((x) => x && { ...x, busy: false });
+    await list();
   };
+  const again = (): void => { setView('loading'); void retry.current(); };
   const resend = async (): Promise<void> => {
     if (!code || code.busy) return;
     setCode({ ...code, busy: true, error: null });
@@ -148,12 +159,12 @@ function My({ data }: { data: BookingData }) {
   const another = (): void => { lookup.reset(); setCode(null); setFound(null); setFirst(null); setNotice(null); setMobile(''); setView('number'); };
 
   if (view === 'loading') return <div class="bk-state" aria-busy="true"><i class="bk-bar bk-bar--h" /><i class="bk-bar bk-bar--t" /></div>;
-  if (view === 'failed') return <div class="bk-state"><p class="bk-state-t">{c.w('errors.ours')}</p><Btn label={c.w('frame.retry')} onClick={() => void open()} /><Reach data={data} first={false} /></div>;
-  if (view === 'cannot') return <div class="bk-state"><Notice text={notice} /><p class="bk-state-t">{c.w('my.cannot')}</p><Reach data={data} /></div>;
+  if (view === 'failed') return <div class="bk-state"><p class="bk-state-t">{c.w('errors.ours')}</p><Btn label={c.w('frame.retry')} onClick={again} /><Reach data={data} first={false} /></div>;
+  if (view === 'cannot') return <div class="bk-state"><Notice f={c} text={notice} /><p class="bk-state-t">{c.w('my.cannot')}</p><Reach data={data} /></div>;
   if (view === 'number') {
     return (
       <form class="bk-form" noValidate onSubmit={(e) => { e.preventDefault(); void send(); }}>
-        <Notice text={notice} />
+        <Notice f={c} text={notice} />
         <Field id="my-mobile" label={c.w('my.mobile')} required error={error} prefix="+91">
           <input class="va-f-input va-f-input--tel" type="tel" inputMode="tel" autocomplete="tel-national" enterkeyhint="send" maxLength={20} required value={mobile}
             onInput={(e) => { const v = (e.target as HTMLInputElement).value; setMobile(v); if (error && isMobile(v)) setError(undefined); }}
@@ -167,8 +178,8 @@ function My({ data }: { data: BookingData }) {
   if (view === 'code' && code) {
     return (
       <div class="bk-form">
-        <CodeForm f={c} sentTo={c.w(code.channel === 'sms' ? 'my.texted' : 'my.emailed')} code={code} onCode={(d) => void enter(d)} onResend={() => void resend()} onChange={another} changeLabel={c.w('my.another')} />
-        <Notice text={notice} />
+        <CodeForm f={c} sentTo={c.w(code.channel === 'sms' ? 'my.texted' : 'my.emailed')} code={code} onCode={(d) => void enter(d)} onResend={() => void resend()} onChange={another} changeLabel={c.w('my.another')} call={code.channel !== 'email'} />
+        <Notice f={c} text={notice} />
         {code.channel === 'email' && <ReachLine data={data} text={c.w('my.noCode')} />}
       </div>
     );
@@ -182,10 +193,11 @@ function My({ data }: { data: BookingData }) {
     <div class="bk-form">
       <h2 class="bk-title" tabIndex={-1} ref={head}>{c.w(none ? 'my.none' : first ? 'my.next' : 'my.earlier')}</h2>
       {first && <Visit c={c} receipt={first} fresh />}
-      {others.length > 0 && <><h3 class="bk-group">{c.w('my.others')}</h3><ul class="my-rows">{others.map((r) => <Row key={r.request_id} c={c} row={r} open={() => lookup.detail(r.request_id).then((d) => d.booking)} />)}</ul></>}
+      {others.length > 0 && <><h3 class="bk-group">{c.w('my.others')}</h3><ul class="my-rows">{others.map((r) => <Row key={r.request_id} c={c} row={r} open={() => { setNotice(null); return lookup.detail(r.request_id).then((d) => d.booking); }} failed={refuse} />)}</ul></>}
+      <Notice f={c} text={notice} />
       {earlier.length > 0 && <>{first && <h3 class="bk-group">{c.w('my.earlier')}</h3>}<ul class="my-rows">{earlier.map((r) => <Row key={r.request_id} c={c} row={r} open={null} />)}</ul></>}
       {none ? <Reach data={data} first={false} /> : <ReachLine data={data} text={c.w('booked.change')} />}
-      {!token && <button class="bk-text my-another" type="button" onClick={another}>{c.w('my.another')}</button>}
+      {!found?.byLink && <button class="bk-text my-another" type="button" onClick={another}>{c.w('my.another')}</button>}
     </div>
   );
 }

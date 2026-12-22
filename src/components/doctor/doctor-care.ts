@@ -60,7 +60,11 @@ export function setupCare(root: HTMLElement): void {
 
   /* ---------- the sheet ---------- */
   let sheet: Promise<Callout | null> | null = null;
-  const callout = (): Promise<Callout | null> => (sheet ??= import('../home/organ-callout').then((m) => m.setupCallout({ root })));
+  const callout = (): Promise<Callout | null> => (sheet ??= import('../home/organ-callout').then((m) => {
+    const c = m.setupCallout({ root });
+    if (LAPTOP.matches) layout();             // turned wide while it loaded: the rows are tabs, not ways to the sheet
+    return c;
+  }));
 
   /* ---------- the two layouts ---------- */
   const layout = (): void => {

@@ -31,7 +31,7 @@ sections:
     title: "Betiyan, bete aur hone wali maa"
     p1: "HPV vaccine bachchedani ke munh ke cancer se bachati hai, aur jitni jaldi lage utna achha asar karti hai. 14 saal ki ladkiyon ko sarkari health centre par yeh free lagti hai."
     p2: "26 saal tak bhi lagwana theek hai. 27 se 45 ke beech pehle baat kar lein. Ladke bhi lagwa sakte hain."
-    p3: "Har pregnancy mein tetanus aur kaali khaansi ki ek vaccine naye janme bachche ko bhi bachati hai. Sahi hafta {gynaecologist} bata dengi."
+    p3: "Har pregnancy mein tetanus aur kaali khaansi ki ek vaccine naye janme bachche ko bhi bachati hai. Sahi hafta {gynaecologist.who} bata dengi."
   journey:
     title: "Hajj, Umrah, aur dengue ki nayi vaccine"
     p1: "Hajj aur Umrah ke liye meningitis ki vaccine zaroori hai, safar se kam se kam 10 din pehle. Ek mahina pehle aa jaayein, toh flu ki vaccine ka time bhi mil jaayega."

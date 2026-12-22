@@ -19,6 +19,8 @@ The launcher works out where it is from its own folder, so it keeps working if t
 | `npm run dev` | Runs the site at `http://localhost:4321/` |
 | `npm run check` | Type check (`astro check`) |
 | `npm run build` | Production build (stops if a word is missing in Hinglish or Hindi) |
+| `npm test` | Every test but the walks, with the share of the code they reach (see "Tests") |
+| `npm run journeys` | The walks through the finished website |
 
 ## What it is built with (versions pinned exactly)
 
@@ -36,6 +38,28 @@ TypeScript 6.0.3 with `@astrojs/check` 0.9.12. No Tailwind. Nothing is deployed 
 | `src/lib/`, `src/data/`, `src/content/`, `src/pages/`, `src/templates/` | Site state, switches, routes, the practice's data and the words in three languages, the one route and the page templates |
 | `public/fonts/` | The site's own fonts (subsets, SIL Open Font License 1.1); `fonts-hi.css` is linked only by Hindi pages |
 | `public/textures/` | The paper grain tiles (about 4 KB each) |
+
+## Tests
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | Both kinds below; fails under 90% of the lines, branches or functions of `src/` |
+| `npx vitest run tests/logic/clock.test.ts` | One file, while working on it |
+| `npx vitest run --project logic` | Only the rules, without a browser |
+| `npm run journeys` | The walks (`tests/journeys`), on the finished build |
+
+| Folder | What it proves | A new test goes here when |
+| --- | --- | --- |
+| `tests/logic/` | The rules: the clock in India's time, switches, addresses, words, prices, medical limits, search data, what stops a build. Plain Node, on the real files of `src/data` and `src/content` | it can be asked without a page |
+| `tests/logic/pages/` | The drawn pages, from Astro's own server: whatever is switched off, no link, button or line of it is left, and every link leads somewhere | it is about what a page holds for one state of the switches |
+| `tests/page/` | The scripts, in a real Chromium: clicks, keys, focus, reduced motion, a hidden tab | a visitor does something and something happens |
+| `tests/journeys/` | Whole visits on the finished website | it crosses several pages |
+
+- `tests/logic/helpers.ts` gives a page's state with switches turned and a day chosen: `siteWith(off('booking'), 'hi')`.
+- A new switch gets its line in `GONE` (`tests/logic/pages/switched-off.test.ts`): what nobody may find once it is off.
+- Every `scripts/check-*.mjs` runs inside `npm test` by itself (`check-scripts.test.ts`); its name is enough.
+- No test waits for real time: the clock is faked, in India's time. No file may hold the full place of a folder on a computer
+  (`no-full-paths.test.ts`).
 
 ## Measuring speed on this computer (test only)
 

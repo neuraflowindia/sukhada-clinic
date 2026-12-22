@@ -21,15 +21,13 @@ export interface ClockPayload {
 }
 
 function apply(view: ClockView, root: ParentNode): void {
-  const values: Record<string, string | null> = {
+  const values: Record<string, string | null | undefined> = {
     topLine: view.topLine,
     heroLine: view.heroLine,
     reply: view.reply,
   };
-  for (const [role, text] of Object.entries(view.rows)) values[`row:${role}`] = text ?? '';
-  for (const [role, text] of Object.entries(view.when)) values[`when:${role}`] = text ?? '';
-  for (const [role, text] of Object.entries(view.lines)) values[`line:${role}`] = text ?? '';
-  for (const [role, text] of Object.entries(view.weekly)) values[`weekly:${role}`] = text ?? '';
+  for (const [part, texts] of Object.entries({ row: view.rows, when: view.when, line: view.lines, weekly: view.weekly }))
+    for (const [role, text] of Object.entries(texts)) values[`${part}:${role}`] = text;
   /* each doctor's row carries that doctor's own state (fix round 1, A4/B1): data-clock-state = open | later | away |
      next | none, and data-clock-open follows the doctor, not the clinic, so a row's colour flips at its own minute */
   root.querySelectorAll<HTMLElement>('[data-clock]').forEach((el) => {

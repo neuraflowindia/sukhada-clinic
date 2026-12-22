@@ -237,6 +237,8 @@ export async function getSiteState(Astro: AstroLike): Promise<SiteState> {
   /* values that depend on the switches and other words */
   words.addVars({ channels: channelsPhrase(site), contactUs: contactUsPhrase(site), messageChannels: messageChannelsPhrase(site) });
   words.addVars(feeListVars(site));
+  /* {physician.who} begins a sentence: the doctor's name, or "A physician" while that doctor is hidden */
+  words.addVars(Object.fromEntries(practice.doctors.map((d) => [`${d.role}.who`, switches[`show.${d.role}`] ? d.name.short[lang] : words.t(`doctor.anyone.${d.role}`)])));
 
   /* the clock: same input on the server and in the browser */
   const templates = Object.fromEntries(

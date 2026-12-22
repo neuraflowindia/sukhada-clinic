@@ -1,0 +1,426 @@
+/* A visit booked the way patients book it: for oneself, for a parent, for a child, by video, for a check-up. */
+import { expect, test } from 'vitest';
+import { announced, asked, at, atDetails, bookPage, button, clinic, countTaps, field, fillIn, heading, link, page, press, reads, robot, seen, sitePage, soon, tap, userEvent } from './helpers.ts';
+
+const required = (): number => page.getByRole('textbox').elements().filter((e) => (e as HTMLInputElement).required).length;
+
+test('a visit at the clinic takes three taps and three fields from a doctor’s own button', async () => {
+  await sitePage();
+  const taps = countTaps();
+  await press('Book Arjun');
+  await expect.element(heading('Choose a time')).toBeVisible();
+  await reads('1 of 2');
+  await tap('6:20 pm');
+  await expect.element(heading('Your details')).toBeVisible();
+  await reads('2 of 2');
+  await reads('Tuesday 22 December'.replace('Tuesday ', 'Today, '));
+  expect(required()).toBe(3);
+  await fillIn();
+  await tap('Confirm my visit');
+  await expect.element(heading('Your visit is booked')).toBeVisible();
+  expect(taps()).toBe(3);
+
+  const slip = seen();
+  for (const line of ['Dr. Arjun Mehta', 'At the clinic · ₹700', 'Tuesday 22 December', '6:20 pm', 'Sukhada Clinic', 'Ramesh Verma', 'Pay at the clinic after you are seen', 'Booking number 4821 0573', 'Keep this slip. No other message will come.', 'To change or cancel: Call 0522 470 1928 WhatsApp']) expect(slip).toContain(line);
+  expect(asked()).toMatchObject({ full_name: 'Ramesh Verma', phone: '+919839010047', email: null, service_id: 'physician-clinic', starts_at: at('2026-12-22', '18:20'), booking_for: 'self', age_years: 58, language: 'en', turnstile_token: 'pass-1' });
+  expect(asked()).not.toHaveProperty('notes');
+  expect(asked()).not.toHaveProperty('declaration');
+});
+
+test('from a general Book button it is four taps: the doctors stand with their next free time and fee', async () => {
+  clinic.taken.add(at('2026-12-22', '11:00'));
+  await sitePage();
+  const taps = countTaps();
+  await press('Book');
+  await expect.element(heading('Which doctor?')).toBeVisible();
+  await reads('Next free: Today, 11:20 am');
+  await reads('₹700');
+  await reads('₹900');
+  await reads('1 of 3');
+  await tap(/^Dr\. Meera Mehta/);
+  await tap('11:20 am');
+  await fillIn({ name: 'Sunita Rao', age: '34' });
+  await reads('3 of 3');
+  await tap('Confirm my visit');
+  await reads('Your visit is booked');
+  expect(taps()).toBe(4);
+  expect(asked()).toMatchObject({ service_id: 'gynaecologist-clinic', starts_at: at('2026-12-22', '11:20') });
+});
+
+test('“Not sure?” answers an everyday word with its doctor, and with the danger line where there is one', async () => {
+  await sitePage();
+  await press('Book');
+  const help = button('Not sure? Help me choose');
+  await expect.element(help).toHaveAttribute('aria-expanded', 'false');
+  await userEvent.click(help);
+  await expect.element(help).toHaveAttribute('aria-expanded', 'true');
+  await tap('Chest discomfort');
+  await soon(announced).toContain('Chest pain or trouble breathing now, even mild? Call 112.');
+  await expect.element(link('Call 112')).toHaveAttribute('href', 'tel:112');
+  await tap('Fever');
+  await soon(announced).toContain('Go to hospital now if there is bleeding');
+  await tap('Fever');
+  await soon(announced).not.toContain('Go to hospital');
+  await tap('PCOS');
+  await tap('Book with Dr. Meera');
+  await expect.element(heading('Choose a time')).toBeVisible();
+  await reads('Dr. Meera Mehta');
+});
+
+test('the doctor can be changed from the times, and the new one’s times stand there', async () => {
+  await sitePage();
+  await press('Book Meera');
+  await reads('Dr. Meera Mehta');
+  await tap('Change the doctor');
+  await expect.element(heading('Which doctor?')).toBeVisible();
+  await reads('Next free: Today, 11:20 am');
+  await tap(/^Dr\. Arjun Mehta/);
+  await expect.element(heading('Choose a time')).toBeVisible();
+  await reads('₹700');
+  await expect.element(button('8:40 pm')).toBeVisible();
+  /* back where the visitor was, not a step further in: nothing is left to go back to */
+  expect(button('Back').elements()).toHaveLength(0);
+});
+
+test('the time can be changed after typing; everything typed is still there', async () => {
+  await atDetails();
+  await fillIn();
+  await userEvent.fill(field(/^Anything Dr. Arjun should know/), 'Dizzy in the mornings');
+  await tap('Change the time');
+  await tap('Wednesday 23 December, free times');
+  await tap('10:10 am');
+  await reads('Tomorrow, 23 December');
+  await expect.element(field(/^Name/)).toHaveValue('Ramesh Verma');
+  await expect.element(field(/^Mobile number/)).toHaveValue('98390 10047');
+  await tap('Confirm my visit');
+  await reads('Your visit is booked');
+  expect(asked()).toMatchObject({ starts_at: at('2026-12-23', '10:10'), notes: 'Dizzy in the mornings', full_name: 'Ramesh Verma' });
+});
+
+/* ---------- for someone else ---------- */
+test('for a parent: the patient and the person booking are asked apart, and the parent’s agreement', async () => {
+  await sitePage();
+  const taps = countTaps();
+  await press('Book for your parent');
+  await tap('6:40 pm');
+  await expect.element(button('Someone else')).toHaveAttribute('aria-pressed', 'true');
+  const names = field(/^Name/);
+  await userEvent.fill(names.nth(0), 'Kamla Devi');
+  await userEvent.fill(field(/^Age/), '71');
+  await userEvent.fill(names.nth(1), 'Neha Verma');
+  await userEvent.fill(field(/^Mobile number/), '+91 98390-10047');
+  await userEvent.click(page.getByRole('checkbox', { name: /^They know about this visit and agree to it\./ }));
+  await tap('Confirm my visit');
+  await reads('Your visit is booked');
+  expect(taps()).toBe(4);
+  await reads('Kamla Devi');
+  expect(asked()).toMatchObject({ full_name: 'Kamla Devi', booker_name: 'Neha Verma', age_years: 71, phone: '+919839010047', booking_for: 'other', declaration: true });
+  expect(asked()).not.toHaveProperty('guardian');
+});
+
+test('switching between “Me” and “Someone else” keeps the name with the person holding the phone', async () => {
+  await atDetails();
+  await fillIn({ name: 'Neha Verma', age: '34' });
+  await tap('Someone else');
+  await expect.element(field(/^Name/).nth(0)).toHaveValue('');
+  await expect.element(field(/^Age/)).toHaveValue('');
+  await expect.element(field(/^Name/).nth(1)).toHaveValue('Neha Verma');
+  await expect.element(field(/^Mobile number/)).toHaveValue('98390 10047');
+  await tap('Someone else');
+  await tap('Me');
+  await expect.element(field(/^Name/)).toHaveValue('Neha Verma');
+});
+
+test('without the parent’s agreement nothing is sent, and the tick says what is missing', async () => {
+  await sitePage();
+  await press('Book for your parent');
+  await tap('6:40 pm');
+  await userEvent.fill(field(/^Name/).nth(0), 'Kamla Devi');
+  await userEvent.fill(field(/^Age/), '71');
+  await userEvent.fill(field(/^Name/).nth(1), 'Neha Verma');
+  await userEvent.fill(field(/^Mobile number/), '9839010047');
+  await tap('Confirm my visit');
+  await reads('Tick to agree.');
+  const tick = page.getByRole('checkbox');
+  await expect.element(tick).toHaveFocus();
+  await expect.element(tick).toHaveAccessibleErrorMessage('Tick to agree.');
+  expect(clinic.sent('/api/checkout')).toHaveLength(0);
+  await userEvent.click(tick);
+  await soon(seen).not.toContain('Tick to agree.');
+});
+
+test('where the practice books only for the person holding the phone, it is not asked', async () => {
+  await atDetails({ change: { switches: { 'booking.forOther': false } } });
+  await reads('Your details');
+  expect(seen()).not.toContain('Someone else');
+  await userEvent.fill(field(/^Age/), '15');
+  await reads('A parent or guardian books for a patient under 18.');
+  expect(seen()).not.toContain('Book as their parent or guardian');
+});
+
+/* ---------- children ---------- */
+test('a patient of 15 is booked by a parent, with one press and nothing typed twice', async () => {
+  await atDetails();
+  await fillIn({ name: 'Aarav Verma', age: '15' });
+  await soon(announced).toContain('A parent or guardian books for a patient under 18.');
+  await tap('Confirm my visit');
+  await expect.element(field(/^Age/)).toHaveFocus();
+  expect(clinic.sent('/api/checkout')).toHaveLength(0);
+  await tap('Book as their parent or guardian');
+  await expect.element(field(/^Name/).nth(0)).toHaveValue('Aarav Verma');
+  await expect.element(field(/^Age/)).toHaveValue('15');
+  await userEvent.fill(field(/^Name/).nth(1), 'Neha Verma');
+  await userEvent.click(page.getByRole('checkbox', { name: /^I am their parent or guardian, and I agree to this visit\./ }));
+  await tap('Confirm my visit');
+  await reads('Your visit is booked');
+  expect(asked()).toMatchObject({ full_name: 'Aarav Verma', booker_name: 'Neha Verma', age_years: 15, guardian: true, declaration: true });
+});
+
+test('a child younger than Dr. Arjun sees is not booked, and the page says whom to see instead', async () => {
+  await atDetails();
+  await fillIn({ age: '4' });
+  await soon(announced).toContain('Dr. Arjun sees children from 12 years. For younger children, please see a paediatrician.');
+  await tap('Confirm my visit');
+  await expect.element(field(/^Age/)).toHaveFocus();
+  expect(clinic.sent('/api/checkout')).toHaveLength(0);
+});
+
+test('while he sees no children, a child is sent to a children’s doctor; an adult is booked', async () => {
+  await atDetails({ change: { switches: { children: false } } });
+  await fillIn({ age: '15' });
+  await reads('Dr. Arjun sees adults. For children, please see a paediatrician.');
+  await userEvent.fill(field(/^Age/), '18');
+  await soon(seen).not.toContain('sees adults');
+  await tap('Confirm my visit');
+  await reads('Your visit is booked');
+});
+
+test('a girl of 14 may see Dr. Meera, booked by her mother: the youngest age is Dr. Arjun’s alone', async () => {
+  await sitePage();
+  await press('Book Meera');
+  await tap('11:20 am');
+  await userEvent.fill(field(/^Age/), '9');
+  await reads('A parent or guardian books for a patient under 18.');
+  expect(seen()).not.toContain('sees children from');
+});
+
+/* ---------- email and video ---------- */
+test('while the clinic sends email, an address may be given: the slip says where the confirmation goes and how to find the visit', async () => {
+  clinic.channels = ['email'];
+  await atDetails();
+  await fillIn();
+  await reads('For your confirmation, and to find this visit later.');
+  await userEvent.fill(field(/^Email/), 'ramesh@example.com');
+  await tap('Confirm my visit');
+  await reads('We are sending this to ramesh@example.com. Find it later in My booking.');
+  expect(asked()).toMatchObject({ email: 'ramesh@example.com' });
+  expect(seen()).not.toContain('No other message will come');
+});
+
+test('a video visit is offered only when one can be booked; it needs an email and says how it is paid', async () => {
+  clinic.channels = ['email'];
+  clinic.video = true;
+  await sitePage();
+  await press('Book Arjun');
+  await userEvent.click(page.getByRole('button', { name: /^Video visit/ }));
+  await reads('Anything that needs an examination is at the clinic.');
+  await reads('Video visit · ₹500');
+  await tap('6:20 pm');
+  await reads('We send the video link here.');
+  await reads('Pay by UPI, before the call. We send you the details when you book.');
+  await fillIn();
+  await tap('Confirm my visit');
+  await reads('Add an email for the video link.');
+  await expect.element(field(/^Email/)).toHaveFocus();
+  expect(clinic.sent('/api/checkout')).toHaveLength(0);
+  await userEvent.fill(field(/^Email/), 'ramesh@example');
+  await tap('Confirm my visit');
+  await reads('Check the email address.');
+  await userEvent.fill(field(/^Email/), 'ramesh@example.com');
+  await soon(seen).not.toContain('Check the email address.');
+  await tap('Confirm my visit');
+  await reads('Your visit is booked');
+  const slip = seen();
+  expect(slip).toContain('Pay by UPI, before the call');
+  expect(slip).toContain('We will send you the UPI details and the video link.');
+  expect(slip).not.toContain('Sukhada Clinic B-1/27');
+  expect(slip).not.toContain('Directions');
+  expect(asked()).toMatchObject({ service_id: 'physician-video', email: 'ramesh@example.com' });
+});
+
+test('back to “At the clinic” from video: the clinic’s fee and an email nobody must give', async () => {
+  clinic.channels = ['email'];
+  clinic.video = true;
+  await sitePage();
+  await press('Book Arjun');
+  await userEvent.click(page.getByRole('button', { name: /^Video visit/ }));
+  await reads('Video visit · ₹500');
+  await userEvent.click(page.getByRole('button', { name: /^At the clinic/ }));
+  await reads('At the clinic · ₹700');
+  await tap('6:20 pm');
+  await fillIn();
+  await tap('Confirm my visit');
+  await reads('Your visit is booked');
+  expect(asked()).toMatchObject({ service_id: 'physician-clinic', email: null });
+});
+
+test('a doctor who only has video visits open is booked by video from the start', async () => {
+  clinic.channels = ['email'];
+  clinic.video = true;
+  clinic.clinicOff = true;
+  await sitePage();
+  await press('Book');
+  await reads('₹600');
+  await reads('Next free: Today, 11:20 am');
+  await tap(/^Dr\. Meera Mehta/);
+  await reads('Video visit · ₹600');
+  expect(page.getByRole('button', { name: /^At the clinic/ }).elements()).toHaveLength(0);
+});
+
+test('from that doctor’s own button too, the video visit’s times stand there', async () => {
+  Object.assign(clinic, { channels: ['email'], video: true, clinicOff: true });
+  await sitePage();
+  await press('Book Arjun');
+  await reads('Video visit · ₹500');
+  await tap('6:20 pm');
+  await reads('We send the video link here.');
+});
+
+test('while no email can be sent, nothing about video is offered; the way to ask is named', async () => {
+  clinic.video = true;
+  await sitePage();
+  await press('Book Arjun');
+  await expect.element(button('6:20 pm')).toBeVisible();
+  expect(page.getByRole('button', { name: /^Video visit/ }).elements()).toHaveLength(0);
+  await expect.element(link('Help, or a video visit? WhatsApp us')).toBeVisible();
+});
+
+/* ---------- a check-up ---------- */
+test('from a check-up, its name and price stand ready in the note; the visitor’s own words stay', async () => {
+  await sitePage();
+  await press('Book the check-up');
+  await tap('6:20 pm');
+  const note = field(/^Anything Dr. Arjun should know/);
+  await expect.element(note).toHaveValue('Diabetes yearly check-up (₹2,600)');
+  await fillIn();
+  await tap('Confirm my visit');
+  await reads('Your visit is booked');
+  expect(asked()).toMatchObject({ notes: 'Diabetes yearly check-up (₹2,600)' });
+  await tap('Done');
+  await press('Book Arjun');
+  await tap('6:40 pm');
+  await expect.element(note).toHaveValue('');
+});
+
+test('the check-up’s note belongs to its own doctor: with the other one it is empty', async () => {
+  await sitePage();
+  await press('Book the check-up');
+  await tap('Change the doctor');
+  await tap(/^Dr\. Meera Mehta/);
+  await tap('11:20 am');
+  await expect.element(field(/^Anything Dr. Meera should know/)).toHaveValue('');
+});
+
+test('where the practice takes no note, none is asked and no check-up is named', async () => {
+  await atDetails({ change: { switches: { 'booking.note': false } } });
+  expect(page.getByRole('textbox', { name: /should know/ }).elements()).toHaveLength(0);
+});
+
+/* ---------- the form itself ---------- */
+test('nothing is marked wrong before a field is left; then each says in a few words what it needs', async () => {
+  await atDetails();
+  await userEvent.click(field(/^Name/));
+  await userEvent.keyboard('R');
+  expect(seen()).not.toContain('Add a name.');
+  await userEvent.keyboard('{Enter}');
+  await expect.element(field(/^Age/)).toHaveFocus();
+  await reads('Add a name.');
+  await expect.element(field(/^Name/)).toHaveAccessibleErrorMessage('Add a name.');
+  await userEvent.keyboard('{Enter}');
+  await expect.element(field(/^Mobile number/)).toHaveFocus();
+  expect(seen()).not.toContain('Add an age.');
+  await userEvent.keyboard('12345{Tab}');
+  await reads('Enter a 10-digit mobile number.');
+  await userEvent.fill(field(/^Age/), '130');
+  await tap('Confirm my visit');
+  await reads('Add an age.');
+  await expect.element(field(/^Name/)).toHaveFocus();
+  await userEvent.fill(field(/^Name/), 'Ra');
+  await soon(seen).not.toContain('Add a name.');
+  expect(clinic.sent('/api/checkout')).toHaveLength(0);
+});
+
+test('the age takes figures only; a number pasted with +91 or 0 is cleaned, not refused', async () => {
+  await atDetails();
+  await userEvent.click(field(/^Age/));
+  await userEvent.keyboard('5a8');
+  await expect.element(field(/^Age/)).toHaveValue('58');
+  for (const typed of ['+91 98390 10047', '098390-10047', '919839010047']) {
+    await userEvent.fill(field(/^Mobile number/), typed);
+    await userEvent.tab();
+    await expect.element(field(/^Mobile number/)).toHaveValue('98390 10047');
+  }
+  expect(seen()).not.toContain('Enter a 10-digit mobile number.');
+});
+
+/* ---------- days and times ---------- */
+test('the first day with a free time is open; a taken time stays in its place and cannot be pressed', async () => {
+  clinic.taken.add(at('2026-12-22', '18:20'));
+  await sitePage();
+  await press('Book Arjun');
+  await expect.element(heading('Today, 22 December')).toBeVisible();
+  await expect.element(button('6:40 pm')).toBeVisible();
+  expect(button('6:20 pm').elements()).toHaveLength(0);
+  const keys = [...document.querySelectorAll('.bk-session')].map((s) => [...s.querySelectorAll('.bk-time')].map((k) => k.textContent));
+  expect(keys[2]!.slice(0, 4)).toEqual(['6:00', '6:20', '6:40', '7:00']);
+  /* what can no longer be booked this morning has left, row by row; the clinic wants an hour's notice */
+  expect(keys[0]![0]).toBe('10:30');
+});
+
+test('a day without times keeps the choice and says why', async () => {
+  clinic.full.add('2026-12-24');
+  await sitePage();
+  await press('Book Arjun');
+  await tap('Sunday 27 December, no free times');
+  await soon(announced).toContain('Dr. Arjun is not at the clinic on Sunday 27 December.');
+  await tap('Thursday 24 December, no free times');
+  await soon(announced).toContain('No free times on Thursday 24 December.');
+  await expect.element(button('Tuesday 22 December, free times')).toHaveAttribute('aria-pressed', 'true');
+  await expect.element(heading('Today, 22 December')).toBeVisible();
+  await tap('Friday 1 January, free times');
+  await soon(announced).not.toContain('No free times on');
+  await expect.element(heading('Friday 1 January')).toBeVisible();
+});
+
+test('a morning that is full says so; the evening’s times stand under it', async () => {
+  for (const m of ['30', '50']) clinic.taken.add(at('2026-12-23', `09:${m}`));
+  for (const h of ['10', '11', '12', '13']) for (const m of ['10', '30', '50']) clinic.taken.add(at('2026-12-23', `${h}:${m}`));
+  await sitePage();
+  await press('Book Arjun');
+  await tap('Wednesday 23 December, free times');
+  await reads('Tomorrow, 23 December Morning No free times Afternoon No free times Evening 6:00 6:20');
+  await expect.element(button('6:00 pm')).toBeVisible();
+});
+
+test('a doctor’s days away stand under the calendar', async () => {
+  clinic.away.gynaecologist = [
+    { starts_at: at('2026-12-24', '00:00'), ends_at: at('2026-12-27', '00:00') },
+    { starts_at: at('2026-12-30', '00:00'), ends_at: at('2026-12-31', '00:00') },
+    { starts_at: at('2026-12-31', '00:00'), ends_at: at('2027-01-03', '00:00') },
+    { starts_at: at('2027-02-01', '00:00'), ends_at: at('2027-02-05', '00:00') },
+  ];
+  await sitePage();
+  await press('Book Meera');
+  await reads('Dr. Meera is away from Thursday 24 to Saturday 26 December.');
+  await reads('Dr. Meera is away on Wednesday 30 December.');
+  await reads('Dr. Meera is away from Thursday 31 December to Saturday 2 January.');
+  expect(seen()).not.toContain('February');
+});
+
+test('the address of the booking page chooses doctor, person and check-up', async () => {
+  await bookPage('?doctor=physician&for=other&checkup=older-parent');
+  await tap('6:20 pm');
+  await expect.element(button('Someone else')).toHaveAttribute('aria-pressed', 'true');
+  await expect.element(field(/^Anything Dr. Arjun should know/)).toHaveValue('Older parent’s check-up (₹1,900)');
+  expect(robot.scripts).toBeLessThanOrEqual(1);
+});

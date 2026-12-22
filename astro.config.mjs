@@ -11,8 +11,8 @@ const measuring = process.env.MEASURE === '1';
 
 // The whole site is drawn by the server (the routes in src/pages, all opened by src/lib/open-page.ts).
 // On Vercel every page is cached for 60 seconds (ISR), so a switch changed by the practice shows within
-// about a minute without a rebuild. Booking addresses and the site's own endpoints are never cached.
-// Nothing is deployed in this chunk; `npm run dev` runs it on this computer.
+// about a minute without a rebuild. The booking pages, "My booking" (lib/page-headers.ts keeps the same list) and the
+// site's own endpoints are never cached. `npm run dev` runs it on this computer.
 export default defineConfig({
   output: 'server',
   adapter: measuring
@@ -20,7 +20,7 @@ export default defineConfig({
     : vercel({
         isr: {
           expiration: 60,
-          exclude: [/^\/(?:hinglish\/|hi\/)?book(?:\/|$)/, /^\/api\//],
+          exclude: [/^\/(?:hinglish\/|hi\/)?(?:book|my-booking)(?:\/|$)/, /^\/api\//],
         },
       }),
   // Preact (with its React-compatible layer) only for the booking panel, imported on the visitor's first sign of
@@ -31,6 +31,9 @@ export default defineConfig({
   build: {
     inlineStylesheets: 'auto',
   },
+  // Older iPhones (iOS 15.4 to 16.3) do not know `(width <= 720px)`; written the old way, they get the
+  // phone's layout too. Scripts keep the usual target.
+  vite: { build: { cssTarget: ['chrome103', 'edge103', 'firefox104', 'safari15.4'] } },
   server: {
     port: 4321,
   },

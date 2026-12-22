@@ -3,7 +3,7 @@
 
 meta:
   title: "Appointment, fees aur reports ke sawaal · {clinic}, {area}, {city}"
-  description: "Booking, fees, timings, test, pregnancy aur privacy: {area}, {city} ke {clinic} se chhote, seedhe jawab. Sawaal yahan na mile toh WhatsApp ya call karein."
+  description: "Booking, fees, timings, test, pregnancy aur privacy: {area}, {city} ke {clinic} se chhote, seedhe jawab. Sawaal yahan na mile? {contactUs}."
 
 box:
   label: "Aap kya jaanna chahte hain?"

@@ -5,7 +5,7 @@
 
 meta:
   title: "Questions about visits, fees and reports · {clinic}, {area}, {city}"
-  description: "Booking, fees, timings, tests, pregnancy and privacy: short answers from {clinic} in {area}, {city}. Not there? Ask us on WhatsApp or call."
+  description: "Booking, fees, timings, tests, pregnancy and privacy: short answers from {clinic} in {area}, {city}. Not there? {contactUs}."
 
 box:
   label: "What would you like to know?"

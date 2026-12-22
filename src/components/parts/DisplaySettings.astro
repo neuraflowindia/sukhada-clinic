@@ -35,11 +35,11 @@ const showSound = s.sound && only !== 'size';
     <div class="sf-sw sf-tsz js-only" role="group" aria-label={t('display.textSize')}>
       <span class="sf-sw-face" aria-hidden="true"></span>
       {sizes.map((z) => (
-        <button class="sf-sw-i" type="button" lang="en" data-text-size-set={z.value} aria-pressed="false" aria-label={z.name} title={z.name}>{z.label}</button>
+        <button class="sf-sw-i" type="button" lang="en" data-text-size-set={z.value} aria-pressed="false" aria-label={`${z.label}, ${z.name}`} title={z.name}>{z.label}</button>
       ))}
     </div>
     {fold && (
-      <button class="sf-one sf-one--size js-only" type="button" role="switch" lang="en" aria-checked="false" aria-label={t('display.textLarge')} title={t('display.textLarge')} data-text-size-toggle><span>A+</span></button>
+      <button class="sf-one sf-one--size js-only" type="button" role="switch" lang="en" aria-checked="false" aria-label={`A+, ${t('display.textLarge')}`} title={t('display.textLarge')} data-text-size-toggle><span>A+</span></button>
     )}
   </>
 )}

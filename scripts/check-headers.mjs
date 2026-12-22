@@ -1,4 +1,4 @@
-/* check-headers.mjs — no page or answer can be shown inside another website, and every answer carries the two
+/* check-headers.mjs — no page or answer can be shown inside another website, and every answer carries the
    basic safety headers (the AR-3 break-in attempt, finding L-2).
    Run from the website folder:  node scripts/check-headers.mjs        Exits with code 1 if any check fails. */
 import { readFileSync } from 'node:fs';
@@ -10,6 +10,7 @@ const expected = {
     'content-security-policy': "frame-ancestors 'none'",
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=()',
 };
 let failures = 0;
 const rules = (JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).headers ?? []).filter((r) => r.source === '/(.*)');

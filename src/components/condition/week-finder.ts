@@ -18,7 +18,7 @@ export function setupWeekFinder(root: HTMLElement): void {
   const form = find<HTMLFormElement>('[data-wf-form]'), day = find<HTMLSelectElement>('[data-wf-in="day"]'), month = find<HTMLSelectElement>('[data-wf-in="month"]');
   const out = find('[data-wf-out]'), call = find('[data-wf-call]'), wheel = root.querySelector<SVGElement>('.ww');
   const big = wheel?.querySelector('.ww-big');
-  if (!say || !form || !day || !month || !out || !call || !wheel || !big) return;
+  if (!say || !form || !day || !month || !out || !wheel || !big) return;
   const rows = [...root.querySelectorAll<HTMLElement>('[data-wf-row]')];
   let today = 0;
 
@@ -67,7 +67,7 @@ export function setupWeekFinder(root: HTMLElement): void {
       if (at.unseen) lines.push(say!.unseen);
     }
     out!.replaceChildren(...lines.map((text, i) => { const el = document.createElement(i ? 'span' : 'b'); el.textContent = i ? ` ${text}` : text; return el; }));
-    call!.hidden = at?.state !== 'late';
+    if (call) call.hidden = at?.state !== 'late';
 
     /* the stops: her dates, and where she stands among them; nothing of it once she is past the last */
     const dated = !!at && at.state !== 'late';

@@ -213,6 +213,7 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
   .sf-head-in { anchor-name: --sf-bar; }
   .sf-nav { anchor-name: --sf-items; }   /* both panels open under the items they belong to, at the same place */
   @supports not (anchor-name: --a) { .sf-pop { position: fixed; top: var(--sf-pop-top, 116px); left: var(--sf-pop-left, 24px); } }
+  @supports not selector(:popover-open) { .sf-pop:not(.is-shown) { display: none; } }   /* no popovers here (an iPhone before iOS 17): parts.ts opens them */
   .sf-pop-h { margin: 0 0 4px; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); font-variation-settings: 'opsz' 24; }
 
   /* door menus */

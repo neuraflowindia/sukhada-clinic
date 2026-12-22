@@ -6,7 +6,7 @@
    Props:
      site     the SiteState
      variant  'bar'  (default) the sticky bar: EN | Hing | हिं in the switches' shared look (.sf-sw, ThemeSwitch.astro); the
-                     full name is each link's accessible name. The raised face glides to the new language as the next
+                     accessible name says what the link shows and then the full name. The raised face glides to the new language as the next
                      page opens (a named view transition; browsers without it simply show it there)
               'one'  phones: one button with the page's language ("EN", "Hin", "हिं") and a small chevron; it opens a small
                      sheet right under it with the three full names. A native popover: it works without a script, and a
@@ -53,7 +53,7 @@ const at = Math.max(0, items.findIndex((i) => i.current));
   />
 ) : variant === 'one' ? (
   <>
-    <button class="sf-lang-one" type="button" popovertarget="sf-langs" aria-label={`${label}: ${items[at]!.label}`}>
+    <button class="sf-lang-one" type="button" popovertarget="sf-langs" aria-label={`${label}: ${BUTTON[items[at]!.lang]}, ${items[at]!.label}`}>
       <span lang={items[at]!.htmlLang}>{BUTTON[items[at]!.lang]}</span><Icon name="chevron-down" size="sm" />
     </button>
     <div class="sf-pop sf-langs" id="sf-langs" popover role="navigation" aria-label={label}>
@@ -70,7 +70,7 @@ const at = Math.max(0, items.findIndex((i) => i.current));
     <ul role="list">
       {items.map((i) => (
         <li>
-          <a class="sf-sw-i" href={i.href} hreflang={i.htmlLang} lang={i.htmlLang} aria-label={i.label} title={i.label} aria-current={i.current ? 'page' : undefined}>{i.short}</a>
+          <a class="sf-sw-i" href={i.href} hreflang={i.htmlLang} lang={i.htmlLang} aria-label={`${i.short}, ${i.label}`} title={i.label} aria-current={i.current ? 'page' : undefined}>{i.short}</a>
         </li>
       ))}
     </ul>

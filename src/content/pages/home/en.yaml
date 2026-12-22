@@ -4,7 +4,13 @@
 
 meta:
   title: "{clinic} · Physician, diabetologist and gynaecologist in {area}, {city}"
-  description: "{physician.full}, consultant physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist, in {area}, {city}. Book a visit online, on WhatsApp or by phone."
+  description: "{physician.full}, consultant physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist, in {area}, {city}."
+  # one doctor shown: {doctor} = the full name, {role} = doctors.role.<role>
+  titleOne: "{clinic} · {role} in {area}, {city}"
+  descriptionOne: "{doctor}, {role}, in {area}, {city}."
+  # the description's last sentence follows the switches
+  book: "Book a visit online, {channels}."
+  bookOffline: "Appointments {channels}."
 
 hero:
   # chunk 05 §7.1: the H1 names what the clinic treats and nothing else (D-043). No crimson key word on purpose:

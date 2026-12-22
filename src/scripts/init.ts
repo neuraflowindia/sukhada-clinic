@@ -32,8 +32,6 @@ export { setTheme, setTextSize, setSound, settings } from './theme';
 export { env } from './env';
 export { setupLivingLight } from './living-light';
 
-const num = (v: string | undefined, d: number): number => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
-
 /* a live card's section keeps its cards' layers warm while the pointer is inside it (finish.css [data-warm]) */
 const warmed = new WeakSet<Element>();
 function warm(card: HTMLElement): void {

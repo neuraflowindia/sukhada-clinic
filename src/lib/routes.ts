@@ -143,7 +143,8 @@ export function resolve(pathname: string, ctx: RouteContext, switches: Switches,
     /* keep it as typed */
   }
   const norm = normalize(decoded);
-  if (norm !== decoded) return { kind: 'redirect', to: norm, status: 301 };
+  /* written as an address again: a Hindi letter left bare in a redirect stops the answer */
+  if (norm !== decoded) return { kind: 'redirect', to: norm.split('/').map(encodeURIComponent).join('/'), status: 301 };
 
   if (/^\/_[a-z-]+$/.test(norm)) return opts.dev ? { kind: 'dev', name: norm.slice(2) } : { kind: 'notFound', lang: 'en', reason: { kind: 'unknown' }, englishPath: norm };
 

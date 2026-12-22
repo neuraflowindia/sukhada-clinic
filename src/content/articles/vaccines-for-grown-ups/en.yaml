@@ -41,7 +41,7 @@ sections:
     title: "Daughters, sons and mothers-to-be"
     p1: "The HPV vaccine protects against cancer of the cervix, and works better the earlier it is taken. Girls of 14 get it free at government health centres."
     p2: "It is still worth taking up to 26. From 27 to 45, let us talk first. Boys can take it too."
-    p3: "In every pregnancy, one vaccine against tetanus and whooping cough also protects the newborn. {gynaecologist} will tell you the right week."
+    p3: "In every pregnancy, one vaccine against tetanus and whooping cough also protects the newborn. {gynaecologist.who} will tell you the right week."
   journey:
     title: "Hajj, Umrah, and the new dengue vaccine"
     p1: "For Hajj and Umrah the meningitis vaccine is a must, at least ten days before you travel. Come a month ahead, and there is time for flu too."

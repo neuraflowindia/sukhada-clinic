@@ -56,7 +56,7 @@ sections:
     p3: "Shuru karne se pehle bataiye ki aap thyroid ki goli leti hain ya nahi. Iron us goli ka asar rok sakta hai, isliye dono mein gap chahiye. Parivaar mein kisi ko thalassaemia ya sickle cell ho, toh woh bhi bataiye."
   other:
     title: "Jab wajah iron na ho"
-    p1: "Iron theek hai, phir bhi thakaan hai? Tab wajah thyroid, sugar, vitamin B12 ki kami ya kam neend ho sakti hai. Iske liye {physician} ko dikhaiye."
+    p1: "Iron theek hai, phir bhi thakaan hai? Tab wajah thyroid, sugar, vitamin B12 ki kami ya kam neend ho sakti hai. Iske liye {physician.who} ko dikhaiye."
     p2: "Mann udaas rehne se bhi sharir thakta hai. Aisa lagta ho, toh khulkar bataiye. Yeh bhi utna hi sach hai jitni iron ki kami."
 
 figure:

@@ -85,8 +85,8 @@ const places = [
   .vh-words { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: start; min-width: 0; }
   .vh-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-display); font-size: var(--fs-hero); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-variation-settings: 'opsz' 60; text-wrap: balance; }
   .vh-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.32; letter-spacing: 0; }
-  /* one line on every phone from 350 px, also in the instant before the page's own letters arrive */
-  @media (min-width: 350px) and (max-width: 720px) { :global(html:not([data-text-size="large"])) .vh-title { white-space: nowrap; } }
+  /* one line on every phone from 370 px, also in the instant before the page's own letters arrive */
+  @media (min-width: 370px) and (max-width: 720px) { :global(html:not([data-text-size="large"])) .vh-title { white-space: nowrap; } }
   .vh-address { display: grid; font-style: normal; font-size: var(--fs-lead); line-height: 1.42; color: var(--ink); }
   .vh-address:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
   .vh-acts { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; justify-self: stretch; }

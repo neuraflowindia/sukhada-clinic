@@ -1,7 +1,7 @@
 # The terms of use (Hinglish). Words for src/content/pages/terms/hinglish.yaml. The structure is in the English file.
 meta:
   title: "Website ki sharten, {clinic}"
-  description: "{clinic} ki website istemaal karne ki sharten: sehat ki jaankari, booking, video appointment, fees, aur kisko likhein."
+  description: "{clinic} ki website istemaal karne ki sharten: sehat ki jaankari, appointment, fees, aur kisko likhein."
 title: "Website ki *sharten*"
 changed: "Aakhri badlaav: 22 December 2026"
 changedOn: "2026-12-22"

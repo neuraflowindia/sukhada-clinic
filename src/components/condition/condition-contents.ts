@@ -1,6 +1,6 @@
 /* condition-contents.ts — which problem is being read (chunk 08 plan §4.2, §6 timelines C and L). The one whose top has
    passed a line a little above the middle of the screen; an IntersectionObserver on a strip there says when that changes, so
-   nothing is measured while scrolling. The face goes to its row in 220 ms; during a fast flick it simply jumps on, since
+   nothing is measured while a problem is being read. The face goes to its row in 220 ms; during a fast flick it simply jumps on, since
    each change starts from where it is. On phones the same change writes the name on the slim bar; on a page of closed rows
    (condition-rows.ts) only while an open one is being read, otherwise the bar carries its own label.
    Arriving at a problem from a link: its name's ground warms once (.is-here), so the eye lands. */
@@ -42,12 +42,14 @@ export function setupContents(nav: HTMLElement): void {
   /* the line a part's top has to pass, in % of the screen's height; a page of short parts sets a higher one, so the part a
      link leads to is the one marked (data-cnc-line; the policy pages: 22) */
   const lineAt = Number(nav.dataset.cncLine ?? 45);
-  /* above the first problem the first one is named; between two, the one before stays */
+  /* above the first problem the first one is named; between two, the one before */
   read(parts[0]!.id);
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
-    const top = parts.filter((p) => inView.has(p)).pop();
-    if (top) read(top.id);
+    /* nothing on the line (between two, or a jump to the top or the end of the page): the last one that has passed it */
+    const line = window.innerHeight * lineAt / 100;
+    const top = parts.filter((p) => inView.has(p)).pop() ?? parts.filter((p) => p.getBoundingClientRect().top < line).pop() ?? parts[0]!;
+    read(top.id);
     say();
   }, { rootMargin: `-${lineAt}% 0px -${99 - lineAt}% 0px` });
   parts.forEach((p) => io.observe(p));

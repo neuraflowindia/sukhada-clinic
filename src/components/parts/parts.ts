@@ -110,7 +110,7 @@ function setupLanguagePlace(): void {
   const take = (e: Event): void => {
     const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[hreflang]') : null;
     if (!a) return;
-    if (a.hasAttribute('aria-current')) { e.preventDefault(); a.closest<HTMLElement>('[popover]')?.hidePopover(); return; }   // already here: nothing to open
+    if (a.hasAttribute('aria-current')) { e.preventDefault(); a.closest<HTMLElement>('[popover]')?.hidePopover?.(); return; }   // already here: nothing to open
     a.hash = '';
     if (window.scrollY < 120) return;
     const line = window.innerHeight * 0.4;     // what stands at the reader's eye, not what is leaving at the top
@@ -129,14 +129,19 @@ function setupLanguagePlace(): void {
 
 /* ---------- links to a place land on it ----------
    Sections far below the screen are not drawn yet and only guess their height (content-visibility), so a jump past them
-   would land short or long. The first jump on a page draws them (html.sf-jump, SiteHeader.astro); an arrival by an
-   address with a #id has them drawn from the start and opens there at once, without gliding down the page (sf-arrive). */
+   would land short or long. Once the page has loaded and the browser is idle they are drawn (html.sf-jump, SiteHeader.astro),
+   or at the first tap, whichever comes first; an arrival by an address with a #id has them drawn from the start and opens
+   there at once, without gliding down the page (sf-arrive). */
 function setupJumps(): void {
+  const draw = (): void => root.classList.add('sf-jump');
   document.addEventListener('click', (e) => {
     const a = e.target instanceof Element ? e.target.closest('a') : null;
-    if (a && samePage(a)) root.classList.add('sf-jump');
+    if (a && samePage(a)) draw();
   }, true);
-  const arrived = (): void => { requestAnimationFrame(() => root.classList.remove('sf-arrive')); };
+  const arrived = (): void => {
+    requestAnimationFrame(() => root.classList.remove('sf-arrive'));
+    if ('requestIdleCallback' in window) window.requestIdleCallback(draw, { timeout: 1500 }); else setTimeout(draw, 600);
+  };
   if (document.readyState === 'complete') arrived(); else window.addEventListener('load', arrived, { once: true });
 }
 
@@ -219,6 +224,25 @@ const samePage = (a: HTMLAnchorElement): boolean => a.hash !== '' && a.origin ==
 /* ---------- popovers: aria-expanded, and a place for browsers without anchor positioning ---------- */
 function setupPopovers(): void {
   const anchors = CSS.supports('anchor-name: --a');
+  const place = (pop: HTMLElement): void => {
+    const bar = document.querySelector<HTMLElement>('.sf-head-in');
+    if (bar) pop.style.setProperty('--sf-pop-top', `${Math.round(bar.getBoundingClientRect().bottom)}px`);
+    const nav = document.querySelector<HTMLElement>('[data-sf-nav]');
+    if (nav) pop.style.setProperty('--sf-pop-left', `${Math.round(nav.getBoundingClientRect().left) - 12}px`);
+  };
+  /* no popovers at all (an iPhone before iOS 17, an older Firefox): the same buttons open and close the panels from here */
+  if (!('popover' in HTMLElement.prototype)) {
+    const show = (id: string | null): void => document.querySelectorAll<HTMLElement>('.sf-pop').forEach((pop) => {
+      const open = pop.id === id && !pop.classList.contains('is-shown');
+      if (open) { fill(pop); place(pop); }
+      pop.classList.toggle('is-shown', open);
+      document.querySelectorAll(`[popovertarget="${pop.id}"]`).forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    });
+    show(null);
+    document.addEventListener('click', (e) => show(e.target instanceof Element ? e.target.closest('[popovertarget]')?.getAttribute('popovertarget') ?? null : null));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') show(null); });
+    return;
+  }
   document.querySelectorAll<HTMLElement>('.sf-pop[popover]').forEach((pop) => {
     const buttons = Array.from(document.querySelectorAll<HTMLElement>(`[popovertarget="${pop.id}"]`));
     const early = pop.matches(':popover-open');  // pressed before this script arrived (a slow connection)
@@ -227,12 +251,7 @@ function setupPopovers(): void {
     pop.addEventListener('beforetoggle', (e) => {
       const open = (e as ToggleEvent).newState === 'open';
       if (open) fill(pop);
-      if (open && !anchors) {
-        const bar = document.querySelector<HTMLElement>('.sf-head-in');
-        if (bar) pop.style.setProperty('--sf-pop-top', `${Math.round(bar.getBoundingClientRect().bottom)}px`);
-        const nav = document.querySelector<HTMLElement>('[data-sf-nav]');
-        if (nav) pop.style.setProperty('--sf-pop-left', `${Math.round(nav.getBoundingClientRect().left) - 12}px`);
-      }
+      if (open && !anchors) place(pop);
     });
     pop.addEventListener('toggle', (e) => {
       const open = (e as ToggleEvent).newState === 'open';

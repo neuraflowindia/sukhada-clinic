@@ -37,6 +37,9 @@ const TABLE: Record<string, Meets> = {
   preparation_required: { to: 'details', word: 'errors.details' },
   rate_limited: { to: 'details', word: 'errors.many' },
   please_wait: { to: 'details', word: 'errors.many' },
+  code_wait: { to: 'details', word: 'errors.many' },
+  code_sends_used: { to: 'details', word: 'errors.many' },
+  code_tries_used: { to: 'details', word: 'errors.many' },
   turnstile_required: { to: 'details', word: 'errors.ours' },
   turnstile_unavailable: { to: 'details', word: 'errors.ours' },
 };

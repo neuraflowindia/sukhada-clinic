@@ -91,6 +91,7 @@ html[data-motion="reduce"] .bk-step { --from: 0 !important; animation-duration: 
 .bk-live:empty { display: none; }
 .bk-notice { display: flex; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--nerve-tint); color: var(--nerve-text); font-size: var(--fs-small); font-weight: 600; line-height: 1.45; }
 .bk-notice svg { width: 20px; height: 20px; margin-top: 0.08em; }
+.bk-notice .bk-link { min-height: 0; color: inherit; }
 .bk-label { margin: 0; font-size: var(--fs-ui); font-weight: 600; }
 .bk-have { display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 6px 4px 14px; border-radius: var(--r-sm); background: var(--lymph-tint); color: var(--lymph-text); font-size: var(--fs-small); font-weight: 600; }
 .bk-have > span { flex: 1; }

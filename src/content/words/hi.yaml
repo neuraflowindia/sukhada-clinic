@@ -159,6 +159,9 @@ doctor:
   specialty:
     physician: "कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ"
     gynaecologist: "स्त्री एवं प्रसूति रोग विशेषज्ञ"
+  anyone:
+    physician: "फ़िज़िशियन"
+    gynaecologist: "स्त्री रोग विशेषज्ञ"
 
 languageNames:
   en: "अंग्रेज़ी"
@@ -224,6 +227,6 @@ footer:
 notFound:
   title: "यह पेज नहीं मिला"
   everyday: "या चुनिए, आपको क्या तकलीफ़ है"
-  bookingOff: "बुकिंग फ़ोन और व्हाट्सऐप पर होती है।"
+  bookingOff: "बुकिंग {channels} होती है।"
   careOff: "इसकी जानकारी {door} पेज पर मिलेगी।"
   home: "होम पर जाएँ"

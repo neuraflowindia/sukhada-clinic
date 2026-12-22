@@ -62,7 +62,7 @@ const say = live ? {
     {live && (
       <div class="wf-answer" data-wf-answer>
         <p class="wf-out" role="status" data-wf-out></p>
-        <a class="wf-call va-link" href={telHref(site)} hidden data-wf-call><Icon name="phone" size="sm" />{site.t('actions.call')}</a>
+        {site.switches.call && <a class="wf-call va-link" href={telHref(site)} hidden data-wf-call><Icon name="phone" size="sm" />{site.t('actions.call')}</a>}
       </div>
     )}
     <p class="wf-unsure">{t('unsure')}</p>

@@ -387,14 +387,11 @@ export function setupCallout(host: CalloutHost): Callout | null {
     else if (!host.pinnedStage?.()) follow(dy);
   }, { passive: true });
   LAPTOP.addEventListener('change', close);
-  let vw = window.innerWidth;
   window.addEventListener('resize', () => {
-    if (oc.dataset.state !== 'open' || sheet()) { vw = window.innerWidth; return; }
-    const p = openId ? panel(openId) : null;
+    const p = oc.dataset.state === 'open' && !sheet() && openId ? panel(openId) : null;
     if (!p) return;
     calm(); follow(0); y0 = window.scrollY;
-    if (Math.abs(window.innerWidth - vw) > 1 || p) place(p);
-    vw = window.innerWidth;
+    place(p);
   });
   onEnvChange(calm);
 

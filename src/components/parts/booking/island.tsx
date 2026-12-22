@@ -11,6 +11,9 @@ import type { BookingData, Role } from './types.ts';
 
 const here = (): number | null => { const s = history.state as { bk?: number } | null; return typeof s?.bk === 'number' ? s.bk : null; };
 
+/** Really leaving: what was typed goes too, whichever way the visitor went. */
+const out = (f: Flow, close: () => void): void => { if (f.dirty) f.drop(); else close(); };
+
 function Panel({ f, dialog, close }: { f: Flow; dialog: { current: HTMLDialogElement | null }; close: () => void }) {
   const [, draw] = useReducer((n: number) => n + 1, 0);
   const head = useRef<HTMLHeadingElement>(null);
@@ -18,10 +21,10 @@ function Panel({ f, dialog, close }: { f: Flow; dialog: { current: HTMLDialogEle
   const stay = useRef<HTMLDivElement>(null);
   /* listening before the first frame: the booking starts in the same moment */
   useLayoutEffect(() => f.subscribe(() => draw(0)), []);
-  /* a new step starts at its top, with its title read out */
-  useEffect(() => { body.current?.scrollTo(0, 0); if (dialog.current?.open) head.current?.focus({ preventScroll: true }); }, [f.step]);
+  /* a new step starts at its top, with its title read out; the code's own field takes the focus itself */
+  useEffect(() => { body.current?.scrollTo(0, 0); if (dialog.current?.open && f.step !== 'code') head.current?.focus({ preventScroll: true }); }, [f.step]);
   useEffect(() => { if (f.asking) stay.current?.querySelector('button')?.focus(); }, [f.asking]);
-  const leave = (): void => { if (f.leave()) { if (f.dirty) f.drop(); else close(); } };
+  const leave = (): void => { if (f.leave()) out(f, close); };
   return (
     <dialog class="bk-dialog" ref={dialog} aria-labelledby="bk-h" {...({ closedby: 'any' } as Record<string, string>)}
       onCancel={(e) => { if (e.target === dialog.current) { e.preventDefault(); if (f.asking) f.stay(); else leave(); } }}
@@ -69,7 +72,7 @@ export function setup(data: BookingData): Panels {
     const at = here();
     if (at !== null) { flow.popped(at); return; }
     /* the browser went back past the first step: that is "close", and asks like it */
-    if (flow.leave()) { shut(); return; }
+    if (flow.leave()) { out(flow, shut); return; }
     history.pushState({ ...(history.state as object | null), bk: 0 }, '');
   });
   const host = document.createElement('div');

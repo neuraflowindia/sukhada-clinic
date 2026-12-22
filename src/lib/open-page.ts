@@ -26,19 +26,22 @@ interface Opened {
   reason: NotFoundReason | null;
 }
 
+/** A doctor, a door or an article whose words are not written yet has no page (the site map leaves it out too). */
+export function isWritten(site: SiteState, page: string): boolean {
+  const [kind, id] = page.split(':') as [string, string | undefined];
+  if (kind === 'doctor') return site.has(`doctor:${id}.meta.title`);
+  if (kind === 'door') return doorHasPage(site, id as DoorId);
+  if (kind === 'article') return !!articleBySlug(site, id!);
+  return true;
+}
+
 export async function openPage(Astro: PageLike): Promise<Opened> {
   const site = await getSiteState(Astro);
   const route = site.route;
   if (import.meta.env.DEV) Astro.response.headers.set('Cache-Control', 'no-store');
   if (route.kind === 'redirect') return { site, response: Astro.redirect(route.to, route.status), reason: null };
   let reason: NotFoundReason | null = route.kind === 'notFound' ? route.reason : null;
-  /* a doctor, a door or an article whose words are not written yet has no page */
-  if (route.kind === 'page') {
-    const id = route.page.split(':')[1];
-    if (route.template === 'T2' && !site.has(`doctor:${id}.meta.title`)) reason = { kind: 'unknown' };
-    if (route.template === 'T4' && !doorHasPage(site, id as DoorId)) reason = { kind: 'unknown' };
-    if (route.page.startsWith('article:') && !articleBySlug(site, id!)) reason = { kind: 'unknown' };
-  }
+  if (route.kind === 'page' && !isWritten(site, route.page)) reason = { kind: 'unknown' };
   if (reason) Astro.response.status = 404;
   return { site, response: null, reason };
 }

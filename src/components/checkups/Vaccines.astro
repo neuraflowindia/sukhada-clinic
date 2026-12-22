@@ -9,6 +9,7 @@
    Switches: `vaccines` (the caller), `fees` (no price column), `show.gynaecologist` (the HPV card keeps only the free dose),
    `library`, `whatsapp` → `call` → `booking` (the one button). */
 import type { SiteState } from '../../lib/site-state.ts';
+import { articleBySlug } from '../../lib/articles.ts';
 import { vaccines } from '../../lib/checkups.ts';
 import { plain } from '../../lib/i18n.ts';
 import { bookControl, telHref, whatsappWith } from '../../lib/switches.ts';
@@ -27,7 +28,7 @@ const T = (key: string, vars = {}) => site.t(`checkups:vaccines.${key}`, vars);
 const title = site.rich('checkups:vaccines.title');
 const { rows, hpv } = vaccines(site);
 const ages = ['free', ...(s['show.gynaecologist'] ? ['girls', 'older'] : [])].map((id) => ({ id, name: T(`hpv.${id}.t`), line: T(`hpv.${id}.d`) }));
-const card = s.library && site.articles.some((a) => a.slug === 'vaccines-for-grown-ups') ? site.routes.path('article:vaccines-for-grown-ups', site.lang) : null;
+const card = articleBySlug(site, 'vaccines-for-grown-ups') ? site.routes.path('article:vaccines-for-grown-ups', site.lang) : null;
 const before = [
   { icon: s.fees ? 'rupee' as const : 'stethoscope' as const, text: T(s.fees ? 'before.includes' : 'before.suits') },
   { icon: 'calendar' as const, text: T('before.ready') },

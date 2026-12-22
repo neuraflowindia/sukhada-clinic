@@ -16,11 +16,11 @@ function Page({ f }: { f: Flow }) {
   const first = useRef(true);
   /* listening before the first frame: the booking starts in the same moment */
   useLayoutEffect(() => f.subscribe(() => draw(0)), []);
-  /* a new step: its title is read out, and its start comes back into view on a phone */
+  /* a new step: its title is read out (the code's own field takes the focus itself), and its start comes back into view on a phone */
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     if (f.direction === 'none') return;
-    head.current?.focus({ preventScroll: true });
+    if (f.step !== 'code') head.current?.focus({ preventScroll: true });
     toSteps(true);
   }, [f.step]);
   /* the page's own title already says "Book a visit": the states that carry no title of their own have none here */

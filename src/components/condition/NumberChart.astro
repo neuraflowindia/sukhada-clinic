@@ -168,6 +168,7 @@ const sizes = '(max-width: 720px) 150px, 300px';
   .nc-screen b:not(:empty)::before { content: none; }
   .nc--sugar .nc-screen b { font-size: 25cqw; } .nc--bp .nc-screen { padding-right: 14%; } .nc--bp .nc-screen b { font-size: 19cqw; }
   .nc-form { display: grid; gap: 10px; margin: 0; }
+  html:not([data-js="on"]) .nc-form { display: none; }   /* without scripts nothing could answer: the chart is read as printed */
   .nc-form label, .nc-form legend { font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; color: var(--ink); }
   .nc-one { display: grid; gap: 6px; }
   .nc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 0; padding: 0; border: 0; min-width: 0; }

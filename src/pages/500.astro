@@ -1,0 +1,35 @@
+---
+/* The page a visitor sees when a page of the site breaks while it is being drawn (the 500 answer), in the language of its
+   address. It stands on nothing that could be the broken part: no header, no footer, no word file; its few words are here.
+   The clinic's number comes from the data when that can still be read and the practice shows it; without it the page says the rest. */
+import Base from '../layouts/Base.astro';
+import { splitLang } from '../lib/routes.ts';
+import { readPractice, readSwitchCatalogue } from '../lib/source/index.ts';
+
+const { lang } = splitLang(Astro.url.pathname);
+const words = {
+  en: { title: 'This page did not open', wait: 'Please try again in a minute.', call: 'If it still does not open, call the clinic:', retry: 'Try again', home: 'Go to Home', emergency: 'In an emergency, call' },
+  hinglish: { title: 'Yeh page nahi khula', wait: 'Please ek minute baad phir koshish karein.', call: 'Phir bhi na khule to clinic ko call karein:', retry: 'Phir koshish karein', home: 'Home par jaayein', emergency: 'Emergency mein call karein:' },
+  hi: { title: 'यह पेज नहीं खुला', wait: 'कृपया एक मिनट बाद फिर कोशिश करें।', call: 'फिर भी न खुले तो क्लिनिक को कॉल करें:', retry: 'फिर कोशिश करें', home: 'होम पर जाएँ', emergency: 'इमरजेंसी में कॉल करें:' },
+}[lang];
+const phone = await Promise.all([readPractice(), readSwitchCatalogue()]).then(([p, s]) => (s.defaults.call === false ? null : p.clinic.phone), () => null);
+---
+<Base lang={lang} title={words.title}>
+  <meta slot="head" name="robots" content="noindex" />
+  <main id="main" class="broke">
+    <h1 class="t-h1">{words.title}</h1>
+    <p class="t-body">{words.wait}{phone && <>{' '}{words.call} <a class="va-link" href={`tel:${phone.tel}`}>{phone.display}</a></>}</p>
+    <p class="broke-ways">
+      <a class="va-link" href={Astro.url.pathname}>{words.retry}</a>
+      <a class="va-link" href={lang === 'en' ? '/' : `/${lang}`}>{words.home}</a>
+    </p>
+    <p class="t-small">{words.emergency} <a class="va-link" href="tel:112">112</a></p>
+  </main>
+</Base>
+
+<style>
+  .broke { display: grid; gap: 24px; max-width: 760px; margin-inline: auto; padding: clamp(64px, 12vh, 120px) 20px 96px; }
+  .broke-ways { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0; }
+  .broke p { margin: 0; }
+  .broke a { white-space: nowrap; }
+</style>

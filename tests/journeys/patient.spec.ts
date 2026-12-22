@@ -1,0 +1,402 @@
+/* What a patient comes to do, walked on a laptop and on a phone. Making a booking has its own file (booking.spec.ts). */
+import type { Page } from '@playwright/test';
+import { articles, at, LANGS, LANGUAGE_OF, PAGES, practice, word, type Lang } from './site.ts';
+import { expect, noSidewaysScroll, open, press, ready, test } from './visitor.ts';
+
+const PHONE = practice.clinic.phone.tel;
+const WHATSAPP = practice.clinic.whatsapp.number.replace('+', '');
+const doctor = (role: string) => practice.doctors.find((d) => d.role === role)!;
+const digits = (text: string): string => text.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966)).replace(/\D/g, '');
+const path = (page: Page): string => { const u = new URL(page.url()); return u.pathname + u.search + u.hash; };
+
+test('the right doctor is found from Home', async ({ page }) => {
+  await open(page, at('home'));
+  await press(page.locator('a.hb-doc--gynaecologist'));
+  const name = page.locator('#dc-gynaecologist-name');
+  await expect(name).toBeInViewport();
+  await press(name.getByRole('link'));
+  await expect(page).toHaveURL(at('doctor:gynaecologist'));
+  await expect(page.locator('h1')).toHaveText(doctor('gynaecologist').name.full.en);
+  await expect(page.locator('a.dh-book')).toHaveAttribute('href', `${at('book')}?doctor=gynaecologist`);
+
+  await page.goBack();
+  await press(page.locator(`main a[href="${at('doctors')}#wd-title"]`));
+  await expect(page).toHaveURL(`${at('doctors')}#wd-title`);
+  await expect(page.locator('#wd-title')).toBeInViewport();
+});
+
+for (const [problem, role] of [['physician.thyroid', 'physician'], ['gynaecologist.pcos', 'gynaecologist']] as const) {
+  test(`from a problem (${problem}) to its doctor's booking`, async ({ page }) => {
+    await open(page, at('home'));
+    const chip = page.locator(`a.hb-chip[data-problem="${problem}"]`);
+    const more = (await chip.getAttribute('href'))!;
+    await press(chip);
+    const card = page.locator('[data-oc-card]');
+    await expect(card).toBeVisible();
+    await expect(card.locator('#oc-h')).toHaveText(await chip.innerText());
+    await expect(card.locator('a.pc-more')).toHaveAttribute('href', more);
+    await press(card.locator('a.oc-book:not([hidden])'));
+    /* the booking system is not here, so the panel cannot show times and gives the two other ways */
+    const panel = page.locator('.bk-dialog[open]');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('.bk-state-t')).toHaveText(word('booking:time.failed'));
+    await expect(panel.locator(`a[href="tel:${PHONE}"]`)).toBeVisible();
+    await expect(panel.locator(`a[href^="https://wa.me/${WHATSAPP}"]`).first()).toBeVisible();
+
+    await open(page, more);
+    await expect(page.locator(`[id="${more.split('#')[1]}"]`)).toBeInViewport();
+    await expect(page.locator(`main a[href^="${at('book')}?doctor=${role}"]`).first()).toBeAttached();
+  });
+}
+
+test('every call, WhatsApp and map link holds the right number and place', async ({ page, request }) => {
+  const helplines = new Set(Object.values(practice.emergency).map(digits));
+  const { lat, lng } = practice.clinic.pin;
+  const wrong: string[] = [];
+  let calls = 0, chats = 0, maps = 0;
+  for (const lang of LANGS) {
+    for (const key of PAGES) {
+      const html = await (await request.get(at(key, lang))).text();
+      const links = await page.evaluate((h) => [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('a[href], template')]
+        .flatMap((e) => (e instanceof HTMLTemplateElement ? [...e.content.querySelectorAll('a[href]')] : [e]))
+        .map((a) => ({ href: a.getAttribute('href')!, text: a.textContent!, name: a.getAttribute('aria-label') ?? '' })), html);
+      const say = (l: { href: string; text: string }): void => { wrong.push(`${at(key, lang)}: "${l.text.trim()}" → ${l.href}`); };
+      for (const l of links) {
+        if (l.href.startsWith('tel:')) {
+          calls += 1;
+          const to = l.href.slice(4), shown = digits(l.text) || digits(l.name);
+          if (to !== PHONE && !helplines.has(to)) say(l);
+          /* a number that is shown is the number that is dialled */
+          if (shown.length >= 3 && !digits(to).endsWith(shown.replace(/^0/, ''))) say(l);
+        } else if (/wa\.me|whatsapp/.test(l.href)) {
+          chats += 1;
+          const u = new URL(l.href), text = u.searchParams.get('text');
+          /* without a number: a message the visitor sends to somebody of her own */
+          if (u.host !== 'wa.me' || (u.pathname !== `/${WHATSAPP}` && !(u.pathname === '/' && text)) || (text !== null && /undefined|\{/.test(text))) say(l);
+        } else if (/google\.[a-z.]+\/maps\/dir/.test(l.href)) {
+          maps += 1;
+          if (new URL(l.href).searchParams.get('destination') !== `${lat},${lng}`) say(l);
+        }
+      }
+    }
+  }
+  expect([...new Set(wrong)]).toEqual([]);
+  expect(Math.min(calls, chats, maps)).toBeGreaterThan(PAGES.length);
+});
+
+/* ---------- what a visitor sets stays set ---------- */
+
+const small = (page: Page): boolean => page.viewportSize()!.width < 720;
+/** Night by day and day by night: in the evening the site opens dark by itself. */
+async function turnLight(page: Page): Promise<'day' | 'night'> {
+  const to = await page.locator('html').getAttribute('data-theme') === 'day' ? 'night' : 'day';
+  await press(page.locator(small(page) ? 'header [data-theme-toggle]' : `header [data-theme-set="${to}"]`));
+  return to;
+}
+async function setLarge(page: Page): Promise<void> {
+  if (!small(page)) { await press(page.locator('header [data-text-size-set="large"]')); return; }
+  await press(page.locator('[data-sf-menu-open]'));
+  await press(page.locator('[data-sf-sheet] :is([data-text-size-set="large"], [data-text-size-toggle])'));
+  await press(page.locator('[data-sf-sheet-close]'));
+}
+async function speak(page: Page, lang: Lang): Promise<void> {
+  if (small(page)) await press(page.locator('header .sf-lang-one'));
+  await press(page.locator(`header a[hreflang="${LANGUAGE_OF[lang]}"]`).locator('visible=true'));
+}
+
+test('language, day or night, and larger text are kept on the next page', async ({ page }) => {
+  await open(page, at('visit'));
+  const html = page.locator('html');
+  const before = await page.locator('main p').first().evaluate((p) => parseFloat(getComputedStyle(p).fontSize));
+  const theme = await turnLight(page);
+  await expect(html).toHaveAttribute('data-theme', theme);
+  await setLarge(page);
+  await expect(html).toHaveAttribute('data-text-size', 'large');
+  expect(await page.locator('main p').first().evaluate((p) => parseFloat(getComputedStyle(p).fontSize))).toBeGreaterThan(before);
+  await noSidewaysScroll(page, 'larger text');
+
+  await speak(page, 'hi');
+  await expect(page).toHaveURL(at('visit', 'hi'));
+  await ready(page);
+  await expect(page.locator('h1')).toContainText(/[\u0900-\u097F]/);
+  await press(page.locator(`main a[href="${at('checkUps', 'hi')}"]`).first());
+  await expect(page).toHaveURL(at('checkUps', 'hi'));
+  for (const kept of ['the next page', 'after a reload']) {
+    if (kept === 'after a reload') await page.reload();
+    await expect(html, kept).toHaveAttribute('lang', 'hi');
+    await expect(html, kept).toHaveAttribute('data-theme', theme);
+    await expect(html, kept).toHaveAttribute('data-text-size', 'large');
+  }
+});
+
+test('the languages lead to the same place in the same page', async ({ page }) => {
+  for (const lang of ['hinglish', 'hi', 'en'] as const) {
+    if (lang === 'hinglish') await open(page, at('door:women'));
+    await speak(page, lang);
+    await expect(page).toHaveURL(at('door:women', lang));
+    await ready(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', LANGUAGE_OF[lang]);
+  }
+});
+
+/* ---------- reading and looking up ---------- */
+
+test('an article is read from the shelf to its end', async ({ page }) => {
+  await open(page, at('library'));
+  const { slug } = articles[0]!;
+  await press(page.locator(`main a[href$="/${slug}"]`).first());
+  await page.waitForURL(`**/${slug}`);
+  await ready(page);
+  const title = await page.locator('h1').innerText();
+  expect(title.length).toBeGreaterThan(5);
+  const heads = page.locator('main h2');
+  const count = await heads.count();
+  expect(count).toBeGreaterThan(4);
+  for (let i = 0; i < count; i += 1) {
+    const h = heads.nth(i);
+    if (!await h.isVisible()) continue;
+    await h.scrollIntoViewIfNeeded();
+    await expect(h).toBeInViewport();
+    /* read, not waited for */
+    await expect.poll(() => h.evaluate(seenThrough), { timeout: 1500 }).toBeGreaterThan(0.9);
+  }
+  await noSidewaysScroll(page, 'an article');
+  const next = page.locator('main .dk a[href]:not(.dk-all)').first();
+  const to = (await next.getAttribute('href'))!;
+  await press(next);
+  await page.waitForURL(`**${to}`);
+  await ready(page);
+  await expect(page.locator('h1')).not.toHaveText(title);
+  await expect(page.locator('h1')).toBeInViewport();
+});
+
+/** How visible an element is, its parents included: 0 (gone) to 1. */
+function seenThrough(e: Element): number {
+  let o = 1;
+  for (let n: Element | null = e; n; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
+  return o;
+}
+
+/* the limits as every laboratory prints them, first and last number of each row */
+const SUGAR: Record<'fasting' | 'after' | 'hba1c', Array<[number: string, band: 'low' | 'inRange' | 'borderline' | 'diabetes' | 'veryHigh']>> = {
+  fasting: [['69', 'low'], ['70', 'inRange'], ['99', 'inRange'], ['100', 'borderline'], ['125', 'borderline'], ['126', 'diabetes'], ['249', 'diabetes'], ['250', 'veryHigh']],
+  after: [['69', 'low'], ['139', 'inRange'], ['140', 'borderline'], ['199', 'borderline'], ['200', 'diabetes'], ['300', 'veryHigh']],
+  hba1c: [['5.6', 'inRange'], ['5.7', 'borderline'], ['6.4', 'borderline'], ['6.5', 'diabetes']],
+};
+test('a sugar reading finds its row, and a dangerous one the call to make', async ({ page }) => {
+  await open(page, at('care:diabetes'));
+  const chart = page.locator('[data-nc="sugar"]');
+  const box = chart.locator('[data-nc-in="sugar"]');
+  const answer = chart.locator('[data-nc-out]');
+  for (const [kind, readings] of Object.entries(SUGAR)) {
+    await press(chart.locator(`label:has(input[value="${kind}"])`).first());
+    await expect(chart.locator(`input[value="${kind}"]`)).toBeChecked();
+    for (const [number, band] of readings) {
+      await box.fill(number);
+      await expect(chart.locator('.nc-row[data-on]'), `${kind} ${number}`).toHaveAttribute('data-band', band);
+      await expect(answer).toContainText(number);
+      /* in the row itself on a laptop, under the answer on a phone */
+      const call = chart.locator(`:is(.nc-row[data-on], [data-nc-form]) a[href="tel:${practice.emergency.general}"]`).locator('visible=true');
+      if (band === 'veryHigh' || band === 'low') await expect(call.first()).toBeVisible();
+      else await expect(call).toHaveCount(0);
+    }
+  }
+  await box.fill('1620');
+  await expect(chart.locator('.nc-row[data-on]')).toHaveCount(0);
+  await expect(box).toHaveAttribute('aria-invalid', 'true');
+  await expect(answer).toHaveText(/\S/);
+});
+
+test('a question is looked up in everyday words', async ({ page }) => {
+  await open(page, at('questions'));
+  const box = page.locator('#ask-box'), said = page.locator('[data-ask-said]'), found = page.locator('[data-ask-found]');
+  await box.fill('fees');
+  await expect(page.locator('[data-ask-count]')).toBeVisible();
+  await expect(said).toContainText(/\d/);
+  const first = found.locator('a.va-q-go').first();
+  await expect(first).toBeVisible();
+  await expect(first).toHaveAttribute('href', `${at('visit')}#fees`);
+
+  await test.step('danger first gets the number to call', async () => {
+    await box.fill('chest pain');
+    await expect(found.locator('a.pc-call[href="tel:112"]')).toBeVisible();
+  });
+  await test.step('what is not here goes to the clinic with the words typed', async () => {
+    await box.fill('helicopter landing');
+    const ask = page.locator('main [data-ask-wa="true"]').locator('visible=true').first();
+    await expect(ask).toHaveAttribute('href', new RegExp(`^https://wa\\.me/${WHATSAPP}\\?text=.*helicopter`));
+  });
+  await test.step('nothing typed is kept in the address', async () => { expect(path(page)).toBe(at('questions')); });
+  await press(page.locator('[data-ask-clear]'));
+  await expect(box).toHaveValue('');
+  await expect(page.locator('[data-ask-count]')).toBeHidden();
+});
+
+/* ---------- on paper ---------- */
+
+/** The words of a part that something else is printed over. On paper a shadow that is a picture becomes a white box. */
+function covered(part: Element): string[] {
+  const out: string[] = [];
+  const shown = (e: Element): boolean => e.checkVisibility();
+  const things = [...document.querySelectorAll('main *')].filter((e) => shown(e) && (e.tagName === 'IMG' || /url\(/.test(getComputedStyle(e).backgroundImage)));
+  const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const text = walk.currentNode, own = text.parentElement!;
+    if (!text.textContent!.trim() || !shown(own) || own.getBoundingClientRect().width < 2) continue;   // (a title for screen readers only is not printed)
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    for (const r of range.getClientRects()) {
+      if (r.width < 2) continue;
+      const by = things.find((t) => { const b = t.getBoundingClientRect(); return !t.contains(own) && b.right > r.left + 1 && b.left < r.right - 1 && b.bottom > r.top + 4 && b.top < r.bottom - 4; });
+      if (by) { out.push(`"${text.textContent!.trim().slice(0, 40)}" under .${by.className}`); break; }
+    }
+  }
+  return out;
+}
+
+test('the driver’s card can be printed', async ({ page }) => {
+  await open(page, at('visit'));
+  await page.emulateMedia({ media: 'print' });
+  const card = page.locator('.dc');
+  await expect(card.locator('.dc-name')).toHaveText(practice.clinic.name.hi);
+  await expect(card.locator('.dc-addr')).toHaveText(practice.clinic.address.line1.hi);
+  await expect(card.locator('.dc-steps li')).toHaveCount(3);
+  for (const line of await card.locator('p, li').all()) if (await line.innerText()) await expect(line).toBeVisible();
+  expect(await card.evaluate(covered)).toEqual([]);
+});
+
+for (const [n, id] of ['well', 'diabetes', 'women', 'older-parent'].entries()) {
+  test(`the ${id} check-up list can be printed`, async ({ page }) => {
+    await open(page, at('checkUps'));
+    await press(page.locator(`label:has(#${id})`));
+    const list = page.locator(`.cs-one[data-for="${n + 1}"]`);
+    await expect(list).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+    await expect(list.locator('.cs-price')).toBeVisible();
+    const lines = await list.locator('.cs-rows > li, .cs-before li').all();
+    expect(lines.length).toBeGreaterThan(6);
+    for (const line of lines) await expect(line).toBeVisible();
+    expect(await list.evaluate(covered)).toEqual([]);
+  });
+}
+
+test('the emergency page prints as a sheet for the fridge', async ({ page }) => {
+  await open(page, at('emergency'));
+  await page.evaluate(() => { window.print = () => { document.documentElement.dataset.printed = 'yes'; }; });
+  await press(page.locator('[data-em-print]'));
+  await expect(page.locator('html')).toHaveAttribute('data-printed', 'yes');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.em-paper .em-p b')).toHaveText([practice.emergency.general, practice.emergency.ambulance, practice.emergency.pregnancyTransport]);
+  await expect(page.locator('header.sf-head, .sf-foot, .em-bar').locator('visible=true')).toHaveCount(0);
+});
+
+/* ---------- with JavaScript switched off ---------- */
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('every page can be read', async ({ page }) => {
+    test.slow();
+    for (const key of PAGES) {
+      await page.goto(at(key));
+      await expect(page.locator('h1'), key).toBeVisible();
+      for (const h of await page.locator('main h2:not(.va-sr)').all()) {
+        if (await h.isVisible()) await expect(h, `${key}: ${await h.textContent()}`).toHaveCSS('opacity', '1');
+      }
+    }
+  });
+
+  test('the menu opens and leads on', async ({ page }) => {
+    await page.goto(at('home'));
+    await page.locator('[data-sf-menu-open]').click();
+    const sheet = page.locator('[data-sf-sheet]');
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(700);   // it slides in, and without scripts the browser cannot tell us when it stands
+    await sheet.locator('summary').first().click();
+    await expect(sheet.locator(`a[href="${at('care:diabetes')}"]`)).toBeVisible();
+    await sheet.locator(`a[href="${at('questions')}"]`).click();
+    await expect(page).toHaveURL(at('questions'));
+  });
+
+  test('the hours are there and the rows open', async ({ page }) => {
+    await page.goto(at('visit'));
+    await expect(page.locator('#timings .wk-days > li, .wk-days > li').first()).toBeVisible();
+    expect(await page.locator('.wk-block').count()).toBeGreaterThan(10);
+    await page.goto(at('home'));
+    const row = page.locator('main details').filter({ has: page.locator('summary') }).first();
+    const answer = row.locator(':scope > :not(summary)').first();
+    if (await row.getAttribute('open') === null) {
+      await expect(answer).toBeHidden();
+      await row.locator('summary').click();
+    }
+    await expect(answer).toBeVisible();
+  });
+
+  test('Book says how to call', async ({ page }) => {
+    await page.goto(at('home'));
+    await page.locator(`a[href="${at('book')}"]`).locator('visible=true').first().click();
+    for (const address of [at('book'), at('myBooking')]) {
+      if (address !== at('book')) await page.goto(address);
+      await expect(page).toHaveURL(address);
+      await expect(page.locator(`main a[href="tel:${PHONE}"]`).first()).toBeVisible();
+      await expect(page.locator(`main a[href^="https://wa.me/${WHATSAPP}"]`).first()).toBeVisible();
+      await expect(page.locator('main input')).toHaveCount(0);
+    }
+  });
+});
+
+/* ---------- motion ---------- */
+
+test.describe('when the device asks for less motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  for (const key of ['home', 'door:general', 'doctor:physician', 'visit', 'library', 'checkUps', 'emergency']) {
+    test(`${at(key)} stands still and shows everything`, async ({ page }) => {
+      await open(page, at(key));
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      const step = page.viewportSize()!.height;
+      for (let y = 0; y < height; y += step) {
+        await page.evaluate((to) => window.scrollTo(0, to), y);
+        await page.waitForTimeout(120);
+        const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.timeline instanceof DocumentTimeline && a.effect!.getComputedTiming().endTime! as number > 1000)
+          .map((a) => `${(a as CSSAnimation).animationName ?? 'transition'} on .${((a.effect as KeyframeEffect).target as Element | null)?.className}`));
+        expect(moving, `at ${y}`).toEqual([]);
+        const pale = await page.locator('main :is(h1, h2, h3)').evaluateAll((all, see) => {
+          const seen = new Function(`return ${see}`)() as (e: Element) => number;
+          return all.filter((h) => { const r = h.getBoundingClientRect(); return h.checkVisibility() && r.top > 0 && r.bottom < innerHeight && seen(h) < 0.9; }).map((h) => h.textContent!.trim().slice(0, 40));
+        }, seenThrough.toString());
+        expect(pale, `at ${y}`).toEqual([]);
+      }
+    });
+  }
+});
+
+test('a fast flick down Home passes no section unseen', async ({ page }) => {
+  await open(page, at('home'));
+  const names = ['hb-h2', 'dc-title', 'tm-title', 'hv-title', 'hr-title', 'hu-title', 'hq-title'];
+  const { got, pale, ended } = await page.evaluate(async ({ ids, see }) => {
+    const seen = new Function(`return ${see}`)() as (e: Element) => number;
+    const frame = (): Promise<unknown> => new Promise((done) => requestAnimationFrame(done));
+    const parts = ids.map((id) => document.getElementById(id)!.closest('section') ?? document.getElementById(id)!.parentElement!);
+    const got = ids.map(() => 0), pale: string[] = [];
+    const atEnd = (): boolean => scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    /* each flick starts at 8,000 px a second and slows down as a page does; a frame is a sixtieth of a second on any computer */
+    for (let flick = 0; flick < 40 && !atEnd(); flick += 1) {
+      for (let step = 8000 / 60; step > 2; step *= 0.95) {
+        scrollBy({ top: step, behavior: 'instant' });
+        await frame();
+        parts.forEach((p, i) => { const r = p.getBoundingClientRect(); if (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > innerHeight / 3) got[i]! += 1; });
+      }
+      /* wherever it ends, the headings on the screen can be read within about a second */
+      const faint = (): string[] => [...document.querySelectorAll('main h2')].filter((h) => { const r = h.getBoundingClientRect(); return h.checkVisibility() && r.top > 0 && r.bottom < innerHeight && seen(h) < 0.9; }).map((h) => h.textContent!.trim());
+      for (const from = performance.now(); faint().length && performance.now() - from < 1200;) await frame();
+      pale.push(...faint());
+    }
+    return { got, pale, ended: atEnd() };
+  }, { ids: names, see: seenThrough.toString() });
+  expect(ended, 'the flicks reach the end of the page').toBe(true);
+  expect(pale, 'headings still not readable a second after a flick').toEqual([]);
+  /* a tenth of a second is what an eye needs to take something in */
+  expect(names.filter((_n, i) => got[i]! < 6), `frames each section was on the screen: ${got.join()}`).toEqual([]);
+});

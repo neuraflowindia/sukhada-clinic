@@ -1,9 +1,11 @@
 // make-favicons.mjs — makes the raster icons from the clinic's mark (public/favicon.svg). Run from the project folder
 // after the mark changes:  node scripts/make-favicons.mjs
-// Writes public/favicon.ico (16, 32 and 48 px, PNG inside the icon file) and public/apple-touch-icon.png (180 px).
+// Writes public/favicon.ico (16, 32 and 48 px, PNG inside the icon file), public/apple-touch-icon.png (180 px) and
+// public/assets/mail/mark-96.png (96 px), the mark at the top of every booking email: the booking system always asks
+// for it at that address, so the name and the place stay.
 // The raster icons sit on a chart-white tile, because a browser tab or a phone's home screen may be light or dark
 // and a .ico or .png cannot follow the device's dark setting the way the SVG does.
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -39,4 +41,8 @@ await writeFile(path.join(pub, 'favicon.ico'), Buffer.concat([header, ...pngs]))
 
 /* apple-touch-icon: full bleed (the phone rounds the corners itself), the mark at about 62% */
 await writeFile(path.join(pub, 'apple-touch-icon.png'), await tile(180, 0.19, 0));
-console.log('favicon.ico (16, 32, 48) and apple-touch-icon.png (180) written');
+
+/* the emails' mark: shown at 40 px on the email's own light page, so it needs its tile in a dark mail app too */
+await mkdir(path.join(pub, 'assets', 'mail'), { recursive: true });
+await writeFile(path.join(pub, 'assets', 'mail', 'mark-96.png'), await tile(96, 0.14, 22));
+console.log('favicon.ico (16, 32, 48), apple-touch-icon.png (180) and assets/mail/mark-96.png (96) written');

@@ -19,10 +19,11 @@ export function mountWayIn(): void {
     const playing = sec.classList.contains('is-play');
     if (!en.isIntersecting) { if (playing || en.boundingClientRect.top < 0) done(); return; }
     /* half of the model, or half of a screen that is lower than it */
-    if (!playing && (en.intersectionRatio >= 0.55 || en.intersectionRect.height >= window.innerHeight * 0.55)) {
+    if (playing) return;
+    if (en.intersectionRatio >= 0.55 || en.intersectionRect.height >= window.innerHeight * 0.55) {
       sec.classList.replace('is-wait', 'is-play');
       end = window.setTimeout(done, 3100);
-    }
+    } else if (en.boundingClientRect.top < 0) done();       // jumped past, and coming back from below: the door is open
   }, { threshold: [0, 0.3, 0.4, 0.5, 0.55, 0.6, 0.7] });
   io.observe(scene);
   onEnvChange(() => { if (env.reduce) done(); });

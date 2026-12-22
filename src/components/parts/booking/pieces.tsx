@@ -54,9 +54,15 @@ export const wired = (id: string, field: string, error?: string, hint?: boolean)
   'aria-describedby': `${id}-msg${hint && !error ? ` ${id}-hint` : ''}`, 'aria-errormessage': error ? `${id}-msg` : undefined,
 });
 
-/** A line the visitor must read before going on. */
-export function Notice({ text }: { text: string | null }) {
-  return <div class="bk-live" role="status">{text && <p class="bk-notice"><Ico name="alert" /><span>{text}</span></p>}</div>;
+/** A line the visitor must read before going on; one that says "call us" carries the number to press. */
+export function Notice({ f, text }: { f: Speaker; text: string | null }) {
+  return <div class="bk-live" role="status">{text && <p class="bk-notice"><Ico name="alert" /><span>{text} <CallUs f={f} text={text} /></span></p>}</div>;
+}
+type Speaker = { data: BookingData; w(key: string): string };
+export function CallUs({ f, text }: { f: Speaker; text?: string | null }) {
+  const { phone } = f.data;
+  if (!phone || !['errors.many', 'errors.ours', 'errors.other', 'code.unavailable', 'code.limit'].some((key) => f.w(key) === text)) return null;
+  return <a class="bk-link" href={phone.href}>{phone.label}</a>;
 }
 
 /** Call and WhatsApp: the way on whenever the booking itself cannot. */

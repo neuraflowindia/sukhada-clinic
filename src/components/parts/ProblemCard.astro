@@ -45,6 +45,9 @@ const num = site.practice.emergency.general;
 const danger = site.has(`${key}.danger`) ? site.t(`${key}.danger`, { emergency: '{emergency}' }).split('{emergency}') : null;
 const [role, id] = problem.split('.') as [Role, string];
 const more = problemHref(site, problemOf(role, id));
+/* the link reads "Read more"; the rest of "Read more about sugar" is there for screen readers and search engines */
+const moreWord = site.t('actions.readMore');
+const [moreBefore, moreAfter] = site.t('actions.readMoreAbout', { problem: name }).split(new RegExp(moreWord, 'i')) as [string, string?];
 const standing = look === 'standing';
 /* the standing picture's box is 240 px at 1,210 and 350 px at 1,920; a tall picture is narrower than its box */
 const narrow = Math.min(1, pic.w / pic.h);
@@ -73,7 +76,7 @@ const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${M
       <p class="pc-med">{site.t(`${key}.medical`)}</p>
     </div>
   </div>
-  <p class="pc-about">{site.t(`${key}.about`)}{more && <>{'\u00A0'}<a class="va-link pc-more" href={more} aria-label={site.t('actions.readMoreAbout', { problem: name })}>{site.t('actions.readMore')}</a></>}</p>
+  <p class="pc-about">{site.t(`${key}.about`)}{more && <>{'\u00A0'}<a class="va-link pc-more" href={more}>{moreBefore && <span class="va-sr">{moreBefore}</span>}{moreWord}{moreAfter && <span class="va-sr">{moreAfter}</span>}</a></>}</p>
   <div class="pc-probs">
     <p id={`${uid}-p`}>{site.t('home:body.callout.problems')}</p>
     <ul role="list" aria-labelledby={`${uid}-p`}>{lines.map((p) => <li>{p}</li>)}</ul>
@@ -163,6 +166,8 @@ const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${M
   .pc--standing:lang(hi):not(:lang(hi-Latn)) .pc-about { margin-top: 10px; }
   .pc--standing:lang(hi):not(:lang(hi-Latn)) :is(.pc-probs, .pc-when) { margin-top: 14px; }
   .pc--standing:lang(hi):not(:lang(hi-Latn)) :is(.pc-probs, .pc-when, .pc-danger) { line-height: 1.46; }
+  /* a phone shows these cards only without a script, one under the other: the words take the whole width */
+  @media (max-width: 720px) { .pc.pc--standing { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'about' 'probs' 'when' 'danger'; } .pc-obj { display: none; } }
   /* the object: held in the middle of the words' height, a crisp shadow close under it and a soft one falling away */
   .pc-obj { grid-area: obj; position: relative; display: block; align-self: center; width: var(--pc-stage); height: var(--pc-stage); }
   .pc-obj picture { display: contents; }

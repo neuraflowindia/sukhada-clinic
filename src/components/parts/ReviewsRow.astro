@@ -137,7 +137,7 @@ const ROW = 'reviews-row';
 
 <style>
   /* ---------- the shell: the band (va-band) sets the padding; the row runs the whole width ---------- */
-  .hr { --hr-side: 20px; content-visibility: auto; contain-intrinsic-size: auto 780px; }
+  .hr { --hr-side: 20px; content-visibility: auto; contain: layout paint; contain-intrinsic-size: auto 780px; }   /* contain: the long row stays clipped once parts.ts draws it (html.sf-jump) */
   @media (max-width: 389px) { .hr { --hr-side: 16px; } }
   @media (min-width: 721px) { .hr { --hr-side: 48px; } }
   .hr-head { width: min(100% - 2 * var(--hr-side), var(--content)); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }

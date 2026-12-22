@@ -9,3 +9,7 @@ src/generated/
 # Left by the booking system's installer while it installs or goes back (appointment-system/tools/install)
 .appointment-install.lock
 .appointment-rollbacks/
+# What the tests leave behind (npm test, npm run journeys)
+coverage/
+test-results/
+playwright-report/

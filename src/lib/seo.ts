@@ -21,7 +21,7 @@ function hours(doctors: Doctor[]) {
   );
 }
 
-const SPECIALTY: Record<string, string[]> = {
+const SPECIALTY: Record<Role, string[]> = {
   physician: ['https://schema.org/PrimaryCare'],
   gynaecologist: ['https://schema.org/Gynecologic', 'https://schema.org/Obstetric'],
 };
@@ -70,7 +70,7 @@ export function buildJsonLd(site: SiteState): Record<string, unknown> {
     },
     geo: { '@type': 'GeoCoordinates', latitude: clinic.pin.lat, longitude: clinic.pin.lng },
     hasMap: `https://www.google.com/maps/search/?api=1&query=${clinic.pin.lat},${clinic.pin.lng}`,
-    medicalSpecialty: [...new Set(doctors.flatMap((d) => SPECIALTY[d.role] ?? []))],
+    medicalSpecialty: [...new Set(doctors.flatMap((d) => SPECIALTY[d.role]))],
     openingHoursSpecification: hours(doctors),
     paymentAccepted: 'UPI, card, cash',
     currenciesAccepted: 'INR',
@@ -169,7 +169,7 @@ export interface SeoHead {
 export function seoHead(site: SiteState, opts: SeoOptions): SeoHead {
   const alts = site.routes.alternates(site.englishPath);
   const alternates = (Object.entries(alts) as Array<[Lang, string]>).map(([l, href]) => ({ hreflang: LANG_META[l].htmlLang, href: absolute(site, href) }));
-  if (alts.en) alternates.push({ hreflang: 'x-default', href: absolute(site, alts.en) });
+  alternates.push({ hreflang: 'x-default', href: absolute(site, site.englishPath) });
   return {
     title: opts.title,
     description: opts.description,

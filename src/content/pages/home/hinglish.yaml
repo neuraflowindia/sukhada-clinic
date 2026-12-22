@@ -4,7 +4,11 @@
 
 meta:
   title: "{clinic} · {area}, {city} mein physician, diabetologist aur gynaecologist"
-  description: "{physician.full}, consultant physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist, {area}, {city} mein. Appointment online, WhatsApp par ya phone se lein."
+  description: "{physician.full}, consultant physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist, {area}, {city} mein."
+  titleOne: "{clinic} · {area}, {city} mein {role}"
+  descriptionOne: "{doctor}, {role}, {area}, {city} mein."
+  book: "Appointment online, {channels} lein."
+  bookOffline: "Appointment {channels} lein."
 
 hero:
   # chunk 05 §7.1 (no key word on purpose, as in English)

@@ -231,9 +231,11 @@ export function createEngine(installation: { id: string; environment: string }):
     async times(service_id, fresh = false) {
       const have = kept.get(service_id);
       if (!fresh && have && Date.now() - have.at < TIMES_MS) return have.answer;
-      const p = await engine.policy();
-      const from = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(p.server_now));
-      const answer = booking.times({ service_id, from, days: Math.min(MOST_DAYS, Math.max(7, p.site.horizon_days)) });
+      /* kept before anything is awaited: the first touch and the opening panel share one request */
+      const answer = engine.policy().then((p) => {
+        const from = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(p.server_now));
+        return booking.times({ service_id, from, days: Math.min(MOST_DAYS, Math.max(7, p.site.horizon_days)) });
+      });
       const entry = { at: Date.now(), answer };
       kept.set(service_id, entry);
       answer.catch(() => { if (kept.get(service_id) === entry) kept.delete(service_id); });

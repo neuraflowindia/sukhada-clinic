@@ -16,12 +16,14 @@ interface Props {
 }
 const { name, sizes, first = false, class: cls } = Astro.props;
 const pic = pictureSet('checkup', name);
+/* width and height only give the picture's shape (the box sets its size): kept small, so a small copy's rounded pixels still match it */
+const shape = 200 / Math.max(pic.w, pic.h);
 ---
 <span class:list={['ckt', cls]} style={`--ratio:${Math.round((pic.w / pic.h) * 1000) / 1000}`}>
   <span class="ckt-cast" style={castStyle(name, pic)} aria-hidden="true"></span>
   <picture class="ckt-pic">
     <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
-    <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt="" loading={first ? 'eager' : 'lazy'} decoding="async" />
+    <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={Math.round(pic.w * shape)} height={Math.round(pic.h * shape)} alt="" loading={first ? 'eager' : 'lazy'} decoding="async" />
   </picture>
 </span>
 

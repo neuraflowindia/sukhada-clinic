@@ -66,7 +66,7 @@ sections:
     p3: "Before you start, tell me if you take a thyroid tablet. Iron can block it, so the two need a gap. Tell me too if thalassaemia or sickle cell disease runs in your family."
   other:
     title: "When it is not iron"
-    p1: "Your iron is fine, but you are still tired? Then it may be thyroid, sugar, low vitamin B12 or poor sleep. {physician} is the right doctor for these."
+    p1: "Your iron is fine, but you are still tired? Then it may be thyroid, sugar, low vitamin B12 or poor sleep. {physician.who} is the right doctor for these."
     p2: "Low mood tires the body too. If that is how it feels, say so. It is as real as low iron."
 
 # The figure: one everyday north Indian plate. Short labels; the page draws the food.

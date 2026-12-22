@@ -197,7 +197,7 @@ const bows = [bow(-1), bow(1), bow(-1)];
   @property --hv-p { syntax: '<number>'; inherits: true; initial-value: 0.62; }
 
   /* ---------- the shell: the band (va-band) sets the padding; the seams come from the page ---------- */
-  .hv { content-visibility: auto; contain-intrinsic-size: auto 820px; }
+  .hv { content-visibility: auto; contain: layout paint; contain-intrinsic-size: auto 820px; }
   .hv-wrap { width: min(100% - 2 * var(--hv-side, 20px), var(--content)); margin-inline: auto; }
   @media (min-width: 721px) { .hv-wrap { --hv-side: 48px; } }
   .hv-title { max-width: 18ch; }

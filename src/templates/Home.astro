@@ -52,8 +52,11 @@ const sections = ORDER.map((name) => ({ name, Section: modules[`../components/ho
     if (i === 0 || !drawn[s.name] || OWN_EDGE.has(s.name)) return { ...s, seam: null };
     return { ...s, seam: { to: GROUND[s.name], shape: JOIN[s.name]?.shape ?? 'arc', lift: JOIN[s.name]?.lift ?? false } };
   });
-const title = site.t('home:meta.title');
-const description = site.t('home:meta.description');
+/* the search engine's lines promise only what is switched on: one doctor's name when one is shown, "online" while booking is open */
+const shown = site.practice.doctors.filter((d) => site.switches[`show.${d.role}`]);
+const who = shown.length === 1 ? { doctor: shown[0]!.name.full[site.lang], role: site.t(`home:doctors.role.${shown[0]!.role}`) } : undefined;
+const title = who ? site.t('home:meta.titleOne', who) : site.t('home:meta.title');
+const description = `${who ? site.t('home:meta.descriptionOne', who) : site.t('home:meta.description')} ${site.t(site.switches.booking ? 'home:meta.book' : 'home:meta.bookOffline')}`;
 ---
 <SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} current="home">
   {sections.map(({ Section, seam }) => (
