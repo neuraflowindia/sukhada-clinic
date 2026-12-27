@@ -109,7 +109,7 @@ doctors:
         year: 2008
     council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
     councilFull: { en: "Uttar Pradesh Medical Council", hinglish: "Uttar Pradesh Medical Council", hi: "उत्तर प्रदेश मेडिकल काउंसिल" }
-    registration: "61842"
+    registration: "261842"
     inPracticeSince: 2009
     languages: [en, hi]
     training:
@@ -175,7 +175,7 @@ doctors:
         year: 2010
     council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
     councilFull: { en: "Uttar Pradesh Medical Council", hinglish: "Uttar Pradesh Medical Council", hi: "उत्तर प्रदेश मेडिकल काउंसिल" }
-    registration: "73519"
+    registration: "273519"
     inPracticeSince: 2011
     languages: [en, hi]
     training:

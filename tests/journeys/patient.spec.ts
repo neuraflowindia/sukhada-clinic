@@ -372,6 +372,36 @@ test.describe('when the device asks for less motion', () => {
   }
 });
 
+test.describe('on a strong laptop', () => {
+  /* the site draws its fullest version only on a computer with more than four cores and 4 GB: this one says it is one */
+  test.beforeEach(({ page, isMobile }) => {
+    test.skip(isMobile, 'laptops only');
+    return page.addInitScript(() => { for (const what of ['hardwareConcurrency', 'deviceMemory']) Object.defineProperty(navigator, what, { get: () => 8 }); });
+  });
+
+  for (const [width, height] of [[1920, 1080], [1440, 900], [1210, 880]] as const) {
+    test(`the figure on Home fills its case, then its band, at ${width} × ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, at('home'));
+      await expect(page.locator('.hb')).toHaveAttribute('data-mode', 'stage');
+      /* the ground is one plate, opened by a cut-out: its edges, the rim and the figure belong together */
+      const first = await page.evaluate(() => {
+        const box = (s: string): DOMRect => document.querySelector(s)!.getBoundingClientRect();
+        const plate = document.querySelector('.hb-plate')!, all = plate.getBoundingClientRect();
+        const cut = /inset\(([\d.]+)px ([\d.]+)px ([\d.]+)px ([\d.]+)px/.exec(getComputedStyle(plate).clipPath)!.slice(1).map(Number);
+        const rim = box('.hb-pl-rim'), fig = box('.hb-band [data-bf]');
+        return { ground: [cut[0]!, all.width - cut[1]!, all.height - cut[2]!, cut[3]!].map(Math.round), rim: [rim.top, rim.right, rim.bottom, rim.left].map(Math.round), left: innerHeight - rim.bottom, foot: rim.bottom - fig.bottom };
+      });
+      expect(first.ground.map((n, i) => Math.abs(n - first.rim[i]!)).filter((d) => d > 1), `ground ${first.ground.join()} and rim ${first.rim.join()}`).toEqual([]);
+      expect(first.left, 'air under the case').toBeLessThan(80);
+      expect(Math.abs(first.foot), 'from the figure to the foot of the case').toBeLessThan(12);
+      /* scrolled into the band, the figure stands as tall as the case was */
+      await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: 'instant' }));
+      await expect.poll(() => page.evaluate(() => { const f = document.querySelector('.hb-band [data-bf]')!.getBoundingClientRect(); return f.height / innerHeight; })).toBeGreaterThan(0.66);
+    });
+  }
+});
+
 test('a fast flick down Home passes no section unseen', async ({ page }) => {
   await open(page, at('home'));
   const names = ['hb-h2', 'dc-title', 'tm-title', 'hv-title', 'hr-title', 'hu-title', 'hq-title'];

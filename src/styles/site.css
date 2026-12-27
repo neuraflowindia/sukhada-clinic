@@ -1,0 +1,11 @@
+/* site.css — the styles every page shares, in one sheet. Base.astro links it by hand, before everything else in the
+   <head>, so a page's own rules always come after it. (Imported the usual way, the build put it after Home's and the
+   doctors' own rules, and Home's case on tall laptops was drawn at the wrong height.) */
+@import './fonts.css';
+@import './tokens.css';
+@import './base.css';
+@import './finish.css';
+@import './backgrounds.css';
+@import './motion.css';
+@import './i18n.css';
+@import './plain.css';

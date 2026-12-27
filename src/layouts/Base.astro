@@ -12,15 +12,8 @@
      seo          optional { jsonLd, og, canonical?, alternates? } (src/lib/seo.ts builds it): structured data for
                   Google, and the link preview for WhatsApp and other shares (og:image 1200 × 630)
    Slots: default (the page), "head" (extra tags inside <head>).
-   Styles are imported once here; src/scripts/init.ts is loaded once here and wires every engine through data-*. */
-import '../styles/fonts.css';
-import '../styles/tokens.css';
-import '../styles/base.css';
-import '../styles/finish.css';
-import '../styles/backgrounds.css';
-import '../styles/motion.css';
-import '../styles/i18n.css';
-import '../styles/plain.css';
+   The shared styles are linked once here, first (src/styles/site.css says why); src/scripts/init.ts is loaded once here and wires every engine through data-*. */
+import siteStyles from '../styles/site.css?url';
 import { isHosted, inertScript } from '../lib/hosted.ts';
 import { plain } from '../lib/i18n.ts';
 
@@ -79,6 +72,7 @@ const firstPaint = `(function(){var d=document.documentElement,n=navigator,m=win
     {hosted && <script is:inline set:html={inertScript} />}
     <title>{plain(title)}</title>
     {/* the clinic's mark (ui Mark component; rasters made by scripts/make-favicons.mjs) */}
+    <link rel="stylesheet" href={siteStyles} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

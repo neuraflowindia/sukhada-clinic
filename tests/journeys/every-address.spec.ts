@@ -46,6 +46,12 @@ for (const lang of LANGS) {
         await expect(page.locator('main')).toHaveCount(1);
       });
 
+      await test.step('the shared styles come before the page\'s own', async () => {
+        /* the other way round, a shared rule wins over the page's: Home's figure once stood in half its case that way */
+        const sheets = await page.evaluate(() => [...document.querySelectorAll('head :is(link[rel="stylesheet"], style)')].map((e) => e.getAttribute('href') ?? 'inline').filter((h) => !h.startsWith('/fonts/')));
+        expect(sheets[0]).toMatch(/\/site\.[\w-]+\.css$/);
+      });
+
       await test.step('nothing unfinished stands on it', async () => {
         const all = await words(page);
         expect(all.length).toBeGreaterThan(20);
