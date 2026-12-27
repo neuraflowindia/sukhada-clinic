@@ -5,7 +5,7 @@ meta:
   description: "Pehla period kab aata hai, bag mein kya rakhein, shuru ke saalon mein kya normal hai, aur doctor ko kab dikhayein. {gynaecologist.full}, {clinic}, {city}."
 
 title: "Pehle *period* ki guide, maa aur beti ke liye"
-card: "8 saal se, saath padhein"
+card: "8 saal ki umar se, saath padhein"
 
 short:
   s1: "Zyadatar ladkiyon ko pehla period 11 se 14 saal ke beech aata hai. Kisi ko 8 par, kisi ko 15 par bhi."
@@ -72,3 +72,8 @@ now:
   n1: "Har ghante pad poora bheeg jaaye, chakkar aaye, ya dil bahut tez dhadke."
   n2: "Pet mein achaanak bahut tez dard ho, ya dard ke saath bukhaar aur ulti ho."
   n3: "Turant kisi bade ko batayein aur hospital jaayein, din ho ya raat, ya {emergency} ya {ambulance} par call karein. Clinic khulne ka intezaar na karein."
+
+sources:
+  s1: { name: "Peer Educator Reference Book: Frequently Asked Questions", by: "Health Ministry" }
+  s2: { name: "Your First Period", by: "American College of Obstetricians and Gynecologists" }
+  s3: { name: "Starting your periods", by: "NHS, Britain" }

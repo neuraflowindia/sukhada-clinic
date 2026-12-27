@@ -1,55 +1,64 @@
 ---
-/* Visit us, section 7: get in touch (chunk 11 plan §4.7; reworked 22 Dec 2026; the anchor #contact is linked from the whole site).
-   Where the page ends. Two halves of one height, so neither is empty:
-     left   WhatsApp and the phone as large tiles, each the whole of its target, with its number large (the tiles of the question
-            card, parts/QuestionsSection). The WhatsApp tile also says that reports go only to that number. Under them when the
-            clinic answers ("We reply from 9:30 am" while it is closed, which the clock keeps current), and the email address as
-            a quiet line
-     right  "Ask on WhatsApp": her message, already begun: three speech bubbles leaning right as your own messages do, each with
-            its send disc. One tap opens WhatsApp to the clinic with that line written; she adds the rest and sends. No form,
-            nothing stored.
+/* Visit us, section 7: get in touch (chunk 11 plan §4.7; reworked 22 and 27 Dec 2026; the anchor #contact is linked from the whole site).
+   Where the page ends. WhatsApp is one card, as the conversation will look on her phone: a navy head with the clinic's number, large, the
+   whole of it a link, and the word that reports go only to that number; under it her message, already begun: three speech bubbles
+   leaning right as your own messages do, each with its send disc. One tap opens WhatsApp to the clinic with that line written; she adds
+   the rest and sends. No form, nothing stored. At its foot, when the clinic answers ("We reply from 9:30 am" while it is closed, which
+   the clock keeps current).
+   The other ways, a call and an email, are tiles, each the whole of its target, with its number large.
+     laptops (>= 1,100 px)  right the card; left the title, level with the card's head, and the tiles, as high as that head, ending with the card
+     tablets, phones        title, card, tiles
    No doctor's line here, and no emergency note: the footer's stands right below.
-   Phones: tiles, reply line, email, bubbles.
-   Switches: `whatsapp` off → its tile goes, the phone becomes the filled one and the bubbles open an email ("Ask by email") ·
-   `call`, `email` off → that one goes; with both numbers off the email address is the tile · `enquiry` off, or neither WhatsApp
-   nor email → the bubbles go and the tiles stand side by side. */
+   Switches: `whatsapp` off → the card is the email's ("Ask by email"), and the phone's tile stays · `call`, `email` off → that one
+   goes · `enquiry` off, or neither WhatsApp nor email → no begun messages, so no card: every way is a tile, side by side. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { mailHref, telHref, whatsappHref, whatsappWith } from '../../lib/switches.ts';
 import Icon from '../ui/Icon.astro';
 import StatusCapsule from '../ui/StatusCapsule.astro';
 import LivingGround from '../parts/LivingGround.astro';
+import { contactWays } from './contact-ways.ts';
 
 interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
-const s = site.switches;
 const t = (k: string) => site.t(`visit:contact.${k}`);
 const title = site.rich('visit:contact.title');
-const clinic = site.practice.clinic;
-const email = s.email && { icon: 'mail' as const, href: mailHref(site), label: t('email'), value: clinic.email, note: null, out: false };
-const numbers = [
-  s.whatsapp && { icon: 'whatsapp' as const, href: whatsappHref(site), label: site.t('actions.whatsapp'), value: clinic.whatsapp.display, note: t('onlyHere'), out: true },
-  s.call && { icon: 'phone' as const, href: telHref(site), label: site.t('actions.call'), value: clinic.phone.display, note: null, out: false },
-].filter((w): w is Exclude<typeof w, false> => !!w);
-const ways = numbers.length ? numbers : email ? [email] : [];
-const quiet = numbers.length > 0 && email;
-const begin = (body: string) => (s.whatsapp ? whatsappWith(site, body) : mailHref(site, { subject: site.t('visit:contact.emailSubject', { clinic: clinic.name[site.lang] }), body }));
-const lines = s.enquiry && (s.whatsapp || s.email)
-  ? (['doctor', 'report', 'after'] as const).map((k) => ({ says: t(k), href: begin(t(`${k}Text`)) }))
-  : [];
+const { card, tiles, lines } = contactWays(site);
+const away = (out: boolean) => (out ? { target: '_blank', rel: 'noopener' } : {});
 /* an address may break after its @, never inside a word */
 const parts = (v: string) => v.split(/(?<=@)/);
 ---
 <section class="va-section va-band band--sage vc" id="contact" aria-labelledby="vc-title">
   <LivingGround site={site} />
-  <div class="vc-wrap" data-halves={lines.length ? 2 : 1}>
+  <div class:list={['vc-wrap', card && 'vc-wrap--card']}>
     <h2 class="t-h1 vc-title" id="vc-title" data-reveal="head">{title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}</h2>
-    <div class="vc-reach">
-      <ul class="vc-ways" role="list" style={`--k:${ways.length}`}>
-        {ways.map((w, i) => (
+    {card && (
+      <div class="vc-chat">
+        <h3 class="vc-head">
+          <a class="vc-way vc-way--main" href={card.href} {...away(card.out)}>
+            <span class="vc-disc" aria-hidden="true"><Icon name={card.icon} /></span>
+            <span class="vc-t"><span class="vc-label">{card.ask}</span> <b class="vc-value">{parts(card.value).map((p, n) => <>{n > 0 && <wbr />}{p}</>)}</b>{card.note && <span class="vc-note">{card.note}</span>}</span>
+            <Icon name="arrow-right" class="vc-go" />
+          </a>
+        </h3>
+        <ul class="vc-lines" role="list" data-enter="vc-say">
+          {lines.map((l) => (
+            <li data-enter-item>
+              <a class="vc-say" href={l.href} {...away(card.out)}>
+                <span class="vc-bubble">{l.says}</span>
+                <span class="vc-send" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M3.6 11.1 19.4 4.2c.8-.3 1.5.4 1.2 1.2l-6.4 15.3c-.4.9-1.6.8-1.9-.1l-1.8-5.5 4.7-5.6-6 4.2-5.5-1.1c-.9-.2-1-1.2-.1-1.5Z" fill="currentColor" /></svg></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="vc-reply"><StatusCapsule site={site} line="reply" variant="inline" class="vc-later" /><span class="vc-now">{t('replyOpen')}</span></p>
+      </div>
+    )}
+    {tiles.length > 0 && (
+      <ul class="vc-ways" role="list" style={`--k:${tiles.length}`}>
+        {tiles.map((w, i) => (
           <li>
-            <a class:list={['vc-way', i === 0 && 'vc-way--main']} href={w.href} target={w.out ? '_blank' : undefined} rel={w.out ? 'noopener' : undefined}>
+            <a class:list={['vc-way', !card && i === 0 && 'vc-way--main']} href={w.href} {...away(w.out)}>
               <span class="vc-disc" aria-hidden="true"><Icon name={w.icon} /></span>
               <span class="vc-t"><span class="vc-label">{w.label}</span> <b class="vc-value">{parts(w.value).map((p, n) => <>{n > 0 && <wbr />}{p}</>)}</b>{w.note && <span class="vc-note">{w.note}</span>}</span>
               <Icon name="arrow-right" class="vc-go" />
@@ -57,34 +66,17 @@ const parts = (v: string) => v.split(/(?<=@)/);
           </li>
         ))}
       </ul>
-      <p class="vc-reply"><StatusCapsule site={site} line="reply" variant="inline" class="vc-later" /><span class="vc-now">{t('replyOpen')}</span></p>
-      {quiet && <a class="vc-mail" href={quiet.href}><Icon name="mail" size="sm" /><span>{parts(quiet.value).map((p, n) => <>{n > 0 && <wbr />}{p}</>)}</span></a>}
-    </div>
-    {lines.length > 0 && (
-      <div class="vc-chat">
-        <h3 class="vc-start"><span class="vc-who" aria-hidden="true"><Icon name={s.whatsapp ? 'whatsapp' : 'mail'} /></span>{t(s.whatsapp ? 'start' : 'startEmail')}</h3>
-        <ul class="vc-lines" role="list" data-enter="vc-say">
-          {lines.map((l) => (
-            <li data-enter-item>
-              <a class="vc-say" href={l.href} target={s.whatsapp ? '_blank' : undefined} rel={s.whatsapp ? 'noopener' : undefined}>
-                <span class="vc-bubble">{l.says}</span>
-                <span class="vc-send" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M3.6 11.1 19.4 4.2c.8-.3 1.5.4 1.2 1.2l-6.4 15.3c-.4.9-1.6.8-1.9-.1l-1.8-5.5 4.7-5.6-6 4.2-5.5-1.1c-.9-.2-1-1.2-.1-1.5Z" fill="currentColor" /></svg></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
     )}
+    {!card && <p class="vc-reply"><StatusCapsule site={site} line="reply" variant="inline" class="vc-later" /><span class="vc-now">{t('replyOpen')}</span></p>}
   </div>
 </section>
 
 <style>
   .vc { position: relative; }
-  .vc-wrap { position: relative; z-index: 1; width: min(100% - 40px, var(--content)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
-  .vc-title { margin: 0; text-wrap: balance; }
+  .vc-wrap { position: relative; z-index: 1; width: min(100% - 40px, var(--content)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .vc-title { margin: 0 0 12px; text-wrap: balance; }
 
   /* ---------- the tiles ---------- */
-  .vc-reach { min-width: 0; display: grid; gap: 16px; align-content: start; }
   .vc-ways { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
   .vc-ways li { min-width: 0; display: grid; }
   .vc-way { --face: linear-gradient(180deg, #FFFFFF 0%, #F6F3EE 100%); --ink-1: var(--ink); --ink-2: var(--ink-soft); --disc: linear-gradient(180deg, #F3F6FC, #DFE7F5); --disc-ink: var(--vein);
@@ -111,24 +103,21 @@ const parts = (v: string) => v.split(/(?<=@)/);
   /* when the clinic answers: the clock's line while it is closed, else the plain one */
   .vc-reply { margin: 0; font-size: var(--fs-body); line-height: 1.45; color: var(--ink); text-wrap: balance; }
   .vc-reply :global(.vc-later) { font-size: inherit; color: inherit; }
-  .vc-reply :global(.vc-later .va-status-t) { color: var(--ink) !important; }
+  @media screen { .vc-reply :global(.vc-later .va-status-t) { color: var(--ink) !important; } }   /* on paper the site's own black, also in the evening */
   .vc-reply :global(.vc-later .va-dot) { color: var(--ink-muted) !important; }   /* closed is not an alarm */
   .vc-reply:not(:has(:global(.va-status-t[hidden]))) .vc-now { display: none; }
 
-  /* the email address: a quiet line */
-  .vc-mail { justify-self: start; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-block: -8px; font-size: var(--fs-body); line-height: 1.4; color: var(--ink); text-decoration: none; }
-  .vc-mail span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: var(--line-strong); }
-  .vc-mail :global(.ico) { flex: none; color: var(--ink-soft); }
-
   /* ---------- her message, already begun ---------- */
-  .vc-chat { min-width: 0; display: grid; gap: 18px; align-content: space-between; padding: 20px 16px 22px 20px; border-radius: 26px;
+  .vc-chat { min-width: 0; display: grid; border-radius: 26px; overflow: clip;
     background: radial-gradient(90% 70% at 0% 0%, rgb(255 255 255 / 0.95), transparent 70%), linear-gradient(180deg, #FBF9F5 0%, #F1F2F0 100%); box-shadow: inset 0 1px 0 #FFFFFF, 0 0.5px 1px rgb(13 21 38 / 0.12), 0 6px 16px -8px rgb(24 60 44 / 0.2), 0 26px 44px -26px rgb(24 60 44 / 0.34); }
   @supports (corner-shape: squircle) { .vc-chat { corner-shape: squircle; border-radius: 40px; } }
   :global([data-theme="night"]) .vc-chat { background: linear-gradient(180deg, #1E2740 0%, #182036 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 1px rgb(0 0 0 / 0.4), 0 26px 44px -26px rgb(0 0 0 / 0.6); }
-  .vc-start { margin: 0; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 650; line-height: 1.3; color: var(--ink); }
-  .vc-who { flex: none; color: var(--lymph-text); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(180deg, #FFFFFF, #E6ECF7); box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 3px rgb(30 43 82 / 0.22); }
-  :global([data-theme="night"]) .vc-who { background: linear-gradient(180deg, #2C3755, #222C48); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 3px rgb(0 0 0 / 0.5); }
-  .vc-who :global(.ico) { width: 24px; height: 24px; }
+  /* its head is the number itself: the conversation's own top line */
+  .vc-head { margin: 0; display: grid; font: inherit; }
+  .vc-head .vc-way { border-radius: 0; corner-shape: round; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 8px 14px -10px rgb(30 43 82 / 0.5); }
+  .vc-head .vc-value { font-size: var(--fs-h2); line-height: 1.2; }
+  .vc-chat .vc-lines { padding: 20px 16px 0 20px; }
+  .vc-chat .vc-reply { padding: 16px 20px 20px; font-size: var(--fs-small); }
   .vc-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
   .vc-lines li { display: grid; justify-items: end; min-width: 0; }
   .vc-say { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: end; gap: 10px; min-width: 0; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -140,39 +129,50 @@ const parts = (v: string) => v.split(/(?<=@)/);
   :global([data-theme="night"]) .vc-send { color: #10131F; background: linear-gradient(180deg, #B7C8F0, #9DB2E6); }
 
   @media (hover: hover) {
-    .vc-way:hover { transform: translate3d(0, -2px, 0); box-shadow: var(--sh-up); }
+    .vc-ways .vc-way:hover { transform: translate3d(0, -2px, 0); box-shadow: var(--sh-up); }
     .vc-way:hover :global(.vc-go) { transform: translate3d(3px, 0, 0); }
-    .vc-mail:hover span { text-decoration-color: currentColor; }
     .vc-say:hover .vc-bubble { transform: translate3d(-2px, -2px, 0); }
     .vc-say:hover .vc-send { transform: translate3d(2px, -2px, 0); }
   }
-  .vc-way:focus-visible { transform: translate3d(0, -2px, 0); box-shadow: var(--sh-up); }
-  .vc-way:active, .vc-say:active :is(.vc-bubble, .vc-send) { transform: translate3d(0, 1px, 0); transition-duration: 90ms; }
+  .vc-ways .vc-way:focus-visible { transform: translate3d(0, -2px, 0); box-shadow: var(--sh-up); }
+  .vc-head .vc-way:focus-visible { outline-offset: -5px; outline-color: #FFFFFF; }
+  .vc-ways .vc-way:active, .vc-say:active :is(.vc-bubble, .vc-send) { transform: translate3d(0, 1px, 0); transition-duration: 90ms; }
   .vc-say:focus-visible { outline-offset: 6px; border-radius: 22px; }
   :global(html[data-motion="reduce"]) :is(.vc-way, .vc-bubble, .vc-send), :global(html[data-motion="reduce"]) .vc-way :global(.vc-go) { transition: none; transform: none !important; }
-  :is(.vc-label, .vc-note, .vc-bubble, .vc-start):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+  :is(.vc-label, .vc-note, .vc-bubble):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
 
   @media (min-width: 721px) {
-    .vc-wrap { width: min(100% - 96px, var(--content)); row-gap: 40px; }
+    .vc-wrap { width: min(100% - 96px, var(--content)); row-gap: 20px; }
+    .vc-title { margin-bottom: 20px; }
     .vc-ways { gap: 16px; }
     .vc-way { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 20px; min-height: 104px; padding: 18px 28px 18px 22px; }
     .vc-disc { width: 60px; height: 60px; }
     .vc-disc :global(.ico) { width: 27px; height: 27px; }
-    .vc-chat { gap: 26px; padding: 30px 26px 34px 28px; }
-    .vc-who { width: 50px; height: 50px; }
-    .vc-lines { gap: 20px; }
+    .vc-head .vc-way { padding: 22px 32px 22px 28px; }
+    .vc-chat .vc-lines { padding: 28px 28px 0; }
+    .vc-chat .vc-reply { padding: 24px 28px 26px; }
+    .vc-lines { gap: 14px; }
     .vc-say { grid-template-columns: minmax(0, 1fr) 52px; gap: 12px; }
     .vc-bubble { min-height: 62px; padding: 15px 22px; border-radius: 28px 28px 8px 28px; font-size: var(--fs-body); }
     .vc-send { width: 52px; height: 52px; margin-bottom: 5px; }
     .vc-send svg { width: 26px; height: 26px; }
   }
+  @media (min-width: 721px) and (max-width: 1099px) {
+    .vc-ways { grid-template-columns: repeat(var(--k), minmax(0, 1fr)); }
+    .vc-ways .vc-way { grid-template-columns: 48px minmax(0, 1fr) 20px; gap: 12px; padding-inline: 14px; }
+    .vc-ways .vc-disc { width: 48px; height: 48px; }
+    .vc-wrap--card .vc-ways:has(> li + li) { grid-template-columns: auto minmax(0, 1fr); }   /* the number and the address each on one line */
+    .vc-wrap--card .vc-ways:has(> li + li) li:first-child .vc-value { white-space: nowrap; }
+  }
   @media (min-width: 1100px) {
+    .vc-title { margin-bottom: 0; }
     .vc-wrap { row-gap: var(--gap-head); }
-    .vc-wrap[data-halves="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
-    .vc-title { grid-column: 1 / -1; }
-    .vc-wrap[data-halves="1"] .vc-ways { grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 24px; }
-    .vc-reach { gap: 20px; grid-template-rows: 1fr auto auto; }
-    .vc-reach:has(.vc-ways > li:only-child) { grid-template-rows: auto auto auto; }
+    .vc-wrap:not(.vc-wrap--card) .vc-ways { grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 24px; }
+    .vc-wrap--card { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(32px, 4vw, 72px); row-gap: 36px; }
+    .vc-wrap--card .vc-title { grid-area: 1 / 1; }
+    .vc-wrap--card .vc-chat { grid-area: 1 / 2 / 3 / 3; }
+    .vc-wrap--card .vc-ways { grid-area: 2 / 1; align-self: end; gap: 20px; }
+    .vc-wrap--card .vc-ways .vc-way { min-height: 138px; padding-inline: 28px 32px; }
   }
 
   /* the bubbles arrive from the right, one after the other, as sent messages do; their words never fade */

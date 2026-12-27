@@ -1,17 +1,19 @@
 ---
 /* ArticleEnd — how an article ends (chunk 13 plan §4.3): two papers side by side across the sheet, "Come to the clinic" with
    the quiet way to book, and "Go to hospital now" with the page's one red button; then, on the sheet again, the button that
-   sends the article to the family.
+   sends the article to the family, and beside it the guidelines the article rests on, each by its full name, which opens it
+   (names: the article's `sources`; addresses: `sources` in data/articles.yaml, in the same order).
    112 and 108 stand together: in every line that names one, and at the foot of the red paper (the button, then the ambulance).
-   The share button opens the reader's own WhatsApp, so the clinic's `whatsapp` switch does not touch it; it carries the
-   address the reader is on. */
+   Every number, and a doctor's name, can be pressed (Linked). */
 import type { SiteState } from '../../lib/site-state.ts';
-import { articlePath, linesOf, wordsOf, type Article } from '../../lib/articles.ts';
-import { bookControl, doctorName, shareHref, telHref } from '../../lib/switches.ts';
+import { linesOf, sourcesOf, type Article } from '../../lib/articles.ts';
+import { bookControl, telHref } from '../../lib/switches.ts';
 import '../../styles/danger.css';
+import PortraitFrame from '../art/PortraitFrame.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import Dial from './Dial.astro';
+import ArticleShare from './ArticleShare.astro';
+import Linked from './Linked.astro';
 
 interface Props {
   site: SiteState;
@@ -23,18 +25,17 @@ const num = site.practice.emergency.general;
 const lines = (group: 'come' | 'now') => linesOf(site, slug, group).map((key) => site.t(key));
 const book = bookControl(site, author);
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
-const share = shareHref(`${site.t('library:article.shareText', { title: site.t(`${wordsOf(slug)}:title`), doctor: doctorName(site, author, 'full') })} ${Astro.url.origin}${articlePath(site, article)}`);
 const panels = [
-  { id: 'clinic', icon: 'stethoscope', title: site.t('library:article.come'), lines: lines('come') },
-  { id: 'hospital', icon: 'ambulance', title: site.t('emergency.dangerHead'), lines: lines('now') },
+  { id: 'clinic', title: site.t('library:article.come'), lines: lines('come') },
+  { id: 'hospital', title: site.t('emergency.dangerHead'), lines: lines('now') },
 ] as const;
 ---
 <div class="le" data-enter="end">
   {panels.map((p) => (
     <section class={`le-panel le-panel--${p.id}`} aria-labelledby={`le-${p.id}`}>
-      <h2 class="le-h" id={`le-${p.id}`}><span class="le-disc" aria-hidden="true"><Icon name={p.icon} /></span>{p.title}</h2>
+      <h2 class="le-h" id={`le-${p.id}`}>{p.id === 'clinic' ? <PortraitFrame site={site} role={author} variant="disc" glint={false} class="le-doctor" /> : <span class="le-disc" aria-hidden="true"><Icon name="ambulance" /></span>}{p.title}</h2>
       <ul role="list">
-        {p.lines.map((line) => <li><Dial site={site} text={line} /></li>)}
+        {p.lines.map((line) => <li><Linked site={site} text={line} /></li>)}
       </ul>
       {p.id === 'clinic' && book && <Button kind="quiet" href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? author : undefined} class="le-book" />}
       {p.id === 'hospital' && (
@@ -46,7 +47,13 @@ const panels = [
     </section>
   ))}
 </div>
-<p class="le-share"><Button kind="quiet" href={share} icon="whatsapp" label={site.t('library:article.share')} target="_blank" rel="noopener" /></p>
+<div class="le-share">
+  <ArticleShare site={site} article={article} />
+  <div class="le-sources">
+    <h2 id="le-sources">{site.t('library:article.sources')}</h2>
+    <ul role="list" aria-labelledby="le-sources">{sourcesOf(site, article).map((x) => <li><a href={x.url} target="_blank" rel="noopener"><cite class="va-link">{x.name}</cite><span>{x.by.replace(/, (\d{4})/g, ',\u00a0$1')}</span></a></li>)}</ul>
+  </div>
+</div>
 
 <style>
   .le { --le-clinic: #DCE7F6; --le-hospital: #F7DDDA; position: relative; z-index: 3; display: grid; gap: 14px; margin-top: 48px; }
@@ -69,16 +76,27 @@ const panels = [
   .le-ambulance { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; color: var(--artery-text); text-decoration: none; }
   .le-ambulance span { text-decoration: underline 1.5px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
   @media (hover: hover) and (pointer: fine) { .le-ambulance:hover span { text-decoration-color: currentColor; } }
-  .le-share { position: relative; z-index: 2; margin: 0; padding: 34px var(--in) 46px; }
+  .le :global(.le-doctor) { width: 60px; flex: none; }
+  .le-share { position: relative; z-index: 2; padding: 34px var(--in) 46px; }
+  .le-sources { font-size: var(--fs-small); line-height: 1.45; color: var(--ink-soft); }
+  .le-sources h2 { margin: 0 0 2px; font: inherit; font-weight: 650; color: var(--ink); }
+  .le-sources ul { margin: 0; padding: 0; list-style: none; }
+  .le-sources a { display: block; padding: 6px 0; color: inherit; text-decoration: none; text-wrap: balance; }
+  .le-sources cite { font-style: normal; font-weight: 600; color: var(--vein); }
+  .le-sources a > span { display: block; }
+  .le-sources a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
+  .le-sources:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
 
   @media (max-width: 720px) {
     .le { margin-inline: 12px; }
     .le :global(.le-book) { justify-self: stretch; }
     .le-calls { display: grid; justify-items: center; } .le-call { justify-self: stretch; }
-    .le-share { display: grid; padding: 26px 12px 34px; }
+    .le-share { display: grid; gap: 18px; padding: 26px 12px 34px; } .le-sources { padding-inline: 8px; }
     .le-share :global(.va-btn) { min-width: 0; padding-inline: 10px; }
   }
-  @media (min-width: 721px) { .le-panel { padding: 30px 32px 32px; } .le-disc { width: 50px; height: 50px; } }
+  @media (min-width: 721px) { .le-panel { padding: 30px 32px 32px; } .le-disc { width: 60px; height: 60px; } .le :global(.le-doctor) { width: 72px; } .le-h { min-height: 72px; } .le-share { display: grid; justify-items: start; gap: 30px; } .le-sources, .le-sources ul { width: 100%; } .le-sources ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; }
+    /* one source alone: beside the button */
+    .le-share:has(li:only-child) { grid-template-columns: auto minmax(0, 1fr); } .le-share:has(li:only-child) ul { grid-template-columns: 1fr; } }
   @media (min-width: 721px) and (max-width: 1099px) { .le { margin-inline: 20px; } }
   @media (min-width: 1100px) {
     .le { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 60px; }

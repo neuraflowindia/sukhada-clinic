@@ -1,30 +1,96 @@
 ---
 /* LibraryAsk — the end of the health library (chunk 13 plan §6): "Not here? Ask us" and two ways to do it: the clinic's
-   WhatsApp, which is the strong one, and the questions people ask (the strong one while `whatsapp` is off). */
+   WhatsApp, which is the strong one, and the questions people ask (the strong one while `whatsapp` is off). The clinic's phone
+   lies beside the words, and on its screen somebody asks and the clinic answers, in the page's language: a flat page of
+   360 × 760, laid onto the leaning screen of the picture. Without WhatsApp the phone goes too. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { whatsappHref } from '../../lib/switches.ts';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
 import LivingGround from '../parts/LivingGround.astro';
 
 interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
+const chat = site.switches.whatsapp;
+const pic = pictureSet('reception', 'phone');
+const sizes = '(max-width: 720px) 300px, 470px';
+/* the screen's corners in the picture's own pixels (930 × 752; the same as questions/chat.ts): top left, top right, bottom right,
+   bottom left; and the matrix that lays a page of 360 × 760 onto them */
+const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = [[29, 104], [416, 14], [916, 557], [485, 674]] as const;
+const W = 360, H = 760;
+const sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, ax = x1 - x2, bx = x3 - x2, ay = y1 - y2, by = y3 - y2, d = ax * by - bx * ay;
+const g = (sx * by - bx * sy) / d, h = (ax * sy - sx * ay) / d;
+const laid = `matrix3d(${[(x1 - x0 + g * x1) / W, (y1 - y0 + g * y1) / W, 0, g / W, (x3 - x0 + h * x3) / H, (y3 - y0 + h * y3) / H, 0, h / H, 0, 0, 1, 0, x0, y0, 0, 1].map((n) => Number(n.toFixed(7))).join(',')})`;
 ---
 <section class="va-section va-band band--sage lk" aria-labelledby="lk-title">
   <LivingGround site={site} />
-  <div class="lk-in">
-    <h2 class="t-h1 lk-title" id="lk-title">{site.rich('library:list.ask.title').map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
-    <div class="lk-ways">
-      {site.switches.whatsapp && <Button href={whatsappHref(site)} icon="whatsapp" label={site.t('library:list.ask.whatsapp')} target="_blank" rel="noopener" />}
-      <Button kind={site.switches.whatsapp ? 'quiet' : 'primary'} href={site.routes.path('questions', site.lang)} label={site.t('library:list.ask.questions')} />
+  <div class:list={['lk-in', !chat && 'lk-in--bare']} data-enter="lk">
+    {chat && (
+      <div class="lk-thing" aria-hidden="true">
+        <picture>
+          <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
+          <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+        </picture>
+        <div class="lk-lies"><div class="lk-chat" style={`transform:${laid}`}>
+          <p class="lk-head"><i><Icon name="whatsapp" /></i><b>{site.practice.clinic.name[site.lang]}</b></p>
+          <p class="lk-one lk-one--asks" style="--i:0">{site.t('library:list.ask.chat.q')}</p>
+          <p class="lk-one" style="--i:1">{site.t('library:list.ask.chat.a')}</p>
+          <p class="lk-one lk-one--asks" style="--i:2">{site.t('library:list.ask.chat.thanks')}</p>
+          <p class="lk-foot"><span></span><i><Icon name="arrow-right" /></i></p>
+        </div></div>
+      </div>
+    )}
+    <div class="lk-words">
+      <h2 class="t-h1 lk-title" id="lk-title">{site.rich('library:list.ask.title').map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+      <div class="lk-ways">
+        {chat && <Button href={whatsappHref(site)} icon="whatsapp" label={site.t('library:list.ask.whatsapp')} target="_blank" rel="noopener" />}
+        <Button kind={chat ? 'quiet' : 'primary'} href={site.routes.path('questions', site.lang)} label={site.t('nav.questions')} />
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .lk-in { width: min(100% - 40px, var(--content)); margin-inline: auto; display: grid; justify-items: center; gap: 26px; text-align: center; }
-  .lk-title { margin: 0; }
-  .lk-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; }
-  @media (max-width: 720px) { .lk-ways { display: grid; width: min(100%, 340px); } }
+  .lk { padding-block: calc(var(--section-pad) * 0.72) calc(var(--section-pad) * 0.86); }
+  .lk-in { width: min(100% - 40px, var(--content)); margin-inline: auto; display: grid; justify-items: center; gap: 24px; }
+  .lk-words { display: grid; gap: 24px; justify-items: center; text-align: center; min-width: 0; }
+  .lk-title { margin: 0; text-wrap: balance; }
+  .lk-ways { display: flex; flex-wrap: wrap; gap: 14px 18px; justify-content: center; }
+  .lk-thing { --w: 296; position: relative; width: calc(var(--w) * 1px); pointer-events: none; filter: drop-shadow(2px 6px 6px rgb(30 43 82 / 0.26)); }
+  .lk-thing img { display: block; width: 100%; height: auto; }
+  :global([data-theme="night"]) .lk-thing :is(img, .lk-chat) { filter: brightness(0.84); }
+  /* the chat's flat page in the picture's own pixels, then the picture's size on the page */
+  .lk-lies { position: absolute; left: 0; top: 0; width: 930px; height: 752px; transform-origin: 0 0; transform: scale(calc(var(--w) / 930)); }
+  .lk-chat { position: absolute; left: 0; top: 0; width: 360px; height: 760px; transform-origin: 0 0; overflow: hidden; border-radius: 52px; color: #1E2B52; font-family: var(--font-text); }
+  .lk-chat p { margin: 0; }
+  .lk-head { height: 116px; display: flex; align-items: center; gap: 14px; padding: 26px 24px 0; background: #DCE5F5; }
+  .lk-head b { font-size: 25px; font-weight: 650; line-height: 1.1; white-space: nowrap; }
+  .lk-chat i { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; color: #fff; background: #2C4078; }
+  .lk-chat :global(.ico) { width: 28px; height: 28px; }
+  .lk-one { position: relative; width: max-content; max-width: 320px; margin: 18px 0 0 20px !important; padding: 17px 18px 19px 20px; border-radius: 28px 28px 28px 9px; font-size: 32px; font-weight: 550; line-height: 1.24; text-align: start; text-wrap: balance; background: #fff; box-shadow: inset 0 0 0 1.5px rgb(30 43 82 / 0.12), 3px 6px 8px rgb(74 58 40 / 0.14); }
+  .lk-one--asks { margin: 18px 20px 0 auto !important; border-radius: 28px 28px 9px 28px; color: #fff; background: #2C4078; box-shadow: 3px 6px 8px rgb(74 58 40 / 0.16); }
+  .lk-head + .lk-one { margin-top: 30px !important; }
+  .lk-one:lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
+  .lk-foot { position: absolute; left: 20px; right: 20px; bottom: 34px; display: flex; align-items: center; gap: 12px; }
+  .lk-foot span { flex: 1; height: 58px; border-radius: 29px; background: #fff; box-shadow: inset 0 0 0 1.5px rgb(30 43 82 / 0.14); }
+  .lk-foot i { width: 58px; height: 58px; }
+
+  @media (max-width: 720px) { .lk-ways { display: grid; width: min(100%, 340px); } .lk-words { width: 100%; } }
+  @media (min-width: 721px) {
+    .lk-in:not(.lk-in--bare) { grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: clamp(36px, 5vw, 76px); }
+    .lk-in:not(.lk-in--bare) .lk-words { justify-items: start; text-align: start; }
+    .lk-in:not(.lk-in--bare) .lk-ways { justify-content: start; }
+    .lk-thing { --w: 340; }
+  }
+  @media (min-width: 1100px) { .lk-thing { --w: 460; } }
+
+  /* the phone is laid down as the band is reached; then the chat fills, one bubble after the other */
+  .lk-in:global([data-enter].is-pre), .lk-in:global([data-enter].is-in) { opacity: 1; }
+  :global(html:not([data-motion="reduce"])) .lk-in:global(.is-pre) .lk-thing { opacity: 0; translate: 0 -30px; }
+  :global(html:not([data-motion="reduce"])) .lk-in:global(.is-in) .lk-thing { transition: opacity 260ms var(--ease-out) 100ms, translate 640ms var(--ease-out) 100ms; }
+  :global(html:not([data-motion="reduce"])) .lk-in:global(.is-pre) .lk-one { opacity: 0; transform: translateY(26px); }
+  :global(html:not([data-motion="reduce"])) .lk-in:global(.is-in) .lk-one { transition: opacity 200ms var(--ease-out) calc(700ms + var(--i) * 200ms), transform 320ms var(--ease-out) calc(700ms + var(--i) * 200ms); }
 </style>

@@ -1,0 +1,70 @@
+---
+/* LostWall — "We looked everywhere": a porcelain figure stands before a gold frame whose picture is gone; only its two hooks are
+   left, and the page's title hangs where the picture was. The wall is drawn here, the frame is a border image (its corners never
+   stretch) and the figure is a cut-out (scripts/make-lost-cutouts.mjs), so the scene fits a phone and a wide screen alike.
+   The frame swings once as the page opens, as if it had just been hung. Nothing here is a control; the title is the page's h1. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const frame = pictureSet('lost', 'gold-frame'), hook = pictureSet('lost', 'hook'), figure = pictureSet('lost', 'onlooker');
+const FIGURE = '(min-width: 1100px) 340px, (min-width: 721px) 250px, 170px';
+---
+<div class="lw">
+  <div class="lw-frame" style={`--gold: url("${fallbackSrc(frame)}"); --hook: url("${fallbackSrc(hook)}")`}>
+    <h1 class="lw-title"><span>{site.t('lost:looked')}</span> <span>{site.rich('lost:gone').map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</span></h1>
+  </div>
+  <picture class="lw-figure" aria-hidden="true">
+    <source type="image/avif" srcset={srcset(figure, 'avif')} sizes={FIGURE} />
+    <img src={fallbackSrc(figure)} srcset={srcset(figure, 'webp')} sizes={FIGURE} width={figure.w} height={figure.h} alt="" decoding="async" fetchpriority="high" />
+  </picture>
+</div>
+
+<style is:global>
+  .lw { --edge: 9px; position: relative; isolation: isolate; container-type: size; overflow: hidden; height: clamp(244px, 100svh - 430px, 330px); border-radius: 26px;
+    background:
+      radial-gradient(58% 92% at 26% 0%, rgb(255 226 192 / 0.30) 0%, rgb(255 226 192 / 0.10) 46%, rgb(255 226 192 / 0) 76%),
+      radial-gradient(90% 120% at 100% 100%, rgb(10 16 40 / 0.46) 0%, rgb(10 16 40 / 0) 60%), linear-gradient(180deg, #2B3D70 0%, #203060 56%, #18244D 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), var(--sh-card); }
+  /* the frame: gold as a border image; its shadow falls on the wall to the right and below, inside as outside */
+  .lw-frame { position: absolute; left: 12px; top: 13px; bottom: calc(var(--lap-over) + 13px); width: 57cqw; display: grid; align-items: center; justify-content: center; padding: 22px 8px 8px; border: var(--edge) solid #B98D54; border-image: var(--gold) 24 / var(--edge) stretch; transform-origin: 50% 0;
+    background: var(--hook) 25% 9px / 9px auto no-repeat, var(--hook) 75% 9px / 9px auto no-repeat;
+    box-shadow: inset 3px 5px 9px -2px rgb(6 10 26 / 0.60), inset 1px 1px 2px rgb(6 10 26 / 0.44), 2px 3px 4px rgb(6 10 26 / 0.44), 8px 16px 24px -4px rgb(6 10 26 / 0.52); }
+  .lw-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-display); font-weight: 400; line-height: 1.14; letter-spacing: -0.012em; text-align: center; color: var(--deep-ink); text-shadow: 0 1px 1px rgb(8 14 34 / 0.5); }
+  .lw-title > span { display: block; text-wrap: balance; }
+  .lw-title .w-life { color: var(--deep-life); white-space: nowrap; }
+  .lw-title :is(span, .w-life):lang(hi):not(:lang(hi-Latn)) { line-height: 1.26; }
+  /* the hooks keep clear of the first line, in all three languages */
+  @media (max-width: 720px) { .lw-title { font-size: calc(var(--fs-display) * 0.92); } }
+  .lw-figure { position: absolute; right: -8px; bottom: 0; height: 93cqh; aspect-ratio: 480 / 722; pointer-events: none; filter: drop-shadow(10px 8px 14px rgb(6 10 26 / 0.50)); }
+  .lw-figure img { display: block; width: 100%; height: 100%; }
+  [data-theme="night"] .lw { background:
+      radial-gradient(58% 92% at 26% 0%, rgb(255 214 170 / 0.20) 0%, rgb(255 214 170 / 0.07) 46%, rgb(255 214 170 / 0) 76%), linear-gradient(180deg, #202D57 0%, #172247 56%, #101936 100%); }
+  [data-theme="night"] .lw-figure img { filter: brightness(0.9); }
+
+  /* hung a moment ago: one swing about the nail, dying away; and the figure comes to look */
+  .lw-frame { animation: lw-swing 1900ms cubic-bezier(0.37, 0, 0.4, 1) 120ms backwards; }
+  .lw-figure { animation: lw-come 900ms cubic-bezier(0.22, 0.8, 0.24, 1) backwards; }
+  @keyframes lw-swing { 0% { transform: rotate(-2.4deg); } 30% { transform: rotate(1.3deg); } 56% { transform: rotate(-0.65deg); } 79% { transform: rotate(0.25deg); } 100% { transform: none; } }
+  @keyframes lw-come { 0% { transform: translateX(26px); } 100% { transform: none; } }
+  html[data-motion="reduce"] :is(.lw-frame, .lw-figure) { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .lw-frame, .lw-figure { animation: none; } }
+
+  @media (min-width: 721px) {
+    .lw { --edge: 12px; height: clamp(360px, 100svh - 400px, 520px); border-radius: 34px; }
+    .lw-frame { left: 5cqw; top: 6.5cqh; bottom: calc(var(--lap-over) + 5cqh); width: 56cqw; padding: 34px 3cqw 14px; background-size: 15px auto; background-position: 24% 15px, 76% 15px; }
+    .lw-title { font-size: 5.4cqw; }
+    .lw-figure { right: 4cqw; height: 88cqh; }
+  }
+  @media (min-width: 1100px) {
+    .lw { --edge: 14px; height: clamp(372px, 100svh - 410px, 620px); }
+    .lw-frame { left: 10cqw; top: 8cqh; bottom: calc(var(--lap-over) + 6.5cqh); width: 45cqw; padding: 40px 3cqw 14px; background-size: 18px auto; background-position: 24% 18px, 76% 18px; }
+    .lw-title { font-size: var(--fs-display); }
+    /* its arm ends behind the third tile, never in the gap beside it */
+    .lw-figure { right: calc(2.6cqw + (94.8cqw - 40px) / 6); translate: 50% 0; height: 90cqh; }
+  }
+  @supports (corner-shape: squircle) { .lw { corner-shape: squircle; border-radius: 48px; } @media (min-width: 721px) { .lw { border-radius: 64px; } } }
+</style>

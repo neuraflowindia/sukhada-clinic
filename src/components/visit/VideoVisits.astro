@@ -2,26 +2,26 @@
 /* Visit us, section 5: when a video visit may be enough (chunk 11 plan §4.5; reworked 22 Dec 2026): the page's one deep band, an
    evening at home. The answer comes first: two panes, what a video visit is enough for on a lit one, what the doctor has to see
    at the clinic on a dark one. Then the call itself, how it works in one sentence, what must never wait for it, and the button.
-   The phone is drawn here, standing upright: a porcelain case with a brass edge, and on its screen a call with the doctor: her
-   desk with the nameplate (scripts/make-call-desk.mjs; the name is real text), the patient's own reports in the small picture,
-   three round keys (no red: that is kept for danger). A pool of the phone's light breathes round it (6 s) and three small bars
-   move as someone speaks, both only while it is on the screen.
+   The phone is drawn here, standing upright: a porcelain case with a brass edge, and on its screen a call in full use: the
+   doctor's hands hold the patient's own report to the camera, one line ringed, the pen still on it (the gynaecologist's: a card of
+   days with one day ringed). No face is shown or invented. The paper fills the glass; above it stand the doctor's name, real text,
+   and how long the call has run; below it three round keys (no red: that is kept for danger). A pool of the phone's light breathes
+   round it (6 s), three small bars move as someone speaks, and the hands are not quite still (9 s): all only while it is on the
+   screen.
      laptops (>= 1,100 px)  the words left, the phone right, 272 to 328 px wide
      tablets                the panes, then the phone left and the rest beside it
      phones                 the panes, the phone (164 px) beside the sentence, the danger line, the button
-   On phones the nameplate carries the clinic's mark, as a name there would be too small to read.
-   Switches: drawn only while someone sees people by video. With one such doctor a line says who, and it is her or his desk.
-   "Your first pregnancy visit" shows only while the gynaecologist sees people by video. `booking` off → the button becomes what
-   bookControl says. */
+   On phones the doctor's short name stands over the paper.
+   Switches: drawn only while someone sees people by video. With one such doctor a line says who, and it is her or his call.
+   "Your first pregnancy visit" shows only while the gynaecologist sees people by video. The button books a video visit
+   (?visit=video, data-book-visit); with only one such doctor, hers or his. `booking` off → it becomes what bookControl says. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { bookControl, doctorName, telHref } from '../../lib/switches.ts';
-import type { Role } from '../../lib/types.ts';
+import { doctorName, telHref } from '../../lib/switches.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import Mark from '../ui/Mark.astro';
 import LivingGround from '../parts/LivingGround.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
-import callMeta from '../../assets/visit/call-meta.json';
+import { videoRoles, videoWay } from './video-way.ts';
 import '../../styles/danger.css';
 
 interface Props {
@@ -31,21 +31,19 @@ const { site } = Astro.props;
 const s = site.switches;
 const t = (k: string) => site.t(`visit:video.${k}`);
 const title = site.rich('visit:video.title');
-const byVideo = (['physician', 'gynaecologist'] as Role[]).filter((r) => s[`videoFor.${r}`]);
+const byVideo = videoRoles(site);
 const only = s.bothDoctors && byVideo.length === 1 ? site.t('visit:video.only', { doctor: doctorName(site, byVideo[0]!) }) : null;
 const panes = [
   { id: 'lit', name: t('byVideo'), items: [t('followUp'), t('reports'), t('after')] },
   { id: 'dark', name: t('atClinic'), items: [t('examine'), ...(byVideo.includes('gynaecologist') ? [t('pregnancy')] : [])] },
 ];
-const book = bookControl(site);
-const icon = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+const book = videoWay(site);
+const icon = { book: 'video', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 
-/* the call on the screen: the desk of the first doctor who sees people by video */
+/* the call on the screen: the first doctor who sees people by video */
 const role = byVideo[0] ?? 'physician';
-const desk = pictureSet('visit', `call-${role}`), face = callMeta[role].face;
-const papers = pictureSet('bring', 'bring-reports');
-const name = doctorName(site, role, 'full');
-const sizes = '(max-width: 720px) 164px, 320px';
+const call = pictureSet('visit', `call-${role}-hands`);
+const sizes = '(max-width: 720px) 210px, 420px';
 
 /* the sentence about danger, its two numbers as call links: "{emergency}" and "{ambulance}" stand where each language puts them */
 const e = site.practice.emergency;
@@ -68,15 +66,11 @@ const danger = site.t('visit:video.danger', { emergency: '{emergency}', ambulanc
       <span class="vv-pool"></span>
       <div class={`vv-phone vv-phone--${role}`}>
         <div class="vv-screen">
-          <div class="vv-scene">
-            <picture>
-              <source type="image/avif" srcset={srcset(desk, 'avif')} sizes={sizes} />
-              <img src={fallbackSrc(desk)} srcset={srcset(desk, 'webp')} sizes={sizes} width={desk.w} height={desk.h} alt="" loading="lazy" decoding="async" />
-            </picture>
-            <span class="vv-plate" style={`left:${face.x}%;top:${face.y}%;width:${face.w}%;height:${face.h}%;--len:${Math.max(name.length, 13)}`}><b>{name}</b><Mark size={26} /></span>
-          </div>
-          <span class="vv-time"><span class="vv-voice"><i></i><i></i><i></i></span>4:12</span>
-          <span class="vv-self"><img src={fallbackSrc(papers)} width={papers.w} height={papers.h} alt="" loading="lazy" decoding="async" /></span>
+          <picture class="vv-scene">
+            <source type="image/avif" srcset={srcset(call, 'avif')} sizes={sizes} />
+            <img src={fallbackSrc(call)} srcset={srcset(call, 'webp')} sizes={sizes} width={call.w} height={call.h} alt="" loading="lazy" decoding="async" />
+          </picture>
+          <span class="vv-time"><span class="vv-voice"><i></i><i></i><i></i></span><b class="vv-full">{doctorName(site, role, 'full')}</b><b class="vv-short">{doctorName(site, role)}</b><span>4:12</span></span>
           <span class="vv-keys">
             <span class="vv-key"><Icon name="video" /></span>
             <span class="vv-key vv-key--end"><Icon name="phone" /></span>
@@ -89,7 +83,7 @@ const danger = site.t('visit:video.danger', { emergency: '{emergency}', ambulanc
     <p class="pc-danger vv-danger"><Icon name="alert" /><span>{danger.map((x) => ('text' in x ? x.text : <><a class="pc-call vv-tel" href={telHref(site, x.n)}>{x.n}</a>{x.end}</>))}</span></p>
     {book && (
       <div class="vv-act">
-        <Button href={book.href} label={book.label} icon={icon[book.kind]} data-book={book.kind === 'book' ? '' : undefined} target={book.kind === 'whatsapp' ? '_blank' : undefined} rel={book.kind === 'whatsapp' ? 'noopener' : undefined} />
+        <Button href={book.href} label={book.label} icon={icon[book.kind]} data-book={book.kind === 'book' ? book.doctor ?? '' : undefined} data-book-visit={book.kind === 'book' ? 'video' : undefined} target={book.kind === 'whatsapp' ? '_blank' : undefined} rel={book.kind === 'whatsapp' ? 'noopener' : undefined} />
       </div>
     )}
   </div>
@@ -111,17 +105,22 @@ const danger = site.t('visit:video.danger', { emergency: '{emergency}', ambulanc
     background: linear-gradient(118deg, #FFFDF8 0%, #EFE6D6 46%, #DCCFB9 100%);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), 0 0 0 1px #B9975A, -1px 1px 0 1px #D9C7A2, -2px 1.5px 0 1px #C5AF85, -3px 2px 0 1px #A98F62, calc(var(--w) * -0.03) calc(var(--w) * 0.09) calc(var(--w) * 0.12) rgb(4 8 24 / 0.5), calc(var(--w) * -0.05) calc(var(--w) * 0.2) calc(var(--w) * 0.3) rgb(4 8 24 / 0.42); }
   .vv-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--w) * 0.138); background: #CFC4B8; box-shadow: 0 0 0 calc(var(--w) * 0.011) #1A2138; }
-  /* the picture covers the glass and hangs over a little at the sides */
-  .vv-scene { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 760 / 1566; translate: -50% 0; }
-  .vv-scene img { display: block; width: 100%; height: 100%; }
+  /* the picture is wider than the glass, so that the paper reaches from side to side: --zoom of the glass's width, its point --x --y
+     (in shares of the picture) lying in the middle of the glass, a little above its centre */
+  .vv-phone--physician { --zoom: 1.27; --x: 0.5; --y: 0.475; }
+  .vv-phone--gynaecologist { --zoom: 1.27; --x: 0.5; --y: 0.485; }
+  .vv-scene { --pw: calc(var(--w) * 0.932 * var(--zoom)); position: absolute; left: 50%; top: 48%; width: var(--pw); max-width: none; height: calc(var(--pw) * 2); margin: calc(var(--pw) * -2 * var(--y)) 0 0 calc(var(--pw) * -1 * var(--x)); }
+  .vv-scene img { display: block; width: 100%; max-width: none; height: 100%; }
   :global([data-theme="night"]) .vv-scene img { filter: brightness(0.86); }
-  .vv-plate { position: absolute; display: grid; place-items: center; }
-  .vv-plate b { display: none; font-family: var(--font-display); font-weight: 600; font-size: min(calc(var(--w) * 0.066), calc(var(--w) * 1.02 / var(--len))); line-height: 1; white-space: nowrap; color: #24386E; text-shadow: 0 1px 0 rgb(255 255 255 / 0.8); }
-  .vv-plate b:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
-  .vv-plate :global(.va-mark) { display: block; width: calc(var(--w) * 0.115); height: auto; }
-  .vv-plate :global(.va-mark-heart) { stroke: #24386E; }
+  /* a hand that holds a sheet up is never quite still */
+  .vv-stage:global(.is-live) .vv-scene img { animation: vv-hold 9s var(--ease-inout) infinite alternate; }
+  @keyframes vv-hold { 0% { transform: none; } 34% { transform: translate3d(0.5%, -0.3%, 0) rotate(0.35deg); } 68% { transform: translate3d(-0.3%, 0.25%, 0) rotate(-0.2deg); } 100% { transform: translate3d(0.35%, 0.1%, 0) rotate(0.2deg); } }
 
-  .vv-time { position: absolute; left: 50%; top: calc(var(--w) * 0.066); translate: -50% 0; display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 4px 10px; border-radius: 99px; font-size: 0.9375rem; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums lining-nums; color: #FFFFFF; background: rgb(26 33 56 / 0.72); }
+  .vv-time { position: absolute; left: 50%; top: calc(var(--w) * 0.066); translate: -50% 0; display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 4px 10px; border-radius: 99px; font-size: 0.9375rem; font-weight: 650; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; color: #FFFFFF; background: rgb(26 33 56 / 0.78); }
+  .vv-time b { font-weight: 650; }
+  .vv-time > :last-child { font-weight: 500; }
+  .vv-time:lang(hi):not(:lang(hi-Latn)) :is(b, span) { line-height: 1.5; }
+  .vv-full { display: none; }
   .vv-voice { display: inline-flex; align-items: center; gap: 2px; height: 12px; }
   .vv-voice i { width: 2.5px; height: 100%; border-radius: 2px; background: #BFD0F7; transform: scaleY(0.45); }
   .vv-voice i:nth-child(2) { transform: scaleY(0.9); }
@@ -129,10 +128,6 @@ const danger = site.t('visit:video.danger', { emergency: '{emergency}', ambulanc
   .vv-stage:global(.is-live) .vv-voice i:nth-child(2) { animation-duration: 0.8s; animation-delay: -0.5s; }
   .vv-stage:global(.is-live) .vv-voice i:nth-child(3) { animation-duration: 1.35s; animation-delay: -0.9s; }
   @keyframes vv-voice { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
-  /* the small picture: what the patient's own phone sees, the reports on a table in lamplight */
-  .vv-self { position: absolute; right: calc(var(--w) * 0.05); top: calc(var(--w) * 0.27); display: grid; place-items: center; width: calc(var(--w) * 0.27); aspect-ratio: 0.78; overflow: hidden; border-radius: calc(var(--w) * 0.055);
-    background: radial-gradient(90% 70% at 30% 10%, #F6DDB4, transparent 75%), linear-gradient(180deg, #D3AD7C, #A67C51); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.92), 0 4px 12px rgb(26 33 56 / 0.32); }
-  .vv-self img { width: 116%; height: auto; rotate: -9deg; filter: drop-shadow(0 2px 3px rgb(60 34 14 / 0.4)); }
   .vv-keys { position: absolute; inset: auto 0 0; display: flex; justify-content: center; align-items: center; gap: calc(var(--w) * 0.075); padding: calc(var(--w) * 0.14) 0 calc(var(--w) * 0.075); background: linear-gradient(180deg, transparent, rgb(26 33 56 / 0.5) 60%, rgb(26 33 56 / 0.62)); }
   .vv-key { display: grid; place-items: center; width: calc(var(--w) * 0.175); aspect-ratio: 1; border-radius: 50%; color: #FFFFFF; background: linear-gradient(180deg, rgb(255 255 255 / 0.36), rgb(255 255 255 / 0.2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4); }
   .vv-key :global(.ico), .vv-key svg { width: 52%; height: 52%; }
@@ -168,8 +163,8 @@ const danger = site.t('visit:video.danger', { emergency: '{emergency}', ambulanc
     .vv-panes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .vv-pane { padding: 26px 28px 30px; border-radius: 26px; }
     .vv-pane ul { margin-top: 16px; gap: 12px; }
-    .vv-plate b { display: block; }
-    .vv-plate :global(.va-mark) { display: none; }
+    .vv-full { display: inline; }
+    .vv-short { display: none; }
     .vv-tel { min-height: 32px; }
   }
   @media (min-width: 1100px) {

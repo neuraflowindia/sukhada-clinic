@@ -1,17 +1,23 @@
 ---
-/* Pieces — a row of an article's titles, paragraphs and lists on the sheet (lib/articles.ts, `Piece`). A sentence between
+/* Pieces — a row of an article's titles, paragraphs, lists and scales on the sheet (lib/articles.ts, `Piece`). A sentence between
    *asterisks* is the doctor's marked line. */
 import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
 import type { Piece } from '../../lib/articles.ts';
+import BloodScale from './BloodScale.astro';
+import Linked from './Linked.astro';
 
 interface Props {
   site: SiteState;
+  /** whose article it is */
+  role: Role;
   pieces: Piece[];
 }
-const { site, pieces } = Astro.props;
+const { site, role, pieces } = Astro.props;
 ---
 {pieces.map((p) =>
   p.kind === 'title' ? <h2 class="t-h2 ls-title" id={p.id}>{site.t(p.key)}</h2>
-  : p.kind === 'text' ? <p>{site.rich(p.key).map((x) => (x.key ? <mark>{x.text}</mark> : x.text))}</p>
-  : <ul role="list">{p.keys.map((key) => <li>{site.rich(key).map((x) => (x.key ? <mark>{x.text}</mark> : x.text))}</li>)}</ul>,
+  : p.kind === 'text' ? <p>{site.rich(p.key).map((x) => (x.key ? <mark>{x.text}</mark> : <Linked site={site} text={x.text} />))}</p>
+  : p.kind === 'scale' ? <BloodScale site={site} role={role} w={p.key} />
+  : <ul role="list">{p.keys.map((key) => <li>{site.rich(key).map((x) => (x.key ? <mark>{x.text}</mark> : <Linked site={site} text={x.text} />))}</li>)}</ul>,
 )}

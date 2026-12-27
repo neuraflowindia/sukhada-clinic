@@ -1,0 +1,103 @@
+---
+/* WeekStrip — one doctor's week as a small flat chart: a column for each of the next seven days, a row for each sitting, a bar where
+   the doctor is there; days in a row share one bar. It answers "which days?" at a glance, where a sentence of weekdays had to be
+   read. Nothing in it is raised or shaded, so that no bar looks like a button (the buttons stand below). Today stands first in its
+   own ring; the sitting that is on now is green and says so; one that has ended is an empty outline.
+   Holidays and leave are left out, as in the clinic's calendar (the same rules, lib/clock.ts). The minute clock keeps it true.
+   With a pointer, a press on a day opens this doctor's booking on that day.
+   Props: site, role. Colours: the doctor's own (navy, rose). `openNow` off → no day is today; booking off → the days are no links. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookControl } from '../../lib/switches.ts';
+import { renderStrip, type StripInput } from './week-strip.ts';
+import { weekLine } from './week-line.ts';
+
+interface Props {
+  site: SiteState;
+  role: Role;
+  class?: string;
+}
+const { site, role, class: cls } = Astro.props;
+const book = bookControl(site, role);
+const own = { today: site.t('status.today'), now: site.t('status.now'), book: book?.kind === 'book' ? book.href : null };
+const input: StripInput = { lang: site.lang, doctor: site.clockPayload.input.doctors.find((d) => d.role === role)!, holidays: site.clockPayload.input.holidays, live: site.clockPayload.input.live, ...own };
+---
+<p class="va-sr">{weekLine(site, role).join('; ')}</p>
+<div class:list={['ws', `ws--${role}`, cls]} data-ws={role} data-ws-own={JSON.stringify(own)} aria-hidden="true" set:html={renderStrip(input, site.now)} />
+
+<script>
+  import { onMinute } from '../../scripts/clock-hook.ts';
+  import { fromIndiaLocal } from '../../lib/clock.ts';
+  import type { ClockPayload } from '../../lib/clock-client.ts';
+  import { renderStrip, stripKey, type StripInput } from './week-strip.ts';
+
+  const source = document.querySelector<HTMLScriptElement>('script[data-clock-input]');
+  const strips = [...document.querySelectorAll<HTMLElement>('[data-ws]')];
+  if (source?.textContent && strips.length) {
+    const { input, fixedAt } = JSON.parse(source.textContent) as ClockPayload;
+    const drawn = new Map<HTMLElement, string>();
+    onMinute((now) => {
+      const at = fixedAt ? fromIndiaLocal(fixedAt) : now;
+      for (const el of strips) {
+        const doctor = input.doctors.find((d) => d.role === el.dataset.ws);
+        if (!doctor) continue;
+        const own: StripInput = { lang: input.lang, doctor, holidays: input.holidays, live: input.live, ...(JSON.parse(el.dataset.wsOwn!) as Pick<StripInput, 'today' | 'now' | 'book'>) };
+        const key = stripKey(own, at);
+        if (drawn.get(el) !== key) { el.innerHTML = renderStrip(own, at); drawn.set(el, key); }
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  .ws { --bar: #4A62A6; --bar-lit: #1F7A56; --bar-rim: #4A62A6; --on-lit: #FFFFFF; --track: #EFEAE1; --ws-ink: #1F2F5E; --ws-ring: #1F2F5E;
+    --first: calc(3.3em + 7px); --day: minmax(0, 43px); --part: 7px; --side: 3px; --name-h: 24px; --bar-h: 22px; --row: 7px; --end: 6px;
+    display: grid; grid-template-columns: minmax(8.4em, max-content) var(--first) repeat(6, var(--day)); column-gap: 0; justify-content: center; padding: 10px 14px 12px 18px; border-radius: var(--r-lg);
+    background: var(--paper); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--divider), var(--sh-contact), 2px 12px 24px -14px rgb(30 43 82 / 0.30);
+    font-size: var(--fs-label); font-variant-numeric: tabular-nums lining-nums; }
+  @supports (corner-shape: squircle) { .ws { corner-shape: squircle; border-radius: 36px; } }
+  .ws:not(:has(.is-today)) { --first: var(--day); }
+  .ws--gynaecologist { --bar: #A9506A; --bar-rim: #A9506A; --ws-ink: #722A3D; --ws-ring: #8A3349; }
+  .ws-hours { display: grid; grid-auto-rows: var(--bar-h); row-gap: var(--row); padding-top: calc(var(--name-h) + 4px + var(--row)); padding-right: 12px; align-content: start; }
+  .ws-hours b { display: grid; align-items: center; justify-items: end; font-weight: 650; line-height: 1; white-space: nowrap; color: var(--ws-ink); }
+  .ws-day { position: relative; display: grid; grid-template-rows: var(--name-h); grid-auto-rows: var(--bar-h); row-gap: var(--row); padding: 4px var(--side) 6px; border-radius: 13px; color: var(--ink-soft); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .ws-name { display: grid; place-items: center; font-weight: 600; line-height: 1; white-space: nowrap; }
+  .ws-short { display: none; }
+  .ws-day.is-today { margin-right: var(--part); box-shadow: 0 0 0 2px var(--ws-ring); color: var(--ws-ink); }   /* its ring keeps clear of tomorrow's name */
+  .ws-day.is-today .ws-name { font-weight: 700; }
+  /* one square of the chart: a pale track, and over it the bar; neighbours of one bar meet at the days' edges */
+  .ws-lid { position: relative; display: grid; place-items: center; font-style: normal; border-radius: var(--end); background: var(--track); }
+  .ws-lid.is-on { background: var(--bar); }
+  .ws-lid.to-prev { margin-left: calc(-1 * var(--side)); border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .ws-lid.to-next { margin-right: calc(-1 * var(--side)); border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .ws-lid.is-now { background: var(--bar-lit); color: var(--on-lit); }
+  .ws-lid b { font-size: 0.86em; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .ws-lid.is-over { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bar-rim) 46%, transparent); }
+  /* a day under the pointer */
+  @media (hover: hover) and (min-width: 1100px) {
+    a.ws-day { cursor: pointer; }
+    a.ws-day:hover { background: color-mix(in oklab, var(--ws-ink) 12%, transparent); }
+  }
+  @media not all and (hover: hover) and (min-width: 1100px) { a.ws-day { pointer-events: none; } }
+
+  .ws:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label); }
+  .ws:lang(hi):not(:lang(hi-Latn)) :is(.ws-name, .ws-hours b, .ws-lid b) { line-height: 1.35; }
+
+  /* a narrow laptop: two letters a day; larger text: the days' names a step smaller than the hours, so that no two of them touch */
+  @media (max-width: 1199px) { .ws-long { display: none; } .ws-short { display: inline; } }
+  html[data-text-size="large"] .ws-day:not(.is-today) .ws-name { font-size: 0.9em; }
+
+  @media (max-width: 1099px) {
+    .ws { --first: calc(3.1em + 5px); --part: 5px; --side: 2.5px; --day: minmax(0, 29px); --name-h: 20px; --bar-h: 19px; --row: 5px; --end: 5px; width: 100%; max-width: 420px; padding: 6px 9px 7px 10px; grid-template-columns: minmax(max-content, 1fr) var(--first) repeat(6, var(--day)); font-size: 16px; }
+    .ws-day.is-today .ws-name { font-size: 15.5px; }
+    .ws-short { font-size: 14.5px; }
+    .ws-hours { padding: calc(var(--name-h) + 2px + var(--row)) 7px 0 0; }
+    .ws-day { padding-block: 2px 4px; }
+  }
+  @media (max-width: 379px) { .ws { --day: minmax(0, 26px); font-size: 15px; padding-inline: 6px 7px; } .ws-hours { padding-right: 7px; } .ws-day.is-today .ws-name { font-size: 14.5px; } .ws-short { font-size: 14px; } }
+  @media (max-width: 345px) { .ws-hours b { font-size: 13.5px; } .ws-short { font-size: 12px; letter-spacing: -0.02em; } }
+
+  [data-theme="night"] .ws { --bar: #9DB2E6; --bar-lit: #6CCBA3; --bar-rim: #B9CAF3; --on-lit: #0C1322; --track: rgb(0 0 0 / 0.24); --ws-ink: #D3DEF8; --ws-ring: #B9CAF3;
+    background: var(--raised); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--divider), var(--sh-contact), 2px 12px 24px -14px rgb(0 0 0 / 0.6); }
+  [data-theme="night"] .ws--gynaecologist { --bar: #E3A3B3; --bar-rim: #F3BCC8; --ws-ink: #F9D9E0; --ws-ring: #F3BCC8; }
+</style>

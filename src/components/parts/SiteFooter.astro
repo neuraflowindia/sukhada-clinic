@@ -10,7 +10,7 @@
    Four short columns on laptops, two on phones:
      Visit us         the address in two lines; Directions, phone, WhatsApp, email
      Care             Internal medicine and diabetes, Women's health, Pregnancy care, Diabetes care, Check-ups
-     The practice     Our doctors · each doctor · Visit us and fees · Questions · Health library · In an emergency
+     The clinic       Our doctors · each doctor · Address and fees · Questions · Health library · In an emergency
      Get in touch     Book a visit · My booking · Our reviews on Google
    (the language switch sits in the bottom row, beside the legal links, so it fits the two phone columns)
    Small print: each doctor's registration; the scan-law line with the PC&PNDT registration (only while scans are
@@ -61,6 +61,8 @@ const practice: Array<{ href: string; label: string }> = [
   { href: p('emergency'), label: t('nav.emergencyPage') },
 ];
 const book = bookControl(site);
+/* the area's name ("Gomti Nagar") never breaks over two lines */
+const street = c.address.line1[lang].replace(c.address.area[lang], c.address.area[lang].replaceAll(' ', '\u00A0'));
 const doctors = site.practice.doctors.filter((d) => roles.includes(d.role));
 const em = site.practice.emergency;
 const scanLaw = s.ultrasound && s['show.gynaecologist'];
@@ -103,7 +105,7 @@ const sos: Array<{ text: string; tel?: string }> = [];
       <section class="sf-foot-col" aria-labelledby="sf-foot-c1">
         <h3 class="sf-foot-h" id="sf-foot-c1">{t('nav.visitUs')}</h3>
         <address class="sf-foot-addr">
-          <span>{c.address.line1[lang]}</span>
+          <span>{street}</span>
           <span>{c.address.city[lang]} {c.address.postcode}</span>
         </address>
         <ul class="sf-foot-links sf-foot-contact" role="list">
@@ -188,12 +190,12 @@ const sos: Array<{ text: string; tel?: string }> = [];
   .sf-foot-h { margin: 0 0 14px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.22; font-variation-settings: 'opsz' 24; color: var(--ink); }
   .sf-foot-addr { display: grid; gap: 2px; font-style: normal; color: var(--ink); font-size: var(--fs-body); line-height: 1.5; max-width: 34ch; margin-bottom: 10px; }
   .sf-foot-links { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-  .sf-foot-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink-soft); font-size: var(--fs-body); font-weight: 500;
+  .sf-foot-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 5px; color: var(--ink-soft); font-size: var(--fs-body); font-weight: 500; line-height: 1.25;   /* a name on two lines reads as one link */
     text-decoration: underline 1.5px transparent; text-underline-offset: 0.22em; border-radius: 2px; transition: color var(--dur-2) var(--ease-out), text-decoration-color var(--dur-2) var(--ease-out); }
   .sf-foot-links a:hover { color: var(--deep-link); text-decoration-color: var(--deep-link); }
   .sf-foot-contact a { color: var(--deep-link); font-weight: 600; text-decoration-color: color-mix(in oklab, var(--deep-link) 45%, transparent); }
   .sf-foot-contact a svg { color: var(--deep-link); }
-  .sf-foot-mail { overflow-wrap: anywhere; }
+  .sf-foot-mail { white-space: nowrap; }   /* an address never parts inside a word; its column takes the room */
   .sf-foot-out > span { display: block; }
   .sf-foot-tail { white-space: nowrap; }
   .sf-foot-ext { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -0.125em; color: var(--ink-soft); }
@@ -220,6 +222,8 @@ const sos: Array<{ text: string; tel?: string }> = [];
 
   .sf-foot :is(.sf-foot-h, .sf-foot-name, .sf-foot-addr, .sf-foot-links a):lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head, 1.4); }
 
+  /* small laptops: every name on one line */
+  @media (min-width: 1101px) and (max-width: 1399px) { .sf-foot-cols { column-gap: 24px; } .sf-foot-links a { font-size: var(--fs-small); } }
   @media (max-width: 1100px) {
     .sf-foot-top { grid-template-columns: minmax(0, 1fr); }
     .sf-foot-sos { justify-self: stretch; }
@@ -240,6 +244,5 @@ const sos: Array<{ text: string; tel?: string }> = [];
     .sf-foot-cols > .sf-foot-col:is(:first-child, :last-child) { grid-column: 1 / -1; }
     .sf-foot-col:last-child .sf-foot-links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
     .sf-foot-col:last-child .sf-foot-links li:has(.sf-foot-out) { grid-column: 1 / -1; }
-    .sf-foot-mail { overflow-wrap: normal; white-space: nowrap; }
   }
 </style>

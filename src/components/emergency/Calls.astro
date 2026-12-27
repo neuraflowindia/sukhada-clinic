@@ -1,5 +1,6 @@
 ---
 /* Calls — the top of the emergency page: 112 and 108 as two enamel plates, a hospital nearby, and what to say on the phone.
+   On a laptop they stand in one column beside the list of signs, so that a call and a sign are both one press away; elsewhere above it.
    Each plate is one real `tel:` link over its whole face, on every device, so it can be pressed anywhere and works before any
    script, face or picture has arrived (the handset and the ambulance are drawn in the page itself). 112 is the page's one red surface; the bar's red button waits until the plates have
    left the screen (client.ts, [data-em-calls]). */
@@ -16,7 +17,7 @@ const { general, ambulance } = site.practice.emergency;
 const w = (k: string) => site.t(`emergency:head.${k}`);
 const title = site.rich('emergency:head.title');
 ---
-<div class="em-in em-head">
+<div class="em-head">
   <h1 class="em-title" id="em-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
   <div class="em-calls" data-em-calls>
     <a class="em-plate em-plate--any" href={telHref(site, general)}>
@@ -33,5 +34,5 @@ const title = site.rich('emergency:head.title');
       <Icon name="map-pin" /><span>{w('hospital')}</span><Icon name="arrow-right" class="em-map-go" />
     </a>
   </div>
-  <p class="em-note">{w('note')}</p>
+  <p class="em-note"><b>{w('say')}</b> {w('note')}</p>
 </div>

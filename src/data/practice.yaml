@@ -47,9 +47,9 @@ clinic:
   facilities:
     - id: access
       text:
-        en: "A lift and a ramp to the first floor"
-        hinglish: "Pehli manzil tak lift aur ramp"
-        hi: "पहली मंज़िल तक लिफ़्ट और रैंप"
+        en: "A ramp at the gate, and a lift to the first floor"
+        hinglish: "Gate par ramp, pehli manzil tak lift"
+        hi: "गेट पर रैंप, पहली मंज़िल तक लिफ़्ट"
     - id: parking
       text:
         en: "Parking for 12 cars in front; autos stop at the gate"
@@ -82,7 +82,7 @@ doctors:
     order: 1
     gender: male
     door: general
-    initials: "AM"
+    initials: "A"
     # the Hindi pages' monogram (the first name's first letter in Devanagari)
     initialsHi: "अ"
     name:
@@ -126,7 +126,7 @@ doctors:
     # Where he has worked, newest first; the present post has no `to`. The doctor's page shows it beside the certificates.
     experience:
       - from: 2014
-        role: { en: "Consultant physician and diabetologist", hinglish: "Consultant physician aur diabetologist", hi: "कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ" }
+        role: { en: "Consultant physician and diabetologist", hinglish: "Consultant physician aur diabetologist", hi: "मेडिसिन और शुगर (डायबिटीज़) के विशेषज्ञ" }
         place: { en: "Sukhada Clinic, Gomti Nagar", hinglish: "Sukhada Clinic, Gomti Nagar", hi: "सुखदा क्लिनिक, गोमती\u00A0नगर" }
       - from: 2012
         to: 2014
@@ -155,7 +155,7 @@ doctors:
     order: 2
     gender: female
     door: women
-    initials: "MM"
+    initials: "M"
     initialsHi: "मी"
     name:
       full: { en: "Dr. Meera Mehta", hinglish: "Dr. Meera Mehta", hi: "डॉ. मीरा मेहता" }
@@ -415,9 +415,9 @@ reviews:
   - id: pooja
     writtenIn: hi
     quote:
-      en: "My six-year-old had fever for three days. Dr. Arjun was gentle with him and told us clearly what to watch for at night."
-      hinglish: "Mere 6 saal ke bete ko teen din se bukhaar tha. Dr. Arjun usse pyaar se mile aur saaf bataya ki raat mein kis baat ka dhyaan rakhna hai."
-      hi: "मेरे छह साल के बेटे को तीन दिन से बुख़ार था। डॉ. अर्जुन उससे प्यार से मिले और साफ़ बताया कि रात में किन बातों का ध्यान रखना है।"
+      en: "Three days of fever, and I was frightened. Dr. Arjun was patient, and told me clearly what to watch for at night."
+      hinglish: "Teen din se bukhaar tha aur main ghabrayi hui thi. Dr. Arjun ne aaram se suna aur saaf bataya ki raat mein kis baat ka dhyaan rakhna hai."
+      hi: "तीन दिन से बुख़ार था और मैं घबराई हुई थी। डॉ. अर्जुन ने आराम से सुना और साफ़ बताया कि रात में किन बातों का ध्यान रखना है।"
     name: { en: "Pooja V.", hinglish: "Pooja V.", hi: "पूजा वी." }
     place: { en: "Jankipuram", hinglish: "Jankipuram", hi: "जानकीपुरम" }
     stars: 5
@@ -503,9 +503,9 @@ reviews:
   - id: shabana
     writtenIn: hinglish
     quote:
-      en: "My daughter is scared of doctors. He checked her doll first, then her. She waved at him when we left."
-      hinglish: "Meri beti doctor se bahut darti hai. Pehle uski gudiya ko check kiya, phir usko. Jaate waqt khud bye bola."
-      hi: "मेरी बेटी डॉक्टर से बहुत डरती है। पहले उसकी गुड़िया को चेक किया, फिर उसको। जाते वक़्त ख़ुद बाय बोला।"
+      en: "Three days of fever, and I was sure it was dengue. He showed me on the report why it was not, and what to watch for."
+      hinglish: "Teen din se bukhaar tha, main samjhi dengue hai. Unhone report par dikhaya ki dengue nahi hai, aur kin baaton ka dhyaan rakhna hai."
+      hi: "तीन दिन से बुख़ार था, मैं समझी डेंगू है। उन्होंने रिपोर्ट पर दिखाया कि डेंगू नहीं है, और किन बातों का ध्यान रखना है।"
     name: { en: "Shabana N.", hinglish: "Shabana N.", hi: "शबाना एन." }
     place: { en: "Khurram Nagar", hinglish: "Khurram Nagar", hi: "ख़ुर्रम नगर" }
     stars: 5

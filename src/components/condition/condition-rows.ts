@@ -10,7 +10,11 @@ export function setupRows(body: HTMLElement): void {
   const phone = window.matchMedia('(max-width: 720px)');
   const rows = [...body.querySelectorAll<HTMLElement>('[data-cnp]')];
   const tapOf = (row: HTMLElement): HTMLElement => row.querySelector<HTMLElement>('[data-cnp-tap]')!;
-  const byHash = (hash: string): HTMLElement | undefined => rows.find((r) => r.id === decodeURIComponent(hash.slice(1)));
+  /** the problem a link names, or the one that holds what it names (a tool inside it: the instruments in the first screen) */
+  const byHash = (hash: string): HTMLElement | undefined => {
+    const at = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)))?.closest<HTMLElement>('[data-cnp]');
+    return at && rows.includes(at) ? at : undefined;
+  };
   const kept = (): Kept | undefined => (history.state as { cnp?: Kept } | null)?.cnp;
   let now: HTMLElement | null = null, linked = -1000;
 

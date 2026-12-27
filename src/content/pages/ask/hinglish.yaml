@@ -10,7 +10,6 @@ box:
   example: "fees, timings, report"
   clear: "Hatayein"
   follows: "Type karte hi jawab neeche aate hain."
-  bell: "Apna sawaal likhein"
 
 groups:
   label: "Sawaal, topic ke hisaab se"
@@ -24,6 +23,12 @@ groups:
   privacy: "Aapki privacy"
   tests: "Test aur reports"
   urgent: "Emergency mein kya karein"
+
+most:
+  title: "Sabse zyada poochhe gaye"
+  timings: "Doctor kab baithte hain?"
+  getting-here: "Clinic kahan hai?"
+  for-someone-else: "Kya maa ke liye book kar sakte hain?"
 
 found:
   one: "1 jawab"

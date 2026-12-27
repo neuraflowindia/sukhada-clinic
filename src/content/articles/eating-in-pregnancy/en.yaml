@@ -1,4 +1,4 @@
-# Article "Eating in pregnancy: common advice, checked", by the gynaecologist. English; hinglish.yaml and hi.yaml carry the same keys.
+# Article "Eating in pregnancy: what is true, what is not", by the gynaecologist. English; hinglish.yaml and hi.yaml carry the same keys.
 # The baby's sex is never named, hinted at or linked with any food, not even to call the saying untrue (PCPNDT Act; website plan §2).
 # The source of every line: 0006-qa/2026-12-22-chunk-13-library/sources-meera.md. Values in braces come from the data.
 # `layout` is structure and stands in this file only.
@@ -11,11 +11,11 @@ layout:
   - { id: leave, blocks: [p1, p2, p3] }
 
 meta:
-  title: "Eating in pregnancy: common advice, checked · {gynaecologist.full}"
+  title: "Eating in pregnancy: what is true, what is not · {gynaecologist.full}"
   description: "Papaya, chai, ghee, kesar milk, fasting: what is true in pregnancy, what is not, and which tablets you need. By {gynaecologist.full}, {clinic}, {city}."
 
-title: "Eating in *pregnancy*: common advice, checked"
-card: "What is true, what is not"
+title: "Eating in *pregnancy*: what is true, what is not"
+card: "Papaya, chai, ghee, kesar"
 
 short:
   s1: "Fresh, hot, home-cooked food is right for you. Very little has to change."
@@ -96,3 +96,10 @@ now:
   n2: "Not even water stays down for a day, or you have passed no urine for eight hours."
   n3: "You have yellow eyes, or fever with vomiting or loose motions."
   n4: "Go to a hospital with a maternity ward, day or night, even if we are closed. Call {emergency} or {ambulance}; {pregnancyTransport} is the free ambulance for pregnant women."
+
+# the guidelines this article rests on: the full name of each, in the order of their addresses in data/articles.yaml; the full
+# list with pages is in the chunk's sources files
+sources:
+  s1: { name: "Dietary Guidelines for Indians", by: "ICMR, National Institute of Nutrition, 2024" }
+  s2: { name: "Anemia Mukt Bharat Abhiyaan: Operational Guidelines", by: "Health Ministry, 2026" }
+  s3: { name: "Foods to avoid in pregnancy", by: "NHS, Britain" }

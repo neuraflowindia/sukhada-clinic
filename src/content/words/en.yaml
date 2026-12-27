@@ -74,6 +74,7 @@ status:
   atClinic: "At the clinic {timings}"
   dayClosed: "Closed"
   today: "Today"
+  now: "Now"
   replyFrom: "We reply from {time}"
   replyOn: "We reply on {day} from {time}"
 
@@ -83,7 +84,7 @@ status:
 # end. In `opensOn`, {time} is the bare "9:30" and {day} is `days.short.*`; in `hereOn`, {day} is the short name too.
 # Each fits about 135 px at 15 px on a 360 px phone.
 bar:
-  open: "Open · till {time}"
+  doctorTill: "{doctor} till {time}"
   opensToday: "Opens {time}"
   opensOn: "Opens {day} {time}"
   hereTill: "here till {time}"
@@ -224,9 +225,9 @@ rating:
 
 footer:
   care: "Care"
-  practice: "The practice"
+  practice: "The clinic"
   contact: "Get in touch"
-  visitAndFees: "Visit us and fees"
+  visitAndFees: "Address and fees"
   myBooking: "My booking"
   reviewsOnGoogle: "Our reviews on Google"
   registration: "{doctor}, {council} registration {registration}"
@@ -235,14 +236,12 @@ footer:
   since: "{clinic}, {area} · since {since}"
   copyright: "© {year} {clinic}"
   # the mark the National Medical Commission asks for (guidelines of 6 October 2026, 7.2)
-  pictures: "Pictures made with AI"
+  pictures: "Illustrations made with AI"
   privacy: "Privacy"
   terms: "Terms of use"
   cancellations: "Cancellations and refunds"
 
 notFound:
   title: "We could not find this page"
-  everyday: "Or choose what brings you in"
   bookingOff: "Booking is {channels}."
   careOff: "You will find this care on the {door} page."
-  home: "Go to Home"

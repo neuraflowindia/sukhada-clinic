@@ -60,7 +60,7 @@ body:
     physician:
       fever: "Fever"
       tiredness: "Tiredness"
-      olderParent: "An older parent’s check-up"
+      olderParent: "Check-up from 60"
     gynaecologist:
       menopause: "Menopause"
       discharge: "White discharge"
@@ -80,7 +80,7 @@ doctors:
   title: "Our *doctors*"
   titleOne: "Our *doctor*"
   # chunk 05 §7.3: the fee line ({fee} = "₹700")
-  feeLine: "{fee} · free follow-up within {followUpDays} days"
+  feeLine: "{fee} · no fee for a follow-up within {followUpDays} days"
   # chunk 04, doctors: the role line under each name (owner, 15 Dec 2026)
   role:
     physician: "Consultant physician and diabetologist"
@@ -97,12 +97,17 @@ doctors:
   degree:
     physician: "MD Medicine"
     gynaecologist: "MS Obs & Gynae"
+  # the line under it, what a patient asks next of this doctor: what is tested on the spot; where the deliveries are (the
+  # hospital as in content/questions `deliveries`; that line goes with the `deliveries` switch)
+  here:
+    physician: "ECG and sugar tests here"
+    gynaecologist: "Deliveries at Saanvi Maternity Hospital"
   # chunk 06 §4.5: one sentence in each doctor’s own voice (the card adds the quotation marks)
   quote:
     physician: "I would rather explain it twice than have you go home guessing."
     gynaecologist: "Ask me anything. There are no silly questions here."
   # chunk 04, doctors: the registration seal (the one badge); its accessible name is `doctor.registration` (words)
-  seal: "UPMC Reg. {registration}"
+  seal: "UP Medical Council {registration}"
   # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
   video: "Video visit"
 
@@ -110,6 +115,8 @@ doctors:
 # `status.dayClosed` ("Closed"), `actions.bookWith` ("Book with {doctor}"), `actions.callToBook` ("Call to book").
 timings:
   title: "Timings"
+  # in the board's empty corner while visits can be booked here: its blocks open the booking
+  choose: "Choose a time to book"
   # the board's accessible name
   boardLabel: "Timings for the next seven days"
   # a day's heading after today: {day} = `days.short.*`, {date} = the day of the month ("Thu 17")
@@ -118,6 +125,8 @@ timings:
   now: "Now {time}"
   # inside a doctor's blocks on a leave day
   onLeave: "On leave"
+  # one doctor's week: a day without an evening sitting
+  noEvening: "No evening"
   # a block's accessible name ({time} = "9:30 am–1:30 pm")
   blockLabel: "{doctor}, {day}, {time}"
 
@@ -134,23 +143,20 @@ visit:
     arrive:
       title: "Arrive"
       # chunk 04, your visit
-      line: "{arriveEarlyMinutes} min early, with old reports and medicine strips"
+      line: "{arriveEarlyMinutes} min early, with old reports and your medicines"
     doctor:
       title: "With the doctor"
       # chunk 04, your visit: the line and its badge (chunk 05 §7.5: tightened)
-      line: "{visitMinutes} min · ECG and sugar tests here"
+      line: "{visitMinutes} min"
       badge: "Woman attendant present"
     plan:
       title: "Leave with a plan"
-      # chunk 04, your visit (`lineNoMessages` while all three message channels are off)
-      line: "Your plan in your language"
-      lineNoMessages: "Your plan, explained in your language"
+      line: "Medicines, diet and next date, in Hindi or English"
   checkUpsLink: "Health check-ups, with prices"
   # while fees are switched off
   checkUpsLinkNoPrices: "Health check-ups"
   # chunk 04, your visit: the strip under the steps (fees live on the doctor cards)
   pay: "UPI · card · cash"
-  video: "Video visits"
 
 reviews:
   title: "What *patients* say"
@@ -171,11 +177,11 @@ visitUs:
   # chunk 04, visit us: the icon rows (payment methods live in Your visit)
   parkingShort: "Parking for {parkingSpaces} cars · autos to the gate"
   receipts: "Receipts for insurance"
-  access: "Lift and ramp to the 1st floor"
+  access: "Ramp at the gate, lift to the 1st floor"
   # the chart map (labels on the map, its description for screen readers, the data credit)
   map:
     landmark: "Patrakarpuram crossing"
-    door: "Blue\u00A0signboard · 1st\u00A0floor"
+    door: "Blue\u00A0signboard, 1st\u00A0floor"
     alt: "Map of the lanes around {clinic}: the way from the Patrakarpuram crossing to the clinic’s gate, with the blue signboard."
     credit: "Map data © OpenStreetMap contributors"
 

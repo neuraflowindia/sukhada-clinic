@@ -1,20 +1,18 @@
 ---
-/* A doctor's page, section 4 — the doctor's own words (chunk 07 plan §5.4).
-   The one quiet, deep moment of the page: a single sentence in the doctor's own voice, set large as the section's heading,
-   and beside it a sheet from the desk pad of the first screen (the clinic's mark at its head) that says how a visit goes,
-   signed with the disc and the name, or with the name and a keepsake: a thing from the doctor's desk laid across the
-   sheet's corner (KEEPSAKE; hers is the tuberose of her vase). Words from pages/doctor (`words.title`, `words.note`); the page adds the quotation
-   marks. Invented until the doctor approves or replaces them (invented-details list).
-   Laptops: the sentence left, the sheet right, a second one turned under it. Below 1,024 px: one under the other.
-   Motion: as the section is reached the sheet settles onto the ground (24 px, 2.4° → level, 620 ms) and a second sheet under
-   it slides into its place (120 ms later); the keepsake is laid down last (16 px, 480 ms, 200 ms after the sheet).
-   Words are never faded. */
+/* Dr. Arjun's page, section 3 — his own words on the blue band, and what they mean in the hand (chunk 07 plan §5.4; the last
+   round of 27 December 2026 brought it straight after what he treats, and made the sheet a third larger). One sentence in his
+   own voice stands large as the section's heading (the page adds the quotation marks), two more and his name under it; beside
+   them the thing itself: the sheet a patient takes home (PlanSheet.astro), as large as life.
+   Words from pages/doctor (`words`, `plan`). Invented until the doctor approves or replaces them (the list of invented details).
+   Laptops: the words left, the sheet right, the whole of it on one screen. Below 1,024 px: one under the other; on phones the
+   sheet takes the screen's width.
+   Motion: as the section is reached the sheet settles onto the ground (24 px and 1.6°, 620 ms), then the ring closes round the
+   date. Words are never faded.
+   Dr. Meera's page has her desk with the question cards in this place (AskDesk.astro). */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import Mark from '../ui/Mark.astro';
-import PortraitFrame from '../art/PortraitFrame.astro';
 import LivingGround from '../parts/LivingGround.astro';
-import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import PlanSheet from './PlanSheet.astro';
 
 interface Props {
   site: SiteState;
@@ -23,88 +21,45 @@ interface Props {
 }
 const { site, role, w } = Astro.props;
 const d = site.practice.doctors.find((x) => x.role === role)!;
-const title = site.rich(`${w}.words.title`);
-/** a thing from the doctor's desk that lies on the sheet, in place of the initials disc (a key of the plate registry) */
-const KEEPSAKE: Partial<Record<Role, string>> = { gynaecologist: 'tuberose' };
-const keepsake = KEEPSAKE[role] ? pictureSet('plates', KEEPSAKE[role]) : null;
 ---
 <section class="va-section va-band band--deep dw" aria-labelledby="dw-title">
   <LivingGround site={site} />
   <figure class="dw-in">
-    <div class="dw-say">
-      <h2 class="dw-title" id="dw-title">“{title.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}”</h2>
-    </div>
-    <div class="dw-sheets" data-enter="dw">
-      <span class="dw-under" aria-hidden="true"></span>
-      <div class="dw-note">
-        <span class="dw-head" aria-hidden="true"><Mark size={30} /></span>
-        <p class="dw-text">{site.t(`${w}.words.note`)}</p>
-        <figcaption class:list={['dw-sign', keepsake && 'dw-sign--plain']}>
-          {!keepsake && <PortraitFrame site={site} role={role} variant="disc" glint={false} class="dw-disc" />}
-          <span><b>{d.name.full[site.lang]}</b><span>{site.t(`home:doctors.role.${role}`)}</span></span>
-        </figcaption>
-      </div>
-      {keepsake && (
-        <picture class="dw-keep" aria-hidden="true">
-          <source type="image/avif" srcset={srcset(keepsake, 'avif')} sizes="(max-width: 720px) 120px, 240px" />
-          <img src={fallbackSrc(keepsake)} srcset={srcset(keepsake, 'webp')} sizes="(max-width: 720px) 120px, 240px" width={keepsake.w} height={keepsake.h} alt="" loading="lazy" decoding="async" />
-        </picture>
-      )}
-    </div>
+    <blockquote class="dw-say">
+      <h2 class="dw-title" id="dw-title">“{site.rich(`${w}.words.title`).map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}”</h2>
+      <p class="dw-text">{site.t(`${w}.words.note`)}</p>
+    </blockquote>
+    <figcaption class="dw-sign"><b>{d.name.full[site.lang]}</b></figcaption>
+    <div class="dw-sheet" data-enter="dw"><PlanSheet site={site} role={role} w={w} /></div>
   </figure>
 </section>
 
 <style>
   .dw { --side: 20px; overflow-x: clip; }
   @media (min-width: 721px) { .dw { --side: 48px; } }
-  .dw-in { position: relative; margin: 0 auto; width: min(100% - 2 * var(--side), var(--content)); display: grid; gap: 34px; }
-  .dw-say { display: grid; justify-items: start; align-content: start; gap: 16px; }
+  .dw-in { position: relative; margin: 0 auto; width: min(100% - 2 * var(--side), var(--content)); display: grid; gap: 26px; }
+  .dw-say { margin: 0; display: grid; justify-items: start; align-content: start; gap: 18px; }
   .dw-title { font-variation-settings: 'opsz' 60; margin: 0; max-width: 17em; font-family: var(--font-display); font-weight: var(--wght-display); font-size: calc(var(--fs-display) * 1.06); line-height: 1.18; letter-spacing: var(--tracking-display); text-wrap: balance; }
   .dw-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; letter-spacing: 0; font-size: var(--fs-display); }
-
-  /* the sheets: paper from his desk pad, on the deep ground in both themes */
-  .dw-sheets { position: relative; }
-  .dw-note, .dw-under { border-radius: 10px; background: linear-gradient(168deg, #FFFDF8 0%, #FBF5EA 58%, #F3EADB 100%); }
-  .dw-under { position: absolute; inset: 0; transform: rotate(-2.2deg) translate(-4px, 6px); filter: brightness(0.86); box-shadow: 0 18px 34px -18px rgb(0 0 0 / 0.6); }
-  .dw-note { --ink: #17213C; --ink-soft: #3C4763; --vein: #26376A; --vein-mid: #3A4F8C;
-    position: relative; padding: 20px 22px 22px; display: grid; gap: 14px; color: var(--ink);
-    box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgb(0 0 0 / 0.35), 3px 14px 18px -10px rgb(0 0 0 / 0.5), 10px 40px 60px -28px rgb(0 0 0 / 0.65); }
-  .dw-head { display: flex; justify-content: center; padding-bottom: 12px; border-bottom: 1px solid rgb(38 55 106 / 0.18); }
-  .dw-head :global(.va-mark-heart) { stroke: #26376A; }
-  .dw-text { margin: 0; font-size: var(--fs-body); line-height: 1.56; text-wrap: pretty; }
+  .dw-text { margin: 0; max-width: 33em; font-size: var(--fs-body); line-height: 1.52; color: var(--ink-soft); text-wrap: pretty; }
   .dw-text:lang(hi):not(:lang(hi-Latn)) { line-height: 1.75; }
-  .dw-sign { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding-top: 2px; }
-  .dw-sign :global(.dw-disc) { width: 48px; }
-  .dw-sign > span:last-child { display: grid; gap: 1px; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-soft); }
   .dw-sign b { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; color: var(--ink); }
-  :global([data-theme="night"]) .dw-note, :global([data-theme="night"]) .dw-under { background: linear-gradient(168deg, #EFE3CD 0%, #E4D4B8 58%, #D3BF9E 100%); }
-
-  :global([data-theme="night"]) .dw-sign :global(.dw-disc) { --ink: #E9EEFA; }
-
-  @media (min-width: 721px) and (max-width: 1023px) { .dw-note { padding: 30px 36px 32px; gap: 18px; } }
+  .dw-sheet { position: relative; margin-inline: -8px; transform: rotate(0.7deg); }
+  @media (min-width: 721px) { .dw-in { gap: 40px; } .dw-sheet { justify-self: center; margin-inline: 0; transform: rotate(1.1deg); } }
   @media (min-width: 1024px) {
-    .dw-in { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(48px, 6vw, 104px); align-items: center; }
-      .dw-title { font-size: calc(var(--fs-display) * 1.16); line-height: 1.16; }
-    .dw-title:lang(hi):not(:lang(hi-Latn)) { font-size: calc(var(--fs-display) * 1.04); }
-    .dw-note { padding: 30px 40px 32px; gap: 20px; }
-    .dw-head { padding-bottom: 16px; }
-    .dw-sign :global(.dw-disc) { width: 60px; }
+    .dw { padding-block: calc(var(--section-pad) * 0.86) calc(var(--section-pad) * 0.94); }
+    .dw-in { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(44px, 4.6vw, 96px); row-gap: 24px; }
+    .dw-say { grid-area: 2 / 1; gap: 24px; } .dw-sign { grid-area: 3 / 1; } .dw-sheet { grid-area: 1 / 2 / -1 / 3; align-self: center; width: 640px; }
+    .dw-sheet > :global(.ps) { width: 100%; }
+    .dw-title { line-height: 1.14; }
   }
+  @media (min-width: 1024px) and (max-width: 1189px) { .dw-sheet { width: 560px; } }
+  @media (min-width: 1600px) { .dw-sheet { width: 740px; } .dw-title { font-size: calc(var(--fs-display) * 1.12); } }
 
-  /* the keepsake: across the sheet's lower right corner, beside the signature, never over a word */
-  .dw-sign--plain { grid-template-columns: minmax(0, 1fr); padding-right: 140px; }
-  .dw-keep { position: absolute; right: 18px; bottom: -62px; width: 120px; pointer-events: none; transform: rotate(56deg); filter: drop-shadow(1px 3px 2px rgb(40 26 14 / 0.34)) drop-shadow(5px 9px 9px rgb(40 26 14 / 0.26)); }
-  .dw-keep img { display: block; width: 100%; height: auto; filter: var(--plate-filter-alone); }
-  @media (min-width: 721px) { .dw-sign--plain { padding-right: 186px; } .dw-keep { width: 190px; right: 23px; bottom: -101px; } }
-  @media (min-width: 1024px) { .dw-sign--plain:lang(hi):not(:lang(hi-Latn)) { padding-right: 240px; } }
-  @media (min-width: 1600px) { .dw-sign--plain { padding-right: 280px; } .dw-keep { width: 240px; right: 31px; bottom: -128px; } }
-
-  /* the sheet settles */
-  .dw-sheets:global([data-enter].is-pre), .dw-sheets:global([data-enter].is-in) { opacity: 1; }
-  :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-pre) .dw-note { transform: translate3d(0, 24px, 0) rotate(2.4deg); }
-  :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-in) .dw-note { transition: transform 620ms var(--ease-out); }
-  :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-pre) .dw-under { transform: rotate(0.6deg) translate(6px, 24px); }
-  :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-in) .dw-under { transition: transform 760ms var(--ease-out) 120ms; }
-  :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-pre) .dw-keep { opacity: 0; transform: translate3d(0, -16px, 0) rotate(56deg); }
-  :global(html:not([data-motion="reduce"])) .dw-sheets:global(.is-in) .dw-keep { transition: opacity 200ms var(--ease-out) 200ms, transform 480ms var(--ease-out) 200ms; }
+  /* the sheet settles; then the ring closes round the date */
+  .dw-sheet:global([data-enter].is-pre), .dw-sheet:global([data-enter].is-in) { opacity: 1; }
+  :global(html:not([data-motion="reduce"])) .dw-sheet:global(.is-pre) { transform: translate3d(0, 24px, 0) rotate(2.7deg); }
+  :global(html:not([data-motion="reduce"])) .dw-sheet:global(.is-in) { transition: transform 620ms var(--ease-out); }
+  :global(html:not([data-motion="reduce"])) .dw-sheet :global(.ps-ring) { transition: opacity 160ms var(--ease-out) 620ms, scale 420ms var(--ease-out) 620ms; }
+  :global(html:not([data-motion="reduce"])) .dw-sheet:global(.is-pre) :global(.ps-ring) { opacity: 0; scale: 1.3; transition: none; }
 </style>

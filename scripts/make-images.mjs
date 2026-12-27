@@ -183,7 +183,7 @@ if (articleList.length) {
    768-tall sizes; the vessels only at 768 tall on every screen (quieter by design, and inside their 60 KB budget). */
 const BODY_ENC = { avif: { quality: 50, effort: 9, chromaSubsampling: '4:2:0' }, webp: { quality: 82, alphaQuality: 90, effort: 5 } };
 const VESSEL_QUALITY = 38;   // AVIF, the two vessel layers: thin lines, looked at against 50 side by side, no difference at their size
-const BODY_HEIGHTS = { 'body-bare': [768, 1024], 'body-organs': [768, 1024], 'body-arteries': [768], 'body-veins': [768] };
+const BODY_HEIGHTS = { 'body-bare': [768, 1024, 1536], 'body-organs': [1024, 1536], 'body-arteries': [768, 1536], 'body-veins': [768, 1536] };   // 1536: the hero's close view
 const BODY_FIGURE_H = 1536;   // the layers' canvas height; the atlas scales with the figure
 async function bodySet(srcPath, key, outDir, urlDir) {
   const buf = await readFile(srcPath);

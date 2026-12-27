@@ -1,9 +1,9 @@
 ---
 /* Visit us, section 6: what to bring (chunk 11 plan §4.6, §6 timeline D; the owner's review of 22 December 2026).
    The feeling: the evening before, everything put ready in one place. Four things stand on one thin curved line of brass, with
-   nothing under it but its shadow; each has its words directly under it. Loose reports lie fanned out, as they come home.
+   nothing under it but its shadow; each has its words under it, all four on one straight line. Loose reports lie fanned out, as they come home.
    The line is crisp and has no thickness to see: no plank, no slab, no table edge.
-     tablets, laptops       one line, the four things on it, their words following its curve
+     tablets, laptops       one line, the four things on it; under their words the three notes, alike and evenly spaced
      phones                 two lines, two things on each
    The pictures: medicines, diary and pregnancy file are cut by scripts/make-entrance-layers.mjs, the reports drawn by
    scripts/make-report-papers.py; bring-meta.json holds their sizes and how much of each shadow lies below the thing's foot.
@@ -79,7 +79,7 @@ const arc = 'M0 1Q500 -1 1000 1';
   :global([data-theme="night"]) .vb-air { background: radial-gradient(closest-side, rgb(255 206 140 / 0.25), rgb(255 190 120 / 0.1) 52%, transparent 100%); }
   :global([data-theme="night"]) .vb-leaves { display: none; }
 
-  /* the things and their words share the rows, so every word starts at the same distance under the line */
+  /* the things and their words share the rows, so every word starts at the same height, whatever the line does above it */
   .vb-things { --s: calc((100vw - 60px) / 800); --row: calc(284 * var(--s)); position: relative; z-index: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: var(--row) auto var(--row) auto; column-gap: 20px; }
   .vb-item { grid-column: var(--c2); grid-row: var(--r2) / span 2; min-width: 0; display: grid; grid-template-rows: subgrid; justify-items: center; translate: 0 calc(var(--bow) * 0.25); }
   .vb-thing { align-self: end; display: block; width: min(calc(var(--w) * var(--s)), 100%); margin-bottom: calc((-1 * var(--foot) - 1) * var(--s)); }
@@ -98,7 +98,6 @@ const arc = 'M0 1Q500 -1 1000 1';
 
   .vb-with { position: relative; z-index: 1; margin-top: 8px; display: grid; gap: 12px; }
   .vb-with p { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); text-wrap: balance; }
-  .vb-with p:first-child { font-weight: 600; }
 
   @media (min-width: 721px) {
     .vb-wrap { width: min(100% - 96px, var(--content)); }
@@ -108,8 +107,8 @@ const arc = 'M0 1Q500 -1 1000 1';
     .vb-things { --s: calc((100vw - 96px) / (var(--k) * 402)); grid-template-columns: repeat(var(--k), minmax(0, 1fr)); grid-template-rows: var(--row) auto; column-gap: 0; }
     .vb-item { grid-column: var(--c); grid-row: 1 / span 2; translate: 0 calc(var(--bow) * var(--y)); }
     .vb-line--2 { display: none; }
-    .vb-words { max-width: 15em; padding: 26px 14px 0; font-size: var(--fs-lead); }
-    .vb-with { grid-template-columns: 1.35fr 1fr 1fr; gap: 40px; margin-top: calc(var(--bow) + 40px); }
+    .vb-words { max-width: 15em; padding: 26px 14px 0; font-size: var(--fs-lead); translate: 0 calc(var(--bow) * (1 - var(--y))); }
+    .vb-with { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: calc(var(--bow) + 40px); }
     .vb-with p { text-align: center; }
   }
   @media (min-width: 1100px) {

@@ -12,19 +12,52 @@ list:
   title: "Health *library*"
   # a desk's name for screen readers
   shelf: "Articles by {doctor}"
+  # the article that stands first, by the time of the year (leadArticle in lib/articles.ts); one line over its title
+  lead:
+    ramzan: "Ramzan"
+    navratri: "Navratri"
+    about: "For {fast}, from around {date}"
+    from: "For {fast}, from {date}"
+    on: "{fast} is on now"
+    dengue: "It is dengue season"
+    beforeRains: "The rains bring flu. Is your vaccine due?"
+    beforeWinter: "Winter brings flu. Is your vaccine due?"
+    fluSeason: "It is flu season. Is your vaccine due?"
+    tired: "Tired for weeks?"
+    motherhood: "{date} is National Safe Motherhood Day"
+    expecting: "A baby on the way?"
+    holidays: "For the summer holidays"
+  # the time it takes, after the grey line of every article
+  minutes: "{n} min"
+  # four real questions people ask, each opening the right part of its article (`asks` in data/articles.yaml)
+  asks:
+    fastThisYear: "Can I fast this year?"
+    hb10: "My haemoglobin is 10"
+    papaya: "Is papaya safe in pregnancy?"
+    platelets: "What platelet count is dangerous?"
   ask:
     title: "Not here? *Ask* us"
-    questions: "See the questions people ask"
     whatsapp: "Ask on WhatsApp"
+    # on the phone beside the words: somebody asks, the clinic answers (HbA1c: "No fasting" in pages/checkups)
+    chat: { q: "Do I come fasting for HbA1c?", a: "No. Have your breakfast first.", thanks: "Thank you" }
 
 article:
   minutes: "{n}-minute read"
+  # over the doctor's name at the top
+  by: { physician: "Written by", gynaecologist: "Written by" }
   short: "In short"
   # the name of the column with the article's headings, for screen readers
   contents: "On this page"
+  # on phones, under "In short": two ways further down, to the scale (the articles that have one) and to the red paper
+  number: "What your number means"
+  hospital: "When to go to hospital"
   come: "Come to the clinic"
   # the button at the end of the article; the message it opens (the reader picks who gets it)
   share: "Send to family on WhatsApp"
+  # the same, small, beside the date at the top
+  shareShort: "Send to family"
+  # over the names of the guidelines the article rests on
+  sources: "Sources"
   shareText: "{title}. By {doctor}, {clinic}:"
   # the doctor's other articles
   more: "*More* from {doctor}"

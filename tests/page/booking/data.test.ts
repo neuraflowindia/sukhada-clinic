@@ -6,15 +6,18 @@ import { siteWords } from './site.ts';
 const off = (...names: string[]) => ({ switches: Object.fromEntries(names.map((n) => [n, false])) });
 
 test('both doctors, with their name, field, picture and number', async () => {
-  const { doctors, clinic, emergency, physicianFrom, forOther, note } = await siteWords();
+  const { doctors, clinic, nameplate, emergency, physicianFrom, forOther, note } = await siteWords();
   expect(doctors.map((d) => [d.role, d.full.replace(/\u00A0/g, ' '), d.short.replace(/\u00A0/g, ' '), d.bookable])).toEqual([['physician', 'Dr. Arjun Mehta', 'Dr. Arjun', true], ['gynaecologist', 'Dr. Meera Mehta', 'Dr. Meera', true]]);
   for (const d of doctors) {
     expect(d.specialty).toBeTruthy();
     expect(d.years).toMatch(/^\d+ years in practice$/);
-    for (const files of [d.art.avif, d.art.webp, d.art.src]) expect(files).toMatch(/\.(avif|webp|jpg|png)/);
+    /* until photographs come, a piece of the doctor's own desk fills the frame, with the engraved nameplate in front of it */
+    expect(d.scene.things.length).toBeGreaterThanOrEqual(3);
+    for (const p of [d.scene.room, d.scene.light, ...d.scene.things]) { expect(p.avif).toMatch(/\.avif/); expect(p.src).toMatch(/\.(webp|jpg|png)/); expect(p.at).toMatch(/^left:-?[\d.]+em;top:-?[\d.]+em;width:[\d.]+em;height:[\d.]+em$/); }
     expect(d.call).toMatchObject({ kind: 'call', href: 'tel:+915224701928' });
   }
-  expect(clinic).toMatchObject({ name: 'Sukhada Clinic' });
+  expect(clinic).toMatchObject({ name: 'Sukhada Clinic', city: 'Lucknow' });
+  expect(nameplate.src).toBeTruthy();
   expect(emergency).toMatchObject({ number: '112', href: 'tel:112' });
   expect(physicianFrom).toBeGreaterThan(0);
   expect([forOther, note]).toEqual([true, true]);
@@ -25,6 +28,13 @@ test('the paths and the language of each edition', async () => {
   expect([en.paths.book, hi.paths.book, hinglish.paths.book]).toEqual(['/book', '/hi/book', '/hinglish/book']);
   expect([en.language, hi.language, hinglish.language]).toEqual(['en', 'hi', 'hi-Latn']);
   expect(hi.paths.confirmed).toBe('/hi/book/confirmed');
+});
+
+test('a follow-up without a fee is told while booking, in the practice’s own words; not while fees are switched off', async () => {
+  const said = async (lang: 'en' | 'hi'): Promise<string> => (await siteWords(lang)).w.followUp!.replace(/\u2060/g, '').replace(/\u00A0/g, ' ');
+  expect(await said('en')).toContain('follow-up within 7 days');
+  expect(await said('hi')).toContain('7 दिन');
+  expect((await siteWords('en', off('fees'))).w.followUp).toBe('');
 });
 
 describe('switched off', () => {

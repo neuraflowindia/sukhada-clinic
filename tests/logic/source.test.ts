@@ -52,12 +52,11 @@ describe('refused', () => {
   refused('checkups', 'a free test', (f) => { f.tests.ecg.price = 0; });
   refused('checkups', 'one check-up twice', (f) => { f.checkups.push(f.checkups[0]); }, 'a check-up stands twice');
   refused('checkups', 'one row twice', (f) => { f.checkups[0].rows.push(f.checkups[0].rows[0]); }, 'a row stands twice');
-  refused('checkups', 'two rows beginning with one thing', (f) => { f.checkups[0].rows.push({ ...f.checkups[0].rows[0], id: 'other' }); }, 'two rows begin with the same thing');
-  refused('checkups', 'a thing that is not on the tray', (f) => { const c = f.checkups[0]; delete c.tray[c.rows[0].things[0]]; }, 'does not stand on the tray');
-  refused('checkups', 'a thing on the tray of no row', (f) => { const c = f.checkups[0]; const spare = ['tea', 'month', 'cloth', 'fork'].find((t) => !c.tray[t])!; c.tray[spare] = [50, 50, 10]; }, 'belongs to no row');
-  refused('checkups', 'a thing beyond the tray', (f) => { const c = f.checkups[0]; c.tray[Object.keys(c.tray)[0]!] = [120, 50, 10]; });
+  refused('checkups', 'two rows showing one thing', (f) => { f.checkups[0].rows.push({ ...f.checkups[0].rows[0], id: 'other' }); }, 'two rows show the same thing');
+  refused('checkups', 'a row whose thing has no picture', (f) => { f.checkups[0].rows[0].thing = 'stethoscope'; });
+  refused('checkups', 'a vaccine due at an age the page does not know', (f) => { f.vaccines.flu.due = ['child']; });
   refused('checkups', 'samples at home till before they begin', (f) => { f.homeSamples.till = f.homeSamples.from; }, '"till" is not after "from"');
-  refused('question-groups', 'a question in two groups', (f) => { f.groups[1].questions.push(f.groups[0].questions[0]); }, 'a question stands in two groups: how-to-book');
+  refused('question-groups', 'a question in two groups', (f) => { f.groups[1].questions.push(f.groups[0].questions[0]); }, 'a question stands in two groups: emergency');
   refused('question-groups', 'a question nobody can find', (f) => { f.groups[0].questions[0].find = ''; });
 });
 

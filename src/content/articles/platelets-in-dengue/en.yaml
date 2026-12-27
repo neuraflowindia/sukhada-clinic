@@ -97,3 +97,9 @@ now:
   n2: "Bleeding from the gums or nose, blood in vomit or urine, black stools, or a much heavier period: go to a hospital now."
   n3: "Cold, damp hands, faintness, restlessness, unusual sleepiness, hard breathing, or no urine for six hours: call {emergency} or {ambulance}."
   n4: "Do not wait for a report, or for the clinic to open. These signs count more than any number."
+
+# the guidelines this article rests on: the full name of each, in the order of their addresses in data/articles.yaml; the full
+# list with pages is in the chunk's sources files
+sources:
+  s1: { name: "Guidelines for clinical management of arboviral diseases: dengue, chikungunya, Zika and yellow fever", by: "World Health Organization, 2025" }
+  s2: { name: "Clinical Management of Dengue Fever and Dengue Haemorrhagic Fever", by: "India’s dengue programme, Health Ministry" }

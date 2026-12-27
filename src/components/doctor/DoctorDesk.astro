@@ -1,7 +1,7 @@
 ---
 /* DoctorDesk — "From Dr. Arjun's desk" (D-061; chunk 13 plan §7): on a doctor's own page, right after their words, what they
    have written, standing on the same desk edge as in the health library, across the full width.
-   Ground: porcelain; the join before it is a `dip`. Draws nothing while `library` is off or the doctor has no article: the
+   Ground: porcelain, or the one the page gives it (`ground`: with the reviews off it takes theirs). Draws nothing while `library` is off or the doctor has no article: the
    page asks articlesOf(site, role).length first, so that no join is drawn for it either.
    At the end of an article the same desk holds "More from Dr. Arjun": `except` is the article being read. */
 import type { SiteState } from '../../lib/site-state.ts';
@@ -19,13 +19,14 @@ interface Props {
   w?: string;
   /** the slug of the article being read: it is left out, and the title is "More from …" */
   except?: string;
+  ground?: 'porcelain' | 'blush' | 'sky';
 }
-const { site, role, except } = Astro.props;
+const { site, role, except, ground = 'porcelain' } = Astro.props;
 const articles = articlesOf(site, role).filter((a) => a.slug !== except);
 const doctor = doctorName(site, role);
 ---
 {articles.length > 0 && (
-  <section class="va-section va-band band--porcelain dk" aria-labelledby="dk-title">
+  <section class={`va-section va-band band--${ground} dk`} aria-labelledby="dk-title">
     <LivingGround site={site} />
     <div class="dk-in">
       <div class="dk-head">

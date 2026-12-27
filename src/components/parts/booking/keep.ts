@@ -60,21 +60,33 @@ export function shareLink(r: Receipt, data: BookingData, doctor: string): string
   return `https://wa.me/?text=${encodeURIComponent(text(lines.join('\n')))}`;
 }
 
-/** The slip alone on paper, whatever stands on the screen: a copy at the end of the page that only a printer shows (booking.css). */
+/** The slip alone on paper, whatever stands on the screen: a copy at the end of the page that only a printer shows (booking.css).
+    `root` stands beside the slip or under it; the clinic's own form already carries its name. */
 export function printSlip(root: HTMLElement, data: BookingData): void {
-  const slip = root.closest('.bk-steps, .my-visit')?.querySelector<HTMLElement>('.sl');
+  const slip = root.closest('.bk-steps, .my-visit')?.querySelector<HTMLElement>('.sl') ?? document.querySelector<HTMLElement>('.sl--paper.is-booked') ?? document.querySelector<HTMLElement>('.sl.is-booked');
   if (!slip) return;
+  const form = slip.classList.contains('sl--paper');
   document.querySelector('.bk-paper')?.remove();
   const paper = document.createElement('div');
   paper.className = 'bk-paper';
-  const head = document.createElement('p');
-  head.className = 'bk-paper-h';
-  head.textContent = data.clinic.name;
   const copy = slip.cloneNode(true) as HTMLElement;
   copy.classList.add('is-still');
-  const foot = document.createElement('p');
-  foot.textContent = [...(slip.dataset.video ? [word(data, 'booked.videoReady')] : [word(data, 'booked.bring'), word(data, 'booked.early')]), data.phone?.label].filter(Boolean).join(' ');
-  paper.append(head, copy, foot);
+  copy.classList.remove('is-fresh');
+  const line = (words: string, cls = ''): HTMLElement => Object.assign(document.createElement('p'), { className: cls, textContent: words });
+  const video = !!slip.dataset.video;
+  const foot = [word(data, video ? 'booked.videoReady' : bringKey(slip.dataset.role)), ...(video ? [] : [word(data, 'booked.early')]), data.phone?.label.replace(/(\d) (?=\d)/g, '$1\u00A0')];
+  paper.append(...(form ? [] : [line(data.clinic.name, 'bk-paper-h')]), copy, line(foot.filter(Boolean).join(' ')));
   document.body.append(paper);
   addEventListener('afterprint', () => paper.remove(), { once: true });
+}
+/** "Bring old reports …": the gynaecologist also asks for the scans. */
+export const bringKey = (role: string | undefined): string => (role === 'gynaecologist' ? 'booked.bringWomen' : 'booked.bring');
+
+/** "Please change the time of my visit. Booking number 4821 0573.": the clinic's WhatsApp, ready to send; or its telephone. */
+export function askLink(r: Receipt, data: BookingData, what: 'my.askChange' | 'my.askCancel'): { href: string; newTab: boolean } | null {
+  if (data.whatsapp) {
+    const words = text(word(data, what).replace('{number}', bookingNumber(r.booking_number)));
+    return { href: `${data.whatsapp.href.split('?')[0]}?text=${encodeURIComponent(words)}`, newTab: true };
+  }
+  return data.phone && { href: data.phone.href, newTab: false };
 }

@@ -1,12 +1,12 @@
 /* body-figure.ts — the layered porcelain body (chunk 05 §7.2, §8 timeline H; BodyFigure.astro draws it).
    Two halves, both safe to import on the server (nothing touches the page at import time):
      layoutBand()         the label layout of the tall band (pure: the server draws the 1920 × 1080 defaults with it,
-                          the page redraws on resize). Both doctors' heading rows start at one height and each column
-                          fills downward: Dr. Arjun's labels at the height of their organs, then his other problems;
-                          Dr. Meera's other problems straight under her heading, then her labels, lifted towards the
-                          heading so their pointers pass her wrist rather than her hand. Labels at least 52 px apart,
-                          pointers straight, never steeper than 30°, matched to the slots by the shortest total
-                          length (so no two pointers cross).
+                          the page redraws on resize). Each doctor's block stands at the height of the organs it speaks of
+                          and reads downward: the heading, the problems with an organ, then the others. Dr. Meera's
+                          labels are lifted, so their pointers pass the wrist rather than the hand and the whole block
+                          stays above the figure's foot. Labels at least 52 px apart, pointers straight, never steeper
+                          than 30° (35° on the lifted side), matched to the slots by the shortest total length (so no
+                          two pointers cross).
      setupBodyFigure()    the page side of one figure: the assembly (timeline H: it waits for the organ atlas and the
                           vessels, and never hides what a failsafe or an earlier stage already showed), the life at
                           rest (heartbeat, circulation light, breath; CSS loops that pause off screen and on a hidden
@@ -41,8 +41,6 @@ export interface SideOpts {
   gap?: number;
   /** lift the labels until the lowest sits just above the lowest organ point (the column steps outward as needed) */
   lift?: boolean;
-  /** the highest a label's centre may sit, px from the figure's top */
-  minY?: number;
 }
 export interface SideLayout {
   placed: Placed[];
@@ -51,14 +49,15 @@ export interface SideLayout {
 }
 
 const TAN30 = Math.tan(Math.PI / 6);
-/** the slope a lifted column aims for (a hair under 30°, so no chip has to step out of line) */
-const TAN_AIM = TAN30 * 0.97;
+/** the steepest pointer of a lifted column, and the slope it aims for (a hair less, so no chip has to step out of line) */
+const TAN35 = Math.tan((35 * Math.PI) / 180);
+const TAN_AIM = TAN35 * 0.97;
 /** where the chips end: Dr. Arjun's at 7% of the figure's width (his column runs down past the hand, whose edge is at 10%),
-    Dr. Meera's from 88% (clear of the arms, on the band) */
+    Dr. Meera's from 94% (clear of the arm and its fingers, which end at 88%) */
 export const COL_A = 0.07;
-export const COL_M = 0.88;
+export const COL_M = 0.94;
 /** the farthest out a lifted column may step (Dr. Meera's side), in figure widths */
-const COL_M_MAX = 0.98;
+const COL_M_MAX = 1.08;
 /** the longest pointer a lifted column may draw, px (the brief: about 220) */
 const MAX_LEN = 224;
 /** the gap between a pointer's end and its chip, px */
@@ -67,8 +66,6 @@ const PTR_GAP = 8;
 const CHIP_HALF = 22;
 /** from a heading's bottom edge to the first chip's centre */
 const HEAD_TO_CHIP = 12 + CHIP_HALF;
-/** the distance between rows of a stacked chip list */
-const ROW = 52;
 
 type Item = { key: string; i: number; ax: number; ay: number; want: number };
 
@@ -98,7 +95,8 @@ function match(members: Item[], slots: number[], col: number): Item[] {
  * side 'a' = Dr. Arjun, left of the figure (chips end at COL_A of the width); 'm' = Dr. Meera, right (from COL_M).
  */
 export function layoutSide(specs: LabelSpec[], side: 'a' | 'm', H: number, opts: SideOpts = {}): SideLayout {
-  const { gap = 52, lift = false, minY = -Infinity } = opts;
+  const { gap = 52, lift = false } = opts;
+  const steepest = lift ? TAN35 : TAN30;
   const W = (H * 2) / 3;
   const col0 = (side === 'a' ? COL_A : COL_M) * W;
   if (!specs.length) return { placed: [], col: col0 };
@@ -128,9 +126,9 @@ export function layoutSide(specs: LabelSpec[], side: 'a' | 'm', H: number, opts:
     if (!merged) break;
   }
   const base = clusters.map((c) => c.map((_, n) => top(c) + n * gap));
-  const first = base[0]![0]!, last = base[base.length - 1]![base[base.length - 1]!.length - 1]!;
+  const last = base[base.length - 1]![base[base.length - 1]!.length - 1]!;
   const maxAy = Math.max(...items.map((x) => x.ay));
-  /* the whole side moves as one: up (lift) as far as the 30° limit lets the column reach, never above minY */
+  /* the whole side moves as one: up (lift) as far as the steepest pointer lets the column reach */
   const assign = (s: number) => {
     const rows = new Map<Item, number>();
     clusters.forEach((c, k) => {
@@ -143,24 +141,19 @@ export function layoutSide(specs: LabelSpec[], side: 'a' | 'm', H: number, opts:
     const longest = Math.max(...items.map((it) => Math.hypot(needCol - it.ax, rows.get(it)! - it.ay) - PTR_GAP));
     return { rows, needCol, longest };
   };
-  const sFloor = minY - first;
-  const sLift = lift ? Math.min(0, maxAy - 0.012 * H - last) : 0;
-  let s = Math.max(sLift, sFloor);
+  let s = lift ? Math.min(0, maxAy - 0.012 * H - last) : 0;
   let pick = assign(s);
-  if (lift && side === 'm') {
-    const sEnd = Math.max(0, sFloor);
-    while ((pick.needCol > COL_M_MAX * W || pick.longest > MAX_LEN) && s < sEnd) {
-      s = Math.min(sEnd, s + 2);
-      pick = assign(s);
-    }
+  while (lift && side === 'm' && (pick.needCol > COL_M_MAX * W || pick.longest > MAX_LEN) && s < 0) {
+    s = Math.min(0, s + 2);
+    pick = assign(s);
   }
   const col = lift && side === 'm' ? Math.min(pick.needCol, COL_M_MAX * W) : col0;
-  /* pointers: never steeper than 30°; where a slot is still too far from its organ, that chip steps outward */
+  /* pointers: never steeper than the side's limit; where a slot is still too far from its organ, that chip steps outward */
   const placed = items.map((it) => {
     const y = pick.rows.get(it)!;
     const dx = Math.abs(col - it.ax) - PTR_GAP;
     let x = col;
-    const need = Math.abs(y - it.ay) / TAN30;
+    const need = Math.abs(y - it.ay) / steepest;
     if (dx < need) x = side === 'a' ? it.ax - need - PTR_GAP : it.ax + need + PTR_GAP;
     const ex = side === 'a' ? x + PTR_GAP : x - PTR_GAP;
     const vx = ex - it.ax, vy = y - it.ay;
@@ -181,40 +174,24 @@ export interface BandGroupIn {
   side: 'a' | 'm';
   /** the labels on the figure */
   specs: LabelSpec[];
-  /** how many plain chips (problems without an organ in the picture) the side lists */
-  more: number;
 }
 export interface BandGroupOut extends SideLayout {
-  /** the heading's bottom edge, px from the figure's top (the same for both doctors) */
+  /** the heading's bottom edge, px from the figure's top */
   hy: number;
-  /** the top of the plain chips, px from the figure's top */
+  /** the top of the plain chips (problems without an organ in the picture), px from the figure's top */
   my: number;
 }
 
 /**
- * The band's whole label layout for a figure `H` px tall: both heading rows at one height (the higher of what each
- * side needs); Dr. Arjun's plain chips under his labels, Dr. Meera's stacked straight under her heading with her
- * labels below them.
+ * The band's whole label layout for a figure `H` px tall. Both sides read alike: the heading straight above the first
+ * label, the labels, then the plain chips. Dr. Meera's labels are lifted (layoutSide).
  */
 export function layoutBand(groups: BandGroupIn[], H: number): BandGroupOut[] {
-  const stack = (n: number) => (n ? n * ROW - 8 : 0);
-  /* Dr. Meera's labels sit below her stacked chips: 20 px between the stack's foot and the first label's top */
-  const belowStack = (n: number) => 12 + stack(n) + (n ? 20 : 0) + CHIP_HALF;
-  const free = groups.map((g) => layoutSide(g.specs, g.side, H, { lift: g.side === 'm' }));
-  const natural = groups.map((g, i) => {
-    const ys = free[i]!.placed.map((p) => p.y);
-    if (!ys.length) return H * 0.3;
-    return g.side === 'a' ? Math.min(...ys) - HEAD_TO_CHIP : Math.min(...ys) - belowStack(g.more);
-  });
-  const hy = round(Math.min(...natural));
-  return groups.map((g, i) => {
-    if (g.side === 'a') {
-      const L = free[i]!;
-      const ys = L.placed.map((p) => p.y);
-      return { ...L, hy, my: round(ys.length ? Math.max(...ys) + HEAD_TO_CHIP : hy + 12) };
-    }
-    const L = layoutSide(g.specs, 'm', H, { lift: true, minY: hy + belowStack(g.more) });
-    return { ...L, hy, my: round(hy + 12) };
+  return groups.map((g) => {
+    const L = layoutSide(g.specs, g.side, H, { lift: g.side === 'm' });
+    const ys = L.placed.map((p) => p.y);
+    const hy = round(ys.length ? Math.min(...ys) - HEAD_TO_CHIP : H * 0.3);
+    return { ...L, hy, my: round(ys.length ? Math.max(...ys) + HEAD_TO_CHIP : hy + 12) };
   });
 }
 const round = (n: number): number => Math.round(n * 10) / 10;
@@ -226,15 +203,19 @@ export interface BodyFigureHandle {
   light(organs: string[] | null): void;
   /** Keeps these organs lit while their card is open, whatever the pointer does (null: let go). The others ease to 55%. */
   pin(organs: string[] | null): void;
-  /** Starts the touch cue, or ends it for good (a card has been opened). */
+  /** The organs answer from now on: their dots appear and call softly (true); a card has been opened, so they only rest (false). */
   cue(on: boolean): void;
-  /** The organ a finger means: the nearest organ that opens a card, by its centre, inside its box or within `reach` px. */
+  /** The organ a finger means: the one whose dot is under the finger; else the nearest organ that opens a card, by its centre,
+      inside its box or within `reach` px. */
   nearest(clientX: number, clientY: number, reach?: number): HTMLElement | null;
   /** One circulation light now (pointing at the heart), on the full tier. */
   flow(): void;
   /** Skips the assembly to its settled state (a mode change mid-way). */
   settle(): void;
 }
+
+/** how far from a dot's middle a finger still means that dot, px */
+const DOT_REACH = 22;
 
 const handles = new WeakMap<HTMLElement, BodyFigureHandle>();
 const doc = (): HTMLElement => document.documentElement;
@@ -302,11 +283,13 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
 
   /* ---- organ lighting ---- */
   const organs = Array.from(root.querySelectorAll<HTMLElement>('.bf-o'));
+  const dots = Array.from(root.querySelectorAll<HTMLElement>('.bf-dot'));
   let pinned: string[] = [];
   const light = (names: string[] | null): void => {
     const set = new Set([...(names ?? []), ...pinned]);
     if (set.size) root.dataset.lit = [...set].join(' '); else delete root.dataset.lit;
     organs.forEach((o) => o.classList.toggle('is-lit', set.has(o.dataset.organ ?? '')));
+    dots.forEach((d) => d.classList.toggle('is-lit', (d.dataset.organs ?? '').split(' ').some((o) => set.has(o))));
   };
   const pin = (names: string[] | null): void => {
     pinned = names ?? [];
@@ -319,6 +302,13 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
   const hitEls = Array.from(root.querySelectorAll<HTMLElement>('.bf-hit[data-problem]'));
   const nearest = (x: number, y: number, reach = 36): HTMLElement | null => {
     let best: HTMLElement | null = null, least = Infinity;
+    for (const d of dots) {
+      const r = d.getBoundingClientRect();
+      const far = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      const own = r.width && far <= DOT_REACH && far < least ? hitEls.find((h) => h.dataset.problem === d.dataset.dot) : undefined;
+      if (own) { least = far; best = own; }
+    }
+    if (best) return best;
     for (const h of hitEls) {
       const r = h.getBoundingClientRect();
       if (!r.width) continue;
@@ -329,29 +319,11 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
     return best;
   };
 
-  /* ---- the touch cue: at each turn of its loop the ring moves on to the next organ, which warms for a moment ---- */
-  const ring = root.querySelector<HTMLElement>('.bf-cue');
-  const round = (ring?.dataset.round ?? '').split(' ').filter(Boolean).map((s) => s.split(','));
-  let turn = 0, hintOff = 0;
-  const hint = (name: string | null): void => organs.forEach((o) => o.classList.toggle('is-hint', !!name && o.dataset.organ === name));
-  const warm = (): void => {
-    if (reduce() || !ring?.classList.contains('is-on')) return;
-    window.clearTimeout(hintOff);
-    hint(round[turn]?.[0] ?? null);
-    hintOff = window.setTimeout(() => hint(null), 1300);
-  };
-  ring?.addEventListener('animationstart', warm);
-  ring?.addEventListener('animationiteration', () => {
-    turn = (turn + 1) % round.length;
-    const [, x, y] = round[turn]!;
-    ring.style.left = `${x}%`;
-    ring.style.top = `${y}%`;
-    warm();
-  });
+  /* ---- the dots ---- */
+  const dotLayer = root.querySelector<HTMLElement>('.bf-dots');
   const cue = (on: boolean): void => {
-    if (!ring || !round.length) return;
-    ring.classList.toggle('is-on', on);
-    if (!on) { window.clearTimeout(hintOff); hint(null); }
+    if (on) dotLayer?.classList.add('is-on');
+    dotLayer?.classList.toggle('is-calling', on);
   };
   const rings = Array.from(root.querySelectorAll<HTMLElement>('.bf-ring'));
   let flowing = 0;

@@ -6,21 +6,61 @@
 #   picture   its still life in src/assets/articles
 #   figure    the figure inside it
 #   fasts     only the fasting article: the fasts to come, in order. The figure opens on the next one and names it, and asks the
-#             reader to come six weeks before. `about: true` where the moon decides the first day. Dates looked up on 22 December
-#             2026 (0006-qa/2026-12-22-chunk-13-library/sources.md, section 5); add the next ones each autumn
+#             reader to come six weeks before. `about: true` where the moon decides the first day. Dates looked up on 22 and 27
+#             December 2026 (0006-qa/2026-12-22-chunk-13-library/sources.md, section 5; notes/library.md as above); add the next
+#             ones each autumn
+#   leads     when it stands first on /health-library, large, with the reason in one line (list.lead.<why> in the page's words):
+#             month and day, first and last, every year; `day` is a yearly date, printed on the desk calendar beside it. The
+#             fasting article leads by its `fasts`, before all of these: from seven weeks before Ramzan and three before Navratri
+#             until the last day. Together they cover the year without a gap (tests/logic/library-lead.test.ts). Seasons: dengue
+#             from the monsoon to November; flu in winter and with the rains (0006-qa/2026-12-27-second-round/notes/library.md)
+#   asks      questions on /health-library that open this article at the right place (`list.asks.<ask>` in the page's words):
+#             `to` the anchor, a section's name or an id inside the figure; `number` what the scale there starts on
+#   sources   the guidelines it rests on: the address of each, in the order of their names in its words (`sources`). Every one was
+#             opened on 27 December 2026
 #   problems  the problems it belongs to (lib/problems.ts): they carry the quiet link to it
 
 articles:
-  - { slug: fasting-with-diabetes, author: physician, written: "2026-12-22", picture: article-fasting, figure: fastingDay, problems: [physician.sugar],
+  - { slug: fasting-with-diabetes, author: physician, written: "2026-12-22", picture: article-fasting, figure: fastingDay, problems: [physician.sugar], asks: [{ ask: fastThisYear, to: who }],
+      sources:
+        ["https://media.idf.org/media/uploads/2024/07/IDF_DaR_Practical_Guidelines_Ramadan.pdf",
+         "https://www.profmvdrc.com/research/Management_of_diabetes_during%20%20Fasting%20JAPI%202019.pdf",
+         "https://icmr.gov.in/icmrobject/uploads/STWs/1726567245_diabetes_mellitus_type_2.pdf"],
       fasts: [
         { fast: ramzan, from: "2027-02-08", to: "2027-03-09", about: true },
         { fast: navratri, from: "2027-04-07", to: "2027-04-15" },
         { fast: navratri, from: "2027-09-30", to: "2027-10-08" },
         { fast: ramzan, from: "2028-01-28", to: "2028-02-26", about: true },
         { fast: navratri, from: "2028-03-27", to: "2028-04-04" },
+        { fast: navratri, from: "2028-09-19", to: "2028-09-27" },
+        { fast: ramzan, from: "2029-01-16", to: "2029-02-14", about: true },
+        { fast: navratri, from: "2029-04-14", to: "2029-04-22" },
       ] }
-  - { slug: platelets-in-dengue, author: physician, written: "2026-12-22", picture: article-dengue, figure: dengueDays, problems: [physician.fever] }
-  - { slug: vaccines-for-grown-ups, author: physician, written: "2026-12-22", picture: article-vaccines, figure: vaccineCard, problems: [physician.olderParent] }
-  - { slug: iron-and-tiredness, author: gynaecologist, written: "2026-12-22", picture: article-iron, figure: ironPlate, problems: [gynaecologist.periods] }
-  - { slug: first-period-guide, author: gynaecologist, written: "2026-12-22", picture: article-first-period, figure: periodKit, problems: [gynaecologist.periods] }
-  - { slug: eating-in-pregnancy, author: gynaecologist, written: "2026-12-22", picture: article-pregnancy, figure: sayings, problems: [gynaecologist.pregnancy] }
+  - { slug: platelets-in-dengue, author: physician, written: "2026-12-22", picture: article-dengue, figure: dengueDays, problems: [physician.fever], asks: [{ ask: platelets, to: count }],
+      sources:
+        ["https://www.who.int/publications/i/item/9789240111110",
+         "https://ncvbdc.mohfw.gov.in/Doc/Dengue%20Clinical%20Management.pdf"],
+      leads: [{ why: dengue, from: "07-01", to: "11-15" }] }
+  - { slug: vaccines-for-grown-ups, author: physician, written: "2026-12-22", picture: article-vaccines, figure: vaccineCard, problems: [physician.olderParent],
+      sources:
+        ["https://www.ima-india.org/ima/pdfdata/unified-consensus-on-adult-immunization-2026.pdf"],
+      leads: [{ why: beforeRains, from: "06-16", to: "06-30" }, { why: beforeWinter, from: "11-16", to: "12-31" }, { why: fluSeason, from: "01-01", to: "02-10" }] }
+  - { slug: iron-and-tiredness, author: gynaecologist, written: "2026-12-22", picture: article-iron, figure: ironPlate, problems: [gynaecologist.periods], asks: [{ ask: hb10, to: number, number: 10 }],
+      sources:
+        ["https://nhm.gov.in/New-Update-2025-26/Nutrition/AMB-guidelines/AMB-Abhiyaan-Guidelines.pdf",
+         "https://www.who.int/publications/i/item/9789240088542",
+         "https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI_2024.pdf",
+         "https://www.nin.res.in/rdabook/brief_note.pdf"],
+      leads: [{ why: tired, from: "02-11", to: "03-31" }] }
+  - { slug: first-period-guide, author: gynaecologist, written: "2026-12-22", picture: article-first-period, figure: periodKit, problems: [gynaecologist.periods],
+      sources:
+        ["https://nhm.gov.in/images/pdf/programmes/RKSK/Peer_Educator_Reference_Book%E2%80%93Frequently_Asked_Questions-(FAQs).pdf",
+         "https://www.acog.org/womens-health/faqs/your-first-period",
+         "https://www.nhs.uk/conditions/periods/starting-periods/"],
+      leads: [{ why: holidays, from: "05-01", to: "06-15" }] }
+  - { slug: eating-in-pregnancy, author: gynaecologist, written: "2026-12-22", picture: article-pregnancy, figure: sayings, problems: [gynaecologist.pregnancy], asks: [{ ask: papaya, to: say-papaya }],
+      sources:
+        ["https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI_2024.pdf",
+         "https://nhm.gov.in/New-Update-2025-26/Nutrition/AMB-guidelines/AMB-Abhiyaan-Guidelines.pdf",
+         "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/"],
+      leads: [{ why: motherhood, from: "04-01", to: "04-11", day: "04-11" }, { why: expecting, from: "04-12", to: "04-30" }] }

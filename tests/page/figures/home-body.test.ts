@@ -1,7 +1,8 @@
 /* Home's first two sections around the figure: the labels stand at their organs, and nobody is left at a place they cannot see. */
-import { finish, inWindow, LAPTOP, middle, mouse, paint, scrollTo, SMALL_LAPTOP, size } from './helpers';
+import { finish, inWindow, LAPTOP, middle, mouse, paint, PHONE, scrollTo, SMALL_LAPTOP, size } from './helpers';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import meta from '../../../src/assets/body/body-meta.json';
 import { LABELS } from './hero-data';
 import { $, $$, label, lit, open, page, settled, top } from './home-page';
 
@@ -13,6 +14,56 @@ const pointers = async (): Promise<void> => {
     expect(Math.abs(dot[1] - (body.top + l.ay * body.height)), l.key).toBeLessThan(14);     // two labels on one organ stand 7 px apart
   }
 };
+
+const box = (el: Element): DOMRect => el.getBoundingClientRect();
+/** The hero's still view: the whole head under the case's top, the heart alight in it, and the figure running on below its foot. */
+const close = (): void => {
+  const c = box($('.hb-case')), f = box($('.hb-case [data-bf]')), heart = middle($('.hb-case .bf-hit[data-organ="heart"]'));
+  expect(f.top + meta.headTop.y * f.height, 'the head is inside the case').toBeGreaterThan(c.top);
+  expect(f.bottom, 'the figure runs on below').toBeGreaterThan(c.bottom + 0.2 * f.height);
+  expect(heart[1], 'the heart is in the picture').toBeLessThan(c.bottom - 0.1 * c.height);
+  expect(Number(getComputedStyle($('.hb-case .bf-heart')).opacity)).toBeGreaterThan(0.9);
+};
+
+describe('one figure, one journey', () => {
+  test.each([['1920', LAPTOP], ['1210', SMALL_LAPTOP]] as const)('%s wide: it opens close with its heart alight and draws back to its full height', async (_, window_) => {
+    await open(window_);
+    const fig = $('.hb-plate [data-bf]'), at = top('.hb-track'), whole = box(fig);
+    const light = (): number => Number(getComputedStyle(fig.querySelector('.bf-heart')!).opacity);
+    expect($$('[data-bf]').filter((f) => f.checkVisibility())).toEqual([fig]);
+    expect(light()).toBeLessThan(0.05);
+    expect(whole.bottom).toBeLessThan(window_[1] + 1);
+    await scrollTo(0);
+    await finish(page);
+    const near = box(fig);
+    expect(near.height / whole.height).toBeGreaterThan(1.45);
+    expect(near.height / whole.height).toBeLessThan(1.65);
+    expect(light()).toBeGreaterThan(0.9);
+    const heights: number[] = [];
+    for (let s = 0; s <= 10; s += 1) { await scrollTo(at + (s / 10) * window_[1]); heights.push(box(fig).height); }
+    heights.slice(1).forEach((h, i) => expect(h, `step ${i + 1}`).toBeLessThan(heights[i]! + 1));      // it only ever draws back
+  });
+  test('with less motion a laptop has two still pictures: close in the hero, whole below', async () => {
+    await open(SMALL_LAPTOP, { reduce: true });
+    close();
+    expect(box($('.hb-plate [data-bf]')).height).toBeLessThan(box($('.hb-case [data-bf]')).height / 1.3);
+    expect($('.hb-plate .bf-heart').checkVisibility()).toBe(false);
+  });
+  test.each([['a phone', PHONE], ['a tablet', [768, 1024]]] as const)('%s has one body, large, with every organ in its case, and the choices follow it, sugar first', async (_, window_) => {
+    await open(window_);
+    const c = box($('.hb-case')), one = $('.hb-case [data-bf]');
+    expect($$('[data-bf]').filter((f) => f.checkVisibility())).toEqual([one]);
+    expect(box(one).height).toBeGreaterThan(c.height * 0.95);
+    for (const hit of one.querySelectorAll('.bf-hit')) {
+      const [x, y] = middle(hit);
+      expect(x > c.left && x < c.right && y > c.top && y < c.bottom - 20, (hit as HTMLElement).dataset.organ).toBe(true);
+    }
+    expect(box($('.hb-h2')).top).toBeGreaterThan(c.bottom);
+    expect(box($('.hb-group')).top - box($('.hb-h2')).bottom, 'nothing stands between the question and the choices').toBeLessThan(60);
+    expect($('.hb-chip').dataset.problem).toBe('physician.sugar');
+    for (const chip of $$('.hb-chip')) expect(box(chip).height).toBeGreaterThanOrEqual(44);
+  });
+});
 
 describe('on a tall laptop', () => {
   beforeEach(() => open(LAPTOP));

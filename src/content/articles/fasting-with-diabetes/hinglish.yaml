@@ -6,11 +6,11 @@ meta:
   description: "Diabetes mein kaun vrat ya roza rakh sakta hai, kaunsi dawai badalti hai, sugar kab naapein aur kab khol lein. {physician.full}, {clinic}, {city}."
 
 title: "Navratri aur Ramzan: *diabetes* mein vrat aur roza"
-card: "Kaun rakhe, kab rukna hai"
+card: "Kaun rakhe, aur vrat kab todein"
 
 short:
   s1: "Type 2 diabetes wale kai log vrat ya roza safely rakh sakte hain, agar dawaiyan pehle uske hisaab se badal di jaayein."
-  s2: "Pehle vrat ya roze se 6 hafte pehle aa jaayein. Koi dawai apne aap aadhi ya band na karein."
+  s2: "Pehle vrat ya roze se 6 hafte pehle aa jaayein; din kam bache hon, toh isi hafte. Koi dawai apne aap aadhi ya band na karein."
   s3: "Sugar 70 se neeche ya 300 se upar jaaye, ya tabiyat bigde, toh vrat ya roza usi samay khol lein."
 
 sections:
@@ -28,10 +28,10 @@ sections:
     l7: "aaj bukhaar, ulti ya dast hai"
     p4: "Is saal na rakh paayein, toh apne maulana sahab ya pandit ji se poochhein ki yeh din aur kaise nibhaye ja sakte hain."
   medicines:
-    title: "Dawaiyan pehle din se pehle badlengi"
+    title: "Vrat ya roze shuru hone se pehle dawaiyan badlengi"
     p1: "Jo goli dopahar ke khaane wale din theek rehti hai, wahi bina khaane wale din zyada pad sakti hai. Isiliye main aapko pehle se dekhna chahta hoon."
     p2: "Insulin, aur glimepiride, gliclazide ya glibenclamide jaisi goliyan, sugar ko bahut neeche la sakti hain. Aksar inki dose bhi badalti hai aur time bhi."
-    p3: "Jin goliyon ke naam ke aakhir mein “gliflozin” likha hota hai, unse peshaab zyada aata hai. Umar zyada hai, sharir kamzor hai ya peshaab badhane wali goli chal rahi hai, toh main inhe kuch din rok sakta hoon."
+    p3: "Patte par naam dekhein: jin goliyon ke naam ke aakhir mein “gliflozin” ho, jaise dapagliflozin ya empagliflozin, unse peshaab zyada aata hai. Umar zyada hai, sharir kamzor hai ya peshaab badhane wali goli chal rahi hai, toh main inhe kuch din rok sakta hoon."
     p4: "Jo bhi dawai lete hain, sabke patte, pichhla HbA1c aur kidney ki report saath laayein. Aap ek parcha lekar jaayenge: kaunsi dawai, kitni aur kab, vrat ya roze ke dinon ke liye bhi aur uske baad ke liye bhi."
   festivals:
     title: "Do tyohaar, do alag tareeke"
@@ -52,31 +52,37 @@ figure:
   unit: "mg/dL"
   eat: "Khaana-peena"
   test: "Sugar naapein"
-  next: { about: "Aage {fast} hai, lagbhag {date} se.", from: "Aage {fast} hai, {date} se.", on: "Abhi {fast} ke din hain.", comeBy: "{date} tak aa jaayein.", comeNow: "Isi hafte aa jaayein." }
+  which: { label: "Aap kis mein aate hain?", many: "Insulin, glimepiride ya gliclazide lete hain, ya umar 65 ya zyada", few: "Umar 65 se kam, sirf parhez ya metformin" }
+  testDay: "Sugar naapein, din mein {n} baar"
+  next: { about: "Aage {fast} hai, lagbhag {date} se.", from: "Aage {fast} hai, {date} se.", on: "Abhi {fast} ke din hain.", comeBy: "{date} tak aa jaayein.", comeNow: "Isi hafte aa jaayein.", late: "6 hafte se kam bache hain: isi hafte aa jaayein." }
   ramzan:
     name: "Ramzan"
-    m1: { time: "Subah hone se pehle", eat: "Sehri jitni der se ho sake: roti, dal, anda ya dahi, aur paani", test: "Sehri se pehle" }
-    m2: { time: "Subah", eat: "Khaana-paani nahi", test: "Ek baar" }
-    m3: { time: "Dopahar", eat: "Khaana-paani nahi; garmi mein aaram", test: "Ek baar" }
-    m4: { time: "Shaam hone se pehle", eat: "Khaana-paani nahi; bhaari kaam nahi", test: "Ek baar; ab sugar sabse neeche ho sakti hai" }
-    m5: { time: "Sooraj doobne par", eat: "Iftar: paani aur 1 ya 2 khajoor, phir roti, dal aur sabzi. Sharbat nahi, tali cheezein kam", test: "Iftar se theek pehle" }
-    m6: { time: "Iftar ke 2 ghante baad", eat: "Raat tak thoda-thoda paani", test: "Ek baar" }
-    m7: { time: "Sone se pehle", eat: "Paani; chai-coffee bas thodi", test: "Tabiyat theek na lage toh" }
+    m1: { time: "Subah hone se pehle", eat: "Sehri jitni der se ho sake: roti, dal, anda ya dahi, aur paani", test: "Sehri se pehle naapein" }
+    m2: { time: "Subah", eat: "Khaana-paani nahi", test: "Ek baar naapein" }
+    m3: { time: "Dopahar", eat: "Khaana-paani nahi; ho sake toh aaram", test: "Ek baar naapein" }
+    m4: { time: "Shaam hone se pehle", eat: "Khaana-paani nahi; bhaari kaam nahi", test: "Ek baar naapein; ab sugar sabse neeche ho sakti hai" }
+    m5: { time: "Sooraj doobne par", eat: "Iftar: paani aur 1 ya 2 khajoor, phir roti, dal aur sabzi. Sharbat nahi, tali cheezein kam", test: "Iftar se theek pehle naapein" }
+    m6: { time: "Iftar ke 2 ghante baad", eat: "Raat tak thoda-thoda paani", test: "Ek baar naapein" }
+    m7: { time: "Sone se pehle", eat: "Paani; chai-coffee bas thodi", test: "Tabiyat theek na lage toh naapein" }
   navratri:
     name: "Navratri"
-    m1: { time: "Subah", eat: "Doodh ya dahi, thode mewe, ek poora phal", test: "Uthte hi" }
-    m2: { time: "Dopahar", eat: "Paneer ya dahi, saath mein lauki ya koi aur sabzi", test: "Khaane se pehle" }
-    m3: { time: "Dopahar ke baad", eat: "Paani ya saada chaach, aur thoda bhuna hua naashta", test: "Tabiyat theek na lage toh" }
-    m4: { time: "Shaam", eat: "Thoda sa: kuttu ya singhare ki roti, poori nahi, saath mein sabzi", test: "Khaane se pehle" }
-    m5: { time: "Shaam ke khaane ke 2 ghante baad", eat: "Paani", test: "Ek baar" }
-    m6: { time: "Sone se pehle", eat: "Paani", test: "Tabiyat theek na lage toh" }
+    m1: { time: "Subah", eat: "Doodh ya dahi, thode mewe, ek poora phal", test: "Uthte hi naapein" }
+    m2: { time: "Dopahar", eat: "Paneer ya dahi, saath mein lauki ya koi aur sabzi", test: "Khaane se pehle naapein" }
+    m3: { time: "Dopahar ke baad", eat: "Paani ya saada chaach, aur thoda bhuna hua naashta", test: "Tabiyat theek na lage toh naapein" }
+    m4: { time: "Shaam", eat: "Thoda sa: kuttu ya singhare ki roti, poori nahi, saath mein sabzi", test: "Khaane se pehle naapein" }
+    m5: { time: "Shaam ke khaane ke 2 ghante baad", eat: "Paani", test: "Ek baar naapein" }
+    m6: { time: "Sone se pehle", eat: "Paani", test: "Tabiyat theek na lage toh naapein" }
   limits:
     title: "Sugar ka number kya kehta hai"
-    low: { when: "70 se neeche", do: "Vrat ya roza khol lein. Chai wale 3 chammach glucose powder ya 6 chammach cheeni paani mein gholkar piyein. 15 minute baad phir naapein.", again: "Phir bhi 70 se neeche: utna hi dobara lein aur humein call karein. Hum band hon, toh {emergency} ya {ambulance} par call karein.", never: "Bahut neend mein hon, ya nigal na paayein: munh se kuch na dein. {emergency} ya {ambulance} par call karein." }
-    near: { when: "70 se 90", do: "Ek ghante ke andar phir naapein" }
-    morning: { when: "250 ya zyada", do: "Subah uthte hi: usi din aayein" }
-    high: { when: "300 se upar", do: "Vrat ya roza khol lein, paani piyein aur aaj hi aayein. Hum band hon, toh hospital jaayein." }
-    unwell: { when: "Kapkapi, pasina, behki-behki baatein, bahut pyaas ya ji machalna", do: "Vrat ya roza khol lein, number chahe jo ho" }
+    yours: "Aapki sugar"
+    over: { when: "300 se upar", do: "Vrat ya roza khol lein, paani piyein aur aaj hi aayein. Hum band hon, toh hospital jaayein." }
+    high: { when: "250 se 300", do: "Subah uthte hi: usi din aayein. Din mein: 1 se 2 ghante baad phir naapein." }
+    raised: { when: "180 se 249", do: "Vrat ya roza jaari rakhein. Number likh lein aur humein dikhayein." }
+    ok: { when: "91 se 179", do: "Vrat ya roza jaari rakhein, agli baar time par naapein." }
+    near: { when: "70 se 90", do: "Ek ghante ke andar phir naapein." }
+    low: { when: "70 se neeche", do: "Vrat ya roza kholein aur turant cheeni lein." }
+    sugar: { title: "70 se neeche: cheeni aise lein", s1: "Chai wale 3 chammach glucose powder ya 6 chammach cheeni, paani mein gholkar piyein.", s2: "15 minute baad phir naapein.", s3: "Phir bhi 70 se neeche: utna hi dobara lein aur humein {phone} par call karein. Hum band hon, toh {emergency} ya {ambulance} par call karein.", s3NoPhone: "Phir bhi 70 se neeche: utna hi dobara lein, phir {emergency} ya {ambulance} par call karein.", never: "Bahut neend mein hon, ya nigal na paayein: munh se kuch na dein. {emergency} ya {ambulance} par call karein." }
+    unwell: { title: "Tabiyat bigde, toh number na dekhein", s1: "Kapkapi, pasina, bahut pyaas ya ulti: vrat ya roza khol lein.", s2: "Behki-behki baatein ya behoshi: {emergency} ya {ambulance} par call karein." }
 
 come:
   c1: "Pehle vrat ya roze se lagbhag 6 hafte pehle, chahe pichhla saal theek gaya ho."
@@ -87,3 +93,8 @@ now:
   n1: "Bahut zyada neend, behki-behki baatein, behoshi, ya kapkapi jo cheeni lene se na ruke: {emergency} ya {ambulance} par call karein. Jo nigal na paaye, use munh se kuch na dein."
   n2: "Sugar zyada ho aur saath mein ulti, pet dard ya tez saans ho: turant hospital jaayein. “Gliflozin” wali goli lete hain, toh reading theek dikhe tab bhi jaayein."
   n3: "Sugar 300 se upar ho aur clinic band ho: hospital jaayein. Subah ka intezaar na karein."
+
+sources:
+  s1: { name: "Diabetes and Ramadan: Practical Guidelines", by: "International Diabetes Federation, 2021" }
+  s2: { name: "Management of Diabetes during Fasting and Feasting in India", by: "Journal of the Association of Physicians of India, 2019" }
+  s3: { name: "Standard Treatment Workflow: Diabetes Mellitus Type 2", by: "ICMR" }

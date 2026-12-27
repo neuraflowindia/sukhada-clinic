@@ -35,11 +35,12 @@ export function clockAlone(minutes: number): string {
   return `${h === 0 ? 12 : h}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
+/** "Today", "Tomorrow" without the date behind them. */
+export const bareDay = (key: 'time.today' | 'time.tomorrow', w: Record<string, string>): string => fill(w[key] ?? '', { date: '' }).replace(/[,\s]+$/, '');
 /** "Today, 6:20 pm" · "Thu 24 December, 9:30 am" */
 export function nextFree(iso: string, today: string, lang: Lang, w: Record<string, string>): string {
   const day = dayOf(iso);
-  const word = (key: string): string => fill(w[key] ?? '', { date: '' }).replace(/[,\s]+$/, '');
-  const name = day === today ? word('time.today') : day === addDays(today, 1) ? word('time.tomorrow') : `${weekdayShort(weekday(day), lang)} ${formatDayMonth(day, lang)}`;
+  const name = day === today ? bareDay('time.today', w) : day === addDays(today, 1) ? bareDay('time.tomorrow', w) : `${weekdayShort(weekday(day), lang)} ${formatDayMonth(day, lang)}`;
   return `${name}, ${clock(iso, lang).replace(/ /g, '\u00A0')}`;
 }
 

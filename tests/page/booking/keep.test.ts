@@ -1,7 +1,7 @@
 /* Taking the slip along: calendar, WhatsApp, the way there, paper. Others often see a calendar, so it never says which doctor. */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cdp } from 'vitest/browser';
-import { at, atDetails, clinic, clockInHand, field, fillIn, hurry, link, myBookingPage, press, reads, seen, sitePage, soon, tap, userEvent, button } from './helpers.ts';
+import { at, atDetails, clinic, clockInHand, field, fillIn, heading, hurry, link, myBookingPage, press, reads, seen, sitePage, soon, tap, userEvent, button } from './helpers.ts';
 
 const TOKEN = `l1.current.${'A'.repeat(22)}.${'c'.repeat(64)}`;
 const plain = (s: string): string => s.replace(/[\u2060]/g, '').replace(/\u00A0/g, ' ');
@@ -90,7 +90,7 @@ describe('into the calendar', () => {
 describe('onto WhatsApp', () => {
   test('the visit is written out, with the map; no number is filled in: the visitor picks who gets it', async () => {
     await clinicVisit();
-    const url = await address('Send on WhatsApp');
+    const url = await address('Send to me or family on WhatsApp');
     expect(url.origin + url.pathname).toBe('https://wa.me/');
     expect(url.searchParams.get('text')!.split('\n')).toEqual([
       'Clinic visit booked', 'Dr. Arjun Mehta', 'Tuesday 22 December, 6:20 pm', 'Sukhada Clinic, B-1/27 Vipul Khand, Gomti Nagar, Lucknow 226010',
@@ -99,7 +99,7 @@ describe('onto WhatsApp', () => {
   });
   test('a video visit says so, and names no place', async () => {
     await videoVisit();
-    expect((await address('Send on WhatsApp')).searchParams.get('text')!.split('\n')).toEqual(['Video visit booked', 'Dr. Arjun Mehta', 'Tuesday 22 December, 6:20 pm', 'Booking number: 4821 0573']);
+    expect((await address('Send to me or family on WhatsApp')).searchParams.get('text')!.split('\n')).toEqual(['Video visit booked', 'Dr. Arjun Mehta', 'Tuesday 22 December, 6:20 pm', 'Booking number: 4821 0573']);
   });
 });
 
@@ -130,10 +130,10 @@ describe('onto paper', () => {
 
   test('the slip alone comes out, with what to bring and the phone number', async () => {
     await clinicVisit();
-    await tap('Print');
+    window.print();
     await onPaper();
     for (const line of ['Sukhada Clinic', 'Dr. Arjun Mehta', 'Tuesday 22 December', '6:20 pm', 'Ramesh Verma', 'Booking number', '4821 0573', 'Bring old reports and every medicine you take.', 'Please come 10 minutes early.', 'Call 0522 470 1928']) expect(printed).toContain(line);
-    for (const screen of ['Done', 'Add to calendar', 'Your visit is booked', 'Visit us']) expect(printed).not.toContain(screen);
+    for (const screen of ['Save slip', 'Add to calendar', 'Your visit is booked', 'Visit us']) expect(printed).not.toContain(screen);
     expect(seen()).not.toContain('Call 0522 470 1928 Call');
     dispatchEvent(new Event('afterprint'));
     expect(document.querySelector('.bk-paper')).toBeNull();
@@ -148,36 +148,34 @@ describe('onto paper', () => {
 
   test('a video visit’s paper asks for nothing to be brought', async () => {
     await videoVisit();
-    await tap('Print');
+    window.print();
     await onPaper();
     expect(printed).toContain('Keep old reports and your medicines beside you.');
     expect(printed).not.toContain('Bring old reports');
   });
 
-  test('in My booking each visit prints its own slip', async () => {
+  test('in My booking the next visit’s slip comes out, once, whatever else is open', async () => {
     clinic.channels = ['email'];
     clinic.book({ starts: at('2026-12-23', '11:20'), phone: '+919839010047', service: 'gynaecologist-clinic' });
     clinic.book({ starts: at('2026-12-28', '18:20'), phone: '+919839010047' });
     await myBookingPage();
     await userEvent.fill(field(/^The mobile number you booked with/), '98390 10047');
-    await tap('Email me a code');
+    await tap('Send a code to my email');
     await userEvent.fill(field(/^6-digit code/), '482913');
     await tap(/^Monday 28 December/);
-    await soon(() => button('Print').elements().length).toBe(2);
-    await userEvent.click(button('Print').nth(1));
-    await onPaper();
-    expect(printed).toContain('Monday 28 December');
-    expect(printed).not.toContain('Wednesday 23 December');
-    dispatchEvent(new Event('afterprint'));
+    await soon(() => button('Save slip').elements().length).toBe(2);
     window.print();
+    expect(document.querySelectorAll('.bk-paper')).toHaveLength(1);
     await onPaper();
     expect(printed).toContain('Wednesday 23 December');
+    expect(printed).not.toContain('Monday 28 December');
   });
 
   test('from the private link', async () => {
     clinic.book({ starts: at('2026-12-23', '10:10'), secret: TOKEN });
     await myBookingPage(`#k=${TOKEN}`);
-    await tap('Print');
+    await expect.element(heading('Your next visit')).toBeVisible();
+    window.print();
     await onPaper();
     expect(printed).toContain('4821 0573');
   });

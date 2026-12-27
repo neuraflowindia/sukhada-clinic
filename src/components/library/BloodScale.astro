@@ -1,0 +1,102 @@
+---
+/* BloodScale — what a haemoglobin number means: the laboratory's glass tube stands beside the rows, and the blood in it rises
+   and falls with the reader's number. Under it one line answers that number, large, with what to do next beside it: booking, a
+   call when it is very low, the part "When it is not iron" when it is fine (that part has the id `other`). "Pregnant" changes the rows, because the limit is another one. Rows and limits:
+   figure-data-blood-scale.ts. Caller: Pieces (`{ scale: hb }` in an article's layout).
+   The tube is drawn in two parts (the cap with a long glass, and the foot), so it is as tall as the rows are in any language. */
+import type { SiteState } from '../../lib/site-state.ts';
+import type { Role } from '../../lib/types.ts';
+import { bookControl, telHref } from '../../lib/switches.ts';
+import { fallbackSrc, pictureSet } from '../art/plates.ts';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Toggle from '../ui/Toggle.astro';
+import Scale from './Scale.astro';
+import { BLOOD_RANGE, BLOOD_ROWS, BLOOD_ROWS_PREGNANT } from './figure-data-blood-scale.ts';
+
+interface Props {
+  site: SiteState;
+  /** whose article it is: the answer's button books them */
+  role: Role;
+  /** the words: "articles/iron-and-tiredness:sections.test.hb" */
+  w: string;
+}
+const { site, role, w } = Astro.props;
+const words = (rows: typeof BLOOD_ROWS | typeof BLOOD_ROWS_PREGNANT) => rows.map((r) => ({ ...r, when: site.t(`${w}.${r.id}.when`), do: site.t(`${w}.${r.id}.do`) }));
+/* one answer for every row of both sets, all in one place; the scale's data-now shows the one that fits */
+const answers = [...new Set([...BLOOD_ROWS, ...BLOOD_ROWS_PREGNANT].map((r) => r.id))].map((id) => ({ id, parts: site.t(`${w}.${id}.answer`, { n: '#' }).split('#') }));
+const book = bookControl(site, role), icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
+const other = site.t(`${w.slice(0, w.indexOf(':'))}:sections.other.title`);
+const art = (key: string) => `url(${fallbackSrc(pictureSet('articles', key))})`;
+---
+<div class="bs-frame" id="number">
+  <Scale label={site.t(`${w}.yours`)} unit="g/dL" range={BLOOD_RANGE} sets={[words(BLOOD_ROWS), words(BLOOD_ROWS_PREGNANT)]} class="bs">
+    <Toggle slot="choice" as="checkbox" label={site.t(`${w}.pregnant`)} class="bs-choice" data-scale-choice autocomplete="off" />
+    <span class="bs-tube" style={`--tube:${art('iron-tube')};--foot:${art('iron-foot')};--blood:${art('iron-blood')}`}><span class="bs-well"><i class="bs-blood"></i></span></span>
+    <span class="bs-tag" data-scale-grip><svg viewBox="0 0 24 24"><path d="M7.500 9.500 12 5l4.500 4.500M7.500 14.500 12 19l4.500-4.500" /></svg><b lang="en"><span data-scale-number>{BLOOD_RANGE.start}</span><small>g/dL</small></b></span>
+    <div class="bs-answer" slot="answer">
+      <div class="bs-says">{answers.map((a) => <p data-for={a.id}>{a.parts[0]}<b data-scale-number>{BLOOD_RANGE.start}</b>{a.parts[1]}</p>)}</div>
+      <div class="bs-next">
+        {book && <div data-for="little low veryLow"><Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} />{site.switches.call && book.kind !== 'call' && <a class="bs-call" data-for="veryLow" href={telHref(site)}><Icon name="phone" size="sm" /><span class="va-link">{site.t('actions.callNumber')}</span></a>}</div>}
+        <div data-for="normal fine"><a class="bs-other" href="#other"><span class="va-link">{other}</span><Icon name="chevron-down" size="sm" /></a></div>
+      </div>
+    </div>
+  </Scale>
+</div>
+
+<style is:global>
+  .bs-frame { margin: 50px 0 34px; scroll-margin-top: 116px; }
+  /* laptops: the slip before it stands beside the switch, so the scale begins while the slip's last lines still run */
+  @media (min-width: 1100px) {
+    .bs-frame { clear: right; }
+    .ls .ls-beside:has(+ .bs-frame) .ls-note { margin-bottom: -60px; }
+    .ls-beside:has(+ .bs-frame) > p { max-width: calc(var(--sheet) - var(--in) + var(--over) - var(--slip) - 30px); }
+  }
+  .bs { --tw: 72px; --k: calc(var(--tw) / 168px); --sc-lane: calc(var(--tw) + 84px); --sc-gap: 6px; --sc-row: 66px; position: relative; }
+  .bs .bs-choice { justify-content: flex-start; gap: 14px; width: max-content; min-height: 48px; margin: 0 0 14px calc(var(--sc-lane) + var(--sc-gap) + 24px); font-size: var(--fs-ui); }
+  /* small phones: the switch needs the room that the rows' own inset takes */
+  @media (max-width: 389px) { .bs .bs-choice { margin-left: calc(var(--sc-lane) + var(--sc-gap)); } }
+  /* the answer: every line lies in one place, so nothing below moves; without scripts the rows say it all */
+  .bs-answer { grid-row: 3; display: grid; align-items: center; gap: 16px 28px; margin-top: 42px; }
+  html:not([data-js="on"]) .bs-answer { display: none; }
+  .bs-says, .bs-next { display: grid; align-items: center; }
+  .bs-says > *, .bs-next > * { grid-area: 1 / 1; visibility: hidden; }
+  .ls-words .bs-says p { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: var(--wght-name); line-height: 1.24; letter-spacing: var(--tracking-head); font-variant-numeric: lining-nums; text-wrap: balance; }
+  .ls-words .bs-says p:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; letter-spacing: 0; }
+  .bs-says b { font-weight: inherit; }
+  :is(.bs[data-now="normal"] [data-for~="normal"], .bs[data-now="little"] [data-for~="little"], .bs[data-now="low"] [data-for~="low"], .bs[data-now="veryLow"] [data-for~="veryLow"], .bs[data-now="fine"] [data-for~="fine"]) { visibility: visible; }
+  .bs:not([data-now="veryLow"]) .bs-call { visibility: hidden; }
+  .bs-next > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+  .bs-next a:not(.va-btn) { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-ui); font-weight: 650; line-height: 1.3; color: var(--vein); text-decoration: none; }
+  .bs-next a:not(.va-btn):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 6px; }
+  /* the tube: its cap stands beside the switch, its foot just under the last row */
+  .bs-tube { position: absolute; left: 0; top: calc(var(--tw) * -0.98); bottom: -18px; width: var(--tw); filter: drop-shadow(1px 3px 2px rgb(30 43 82 / 0.26)) drop-shadow(6px 14px 12px rgb(30 43 82 / 0.26)); }
+  [data-theme="night"] .bs-tube { filter: drop-shadow(1px 3px 2px rgb(0 0 0 / 0.5)) drop-shadow(6px 14px 12px rgb(0 0 0 / 0.5)); }
+  .bs-tube::before, .bs-tube::after { content: ''; position: absolute; left: 0; right: 0; background: var(--tube) 0 0 / 100% auto no-repeat; }
+  .bs-tube::before { top: 0; bottom: calc(var(--tw) * 0.6); }
+  .bs-tube::after { bottom: 0; height: calc(var(--tw) * 110 / 168); background-image: var(--foot); }
+  .bs-well { position: absolute; z-index: 1; left: 15.5%; right: 14.5%; top: calc(var(--tw) * 1.1); bottom: calc(var(--tw) * 0.06); overflow: hidden; border-radius: 0 0 calc(var(--tw) * 0.35) calc(var(--tw) * 0.35); }
+  .bs-blood { position: absolute; left: 0; right: 0; top: 0; height: calc(100% + var(--tw) * 0.4); transform: translate3d(0, calc(var(--y) - var(--tw) * 0.24), 0); background: var(--blood) 0 0 / 100% auto no-repeat; }
+  /* the number on its tag, level with the blood */
+  .bs-tag { position: absolute; right: 0; top: -24px; width: 88px; height: 48px; display: flex; align-items: center; gap: 3px; padding: 0 9px 0 8px; border-radius: 15px; color: #1B2650; transform: translate3d(0, var(--y), 0);
+    background: linear-gradient(176deg, #FFFFFF, #F4ECDD); box-shadow: inset 0 0 0 1.25px #C39A4E, inset 0 2px 1px 1px rgb(255 255 255 / 0.9), 0.5px 2px 3px rgb(13 21 38 / 0.3), 3px 10px 14px -5px rgb(13 21 38 / 0.4); }
+  .bs-tag::after { content: ''; position: absolute; right: calc(100% - 1px); top: 50%; width: 9px; height: 16px; margin-top: -8px; background: #C39A4E; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+  .bs-tag::before { content: ''; position: absolute; inset: -2px -4px; }
+  .bs-tag svg { flex: none; width: 20px; height: 20px; margin-left: -2px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: scale 160ms var(--ease-out); }
+  .sc[data-held] .bs-tag svg { scale: 0.86; }
+  .bs-tag b { flex: 1; display: grid; justify-items: center; gap: 1px; font-size: var(--fs-lead); font-weight: 700; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+  .bs-tag small { font-size: 0.6875rem; font-weight: 600; line-height: 1; color: #3C4763; }
+  .bs:has(.sc-range:focus-visible) .bs-tag { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+  /* the rows: a line of colour at the left of each, which the tag points from */
+  .bs .sc-row { padding-left: 24px; }
+  .bs .sc-row::after { content: ''; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 5px; border-radius: 3px; background: var(--tone); }
+  /* pregnant: the other rows; both lists lie in one place, so nothing below moves */
+  .bs .sc-rows:nth-of-type(2) { visibility: hidden; grid-template-rows: 2fr 1fr 1fr; }
+  .bs:has([data-scale-choice]:checked) .sc-rows:nth-of-type(1) { visibility: hidden; }
+  .bs:has([data-scale-choice]:checked) .sc-rows:nth-of-type(2) { visibility: visible; }
+  @media (min-width: 721px) { .bs-answer { grid-template-columns: minmax(0, 1fr) auto; } .bs-next > div { position: relative; } .bs-next a.bs-call { position: absolute; left: 2px; top: calc(100% + 4px); } .ls-words .bs-says p { font-size: 1.625rem; } }
+  /* phones: the bar at the foot has the clinic's telephone already */
+  @media (max-width: 720px) { .bs-next a.bs-call { display: none; } }
+  @media (min-width: 721px) { .bs { --tw: 88px; --sc-lane: calc(var(--tw) + 100px); --sc-row: 74px; } .bs-tag { width: 94px; right: 2px; } }
+  @media (max-width: 389px) { .bs { --tw: 62px; --sc-lane: calc(var(--tw) + 82px); } }
+</style>

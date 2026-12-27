@@ -1,0 +1,140 @@
+---
+/* Most — "Most asked" (question-groups.yaml `most`): the questions people come with, answered before anyone has to look. It is the
+   first entry of the book.
+   Laptops: a spread that lies open. What a visit costs and when the doctors are here are two white slips on the page, each a small
+   table; the way to the clinic is a third, with the map; the other answers stand under them. Nothing has to be opened. Phones and
+   tablets: a sheet of its own under the box, the first answer open, the others one touch away. Without scripts every answer stands
+   open.
+   The answers are the bank's own (book.ts, mostAsked), each once more in its subject; only those have an address (/questions#cost)
+   and are looked through by the box. Behaviour: questions.ts. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { MOST_THING, type MostAsked } from './book.ts';
+import type { NumberLink } from './numbers.ts';
+import { withNumbers } from './numbers.ts';
+import ChartMap from '../art/ChartMap.astro';
+import Link from '../ui/Link.astro';
+import HourTable from './HourTable.astro';
+import Thing from './Thing.astro';
+
+interface Props {
+  site: SiteState;
+  most: MostAsked[];
+  numbers: NumberLink[];
+}
+const { site, most, numbers } = Astro.props;
+const title = site.t('ask:most.title');
+const kind = (m: MostAsked): string => (m.fees ? 'fees' : m.hours ? 'hours' : m.id === 'getting-here' ? 'map' : 'words');
+---
+<section class="qs-g qm is-now" id="g-most" aria-labelledby="gh-most" data-ask-group="most">
+  <header class="qs-head">
+    <Thing thing={MOST_THING} size={64} phone={48} eager class="qs-thing" />
+    <h2 class="qs-h" id="gh-most" tabindex="-1">{title}</h2>
+  </header>
+  <div class="qm-all">
+    {most.map((m, i) => (
+      <article class:list={['qm-one', `qm-one--${kind(m)}`]} data-most={m.id} data-open={i === 0 ? '' : undefined}>
+        <h3 class="qm-q">
+          <span class="qm-name">{m.q}</span>
+          <button type="button" class="qm-fold" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`gm-${m.id}`} data-ask-more-of={m.id}>{m.q}<span class="va-q-ico" aria-hidden="true"><i></i><i></i></span></button>
+        </h3>
+        <div class="qm-a" id={`gm-${m.id}`}>
+          {m.fees && (
+            <table class="qm-fees">
+              <thead><tr><td></td><th scope="col">{site.t('ask:fees.clinic')}</th>{m.fees.video && <th scope="col">{site.t('ask:fees.video')}</th>}</tr></thead>
+              <tbody>{m.fees.rows.map((d) => <tr><th scope="row">{d.doctor}</th><td>{d.clinic}</td>{m.fees!.video && <td>{d.video}</td>}</tr>)}</tbody>
+            </table>
+          )}
+          {m.hours && <HourTable hours={m.hours} />}
+          {kind(m) === 'map' && <ChartMap site={site} class="qm-map" />}
+          {kind(m) === 'map' && site.has('visit:map.gate') && <p class="qm-far">{site.t('visit:map.gate').replace(/(\d) /g, '$1\u00a0')}</p>}
+          {m.a && <p>{withNumbers(m.a, numbers).map((x) => (typeof x === 'string' ? x : <a class:list={['va-link', 'va-q-n', x.urgent && 'is-urgent']} href={x.href} target={x.out ? '_blank' : undefined} rel={x.out ? 'noopener' : undefined}>{x.text}</a>))}</p>}
+          {m.go && <Link solo href={m.go.href} label={m.go.label} icon={m.go.icon === 'arrow-right' ? undefined : m.go.icon} external={m.go.external} data-book={m.go.book ? '' : undefined} class="qm-go" />}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  .qm-q { margin: 0; font-family: var(--font-text); font-size: var(--fs-lead); font-weight: 650; line-height: 1.32; color: var(--ink); text-wrap: balance; }
+  .qm-q:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-lead); }
+  .qm-a { color: var(--ink-soft); font-size: var(--fs-body); line-height: var(--lh-body); }
+  .qm-a p { margin: 0; text-wrap: pretty; }
+  .qm-fold { display: none; }
+  .qm-go { margin-top: 4px; }
+  .qm-far { font-weight: 600; color: var(--ink); }
+  /* the map, small: its two ends named in a word each; the rest stands beside it */
+  .qm-map .cm-label--clinic span { display: none; }
+  .qm .qm-map .cm-label--start { max-width: none; white-space: nowrap; }
+  .qm .qm-map .cm-credit { font-size: 0.9375rem; white-space: nowrap; }
+  html[data-theme="night"] .qm .qm-map .cm-pin { background: radial-gradient(120% 100% at 30% 20%, #FFFBF0, #F0E5CC 70%); box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgb(92 68 32 / 0.2), 0 4px 10px -4px rgb(60 42 16 / 0.6); }
+  /* what a visit costs, the largest thing of the spread: two doctors, two prices, read across; space and white paper, no lines */
+  .qm-fees { width: 100%; border-collapse: collapse; color: var(--ink); }
+  .qm-fees :is(th, td) { padding: 3px 0 3px 14px; text-align: end; white-space: nowrap; }
+  .qm-fees :is(th, td):first-child { padding-left: 0; text-align: start; }
+  .qm-fees thead th { font-size: var(--fs-small); font-weight: 550; line-height: 1.3; color: var(--ink-soft); }
+  html[data-text-size="large"] .qm-fees thead th { white-space: normal; }
+  .qm-fees tbody th { font-size: var(--fs-body); font-weight: 600; }
+  .qm-fees tbody td { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h2); font-variation-settings: 'opsz' 48; line-height: 1.16; letter-spacing: -0.01em; font-variant-numeric: tabular-nums lining-nums; color: var(--fee, var(--vein)); }
+
+  @media (min-width: 1100px) {
+    .qm-all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; column-gap: 36px; row-gap: 18px; }
+    /* the slips: white paper on the book's cream, with the shadow of a loose sheet */
+    .qm-one:not(.qm-one--words) { position: relative; grid-column: 1 / -1; padding: 20px 26px 20px; border-radius: 6px; background: var(--slip-face); box-shadow: var(--slip-sh); }
+    /* the question and the two columns' names stand on one line, the rest of the answer and its link on another */
+    .qm-one--fees .qm-q { max-width: 48%; margin-bottom: -1.3em; }
+    .qm-one--fees .qm-a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: end; }
+    .qm-fees { grid-column: 1 / -1; margin-bottom: 8px; }
+    .qm-a, .qm-a p { font-size: var(--fs-ui); line-height: 1.5; }
+    .qm-one--fees .qm-go { margin: 0 0 -8px; }
+    .qm-fees thead :is(th, td) { padding-block: 0 2px; }
+    .qm-fees tbody td { font-size: calc(var(--fs-h1) * 1.02); width: 24%; }
+    /* the hours: the way to the whole week stands at the end of the question's own line */
+    .qm-one.qm-one--hours { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 4px; align-items: center; padding: 14px 26px 16px; }
+    .qm-one--hours .qm-a { display: contents; }
+    .qm-one--hours .qm-go { grid-area: 1 / 2; margin: 0; }
+    .qm-one--hours .qh-box { grid-area: 2 / 1 / auto / span 2; }
+    .qm-one--hours .qh :is(th, td) { padding-block: 5px; }
+    @container (min-width: 445px) { .qm-one--hours .qh td { width: 38%; } }
+    .qm-one--hours .qh b { font-size: var(--fs-h3); }
+    .qm-one--fees .qm-a p { text-wrap: balance; }
+    /* the way: the map at the left, its words beside it */
+    .qm-one.qm-one--map { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); column-gap: 28px; padding: 14px 26px 10px 14px; }
+    .qm-one--map .qm-q { grid-area: 1 / 2; padding-top: 12px; }
+    .qm-one--map .qm-a { display: contents; }
+    .qm-one--map .qm-map { grid-area: 1 / 1 / span 5; }
+    .qm-one--map :is(.qm-a p, .qm-go) { grid-column: 2; }
+    .qm-one--map .qm-a p { margin-top: 10px; }
+    .qm-one--map .qm-go { justify-self: start; margin-top: 6px; }
+    html[data-text-size="large"] .qm-one.qm-one--map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-text-size="large"] .qm .qm-map .cm-credit { white-space: normal; text-align: left; }
+    .qm-one--words { padding-top: 8px; }
+    .qm-one--words .qm-q { margin-bottom: 6px; font-size: var(--fs-body); }
+  }
+
+  @media (min-width: 1100px) and (max-width: 1199px) { .qm .qm-map .cm-credit { white-space: normal; text-align: left; } }
+
+  @media (max-width: 1099px) {
+    .qm { padding: 14px 20px 8px; border-radius: var(--r-xl); background-color: var(--page); background-image: var(--page-face); box-shadow: var(--page-sh); }
+    @supports (corner-shape: squircle) { .qm { corner-shape: squircle; border-radius: 44px; } }
+    .qm .qs-head { min-height: 52px; padding: 0; }
+    .qm .qs-head::before { content: none; }
+    .qm .qs-thing { order: 2; }
+    .qm-one + .qm-one { border-top: 1px solid var(--divider); }
+    .qm-a { padding: 0 0 18px; }
+    .qm-one--words .qm-a { padding-right: 8px; }
+    html:not([data-js="on"]) .qm-q { padding-block: 16px 6px; }
+    html[data-js="on"] .qm-name { display: none; }
+    html[data-js="on"] .qm-fold { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 60px; margin: 0; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-wrap: balance; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .qm-fold:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 12px; }
+    html[data-js="on"] .qm-one:not([data-open]) .qm-a { display: none; }
+    .qm-one[data-open] .va-q-ico i + i { transform: none; }
+    .qm-one[data-open] .va-q-ico::before { opacity: 1; }
+    html[data-motion="full"] .qm-one.is-turned .qm-a { animation: qs-drop 220ms var(--ease-out); }
+    .qm-fees { margin: -4px 0 12px; }
+    .qm .qh-box { margin: -4px 0 6px; }
+    .qm-map { margin: 2px 0 14px; }
+    .qm-far + p { margin-top: 4px; }
+  }
+  @media (min-width: 721px) and (max-width: 1099px) { .qm { padding: 22px 32px 12px; } .qm-fees, .qm .qh-box, .qm-map { max-width: 34rem; } .qm-a p { max-width: 60ch; } }
+</style>

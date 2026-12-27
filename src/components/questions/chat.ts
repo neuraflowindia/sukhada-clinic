@@ -1,9 +1,9 @@
 /* chat.ts — the small chat on the screen of the contact card's telephone (AskUs.astro): bubbles without words, drawn flat on a
-   screen of 360 × 760 and laid onto the leaning one of the picture plates/phone-and-card, whose four corners stand below in the
-   picture's own pixels. Worked out once on the server; the page receives plain paths. */
+   screen of 360 × 760 and laid onto the leaning one of the picture reception/phone (930 × 752), whose four corners stand below in
+   the picture's own pixels. Worked out once on the server; the page receives plain paths. */
 type Point = [number, number];
 /** the screen's corners in the picture: top left, top right, bottom right, bottom left */
-const CORNERS: Point[] = [[495, 128], [882, 38], [1382, 581], [951, 698]];
+const CORNERS: Point[] = [[29, 104], [416, 14], [916, 557], [485, 674]];
 const W = 360, H = 760;
 
 /** the flat screen seen as the picture sees it (a square laid onto four corners) */

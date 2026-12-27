@@ -76,3 +76,7 @@ now:
   n2: "मसूड़ों या नाक से ख़ून, उल्टी या पेशाब में ख़ून, काली पॉटी, या पीरियड्स में बहुत ज़्यादा ब्लीडिंग: तुरंत अस्पताल जाएँ।"
   n3: "हाथ ठंडे और गीले, चक्कर, बेचैनी, बहुत ज़्यादा नींद, साँस लेने में तकलीफ़, या 6 घंटे से पेशाब नहीं: {emergency} या {ambulance} पर कॉल करें।"
   n4: "रिपोर्ट का या क्लिनिक खुलने का इंतज़ार न करें। ये लक्षण किसी भी नंबर से ज़्यादा मायने रखते हैं।"
+
+sources:
+  s1: { name: "Guidelines for clinical management of arboviral diseases: dengue, chikungunya, Zika and yellow fever", by: "विश्व स्वास्थ्य संगठन (WHO), 2025" }
+  s2: { name: "Clinical Management of Dengue Fever and Dengue Haemorrhagic Fever", by: "भारत का डेंगू कार्यक्रम, स्वास्थ्य मंत्रालय" }

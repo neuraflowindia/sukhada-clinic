@@ -74,7 +74,8 @@ const lifts = lift && (shape === 'arc' || shape === 'sweep' || shape === 'sweep-
   [data-theme="night"] .va-seam--footer { --seam-shadow: 0 -10px 26px -8px rgb(0 0 0 / 0.70), 0 -1px 0 rgb(201 214 245 / 0.20), 0 -4px 18px -6px rgb(157 178 230 / 0.12); }
 
   /* the sheet: clipped to the seam's box; below the drop the next section's own ground takes over */
-  .va-seam-clip { position: absolute; inset: 0; overflow: hidden; contain: paint; }
+  .va-seam-clip { position: absolute; inset: 0 -1px -2px; overflow: hidden; contain: paint; }   /* 1 to 2 px over its neighbours: on screens whose pixels fall between, no hairline shows at the join */
+  .va-seam--dip .va-seam-clip { bottom: -22px; }   /* its cast shadow falls on the next ground and fades out there instead of ending in a line */
   .va-seam-sheet { position: absolute; left: -25%; right: -25%; top: var(--room); height: calc(var(--r) + 2px);
     border-radius: 50% 50% 0 0 / var(--r) var(--r) 0 0;
     background-color: var(--seam-ground); background-image: var(--seam-grain);

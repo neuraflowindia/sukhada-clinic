@@ -10,7 +10,7 @@
    rises with the line; the words under the beads start on one level line. The line has a job, the order of the visit.
    Phones and tablets (< 1024 px): a vertical list, the object on the left with its bead at its foot, the words on
    the right; the line is a gentle S running down from bead to bead in its own lane, never across objects or words.
-   Under the steps one quiet strip: video follow-ups, the check-ups link (ways to pay live in Visit us).
+   Under the steps one quiet line: the check-ups link (ways to pay live in Visit us, video visits on the doctors' cards).
    Motion (timeline V, tied to the scroll): each object drops 40 px and lands at 6, 16, 26 and 36% of the rail's way (the
    rail: the strip of the row that holds the objects' lower part and the line; 0 as it meets the bottom of the screen, 1
    as it passes 35% from the top), its shadow gathering under it; the line draws from bead to bead with them; each bead
@@ -21,12 +21,10 @@
    One number drives it all: --hv-p, animated by a scroll-driven animation where the browser has one, or written by the
    site's one scroll reader (scripts/scroll-progress.ts) where it does not; everything else is worked out from it in CSS
    (transform, opacity and a clip on the line only). Reduced motion, or no script: settled from the start, line drawn.
-   Switches (all drawn by the server): `booking` (step 1's line: "… to book" while off), message channels (step 4),
-   `videoAny` (the video item), `packages`/`vaccines`/`homeCollection` (the check-ups link's words, or no link). */
+   Switches (all drawn by the server): `booking` (step 1's line: "… to book" while off), `packages`/`vaccines`/`homeCollection` (the check-ups link's words, or no link). */
 import type { SiteState } from '../../lib/site-state.ts';
-import { checkUpsTitle, messageChannelsPhrase } from '../../lib/switches.ts';
+import { checkUpsTitle } from '../../lib/switches.ts';
 import Plate from '../art/Plate.astro';
-import Icon from '../ui/Icon.astro';
 import Link from '../ui/Link.astro';
 import LivingGround from '../parts/LivingGround.astro';
 import Chip from '../ui/Chip.astro';
@@ -42,7 +40,7 @@ const steps = [
   { id: 'book', plate: 'phone-and-card', ar: 1496 / 938, w: 0.93, line: s.booking ? 'home:visit.steps.book.line' : 'home:visit.steps.book.lineCall', badge: null },
   { id: 'arrive', plate: 'reports-and-medicines', ar: 1000 / 694, w: 0.83, line: 'home:visit.steps.arrive.line', badge: null },
   { id: 'doctor', plate: 'bp-cuff', ar: 1051 / 669, w: 0.87, line: 'home:visit.steps.doctor.line', badge: 'home:visit.steps.doctor.badge' },
-  { id: 'plan', plate: 'prescription-pad', ar: 1312 / 647, w: 1, line: messageChannelsPhrase(site) ? 'home:visit.steps.plan.line' : 'home:visit.steps.plan.lineNoMessages', badge: null },
+  { id: 'plan', plate: 'prescription-pad', ar: 1312 / 647, w: 1, line: 'home:visit.steps.plan.line', badge: null },
 ] as const;
 
 const checkUps = checkUpsTitle(site);
@@ -69,7 +67,7 @@ const bow = (side: 1 | -1): string =>
 const bows = [bow(-1), bow(1), bow(-1)];
 ---
 <section class="va-section va-band band--blush hv" id="your-visit" aria-labelledby="hv-title">
-  <LivingGround site={site} arch="right" />
+  <LivingGround site={site} />
   <div class="hv-wrap">
     <h2 class="t-h1 hv-title" id="hv-title" data-reveal="head">
       {title.map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}
@@ -106,19 +104,7 @@ const bows = [bow(-1), bow(1), bow(-1)];
       </ol>
     </div>
 
-    {(s.videoAny || checkUpsLabel) && <ul class="hv-strip" role="list">
-      {s.videoAny && (
-        <li class="hv-fact">
-          <Icon name="video" size="sm" class="hv-fact-ico" />
-          <span>{site.t('home:visit.video')}</span>
-        </li>
-      )}
-      {checkUpsLabel && (
-        <li class="hv-fact hv-fact--link">
-          <Link href={site.routes.path('checkUps', site.lang)} label={checkUpsLabel} solo />
-        </li>
-      )}
-    </ul>}
+    {checkUpsLabel && <p class="hv-strip"><Link href={site.routes.path('checkUps', site.lang)} label={checkUpsLabel} solo /></p>}
   </div>
 </section>
 
@@ -222,7 +208,7 @@ const bows = [bow(-1), bow(1), bow(-1)];
   .hv-words { display: grid; gap: 8px; align-content: start; justify-items: start; }
   .hv-step-title { font-size: var(--fs-card); }
   .hv-step-line { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-soft); text-wrap: pretty; max-width: 34ch; font-variant-numeric: lining-nums tabular-nums; }
-  .hv-words :global(.hv-badge) { margin-top: 4px; font-size: var(--fs-label); padding-inline: 10px 12px; border-radius: 18px; text-align: left; }
+  .hv-words :global(.hv-badge) { margin-top: 4px; font-size: var(--fs-label); padding-inline: 10px 12px; border-radius: 18px; text-align: left; text-wrap: balance; }
 
   /* the drop: 40 px, eased out, appearing over its first third; the picture's own soft shadow stays on the ground (it
      moves the other way by as much), wider and paler while the object is in the air. It falls down and slightly right,
@@ -340,8 +326,6 @@ const bows = [bow(-1), bow(1), bow(-1)];
   /* ---------- the strip under the steps: one quiet row (laptop), one short list (phone) ---------- */
   .hv-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin: 40px 0 0; padding: 0; list-style: none;
     font-size: var(--fs-body); line-height: 1.5; color: var(--ink-soft); }
-  .hv-fact { display: inline-flex; align-items: center; gap: 10px; font-variant-numeric: lining-nums tabular-nums; }
-  .hv-fact :global(.hv-fact-ico) { flex: none; color: var(--vein-mid); }
   @media (min-width: 1024px) {
     .hv-strip { justify-content: center; margin-top: 56px; }
   }

@@ -101,11 +101,11 @@ export async function framesAsked(): Promise<number> {
   ask.mockRestore();
   return n;
 }
-/** Every running movement jumps to its end. */
+/** Every running movement jumps to its end; one tied to the scroll stays where the scroll has it. */
 export const finish = async (within: Element | Document = document): Promise<void> => {
   await paint(1);
   (within instanceof Document ? within.getAnimations() : within.getAnimations({ subtree: true }))
-    .forEach((a) => { if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish(); });
+    .forEach((a) => { if (a.effect?.getComputedTiming().iterations !== Infinity && !(a.timeline instanceof ScrollTimeline)) a.finish(); });
   await paint(1);
 };
 /** The loops that move inside an element now. */

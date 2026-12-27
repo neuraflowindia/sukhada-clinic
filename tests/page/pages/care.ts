@@ -6,7 +6,7 @@ import danger from '../../../src/styles/danger.css?raw';
 import tokens from '../../../src/styles/tokens.css?raw';
 import { asSaidBy } from '../../../src/components/doctor/doctor-words.ts';
 import { setupCare } from '../../../src/components/doctor/doctor-care.ts';
-import { problemsOf } from '../../../src/lib/problems.ts';
+import { ownListOf } from '../../../src/lib/problems.ts';
 import type { Role } from '../../../src/lib/types.ts';
 import { put, size, stylesOf, track } from './helpers.ts';
 import { siteAt, type SiteState } from './site.ts';
@@ -16,7 +16,7 @@ const css = `${tokens} ${danger} ${stylesOf(cardFile, careFile, calloutFile)} .v
 export const HERE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22/%3E', LOST = 'data:image/png;base64,AAAA';
 
 function careHtml(site: SiteState, role: Role, picture = HERE): string {
-  const said = asSaidBy(site, role), list = problemsOf(site, role).map((p) => ({ ...p, pid: `${role}.${p.key}`, uid: `care-${p.key}`, name: site.t(p.name) }));
+  const said = asSaidBy(site, role), list = ownListOf(site, role).map((p) => ({ ...p, pid: `${role}.${p.key}`, uid: `care-${p.key}`, name: site.t(p.name) }));
   const card = (p: (typeof list)[number], uid: string, attrs = ''): string => `<div class="pc ${attrs ? 'pc--standing dcare-panel' : ''}" ${attrs}>${attrs ? `<span class="pc-obj" aria-hidden="true"><picture><img alt="" width="40" height="40" loading="lazy" src="${picture}"></picture></span>` : ''}
     <div class="pc-top"><div class="pc-names"><h3 class="pc-h" id="${uid}-h" tabindex="-1">${p.name}</h3></div></div><p class="pc-about">${said.t(`problems:${p.pid}.about`)}</p></div>`;
   return `<section class="va-section dcare" id="care" data-dcare><div class="dcare-wrap"><h2 class="dcare-title" id="dcare-title">Care</h2><div class="dcare-set" style="--count:${list.length}">

@@ -24,51 +24,48 @@ head:
 # ---------------------------------------------------------------- the four check-ups
 checkups:
   well:
-    choice: "Tabiyat theek hai"
-    when: "Umar {n}+"
     name: "Dil aur sugar ka check-up"
+    who: "Tabiyat theek hai, umar {n}+"
     rows:
       bp: { t: "BP", d: "High BP saalon tak bina kisi lakshan ke reh sakta hai." }
-      waist: { t: "Wazan aur kamar", d: "Pet ki charbi se dil par zor padta hai aur sugar badhti hai." }
-      sugar: { t: "Teen mahine ki sugar", d: "HbA1c test diabetes pakadta hai, aur usse pehle ki stage bhi." }
-      cholesterol: { t: "Cholesterol", d: "Zyada ho, toh khoon ki naliyan dheere-dheere patli hoti jaati hain." }
-      mouth: { t: "Munh", d: "Safed ya laal dhabbe jaldi pakad mein aate hain. Tambaku ya supari lete hain, toh yeh aur zaroori hai." }
-      risk: { t: "Dil ka khatra", d: "Umar, BP, cholesterol, smoking aur aapke mummy-papa ki sehat se nikaala jaata hai." }
-      habits: { t: "Roz ki aadatein", d: "Tambaku, sharaab, neend, tension aur exercise." }
+      waist: { t: "Wazan aur kamar", d: "Pet ki charbi se dil par zor padta hai." }
+      sugar: { t: "Teen mahine ki sugar", d: "HbA1c diabetes pakadta hai, aur usse pehle ki stage bhi." }
+      cholesterol: { t: "Cholesterol", d: "Zyada ho, toh khoon ki naliyan dheere-dheere tang hoti hain." }
+      mouth: { t: "Munh", d: "Safed ya laal daag, khaaskar tambaaku ya supari lete hain toh." }
+      risk: { t: "Dil ka khatra", d: "Umar, BP, smoking aur parivaar ki sehat se nikaala jaata hai." }
+      habits: { t: "Roz ki aadatein", d: "Tambaaku, sharaab, neend, tension aur kasrat." }
     prepare:
       eat: "Khaana, paani aur dawaiyan roz ki tarah lein."
       clothes: "Aisi aasteen pehnein jo aasaani se upar ho jaaye."
       bring: "Pichhle ek saal ki koi report ho, toh saath laayein."
   diabetes:
-    choice: "Diabetes hai"
-    when: "Saal mein ek baar"
-    name: "Diabetes ka saalana check-up"
+    name: "Diabetes ka check-up"
+    who: "Diabetes mein, har saal"
     rows:
-      sugar: { t: "Sugar", d: "Pichhle teen mahine ka HbA1c, aur aapke meter ka hamare meter se milaan." }
-      bp: { t: "BP, baithkar aur khade hokar", d: "Zyada sugar ki tarah high BP bhi aankhon aur kidney ko nuksaan pahunchata hai." }
-      kidneys: { t: "Kidney", d: "Khoon aur peshaab ka ek-ek test nuksaan bahut pehle dikha deta hai, jab aapko kuch mehsoos nahi hota." }
-      feet: { t: "Pair", d: "Skin, nabz aur chhoone ka ehsaas, taaki chhota-sa ghaav bhi na chhoote." }
+      sugar: { t: "Sugar", d: "HbA1c, aur aapke meter ka hamare meter se milaan." }
+      bp: { t: "BP", d: "Baithkar aur khade hokar. High BP aankhon aur kidney ko bhi nuksaan deta hai." }
+      kidneys: { t: "Kidney", d: "Khoon aur peshaab mein nuksaan bahut pehle dikh jaata hai." }
+      feet: { t: "Pair", d: "Skin, nabz aur ehsaas, taaki chhota ghaav bhi na chhoote." }
       heart: { t: "Dil", d: "Saal mein ek baar ECG." }
-      cholesterol: { t: "Cholesterol", d: "Kam rahe, toh dil aur dimaag dono ki hifaazat hoti hai." }
-      food: { t: "Wazan aur khaana", d: "Aap din bhar mein kya khaate hain, aur sabse pehle kaunsi ek cheez badalni hai." }
-      medicines: { t: "Har dawai", d: "Kya chalti rahe, kya badle aur kya band ho." }
-      eyes: { t: "Aankhein", d: "Retina ki saalana jaanch ke liye hum aankhon ke doctor ke paas bhejte hain; uski fees wahin lagti hai." }
+      cholesterol: { t: "Cholesterol", d: "Kam rahe, toh dil aur dimaag dono ki hifaazat." }
+      food: { t: "Wazan aur khaana", d: "Sabse pehle kaunsi ek cheez badalni hai." }
+      medicines: { t: "Har dawai", d: "Kya chale, kya badle, kya band ho." }
+      eyes: { t: "Aankhein", d: "Retina ki saalana jaanch ke liye bhejte hain; fees wahin." }
     prepare:
       eat: "Khaana khaayein, aur goliyan aur insulin roz ki tarah lein."
-      bring: "Sugar ka meter, apni diary aur har dawai ka patta saath laayein."
+      bring: "Sugar ka meter, apni readings aur har dawai ka patta ya sheeshi saath laayein."
       clothes: "ECG ke liye dheela kurta ya shirt pehnein, aur aise joote jo aasaani se utar jaayein."
   women:
-    choice: "Mahilaon ke liye"
-    when: "Umar {n}+"
     name: "Mahilaon ka check-up"
+    who: "Umar {n}+, Pap test bhi"
     rows:
-      bp: { t: "BP aur wazan", d: "Kisi pregnancy mein BP badha tha, toh saalon baad phir badh sakta hai." }
+      bp: { t: "BP aur wazan", d: "Pregnancy mein BP badha tha, toh saalon baad phir badh sakta hai." }
       blood: { t: "Haemoglobin", d: "India mein aadhi se zyada mahilaon mein khoon ki kami hai." }
-      sugar: { t: "Teen mahine ki sugar", d: "Khaaskar agar pregnancy mein sugar badhi thi, ya PCOS hai." }
+      sugar: { t: "Teen mahine ki sugar", d: "Haemoglobin kam hai? Toh khaali pet sugar bhi dekhte hain." }
       cholesterol: { t: "Cholesterol", d: "Menopause ke baad dil ka khatra badhta hai." }
-      cervix: { t: "Bachchedani ka munh", d: "Pap test badlaav ko cancer banne se saalon pehle pakad leta hai." }
-      breasts: { t: "Breast", d: "{gynaecologist} jaanch karti hain, aur batati hain ki ghar par kin baaton par nazar rakhein." }
-      periods: { t: "Periods, peshaab, menopause", d: "Jo bhi poochhna ho poochhein, baat kitni bhi chhoti lage." }
+      cervix: { t: "Bachchedani ka munh", d: "Pap test cancer banne se saalon pehle badlaav pakad leta hai." }
+      breasts: { t: "Breast", d: "{gynaecologist} jaanch karti hain, aur batati hain ki ghar par kya dekhein." }
+      periods: { t: "Periods, menopause", d: "Peshaab ki takleef bhi. Chhoti baat bhi poochhein." }
     prepare:
       days: "Aisa din chunein jab periods na chal rahe hon."
       before: "Do din pehle se sex na karein, aur vagina mein koi cream, goli ya wash na lagayein."
@@ -76,29 +73,28 @@ checkups:
       never: "Pregnant hain, ya kabhi sex nahi kiya? Pehle {gynaecologist} ko batayein: Pap test ka faisla woh aapke saath karti hain."
       attendant: "Poore samay kamre mein ek mahila attendant rehti hain."
   parent:
-    choice: "Mummy-papa ke liye"
-    when: "Umar {n}+"
-    name: "Bade-buzurgon ka check-up"
+    name: "{n} ki umar ke baad ka check-up"
+    who: "Yaaddaasht aur balance bhi"
     rows:
-      bp: { t: "BP, baithkar aur khade hokar", d: "Khade hote hi BP achaanak gire, toh chakkar aata hai aur girne ka darr rehta hai." }
-      sugar: { t: "Sugar", d: "HbA1c, aur usi sample se haemoglobin aur kidney ki jaanch bhi." }
-      heart: { t: "Dil", d: "ECG mein dhadkan ki gadbadi dikh sakti hai, jisse lakwe ka khatra badhta hai." }
+      bp: { t: "BP", d: "Baithkar aur khade hokar: achaanak kam ho, toh girne ka darr." }
+      sugar: { t: "Sugar", d: "HbA1c, haemoglobin aur kidney, ek hi sample se." }
+      heart: { t: "Dil", d: "ECG mein dhadkan ki gadbadi dikh sakti hai." }
       balance: { t: "Chalne mein balance", d: "Kursi se uthna aur thoda chalna, ghadi dekhkar." }
       memory: { t: "Yaaddaasht", d: "Kuch aasaan-se sawaal." }
-      senses: { t: "Aankh aur kaan", d: "Kya woh baareek akshar padh lete hain, aur dheemi awaaz sun lete hain?" }
-      weight: { t: "Wazan", d: "Bina koshish wazan ghate, toh uski wajah dhoondhna hamesha zaroori hai." }
+      senses: { t: "Aankh aur kaan", d: "Baareek akshar padhna, dheemi awaaz sunna." }
+      weight: { t: "Wazan", d: "Bina koshish ghate, toh wajah dhoondhna zaroori hai." }
       mood: { t: "Mann aur neend", d: "Is umar mein udaasi aam hai, aur uska ilaaj hota hai." }
-      medicines: { t: "Har dawai", d: "Ek jaisi do dawaiyan, sahi dose, jinki ab zaroorat nahi, aur koi vaccine baaki ho toh woh bhi." }
+      medicines: { t: "Har dawai", d: "Ek jaisi do dawaiyan, sahi dose, aur jo vaccine baaki ho." }
     medicinesNoVaccines: "Ek jaisi do dawaiyan, sahi dose, aur jinki ab zaroorat nahi."
     prepare:
-      eat: "Unhe khaana aur har dawai roz ki tarah lene dein."
-      bring: "Dawaiyon ke saare patte, unka chashma aur kaan ki machine saath laayein."
-      come: "Aap bhi saath aayein: jo woh bhool jaate hain ya chhupate hain, woh aap bata sakte hain."
+      eat: "Khaana, paani aur har dawai roz ki tarah lein."
+      bring: "Saari dawaiyan, chashma aur kaan ki machine saath laayein."
+      come: "Ghar se kisi ko saath laayein: jo baat bhool jaaye, woh bata sakte hain."
       clothes: "Dheele kapdon mein ECG aasaan rehta hai."
 
 sheet:
   holds: "Ismein kya-kya hai"
-  vaccines: { t: "Kaunsi vaccine baaki hai", d: "Yeh hum batate hain; *daam neeche hain*." }
+  vaccines: { t: "Baaki vaccine", d: "Inke paise alag: *umar ke hisaab se daam*." }
   book: "Yeh check-up book karein"
   split: "{visit} fees + {tests} ke test"
   noPrice: "Koi bhi test karne se pehle hum uska daam batate hain."
@@ -112,9 +108,19 @@ sheet:
   steps:
     report: { t: "Aapki report", d: "Aksar agle hi din: {messageChannels}, ya desk se print le lein." }
     reportCollect: { t: "Aapki report", d: "Aksar agle hi din, desk se print le lein." }
-    explained: { t: "Aasaan shabdon mein", d: "{doctor} report aapko samjhate hain; {followUpDays} din ke andar dobara fees nahi lagti." }
-    explainedNoFee: { t: "Aasaan shabdon mein", d: "{doctor} report aapko samjhate hain." }
+    explained: { t: "Aasaan shabdon mein", d: "{doctor} ke saath baithkar samjhein. {followUpDays} din ke andar dobara dikhane ki koi fees nahi." }
+    explainedNoFee: { t: "Aasaan shabdon mein", d: "{doctor} ke saath baithkar samjhein." }
     plan: { t: "Likhkar", d: "Abhi kya karna hai, aur agla check-up kis date ko." }
+  report:
+    label: "Report, jismein ek value par pen se gola, doctor ki likhi do baatein aur agli date hai"
+    names: { bp: "BP", sitting: "BP, baithkar", standing: "BP, khade hokar", sugar: "Teen mahine ki sugar", cholesterol: "LDL cholesterol", risk: "Dil ka khatra", kidneys: "Kidney", feet: "Pairon mein ehsaas", blood: "Haemoglobin", breasts: "Breast", memory: "Yaaddaasht" }
+    says: { normal: "Normal", high: "Thodi zyada", low: "Kam", under: "Thoda kam", drops: "Gir jaata hai" }
+    notes:
+      well: { a: "Roz 30 minute tez chalein", b: "Meetha aur tala hua kam" }
+      diabetes: { a: "Har khaane ke baad 10 minute chalein", b: "Isi mahine aankhon ki jaanch" }
+      women: { a: "Roz ek iron ki goli, chai ke saath nahi", b: "Ek mahine baad phir blood test" }
+      parent: { a: "Uthne se pehle ek minute baithein", b: "Ek goli kam: nayi list dekhein" }
+    next: { checkup: "Agla check-up", visit: "Phir aayein" }
   atHome: "Ek-do din pehle *ghar se sample* de dein, toh report appointment ke samay hi taiyaar milegi."
   unwell: "Pehle se koi takleef hai? Toh seedhe *appointment lein*; phir sirf wahi test honge jinki zaroorat hai."
   # online booking off
@@ -134,8 +140,8 @@ booking:
 leave:
   title: "Test jinki shaayad zaroorat *nahi*"
   count:
-    title: "“{n} test” ka matlab"
-    text: "Teen report. Kuch rate list har line ko ek test ginti hain."
+    title: "“{n} test” sirf teen *report* ho sakte hain"
+    text: "Kuch rate list report ki har line ko ek test ginti hain."
     blood: "Blood count"
     urine: "Peshaab ka test"
     cholesterol: "Cholesterol"
@@ -165,10 +171,10 @@ tests:
     fastingSugar: { t: "Khaali pet sugar", d: "8 se 10 ghante pehle se sirf paani. Sugar ki dawai ya insulin chalti ho, toh pehle humse poochhein." }
     cholesterol: { t: "Cholesterol", d: "Khaali pet tabhi, jab hum kahein." }
     bloodCount: { t: "Blood count", d: "Haemoglobin ke saath." }
-    kidneyBlood: { t: "Kidney: creatinine" }
-    kidneyUrine: { t: "Kidney: peshaab mein protein" }
-    thyroid: { t: "Thyroid: TSH" }
-    urine: { t: "Peshaab, routine", d: "Beech ki dhaar, hamare diye cup mein." }
+    kidneyBlood: { t: "Kidney: creatinine", d: "Kidney khoon ko kitna saaf kar rahi hai." }
+    kidneyUrine: { t: "Kidney: peshaab mein protein", d: "Sugar ya BP se nuksaan ka shuruaati ishaara." }
+    thyroid: { t: "Thyroid: TSH", d: "Thyroid kam chal raha hai ya zyada." }
+    urine: { t: "Peshaab, routine", d: "Shuru ka thoda peshaab chhodkar, beech ka hamare diye cup mein lein." }
     pap: { t: "Pap test", d: "Har 3 saal mein, 30 se 65 ki umar tak." }
     hpv: { t: "HPV test", d: "Har 5 saal mein, 30 se 65 ki umar tak." }
   from: "{price} se"
@@ -177,11 +183,11 @@ tests:
   noPrices: "Kisi bhi test ka *daam poochhein*."
 
 home:
-  title: "Sample *ghar* se"
+  title: "*Ghar* se sample"
   where: { t: "Kahan", d: "{areas}" }
   when: { t: "Kab", d: "Monday se Saturday, subah {from} se {till} baje tak." }
-  ask: { t: "Kaise", d: "Ek din pehle, {time} se pehle kabhi bhi WhatsApp karein." }
-  askCall: { t: "Kaise", d: "{contactUs}, ek din pehle {time} se pehle." }
+  ask: { t: "Kaise", d: "Ek din pehle, {time} tak WhatsApp karein." }
+  askCall: { t: "Kaise", d: "{contactUs}, ek din pehle {time} tak." }
   who: { t: "Kaun aayega", d: "Kesar Path Lab ke trained technician, photo wale card aur aapke liye naye, sealed saamaan ke saath." }
   fee: { t: "Kharcha", d: "Ek baar aane ke {price}, us pate par sabke liye. Test ke daam wahi jo yahan hain." }
   feeOff: { t: "Kharcha", d: "Aane se pehle bata dete hain." }
@@ -192,21 +198,27 @@ home:
 # ---------------------------------------------------------------- vaccines
 vaccines:
   title: "Badon ke liye *vaccine*"
+  ages:
+    choose: "Kiske liye?"
+    adult: "18 se 49"
+    older: "50 aur upar"
+    pregnant: "Pregnant"
+    pregnantNote: "HPV ki vaccine bachche ke janm ke baad lagti hai. Kuch aur bhi: humse poochh lein."
+  all: "Saari vaccine aur daam"
   who: "Kise chahiye"
   often: "Kitni baar"
   price: "Ek dose ka daam"
   rows:
-    flu: { t: "Flu", who: "Har bade ko. Khaaskar umar 50 ya zyada ho, diabetes ya asthma jaisi lambi bimaari ho, ya pregnancy ho.", often: "Har saal" }
-    pneumonia: { t: "Pneumonia (PCV20)", who: "50 ki umar se. Diabetes, ya dil, phephde ya kidney ki bimaari ho, toh 18 se.", often: "Ek baar. Pehle koi lagi hai, toh batayein." }
-    tdap: { t: "Tetanus, diphtheria, kaali khaansi", who: "Har bade ko, aur har pregnancy mein, 27 se 36 hafte ke beech.", often: "Ek baar, phir har 10 saal mein booster", booster: "booster {price}" }
-    hepatitisB: { t: "Hepatitis B", who: "Har bade ko, jise pehle na lagi ho.", often: "6 mahine mein 3 dose" }
+    flu: { t: "Flu", who: "18 saal se upar sabko. Khaaskar umar 50 ya zyada ho, diabetes ya asthma jaisi lambi bimaari ho, ya pregnancy ho.", often: "Har saal", at: { pregnant: "Har pregnancy mein ek baar, 12ve hafte se" } }
+    pneumonia: { t: "Pneumonia (PCV20)", who: "50 ki umar se. Diabetes, ya dil, phephde ya kidney ki bimaari ho, toh 18 se.", often: "Ek baar. Pehle koi lagi hai, toh batayein.", at: { adult: "Diabetes, ya dil, phephde ya kidney ki bimaari mein" } }
+    tdap: { t: "Tetanus, diphtheria, kaali khaansi", who: "18 saal se upar sabko, aur har pregnancy mein, 27 se 36 hafte ke beech.", often: "Ek baar, phir har 10 saal mein booster", booster: "booster {price}", at: { pregnant: "Har pregnancy mein, 27 se 36 hafte ke beech" } }
+    hepatitisB: { t: "Hepatitis B", who: "18 saal se upar, jise pehle na lagi ho.", often: "6 mahine mein 3 dose", at: { adult: "Ab tak nahi lagi? 6 mahine mein 3 dose", older: "Ab tak nahi lagi? 6 mahine mein 3 dose" } }
     shingles: { t: "Shingles", who: "50 ki umar se.", often: "2 dose, 2 se 6 mahine ke farq par" }
-    typhoid: { t: "Typhoid", who: "18 se 45 ki umar mein, aur 50 se.", often: "Ek baar" }
-    hepatitisA: { t: "Hepatitis A", who: "Safar se ek mahina pehle.", often: "1 ya 2 dose" }
+    typhoid: { t: "Typhoid", who: "18 se 65 ki umar mein.", often: "Ek baar", at: { older: "Ek baar, 65 ki umar tak" } }
+    hepatitisA: { t: "Hepatitis A", who: "Liver ki bimaari ho, ya safar par jaana ho, aur blood test mein bachaav na dikhe.", often: "1 ya 2 dose" }
   dose: "Ek dose *{price}*"
   course: "{n} dose: {price}"
   yellow: "Yellow fever ki vaccine sirf sarkaar se manzoor centre par lagti hai; Lucknow mein KGMU mein."
-  card: "Aapki umar mein kaunsi vaccine baaki hai?"
   hpv:
     title: "HPV, bachchedani ke munh ke cancer se bachaav"
     free: { t: "14 saal ki ladkiyan", d: "Sarkari health centre par ek dose, free." }
@@ -221,8 +233,7 @@ vaccines:
     ready: "Ek din pehle bata dein, taaki vaccine taiyaar rahe."
     wait: "Lagwane ke baad aadha ghanta hamare yahan baithein."
     fever: "Tez bukhaar hai ya tabiyat zyada kharaab hai? Theek hone par aayein."
-    allergy: "Koi allergy hai, ya pehle kisi vaccine se takleef hui thi? Pehle bata dein."
-    pregnant: "Pregnant hain, ya maa banne ki koshish kar rahi hain? Pehle bata dein: HPV aur kuch doosri vaccine baad mein lagti hain."
+    tell: "Pregnant hain ya koshish kar rahi hain, allergy hai, ya pehle vaccine se takleef hui thi? Pehle bata dein."
   ask: "Vaccine ke liye poochhein"
   whatsapp: "Namaste, mujhe vaccine lagwani hai. Meri umar, aur kaunsi vaccine:"
 

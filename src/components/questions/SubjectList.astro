@@ -1,6 +1,8 @@
 ---
-/* SubjectList — the nine subjects, each with its small thing: the left page's index on laptops. Plain links to the subjects;
-   with scripts a press turns the right page instead. Phones and tablets have the subjects' own rows (Subjects.astro). */
+/* SubjectList — "Most asked" and the nine subjects, each with its small thing: the left page's index on laptops. Every subject has a
+   coloured tab that stands out past the book's edge, as in a register; the chosen one is a navy strip from its tab across the page.
+   Plain links to the subjects; with scripts a press turns the right page instead. Phones and tablets have the subjects' own rows
+   (Subjects.astro). */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { AskGroup } from './book.ts';
 import Icon from '../ui/Icon.astro';
@@ -8,7 +10,7 @@ import Thing from './Thing.astro';
 
 interface Props {
   site: SiteState;
-  groups: AskGroup[];
+  groups: Array<Pick<AskGroup, 'id' | 'name' | 'thing' | 'tab'>>;
 }
 const { groups } = Astro.props;
 ---
@@ -16,8 +18,8 @@ const { groups } = Astro.props;
   <li class="ql-face" aria-hidden="true"></li>
   {groups.map((g, i) => (
     <li>
-      <a href={`#g-${g.id}`} data-ask-to={g.id} aria-current={i === 0 ? 'true' : undefined}>
-        <Thing thing={g.thing} size={40} />
+      <a href={`#g-${g.id}`} data-ask-to={g.id} aria-current={i === 0 ? 'true' : undefined} style={`--tab:${g.tab}`}>
+        <Thing thing={g.thing} size={38} />
         <span>{g.name}</span>
         <Icon name="chevron-right" size="sm" />
       </a>
@@ -26,25 +28,41 @@ const { groups } = Astro.props;
 </ul>
 
 <style>
+  /* --edge: from the rows' left end to the page's edge; --out: from there past the cover (Desk.astro) */
   .ql { position: relative; isolation: isolate; margin: 0; padding: 0; list-style: none; }
-  .ql a { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 48px; padding: 3px 12px 3px 10px; border-radius: 14px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.22; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color 160ms var(--ease-out); }
+  .ql li + li { margin-top: 2px; }
+  .ql a { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 46px; padding: 2px 12px 2px 4px; border-radius: 12px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.22; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color 160ms var(--ease-out); }
+  /* the tab: enamel, lit from above, coming out from under the page */
+  .ql a::before { content: ''; position: absolute; left: calc(-1 * (var(--edge) + var(--out))); width: var(--out); top: 1px; bottom: 1px; border-radius: 9px 0 0 9px;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.20), rgb(255 255 255 / 0) 46%, rgb(13 21 38 / 0.30) 100%), var(--tab);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42), inset 0 -1px 0 rgb(13 21 38 / 0.22), -1px 2px 3px rgb(13 21 38 / 0.26); }
+  .ql a::after { content: ''; position: absolute; left: calc(-1 * (var(--edge) + var(--out))); right: 0; top: -1px; bottom: -1px; }   /* the tab is pressed too */
   .ql a :global(.ico) { color: var(--vein); opacity: 0; translate: -4px 0; transition: opacity 160ms var(--ease-out), translate 220ms var(--ease-out); }
-  .ql a[aria-current] :global(.ico) { opacity: 1; translate: 0 0; }
-  @media (hover: hover) and (pointer: fine) { .ql a:hover { color: var(--vein); } .ql a:hover :global(.ico) { opacity: 1; translate: 0 0; } }
-  :global([data-theme="night"]) .ql a[aria-current] { color: var(--ink); }
+  :global(html[data-motion="full"]) .ql a::before { transition: translate 200ms var(--ease-out), opacity 120ms; }
+  @media (hover: hover) and (pointer: fine) {
+    .ql a:not([aria-current]):hover { color: var(--vein); }
+    .ql a:not([aria-current]):hover::before { translate: -4px 0; }
+    .ql a:hover :global(.ico) { opacity: 1; translate: 0 0; }
+  }
   .ql a > span { text-wrap: balance; }
-  .ql a:active { color: var(--vein); }
-  .ql a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -2px; }
+  .ql a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
   .ql a:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
-  /* the pale blue face under the chosen subject; it glides to the next one (transform) */
-  .ql-face { position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: var(--h, 48px); border-radius: 14px; transform: translateY(var(--y, 0px)); pointer-events: none;
-    background: var(--vein-tint); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px color-mix(in srgb, var(--vein) 14%, transparent), 0 1px 2px rgb(13 21 38 / 0.10); }
-  @supports (corner-shape: squircle) { .ql-face { corner-shape: squircle; border-radius: 24px; } }
-  :global([data-theme="night"]) .ql-face { background: #4A5B95; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.4); }
+  .ql a :global(.qt) { justify-self: center; }
+
+  /* the chosen subject: white words on navy enamel, from its tab across the page; it glides to the next one (transform) */
+  :global(html[data-js="on"]) .ql a[aria-current] { color: #FFFFFF; }
+  :global(html[data-js="on"]) .ql a[aria-current]::before { opacity: 0; }
+  :global(html[data-js="on"]) .ql a[aria-current] :global(.ico) { color: #FFFFFF; opacity: 1; translate: 0 0; }
+  /* navy things on the navy strip stand on a small cream ground */
+  :global(html[data-js="on"]) .ql a[aria-current] :global(.qt) { border-radius: 10px; background: linear-gradient(180deg, #FFFBF1, #F1E5CD); box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 2px rgb(8 14 32 / 0.5); }
+  :global(html[data-js="on"]) .ql a[aria-current] :global(.qt img) { max-width: 88%; max-height: 84%; }
+  .ql-face { position: absolute; z-index: -1; left: calc(-1 * (var(--edge) + var(--out) + 6px)); right: -6px; top: 0; height: var(--h, 46px); border-radius: 12px; transform: translateY(var(--y, 0px)); pointer-events: none;
+    background: linear-gradient(180deg, #44599B 0%, #2F4379 52%, #283969 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.30), inset 0 -1px 0 rgb(8 14 32 / 0.35), 0 1px 1px rgb(13 21 38 / 0.34), 2px 6px 10px -3px rgb(13 21 38 / 0.42); }
+  .ql li.ql-face + li { margin-top: 0; }
   :global(html[data-motion="full"]) .ql[data-moves] .ql-face { transition: transform 220ms var(--ease-out), height 220ms var(--ease-out), opacity 160ms; }
   .ql[data-none] .ql-face { opacity: 0; }
-  :global(html:not([data-js="on"])) .ql-face, :global(html:not([data-js="on"])) .ql a[aria-current] :global(.ico) { display: none; }
+  :global(html:not([data-js="on"])) .ql-face { display: none; }
 
-  @media (min-width: 1600px) { .ql a { min-height: 54px; } .ql-face { --h: 54px; } }
+  @media (min-width: 1600px) { .ql a { min-height: 53px; } .ql-face { --h: 53px; } }
   @media (min-width: 1100px) and (max-height: 760px) { .ql a { min-height: 44px; padding-block: 1px; } .ql-face { --h: 44px; } }
 </style>

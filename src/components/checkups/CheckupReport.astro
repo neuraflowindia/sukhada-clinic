@@ -1,0 +1,100 @@
+---
+/* CheckupReport — what one check-up leaves in the hand, beside the three steps of "After the check-up" (CheckupSheet): the clinic's
+   printed report with four real lines, the one value that matters ringed by the doctor's pen, two things to do in his or her
+   hand, and the month of the next date. Each check-up has its own (data-for): a women's check-up is never shown a heart report.
+   The values lie in src/data/checkups.yaml (`report`), the words in `sheet.report`; the month is counted from today. The hand is
+   Kalam, only the letters of these lines (scripts/make-report-font.py). To a screen reader it is one picture with one name, so
+   nobody takes its values for their own.
+   Motion: the sheet settles as the steps are reached, then the ring closes round the value. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { report, type Checkup } from '../../lib/checkups.ts';
+import Mark from '../ui/Mark.astro';
+
+interface Props {
+  site: SiteState;
+  checkup: Checkup;
+}
+const { site, checkup } = Astro.props;
+const r = report(site, checkup.id);
+const doctor = site.practice.doctors.find((d) => d.role === checkup.doctor)!;
+---
+<div class="cr" role="img" aria-label={site.t('checkups:sheet.report.label')}>
+  <div class="cr-sheet">
+    <p class="cr-head"><Mark size={30} /><span><b>{site.practice.clinic.name[site.lang]}</b><span>{doctor.name.full[site.lang]}</span></span></p>
+    <p class="cr-name">{checkup.name}</p>
+    <ul class="cr-lines">
+      {r.lines.map((l) => (
+        <li class:list={[l.ring && 'cr-off']}>
+          <span>{l.name}</span>
+          <b>{l.value}{l.ring && <svg class="cr-ring" viewBox="0 0 120 52" preserveAspectRatio="none" focusable="false"><path d="M88 6.4C58 .8 18 5 7.4 19.6-3.6 36 25 47.6 58 48.6c34 1 60.6-9 60-24.4C117.4 9.4 86 3.2 50 5.4" /></svg>}</b>
+          <span>{l.says}</span>
+        </li>
+      ))}
+    </ul>
+    <ul class="cr-hand">
+      {r.notes.map((n) => <li><svg viewBox="0 0 32 32" focusable="false"><path d="M5.6 17.8c2.6 2.2 4.6 4.7 6.4 8C15.4 17.4 20 10.8 27 5" /></svg><span>{n}</span></li>)}
+    </ul>
+    <p class="cr-next"><span>{r.next}</span> <b>{r.month}</b></p>
+  </div>
+</div>
+
+<style>
+  @font-face { font-family: 'VA Pen'; src: url('/fonts/report-latin.woff2') format('woff2'); font-display: swap; unicode-range: U+0020-007E; }
+  @font-face { font-family: 'VA Pen'; src: url('/fonts/report-deva.woff2') format('woff2'); font-display: swap; unicode-range: U+0900-097F, U+200C-200D; }
+
+  .cr { --print: #26376A; --soft: #4F566E; --pen: #1D2B66; --hand: 1.3rem; --gutter: 18px; position: relative; width: 100%; }
+  .cr-sheet { position: relative; isolation: isolate; padding: 18px var(--gutter) 20px; color: #1B2436; rotate: -1.6deg; }
+  /* the paper: light from the upper left, one corner a little off the ground */
+  .cr-sheet::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 4px 4px 14px 4px / 4px 4px 9px 4px;
+    background: radial-gradient(60% 34% at 100% 100%, rgb(122 96 52 / 0.11), transparent 72%), radial-gradient(110% 80% at 12% 0%, #FFFFFF 0%, rgb(255 255 255 / 0) 62%), linear-gradient(168deg, #FFFEFB 0%, #FCF8F0 58%, #F3EBDC 100%);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgb(60 44 30 / 0.22), 3px 9px 13px -8px rgb(60 44 30 / 0.36), 14px 34px 46px -22px rgb(46 40 62 / 0.5); }
+  .cr-sheet::after { content: ''; position: absolute; z-index: -2; right: 7px; bottom: 11px; width: 46%; height: 24px; background: rgb(46 36 40 / 0.42); filter: blur(11px); transform: rotate(4deg) translateY(12px); transform-origin: 100% 100%; }
+  :global([data-theme="night"]) .cr-sheet::before { background: radial-gradient(110% 80% at 12% 0%, #F9EFDA 0%, rgb(249 239 218 / 0) 62%), linear-gradient(168deg, #EFE3CD 0%, #E4D4B8 58%, #D0BC9A 100%);
+    box-shadow: inset 0 1px 0 rgb(255 250 236 / 0.8), 0 1px 1px rgb(0 0 0 / 0.5), 3px 10px 14px -8px rgb(0 0 0 / 0.7), 12px 38px 54px -24px rgb(0 0 0 / 0.8); }
+  .cr :is(p, ul) { margin: 0; padding: 0; list-style: none; }
+
+  .cr-head { display: flex; align-items: center; gap: 11px; }
+  .cr-head :global(.va-mark-heart) { stroke: var(--print); }
+  .cr-head > span:last-child { display: grid; font-size: var(--fs-small); line-height: 1.3; color: var(--soft); }
+  .cr-head b { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-lead); line-height: 1.2; color: var(--print); }
+  .cr p.cr-name { margin-top: 14px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.2; color: var(--print); text-wrap: balance; }
+
+  /* the printed lines: three columns, every other row on a tint */
+  .cr ul.cr-lines { margin: 10px calc(var(--gutter) * -0.5) 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; font-size: var(--fs-ui); line-height: 1.3; }
+  .cr-lines li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 14px; align-items: center; min-height: 38px; padding: 5px calc(var(--gutter) * 0.5); border-radius: 6px; }
+  .cr-lines li:nth-child(odd) { background: rgb(190 150 92 / 0.13); }
+  .cr-lines b { position: relative; justify-self: end; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .cr-lines span:last-child { color: var(--soft); }
+  .cr-lines .cr-off span:last-child { font-weight: 600; color: #8E2630; }
+  .cr-ring { position: absolute; inset: -8px -8px -7px -11px; width: calc(100% + 19px); height: calc(100% + 15px); max-width: none; overflow: visible; }
+  .cr-ring path { fill: none; stroke: #B0323D; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+  /* what the doctor writes under them */
+  .cr ul.cr-hand { margin-top: 15px; display: grid; gap: 5px; }
+  .cr-hand li { display: grid; grid-template-columns: 1.1em minmax(0, 1fr); gap: 0.45em; font-family: 'VA Pen', var(--font-text); font-size: var(--hand); line-height: 1.22; color: var(--pen); }
+  .cr-hand svg { width: 1.1em; height: 1.1em; margin-top: 0.04em; overflow: visible; }
+  .cr-hand path { fill: none; stroke: var(--pen); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+  .cr p.cr-next { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; color: var(--print); }
+  .cr-next b { font-family: 'VA Pen', var(--font-text); font-weight: 400; font-size: calc(var(--hand) * 1.08); line-height: 1.2; color: var(--pen); }
+  :is(.cr-hand li, .cr-next b, .cr-head b, .cr p.cr-name):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
+
+  @media (max-width: 389px) { .cr { --gutter: 14px; --hand: 1.25rem; } .cr-lines li { column-gap: 10px; } .cr-lines { font-size: var(--fs-small); } }
+  @media (min-width: 1100px) {
+    .cr { --gutter: 32px; --hand: 1.6875rem; }
+    .cr-sheet { padding-block: 28px 30px; rotate: -2.2deg; }
+    .cr p.cr-name { margin-top: 20px; font-size: calc(var(--fs-h3) * 1.08); }
+    .cr ul.cr-lines { margin-top: 13px; }
+    .cr-lines li { min-height: 44px; column-gap: 22px; }
+    .cr-ring { inset: -9px -13px -8px -14px; width: calc(100% + 27px); height: calc(100% + 17px); }
+    .cr ul.cr-hand { margin-top: 20px; gap: 7px; }
+    .cr p.cr-next { margin-top: 20px; }
+  }
+
+  /* set down, then the ring */
+  :global([data-enter="cs"].is-pre) { opacity: 1; }
+  :global(html[data-motion="full"] [data-enter="cs"].is-pre) .cr-sheet { opacity: 0; transform: translateY(-16px) rotate(3deg); }
+  :global(html[data-motion="full"] [data-enter="cs"].is-pre) .cr-ring { opacity: 0; transform: scale(1.28) rotate(-6deg); }
+  :global(html[data-motion="full"] [data-enter="cs"].is-in) .cr-sheet { transition: opacity 300ms var(--ease-out), transform 620ms var(--ease-lift); }
+  :global(html[data-motion="full"] [data-enter="cs"].is-in) .cr-ring { transition: opacity 160ms var(--ease-out) 700ms, transform 420ms var(--ease-out) 700ms; }
+  @media print { .cr-sheet, .cr-ring { opacity: 1 !important; transform: none !important; } }
+</style>

@@ -62,7 +62,7 @@ const talk = s.whatsapp
 </script>
 
 <style is:global>
-  .ls.ls { padding-block: calc(var(--section-pad) * 1.25); overflow: clip; outline: none; scroll-margin-top: 0; }
+  .ls.ls { padding-block: var(--section-pad); overflow: clip; outline: none; scroll-margin-top: 0; }
   .ls-in { position: relative; width: min(100% - 40px, var(--content)); margin-inline: auto; }
   .ls-title { margin: 0; text-wrap: balance; }
   /* the title keeps its slanted word, in the ink of the others: nothing in this section is red */
@@ -85,8 +85,8 @@ const talk = s.whatsapp
   }
   @media (min-width: 721px) {
     .ls-in { width: min(100% - 96px, var(--content)); }
-    .ls-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 5vw, 96px); margin-top: 48px; }
-    .ls-foot { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 32px; margin-top: 44px; }
+    .ls-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 5vw, 96px); margin-top: 38px; }
+    .ls-foot { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 32px; margin-top: 34px; }
   }
   @media (min-width: 721px) and (max-width: 1099px) { .ls-parts { gap: 28px; } }
 </style>

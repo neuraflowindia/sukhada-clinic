@@ -1,8 +1,8 @@
 ---
 /* NamedNotes — four short notes round one picture (chunk 08 plan §4.3, §6 timeline T): what often sets a stomach off;
    what a blood test can show behind tiredness; on her page what PCOS looks like, what helps before a baby, what menopause
-   brings. The picture stands in a pool of light; the notes lie round it like
-   labels on a doctor's desk. Phones: the picture, then the notes two by two. */
+   brings. The picture stands in a pool of light, its notes under it two by two. Laptops: the set stands beside the
+   problem's own words (ConditionProblem's `cnp--notes`); tablets: the notes lie round the picture. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Section } from '../../lib/condition.ts';
 import Icon from '../ui/Icon.astro';
@@ -17,10 +17,9 @@ interface Props {
 const { site, section, w } = Astro.props;
 const own = `${w}.problems.${section.key}`;
 const pic = pictureSet('plates', section.picture);
-/* each note's icon, in the notes' order; a set has icons only where every one of them says what its note says (PCOS and
-   menopause: no small drawing says "weight" or "leaking urine") */
-const ICONS: Record<string, readonly IconName[]> = { stomach: ['meal', 'pill', 'tobacco', 'cup'], tiredness: ['drop', 'thyroid', 'cubes', 'pill'],
-  tryingForBaby: ['pill', 'calendar', 'tobacco', 'report'] };
+/* each note's icon, in the notes' order. One rule for a whole page: every set of the page has them, or none has. Hers has
+   none, because no small drawing says "weight" or "leaking urine" */
+const ICONS: Record<string, readonly IconName[]> = { stomach: ['meal', 'pill', 'tobacco', 'cup'], tiredness: ['drop', 'thyroid', 'cubes', 'pill'] };
 const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.notes.${n}`), icon: ICONS[section.key]?.[i] }));
 ---
 <div class="nn">
@@ -45,7 +44,7 @@ const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.not
   .nn-set::before { content: ''; position: absolute; left: 50%; top: 88px; width: 340px; height: 240px; translate: -50% -50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0)); pointer-events: none; }
   [data-theme="night"] .nn-set::before { background: radial-gradient(closest-side, rgb(200 214 246 / 0.17), rgb(200 214 246 / 0)); }
   .nn-thing { position: relative; justify-self: center; width: 170px; height: 160px; }
-  .nn-thing img { width: 100%; height: 100%; object-fit: contain; filter: var(--plate-filter) drop-shadow(2px 8px 8px rgb(30 43 82 / 0.24)) drop-shadow(5px 22px 24px rgb(30 43 82 / 0.16)); }
+  .nn-thing img { width: 100%; height: 100%; object-fit: contain; filter: var(--organ, brightness(1)) var(--plate-filter) drop-shadow(2px 8px 8px rgb(30 43 82 / 0.24)) drop-shadow(5px 22px 24px rgb(30 43 82 / 0.16)); }
   .nn-list { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .nn-list li { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 18px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.28; color: var(--ink); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); text-wrap: balance; }
   @supports (corner-shape: squircle) { .nn-list li { corner-shape: squircle; border-radius: 30px; } }
@@ -53,9 +52,8 @@ const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.not
   [data-theme="night"] .nn-disc { background: #3A476F; }
   .nn-list li:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
   .nn-try { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink); text-wrap: pretty; max-width: 72ch; }
-  @media (min-width: 721px) {
-    .nn { gap: 18px; }
-    .nn-set { height: clamp(250px, 23vw, 310px); }
+  @media (min-width: 721px) and (max-width: 1099px) {
+    .nn-set { height: clamp(236px, 20vw, 290px); }
     .nn-set::before { top: 50%; width: 620px; height: 420px; }
     .nn-thing { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 240px; height: 100%; }
     .nn-list { position: absolute; inset: 0; display: block; }
@@ -63,6 +61,14 @@ const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.not
     .nn-list li:nth-child(1) { left: 2%; top: 8%; } .nn-list li:nth-child(2) { right: 0; top: 0; } .nn-list li:nth-child(3) { left: 0; bottom: 2%; } .nn-list li:nth-child(4) { right: 3%; bottom: 8%; }
   }
   @media (min-width: 721px) and (max-width: 1099px) { .nn-thing { width: 210px; } .nn-list li { width: 34%; padding: 12px 14px; gap: 10px; } .nn-disc { width: 40px; height: 40px; } }
+  @media (min-width: 1100px) {
+    .nn-set { gap: 16px; }
+    .nn-set::before { top: 104px; width: 460px; height: 330px; }
+    .nn-thing { width: 260px; height: clamp(176px, 15vw, 216px); }
+    .nn-list { gap: 12px; }
+    .nn-list li { min-height: 72px; padding: 11px 16px; gap: 12px; } .nn-disc { width: 42px; height: 42px; }
+  }
+  @media print { .nn-set::before { display: none; } }
   .nn-set[data-enter].is-pre, .nn-set[data-enter].is-in { opacity: 1; }
   html:not([data-motion="reduce"]) .nn-set.is-pre li { transform: translate3d(0, 24px, 0); }
   html:not([data-motion="reduce"]) .nn-set.is-in li { transform: none; transition: transform 460ms var(--ease-out) calc(var(--i, 0) * 80ms); }

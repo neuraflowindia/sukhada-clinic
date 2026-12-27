@@ -2,23 +2,27 @@
 /* Visit us, section 1: the head (chunk 11 plan §4.1, §6 timeline A).
    The person it is for sits in an auto with a parent and a phone in the sun: where, the way there, a call and who is in
    today, all in the first screen, large. No sentence of welcome.
-     laptops (>= 1,100 px)  the words in the content column's left; the street map from beside them to the screen's right
-                            edge, as high as the section: its left side comes out of the sage ground, no frame, no card
+   Who is in now is said once on a screen: from 900 px the line above the header says it (parts/TopLine), so the two lines stand
+   here only below that, where the phone's bar says no more than "Open · till 2 pm".
+     laptops (>= 1,100 px)  the words in the content column's left, the driver's card whole under them; the street map from beside
+                            them to the screen's right edge, as high as the section: its left side comes out of the sage ground,
+                            no frame, no card
      tablets, phones        title, address, Directions and Call, today's line of each doctor, two links, the map in its
                             frame, then the driver's card
-   The map (art/ChartMap, large) carries places 1, 2 and 3; the model in the next section goes on with 3, 4 and 5.
-   Timeline A, on arrival, once: the way draws from 1 to 3 (200 to 1,350 ms), each number lands as the way reaches it, the
-   clinic's mark settles on the door (1,250 to 1,670 ms). The names on the map stand from the first frame. At rest a glint
+   The map (art/ChartMap, large) and the driver's card carry the same places 1, 2 and 3, the way through the streets.
+   Timeline A, on arrival, once: the way draws from 1 to 3 (200 to 1,350 ms), number 2 lands as the way reaches it, the
+   small clinic settles at its end (1,250 to 1,670 ms). The names on the map stand from the first frame. At rest a glint
    runs along the way now and then.
    Switches: `call` off → Directions takes the row; `openNow` off → each doctor's plain week; `fees` off → no "Fees" link;
    a doctor not shown has no line. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { directionsHref, shownRoles, telHref } from '../../lib/switches.ts';
+import { directionsHref, doctorName, shownRoles, telHref } from '../../lib/switches.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import StatusCapsule from '../ui/StatusCapsule.astro';
 import ChartMap from '../art/ChartMap.astro';
 import LivingGround from '../parts/LivingGround.astro';
+import { letterOf } from '../parts/week-calendar.ts';
 import DriverCard from './DriverCard.astro';
 
 interface Props {
@@ -42,7 +46,7 @@ const places = [
   <div class="vh-wrap">
     <div class="vh-words">
       <h1 class="vh-title" id="vh-title">{title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}</h1>
-      <address class="vh-address"><span>{a.line1[lang]}</span><span>{a.city[lang]} {a.postcode}</span></address>
+      <address class="vh-address"><span>{a.line1[lang].split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span class="vh-whole">{x}</span></>)}</span><span>{a.city[lang]} {a.postcode}</span></address>
       <div class="vh-acts">
         <Button href={directionsHref(site)} icon="directions" label={site.t('actions.directions')} target="_blank" rel="noopener" class="vh-way" />
         {s.call && <Button href={telHref(site)} kind="quiet" icon="phone" label={site.t('actions.call')} class="vh-call" />}
@@ -51,7 +55,7 @@ const places = [
         <ul class="vh-today" role="list" aria-label={site.t('visit:head.today')}>
           {doctors.map((d) => (
             <li>
-              <span class={`vh-disc vh-disc--${d.role}`} aria-hidden="true">{d.initials}</span>
+              <span class={`vh-disc vh-disc--${d.role}`} aria-hidden="true">{letterOf(doctorName(site, d.role, 'first'))}</span>
               <span class="vh-who"><span class="vh-field">{site.t(`visit:head.field.${d.role}`)}</span><StatusCapsule site={site} line={`row:${d.role}`} variant="inline" class="vh-line" /></span>
             </li>
           ))}
@@ -88,12 +92,14 @@ const places = [
   /* one line on every phone from 370 px, also in the instant before the page's own letters arrive */
   @media (min-width: 370px) and (max-width: 720px) { :global(html:not([data-text-size="large"])) .vh-title { white-space: nowrap; } }
   .vh-address { display: grid; font-style: normal; font-size: var(--fs-lead); line-height: 1.42; color: var(--ink); }
+  /* a place's name stays in one piece */
+  .vh-whole, .vh-title :global(.w-life) { white-space: nowrap; }
   .vh-address:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
   .vh-acts { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; justify-self: stretch; }
   .vh-acts > :global(:only-child) { grid-column: 1 / -1; }
   .vh-acts :global(.va-btn) { width: 100%; justify-content: center; min-height: 56px; }
 
-  /* today: each doctor's disc (the calendar's own colours) and the clock's own line */
+  /* today: each doctor's disc (blue his, rose hers) and the clock's own line */
   .vh-today { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
   .vh-today li { --disc: max(34px, calc(var(--fs-float) * 2.15)); display: grid; grid-template-columns: var(--disc) minmax(0, 1fr); gap: 12px; align-items: center; }
   .vh-disc { display: grid; place-items: center; width: var(--disc); height: var(--disc); border-radius: 50%; font-family: var(--font-display); font-size: var(--fs-float); font-weight: 650; line-height: 1; letter-spacing: 0.03em; box-shadow: var(--sh-contact); }
@@ -105,7 +111,12 @@ const places = [
   .vh-field { order: 1; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-soft); }
   .vh-field:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
   .vh-today :global(.vh-line) { font-size: var(--fs-body); font-weight: 600; }
+  /* the dot stands by the first line, also when the words take two */
+  .vh-today :global(.vh-line.vh-line) { align-items: flex-start; }
+  .vh-today :global(.vh-line .va-dot) { margin-top: calc((1lh - 8px) / 2); }
   .vh-today :global(.vh-line .va-status-t) { color: var(--ink); text-wrap: balance; }
+
+  @media (min-width: 900px) { .vh-today { display: none; } }
 
   .vh-links { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; }
   .vh-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; color: var(--vein); text-decoration: none; }
@@ -150,7 +161,6 @@ const places = [
     .vh-title { width: max-content; max-width: calc(100% + 56px); }
     .vh-words { gap: clamp(13px, calc(13px + (100vw - 1210px) * 0.014), 23px); }
     .vh-acts :global(.va-btn) { min-height: 52px; }
-    .vh-today { gap: 6px; }
     /* the driver's card is a sheet lying over the map's lower left corner, under the way */
     .vh-wrap > :global(.vh-driver) { width: calc(100% + clamp(50px, 50px + (100vw - 1210px) * 0.07, 100px)); }
   }

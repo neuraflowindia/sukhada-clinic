@@ -10,6 +10,6 @@ test('the page keeps the moment it was set to', async () => {
   putEmergency(await siteAt('/hi/emergency', { now: '2026-12-22T10:00' }));
   await import('../../../src/components/emergency/client.ts');
   vi.advanceTimersByTime(3 * 3_600_000);
-  expect($$('[data-em-open]:not([hidden])').map((el) => el.dataset.emOpen)).toEqual(['true', 'true']);
+  expect($$('[data-em-open]:not([hidden])').map((el) => el.dataset.emOpen)).toEqual(['true']);
   vi.useRealTimers();
 });

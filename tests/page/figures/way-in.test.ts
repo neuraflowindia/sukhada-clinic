@@ -5,15 +5,17 @@ import css from '../../../src/components/visit/WayIn.astro?raw';
 import meta from '../../../src/assets/entrance/entrance-meta.json';
 import { mountWayIn } from '../../../src/components/visit/way-in';
 
-const at = (b: { x: number; y: number; w: number; h: number }): string => `left:${b.x}em;top:${b.y}em;width:${b.w}em;height:${b.h}em`;
+const u = (n: number): string => `calc(${n} * var(--u))`;
+const at = (b: { x: number; y: number; w: number; h: number }): string => `left:${u(b.x)};top:${u(b.y)};width:${u(b.w)};height:${u(b.h)}`;
 const place = (n: number): string => `<span class="wi-n wi-n--${n}" aria-hidden="true"><b>${n}</b></span>`;
 const markup = `
-<section class="va-section va-band band--porcelain wi" aria-labelledby="wi-title" data-wi style="--cw:${meta.canvas.w};--ch:${meta.canvas.h};--phone-x:${meta.phone.x};--phone-w:${meta.phone.w};--rise:${meta.rise}em">
+<section class="va-section va-band band--porcelain wi" aria-labelledby="wi-title" data-wi style="--cw:${meta.canvas.w};--ch:${meta.canvas.h};--phone-x:${meta.phone.x};--phone-w:${meta.phone.w};--rise:${u(meta.rise)}">
   <div class="wi-scene" data-live><div class="wi-stage" role="img" aria-label="The clinic from the gate to the blue door"><div class="wi-model">
     ${(['door', 'leaf', 'glow', 'lift', 'auto'] as const).map((n) => `<picture class="wi-piece wi-${n}" style="${at(meta.pieces[n])}"><img alt="" width="${meta.pieces[n].w}" height="${meta.pieces[n].h}"></picture>`).join('')}
-  </div>${[3, 4, 5].map((n) => place(n).replace('wi-n ', 'wi-n wi-spot ')).join('')}</div></div>
+    <svg class="wi-way" viewBox="0 0 ${meta.canvas.w} ${meta.canvas.h}" aria-hidden="true"><path class="wi-way-line" d="M404 898H768L1236 548" pathLength="1" /></svg>
+  </div>${[1, 2, 3].map((n) => place(n).replace('wi-n ', 'wi-n wi-spot ')).join('')}</div></div>
   <div class="wi-in"><h2 class="t-h1 wi-title" id="wi-title">Up to the blue door</h2>
-    <ol class="wi-places" start="3" role="list">${['The gate', 'The lift', 'The door'].map((name, i) => `<li>${place(3 + i)}<div><h3 class="wi-place">${name}</h3><p><span>How it looks there.</span></p></div></li>`).join('')}</ol></div>
+    <ol class="wi-places" role="list">${['The gate', 'The lift', 'The door'].map((name, i) => `<li>${place(1 + i)}<div><h3 class="wi-place">${name}</h3><p><span>How it looks there.</span></p></div></li>`).join('')}</ol></div>
 </section>`;
 let page: HTMLElement, section: HTMLElement;
 const state = (): string => ['is-wait', 'is-play'].filter((c) => section.classList.contains(c)).join() || 'open';
@@ -55,6 +57,20 @@ test('the auto rolls in, and at the end the door stands open', async () => {
   await finish(section);
   expect(auto.getBoundingClientRect().left).toBeGreaterThan(before + 100);
   expect(getComputedStyle(section.querySelector('.wi-glow')!).opacity).not.toBe('0');
+});
+
+test('the way draws from the auto to the blue door once, and then stands whole', async () => {
+  await open();
+  const left = (): number => parseFloat(getComputedStyle(section.querySelector('.wi-way-line')!).strokeDashoffset);
+  expect(left()).toBe(1);                                    // nothing of it before the auto has come
+  await scrollTo(top() - 100);
+  expect(state()).toBe('is-play');
+  await finish(section);
+  expect(left()).toBe(0);
+  page.remove();
+  await device({ reduce: true });
+  await open();
+  expect(left()).toBe(0);
 });
 
 test('leaving before the end, or jumping past it, finishes it', async () => {

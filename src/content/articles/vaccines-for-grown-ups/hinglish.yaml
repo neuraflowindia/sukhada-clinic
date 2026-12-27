@@ -54,7 +54,7 @@ figure:
   tetanus: { name: "Tetanus (Tdap ya Td)", age: "Har bade ko", diabetes: "Haan", heart: "Haan", pregnancy: "Har baar, hafta 27 se 36", often: "Har 10 saal" }
   shingles: { name: "Shingles", age: "50 se", diabetes: "50 se kam, toh mujhse poochhein", heart: "50 se kam, toh mujhse poochhein", pregnancy: "Nahi", often: "2 dose, 2 se 6 mahine ke farq par" }
   hepatitisB: { name: "Hepatitis B", age: "Jisne yeh vaccine kabhi na li ho", diabetes: "Haan", heart: "Haan", pregnancy: "Lag sakti hai", often: "6 mahine mein 3 dose" }
-  typhoid: { name: "Typhoid", age: "18 se 45, aur 50 se", diabetes: "Haan", heart: "Haan", pregnancy: "Nahi", often: "Ek baar" }
+  typhoid: { name: "Typhoid", age: "18 se 65", diabetes: "Haan", heart: "Haan", pregnancy: "Nahi", often: "Ek baar" }
   hpv: { name: "HPV", age: "26 tak; 27 se 45, mujhse poochhein", diabetes: "Umar ke hisaab se", heart: "Umar ke hisaab se", pregnancy: "Nahi, delivery ke baad", often: "6 mahine mein 3 dose; 15 se kam umar mein 2" }
 
 come:
@@ -63,6 +63,9 @@ come:
   c3: "Gehri ya gandi chot lagne par usi din, agar tetanus ki pichhli vaccine ko 5 saal se zyada ho gaye, ya yaad na ho. Hum band hon, toh hospital mein lag jaati hai."
 
 now:
-  n1: "Vaccine ke thodi der baad saans lene mein takleef, chehre ya gale par soojan, ya behoshi: {emergency} ya {ambulance} par call karein."
+  n1: "Vaccine ke thodi der baad saans lene mein takleef, chehre ya gale mein soojan, ya behoshi: {emergency} ya {ambulance} par call karein."
   n2: "Kutte, billi ya bandar ne kaata ya kharoncha ho: 15 minute tak behte paani aur sabun se dhoyein. Phir din ho ya raat, turant hospital jaayein, rabies ki vaccine ke liye."
   n3: "Flu ya khaansi mein baithe-baithe saans phoole, hoth neele padein ya behki-behki baatein hon: turant hospital jaayein."
+
+sources:
+  s1: { name: "Unified Consensus on Adult Immunization", by: "Indian Medical Association, 2026" }

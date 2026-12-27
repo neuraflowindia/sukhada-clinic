@@ -1,0 +1,16 @@
+---
+/* Stamp — the act of a card as small as a postage stamp, on the same navy: in the list of signs and on the sheet for the fridge, so
+   that whoever cannot read fast can point. The name beside it says it in words, so it is silent for a screen reader.
+   Props: name (src/assets/aid-small/<name>.webp, scripts/make-aid-thumbs.mjs); first: on the first screen, so it is not put off.
+   Without a name: the ambulance ("Something else"). */
+import { pictureSet, srcset } from '../art/plates.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props { name?: string; first?: boolean }
+const { name, first = false } = Astro.props;
+const set = name ? pictureSet('aid-small', name) : null;
+---
+<span class="em-stamp" aria-hidden="true">{set ? <picture>
+  <source type="image/avif" srcset={srcset(set, 'avif')} sizes="64px" />
+  <img src={set.webp['96']} srcset={srcset(set, 'webp')} sizes="64px" width="96" height="96" alt="" loading={first ? 'eager' : 'lazy'} decoding="async" />
+</picture> : <Icon name="ambulance" />}</span>

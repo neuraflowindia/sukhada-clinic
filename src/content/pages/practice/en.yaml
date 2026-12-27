@@ -13,7 +13,9 @@ meta:
 doctors:
   for:
     physician: "Diabetes, BP, thyroid, fever, cough, stomach trouble and tiredness"
-    gynaecologist: "Pregnancy, periods, PCOS, trying for a baby, infections and menopause"
+    gynaecologist: "Pregnancy, periods, PCOS, trying for a baby, white discharge and menopause"
+  # whom the doctor sees, behind the role on one line: "Obstetrician and gynaecologist · married or not"
+  whom: { physician: "age 12 and up", physicianAdults: "adults", gynaecologist: "married or not" }
   # the first part of each fact is set bold: *…* here marks bold, not the crimson word
   years: "*{years} years* in practice"
   degree: "*{degree}*, {college}"
@@ -21,12 +23,13 @@ doctors:
   degrees: { physician: "MD Medicine", gynaecologist: "MS (Obs & Gynae)" }
   fee: "*{fee}* at the clinic"
   video: "*{videoFee}* by video"
-  # the week in one line: "Mon to Sat, 9:30 am to 1:30 pm and 6 to 9 pm" (`to` stands between two days and two times)
+  # the week in one line, for people who listen to the page (the others see the strip of days): "Mon to Sat, 9:30 am to
+  # 1:30 pm and 6 to 9 pm" (`to` stands between two days and two times)
   hours: "{days}, {times}"
   to: "to"
   # each doctor's desk, for people who listen to the page
   picture:
-    physician: "{physician}’s desk by a window, with a sugar meter, a writing pad, a pen and a stethoscope."
+    physician: "{physician}’s desk by a window, with a sugar meter, a blood pressure gauge and a stethoscope."
     gynaecologist: "{gynaecologist}’s desk by a window, with a vase of white flowers, a period calendar, a model of the womb and a pregnancy date wheel."
   # the picture's words once a real photograph stands there
   photo: "{doctor} at the desk in the consulting room."
@@ -38,33 +41,33 @@ which:
   olderParent:
     name: "An older parent"
     physician: "BP, sugar, falls, memory, and every medicine they take."
-    gynaecologist: "if your mother leaks urine."
+    gynaecologist: "If she has trouble holding urine."
   pregnancySugarBp:
     name: "Sugar or BP in pregnancy"
-    gynaecologist: "all through pregnancy. BP 140/90 or more: see a doctor the same day. 160/110 or more: hospital now. It counts if either number is that high."
-    physician: "if still high after the birth."
+    gynaecologist: "All through pregnancy. BP reaching 140 (upper) or 90 (lower): the same day."
+    physician: "If sugar or BP stays high after the birth."
   thyroid:
     name: "Thyroid"
-    physician: "the tests, the tablets and the check-ups after."
-    gynaecologist: "before and during a pregnancy."
+    physician: "Tests, the right dose, and check-ups."
+    gynaecologist: "Before and during a pregnancy."
   pcos:
     name: "PCOS"
-    gynaecologist: "late periods, acne, extra hair, or trying for a baby."
-    physician: "for weight, sugar or BP too."
+    gynaecologist: "Late periods, acne, extra hair, or trying for a baby."
+    physician: "For weight, sugar or BP too."
   tiredness:
     name: "Tiredness"
-    physician: "he looks for low iron, thyroid, sugar and poor sleep."
-    gynaecologist: "with heavy periods, or in pregnancy."
+    physician: "He looks for low iron, thyroid, sugar and poor sleep."
+    gynaecologist: "With heavy periods, or in pregnancy."
   menopause:
     name: "Menopause"
-    gynaecologist: "hot flushes, poor sleep, dryness. Bleeding after menopause: come this week."
+    gynaecologist: "Hot flushes, poor sleep, dryness. Bleeding after menopause: come this week."
   urine:
     name: "Burning urine"
-    physician: "men and women. With fever, shivering or back pain, or in pregnancy: see a doctor the same day."
-    gynaecologist: "in pregnancy, or with itching too."
-  # the red lines: every number in them is a call link
-  danger: "Chest pain, trouble breathing, a face that droops, a weak arm or slurred speech, heavy bleeding, fainting: go to hospital now, or call {emergency} or {ambulance}."
-  pregnant: "Pregnant and bleeding, or the baby moves less? High BP after a delivery, with a headache, blurred sight or breathlessness? Go to hospital now."
+    physician: "Men and women. With fever, shivering or back pain: the same day."
+    gynaecologist: "In pregnancy: the same day. Or if it itches too."
+  # the red panel "Go to hospital now": its heading and its two numbers are shared words (emergency.dangerHead, actions.*)
+  danger: "Chest pain, trouble breathing, a face that droops, a weak arm, slurred speech, heavy bleeding or fainting."
+  pregnant: "In pregnancy: bleeding, or the baby moves less. In pregnancy or after a birth: a bad headache or tummy pain, blurred sight, breathlessness, a fit, or BP reaching 160 (upper) or 110 (lower)."
   closed: "Need a doctor today and we are closed? Go to a hospital."
   unsure: "Still not sure? Call {phone} and we will tell you which doctor."
   unsureWhatsapp: "Still not sure? Message us on WhatsApp and we will tell you which doctor."

@@ -76,3 +76,7 @@ now:
   n2: "Masoodon ya naak se khoon, ulti ya peshaab mein khoon, kaali potty, ya periods mein bahut zyada bleeding: turant hospital jaayein."
   n3: "Haath thande aur geele, chakkar, bechaini, bahut zyada neend, saans lene mein takleef, ya 6 ghante se peshaab nahi: {emergency} ya {ambulance} par call karein."
   n4: "Report ka ya clinic khulne ka intezaar na karein. Yeh lakshan kisi bhi number se zyada zaroori hain."
+
+sources:
+  s1: { name: "Guidelines for clinical management of arboviral diseases: dengue, chikungunya, Zika and yellow fever", by: "World Health Organization, 2025" }
+  s2: { name: "Clinical Management of Dengue Fever and Dengue Haemorrhagic Fever", by: "India ka dengue programme, Health Ministry" }

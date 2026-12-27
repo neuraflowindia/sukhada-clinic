@@ -5,7 +5,12 @@
 #   danger    only where a true danger sign exists; {emergency} is the number from practice.yaml
 # Keys match HeroBody.astro and home `body.labels` / `body.chips`. An entry has the same keys in all three languages.
 # `pregnancyNumbers` and `screening` stand on the Women's health page only, so they have no list of common problems.
-# The pages each fact was checked against: 0006-qa/2026-12-21-chunk-06/callout-sources.md.
+# `leaking`, `breast`, `smear` and `vaccine` stand on Dr. Meera's own list only (lib/problems.ts, LIST_ONLY): they carry
+# their name here, and the test and the vaccine say what their list is (`list`) in place of "People often come for".
+# Checked against: leaking, NHS "Urinary incontinence"; breast, NHS "Breast lumps"; smear, NHS "Cervical screening: what
+# happens" and NHS England "Your guide to NHS cervical screening", ages and years as on the Women's health page; vaccine,
+# FOGSI "HPV vaccination" (2024) and the ages of the check-ups page; sugar.danger, NHS "Low blood sugar" and
+# "High blood sugar (hyperglycaemia)" (page of 17 March 2026: high sugar with vomiting or quicker breathing is an emergency).
 
 physician:
   thyroid:
@@ -48,19 +53,19 @@ physician:
     danger: "Chest pain or pressure with sweating or breathlessness, vomiting blood, black stools or sudden severe pain: call {emergency} now."
   sugar:
     medical: "Diabetes mellitus"
-    about: "Sugar stays too high in the blood. The right food, exercise and medicines bring it down and protect your eyes, kidneys and feet."
+    about: "In diabetes, sugar stays too high in the blood. The right food, exercise and medicines bring it down and protect your eyes, kidneys and feet."
     p1: "High sugar report"
     p2: "Constant thirst"
-    p3: "Frequent urination"
+    p3: "Passing urine often"
     p4: "Unusual tiredness"
     p5: "Slow-healing wounds"
     when: "Come this week, with your latest sugar report if you have one."
-    danger: "Confusion, unusual sleepiness, fainting, or shaking that sugar does not stop: call {emergency} now."
+    danger: "Confusion, unusual sleepiness, fainting, shaking that something sweet does not settle, or very high sugar with vomiting or fast breathing: call {emergency} now."
   kidneys:
     medical: "Urinary infection and kidney disease"
     about: "The kidneys clean the blood and make urine. Simple tests help show if the trouble is an infection, a stone or the kidneys."
     p1: "Burning while passing urine"
-    p2: "Frequent urination"
+    p2: "Passing urine often"
     p3: "Pain in the side"
     p4: "Blood in the urine"
     p5: "Swollen feet"
@@ -122,7 +127,7 @@ gynaecologist:
     p3: "Extra facial hair"
     p4: "Weight gain"
     p5: "Delay in getting pregnant"
-    when: "Come when it suits you, with any hormone or scan reports."
+    when: "Come in the next few weeks, with any hormone or scan reports."
   tryingForBaby:
     medical: "Fertility assessment"
     about: "It can take time, and the reason can be on either side. The doctor begins with simple tests for both of you."
@@ -164,9 +169,46 @@ gynaecologist:
   pregnancyNumbers:
     medical: "Gestational diabetes and high BP in pregnancy"
     about: "Sugar or BP can rise in pregnancy even if it was never high before. Found early and watched closely, most pregnancies go well."
-    when: "Come within the week you are told, with your report and your readings."
+    when: "Told your sugar or BP is high? Come within a week, with your report and readings."
     danger: "Severe headache, blurred vision, sudden swelling of the face or hands, pain under the ribs, or a fit: go to hospital now, or call {emergency}."
   screening:
     medical: "Cervical and breast screening"
     about: "A few simple tests find trouble years before you would feel it."
-    when: "Come when it suits you. A breast lump, or bleeding after sex: come this week."
+    when: "Choose a day without your period. A breast lump, or bleeding after sex: come this week."
+  leaking:
+    name: "Leaking urine"
+    medical: "Urinary incontinence"
+    about: "It is common, and nothing to feel embarrassed about. The doctor finds out why and teaches you exercises that often help."
+    p1: "When you cough or laugh"
+    p2: "A sudden rush to the toilet"
+    p3: "After having a baby"
+    p4: "Getting up often at night"
+    when: "Come when it suits you; today if you have fever or blood in the urine."
+  breast:
+    name: "Breast lump"
+    medical: "Breast examination"
+    about: "Most lumps are harmless, but every one needs checking. The doctor examines you, with a woman attendant beside you, and orders a scan if needed."
+    p1: "Lump in the breast or armpit"
+    p2: "Dimpled or changed skin"
+    p3: "Nipple turning inwards"
+    p4: "Blood from the nipple"
+    when: "Come this week, even if it does not hurt."
+  smear:
+    name: "Pap test"
+    medical: "Cervical screening"
+    about: "It finds changes in the cervix before they can turn into cancer. It takes a few minutes, and you can say stop at any time."
+    list: "When it is due"
+    p1: "From 30 to 65"
+    p2: "Every 3 years"
+    p3: "Or an HPV test, every 5 years"
+    when: "Choose a day without your period. Bleeding after sex: come this week."
+  vaccine:
+    name: "HPV vaccine"
+    medical: "Protection against cervical cancer"
+    about: "It protects against most cervical cancer, and works best before any sexual contact."
+    list: "Who it is for"
+    p1: "Girls, 9 to 14: the best age"
+    p2: "Up to 26: still worth having"
+    p3: "27 to 45: ask the doctor"
+    p4: "At 14: free at government centres"
+    when: "Tell us the day before. If you are pregnant, it has to wait."

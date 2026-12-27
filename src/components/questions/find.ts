@@ -104,7 +104,9 @@ function fit(typed: Word, listed: Word, last: boolean): number {
   if (typed.raw === listed.raw) return 1;
   const a = typed.key, b = listed.key;
   if (a === b) return 0.97;
-  if ((a.length >= (last ? 2 : 3) && b.startsWith(a)) || (isDeva(typed.raw) && listed.raw.startsWith(typed.raw))) return 0.85;
+  if (listed.raw === `${typed.raw}s` || typed.raw === `${listed.raw}s`) return 0.96;   // one or several: "fee", "fees"
+  /* a beginning. Two sounds are too few to go by sound alone ("fee" is no beginning of "first"): then the letters themselves decide */
+  if ((a.length >= 3 && b.startsWith(a)) || ((last || isDeva(typed.raw)) && a.length >= 2 && listed.raw.startsWith(typed.raw))) return 0.85;
   if (/\d/.test(a + b)) return 0;
   if (b.length >= 4 && a.startsWith(b)) return a.length - b.length <= 2 ? 0.85 : 0.7;
   if (a[0] !== b[0]) return 0;
@@ -191,7 +193,7 @@ export function makeFind(rows: FindRow[], lists: FindLists): (text: string) => F
       /* a listed word that is truly the typed one silences those that only look like it */
       const all = index.map((x) => x.words.map((l) => { const f = fit(t, l.w, t === ending); return l.loud || f >= 0.7 ? f : 0; }));
       const top = Math.max(...all.flat());
-      const enough = top >= 0.95 && t.key.length < 4 && (t !== ending || t.raw.length > (isDeva(t.raw) ? 2 : 3)) ? 0.95 : top >= 0.7 ? 0.7 : 0;
+      const enough = top >= 0.95 && t.key.length < 4 && (t !== ending || t.raw.length > 2) ? 0.95 : top >= 0.7 ? 0.7 : 0;
       const fits = index.map((x, i) => {
         let best = 0, loud = false, own = false;
         x.words.forEach((l, j) => {
@@ -201,7 +203,7 @@ export function makeFind(rows: FindRow[], lists: FindLists): (text: string) => F
         return { n: best, loud, own };
       });
       const holders = fits.filter((f) => f.loud && f.n > 0).length;
-      return { fits, sign: signs.has(t.key), number: /^\d+$/.test(t.key), weight: Math.log(1 + rows.length / Math.max(1, holders)) };
+      return { t, enough, fits, sign: signs.has(t.key), number: /^\d+$/.test(t.key), weight: Math.log(1 + rows.length / Math.max(1, holders)) };
     });
     const following = typed.slice(1).map((w, i) => ({ pair: `${typed[i]!.key} ${w.key}`, small: small.has(w.key) || small.has(typed[i]!.key) }));
     const scored = index.map((x, i) => {
@@ -229,7 +231,7 @@ export function makeFind(rows: FindRow[], lists: FindLists): (text: string) => F
     const holds = (t: (typeof each)[number], x: { i: number }): boolean => t.fits[x.i]!.n > 0;
     const close = !red && look.length > 1 && !each.every((t) => t.number || top.some((x) => holds(t, x))) && top.every((x) => each.filter((t) => holds(t, x)).length <= look.length / 2);
 
-    const marks = (t: string): Array<[number, number]> => words(t).filter((w) => !small.has(w.key) && look.some((l) => fit(l, w, l === ending) >= 0.6)).map((w) => [w.from, w.to]);
+    const marks = (t: string): Array<[number, number]> => words(t).filter((w) => !small.has(w.key) && each.some((x) => fit(x.t, w, x.t === ending) >= Math.max(0.6, x.enough))).map((w) => [w.from, w.to]);
     return { empty: false, hits, weak, close, alarm, loss: lost, marks };
   };
 }

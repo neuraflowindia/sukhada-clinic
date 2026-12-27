@@ -1,6 +1,7 @@
 /* make-body-layers.mjs — a one-off tool (not part of dev or build): cuts the porcelain body
    picture (body-v3-a since chunk 05, D-049; the built-in outlines also cover the older band-figure-v2b) into the layers the hero's assembly and the body band
    draw (chunk 05 §7.2, §8 H, §10.1).
+   The liver is not in this painting: run scripts/make-body-liver.mjs straight after this tool.
    Run from the website folder:
      node scripts/make-body-layers.mjs [source.png] [outdir] [outlines.json]
    Defaults: the project folder's 0003-generated-assets/00000-ai-images/body-v3-a.png → src/assets/body/.

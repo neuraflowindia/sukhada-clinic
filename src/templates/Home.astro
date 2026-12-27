@@ -32,11 +32,11 @@ const GROUND = {
     joins repeat and the page keeps a rhythm. Read with the joins drawn elsewhere: the hero meets the band with an arc
     (HeroBody), the map rises over the reviews on its own arc (VisitUs) and the footer rises on an arc (SiteFooter).
     Band → Doctors: the deep band hangs over the porcelain (dip); Doctors → Timings: an asymmetric rise that opens
-    with the scroll (sweep, lift); Timings → Visit: a straight join, the blush sliding under the sky (slide);
+    with the scroll (sweep, lift); Timings → Visit: the blush rises in the middle, opening with the scroll (arc, lift);
     Visit → Reviews: the mirrored rise, also opening with the scroll (sweep-left, lift); Reviews → VisitUs: its own arc;
     VisitUs → Questions: the sage hangs over the porcelain (dip); then the footer's arc. */
 const JOIN: Partial<Record<(typeof ORDER)[number], { shape: 'arc' | 'sweep' | 'sweep-left' | 'dip' | 'slide'; lift?: boolean }>> = {
-  Doctors: { shape: 'dip' }, Timings: { shape: 'sweep', lift: true }, Visit: { shape: 'slide' },
+  Doctors: { shape: 'dip' }, Timings: { shape: 'sweep', lift: true }, Visit: { shape: 'arc', lift: true },
   Reviews: { shape: 'sweep-left', lift: true }, Questions: { shape: 'dip' },
 };
 /** Sections that draw their own rising edge as artwork (timeline M: the map's sage sheet), so no plain seam goes before them. */

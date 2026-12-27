@@ -12,7 +12,9 @@
    Writes src/assets/entrance/:
      entrance-room.webp        the room without its things, carried on to the right (the page lets that side melt into its ground);
                                its lift shaft is made deep all the way down, from the part of the shaft seen above the car, and the
-                               narrow ledge under the blue door is a real landing: a floor from the lift to the far wall, with a mat
+                               narrow ledge under the blue door is a real landing: a floor from the lift to the far wall, with a mat;
+                               the gate's two pillars stand out in front of the house, where the auto stops, not in its ground floor;
+                               and the ramp rises half as steeply, to the lift's own floor
      entrance-room-phone.webp  the model and a little wall: for phones
      entrance-auto.png · entrance-chemist.png · entrance-lift.png (the lift car)
      entrance-leaf.png         the closed door's leaf: the page swings it open on its hinges
@@ -125,33 +127,142 @@ async function landing(p, open) {
   }
 }
 
+/** Fills the marked pixels of a box: `base` (what the place would look like, row by row) plus whatever the pixels round the mark
+    differ from it, carried evenly across, so no edge shows. */
+function fill(p, [x0, y0, x1, y1], marked, base) {
+  const w = x1 - x0, h = y1 - y0, n = w * h, hole = new Uint8Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) hole[y * w + x] = marked(x + x0, y + y0) ? 1 : 0;
+  for (let c = 0; c < 3; c++) {
+    const d = new Float64Array(n);
+    for (let i = 0; i < n; i++) if (!hole[i]) d[i] = p.data[(((i / w) | 0) + y0) * p.W * 3 + ((i % w) + x0) * 3 + c] - base((i % w) + x0, ((i / w) | 0) + y0, c);
+    for (let k = 0; k < 3000; k++) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (!hole[i]) continue;
+      let sum = 0, m = 0;
+      if (x > 0) { sum += d[i - 1]; m++; } if (x < w - 1) { sum += d[i + 1]; m++; } if (y > 0) { sum += d[i - w]; m++; } if (y < h - 1) { sum += d[i + w]; m++; }
+      d[i] += 1.85 * (sum / m - d[i]);
+    }
+    for (let i = 0; i < n; i++) if (hole[i]) {
+      const x = (i % w) + x0, y = ((i / w) | 0) + y0, grain = (((x * 31 + y * 17 + ((x * y) % 7)) % 5) - 2) * 0.6;
+      p.data[(y * p.W + x) * 3 + c] = Math.round(Math.min(255, Math.max(0, base(x, y, c) + d[i] + grain)));
+    }
+  }
+}
+const mean = (p, x0, x1, y0, y1, c) => { let s = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) s += p.data[(y * p.W + x) * 3 + c]; return s / ((x1 - x0) * (y1 - y0)); };
+/** a line through points [x, y], read at x */
+const along = (pts, x) => { let i = 1; while (i < pts.length - 1 && pts[i][0] < x) i++; const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; return ay + (by - ay) * clamp01((x - ax) / (bx - ax)); };
+
+/** The ramp: the pictures let it end 36 pixels above the lift's floor. Every column of it (its top, the rail and the posts) comes
+    down in proportion, so that it ends at the floor; its side is made that much lower and the wall behind it is filled in.
+    `b` is the empty room; `a` (the same room with the counter) gets the same ramp, under the shadow it has there. */
+async function gentleRamp(a, b) {
+  const X0 = 744, X1 = 967, Y0 = 742, Y1 = 900, w = X1 - X0, h = Y1 - Y0, W = b.W, was = Buffer.from(b.data);
+  const back = [[767, 889], [780, 879], [800, 869], [819, 861.6], [840, 852], [880, 834.4], [920, 816.6], [935, 810.6], [950, 806.6], [960, 806.6], [967, 811]];
+  const front = [[767, 889], [800, 880.4], [840, 865.4], [880, 849.6], [920, 832.6], [967, 812.4]], foot = [[767, 891], [800, 891.6], [840, 889.8], [880, 887.6], [920, 885], [967, 881.6]];
+  const drop = (x) => Math.max(0, (36.5 * (x - 768)) / (967 - 768));
+  const at = (x, y, c) => { const f = Math.floor(y), t = y - f; return was[(f * W + x) * 3 + c] * (1 - t) + was[((f + 1) * W + x) * 3 + c] * t; };
+  /* the brass: far yellower than the wall; its fine light rim goes with it */
+  const gold = Buffer.alloc(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y + Y0) * W + x + X0) * 3; if (was[i] - was[i + 2] > 64 && y + Y0 < 874) gold[y * w + x] = 255; }
+  const near = Buffer.alloc(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m = 0; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) if (u * u + v * v <= 10 && gold[Math.min(h - 1, Math.max(0, y + v)) * w + Math.min(w - 1, Math.max(0, x + u))]) m = 255; near[y * w + x] = m; }
+  const rail = await blur(near, w, h, 0.9);
+  const row = Array.from({ length: h }, (_, y) => [0, 1, 2].map((c) => mean(b, 745, 763, y + Y0, y + Y0 + 1, c)));
+  fill(b, [X0, Y0, X1, Y1], (x, y) => near[(y - Y0) * w + x - X0] > 0 || (x > 765 && y > along(back, x) - 3 && y < along(foot, x) + 5), (x, y, c) => row[y - Y0][c]);
+  for (let y = 804; y < 847; y++) for (let x = 963; x < 971; x++) for (let c = 0; c < 3; c++) b.data[(y * W + x) * 3 + c] = was[((y - 44) * W + x) * 3 + c];
+  for (let x = 766; x < X1; x++) {
+    const d = drop(x), top = along(back, x) + d, edge = along(front, x), low = along(foot, x) + 3.6;
+    for (let y = Y0; y < Y1; y++) {
+      let from = y - d, k = from < Y0 ? 0 : rail[Math.round(from - Y0) * w + x - X0] / 255;
+      if (y > top - 1) k = Math.max(k, clamp01(y - top + 1));
+      k *= clamp01(low - y + 0.5);
+      /* the side: its upper 9 pixels as they are, the rest pressed together above the foot */
+      const e = edge + 9;
+      if (from > e) from = e + ((y - (e + d)) * (low - e)) / Math.max(1, low - (e + d));
+      if (k > 0) for (let c = 0; c < 3; c++) { const i = (y * W + x) * 3 + c; b.data[i] = Math.round(b.data[i] * (1 - k) + at(x, from, c) * k); }
+    }
+  }
+  /* the ramp's tip lies before the counter's foot: there it comes down too, and the foot shows above it */
+  for (let x = 766; x < 789; x++) for (let y = 868; y < Y1; y++) {
+    if (y < along(back, x) - 2) continue;
+    const from = y >= along(back, x) + drop(x) - 0.5 ? b : a, fx = from === b ? x : 764;
+    for (let c = 0; c < 3; c++) a.data[(y * W + x) * 3 + c] = from.data[(y * W + fx) * 3 + c];
+  }
+  /* the counter's shadow as it lies there, in its own warm tone, laid on the new ramp */
+  for (let c = 0; c < 3; c++) {
+    const shade = Buffer.alloc(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y + Y0) * W + Math.max(790, x + X0)) * 3 + c; shade[y * w + x] = Math.round(255 * clamp01(a.data[i] / Math.max(1, was[i]) / 1.1)); }
+    const soft = await blur(shade, w, h, 5);
+    for (let y = 0; y < h; y++) for (let x = 784 - X0; x < w; x++) { const i = ((y + Y0) * W + x + X0) * 3 + c, k = ease(y / 14) * clamp01((x + X0 - 785) / 3); a.data[i] = Math.round(a.data[i] * (1 - k) + Math.min(255, (b.data[i] * soft[y * w + x] * 1.1) / 255) * k); }
+  }
+}
+
+/** The gate: the pictures set its two pillars inside the ground floor. They are taken out (the wall, the floor and the side wall's
+    foot are filled in) and stand in front of the house instead, one at each end of the auto and a little behind it. */
+const GATE = { left: 80, right: 358, up: 9 };
+async function gateOutside(p) {
+  const { W } = p, was = Buffer.from(p.data);
+  const rows = (u0, u1) => Array.from({ length: 280 }, (_, i) => [0, 1, 2].map((c) => mean(p, u0, u1, i + 616, i + 617, c)));
+  const wall = rows(480, 506), lip = rows(418, 426), right = rows(602, 616);
+  const read = (v, y, c) => { const f = Math.floor(y - 616), t = y - 616 - f; return v[f][c] * (1 - t) + v[f + 1][c] * t; };
+  const side = Array.from({ length: 24 }, (_, i) => [0, 1, 2].map((c) => mean(p, 412 + i, 413 + i, 604, 644, c)));
+  /* the corner's own shade, as it lies on the wall above the pillars */
+  const shade = Array.from({ length: 80 }, (_, i) => [0, 1, 2].map((c) => mean(p, 433 + i, 436 + i, 612, 648, c) - mean(p, 480, 506, 612, 648, c)));
+  /* the wall's foot runs from y 855 at the corner to y 856.5 where the counter's piece begins, and behind the counter to y 860.5;
+     under it the floor's edge, bright at y 867 */
+  fill(p, [413, 640, 602, 892], (x, y) => y > 650 && y < 890 && (y < 855 ? (x > 424 && x < 468) || (x > 511 && x < 557) : x > 426 && x < 599), (x, y, c) => {
+    const foot = 855 + 1.5 * clamp01((x - 434) / 121) + 4 * ease((x - 566) / 32), line = 856 + ((434 - x) * 10) / 18, far = ease((x - 556) / 40);
+    let v;
+    if (y >= 867) v = lip[y - 616][c] * (1 - ease((x - 430) / 170)) + right[y - 616][c] * ease((x - 430) / 170);
+    else if (y >= 861) v = wall[y - 616][c] * (1 - far) + right[y - 616][c] * far;
+    else v = read(wall, y < foot ? y - (foot - 855) : 855 + ((y - foot) * 6) / Math.max(0.5, 861 - foot), c);
+    if (y < 861) v += shade[Math.min(79, Math.max(0, x - 434))][c] * (x < 480 ? 1 : 1 - ease((x - 480) / 30));
+    if (x >= 434 || y > 867) return v;
+    const k = clamp01(y - line + 0.5);
+    return side[Math.min(23, x - 412)][c] * (1 - k) + v * k;
+  });
+  const x0 = 512, y0 = 650, w = 44, h = 240;
+  const post = await drawn('M516.4 679.4Q516.4 677 518.8 677H521.6Q516.2 672.6 516.2 666.2C516.2 659.4 523.6 655.4 532.6 655.4C541.6 655.4 549.2 659.4 549.2 666.2Q549.2 672.6 545.6 677H549.8Q552 677 552 679.4V880.6L547.4 884.6H518.4Q516.4 884.6 516.4 882.6Z', x0, y0, w, h);
+  for (const x1 of [GATE.left, GATE.right]) {
+    const dx = x1 - 516, dy = -GATE.up, sx = x1 - 40, sy = 820, sw = 150, sh = 90, foot = 884.6 + dy;
+    const { data: sh0 } = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${sw}" height="${sh}" viewBox="${sx} ${sy} ${sw} ${sh}"><defs><filter id="a" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="1.5"/></filter><filter id="b" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+      <path d="M${x1 + 4} ${foot - 9}H${x1 + 72}L${x1 + 64} ${foot + 1}H${x1 + 2}Z" fill="#3A261C" fill-opacity=".3" filter="url(#b)"/><path d="M${x1 - 1} ${foot - 3}H${x1 + 38}L${x1 + 34} ${foot + 1.6}H${x1}Z" fill="#3A261C" fill-opacity=".5" filter="url(#a)"/></svg>`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const o = (y * sw + x) * 4, k = sh0[o + 3] / 255; if (!k || x + sx < 0 || (x1 < 400 && x + sx > 398)) continue; for (let c = 0; c < 3; c++) { const i = ((y + sy) * W + x + sx) * 3 + c; p.data[i] = Math.round(p.data[i] * (1 - k) + SHADOW[c] * k); } }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = post[y * w + x] / 255; if (!k) continue; for (let c = 0; c < 3; c++) { const i = ((y + y0 + dy) * W + x + x0 + dx) * 3 + c; p.data[i] = Math.round(p.data[i] * (1 - k) + was[((y + y0) * W + x + x0) * 3 + c] * k); } }
+  }
+}
+
 /* ---------- 1. the way in ---------- */
 {
   const [a, b, o] = await Promise.all(['entrance-model-v1', 'entrance-model-v1-empty', 'entrance-model-v1-open'].map(load));
   await Promise.all([landing(a, false), landing(b, false), landing(o, true)]);
+  await gentleRamp(a, b);
   const { W, H } = a;
   const e = (n) => path.join(outE, `entrance-${n}`);
 
   /* the shaft, deep from top to bottom. The part above the car is carried on downwards (its rows slowly turned back on themselves,
      so nothing repeats), then the shaft's ceiling turned over as its floor, then the gold frame's own foot */
   const S = { x0: 966, x1: 1114, y0: 320, y1: 872, car: 633, floor: 837, foot: 847 };
-  const room = Buffer.from(b.data);
+  const bare = { ...b, data: Buffer.from(b.data) };
+  await gateOutside(bare);
+  const room = bare.data;
   for (let y = S.y0; y < S.y1; y++) for (let x = S.x0; x < S.x1; x++) {
     let sy = y, lift = 1;
-    if (y >= S.car && y < S.floor) sy = S.car - (y - S.car) * 0.35;
+    if (y >= S.car && y < (x > 986 && x < 1094 ? S.floor : S.foot)) sy = S.car - (y - S.car) * 0.35;
     else if (y >= S.floor && y < S.foot) { sy = 332 + (S.foot - 1 - y); lift = 1.05; }
     const f = Math.floor(sy), t = sy - f;
     const rim = clamp01(Math.min(x - S.x0, S.x1 - 1 - x, y - S.y0, S.y1 - 1 - y) / 5);
     for (let c = 0; c < 3; c++) {
-      const v = Math.min(255, lift * (a.data[(f * W + x) * 3 + c] * (1 - t) + a.data[(Math.min(H - 1, f + 1) * W + x) * 3 + c] * t));
+      let v = Math.min(255, lift * (a.data[(f * W + x) * 3 + c] * (1 - t) + a.data[(Math.min(H - 1, f + 1) * W + x) * 3 + c] * t));
+      if (y > 796 && (x <= 976 || x >= 1104)) { const own = ease((y - 796) / 40); v = v * (1 - own) + a.data[(y * W + x) * 3 + c] * own; }   // the frame's own foot
       const i = (y * W + x) * 3 + c;
       room[i] = Math.round(b.data[i] * (1 - rim) + v * rim);
     }
   }
   /* the room goes on to the right: the wall and floor as they are at the picture's edge, the model's shadow fading out of them */
   const WIDE = 2000, wide = Buffer.alloc(WIDE * H * 3);
-  const mean = (y, x0, x1, c) => { let s = 0; for (let x = x0; x < x1; x++) s += room[(y * W + x) * 3 + c]; return s / (x1 - x0); };
-  const col = (x0, x1) => { const v = new Float64Array(H * 3); for (let y = 0; y < H; y++) for (let c = 0; c < 3; c++) { let s = 0, k = 0; for (let d = -3; d <= 3; d++) if (y + d >= 0 && y + d < H) { s += mean(y + d, x0, x1, c); k++; } v[y * 3 + c] = s / k; } return v; };
+  const rowOf = (y, x0, x1, c) => mean(bare, x0, x1, y, y + 1, c);
+  const col = (x0, x1) => { const v = new Float64Array(H * 3); for (let y = 0; y < H; y++) for (let c = 0; c < 3; c++) { let s = 0, k = 0; for (let d = -3; d <= 3; d++) if (y + d >= 0 && y + d < H) { s += rowOf(y + d, x0, x1, c); k++; } v[y * 3 + c] = s / k; } return v; };
   const edge = col(W - 14, W - 1), clear = col(0, 40);
   /* the shadow lies between y 800 and 905 at the picture's edge: there the clear floor of the left side takes over */
   const off = [0, 1, 2].map((c) => (edge[930 * 3 + c] - clear[930 * 3 + c]));
@@ -166,7 +277,7 @@ async function landing(p, open) {
     }
     wide[(y * WIDE + x) * 3 + c] = Math.round(Math.min(255, Math.max(0, v)));
   }
-  const PHONE = { x: 92, w: 1356 };
+  const PHONE = { x: 62, w: 1386 };
   const roomPic = () => sharp(wide, { raw: { width: WIDE, height: H, channels: 3 } });
   await roomPic().webp({ quality: 94, effort: 5 }).toFile(e('room.webp'));
   await roomPic().extract({ left: PHONE.x, top: 0, width: PHONE.w, height: H }).webp({ quality: 94, effort: 5 }).toFile(e('room-phone.webp'));
@@ -177,7 +288,7 @@ async function landing(p, open) {
     + ' M269.8 728.2 L322 728.8 L326.4 755 L327.9 773 L327.7 783 L327.2 806.6 L324.6 836.6 L322.2 847.2 L303.7 847.2 L303.5 823 C303.4 820 302.4 818.4 300 817.8 L296.6 817.4 L273.2 817.4 L273.2 806.6 C273 805 272 804.6 270.2 804.4 L269.9 800 Z';
   pieces.auto = await cut(a, b, e('auto.png'), { box: [112, 684, 416, 906], outline: auto });
   /* the counter never moves: it is the picture itself, with its whole shadow on the wall, over the same wall without it */
-  pieces.chemist = await patch(a, e('chemist.png'), [555, 598, 964, 908], 8);
+  pieces.chemist = await patch(a, e('chemist.png'), [555, 598, 964, 908], 8, (x, y) => ease((x - 554) / (y > 850 ? 30 : 20)));
   pieces.lift = await patch(a, e('lift.png'), [985, 637, 1095, 847], 1.6);
   /* the doorway: the frame and everything in it, with the door open; and the closed leaf that lies over it */
   pieces.door = await patch(o, e('door.png'), [1188, 323, 1326, 535], 2.5);
@@ -190,7 +301,7 @@ async function landing(p, open) {
     pieces.glow = await patch(o, e('glow.png'), [x0, y0, x1, y1], 12, (x, y) => ease((m[(y - y0) * w + x - x0] / 255 - 0.12) / 0.5));
   }
   /* what stands where, for the numbers and the lights (source pixels) */
-  const meta = { canvas: { w: WIDE, h: H }, picture: { w: W }, phone: PHONE, pieces, rise: 300, wall: { x: 434, y: 336, w: 532, h: 226 }, opening: { x: 1257, y: 331, w: 60, h: 201 } };
+  const meta = { canvas: { w: WIDE, h: H }, picture: { w: W }, phone: PHONE, pieces, rise: 300, wall: { x: 434, y: 336, w: 532, h: 226 }, gate: { x: [GATE.left + 16.7, GATE.right + 16.7], y: 666 - GATE.up }, opening: { x: 1257, y: 331, w: 60, h: 201 } };
   await writeFile(e('meta.json'), JSON.stringify(meta, null, 1) + '\n');
 }
 

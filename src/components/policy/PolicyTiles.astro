@@ -1,0 +1,21 @@
+---
+/* PolicyTiles — what one can ask for (privacy page): one list, a row for each, with its icon: look, correct, delete, stop, name
+   someone. Nothing here is pressed: the buttons that ask stand right under it. */
+import Icon from '../ui/Icon.astro';
+import PolicyLine from './PolicyLine.astro';
+import type { Tile } from './policy.ts';
+
+interface Props { tiles: Tile[] }
+const { tiles } = Astro.props;
+---
+<ul class="pg" role="list">
+  {tiles.map((t) => <li><i class="pg-disc" aria-hidden="true"><Icon name={t.icon} /></i><span><PolicyLine line={t.line} /></span></li>)}
+</ul>
+
+<style is:global>
+  .pt > .pg { margin-bottom: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .pg > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 16px; padding: 0; font-size: var(--fs-lead); line-height: 1.38; color: var(--ink); text-wrap: pretty; }
+  .pg-disc { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--vein); background: linear-gradient(180deg, #F3F6FC, #DCE5F5); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(13 21 38 / 0.10), 0 5px 10px -6px rgb(30 43 82 / 0.26); }
+  [data-theme="night"] .pg-disc { background: linear-gradient(180deg, #4A5A92, #3C4A7C); color: #E3EAFF; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
+  .pg > li:lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+</style>

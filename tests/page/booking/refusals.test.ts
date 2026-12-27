@@ -1,7 +1,7 @@
 /* Every refusal of the booking system, and every failure around it, said in words with a way forward (plan §4.7 and §13). */
 import { describe, expect, test, vi } from 'vitest';
 import { held, lostBefore, notThere, refuse } from './clinic.ts';
-import { announced, asked, at, atDetails, button, clinic, clockInHand, field, fillIn, heading, hurry, link, page, press, reads, robot, seen, sitePage, soon, tap, userEvent } from './helpers.ts';
+import { announced, asked, at, atDetails, button, clinic, clockInHand, field, fillIn, heading, hurry, link, page, press, reads, robot, seen, sitePage, soon, tap, times, userEvent } from './helpers.ts';
 
 const CALL = 'tel:+915224701928';
 const offline = (): (() => void) => { const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false); return () => spy.mockReturnValue(true); };
@@ -14,7 +14,7 @@ async function confirmed(): Promise<void> {
 
 describe('closed', () => {
   const calmly = async (): Promise<void> => {
-    await reads('Online booking is closed just now. Call or WhatsApp us, and we will find you a time.');
+    await reads('Online booking is closed right now. Call or WhatsApp us, and we will find you a time.');
     await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
     await expect.element(link('WhatsApp')).toBeVisible();
     await expect.element(link('Emergency? Call 112')).toHaveAttribute('href', 'tel:112');
@@ -74,11 +74,11 @@ describe('closed', () => {
     await sitePage();
     await press('Book');
     await expect.element(link('Call to book with Dr. Meera')).toHaveAttribute('href', CALL);
-    await expect.element(button(/^Dr\. Arjun Mehta/)).toBeVisible();
-    expect(button(/^Dr\. Meera Mehta/).elements()).toHaveLength(0);
+    await expect.element(button(/^Dr\. Arjun\. Next free/)).toBeVisible();
+    expect(button(/^Dr\. Meera/).elements()).toHaveLength(0);
     await tap('Close');
     await press('Book Meera');
-    await reads('Online booking with Dr. Meera is closed just now. Call or WhatsApp us, and we will find you a time.');
+    await reads('Online booking with Dr. Meera is closed right now Call or WhatsApp us, and we will find you a time.');
   });
 
   test('a word that leads to a doctor who cannot be booked online leads to the phone', async () => {
@@ -146,7 +146,8 @@ describe('the free times', () => {
     await reads('We could not load the free times.');
     expect(seen()).not.toContain('No free times');
     clinic.clear('/api/availability');
-    await tap(/^Dr\. Meera Mehta/);
+    await tap(/^Dr\. Meera\. Try again/);
+    await times('Dr. Meera');
     await expect.element(button('11:20 am')).toBeVisible();
   });
 
@@ -157,8 +158,9 @@ describe('the free times', () => {
     clinic.next('/api/availability', refuse('temporarily_unavailable', 503));
     await tap('Change the doctor');
     await reads('We could not load the free times.');
-    await reads('Next free: Today, 11:10 am');
-    await tap(/^Dr\. Meera Mehta/);
+    await reads('Today, 11:10 am');
+    await tap(/^Dr\. Meera\. Try again/);
+    await times('Dr. Meera');
     await expect.element(button('11:20 am')).toBeVisible();
   });
 
@@ -167,9 +169,13 @@ describe('the free times', () => {
     for (let d = 1; d <= 9; d += 1) clinic.full.add(`2027-01-0${d}`);
     await sitePage();
     await press('Book');
+    /* on the card itself: no step more, only to read there that there is none */
     await reads('No free times in the next two weeks');
-    await tap(/^Dr\. Meera Mehta/);
-    await reads('Dr. Meera has no free times in the next two weeks. Call or WhatsApp us, and we will find you a time.');
+    await expect.element(link('Call to book with Dr. Meera')).toHaveAttribute('href', CALL);
+    await tap('Close');
+    await press('Book Meera');
+    await reads('Dr. Meera has no free times in the next two weeks');
+    await reads('Call or WhatsApp us, and we will find you a time.');
     await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
   });
 
@@ -448,7 +454,7 @@ describe('the code', () => {
   test('is too old: a new one is a press away once the half minute has passed', async () => {
     await toCode();
     clockInHand();
-    await reads('Send a new code in 0:');
+    await reads('Send a new code in ');
     expect(button('Send a new code').elements()).toHaveLength(0);
     clinic.next('/api/phone-code/check', refuse('code_expired', 410));
     await userEvent.fill(digits, '482913');
@@ -456,7 +462,7 @@ describe('the code', () => {
     await hurry(31_000);
     await tap('Send a new code');
     await soon(() => clinic.sent('/api/phone-code/resend').length).toBe(1);
-    await reads('Send a new code in 0:');
+    await reads('Send a new code in ');
     await userEvent.fill(digits, '482913');
     await reads('Your visit is booked');
   });

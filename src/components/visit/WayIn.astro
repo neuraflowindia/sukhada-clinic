@@ -1,20 +1,22 @@
 ---
 /* Visit us, section 2: from the gate to the blue door (chunk 11 plan §4.2, §6 timeline B): the page's signature.
    The feeling: "I have already been there." An architect's porcelain model of the clinic stands on a table in the window's
-   morning light, open at the front like a doll's house. An auto drives in and stops at the gate, the lift car rises to the first
-   floor, the blue door opens and warm light falls on the landing. Beside it the same three places in words, under the same
-   numbers: the map above ended at 3, the gate; here 3 to 5 lead on.
+   morning light, open at the front like a doll's house. An auto drives in and stops at the gate; from there the map's own dark-blue
+   way goes on, along the ground, up the ramp, up with the lift and over the landing to the blue door, which opens, and warm light
+   falls out. Beside it the three places in words, under the same numbers, 1 to 3.
 
    The model is one rendered picture, cut into layers by scripts/make-entrance-layers.mjs (src/assets/entrance/). All places come
    from entrance-meta.json in the source's own pixels; `--u` is the size of one of those pixels on the screen, so the whole
    picture scales by one number. The picture has no edge: the wall gives way to the page's own ground above and on the right.
-   The blue signboard on the wall of the empty room (what the driver's card tells him to look for) holds real text.
-     laptops (>= 1,100 px)  the model comes in from the screen's left edge; the title and the places on the right
+   In the front room upstairs stand the reception desk, its lamp lit, and two chairs.
+   The blue signboard (what the driver's card tells him to look for) stands outside, on the roof's edge, and holds real text.
+     laptops (>= 1,100 px)  the model comes in from the screen's left edge; the title, and under it the places, on the right
      tablets                the model across the page, the three places side by side under it
      phones                 the title, the model from edge to edge, the places one under another
-   Timeline B, once, when a good half of the model is on the screen (way-in.ts): 0 to 1,150 ms the auto rolls in from outside and
-   stops, number 3 fills · 1,050 to 2,150 the lift car rises 300 of the picture's pixels, number 4 fills as it starts · 2,050 to 2,750
-   the door swings open on its hinges, its light grows on the landing, number 5 fills. A number fills in the picture and beside
+   Timeline B, once, when a good half of the model is on the screen (way-in.ts): 0 to 1,000 ms the auto rolls in from outside and
+   stops, number 1 fills · 800 to 1,500 the way draws from the auto along the ground and up the ramp, number 2 fills · 1,500 to 2,300
+   the lift car rises 300 of the picture's pixels and the way with it · 2,300 to 2,600 the way reaches the door, 2,250 to 2,950 it
+   swings open on its hinges, its light grows on the landing, number 3 fills. A number fills in the picture and beside
    its words together. Every word stands from the first frame. The finished state is what the page's own CSS draws, so without a
    script, with less motion, on a page opened further down or left in a hurry, the door simply stands open.
    At rest: the leaves' light sways on the wall (13 s). At night a lamp's dusk lies over the model; the gate's lamps, the signboard, the lift and the doorway stay lit.
@@ -31,22 +33,34 @@ const { site } = Astro.props;
 const lang = site.lang;
 const s = site.switches;
 const title = site.rich('visit:way.title');
-const at = (b: { x: number; y: number; w: number; h: number }) => `left:${b.x}em;top:${b.y}em;width:${b.w}em;height:${b.h}em`;
-const spot = (x: number, y: number) => `left:calc(${x} * var(--u));top:calc(${y} * var(--u))`;
+/** a length in the picture's own pixels. Not in em of a tiny font-size: Firefox keeps a font no smaller than the visitor's setting */
+const u = (n: number) => `calc(${n} * var(--u))`;
+const at = (b: { x: number; y: number; w: number; h: number }) => `left:${u(b.x)};top:${u(b.y)};width:${u(b.w)};height:${u(b.h)}`;
+const spot = (x: number, y: number) => `left:${u(x)};top:${u(y)}`;
 const pic = (name: string) => pictureSet('entrance', `entrance-${name}`);
 const room = pic('room'), roomPhone = pic('room-phone');
 const light = pictureSet('desk', 'desk-light');
 const px = (n: number) => `(max-width: 720px) ${Math.round(n * 0.3)}px, ${Math.round(n * 0.8)}px`;
 const P = meta.pieces;
 const places = [
-  /* 3 stands over the gate's two pillars: the auto stops beside them */
-  { n: 3, name: site.t('visit:way.gate.name'), text: [site.t('visit:way.gate.text'), ...(s.pharmacy ? [site.t('visit:way.gate.chemist')] : [])], x: 489, y: 612 },
-  { n: 4, name: site.t('visit:way.lift.name'), text: [site.t('visit:way.lift.text'), site.t('visit:way.lift.wheelchair')], x: 1040, y: 246 },
-  { n: 5, name: site.t('visit:way.door.name'), text: [site.t('visit:way.door.text')], x: 1256, y: 246 },
+  /* 1 stands between the lamps of the gate's two pillars, over the auto that stops there */
+  { n: 1, name: site.t('visit:way.gate.name'), text: [site.t('visit:way.gate.text'), ...(s.pharmacy ? [site.t('visit:way.gate.chemist')] : [])], x: (meta.gate.x[0]! + meta.gate.x[1]!) / 2, y: 634 },
+  { n: 2, name: site.t('visit:way.lift.name'), text: [site.t('visit:way.lift.text'), site.t('visit:way.lift.wheelchair')], x: 1040, y: 246 },
+  { n: 3, name: site.t('visit:way.door.name'), text: [site.t('visit:way.door.text')], x: 1256, y: 246 },
 ];
 const clinic = site.practice.clinic.name[lang];
+/** the upper edge of the roof, in the picture's own pixels: the signboard stands on it */
+const ROOF = 303;
+/** what stands in the front room upstairs: two chairs to wait in, and the desk by the lift. Both stand on the room's floor */
+const FLOOR = 567;
+const furniture = [
+  { n: 'waiting', box: { x: 454, y: FLOOR - 88, w: 175, h: 88 } },
+  { n: 'reception', box: { x: 682, y: FLOOR - 157, w: 249, h: 157 } },
+];
+/* the way, in the picture's own pixels: from the auto along the foot of the house, up the ramp's side, up the shaft, over the landing to the mat */
+const way = 'M404 898H768L956 856Q972 853 988 853H1022Q1040 853 1040 835V566Q1040 548 1058 548H1236';
 ---
-<section class="va-section va-band band--porcelain wi" aria-labelledby="wi-title" data-wi style={`--cw:${meta.canvas.w};--ch:${meta.canvas.h};--phone-x:${meta.phone.x};--phone-w:${meta.phone.w};--rise:${meta.rise}em`}>
+<section class="va-section va-band band--porcelain wi" aria-labelledby="wi-title" data-wi style={`--cw:${meta.canvas.w};--ch:${meta.canvas.h};--phone-x:${meta.phone.x};--phone-w:${meta.phone.w};--rise:${u(meta.rise)}`}>
   <div class="wi-scene" data-live>
     <div class="wi-stage" role="img" aria-label={site.t(s.pharmacy ? 'visit:way.picture' : 'visit:way.pictureNoChemist')}>
       <div class="wi-model">
@@ -57,8 +71,17 @@ const clinic = site.practice.clinic.name[lang];
           <img src={fallbackSrc(room)} srcset={srcset(room, 'webp')} sizes="(max-width: 1500px) 1100px, 1640px" width={room.w} height={room.h} alt="" loading="lazy" decoding="async" />
         </picture>
         <span class="wi-leaves"><picture><source type="image/avif" srcset={light.avif['420']} /><img src={fallbackSrc(light)} alt="" width={light.w} height={light.h} loading="lazy" decoding="async" /></picture></span>
-        <span class="wi-name" style={`${at(meta.wall)};--len:${Math.max(clinic.length, 12)}`}><span class="wi-board"><Mark /><b>{clinic}</b></span></span>
-        {(['door', 'leaf', 'glow', 'chemist', 'lift', 'auto'] as const).filter((n) => n !== 'chemist' || s.pharmacy).map((n) => {
+        {furniture.map(({ n, box }) => {
+          const p = pictureSet('entrance', n);
+          return (
+            <picture class={`wi-piece wi-${n}`} style={at(box)}>
+              <source type="image/avif" srcset={srcset(p, 'avif')} sizes={px(box.w)} />
+              <img src={fallbackSrc(p)} srcset={srcset(p, 'webp')} sizes={px(box.w)} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" />
+            </picture>
+          );
+        })}
+        {(['door', 'leaf', 'glow', 'chemist', 'way', 'lift', 'auto'] as const).filter((n) => n !== 'chemist' || s.pharmacy).map((n) => {
+          if (n === 'way') return <svg class="wi-way" viewBox={`0 0 ${meta.canvas.w} ${meta.canvas.h}`} aria-hidden="true" focusable="false"><path class="wi-way-under" d={way} pathLength="1" /><path class="wi-way-line" d={way} pathLength="1" /></svg>;
           const p = pic(n);
           return (
             <picture class={`wi-piece wi-${n}`} style={at(P[n])}>
@@ -69,20 +92,20 @@ const clinic = site.practice.clinic.name[lang];
         })}
         <span class="wi-night"></span>
         <span class="wi-lamp wi-lamp--gate"></span>
-        <span class="wi-lamp wi-lamp--ball" style="left:445em;top:666em"></span>
-        <span class="wi-lamp wi-lamp--ball" style="left:532.5em;top:666em"></span>
-        <span class="wi-lamp wi-lamp--sign"></span>
+        {meta.gate.x.map((x) => <span class="wi-lamp wi-lamp--ball" style={spot(x, meta.gate.y)}></span>)}
+        <span class="wi-lamp wi-lamp--desk"></span>
         <span class="wi-lamp wi-lamp--lift" style={at(P.lift)}></span>
         <span class="wi-lamp wi-lamp--door" style={at(meta.opening)}></span>
         <span class="wi-lamp wi-lamp--floor" style={at(P.glow)}></span>
       </div>
+      <span class="wi-name" style={`left:${u(meta.wall.x)};width:${u(meta.wall.w)};bottom:${u(meta.canvas.h - ROOF)};--len:${Math.max(clinic.length, 12)}`}><span class="wi-board"><Mark /><b>{clinic}</b></span></span>
       {places.map((p) => <span class={`wi-n wi-n--${p.n} wi-spot`} style={spot(p.x, p.y)} aria-hidden="true"><b>{p.n}</b></span>)}
     </div>
   </div>
 
   <div class="wi-in">
     <h2 class="t-h1 wi-title" id="wi-title" data-reveal="head">{title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}</h2>
-    <ol class="wi-places" start="3" role="list">
+    <ol class="wi-places" role="list">
       {places.map((p) => (
         <li>
           <span class={`wi-n wi-n--${p.n}`} aria-hidden="true"><b>{p.n}</b></span>
@@ -102,34 +125,47 @@ const clinic = site.practice.clinic.name[lang];
 </script>
 
 <style>
-  .wi { position: relative; padding: calc(var(--section-pad) * 0.8) 0 var(--section-pad); --side: 20px; --u: calc(100vw / 1350); display: grid; }
+  @property --wi-r { syntax: '<number>'; inherits: true; initial-value: 1; }
+  .wi { position: relative; padding: calc(var(--section-pad) * 0.8) 0 var(--section-pad); --side: 20px; --u: calc(100vw / 1374); display: grid; }
   .wi-in { display: contents; }
   .wi-title { position: relative; z-index: 2; margin: 0 var(--side); text-wrap: balance; }
 
   /* ---------- the scene: the model's em is one source pixel; its foot stands on the scene's foot ---------- */
   .wi-scene { position: relative; grid-row: 2; height: 82vw; overflow: clip; isolation: isolate; margin-top: -6vw; }
-  .wi-stage { position: absolute; left: calc(-96 * var(--u)); bottom: calc(-46 * var(--u)); width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); font-size: var(--u); }
+  .wi-stage { position: absolute; left: calc(-68 * var(--u)); bottom: calc(-46 * var(--u)); width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); }
   .wi-model { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 88%, transparent 95%); mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 88%, transparent 95%); }
   .wi-room img { position: absolute; top: 0; height: 100%; max-width: none; left: calc(var(--phone-x) * var(--u)); width: calc(var(--phone-w) * var(--u)); }
   .wi-piece, .wi-leaves, .wi-lamp { position: absolute; display: block; }
   .wi-piece img, .wi-leaves img { display: block; width: 100%; height: 100%; max-width: none; }
-  .wi-leaves { left: 40em; top: 20em; width: 560em; height: 380em; opacity: 0.5; mix-blend-mode: soft-light; }
+  .wi-leaves { left: calc(40 * var(--u)); top: calc(20 * var(--u)); width: calc(560 * var(--u)); height: calc(380 * var(--u)); opacity: 0.5; mix-blend-mode: soft-light; }
 
-  /* the blue signboard of the driver's card: an enamel plate with a fine gold edge, hung on the front room's wall. The letters
+  /* the blue signboard of the driver's card: an enamel plate with a fine gold edge, on two short brass posts on the roof. The letters
      are real text in the page's language */
-  .wi-name { position: absolute; display: grid; place-items: center; }
-  .wi-board { position: relative; display: flex; align-items: center; gap: 17em; padding: 25em 32em; border-radius: 13em; color: #FBF4E4;
+  .wi-name { position: absolute; display: grid; justify-items: center; padding-bottom: calc(17 * var(--u)); }
+  .wi-name::before, .wi-name::after { content: ''; position: absolute; bottom: 0; width: calc(9 * var(--u)); height: calc(21 * var(--u)); border-radius: calc(2 * var(--u)); background: linear-gradient(90deg, #8E6A2C, #EBCB84 38%, #C49A48 68%, #7F5D26); box-shadow: calc(3 * var(--u)) calc(1 * var(--u)) calc(3 * var(--u)) rgb(60 40 24 / 0.35); }
+  .wi-name::before { left: calc(50% - 130 * var(--u)); }
+  .wi-name::after { right: calc(50% - 130 * var(--u)); }
+  .wi-board { position: relative; z-index: 1; display: flex; align-items: center; gap: calc(17 * var(--u)); padding: calc(20 * var(--u)) calc(32 * var(--u)); border-radius: calc(13 * var(--u)); color: #FBF4E4;
     background: radial-gradient(120% 130% at 16% 0%, rgb(255 255 255 / 0.2), transparent 52%), linear-gradient(180deg, #37508F, #26376A);
-    box-shadow: inset 0 0 0 3.2em #C9A04A, inset 0 0 0 4.6em rgb(13 21 48 / 0.45), inset 0 7em 5em -4em rgb(255 255 255 / 0.24), 0 1.5em 1.5em rgb(60 40 24 / 0.4), 5em 16em 20em -7em rgb(66 42 22 / 0.5); }
-  .wi-name :global(.va-mark) { flex: none; width: 52em; height: 52em; color: #FBF4E4; }
+    box-shadow: inset 0 0 0 calc(3.2 * var(--u)) #C9A04A, inset 0 0 0 calc(4.6 * var(--u)) rgb(13 21 48 / 0.45), inset 0 calc(7 * var(--u)) calc(5 * var(--u)) calc(-4 * var(--u)) rgb(255 255 255 / 0.24), 0 calc(1.5 * var(--u)) calc(1.5 * var(--u)) rgb(60 40 24 / 0.4), calc(9 * var(--u)) calc(18 * var(--u)) calc(26 * var(--u)) calc(-4 * var(--u)) rgb(66 42 22 / 0.4); }
+  .wi-name :global(.va-mark) { flex: none; width: calc(52 * var(--u)); height: calc(52 * var(--u)); color: #FBF4E4; }
   .wi-name :global(.va-mark-heart) { stroke: #FBF4E4; }
-  .wi-name b { font-variation-settings: 'opsz' 34; font-family: var(--font-display); font-weight: 600; font-size: min(max(50em, 15px), calc(800em / var(--len))); line-height: 1.24; white-space: nowrap; color: #FBF4E4; text-shadow: 0 0.02em 0.04em rgb(9 15 36 / 0.55); }
+  .wi-name b { font-variation-settings: 'opsz' 34; font-family: var(--font-display); font-weight: 600; font-size: min(max(calc(50 * var(--u)), 15px), calc(800 * var(--u) / var(--len))); line-height: 1.24; white-space: nowrap; color: #FBF4E4; text-shadow: 0 0.02em 0.04em rgb(9 15 36 / 0.55); }
 
   /* the closed leaf hangs on its left side over the open doorway; when it has swung in, the open door is the picture's own */
-  .wi-leaf { transform-origin: 0 50%; opacity: 0; transform: perspective(640em) rotateY(62deg); }
+  .wi-leaf { transform-origin: 0 50%; opacity: 0; transform: perspective(calc(640 * var(--u))) rotateY(62deg); }
   .wi-glow { mix-blend-mode: normal; }
   /* the car is cut where it waits, on the ground; it stands upstairs */
   .wi-lift, .wi-lamp--lift { transform: translate3d(0, calc(-1 * var(--rise)), 0); }
+
+  /* the map's way goes on through the building: --wi-r is how much of it is drawn */
+  .wi-way { position: absolute; left: 0; top: 0; width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .wi-way path { stroke-dasharray: 1 1; stroke-dashoffset: calc((1 - var(--wi-r)) * 1px); }
+  .wi-way-under { stroke: #FFFFFF; stroke-width: 15; }
+  .wi-way-line { stroke: #22315F; stroke-width: 8.5; }
+  :global([data-theme="night"]) .wi-way { z-index: 2; }
+  :global([data-theme="night"]) .wi-way-under { stroke: #0C1330; }
+  :global([data-theme="night"]) .wi-way-line { stroke: #DCE6F7; }
 
   /* ---------- the numbers: porcelain that fills with the clinic's blue ---------- */
   .wi-n { --n: 40px; position: relative; display: grid; place-items: center; width: var(--n); height: var(--n); border-radius: 50%; isolation: isolate;
@@ -167,11 +203,11 @@ const clinic = site.practice.clinic.name[lang];
   /* ---------- laptops: the model from the left edge, the words beside it ---------- */
   @media (min-width: 1100px) {
     .wi { --side: 48px; --col-r: max(48px, calc((100vw - var(--content)) / 2)); --words: clamp(350px, calc(350px + (100vw - 1210px) * 0.0845), 410px);
-      --u: clamp(0.55px, calc(0.59px + (100vw - 1210px) * 0.000331), 0.825px);
+      --u: clamp(0.535px, calc(0.584px + (100vw - 1210px) * 0.00033), 0.825px);
       padding: 0; min-height: calc(1010 * var(--u)); align-items: center; }
     .wi-scene { grid-row: auto; position: absolute; inset: 0; height: auto; margin: 0; }
     /* on very wide screens the model walks towards the words, and its wall gives way on the left as well */
-    .wi-stage { bottom: 0; left: max(-62px, calc((100vw - 1920px) / 2 - 62px)); }
+    .wi-stage { bottom: 0; left: calc(max(0px, (100vw - 1920px) / 2) - 66 * var(--u)); }
     .wi-room img { left: 0; width: 100%; }
     .wi-model { --fade-l: #000; -webkit-mask-image: linear-gradient(90deg, var(--fade-l), #000 9%, #000 70%, transparent 98%), linear-gradient(180deg, transparent 2%, #000 30%); mask-image: linear-gradient(90deg, var(--fade-l), #000 9%, #000 70%, transparent 98%), linear-gradient(180deg, transparent 2%, #000 30%); -webkit-mask-composite: source-in; mask-composite: intersect; }
     .wi-in { position: relative; z-index: 2; display: grid; gap: 36px; justify-self: end; width: var(--words); margin-right: var(--col-r); padding-block: calc(var(--section-pad) * 0.9) var(--section-pad); }
@@ -179,12 +215,11 @@ const clinic = site.practice.clinic.name[lang];
     .wi-places { gap: clamp(22px, calc(22px + (100vw - 1210px) * 0.014), 32px); }
     .wi-spot { --n: clamp(38px, calc(38px + (100vw - 1210px) * 0.006), 44px); }
   }
-  /* smaller laptops: the title stands on the wall over the model, so the places have the column to themselves */
+  /* smaller laptops: the words are taller than the model, which moves up on its floor, so no empty wall is left over it */
   @media (min-width: 1100px) and (max-width: 1559px) {
-    .wi { grid-template-columns: minmax(0, 1fr) var(--words); align-items: start; min-height: calc(1010 * var(--u) + 84px); padding: calc(var(--section-pad) * 0.86) var(--col-r) calc(var(--section-pad) * 0.96); }
-    .wi-in { display: contents; }
-    .wi-title { grid-area: 1 / 1 / 2 / -1; justify-self: start; }
-    .wi-places { grid-area: 2 / 2; align-self: center; margin-top: 30px; }
+    .wi-in { gap: 26px; }
+    .wi-stage { bottom: calc(var(--section-pad) * 0.62); }
+    .wi-model { -webkit-mask-image: linear-gradient(90deg, #000, #000 70%, transparent 98%), linear-gradient(180deg, transparent 2%, #000 30%, #000 90%, transparent 99%); mask-image: linear-gradient(90deg, #000, #000 70%, transparent 98%), linear-gradient(180deg, transparent 2%, #000 30%, #000 90%, transparent 99%); }
   }
   @media (min-width: 1930px) { .wi-model { --fade-l: transparent; } }
 
@@ -193,9 +228,10 @@ const clinic = site.practice.clinic.name[lang];
   .wi-night { position: absolute; inset: 0; mix-blend-mode: multiply; background: radial-gradient(ellipse 72% 80% at 50% 58%, #ECD0B6 0%, #D3B5A3 30%, #A293A5 52%, #5A5F8E 78%, #363F6C 100%); }
   .wi-lamp { mix-blend-mode: screen; }
   /* the gate's two balls are its lamps: a warm pool on the ground where the auto stops, and up the wall behind it */
-  .wi-lamp--gate { left: -60em; top: 380em; width: 960em; height: 600em; background: radial-gradient(36% 17% at 48% 82%, rgb(255 206 138 / 0.42), transparent 100%), radial-gradient(34% 46% at 57% 50%, rgb(255 204 136 / 0.3), transparent 100%); }
-  .wi-lamp--ball { width: 176em; height: 176em; margin: -88em 0 0 -88em; background: radial-gradient(closest-side, rgb(255 238 198 / 0.95) 0 9%, rgb(255 212 142 / 0.6) 19%, rgb(255 196 112 / 0.18) 52%, transparent 100%); }
-  .wi-lamp--sign { left: 420em; top: 330em; width: 560em; height: 230em; background: radial-gradient(56% 64% at 50% 8%, rgb(255 216 156 / 0.42), rgb(255 200 130 / 0.14) 58%, transparent 100%); }
+  .wi-lamp--gate { left: calc(-60 * var(--u)); top: calc(380 * var(--u)); width: calc(960 * var(--u)); height: calc(600 * var(--u)); background: radial-gradient(34% 15% at 31% 86%, rgb(255 206 138 / 0.3), transparent 100%), radial-gradient(34% 46% at 57% 50%, rgb(255 204 136 / 0.3), transparent 100%); }
+  .wi-lamp--ball { width: calc(176 * var(--u)); height: calc(176 * var(--u)); margin: calc(-88 * var(--u)) 0 0 calc(-88 * var(--u)); background: radial-gradient(closest-side, rgb(255 238 198 / 0.95) 0 9%, rgb(255 212 142 / 0.6) 19%, rgb(255 196 112 / 0.18) 52%, transparent 100%); }
+  /* the light of the lamp on the reception desk: round its shade, and up the room's wall */
+  .wi-lamp--desk { left: calc(434 * var(--u)); top: calc(333 * var(--u)); width: calc(532 * var(--u)); height: calc(232 * var(--u)); background: radial-gradient(17% 36% at 55.8% 35%, rgb(255 230 176 / 0.6), transparent 100%), radial-gradient(56% 78% at 55.8% 30%, rgb(255 208 142 / 0.36), rgb(255 198 128 / 0.12) 62%, transparent 100%); }
   .wi-lamp--lift { background: radial-gradient(70% 62% at 50% 34%, rgb(255 214 150 / 0.62), rgb(255 190 110 / 0.2) 60%, transparent 100%); }
   .wi-lamp--door { background: linear-gradient(180deg, rgb(255 214 150 / 0.6), rgb(255 186 104 / 0.42)); filter: none; }
   .wi-lamp--floor { background: radial-gradient(32% 58% at 57% 52%, rgb(255 204 134 / 0.6), transparent 100%); }
@@ -203,34 +239,41 @@ const clinic = site.practice.clinic.name[lang];
   :global([data-theme="night"]) .wi-leaves { opacity: 0.2; }
   /* the sign is lit from inside its letters: it keeps clear of the dusk */
   :global([data-theme="night"]) .wi-name { z-index: 2; }
-  :global([data-theme="night"]) .wi-board { background: radial-gradient(120% 130% at 50% 0%, rgb(150 176 240 / 0.34), transparent 60%), linear-gradient(180deg, #33498A, #1F2E5E); box-shadow: inset 0 0 0 3.2em #D9AE58, inset 0 0 0 4.6em rgb(8 12 30 / 0.5), 0 0 34em 2em rgb(150 176 240 / 0.28), 5em 16em 20em -7em rgb(10 8 20 / 0.6); }
+  :global([data-theme="night"]) .wi-board { background: radial-gradient(120% 130% at 50% 0%, rgb(150 176 240 / 0.34), transparent 60%), linear-gradient(180deg, #33498A, #1F2E5E); box-shadow: inset 0 0 0 calc(3.2 * var(--u)) #D9AE58, inset 0 0 0 calc(4.6 * var(--u)) rgb(8 12 30 / 0.5), 0 0 calc(34 * var(--u)) calc(2 * var(--u)) rgb(150 176 240 / 0.28), calc(5 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)) calc(-7 * var(--u)) rgb(10 8 20 / 0.6); }
   :global([data-theme="night"]) .wi-name b { text-shadow: 0 0 0.34em rgb(255 232 188 / 0.5); }
 
   /* ---------- timeline B. `is-wait`: before it (set by the script while the model is still below the screen); `is-play`: it runs ---------- */
-  .wi:global(.is-wait) .wi-auto { transform: translate3d(-470em, 0, 0); }
-  .wi:global(.is-wait) :is(.wi-lift, .wi-lamp--lift) { transform: none; }
-  .wi:global(.is-wait) .wi-leaf { opacity: 1; transform: none; }
-  .wi:global(.is-wait) :is(.wi-glow, .wi-lamp--door, .wi-lamp--floor) { opacity: 0; }
-  .wi:global(.is-wait) .wi-n::before { opacity: 0; }
-  .wi:global(.is-wait) .wi-n b { color: inherit; }
+  @media screen {   /* on paper the way is always whole */
+    .wi:global(.is-wait) .wi-auto { transform: translate3d(calc(-470 * var(--u)), 0, 0); }
+    .wi:global(.is-wait) :is(.wi-lift, .wi-lamp--lift) { transform: none; }
+    .wi:global(.is-wait) .wi-way { --wi-r: 0; opacity: 0; }
+    .wi:global(.is-wait) .wi-leaf { opacity: 1; transform: none; }
+    .wi:global(.is-wait) :is(.wi-glow, .wi-lamp--door, .wi-lamp--floor) { opacity: 0; }
+    .wi:global(.is-wait) .wi-n::before { opacity: 0; }
+    .wi:global(.is-wait) .wi-n b { color: inherit; }
+  }
 
-  @keyframes wi-roll { from { transform: translate3d(-470em, 0, 0); } 80% { transform: translate3d(0, 0, 0) rotate(0.55deg); } to { transform: none; } }
+  @keyframes wi-roll { from { transform: translate3d(calc(-470 * var(--u)), 0, 0); } 80% { transform: translate3d(0, 0, 0) rotate(0.55deg); } to { transform: none; } }
   @keyframes wi-rise { from { transform: none; } }
-  @keyframes wi-swing { from { opacity: 1; transform: perspective(640em) rotateY(0deg); } 72% { opacity: 1; } to { opacity: 0; transform: perspective(640em) rotateY(62deg); } }
+  @keyframes wi-swing { from { opacity: 1; transform: perspective(calc(640 * var(--u))) rotateY(0deg); } 72% { opacity: 1; } to { opacity: 0; transform: perspective(calc(640 * var(--u))) rotateY(62deg); } }
   @keyframes wi-light { from { opacity: 0; } }
-  @keyframes wi-fill { from { opacity: 0; transform: scale(0.3); } }
+  /* the blue starts as a dot that already covers the figure's own size, and in that moment the figure turns white: readable in every frame */
+  @keyframes wi-fill { from { opacity: 1; transform: scale(0.5); } }
+  @keyframes wi-hide { from, to { opacity: 0; } }
   @keyframes wi-ink { from { color: #1E2B52; } }
   @keyframes wi-ink-n { from { color: #E6ECF0; } }
-  .wi:global(.is-play) .wi-auto { transform-origin: 85% 92%; animation: wi-roll 1150ms cubic-bezier(0.22, 0.7, 0.3, 1) backwards; }
-  .wi:global(.is-play) :is(.wi-lift, .wi-lamp--lift) { animation: wi-rise 1100ms var(--ease-inout) 1050ms backwards; }
-  .wi:global(.is-play) .wi-leaf { animation: wi-swing 700ms var(--ease-inout) 2050ms backwards; }
-  .wi:global(.is-play) :is(.wi-glow, .wi-lamp--door, .wi-lamp--floor) { animation: wi-light 620ms var(--ease-out) 2220ms backwards; }
-  .wi-n--3 { --at: 820ms; } .wi-n--4 { --at: 1120ms; } .wi-n--5 { --at: 2260ms; }
-  .wi:global(.is-play) .wi-n::before { animation: wi-fill 420ms var(--ease-out) var(--at) backwards; }
-  .wi:global(.is-play) .wi-n b { animation: wi-ink 240ms linear var(--at) backwards; }
+  .wi:global(.is-play) .wi-auto { transform-origin: 85% 92%; animation: wi-roll 1000ms cubic-bezier(0.22, 0.7, 0.3, 1) backwards; }
+  .wi:global(.is-play) :is(.wi-lift, .wi-lamp--lift) { animation: wi-rise 800ms var(--ease-inout) 1500ms backwards; }
+  @keyframes wi-lead { from { --wi-r: 0; animation-timing-function: var(--ease-inout); } 39% { --wi-r: 0.57; animation-timing-function: var(--ease-inout); } 83% { --wi-r: 0.83; animation-timing-function: var(--ease-out); } to { --wi-r: 1; } }
+  .wi:global(.is-play) .wi-way { animation: wi-lead 1800ms 800ms backwards; }
+  .wi:global(.is-play) .wi-leaf { animation: wi-swing 700ms var(--ease-inout) 2250ms backwards; }
+  .wi:global(.is-play) :is(.wi-glow, .wi-lamp--door, .wi-lamp--floor) { animation: wi-light 620ms var(--ease-out) 2400ms backwards; }
+  .wi-n--1 { --at: 700ms; } .wi-n--2 { --at: 1400ms; } .wi-n--3 { --at: 2420ms; }
+  .wi:global(.is-play) .wi-n::before { animation: wi-hide var(--at) step-end, wi-fill 420ms var(--ease-out) var(--at); }
+  .wi:global(.is-play) .wi-n b { animation: wi-ink 1ms linear var(--at) backwards; }
   :global([data-theme="night"]) .wi:global(.is-play) .wi-n b { animation-name: wi-ink-n; }
 
   /* at rest: the leaves sway */
-  @keyframes wi-sway { 0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); } 34% { transform: translate3d(14em, 5em, 0) skewX(-1.6deg); } 68% { transform: translate3d(-9em, 2em, 0) skewX(1.2deg); } }
+  @keyframes wi-sway { 0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); } 34% { transform: translate3d(calc(14 * var(--u)), calc(5 * var(--u)), 0) skewX(-1.6deg); } 68% { transform: translate3d(calc(-9 * var(--u)), calc(2 * var(--u)), 0) skewX(1.2deg); } }
   .wi-scene:global(.is-live) .wi-leaves img { animation: wi-sway 13s ease-in-out infinite; }
 </style>

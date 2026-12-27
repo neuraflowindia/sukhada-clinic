@@ -86,3 +86,10 @@ now:
   n1: "You soak a pad every hour, feel faint, or your heart is racing."
   n2: "You have sudden, very strong tummy pain, or pain with fever and vomiting."
   n3: "Tell an adult at once and go to a hospital, day or night, or call {emergency} or {ambulance}. Do not wait for the clinic to open."
+
+# the guidelines this article rests on: the full name of each, in the order of their addresses in data/articles.yaml; the full
+# list with pages is in the chunk's sources files
+sources:
+  s1: { name: "Peer Educator Reference Book: Frequently Asked Questions", by: "Health Ministry" }
+  s2: { name: "Your First Period", by: "American College of Obstetricians and Gynecologists" }
+  s3: { name: "Starting your periods", by: "NHS, Britain" }

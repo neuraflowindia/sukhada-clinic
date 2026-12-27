@@ -5,7 +5,8 @@
    porcelain: its top edge is straight, so every thing stands on one line; its underside curves away to both ends. It runs
    under a whole row, also past its last thing.
      three or more   rows of three, words under the ledge
-     one or two      wide: the thing on the left, its words beside it, above the ledge
+     one or two      wide: the thing on the left, its words beside it, above the ledge; with `under` the words stay under
+                     the ledge here too, and the things have the room for the size they have in a row of three
      phones          one under the other: a short ledge under each thing, its words on the right
    Callers: templates/Library.astro (the two desks), templates/Article.astro (the doctor's other articles),
    doctor/DoctorDesk.astro (a doctor's own page).
@@ -13,9 +14,10 @@
      articles   in order; none: nothing is drawn
      label      the list's name for screen readers
      load       true on the first screen: the things are set down as the page opens, one after another; otherwise when reached
-     h          the heading level of the titles (default 3) */
+     h          the heading level of the titles (default 3)
+     under      words under the ledge, however few articles there are (the library's own page) */
 import type { SiteState } from '../../lib/site-state.ts';
-import { articlePath, wordsOf, type Article } from '../../lib/articles.ts';
+import { articlePath, minutes, wordsOf, type Article } from '../../lib/articles.ts';
 import { pictureSet } from '../art/plates.ts';
 import Icon from '../ui/Icon.astro';
 import Still from './Still.astro';
@@ -26,29 +28,30 @@ interface Props {
   label: string;
   load?: boolean;
   h?: 2 | 3;
+  under?: boolean;
   class?: string;
 }
-const { site, articles, label, load = false, h = 3, class: cls } = Astro.props;
+const { site, articles, label, load = false, h = 3, under = false, class: cls } = Astro.props;
 const H = `h${h}` as 'h2' | 'h3';
-const wide = articles.length < 3;
-const per = wide ? articles.length : 3;
+const few = articles.length < 3, wide = few && !under;
+const per = few ? articles.length : 3;
 const rows = Array.from({ length: Math.ceil(articles.length / (per || 1)) }, (_, i) => articles.slice(i * per, i * per + per));
 /* the same visual mass for a tall thing and a low one: its share of a box of 100 × 80 */
 const share = (key: string) => { const p = pictureSet('articles', key), r = p.w / p.h; return Math.round(Math.min(100, 80 * r, Math.sqrt(6700 * r))); };
-/* the arrow never stands alone on a line: it is tied to the title's last word */
+/* the arrow never stands alone on a line: it is tied to the title's last word, and the reading time to the line's */
 const parted = (t: string) => { const i = t.lastIndexOf(' ') + 1; return [t.slice(0, i), t.slice(i)] as const; };
 let n = 0;
 ---
 {articles.length > 0 && (
-  <div class:list={['shelf', wide && 'shelf--wide', cls]} role="list" aria-label={label} style={`--per:${per}`} data-enter={load ? undefined : 'shelf'}>
+  <div class:list={['shelf', wide && 'shelf--wide', few && under && 'shelf--few', cls]} role="list" aria-label={label} style={`--per:${per}`} data-enter={load ? undefined : 'shelf'}>
     {rows.map((row) => (
       <div class="shelf-row">
-        {row.map((a) => { const [begin, last] = parted(site.t(`${wordsOf(a.slug)}:title`)); return (
+        {row.map((a) => { const [begin, last] = parted(site.t(`${wordsOf(a.slug)}:title`)), [line, tail] = parted(site.t(`${wordsOf(a.slug)}:card`)); return (
           <div class="shelf-card" role="listitem">
-            <span class="shelf-thing"><Still name={a.picture} drop={load ? 'load' : 'enter'} load={load && n < 3} sizes="(max-width: 720px) 104px, 250px" style={`--share:${share(a.picture)};--d:${(n++ % 3) * 60}`} /></span>
+            <span class="shelf-thing"><Still name={a.picture} drop={load ? 'load' : 'enter'} load={load && n < 3} sizes={`(max-width: 720px) 104px, ${few && under ? 292 : 250}px`} style={`--share:${share(a.picture)};--d:${(n++ % 3) * 60}`} /></span>
             <span class="shelf-words">
               <H class="t-h3 shelf-title"><a href={articlePath(site, a)}>{begin}<span class="shelf-last">{last}<Icon name="arrow-right" size="sm" /></span></a></H>
-              <span class="shelf-line">{site.t(`${wordsOf(a.slug)}:card`)}</span>
+              <span class="shelf-line">{line}<span class="shelf-min">{tail} · {site.t('library:list.minutes', { n: minutes(site, a.slug) })}</span></span>
             </span>
           </div>
         ); })}
@@ -75,6 +78,7 @@ let n = 0;
   .shelf-title a:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: 0; }
   .shelf-line { font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
   .shelf :is(.shelf-title, .shelf-line):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+  .shelf-min { white-space: nowrap; }
   .shelf-words { display: grid; align-content: start; gap: 6px; }
 
   /* the ledge: a straight, lit top edge; the underside curves up to a point at both ends; below it, its own soft shadow */
@@ -108,9 +112,12 @@ let n = 0;
     .shelf--wide .shelf-row::before { top: auto; bottom: 29px; }
     .shelf--wide .shelf-words { align-content: center; padding-block: 12px 26px; }
   }
-  @media (min-width: 721px) and (max-width: 1099px) { .shelf { --box: 196px; --stand: 160px; } }
+  /* two in the room of three: the things a little larger, so that both doctors' shelves carry the same weight */
+  @media (min-width: 721px) { .shelf--few .shelf-thing { justify-items: start; } }
+  @media (min-width: 1100px) { .shelf--few { --box: 286px; --stand: 222px; } }
+  @media (min-width: 721px) and (max-width: 1099px) { .shelf { --box: 196px; --stand: 160px; } .shelf--wide { --box: 142px; } }
   @media (min-width: 721px) and (max-width: 1180px) { .shelf:not(.shelf--wide) .shelf-line { margin-right: -14px; font-size: var(--fs-small); } }
-  @media (min-width: 1600px) { .shelf { --box: 276px; --stand: 226px; --ledge: 16px; } }
+  @media (min-width: 1600px) { .shelf { --box: 276px; --stand: 226px; --ledge: 16px; } .shelf--few { --box: 320px; --stand: 250px; } }
 
   /* under the pointer the thing is lifted a little; a press sets it back */
   @media (hover: hover) and (pointer: fine) {

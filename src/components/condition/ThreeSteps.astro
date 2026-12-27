@@ -2,11 +2,11 @@
 /* ThreeSteps — "At home · Come to the clinic · Go to hospital" (chunk 08 plan §4.5, §6 timeline T, D-084): for something
    that started suddenly, how far to go and when. Three papers side by side, each a little higher than the one before, as
    the need rises; each has its icon and its heading, so colour is never the only sign. The card's own "when" and danger
-   lines are the second and the third; nothing is said twice. Phones: one under the other, joined by a line. */
+   lines are the second and the third; nothing is said twice, and 112 inside its sentence is the call (DangerWords). Phones: one under the other, joined by a line. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Section } from '../../lib/condition.ts';
-import { telHref } from '../../lib/switches.ts';
 import Icon from '../ui/Icon.astro';
+import DangerWords from './DangerWords.astro';
 
 interface Props {
   site: SiteState;
@@ -16,20 +16,19 @@ interface Props {
 const { site, section, w } = Astro.props;
 const card = `problems:${section.role}.${section.key}`;
 const own = `${w}.problems.${section.key}`;
-const some = (keys: string[]) => keys.filter((k) => site.has(k)).map((k) => site.t(k));
-const num = site.practice.emergency.general;
+const some = (keys: string[]) => keys.filter((k) => site.has(k));
+const danger = `${card}.danger`;
 const steps = [
   { id: 'home', icon: 'home', lines: some([`${own}.home1`, `${own}.home2`, `${own}.home3`]) },
   { id: 'clinic', icon: 'stethoscope', lines: some([`${card}.when`, `${own}.clinicMore`]) },
-  { id: 'hospital', icon: 'ambulance', lines: some([`${own}.hospitalMore`, `${card}.danger`]) },
+  { id: 'hospital', icon: 'ambulance', lines: some([`${own}.hospitalMore`, danger]) },
 ] as const;
 ---
 <ol class="t3" role="list" data-enter="t3">
   {steps.map((s) => (
     <li class={`t3-step t3-step--${s.id}`} data-enter-item>
       <h4 class="t3-h"><span class="t3-disc" aria-hidden="true"><Icon name={s.icon} /></span>{site.t(`${w}.steps.${s.id}`)}</h4>
-      {s.lines.map((line) => <p>{line}</p>)}
-      {s.id === 'hospital' && <a class="pc-call t3-call" href={telHref(site, num)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency', { emergency: num })}</a>}
+      {s.lines.map((line) => <p>{line === danger ? <DangerWords site={site} line={line} solid /> : site.t(line)}</p>)}
     </li>
   ))}
 </ol>
@@ -46,16 +45,13 @@ const steps = [
   .t3-disc { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--t3-ink); background: var(--paper); box-shadow: var(--sh-contact); }
   .t3-step p { margin: 0; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
   .t3-step p:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
-  .t3-call { justify-self: start; min-height: 46px; margin-top: 4px; padding-inline: 16px 20px; font-size: var(--fs-ui); }
 
   @media (min-width: 960px) {
     .t3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.5vw, 22px); align-items: end; }
-    .t3-step { padding: 22px 22px 24px; min-height: 100%; }
-    .t3-step--home { margin-top: 36px; min-height: calc(100% - 36px); } .t3-step--clinic { margin-top: 18px; min-height: calc(100% - 18px); }
-    .t3-h.t3-h { flex-direction: column; align-items: start; gap: 12px; }
-    .t3-disc { width: 46px; height: 46px; }
+    .t3-step { padding: 20px 20px 22px; min-height: 100%; }
+    .t3-step--home { margin-top: 28px; min-height: calc(100% - 28px); } .t3-step--clinic { margin-top: 14px; min-height: calc(100% - 14px); }
+    .t3-h.t3-h { min-height: 48px; }
     .t3-step p { font-size: var(--fs-small); }
-    .t3-call { align-self: end; }
   }
 
   /* timeline T: the papers rise one after another, their words readable throughout */

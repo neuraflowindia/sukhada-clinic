@@ -1,19 +1,18 @@
 ---
-/* AskUs — "Still have a question?" (chunk 12 plan §4.5): one wide card on the sky ground. The clinic's phone and card lean over
-   its corner, a short chat on its screen (chat.ts: bubbles without words); the two ways to ask are large tiles with the number each one reaches; on laptops each doctor's own line says
-   whether they are there now. If the box still holds what was typed, the WhatsApp message carries it (questions.ts).
-   Phones: no line and no Book, since the bar below holds both. Switches: a way that is off goes; with both off the card
+/* AskUs — "Still have a question?" (chunk 12 plan §4.5): one wide card on the sky ground. The clinic's phone lies on
+   it, a short chat on its screen (chat.ts: bubbles without words); the two ways to ask are large tiles with the number each one
+   reaches. If the box still holds what was typed, the WhatsApp message carries it (questions.ts).
+   Phones: no Book, since the bar below holds it. Switches: a way that is off goes; with both off the card
    offers the booking control.
-   Motion, timeline G: the picture is set down on the corner as the card is reached (640 ms); then the chat fills, one bubble after
+   Motion, timeline G: the phone is laid down as the card is reached (640 ms); then the chat fills, one bubble after
    the other (from 760 ms, 200 ms apart). */
 import type { SiteState } from '../../lib/site-state.ts';
 import { spareWay } from './book.ts';
 import { CHAT } from './chat.ts';
-import { bookControl, shownRoles, telHref, whatsappHref } from '../../lib/switches.ts';
+import { bookControl, telHref, whatsappHref } from '../../lib/switches.ts';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import Icon from '../ui/Icon.astro';
 import Link from '../ui/Link.astro';
-import StatusCapsule from '../ui/StatusCapsule.astro';
 import LivingGround from '../parts/LivingGround.astro';
 
 interface Props {
@@ -22,8 +21,8 @@ interface Props {
 const { site } = Astro.props;
 const s = site.switches, c = site.practice.clinic;
 const book = bookControl(site);
-const pic = pictureSet('plates', 'phone-and-card');
-const sizes = '(max-width: 720px) 150px, (max-width: 1599px) 330px, 400px';
+const pic = pictureSet('reception', 'phone');
+const sizes = '(max-width: 720px) 132px, (max-width: 1599px) 250px, 310px';
 const ways = [
   ...(s.whatsapp ? [{ icon: 'whatsapp' as const, href: whatsappHref(site), label: site.t('actions.whatsapp'), number: c.whatsapp.display, out: true }] : []),
   ...(s.call ? [{ icon: 'phone' as const, href: telHref(site), label: site.t('actions.call'), number: c.phone.display, out: false }] : []),
@@ -39,7 +38,7 @@ const title = site.rich('ask:end.title');
         <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
         <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
       </picture>
-      <svg class="qu-chat" viewBox="0 0 1496 938" fill="none">
+      <svg class="qu-chat" viewBox="0 0 930 752" fill="none">
         <clipPath id="qu-screen"><path d={CHAT.screen} /></clipPath>
         <g clip-path="url(#qu-screen)"><path class="qu-c-head" d={CHAT.head} /></g>
         <path class="qu-c-mine" d={CHAT.clinic} /><path class="qu-c-name" d={CHAT.name} />
@@ -55,7 +54,6 @@ const title = site.rich('ask:end.title');
     </div>
     <div class="qu-words">
       <h2 class="t-h1 qu-title" id="qu-title"><span>{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</span></h2>
-      {s.openNow && <div class="qu-now">{shownRoles(site).map((role) => <StatusCapsule site={site} line={`row:${role}`} />)}</div>}
       {ways.length > 0 && book?.kind === 'book' && <Link solo href={book.href} label={book.label} icon="calendar" data-book="" class="qu-book" />}
     </div>
     <ul class="qu-ways" role="list">
@@ -89,7 +87,6 @@ const title = site.rich('ask:end.title');
   @media (max-width: 389px) { .qu-card { width: calc(100% - 32px); } }
   .qu-title { margin: 0; text-wrap: balance; }
   .qu-words { display: grid; justify-items: start; gap: 14px; min-width: 0; }
-  .qu-now { display: flex; flex-wrap: wrap; gap: 8px; }
   .qu-thing { position: absolute; pointer-events: none; filter: drop-shadow(2px 6px 6px rgb(30 43 82 / 0.26)); }
   .qu-thing img { display: block; width: 100%; height: auto; }
   :global([data-theme="night"]) .qu-thing :is(img, svg) { filter: brightness(0.84); }
@@ -120,20 +117,20 @@ const title = site.rich('ask:end.title');
   .qu-way:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
   @media (max-width: 720px) {
-    .qu-thing { right: -10px; top: -46px; width: 142px; transform: rotate(5deg); }
-    .qu-title { max-width: calc(100% - 118px); min-height: 2.3em; display: flex; align-items: center; }
-    .qu-now, .qu :global(.qu-book) { display: none; }
+    .qu-thing { right: 16px; top: 16px; width: 124px; }
+    .qu-title { max-width: calc(100% - 128px); min-height: 100px; display: flex; align-items: center; }
+    .qu :global(.qu-book) { display: none; }
   }
   @media (min-width: 721px) {
-    .qu-card { width: min(100% - 96px, 1180px); margin-top: 12px; padding: 36px 36px 36px 300px; grid-template-columns: minmax(0, 1fr); align-items: center; }
-    .qu-thing { left: -14px; top: 50%; width: 290px; margin-top: -100px; transform: rotate(-4deg); }
+    .qu-card { width: min(100% - 96px, 1180px); margin-top: 12px; padding: 36px 36px 36px 290px; grid-template-columns: minmax(0, 1fr); align-items: center; }
+    .qu-thing { left: 34px; top: 50%; width: 220px; margin-top: -89px; }
   }
   @media (min-width: 1100px) {
-    .qu-card { grid-template-columns: minmax(0, 1fr) minmax(0, 348px); gap: 28px; padding: 44px 44px 44px 340px; }
-    .qu-thing { left: -44px; width: 356px; margin-top: -122px; }
+    .qu-card { grid-template-columns: minmax(0, 1fr) minmax(0, 348px); gap: 28px; padding: 44px 44px 44px 330px; }
+    .qu-thing { left: 44px; width: 246px; margin-top: -100px; }
     .qu-way { min-height: 88px; }
   }
-  @media (min-width: 1600px) { .qu-card { padding: 56px 56px 56px 410px; width: 1280px; grid-template-columns: minmax(0, 1fr) minmax(0, 372px); gap: 48px; } .qu-thing { left: -60px; width: 430px; margin-top: -148px; } }
+  @media (min-width: 1600px) { .qu-card { padding: 56px 56px 56px 420px; width: 1280px; grid-template-columns: minmax(0, 1fr) minmax(0, 372px); gap: 48px; } .qu-thing { left: 60px; width: 306px; margin-top: -124px; } }
 
   .qu-card:global([data-enter].is-pre), .qu-card:global([data-enter].is-in) { opacity: 1; }
   :global(html:not([data-motion="reduce"])) .qu-card:global(.is-pre) .qu-thing { opacity: 0; translate: 14px -34px; }

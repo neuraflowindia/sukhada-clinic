@@ -21,11 +21,12 @@
    there). Laptops: 760 : 560 (chunk 05 §7.7), as wide as the column the page gives it.
    Large (Visit us, chunk 11 plan §5.1): the same data and drawing as a map as high as its column, with no frame: its left side
    gives way to the page's ground. The blocks stand up from it (their one path drawn a second time, a little down and right, as
-   their shade), the places on the way carry numbers, and a glint runs along the way now and then. It fills whatever box the page gives it.
+   their shade), the way starts at the auto (laptops) and ends at a small model of the clinic, a turn between them carries a number, and a
+   glint runs along the way now and then. It fills whatever box the page gives it.
    Props:
      site    the SiteState
      size    'card' (default) | 'large'
-     places  large: the numbered places, in order: { at: 'start' | 'turn' | 'door', n, label }. One whose corner the way
+     places  large: the places on the way, in order: { at: 'start' | 'turn' | 'door', n, label }. One whose corner the way
              does not have is not drawn
      road, park  large: the name lying on the main road past the point where the way leaves it, and the name on the park at the
              turn (landmarks of the real map; each only when the map has it)
@@ -35,6 +36,7 @@ import type { SiteState } from '../../lib/site-state.ts';
 import { directionsHref } from '../../lib/switches.ts';
 import Mark from '../ui/Mark.astro';
 import { chartGeometry, type Side } from './chart-map.ts';
+import { fallbackSrc, pictureSet, srcset } from './plates.ts';
 
 interface Props {
   site: SiteState;
@@ -59,6 +61,10 @@ const alt = Astro.props.alt ?? t('home:visitUs.map.alt');
 const credit = t('home:visitUs.map.credit');
 const clinicShort = site.practice.clinic.short[site.lang];
 const view = g && (large ? g.wide : g.camera);
+/* large: the two ends of the way are things, not dots: the auto at the crossing (laptops; on a phone it stands on the driver's
+   card just under the map), and the clinic, small, with its blue door on the way's end */
+const auto = large ? pictureSet('entrance', 'entrance-auto') : null;
+const model = large ? pictureSet('clinic', 'clinic-model') : null;
 const spots = g && large ? places.flatMap((p) => { const from = g.wide[p.at]; return from ? [{ ...p, from }] : []; }) : [];
 ---
 {g && view && (
@@ -88,9 +94,19 @@ const spots = g && large ? places.flatMap((p) => { const from = g.wide[p.at]; re
         {large && park && g.wide.park && <span class="cm-name cm-name--park" style={`--dx:${g.wide.park.dx};--dy:${g.wide.park.dy}`} aria-hidden="true">{park}</span>}
         {spots.map((p) => (
           <span class={`cm-spot cm-spot--${p.at}`} style={`--dx:${p.from.dx};--dy:${p.from.dy}`} aria-hidden="true">
-            {p.at === 'door' && <span class="cm-stand"><Mark size={26} /></span>}
-            <b class="cm-n">{p.n}</b>
-            <span class="cm-plate">{p.at === 'door' && <b>{clinicShort}</b>}{p.label.split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span>{x}</span></>)}</span>
+            {p.at === 'start' && auto && (
+              <picture class="cm-auto">
+                <source type="image/avif" srcset={srcset(auto, 'avif')} sizes="116px" />
+                <img src={fallbackSrc(auto)} srcset={srcset(auto, 'webp')} sizes="116px" width={auto.w} height={auto.h} alt="" loading="lazy" decoding="async" />
+              </picture>
+            )}
+            {p.at === 'door' && model ? (
+              <picture class="cm-model">
+                <source type="image/avif" srcset={srcset(model, 'avif')} sizes="(max-width: 720px) 88px, 150px" />
+                <img src={fallbackSrc(model)} srcset={srcset(model, 'webp')} sizes="(max-width: 720px) 88px, 150px" width={model.w} height={model.h} alt="" decoding="async" />
+              </picture>
+            ) : <b class="cm-n">{p.n}</b>}
+            <span class="cm-plate">{p.at !== 'turn' && <b class="cm-in">{p.n}</b>}{p.at === 'door' && <b>{clinicShort}</b>}{p.label.replace(/(\d) /g, '$1\u00a0').split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span>{x}</span></>)}</span>
           </span>
         ))}
         {!large && <><span class:list={['cm-label', 'cm-label--start', `is-${g.startSide}`, lean(g.startSide, g.startAt.x)]} style={`--dx:${g.startFrom.dx};--dy:${g.startFrom.dy};--drop:${g.startDrop}`} aria-hidden="true">{labelLandmark}</span>
@@ -204,11 +220,17 @@ const spots = g && large ? places.flatMap((p) => { const from = g.wide[p.at]; re
   @keyframes cm-run { 0% { stroke-dashoffset: 0.08; } 42%, 100% { stroke-dashoffset: -1.02; } }
   .cm--large:global(.is-live) .cm-svg .cm-run { animation: cm-run 12s var(--ease-inout) 3s infinite; }
 
-  /* a numbered place: a porcelain disc on the spot, its words on a small paper plate beside it */
+  /* a numbered place: a porcelain disc on the spot, its words on a small paper plate beside it. The two ends of the way are
+     things: there the number stands on the plate */
   .cm-spot { --n: 30px; position: absolute; z-index: 2; left: calc(50cqw + var(--dx) * var(--s) + var(--sx, 0px)); top: calc(var(--cam-h, 100cqh) / 2 + var(--dy) * var(--s) + var(--sy, 0px)); width: 0; height: 0; }
-  .cm-n { position: absolute; left: calc(var(--n) / -2); top: calc(var(--n) / -2); display: grid; place-items: center; width: var(--n); height: var(--n); border-radius: 50%;
+  .cm-n, .cm-in { display: grid; place-items: center; width: var(--n); height: var(--n); border-radius: 50%;
     font-family: var(--font-text); font-size: var(--fs-label); font-weight: 700; line-height: 1; color: #FFFFFF; background: linear-gradient(180deg, #3E5596, #2B3D70);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 2.5px #FFFFFF, 0.5px 2px 4px 2px rgb(13 21 38 / 0.24); }
+  .cm-n { position: absolute; left: calc(var(--n) / -2); top: calc(var(--n) / -2); }
+  .cm-in { width: 24px; height: 24px; margin: 1px 8px 1px -5px; font-size: 0.875rem; box-shadow: none; }
+  .cm-plate:has(> .cm-in) { grid-template-columns: auto 1fr; align-items: center; }
+  .cm-in ~ b ~ * { grid-column: 1 / -1; }
+  :global([data-theme="night"]) .cm-in { color: #10131F; background: linear-gradient(180deg, #B7C8F0, #9DB2E6); }
   :global([data-theme="night"]) .cm-n { color: #10131F; background: linear-gradient(180deg, #B7C8F0, #9DB2E6); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 0 2.5px #14202B, 0.5px 2px 5px 2px rgb(0 0 0 / 0.5); }
   .cm-plate { position: absolute; left: calc(var(--n) / 2 + 10px); top: 0; transform: translateY(-50%); display: grid; width: max-content; max-width: min(260px, calc(50cqw - var(--dx) * var(--s) - var(--sx, 0px) - var(--n) / 2 - 16px)); padding: 6px 13px 7px; border-radius: 12px;
     font-size: var(--fs-label); font-weight: 600; line-height: 1.3; color: var(--ink); background: var(--paper); box-shadow: var(--sh-2); text-wrap: balance; pointer-events: none; }
@@ -227,21 +249,29 @@ const spots = g && large ? places.flatMap((p) => { const from = g.wide[p.at]; re
   .cm-name--road path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .cm-name--park { --halo: var(--map-park); transform: translate(-50%, -50%); }
   @media (min-width: 721px) { .cm-spot--turn .cm-plate { display: block; } }
-  .cm-plate b { font-size: var(--fs-caption); font-weight: 700; }
+  .cm-plate b:not(.cm-in) { font-size: var(--fs-caption); font-weight: 700; }
   .cm-plate:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: 1.5; }
-  /* the clinic's mark stands on the door */
-  .cm-stand { position: absolute; left: -25px; top: calc(var(--n) / -2 - 62px); display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%;
-    background: radial-gradient(120% 100% at 30% 20%, #FFFFFF, #EEF1F4 70%); box-shadow: inset 0 1px 0 #fff, 0 0 0 1.5px var(--porcelain-rim), 0.5px 2px 3px -1px rgb(13 21 38 / 0.25), 3px 12px 18px -8px rgb(30 43 82 / 0.35);
+  /* the clinic, small: its blue door stands on the way's end; its words lie under it */
+  .cm-model { --mw: clamp(136px, calc(136px + (100vw - 1210px) * 0.034), 160px); max-width: none; position: absolute; left: calc(var(--mw) * -0.085); bottom: calc(var(--mw) * -0.05); width: var(--mw);
     --pe: calc(1 - (1 - var(--cm-pin, 1)) * (1 - var(--cm-pin, 1))); opacity: clamp(0, var(--cm-pin, 1) * 3, 1); transform: translate3d(0, calc((1 - var(--pe)) * -16px), 0); }
-  /* the mark's foot: a small drop pointing at the door */
-  .cm-stand::after { content: ''; position: absolute; left: 50%; top: calc(100% - 7px); width: 14px; height: 14px; margin-left: -7px; border-radius: 0 0 4px 0; transform: rotate(45deg); background: #F0F2F4; z-index: -1; }
-  :global([data-theme="night"]) .cm-stand { background: radial-gradient(120% 100% at 30% 20%, #2A3854, #1A2539 70%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px rgb(157 178 230 / 0.25), 0 6px 14px -6px rgb(0 0 0 / 0.6); }
-  :global([data-theme="night"]) .cm-stand::after { background: #1A2539; }
+  .cm-model img, .cm-auto img { position: relative; display: block; width: 100%; height: auto; }
+  .cm-model::before { content: ''; position: absolute; left: 1%; right: -7%; bottom: -9%; height: 34%; border-radius: 40%; background: radial-gradient(50% 50% at 46% 46%, rgb(24 34 46 / 0.42), rgb(24 34 46 / 0.2) 55%, transparent); }
+  .cm-spot--door .cm-plate { left: calc(clamp(136px, calc(136px + (100vw - 1210px) * 0.034), 160px) * -0.15); top: 16px; transform: none; max-width: min(234px, calc(50cqw - var(--dx) * var(--s) - var(--sx, 0px) + 10px)); }
+  :global([data-theme="night"]) .cm-model img { filter: brightness(0.9); }
+  /* the auto on the crossing, about to set off */
+  .cm-auto { display: none; }
+  @media (min-width: 1100px) {
+    .cm-auto { display: block; max-width: none; position: absolute; left: -46px; bottom: -22px; width: clamp(104px, calc(104px + (100vw - 1210px) * 0.022), 120px); }
+    .cm-spot--start .cm-n { display: none; }
+    .cm-spot--start .cm-plate { left: -42px; bottom: 64px; }
+  }
+  @media (max-width: 1099px) { .cm-spot--start .cm-in { display: none; } }
+  @media (min-width: 721px) and (max-width: 1099px) { .cm-spot--door .cm-plate { left: -8px; } }
   .cm--large .cm-credit { position: absolute; z-index: 5; right: var(--credit-r, 16px); bottom: var(--credit-b, 12px); padding: 3px 10px; border-radius: 8px; background: color-mix(in srgb, var(--ground, #fff) 78%, transparent); }
   /* phones: the way a little to the left and down, so the clinic's name and its mark keep their room */
   /* the narrowest phones, Hindi letters: the turn's plate stands higher, so that it keeps clear of the start's */
   @media (max-width: 380px) { .cm-spot--turn .cm-plate:lang(hi):not(:lang(hi-Latn)) { transform: translateY(-74%); } }
-  @media (max-width: 720px) { .cm--large { --sx: -10px; --sy: -9px; } .cm-spot { --n: 26px; } .cm-spot .cm-plate { left: calc(var(--n) / 2 + 6px); }
+  @media (max-width: 720px) { .cm--large { --sx: -10px; --sy: -9px; } .cm-spot { --n: 26px; } .cm-spot--turn .cm-plate { left: calc(var(--n) / 2 + 6px); }
     .cm-spot--start .cm-plate { left: -13px; max-width: 128px; } .cm-name--park { margin-top: 4px; }
-    .cm-spot--door .cm-plate { left: 0; top: calc(var(--n) / 2 + 7px); transform: none; max-width: calc(50cqw - var(--dx) * var(--s) - var(--sx) - 6px); } .cm-spot--turn .cm-plate { left: auto; right: calc(var(--n) / 2 + 6px); max-width: calc(50cqw + var(--dx) * var(--s) + var(--sx) - var(--n) / 2 - 11px); } .cm-spot .cm-plate { padding: 4px 8px 5px; } .cm-stand { left: -20px; width: 40px; height: 40px; top: calc(var(--n) / -2 - 50px); } }
+    .cm-spot--turn .cm-plate { left: auto; right: calc(var(--n) / 2 + 6px); max-width: calc(50cqw + var(--dx) * var(--s) + var(--sx) - var(--n) / 2 - 11px); } .cm-spot .cm-plate { padding: 4px 8px 5px; } .cm-model { --mw: 88px; } .cm-spot--door .cm-plate { left: auto; right: calc(5px - 50cqw + var(--dx) * var(--s) + var(--sx)); top: 35px; max-width: 160px; text-wrap: wrap; } .cm-in { width: 22px; height: 22px; margin: 2px 7px 2px -2px; font-size: 0.8125rem; } }
 </style>

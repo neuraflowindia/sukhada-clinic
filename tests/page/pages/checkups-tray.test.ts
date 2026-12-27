@@ -13,7 +13,7 @@ beforeAll(async () => {
   document.documentElement.dataset.tier = 'full';
   const site = await siteAt('/check-ups', { switches: { packages: false } });
   expect(checkups(site)).toEqual([]);
-  put(`<div class="ct" data-ct aria-hidden="true">${testsTray(site).map((p) => `<span class="ct-place" data-thing="${p.thing}" style="--on1:1">${p.thing}</span>`).join('')}</div><a href="/hi/check-ups" hreflang="hi">हिंदी</a>`);
+  put(`<div class="ct ct--bare" data-ct aria-hidden="true"><div class="cs-rows">${testsTray(site).map((name) => `<span class="ct-stand">${name}</span>`).join("")}</div></div><a href="/hi/check-ups" hreflang="hi">हिंदी</a>`);
   window.addEventListener('click', (e) => e.preventDefault());
   await import('../../../src/components/checkups/checkups.ts');
 });

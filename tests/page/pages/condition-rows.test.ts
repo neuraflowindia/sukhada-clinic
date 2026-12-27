@@ -24,13 +24,14 @@ const marked = (): string[] => $$('[data-cnc-to][aria-current]').map((a) => a.da
 const at = (id: string): number => row(id).getBoundingClientRect().top;
 const bare = location.pathname + location.search;
 
-async function start({ path = '/internal-medicine', hash = '', state = null as unknown, screen = PHONE as readonly [number, number], lead = 300 } = {}): Promise<string[]> {
+async function start({ path = '/internal-medicine', hash = '', state = null as unknown, screen = PHONE as readonly [number, number], lead = 300, title = false } = {}): Promise<string[]> {
   await size(screen);
   history.replaceState(state, '', bare + hash);
   track();
   const site = await siteAt(path), women = path.includes('womens');
   const chapters = chaptersOf(site, women ? 'women' : 'general');
   const box = put(`<div><p style="height:${lead}px">.</p>${conditionBody(site, `condition:${women ? 'women' : 'general'}`, chapters, (id) => `<p class="filler">Inside ${id} <span id="${id}-deep">deep</span></p>`)}<a href="/hi/internal-medicine" hreflang="hi">हिन्दी</a><p style="height:900px">.</p></div>`, css);
+  if (title) { $('h2', box).classList.add('cn-title'); $('[data-cnc]', box).dataset.rest = ''; }
   setupContents($('[data-cnc]', box));
   setupRows($('[data-cn-body]', box));
   await looked();
@@ -110,6 +111,19 @@ describe('on a phone', () => {
     clean();
     await start({ hash: `#${c}`, state: { cnp: { row: '', y: 0 } } });
     expect(openRows()).toEqual([]);
+  });
+
+  test('a link to a tool inside a problem opens that problem and lands on the tool; its address does too', async () => {
+    const [, b] = await start() as [string, string];
+    const link = Object.assign(document.createElement('a'), { href: `#${b}-deep`, textContent: 'What does my number mean?' });
+    document.body.prepend(link);
+    link.click();
+    await vi.waitFor(() => expect(openRows()).toEqual([b]));
+    await vi.waitFor(() => { const y = $(`#${b}-deep`).getBoundingClientRect().top; expect(y).toBeGreaterThanOrEqual(-1); expect(y).toBeLessThan(window.innerHeight); });
+    link.remove();
+    clean();
+    await start({ hash: `#${b}-deep` });
+    expect(openRows()).toEqual([b]);
   });
 
   test('an address with a name the page does not have opens nothing', async () => {
@@ -206,7 +220,7 @@ describe('on a phone', () => {
 describe('the slim bar and its list', () => {
   test('it carries its own label until a row is read, then that problem’s name', async () => {
     const [a] = await start() as [string];
-    expect(words(bar())).toBe('Problems on this page');
+    expect(words(bar())).toBe('On this page');
     expect(marked()).toEqual([]);
     await tap(a);
     window.scrollTo({ top: window.scrollY + at(a) - 100, behavior: 'instant' });
@@ -215,7 +229,24 @@ describe('the slim bar and its list', () => {
     expect(marked()).toEqual([a]);
     await tap(a);
     await looked();
-    expect(text($('[data-cnc-now]'))).toBe('Problems on this page');
+    expect(text($('[data-cnc-now]'))).toBe('On this page');
+  });
+
+  test('it waits until the first heading has gone by, and waits again after a jump back to the top', async () => {
+    await start({ lead: 700, title: true });
+    const nav = $('[data-cnc]');
+    expect(nav.hasAttribute('data-rest')).toBe(true);
+    expect(getComputedStyle(bar()).pointerEvents).toBe('none');
+    $('.cn-title').scrollIntoView({ block: 'end', behavior: 'instant' });
+    await looked();
+    expect(nav.hasAttribute('data-rest'), 'the heading is on the screen').toBe(true);
+    window.scrollTo({ top: 3000, behavior: 'instant' });
+    await looked();
+    expect(nav.hasAttribute('data-rest')).toBe(false);
+    expect(getComputedStyle(bar()).pointerEvents).toBe('auto');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    await looked();
+    expect(nav.hasAttribute('data-rest')).toBe(true);
   });
 
   test('opens and closes by the bar; Escape closes it and gives the focus back', async () => {

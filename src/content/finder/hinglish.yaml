@@ -26,13 +26,13 @@ chips:
   thyroid:
     label: "Thyroid"
     when: "Agle kuch hafton mein aayein, apni pichhli thyroid report ke saath."
-    doctorNote: "Pregnancy ho ya maa banne ki koshish, toh {gynaecologist} se bhi milein."
+    doctorNote: "Pregnancy ho ya bachche ki koshish, toh {gynaecologist} se bhi milein."
   cough:
     label: "Khaansi-zukaam"
     when: "Agar ek hafte se zyada rahe, toh aayein."
     dangerLine: "Turant hospital jaayein agar aaram karte hue bhi saans phool rahi ho ya hoth neele pad rahe hon."
   olderParent:
-    label: "Bade-buzurgon ka check-up"
+    label: "60 ki umar ke baad ka check-up"
     when: "Unki har dawai ka patta saath laayein; aap unke saath andar baith sakte hain."
   periods:
     label: "Periods"
@@ -48,7 +48,7 @@ chips:
     label: "PCOS"
     when: "Periods aur hormones ke liye {gynaecologist}, wazan aur sugar ke liye {physician}."
   tryingForBaby:
-    label: "Maa banne ki koshish"
+    label: "Bachche ki koshish"
     when: "Saath aayein agar ek saal se koshish kar rahe hain, ya 6 mahine se agar mahila ki umar 35 se zyada hai."
   hotFlushes:
     label: "Achaanak garmi lagna"

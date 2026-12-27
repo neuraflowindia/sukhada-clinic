@@ -11,7 +11,7 @@ test('a visit booked in Hindi, from the doctor’s button to the stamp', async (
   await sitePage({ lang: 'hi' });
   await press('Book Arjun');
   await expect.element(heading('समय चुनें')).toBeVisible();
-  await reads('2 में से 1');
+  await reads('चरण 1/2');
   await reads('क्लिनिक पर · ₹700');
   await reads('शाम');
   await tap('शाम 6:20 बजे');
@@ -35,7 +35,7 @@ test('and in Hinglish, for a mother', async () => {
   await sitePage({ lang: 'hinglish' });
   await press('Book for your parent');
   await expect.element(heading('Time chunein')).toBeVisible();
-  await reads('2 mein se 1');
+  await reads('Step 1/2');
   await tap('6:40 pm');
   await expect.element(button('Kisi aur ke liye')).toHaveAttribute('aria-pressed', 'true');
   await reads('Aaj, 22 December');
@@ -45,7 +45,7 @@ test('and in Hinglish, for a mother', async () => {
   await userEvent.fill(field(/^Mobile number/), '98390 10047');
   await tap('Appointment pakka karein');
   await reads('Haan ke liye tick karein.');
-  await userEvent.click(page.getByRole('checkbox', { name: /^Unhe is appointment ka pata hai/ }));
+  await userEvent.click(page.getByRole('checkbox', { name: /^Patient ko is appointment ka pata hai/ }));
   await tap('Appointment pakka karein');
   await reads('Aapka appointment book ho gaya');
   await reads('Pakka');
@@ -84,7 +84,8 @@ test('a video visit in Hindi whose call is ready: the way in, the payment, where
   await tap(w['details.confirm']!);
   await expect.element(link(w['booked.videoOpen']!)).toHaveAttribute('href', room);
   await reads(w['booked.videoPay']!);
-  await reads(`${w['booked.sent']!.replace('{toEmail}', 'ramesh@example.org')} ${w['booked.later']!} ${w.myBooking!}।`);
+  await reads(w['booked.sent']!.replace('{toEmail}', 'ramesh@example.org'));
+  await expect.element(link(w['booked.mine']!)).toHaveAttribute('href', '/hi/my-booking');
 });
 
 test('at night Cloudflare’s check is dark, like the page', async () => {
@@ -108,7 +109,7 @@ describe('the words', () => {
   });
 
   test('none of them shows an empty gap: every value in a line is one the screens fill in', async () => {
-    const filled = new Set(['n', 'total', 'when', 'date', 'doctor', 'from', 'to', 'adult', 'fee', 'toEmail', 'toPhone', 'time']);
+    const filled = new Set(['n', 'total', 'when', 'date', 'doctor', 'from', 'to', 'adult', 'fee', 'toEmail', 'toPhone', 'time', 'number']);
     for (const lang of ['en', 'hi', 'hinglish'] as const) {
       const open = Object.entries((await siteWords(lang)).w).flatMap(([k, text]) => [...text.matchAll(/\{([\w.-]+)\}/g)].map((m) => [k, m[1]!] as const));
       expect(open.filter(([, name]) => !filled.has(name)), lang).toEqual([]);

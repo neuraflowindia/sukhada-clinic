@@ -1,9 +1,12 @@
 ---
 /* ParentChecklist — "One visit, nine checks" (chunk 08 plan §4.3): the paper the doctor works through with an older
-   parent. A sheet of paper with nine lines, each ticked in ink; three columns on laptops, two on phones.
+   parent. A sheet of paper with nine lines, each ticked in ink; three columns on laptops, two on phones; and the booking a
+   son or a daughter makes for them, with that already chosen.
    Motion: as the sheet comes into view the ticks are drawn one after another (60 ms apart), once. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Section } from '../../lib/condition.ts';
+import { bookControl } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
 
 interface Props {
   site: SiteState;
@@ -12,6 +15,8 @@ interface Props {
 }
 const { site, section, w } = Astro.props;
 const own = `${w}.problems.${section.key}.list`;
+const book = bookControl(site, section.role);
+const forParent = book?.kind === 'book' && site.switches['booking.forOther'];
 const checks = Array.from({ length: 9 }, (_, i) => site.t(`${own}.c${i + 1}`));
 ---
 <div class="pl" data-enter="pl">
@@ -21,12 +26,14 @@ const checks = Array.from({ length: 9 }, (_, i) => site.t(`${own}.c${i + 1}`));
       <li data-enter-item><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="19.5" height="19.5" rx="5" /><path d="M8 14.6 L12.6 19 C15.4 13 19.4 7.6 25.2 3" pathLength="1" /></svg><span>{c}</span></li>
     ))}
   </ul>
+  {forParent && <Button href={book.href} label={site.t(`${w}.problems.${section.key}.book`)} data-book={section.role} data-book-for="other" class="pl-book" />}
 </div>
 
 <style is:global>
-  .pl { padding: 20px 18px 16px; border-radius: 24px; background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); }
+  .pl { display: grid; padding: 20px 18px 18px; border-radius: 24px; background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); }
   @supports (corner-shape: squircle) { .pl { corner-shape: squircle; border-radius: 42px; } }
   .pl-h.pl-h { font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); }
+  .pl .pl-book { justify-self: stretch; margin-top: 14px; }
   .pl-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin-top: 8px !important; }
   .pl-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding-block: 6px; font-size: var(--fs-ui); font-weight: 550; line-height: 1.25; color: var(--ink); box-shadow: 0 1px 0 var(--divider); }
   .pl-list li:last-child { grid-column: 1 / -1; box-shadow: none; }
@@ -35,7 +42,9 @@ const checks = Array.from({ length: 9 }, (_, i) => site.t(`${own}.c${i + 1}`));
   /* line-ok: a tick */ .pl-list path { fill: none; stroke: var(--vein); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
   .pl-list li:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
   @media (min-width: 721px) {
-    .pl { padding: 26px 30px 20px; }
+    .pl { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 22px 30px 18px; }
+    .pl-list { grid-column: 1 / -1; grid-row: 2; }
+    .pl .pl-book { grid-area: 1 / 2; margin: 0; }
     .pl-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
     .pl-list li { min-height: 56px; font-size: var(--fs-body); }
     .pl-list li:last-child { grid-column: auto; }

@@ -49,6 +49,47 @@ for (const [problem, role] of [['physician.thyroid', 'physician'], ['gynaecologi
   });
 }
 
+test('"Which doctor should I see?": the whole row, pressed on the problem\u2019s name too, books with the doctor it names', async ({ page }) => {
+  await open(page, at('doctors'));
+  const row = page.locator('.wd-row').filter({ hasText: word('practice:which.pcos.name') });
+  await expect(row.locator('a.wd-book')).toHaveAttribute('href', `${at('book')}?doctor=gynaecologist`);
+  const name = row.locator('.wd-what');
+  await name.scrollIntoViewIfNeeded();
+  await expect.poll(() => name.evaluate((e) => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('a')?.className ?? ''; })).toContain('wd-book');
+  const at0 = (await name.boundingBox())!;
+  await page.mouse.click(at0.x + at0.width / 2, at0.y + at0.height / 2);
+  await expect(page.locator('.bk-dialog[open]')).toBeVisible();
+});
+
+test('at the top of a page the clinic\u2019s number stands once, however wide the screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone has its bar');
+  for (const [width, height] of [[1210, 880], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, at('doctors'));
+    const seen = await page.evaluate((tel) => [...document.querySelectorAll<HTMLElement>(`a[href="tel:${tel}"]`)].filter((a) => {
+      const r = a.getBoundingClientRect();
+      return r.width > 0 && r.top < 130 && r.bottom > 0 && a.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    }).length, PHONE);
+    expect(seen, `${width} wide`).toBe(1);
+  }
+});
+
+test('who is in the clinic turns by itself on Our doctors: the lamp, the sign, the strip of days and the phone\u2019s bar', async ({ page, isMobile }) => {
+  await page.clock.install({ time: new Date('2026-12-28T10:58:30+05:30') });
+  await open(page, at('doctors'));
+  const lamps = () => page.locator('.dp-lamp').evaluateAll((all) => all.map((l) => Number(getComputedStyle(l).opacity) > 0.5));
+  const lit = page.locator('.dp-place--gynaecologist .ws-lid.is-now');
+  await expect(page.locator('.dp-place--physician .ws-lid.is-now')).toHaveCount(1);
+  await expect(lit).toHaveCount(0);
+  await expect.poll(lamps).toEqual([true, false]);
+  if (isMobile) await expect(page.locator('.sf-bar-status')).toHaveText(/^\s*Dr\.\sArjun\s+here till 1:30\spm\s*$/);
+  await page.clock.runFor(120_000);
+  await expect(lit).toHaveCount(1);
+  await expect.poll(lamps).toEqual([true, true]);
+  await expect(page.locator('.dp-place--gynaecologist .dp-sign')).toHaveText(/Here till 2\spm/i);
+  if (isMobile) await expect(page.locator('.sf-bar-status')).toHaveText(/Dr\.\sArjun till 1:30\spm\s+Dr\.\sMeera till 2\spm/);
+});
+
 test('every call, WhatsApp and map link holds the right number and place', async ({ page, request }) => {
   const helplines = new Set(Object.values(practice.emergency).map(digits));
   const { lat, lng } = practice.clinic.pin;
@@ -170,6 +211,27 @@ test('an article is read from the shelf to its end', async ({ page }) => {
   await expect(page.locator('h1')).toBeInViewport();
 });
 
+test('a question on the shelf opens its article where the answer stands', async ({ page }) => {
+  await open(page, at('library'));
+  await press(page.locator('.lq a[href*="number=10"]'));
+  await page.waitForURL('**?number=10#number');
+  await ready(page);
+  /* the tube stands at 10 already, and says under it what to do */
+  await expect(page.locator('#number')).toBeInViewport();
+  await expect(page.locator('.bs-says p').locator('visible=true')).toContainText('10');
+  await expect(page.locator('.bs-next a[data-book="gynaecologist"]').locator('visible=true')).toHaveCount(1);
+});
+
+test('the fasting day tells each reader how often to test', async ({ page }) => {
+  await open(page, at('article:fasting-with-diabetes'));
+  const count = page.locator('.ff-day.is-on .ff-both > span').locator('visible=true'), due = page.locator('.ff-day.is-on p.ff-test:not(.ff-test--if)').locator('visible=true');
+  await expect(count).toContainText('6');
+  await expect(due).toHaveCount(6);
+  await page.locator('.ff-seg label').nth(1).click();
+  await expect(count).toContainText('2');
+  await expect(due).toHaveCount(2);
+});
+
 /** How visible an element is, its parents included: 0 (gone) to 1. */
 function seenThrough(e: Element): number {
   let o = 1;
@@ -188,6 +250,9 @@ test('a sugar reading finds its row, and a dangerous one the call to make', asyn
   const chart = page.locator('[data-nc="sugar"]');
   const box = chart.locator('[data-nc-in="sugar"]');
   const answer = chart.locator('[data-nc-out]');
+  /* very high whichever test it was: said before the test is chosen */
+  await box.fill('320');
+  await expect(answer.locator(`a[href="tel:${practice.emergency.general}"]`)).toBeVisible();
   for (const [kind, readings] of Object.entries(SUGAR)) {
     await press(chart.locator(`label:has(input[value="${kind}"])`).first());
     await expect(chart.locator(`input[value="${kind}"]`)).toBeChecked();
@@ -280,14 +345,20 @@ for (const [n, id] of ['well', 'diabetes', 'women', 'older-parent'].entries()) {
   });
 }
 
-test('the emergency page prints as a sheet for the fridge', async ({ page }) => {
+test('the emergency page prints as a sheet for the fridge: one page, and nothing else of the site', async ({ page, browserName }) => {
   await open(page, at('emergency'));
   await page.evaluate(() => { window.print = () => { document.documentElement.dataset.printed = 'yes'; }; });
   await press(page.locator('[data-em-print]'));
   await expect(page.locator('html')).toHaveAttribute('data-printed', 'yes');
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.em-paper .em-p b')).toHaveText([practice.emergency.general, practice.emergency.ambulance, practice.emergency.pregnancyTransport]);
-  await expect(page.locator('header.sf-head, .sf-foot, .em-bar').locator('visible=true')).toHaveCount(0);
+  await expect(page.locator('header.sf-head, .sf-foot, .em-bar, .em-chart, .em-plate').locator('visible=true')).toHaveCount(0);
+  if (browserName !== 'chromium') return;      // the only one that can write the pages to a file
+  for (const path of [at('emergency'), at('emergency', 'hinglish'), at('emergency', 'hi')]) {
+    await open(page, path);
+    const file = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+    expect(file.match(/\/Type\s*\/Page\b(?!s)/g), path).toHaveLength(1);
+  }
 });
 
 test('on paper, no page carries the bar, the footer or a word too light to read', async ({ page }) => {
@@ -319,6 +390,22 @@ test.describe('without JavaScript', () => {
     }
   });
 
+  for (const [width, height] of [[1210, 880], [1440, 900]] as const) {
+    test(`on Home every label still points into its own organ, at ${width} × ${height}`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'on a phone the labels are plain lists');
+      await page.setViewportSize({ width, height });
+      await page.goto(at('home'));
+      const labels = await page.locator('.hb-l').evaluateAll((all) => all.map((l) => {
+        const dot = l.querySelector('.hb-dot')!.getBoundingClientRect(), chip = l.querySelector('.hb-chip')!, x = dot.x + dot.width / 2, y = dot.y + dot.height / 2;
+        const organs = (chip as HTMLElement).dataset.organs!.split(' ');
+        return { name: chip.textContent!.trim(), organs, inside: organs.some((o) => { const r = document.querySelector(`.hb-band .bf-hit[data-organ="${o}"]`)!.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; }) };
+      }));
+      expect(labels.length).toBeGreaterThan(8);
+      expect(labels.filter((l) => !l.inside)).toEqual([]);
+      const foot = await page.evaluate(() => document.querySelector('.hb-band')!.getBoundingClientRect().bottom - Math.max(...[...document.querySelectorAll('.hb-band .hb-chip')].map((c) => c.getBoundingClientRect().bottom)));
+      expect(foot, 'the last choice stands inside the section').toBeGreaterThan(40);
+    });
+  }
   test('the menu opens and leads on', async ({ page }) => {
     await page.goto(at('home'));
     await page.locator('[data-sf-menu-open]').click();
@@ -331,10 +418,21 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveURL(at('questions'));
   });
 
+  test('the header keeps a ground of its own over the page', async ({ page }) => {
+    test.skip(page.viewportSize()!.width < 700, 'on a phone the header stays at the top of the page');
+    await page.goto(at('doctors'));
+    await page.mouse.wheel(0, 1200);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(600);
+    const plate = page.locator('.sf-head-plate--paper');
+    await expect(plate).toHaveCSS('opacity', '1');
+    expect(await plate.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toMatch(/, 0\)$|transparent/);
+    expect((await plate.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+  });
+
   test('the hours are there and the rows open', async ({ page }) => {
     await page.goto(at('visit'));
     await expect(page.locator('#timings .wk-days > li, .wk-days > li').first()).toBeVisible();
-    expect(await page.locator('.wk-block').count()).toBeGreaterThan(10);
+    expect(await page.locator('.wk-sit').count()).toBeGreaterThan(10);
     await page.goto(at('home'));
     const row = page.locator('main details').filter({ has: page.locator('summary') }).first();
     const answer = row.locator(':scope > :not(summary)').first();
@@ -394,7 +492,7 @@ test.describe('on a strong laptop', () => {
   });
 
   for (const [width, height] of [[1920, 1080], [1440, 900], [1210, 880]] as const) {
-    test(`the figure on Home fills its case, then its band, at ${width} × ${height}`, async ({ page }) => {
+    test(`the figure on Home opens close in its case, then draws back to its full height, at ${width} × ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await open(page, at('home'));
       await expect(page.locator('.hb')).toHaveAttribute('data-mode', 'stage');
@@ -403,20 +501,48 @@ test.describe('on a strong laptop', () => {
         const box = (s: string): DOMRect => document.querySelector(s)!.getBoundingClientRect();
         const plate = document.querySelector('.hb-plate')!, all = plate.getBoundingClientRect();
         const cut = /inset\(([\d.]+)px ([\d.]+)px ([\d.]+)px ([\d.]+)px/.exec(getComputedStyle(plate).clipPath)!.slice(1).map(Number);
-        const rim = box('.hb-pl-rim'), fig = box('.hb-band [data-bf]');
-        return { ground: [cut[0]!, all.width - cut[1]!, all.height - cut[2]!, cut[3]!].map(Math.round), rim: [rim.top, rim.right, rim.bottom, rim.left].map(Math.round), left: innerHeight - rim.bottom, foot: rim.bottom - fig.bottom };
+        const rim = box('.hb-pl-rim'), fig = box('.hb-band [data-bf]'), look = getComputedStyle(document.querySelector('.hb-band .bf-heart')!);
+        return { ground: [cut[0]!, all.width - cut[1]!, all.height - cut[2]!, cut[3]!].map(Math.round), rim: [rim.top, rim.right, rim.bottom, rim.left].map(Math.round), left: innerHeight - rim.bottom, foot: fig.bottom - rim.bottom, over: fig.top - rim.top, tall: fig.height, heart: Number(look.opacity) };
       });
       expect(first.ground.map((n, i) => Math.abs(n - first.rim[i]!)).filter((d) => d > 1), `ground ${first.ground.join()} and rim ${first.rim.join()}`).toEqual([]);
       expect(first.left, 'air under the case').toBeLessThan(80);
-      expect(Math.abs(first.foot), 'from the figure to the foot of the case').toBeLessThan(12);
-      /* scrolled into the band, the figure stands as tall as the case was */
+      /* the hero's view: the whole head inside the arch, and the case filled down to its foot by a figure half as tall again, its heart alight */
+      expect(first.over, 'air over the head').toBeGreaterThan(0);
+      expect(first.foot, 'the figure runs on below the case').toBeGreaterThan(100);
+      expect(first.heart, 'the heart is alight').toBeGreaterThan(0.9);
+      /* scrolled into the band, the very same figure stands there whole, about two thirds as large, and its heart rests */
       await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: 'instant' }));
-      await expect.poll(() => page.evaluate(() => { const f = document.querySelector('.hb-band [data-bf]')!.getBoundingClientRect(); return f.height / innerHeight; })).toBeGreaterThan(0.66);
+      const now = () => page.evaluate(() => {
+        const f = document.querySelector('.hb-band [data-bf]')!.getBoundingClientRect();
+        return { tall: f.height, foot: innerHeight - f.bottom, heart: Number(getComputedStyle(document.querySelector('.hb-band .bf-heart')!).opacity) };
+      });
+      await expect.poll(async () => first.tall / (await now()).tall, 'how far it draws back').toBeGreaterThan(1.45);
+      const last = await now();
+      expect(first.tall / last.tall, 'how far it draws back').toBeLessThan(1.65);
+      expect(last.tall / height, 'it still stands tall').toBeGreaterThan(0.66);
+      expect(last.foot, 'the whole figure is in sight').toBeGreaterThan(-1);
+      expect(last.heart, 'the heart rests').toBeLessThan(0.05);
     });
   }
 });
 
-test('a fast flick down Home passes no section unseen', async ({ page }) => {
+test('a doctor’s row in the hero lands on that doctor’s whole card, picture and Book together', async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 393, height: 660 } : { width: 1210, height: 880 });
+  for (const role of ['gynaecologist', 'physician']) {
+    await open(page, at('home'));
+    const row = page.locator(`.hb-doc--${role}`).locator('visible=true').first();
+    await (isMobile ? row.tap() : row.click());
+    await expect(page.locator(`#dc-${role}-name`)).toBeFocused();
+    const card = page.locator('.dc-card').filter({ has: page.locator(`#dc-${role}-name`) });
+    await expect(card.locator('.dc-scene')).toBeInViewport({ ratio: 0.99 });
+    await expect(card.locator('.dc-book')).toBeInViewport({ ratio: 0.99 });
+    const bar = await page.locator('.dc-scene').first().evaluate(() => { const h = document.elementsFromPoint(innerWidth / 2, 4).find((e) => getComputedStyle(e).position === 'fixed'); return h ? h.getBoundingClientRect().bottom : 0; });
+    await expect.poll(async () => (await card.boundingBox())!.y, 'the card starts below the bar').toBeGreaterThanOrEqual(bar);
+  }
+});
+
+test('a fast flick down Home passes no section unseen', async ({ page, browserName }) => {
+  test.slow(browserName === 'webkit', 'without a graphics card this engine draws a frame of Home slowly');
   await open(page, at('home'));
   const names = ['hb-h2', 'dc-title', 'tm-title', 'hv-title', 'hr-title', 'hu-title', 'hq-title'];
   const { got, pale, ended } = await page.evaluate(async ({ ids, see }) => {

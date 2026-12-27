@@ -1,4 +1,5 @@
 /* Real bookings, from the panel and from /book, on a private copy of the booking system (booking-system/). */
+import AxeBuilder from '@axe-core/playwright';
 import { Booker, moment } from './booking-system/booker.ts';
 import { expect, test } from './booking-system/index.ts';
 import { at, practice } from './site.ts';
@@ -27,6 +28,13 @@ test('a clinic visit from a doctor’s own Book button takes 3 taps and 3 fields
   expect(kept).toMatchObject({ full_name: 'Farah Khan', booker_name: null, age_years: 45, phone: '+919839010071', language: 'en', state: 'confirmed', resource_id: 'physician' });
   expect(moment(kept.starts_at)).toBe(moment(time));
 
+  await test.step('the stamped slip goes to her own WhatsApp first; one tap keeps it as a picture', async () => {
+    await expect(her.slip.locator('.sl-stamp')).toContainText(her.say('slip.booked'));
+    await expect(page.locator('.bk-keep .va-btn').first()).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=/);
+    const kept = page.waitForEvent('download');
+    await her.tap(page.locator('.bk-save'));
+    expect((await kept).suggestedFilename()).toBe('clinic-visit.png');
+  });
   await test.step('the page behind remembers it', async () => {
     await page.goBack();
     await expect(page.locator('.bk-dialog[open]')).toHaveCount(0);
@@ -36,17 +44,134 @@ test('a clinic visit from a doctor’s own Book button takes 3 taps and 3 fields
   });
 });
 
-test('a visit from a general Book button takes 4 taps and 3 fields', async ({ page, clinic }) => {
+test('a visit from a general Book button takes 3 taps and 3 fields: the next free time leads straight to the details', async ({ page, clinic }) => {
   await open(page, at('home'));
   const her = new Booker(page);
   await her.tap(page.locator(`a[data-book=""][href="${at('book')}"]`).locator('visible=true').first());
-  await her.tap(page.locator('button.bk-doc', { hasText: doctor('gynaecologist').name.full.en }));
-  await her.time();
+  await her.tap(her.first('gynaecologist'));
   await her.details('Nida Ansari', 33, '9839010091');
   await her.confirm();
   expect((await clinic.visit(await her.booked()))!).toMatchObject({ resource_id: 'gynaecologist', full_name: 'Nida Ansari' });
-  expect({ taps: her.taps, fields: her.fields }).toEqual({ taps: 4, fields: 3 });
+  expect({ taps: her.taps, fields: her.fields }).toEqual({ taps: 3, fields: 3 });
 });
+
+test('on the booking page it is 2 taps and 3 fields, and the time can still be changed', async ({ page, clinic }) => {
+  await open(page, at('book'));
+  const her = new Booker(page);
+  await her.tap(her.first('physician'));
+  await her.details('Farah Khan', 45, '9839010071');
+  await her.confirm();
+  await her.booked();
+  expect({ taps: her.taps, fields: her.fields }).toEqual({ taps: 2, fields: 3 });
+
+  await open(page, at('book'));
+  await her.tap(her.first('gynaecologist'));
+  await her.details('Nida Ansari', 33, '9839010091');
+  await her.tap(page.locator('.sl .bk-text'));
+  const time = await her.time(await her.day(1));
+  await expect(page.locator('#bk-name')).toHaveValue('Nida Ansari');
+  await her.confirm();
+  const kept = (await clinic.visit(await her.booked()))!;
+  expect(kept).toMatchObject({ resource_id: 'gynaecologist', full_name: 'Nida Ansari' });
+  expect(moment(kept.starts_at)).toBe(moment(time));
+});
+
+/** The main button stands in view and nothing is typed under it: whichever field has the focus shows whole above it. */
+test('in the panel "Confirm my visit" is always in view and never covers the field being typed in', async ({ page, clinic }) => {
+  await clinic.begin();
+  await page.setViewportSize({ width: 393, height: 660 });
+  await open(page, at('doctor:physician'));
+  const her = new Booker(page);
+  await her.tap(page.locator('main a.dh-book'));
+  await her.time();
+  await her.tap(page.locator('.bk-who .va-seg-i').nth(1));
+  const button = page.locator('.bk-dialog .bk-main');
+  await expect(button).toBeInViewport({ ratio: 0.99 });
+  for (const id of ['bk-name', 'bk-age', 'bk-you', 'bk-mobile']) {
+    await page.locator(`#${id}`).focus();
+    await expect(button).toBeInViewport({ ratio: 0.99 });
+    await expect.poll(() => page.evaluate((x) => { const f = document.getElementById(x)!.getBoundingClientRect(), b = document.querySelector('.bk-dialog .bk-main')!.getBoundingClientRect(); return f.bottom <= b.top + 1 || f.top >= b.bottom; }, id), id).toBe(true);
+  }
+});
+
+test('on the booking page the large slip comes in with the doctor, fills itself in, and the stamp lands on it', async ({ page, clinic }) => {
+  await clinic.begin();
+  await page.setViewportSize({ width: 1210, height: 880 });
+  await open(page, at('book'));
+  const her = new Booker(page);
+  const slip = page.locator('[data-book-slip] .sl');
+  /* nothing is chosen: both doctors over the whole width, and no blank form beside them */
+  await expect(her.first('physician')).toBeInViewport({ ratio: 0.99 });
+  await expect(her.first('gynaecologist')).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator('.sl')).toHaveCount(0);
+  await her.tap(her.others('physician'));
+  await expect(slip).toBeInViewport({ ratio: 0.99 });
+  await expect(slip.locator('.sl-name')).toHaveText(doctor('physician').name.full.en);
+  await test.step('a whole day stands on one screen', async () => {
+    await expect(her.times.first()).toBeVisible();
+    await expect(her.times.last()).toBeInViewport({ ratio: 0.99 });
+  });
+  await her.time(await her.day(1));
+  await expect(slip.locator('.sl-time')).toHaveText(/\d/);
+  await her.details('Sunita Verma', 58, '9839010064');
+  await expect(slip.locator('.sp-name')).toHaveText('Sunita Verma');
+  await expect(slip.locator('.sl-stamp')).toHaveCount(0);
+  await her.confirm();
+  await her.booked();
+  await expect(slip.locator('.sl-stamp')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText(her.say('booked.title'));
+  await expect(page.locator('.sl')).toHaveCount(1);
+  await expect(slip).toBeInViewport({ ratio: 0.99 });
+});
+
+test('a new step never starts behind the header', async ({ page, clinic }) => {
+  await clinic.begin();
+  await open(page, at('book'));
+  const doctor = page.locator('.bk-doc .va-btn--quiet').first();
+  await doctor.waitFor();
+  /* scrolled just so far that the header stands over the card's first line */
+  const y = await page.evaluate(() => {
+    const top = document.querySelector('[data-book-steps]')!.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: Math.max(0, top - 30), behavior: 'instant' });
+    return scrollY;
+  });
+  expect(y).toBeGreaterThan(0);
+  await doctor.evaluate((b: HTMLElement) => b.click());
+  await expect(page.locator('.bk-day').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => {
+    const back = document.querySelector('.bp-card .bk-back')!.getBoundingClientRect();
+    return document.elementFromPoint(back.left + back.width / 2, back.top + 4)?.closest('.bk-back') !== null;
+  })).toBe(true);
+});
+
+for (const theme of ['day', 'night'] as const) {
+  test(`by ${theme} every step can be used by everybody (WCAG 2.2, A and AA)`, async ({ page, clinic }) => {
+    await clinic.begin({ email: true, video: true });
+    await page.addInitScript((t) => localStorage.setItem('site.theme', t), theme);
+    const her = new Booker(page);
+    const clean = async (step: string): Promise<void> => {
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));   // what the header stands over is not covered: the page scrolls
+      await page.waitForTimeout(700);   // what is still fading in has no colour of its own yet
+      const { violations } = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']).analyze();
+      expect(violations.map((v) => `${step} ${v.id}: ${v.nodes.slice(0, 4).map((n) => `${n.target.join(' ')} (${n.any[0]?.message ?? v.help})`).join(' | ')}`)).toEqual([]);
+    };
+    await open(page, at('book'));
+    await her.tap(page.locator('.bk-help-b'));
+    await clean('which doctor');
+    await her.tap(her.others('physician'));
+    const time = await her.day(1);
+    await clean('the times');
+    await her.time(time);
+    await her.tap(page.locator('.bk-who .va-seg-i').nth(1));
+    await her.confirm();
+    await clean('the details, marked');
+    await her.tap(page.locator('.bk-who .va-seg-i').first());
+    await her.details('Leela Joshi', 52, '9839010085');
+    await her.confirm();
+    await her.booked();
+    await clean('the slip');
+  });
+}
 
 test('a visit for someone else, from the booking page', async ({ page, clinic }) => {
   await open(page, `${at('book', 'hinglish')}?doctor=physician`);
@@ -65,7 +190,7 @@ test('a visit for someone else, from the booking page', async ({ page, clinic })
     expect(await clinic.visits()).toBe(0);
   });
   await her.details('Ramesh Kumar', 64, '098390 10048');
-  await her.type('note', 'BP 150 ke aas paas rehta hai.');
+  await her.note('BP 150 ke aas paas rehta hai.');
   await page.locator('.va-check').click();
   await her.confirm();
   const number = await her.booked();
@@ -108,7 +233,7 @@ test('a video visit, with the email it needs', async ({ page, clinic }) => {
   const she = new Booker(page);
   await expect(she.times.first()).toBeVisible();
   await she.tap(page.locator('.bk-kind .va-seg-i').nth(1));
-  await expect(page.locator('.sl-place')).toContainText(she.say('time.video'));
+  await expect(page.locator('.bk-kind .va-seg-i').nth(1)).toHaveAttribute('aria-pressed', 'true');
   await she.time(await she.day(3));
   await she.details('Zoya Ali', 28, '9839010033');
   await she.confirm();
@@ -123,6 +248,33 @@ test('a video visit, with the email it needs', async ({ page, clinic }) => {
   expect(kept).toMatchObject({ resource_id: 'physician', full_name: 'Zoya Ali', email: 'zoya.ali@example.com', service_id: 'physician-video' });
   await expect(she.slip).toContainText(she.say('slip.payVideo'));
   await expect(page.locator('.bk-after')).toContainText('zoya.ali@example.com');
+});
+
+test('the button under "When a video visit may be enough" opens on a video visit, and the times shown are the video visit’s', async ({ page, clinic }) => {
+  await clinic.begin({ email: true, video: true });
+  await open(page, at('visit'));
+  const she = new Booker(page);
+  await she.tap(page.locator('main a[data-book-visit="video"]'));
+  await she.tap(she.others('gynaecologist'));
+  await expect(page.locator('.bk-kind .va-seg-i').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await she.time();
+  await she.details('Rukhsar Ali', 31, '9839010035');
+  await she.type('email', 'rukhsar.ali@example.com');
+  await she.confirm();
+  expect((await clinic.visit(await she.booked()))!).toMatchObject({ service_id: 'gynaecologist-video' });
+});
+
+test('a day of the week’s calendar opens the booking on that very day', async ({ page, clinic }) => {
+  await clinic.begin();
+  await open(page, at('doctor:physician'));
+  const she = new Booker(page);
+  /* the third day from now with a sitting: the first free days come before it */
+  const bar = page.locator('.wk-day:not(.is-today):not(.is-closed)').nth(2).locator('.wk-sit--physician.is-link').first();
+  const wanted = (await bar.getAttribute('data-book-day'))!;
+  await she.tap(bar);
+  await expect(page.locator('.bk-day[aria-pressed="true"] .t-num')).toHaveText(String(Number(wanted.slice(8))));
+  const time = await she.time();
+  expect(new Date(moment(time) + 330 * 60_000).toISOString().slice(0, 10)).toBe(wanted);
 });
 
 test('a time that somebody else took meanwhile', async ({ page, context, clinic, watched }) => {
@@ -228,6 +380,10 @@ test('booking is closed: the panel and the page say so and how to reach us', asy
   await expect(page.locator(`.bk-dialog ${PHONE}`)).toBeVisible();
   await open(page, `${at('book')}?doctor=physician`);
   await expect(page.locator('main .bk-state-t')).toHaveText(she.say('state.closed'));
+  await test.step('both doctors stand there with the hours of their week', async () => {
+    await expect(page.locator('main .bk-doc .bk-week')).toHaveCount(2);
+    await expect(page.locator('.sl')).toHaveCount(0);
+  });
   await expect(page.locator(`main .bk-state ${PHONE}`)).toBeVisible();
   await expect(she.times).toHaveCount(0);
 });

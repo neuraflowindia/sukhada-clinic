@@ -122,7 +122,10 @@ test.describe('addresses that are not pages', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', LANGUAGE_OF[lang]);
       await expect(page.locator('h1')).toHaveCount(1);
       for (const way of ['home', 'doctors', 'visit']) await expect(page.locator(`main a[href="${at(way, lang)}"], header a[href="${at(way, lang)}"]`).first()).toBeAttached();
-      expect(await page.locator('main a').count(), 'ways on in the page itself').toBeGreaterThanOrEqual(3);
+      await expect(page.locator('.lw-title')).toBeInViewport({ ratio: 1 });
+      expect(await page.locator('.nf-tile').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(['home', 'myBooking', 'book'].map((way) => at(way, lang)));
+      for (const tile of await page.locator('.nf-tile').all()) await expect(tile, 'the ways on stand in the first screen').toBeInViewport({ ratio: 1 });
+      expect(await page.locator('.nf-topics a').count(), 'topics people look for').toBeGreaterThanOrEqual(6);
       await noSidewaysScroll(page, address);
     });
   }

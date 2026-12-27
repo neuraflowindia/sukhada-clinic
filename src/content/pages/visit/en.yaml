@@ -10,9 +10,9 @@
 #   the sentence while fees are off ................... words: fees.shownWhenBooking / fees.askUs
 #   "We reply from 9:30 am" ........................... site.clock.reply
 #   the map's credit .................................. home:visitUs.map.credit
-# The three `driver` steps are for an auto driver: the Hindi ones stay in Hindi letters in every language file, the Roman ones
-# stay as they are in English and Hinglish and are not drawn on the Hindi page. They follow the drawn map corner by corner, under
-# the map's own numbers 1 to 3. When a Hindi step changes, run scripts/make-driver-font.py.
+# The three `driver` steps are for an auto driver: they stay in Hindi letters in every language file. `own1` to `own3` are the same
+# steps in this page's language, for whoever holds the card (not drawn on the Hindi page). Both follow the drawn map corner by
+# corner, under the map's own numbers 1 to 3. When a Hindi step changes, run scripts/make-driver-font.py.
 
 meta:
   title: "Address, timings and fees · {clinic}, {area}, {city}"
@@ -33,7 +33,7 @@ map:
   # places 1, 2 and 3 on the map; 3 stands under the clinic's short name
   crossing: "Patrakarpuram crossing"
   turn: "Past two lanes, turn right"
-  gate: "7 minutes on foot"
+  gate: "7 minutes on foot from Patrakarpuram crossing"
   # the names lying on the map itself: where the main road leads, and the park just before the turn
   road: "To Husariya crossing"
   park: "Park"
@@ -44,21 +44,21 @@ driver:
   step1: "पत्रकारपुरम चौराहे से हुसड़िया की तरफ़, तीसरी गली में बाएँ। फिर दाएँ, फिर बाएँ।"
   step2: "दो गलियाँ छोड़कर, पार्क के बाद दाएँ मुड़ें।"
   step3: "आगे बाएँ, नीला साइनबोर्ड: सुखदा क्लिनिक।"
-  roman1: "Patrakarpuram chaurahe se Husariya ki taraf, teesri gali mein baayein. Phir daayein, phir baayein."
-  roman2: "Do galiyan chhod kar, park ke baad daayein mudein."
-  roman3: "Aage baayein, neela signboard: Sukhada Clinic."
+  own1: "From Patrakarpuram crossing towards Husariya, the third lane on the left. Then right, then left."
+  own2: "Pass two lanes and the park, then turn right."
+  own3: "Then left, to the blue signboard: Sukhada Clinic."
   send: "Send the way on WhatsApp"
   # the message that opens in the visitor's own WhatsApp; under this line the page adds the three Hindi steps and the map link
   message: "{clinic}, {address}. Phone {phone}."
 
 way:
   title: "From the *gate* to the blue door"
-  picture: "A porcelain model of the clinic: a blue signboard with its name, an auto at the gate, the chemist’s counter, a ramp to the lift, and a blue door on the first floor."
-  pictureNoChemist: "A porcelain model of the clinic: a blue signboard with its name, an auto at the gate, a ramp to the lift, and a blue door on the first floor."
+  picture: "A porcelain model of the clinic: its name on a blue signboard on the roof, an auto at the gate, the chemist’s counter, a ramp to the lift, and on the first floor the blue door, the reception desk and two chairs."
+  pictureNoChemist: "A porcelain model of the clinic: its name on a blue signboard on the roof, an auto at the gate, a ramp to the lift, and on the first floor the blue door, the reception desk and two chairs."
   gate:
     name: "The gate"
     text: "Look for the blue signboard. Autos stop here, and there is parking for {parkingSpaces} cars."
-    chemist: "The chemist’s counter is beside it."
+    chemist: "The chemist’s counter is beside the gate."
   lift:
     name: "The ramp and the lift"
     text: "There are no stairs to climb."
@@ -77,9 +77,9 @@ week:
 fees:
   title: "Fees and *payment*"
   atClinic: "At the clinic"
-  followUp: "Follow-up within {followUpDays} days, at the clinic or by video"
+  followUp: "Follow-up within {followUpDays} days with the same doctor, at the clinic or by video"
   # while nobody is seen by video
-  followUpClinic: "Follow-up within {followUpDays} days"
+  followUpClinic: "Follow-up within {followUpDays} days with the same doctor"
   noFee: "No fee"
   byVideo: "By video"
   payName: "How to pay"
@@ -104,6 +104,8 @@ video:
   how: "We send you a link. At your booked time, open it and see the doctor on your phone."
   # both numbers are call links
   danger: "Chest pain, trouble breathing or bleeding in pregnancy: do not wait for a video visit, call {emergency} or {ambulance}."
+  # the button, while a video visit can be booked here
+  book: "Book a video visit"
   # when only one of the shown doctors sees people by video
   only: "Video visits are with {doctor} only."
 
@@ -112,9 +114,9 @@ bring:
   picture: "Old reports held by a gold clip, medicine strips and a bottle, a small diary with a pencil, and a pregnancy file."
   pictureNoPregnancy: "Old reports held by a gold clip, medicine strips and a bottle, and a small diary with a pencil."
   reports: "Old reports and prescriptions"
-  medicines: "The strip or bottle of every medicine you take"
-  diary: "Your sugar or BP diary, if you keep one"
-  pregnancy: "Your pregnancy file, if you are expecting"
+  medicines: "Every medicine you take, in its strip or bottle"
+  diary: "Your sugar or BP readings, if you write them down"
+  pregnancy: "If you are pregnant, your file or MCP card"
   eat: "Eat, and take your medicines as usual, unless we asked you not to."
   family: "Someone from your family may sit in, if you wish."
   under18: "Under 18? Please come with a parent or guardian."
@@ -123,11 +125,12 @@ contact:
   title: "Get in *touch*"
   email: "Email"
   replyOpen: "We reply in clinic hours, usually the same day."
-  # the started messages (`enquiry`): the group's name, what each one says on the page, and the words it opens with
+  # over the clinic's WhatsApp number, on the one card that also holds the started messages (`enquiry`): what each one says on the
+  # page, and the words it opens with
   start: "Ask on WhatsApp"
   # while the clinic's WhatsApp is off
   startEmail: "Ask by email"
-  # under the started messages; only with WhatsApp
+  # under the number; only with WhatsApp
   onlyHere: "Send your reports only to this number."
   doctor: "Which doctor should I see?"
   report: "I want to send a report before my visit"

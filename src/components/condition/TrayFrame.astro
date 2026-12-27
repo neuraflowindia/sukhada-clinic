@@ -58,6 +58,22 @@ const tray = pictureSet('tray', picture);
   @media (hover: hover) and (pointer: fine) { .cnh-thing:has(.cnh-hit:hover) { translate: 0 -4px; } }
   .cnh-thing:has(.cnh-hit:active) { translate: 0 1px; transition-duration: 90ms; }
 
+  /* the question a thing answers, on a small raised key beside it: a pin of the tray's brass ties the two together. Its place is the
+     thing's own (--ask-x: how far to the side; --ask-w: where its words turn), its size the page's, not the tray's */
+  .cnh-ask { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 10px); translate: calc(-50% + var(--ask-x, 0px)) 0; display: grid; align-items: center; width: max-content; max-width: var(--ask-w, none); min-height: 38px; padding: 7px 13px 8px 15px; border-radius: 19px; font: 650 var(--fs-small) / 1.2 var(--font-text); color: var(--vein);
+    background: linear-gradient(180deg, #FFFFFF, #F4EEE8); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(21 34 43 / 0.08), 0 0 0 1px rgb(38 55 106 / 0.20), var(--sh-btn-quiet); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+  .cnh-ask::before { content: ''; position: absolute; left: calc(50% - var(--ask-x, 0px) - 1px); top: calc(100% + 1px); width: 2px; height: 12px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, #E9CD92, #A67C36); }
+  .cnh-ask::after { content: ''; position: absolute; inset: -5px -4px; }
+  .cnh-ask-end { white-space: nowrap; }
+  .cnh-ask .ico { width: 14px; height: 14px; margin-left: 6px; vertical-align: -0.12em; }
+  .cnh-ask:lang(hi):not(:lang(hi-Latn)) { line-height: 1.38; }
+  [data-theme="night"] .cnh-ask { color: #DCE6FF; background: linear-gradient(180deg, #37446D, #2A3556); /* line-ok: a key's edge */ box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(157 178 230 / 0.34), var(--sh-btn-quiet); }
+  @media (hover: hover) and (pointer: fine) { .cnh-hit:hover .cnh-ask { box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1.5px var(--vein-mid), var(--sh-btn-quiet); } }
+  .cnh-hit:active .cnh-ask { transform: scale(0.97); transition-duration: 90ms; }
+  @media (max-width: 1099px) { .cnh-ask { padding: 6px 8px 7px 12px; border-radius: 18px; } .cnh-ask .ico { margin-left: 4px; } }
+  /* tablets: the tray is a phone's size, so its keys are too */
+  @media (min-width: 721px) and (max-width: 1099px) { .cnh-ask { font-size: 15px; } }
+
   .cnh-tray .cnh-screen { display: grid; place-items: center; }
   .cnh-screen b { font-family: var(--font-text); font-weight: 600; line-height: 1; color: #EAF4F6; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.01em; text-shadow: 0 0 0.5em rgb(180 226 236 / 0.55); }
 

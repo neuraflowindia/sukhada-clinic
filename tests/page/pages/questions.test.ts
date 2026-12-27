@@ -16,7 +16,8 @@ const rowNames = (): string[] => rows().map((r) => text($('h3', r)));
 const said = (): string => text($('[data-ask-said]'));
 const group = (id: string): HTMLElement => $(`#g-${id}`);
 const nowMarked = (): string[] => $$('[data-ask-to][aria-current]').map((a) => a.dataset.askTo!);
-const subjectsShown = (): string[] => $$('[data-ask-group]').filter((g) => shown($('summary', g))).map((g) => g.dataset.askGroup!);
+/** what stands on the page: "most" is "Most asked", the entry a laptop opens with */
+const subjectsShown = (): string[] => $$('[data-ask-group]').filter((g) => shown($('summary, .qm-a', g))).map((g) => g.dataset.askGroup!);
 
 async function start({ path = '/questions', screen = [1440, 900] as readonly [number, number], hash = '', state = null as unknown, change = {}, typed = '' } = {}): Promise<void> {
   await size(screen);
@@ -77,7 +78,7 @@ describe('asking', () => {
     await start();
     await type('kya');
     expect(shown(found())).toBe(false);
-    expect(subjectsShown()).toEqual(['booking']);
+    expect(subjectsShown()).toEqual(['most']);
   });
 
   test('only a part of the words is answered: it says so', async () => {
@@ -86,6 +87,28 @@ describe('asking', () => {
     expect(text($('[data-ask-count]'))).toBe('Close to your question');
     vi.advanceTimersByTime(750);
     expect(said()).not.toMatch(/[{}]/);
+  });
+});
+
+describe('why an answer is here', () => {
+  test('only what was typed is marked: "fee" is no part of "first" or "feel"', async () => {
+    await start();
+    await type('fee');
+    const marks = $$('[data-ask-rows] mark').map(text);
+    expect(marks.length).toBeGreaterThan(0);
+    expect(marks.every((m) => /^fees?$/i.test(m)), marks.join(', ')).toBe(true);
+  });
+
+  test('a closed answer shows the line that holds the word; opened, the answer itself says it', async () => {
+    await start();
+    await type('report');
+    const closed = rows().filter((x) => !x.open), line = (x: HTMLElement): HTMLElement => $('.qf-line', x);
+    expect(closed.length).toBeGreaterThan(2);
+    for (const x of closed) { expect(shown(line(x))).toBe(true); expect(text(line(x)).length).toBeGreaterThan(5); }
+    expect(closed.some((x) => $$('mark', line(x)).length > 0)).toBe(true);
+    expect(shown(line(rows()[0]!))).toBe(false);
+    await userEvent.click($('summary', closed[0]));
+    expect(shown(line(closed[0]!))).toBe(false);
   });
 });
 
@@ -212,7 +235,8 @@ describe('emptying the box', () => {
 describe('the subjects on a laptop', () => {
   test('one stands open, with its first answer; choosing another turns the page', async () => {
     await start();
-    expect(subjectsShown()).toEqual(['booking']);
+    expect(subjectsShown()).toEqual(['most']);
+    expect(nowMarked()).toEqual(['most']);
     await userEvent.click($('[data-ask-to="fees"]'));
     expect(subjectsShown()).toEqual(['fees']);
     expect(nowMarked()).toEqual(['fees']);
@@ -242,15 +266,49 @@ describe('the subjects on a laptop', () => {
     await vi.waitFor(() => expect(subjectsShown()).toEqual(['tests']));
   });
 
-  test('the bell puts the cursor into the box', async () => {
-    delete root.dataset.motion;
+  test('the questions asked most lie open first: every answer can be read, nothing has to be pressed', async () => {
     await start();
-    await userEvent.click($('[data-ask-bell]'), { force: true });
-    expect(document.activeElement).toBe(box());
-    const bell = $('[data-ask-bell]').parentElement!;
-    expect(bell.classList.contains('is-pressed')).toBe(true);
-    bell.dispatchEvent(new AnimationEvent('animationend'));
-    expect(bell.classList.contains('is-pressed')).toBe(false);
+    expect($$('[data-most]').map((m) => m.dataset.most)).toEqual(['cost', 'timings', 'getting-here', 'walk-in', 'for-someone-else']);
+    expect($$('[data-most] .qm-a :is(p, .qh)').every(shown)).toBe(true);
+    expect($$('[data-ask-more-of]').some(shown)).toBe(false);
+    await userEvent.click($('[data-ask-to="booking"]'));
+    expect($$('[data-most] .qm-a :is(p, .qh)').some(shown)).toBe(false);
+    await userEvent.click($('[data-ask-to="most"]'));
+    expect(subjectsShown()).toEqual(['most']);
+  });
+
+  test('every subject has its own tab past the book’s edge, and the tab is pressed like its name', async () => {
+    await start();
+    const page = $('[data-ask-left]').getBoundingClientRect();
+    for (const a of $$('[data-ask-to]')) {
+      const tab = getComputedStyle(a, '::before');
+      expect(a.getBoundingClientRect().left + parseFloat(tab.left), a.dataset.askTo).toBeLessThan(page.left - 14);
+    }
+    const next = $('[data-ask-to="booking"]').getBoundingClientRect();
+    (document.elementFromPoint(page.left - 8, next.top + next.height / 2) as HTMLElement).click();
+    expect(subjectsShown()).toEqual(['booking']);
+  });
+
+  test('the chosen subject is written white on navy, and only that one', async () => {
+    await start();
+    await userEvent.click($('[data-ask-to="fees"]'));
+    await frames();
+    const face = $('.ql-face').getBoundingClientRect(), row = $('[data-ask-to="fees"]').getBoundingClientRect();
+    expect(Math.abs(face.top - row.top)).toBeLessThan(2);
+    await vi.waitFor(() => expect($$('[data-ask-to]').filter((a) => getComputedStyle(a).color === 'rgb(255, 255, 255)').map((a) => a.dataset.askTo)).toEqual(['fees']));
+  });
+
+  test('the hours of both doctors stand in two rows, every time on one line', async () => {
+    for (const path of ['/questions', '/hinglish/questions', '/hi/questions']) for (const screen of [[1210, 880], PHONE] as const) {
+      await start({ path, screen });
+      if (screen === PHONE) await userEvent.click($('[data-ask-more-of="timings"]'));
+      const table = $('[data-most="timings"] .qh'), times = $$('b', table);
+      expect($$('tr', table), path).toHaveLength(2);
+      expect(times).toHaveLength(4);
+      for (const b of times) { expect(b.getClientRects().length).toBe(1); expect(b.scrollWidth, text(b)).toBeLessThanOrEqual(b.clientWidth + 1); }
+      expect(table.scrollWidth).toBeLessThanOrEqual(table.parentElement!.clientWidth + 1);
+      clean();
+    }
   });
 });
 
@@ -258,7 +316,7 @@ describe('arriving', () => {
   test('an address with a question opens it, on any page size', async () => {
     for (const screen of [[1440, 900], PHONE] as const) {
       await start({ hash: '#insurance', screen });
-      expect(subjectsShown()).toEqual(['fees']);
+      expect(subjectsShown().filter((id) => screen !== PHONE || id !== 'most')).toEqual(['fees']);   // on a phone "Most asked" stays above the subjects
       const q = $<HTMLDetailsElement>('#q-insurance');
       expect(q.open).toBe(true);
       const r = $('summary', q).getBoundingClientRect();
@@ -283,7 +341,7 @@ describe('arriving', () => {
     expect(subjectsShown()).toEqual(['urgent']);
     clean();
     await start({ hash: '#nothing-here' });
-    expect(subjectsShown()).toEqual(['booking']);
+    expect(subjectsShown()).toEqual(['most']);
   });
 
   test('coming back from another page finds the subject and the opened answers', async () => {
@@ -307,18 +365,41 @@ describe('arriving', () => {
 
 describe('on a phone', () => {
   const fold = (id: string): HTMLElement => $('[data-ask-fold]', group(id));
+  /** the subjects whose row is open; "Most asked" lies on a sheet of its own and is always there */
+  const openRows = (): string[] => subjectsShown().filter((id) => id !== 'most');
+  const answered = (): string[] => $$('[data-most]').filter((m) => shown($('.qm-a', m))).map((m) => m.dataset.most!);
+  const most = (id: string): HTMLElement => $(`[data-ask-more-of="${id}"]`);
+
+  test('five real questions stand under the box, the first one open; the others open and close one by one', async () => {
+    await start({ screen: PHONE });
+    expect(answered()).toEqual(['cost']);
+    expect(most('cost').getAttribute('aria-expanded')).toBe('true');
+    await userEvent.click(most('walk-in'));
+    expect(answered()).toEqual(['cost', 'walk-in']);
+    expect($('[data-most="walk-in"]').getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+    await userEvent.click(most('cost'));
+    expect(answered()).toEqual(['walk-in']);
+    expect(most('cost').getAttribute('aria-expanded')).toBe('false');
+    const state = history.state as unknown;
+    clean();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await start({ screen: PHONE, state });
+    expect(answered(), 'coming back finds them so').toEqual(['walk-in']);
+    await type('parking');
+    expect(shown($('#g-most'))).toBe(false);
+  });
 
   test('the subjects are closed rows; one opens at a time and closes again', async () => {
     await start({ screen: PHONE });
-    expect(subjectsShown()).toEqual([]);
+    expect(openRows()).toEqual([]);
     await userEvent.click(fold('fees'));
-    expect(subjectsShown()).toEqual(['fees']);
+    expect(openRows()).toEqual(['fees']);
     expect(fold('fees').getAttribute('aria-expanded')).toBe('true');
     await userEvent.click(fold('tests'));
-    expect(subjectsShown()).toEqual(['tests']);
+    expect(openRows()).toEqual(['tests']);
     expect(fold('fees').getAttribute('aria-expanded')).toBe('false');
     await userEvent.click(fold('tests'));
-    expect(subjectsShown()).toEqual([]);
+    expect(openRows()).toEqual([]);
   });
 
   test('what has opened is on the screen, its name below the box', async () => {
@@ -337,7 +418,7 @@ describe('on a phone', () => {
     const state = history.state as unknown;
     clean();
     await start({ screen: PHONE, state });
-    expect(subjectsShown()).toEqual(['fees']);
+    expect(openRows()).toEqual(['fees']);
   });
 
   test('the box goes to the top when it is tapped, so its answers stand above the keyboard', async () => {
@@ -367,12 +448,12 @@ describe('on a phone', () => {
   test('made wide it becomes the open book', async () => {
     await start({ screen: PHONE });
     await size([1440, 900]);
-    await vi.waitFor(() => expect(subjectsShown()).toEqual(['booking']));
-    expect(words(group('booking')).length).toBeGreaterThan(50);
+    await vi.waitFor(() => expect($$('[data-most] .qm-a :is(p, .qh)').every(shown)).toBe(true));
+    expect(words(group('most')).length).toBeGreaterThan(50);
   });
 });
 
-test('the light on the bell rests under a hidden tab, off the screen, and where less motion is asked for', async () => {
+test('the light on the stethoscope rests under a hidden tab, off the screen, and where less motion is asked for', async () => {
   delete root.dataset.motion;
   root.dataset.tier = 'full';
   await start();

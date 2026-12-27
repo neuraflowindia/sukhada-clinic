@@ -8,6 +8,7 @@ interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
-const IDS = ['walk-in', 'cost', 'video', 'bring', 'family', 'children', 'tests', 'deliveries', 'emergency'];
+/* the first one stands open: what a visit costs, which everyone asks */
+const IDS = ['cost', 'walk-in', 'deliveries', 'video', 'bring', 'family', 'children', 'tests', 'emergency'];
 ---
 <QuestionsSection site={site} ids={IDS} mirror />

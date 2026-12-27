@@ -2,7 +2,7 @@
    prove each edge; here: no reading is left without its row or between two, and a worse reading is
    never told something milder. */
 import { beforeAll, describe, expect, test } from 'vitest';
-import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, SUGAR_KINDS, bpBand, depth, POSSIBLE, possible, sugarBand, type BpBand, type BpLimits, type Range, type SugarKind } from '../../src/data/number-bands.ts';
+import { BP, BP_BANDS, BP_HOME, BP_PLACES, SUGAR, SUGAR_BANDS, SUGAR_KINDS, TSH, bpAnyway, bpBand, depth, POSSIBLE, possible, sugarAnyway, sugarBand, type BpBand, type BpLimits, type Range, type SugarKind } from '../../src/data/number-bands.ts';
 import { BP_PREGNANCY, FAILED, PERIOD_ANSWERS, PERIOD_ASKS, periodAnswer, PREGNANCY, STOPS, SUGAR_PREGNANCY, TIMINGS } from '../../src/data/women-bands.ts';
 import { flatten } from '../../src/lib/words-check.ts';
 import { dayNumber, dayText, daysOf, keyOf, monthsBack, monthText, placeOf, rangeText, stopDays, todayOf } from '../../src/lib/week-dates.ts';
@@ -27,10 +27,15 @@ describe('blood sugar', () => {
     expect([sugarBand('fasting', 99.9), sugarBand('fasting', 125.5), sugarBand('hba1c', 5.69), sugarBand('hba1c', 6.49)]).toEqual(['inRange', 'borderline', 'inRange', 'borderline']);
   });
   test('a reading in the other unit is not judged', () => { for (const n of [5.5, 7, 11.1, 0, -100, Infinity]) expect(sugarBand('fasting', n), String(n)).toBeNull(); });
+  test('what is said before the test is known is what both blood sugars say, and never about a number that may be a HbA1c', () => {
+    expect([21, 48, 69, 70, 299, 300, 900].map(sugarAnyway)).toEqual(['low', 'low', 'low', null, null, 'veryHigh', 'veryHigh']);
+    for (const n of [3, 6.8, 19, 20, 100, 126, 250, 901, NaN]) expect(sugarAnyway(n), String(n)).toBeNull();
+    for (let n = 1; n <= 1000; n++) { const any = sugarAnyway(n); if (any && (any !== sugarBand('fasting', n) || any !== sugarBand('after', n) || possible('hba1c', n))) expect.fail(`${n}: ${any}`); }
+  });
   test('a HbA1c of a report in the other unit is not judged', () => { for (const n of [42, 48, 53]) expect(sugarBand('hba1c', n)).toBeNull(); });
 });
 
-describe.each([['blood pressure', BP], ['blood pressure in pregnancy', BP_PREGNANCY]] as [string, BpLimits][])('%s', (_, limits) => {
+describe.each([['blood pressure at a clinic', BP], ['blood pressure at home', BP_HOME], ['blood pressure in pregnancy', BP_PREGNANCY]] as [string, BpLimits][])('%s', (_, limits) => {
   const rank = (b: BpBand) => (b === 'low' ? 0 : BP_BANDS.indexOf(b));
   /** the row a doctor reads off the printed table: the worst one either number stands in */
   const table = (u: number, l: number): BpBand => {
@@ -53,6 +58,20 @@ describe.each([['blood pressure', BP], ['blood pressure in pregnancy', BP_PREGNA
   });
 });
 
+test('at home no reading is judged milder than at a clinic, and before the place is known only what both say is said', () => {
+  expect(BP_PLACES).toEqual(['home', 'clinic']);
+  expect([[134, 84], [135, 84], [134, 85]].map(([u, l]) => bpBand(u!, l!, BP_HOME)!.band)).toEqual(['raised', 'high', 'high']);
+  const rank = (b: BpBand) => BP_BANDS.indexOf(b);
+  let differ = 0;
+  for (let u = 50; u <= 280; u++) for (let l = 25; l < Math.min(u, 181); l++) {
+    const home = bpBand(u, l, BP_HOME)!.band, clinic = bpBand(u, l)!.band, any = bpAnyway(u, l)?.band ?? null;
+    if (rank(home) < rank(clinic)) expect.fail(`${u}/${l}: ${home} at home, ${clinic} at a clinic`);
+    if (any !== (home === clinic ? clinic : null)) expect.fail(`${u}/${l}: ${any}`);
+    if (home !== clinic) { differ++; if (home !== 'high' || clinic !== 'raised') expect.fail(`${u}/${l}: ${home}, ${clinic}`); }
+  }
+  expect(differ).toBeGreaterThan(0);
+  expect(bpAnyway(80, 120)).toBeNull();
+});
 test('in pregnancy no reading is judged milder than outside it, but for the low and the slightly raised ones', () => {
   for (let u = 50; u <= 280; u++) for (let l = 25; l < Math.min(u, 181); l++) {
     const [usual, pregnant] = [bpBand(u, l)!.band, bpBand(u, l, BP_PREGNANCY)!.band];
@@ -75,12 +94,14 @@ test('where a reading lies in its row is between its two ends', () => {
 describe('the thyroid rows', () => {
   let site: SiteState;
   beforeAll(async () => { site = await siteAt('/internal-medicine'); });
-  test('give words and no limit of their own: the range is the report’s', () => {
+  test('the usual numbers are printed as "about", once in the code and nowhere in the words; the report’s own range comes first', async () => {
+    expect(TSH).toEqual({ from: 0.4, to: 4 });
     for (const lang of LANGS) {
       const words = flatten(site.bundles.condition![lang]);
       const rows = Object.entries(words).filter(([k]) => /tsh|thyroid/i.test(k) && /row|high|low|range/i.test(k));
       expect(rows.length, lang).toBeGreaterThan(0);
       for (const [k, v] of rows) expect(v, `${lang} ${k}`).not.toMatch(/\d(\.\d)?\s*(mIU|µIU|uIU)/i);
+      expect(words['general.problems.thyroid.chart.range']?.length, `${lang}: the laboratory’s own range`).toBeGreaterThan(10);
     }
   });
 });

@@ -45,7 +45,7 @@ describe('a page that lies open', () => {
     vi.advanceTimersByTime(39_000);
     expect(say('topLine')).toContain('Closed now');
     vi.advanceTimersByTime(1_100);
-    expect(say('topLine')).toBe('Open now · Dr. A till 1:30 pm · Dr. M from 11:00 am');
+    expect(say('topLine')).toBe('Open now · Dr. A till 1:30 pm · Dr. M from 11 am');
     expect(document.documentElement.dataset.clockOpen).toBe('true');
     expect([say('reply'), line('reply').hidden]).toEqual(['', true]);
   });
@@ -54,7 +54,7 @@ describe('a page that lies open', () => {
     page();
     const states = () => ['row:physician', 'when:gynaecologist', 'line:gynaecologist'].map((k) => [line(k).dataset.clockState, line(k).dataset.clockOpen]);
     expect(states()).toEqual([['open', 'true'], ['later', 'false'], ['later', 'false']]);
-    expect([say('row:physician'), say('when:gynaecologist'), say('line:gynaecologist')]).toEqual(['Dr. A · here till 1:30 pm', 'today from 11:00 am', 'Dr. M: today from 11:00 am']);
+    expect([say('row:physician'), say('when:gynaecologist'), say('line:gynaecologist')]).toEqual(['Dr. A · here till 1:30 pm', 'today from 11 am', 'Dr. M: today from 11 am']);
     vi.advanceTimersByTime(1_100);
     expect(states()).toEqual([['open', 'true'], ['open', 'true'], ['open', 'true']]);
     vi.setSystemTime(india('2026-12-22T13:30:00'));
@@ -109,7 +109,7 @@ test.each(['America/New_York', 'Asia/Tokyo', 'Pacific/Kiritimati'])('on a phone 
     vi.useFakeTimers({ now: india('2026-12-22T09:30:00') });
     expect(new Date().getTimezoneOffset()).not.toBe(-330);
     page();
-    expect(say('topLine')).toBe('Open now · Dr. A till 1:30 pm · Dr. M from 11:00 am');
+    expect(say('topLine')).toBe('Open now · Dr. A till 1:30 pm · Dr. M from 11 am');
     expect(say('weekly:physician')).toContain('9:30 am');
   } finally {
     vi.useRealTimers();

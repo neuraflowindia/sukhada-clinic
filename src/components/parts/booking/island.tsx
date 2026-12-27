@@ -4,7 +4,7 @@
    the phone's own back button all leave by the same door: when something would be lost, the panel asks once. */
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useReducer, useRef } from 'preact/hooks';
-import { Flow } from './flow.ts';
+import { Flow, type Wish } from './flow.ts';
 import { Btn, Ico } from './pieces.tsx';
 import { counted, Steps, titleOf } from './screens.tsx';
 import type { BookingData, Role } from './types.ts';
@@ -49,7 +49,7 @@ function Panel({ f, dialog, close }: { f: Flow; dialog: { current: HTMLDialogEle
   );
 }
 
-export interface Panels { warm(role: Role | null): void; open(role: Role | null, opener: HTMLElement | null, other: boolean, checkup: string | null): void }
+export interface Panels { warm(role: Role | null): void; open(role: Role | null, opener: HTMLElement | null, other: boolean, checkup: string | null, wish?: Wish): void }
 
 export function setup(data: BookingData): Panels {
   const dialog: { current: HTMLDialogElement | null } = { current: null };
@@ -81,11 +81,11 @@ export function setup(data: BookingData): Panels {
   render(<Panel f={flow} dialog={dialog} close={close} />, host);
   return {
     warm: (role) => flow.warm(role),
-    open(role, from, other, checkup) {
+    open(role, from, other, checkup, wish) {
       opener = from;
       /* one panel at a time: an open menu gives way to booking */
       document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((x) => { if (x !== dialog.current) x.close(); });
-      flow.start(role, other, checkup);
+      flow.start(role, other, checkup, wish);
       if (!dialog.current || dialog.current.open) return;
       history.pushState({ ...(history.state as object | null), bk: 0 }, '');
       dialog.current.showModal();

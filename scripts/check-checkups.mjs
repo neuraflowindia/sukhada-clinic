@@ -46,7 +46,7 @@ for (const lang of ['en', 'hinglish', 'hi']) {
 }
 const pictures = new Set(readdirSync(join(root, 'src/assets/checkup')).map((f) => f.replace(/\.\w+$/, '')));
 const shadows = read('src/data/checkup-shadows.json').order;
-for (const t of new Set([...file.checkups.flatMap((c) => Object.keys(c.tray)), ...file.testsTray.map((x) => x.thing)])) {
+for (const t of new Set([...file.checkups.flatMap((c) => c.rows.map((r) => r.thing)), ...file.testsTray.map((x) => x.thing)])) {
   ok(`there is a picture of "${t}"`, pictures.has(t));
   ok(`there is a shadow of "${t}"`, shadows.includes(t));
 }
@@ -65,6 +65,7 @@ same('a changed fee', checkups(site('en', {}, { practice: dearer })).map((c) => 
 same('three tests, counted', [counted(site()).all, counted(site()).groups.map((g) => g.n)], [58, [24, 24, 10]]);
 same('an HPV test instead of the Pap test', checkups(site())[2].prepare.find((l) => l.id === 'hpv').text, 'An HPV test instead of the Pap test adds ₹1,300.');
 same('vaccines of more than one dose, added up', vaccines(site()).rows.map((v) => v.extra), [null, null, 'booster ₹150', '3 doses: ₹900', '2 doses: ₹21,000', null, null]);
+same('vaccines due at each age', vaccines(site()).due.map((d) => d.rows.map((r) => r.id).join(' ')), ['flu pneumonia tdap hepatitisB typhoid', 'flu pneumonia tdap hepatitisB shingles typhoid', 'flu tdap']);
 same('rows of each check-up', checkups(site()).map((c) => c.rows.length), [8, 10, 8, 9]);
 same('tests in each band', testBands(site()).map((b) => b.tests.length), [4, 8, 2]);
 same('six o\'clock', ['en', 'hinglish', 'hi'].map((l) => homeFacts(site(l)).find((f) => f.id === 'ask').line.replace(/\u00a0/g, ' ').includes({ en: '6 pm', hinglish: '6 pm', hi: 'शाम 6 बजे' }[l])), [true, true, true]);
@@ -72,13 +73,13 @@ same('six o\'clock', ['en', 'hinglish', 'hi'].map((l) => homeFacts(site(l)).find
 console.log('3. Switches');
 const RULES = {
   packages: (s) => checkups(s).length === 0 && Object.keys(bookingNotes(s)).length === 0 && testsTray(s).length >= 4,
-  vaccines: (s) => checkups(s).every((c) => !c.rows.some((r) => r.id === 'vaccines') && !c.tray.some((t) => t.thing === 'vials') && !JSON.stringify(c).includes('vaccine')) && !testsTray(s).some((t) => t.thing === 'vials'),
+  vaccines: (s) => checkups(s).every((c) => !c.rows.some((r) => r.id === 'vaccines') && !c.rows.some((r) => r.thing === 'vials') && !JSON.stringify(c).includes('vaccine')) && !testsTray(s).includes('vials'),
   fees: (s) => !all(s).includes('₹'),
   ultrasound: (s) => !testBands(s).some((b) => b.tests.some((t) => t.id === 'scan')),
   'booking.note': (s) => Object.keys(bookingNotes(s)).length === 0,
   'booking.forOther': (s) => checkups(s).every((c) => !c.forOther),
-  'show.physician': (s) => checkups(s).every((c) => c.doctor === 'gynaecologist') && !testBands(s).some((b) => b.tests.some((t) => t.id === 'ecg')) && !testsTray(s).some((t) => t.thing === 'ecg'),
-  'show.gynaecologist': (s) => checkups(s).every((c) => c.doctor === 'physician') && !testBands(s).some((b) => b.tests.some((t) => ['pregnancy', 'scan', 'pap', 'hpv'].includes(t.id))) && !testsTray(s).some((t) => t.thing === 'pot'),
+  'show.physician': (s) => checkups(s).every((c) => c.doctor === 'gynaecologist') && !testBands(s).some((b) => b.tests.some((t) => t.id === 'ecg')) && !testsTray(s).includes('ecg'),
+  'show.gynaecologist': (s) => checkups(s).every((c) => c.doctor === 'physician') && !testBands(s).some((b) => b.tests.some((t) => ['pregnancy', 'scan', 'pap', 'hpv'].includes(t.id))) && !testsTray(s).includes('pot'),
 };
 const NEUTRAL = ['homeCollection', 'whatsapp', 'call', 'booking', 'library'];
 const keys = [...Object.keys(RULES), ...NEUTRAL];
@@ -88,15 +89,16 @@ for (const [i, a] of keys.entries()) {
     if (a === 'show.physician' && b === 'show.gynaecologist') continue;
     const s = site('en', { [a]: false, [b]: false });
     for (const k of new Set([a, b])) if (RULES[k]) ok(`${a} and ${b} off: nothing of "${k}" is left`, RULES[k](s));
-    ok(`${a} and ${b} off: every thing on a tray belongs to a row`, checkups(s).every((c) => c.tray.every((t) => c.rows.some((r) => r.things.includes(t.thing)))));
+    ok(`${a} and ${b} off: no thing stands twice on a tray`, checkups(s).every((c) => new Set(c.rows.map((r) => r.thing)).size === c.rows.length));
   }
 }
 const TITLES = [[{}, 'all'], [{ packages: false }, 'noPackages'], [{ vaccines: false }, 'noVaccines'], [{ packages: false, vaccines: false }, 'testsOnly']];
 for (const [off, key] of TITLES) same(`title with ${JSON.stringify(off)}`, titleKey(site('en', off)), `checkups:head.title.${key}`);
 
 console.log('4. The booking\'s note');
-same('English', bookingNotes(site()).diabetes.note, 'Diabetes yearly check-up (₹2,600)');
-same('Hindi', bookingNotes(site('hi'))['older-parent'].note, 'माता-पिता का चेक-अप (₹1,900)');
+same('English', bookingNotes(site()).diabetes.note, 'Diabetes check-up (₹2,600)');
+same('Hindi', bookingNotes(site('hi'))['older-parent'].note, '60 की उम्र के बाद का चेक-अप (₹1,900)');
+same('the age in the name', ['en', 'hinglish', 'hi'].map((l) => checkups(site(l)).at(-1).name), ['Check-up from 60', '60 ki umar ke baad ka check-up', '60 की उम्र के बाद का चेक-अप']);
 ok('no invisible sign in the note', !/\u2060/.test(JSON.stringify(bookingNotes(site()))));
 for (const lang of ['en', 'hinglish', 'hi']) ok(`${lang}: no invisible sign in the tab's title or the search engine's description`, !/\u2060|[{}]/.test(JSON.stringify(Object.values(meta(site(lang))).join(' '))));
 same('fees off', bookingNotes(site('en', { fees: false })).well.note, 'Heart and sugar check-up');

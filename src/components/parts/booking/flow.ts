@@ -4,7 +4,7 @@
    unknown stand in their place when they must.
    Rules kept here:
      - "nothing was booked" is never said before it is certain: a try whose answer was lost is looked up first (`settle`);
-     - what was typed survives everything except Done, and lives in memory only;
+     - what was typed survives everything except leaving, and lives in memory only;
      - the browser's own back button goes one step back: each step forward is one entry in the history;
      - after the booking, Back never returns to the filled form. */
 import { codeLookup, createEngine, phoneCode, visit, wasClosed, type BookingError, type CheckoutForm, type Credential, type Day, type Engine, type PhoneCode, type Policy, type Proof, type Provider, type Receipt, type Service, type Slot, type Times } from '../../../lib/booking/engine.ts';
@@ -17,6 +17,9 @@ import type { BookingData, BookingDoctor, Role } from './types.ts';
 export { codeLookup };
 export type Step = 'doctor' | 'time' | 'details' | 'code' | 'checking' | 'unknown' | 'booked' | 'closed';
 export type Kind = 'clinic' | 'video';
+/** What the pressed link asks for besides the doctor: a video visit, and the day whose bar was pressed in the week's calendar. */
+export interface Wish { video: boolean; day: string | null }
+const NO_WISH: Wish = { video: false, day: null };
 export interface Form {
   who: 'me' | 'other';
   /** the patient */
@@ -51,6 +54,10 @@ export class Flow {
   kind: Kind = 'clinic';
   chip: string | null = null;
   policy: Policy | null = null;
+  /** /book on a laptop: the slip stands beside the steps, in its own place, instead of on top of them (book-page.tsx) */
+  aside = false;
+  /** the free times take longer than a glance: a place that waits for them says something else meanwhile */
+  late = false;
   /** the first answer took long; it failed */
   slow = false;
   failed = false;
@@ -89,6 +96,8 @@ export class Flow {
   private returning: (() => void) | null = null;
   /** the check-up the visitor came for, and what stands in the note because of it: a note nobody touched was not typed */
   private checkup: BookingData['checkups'][string] | null = null;
+  /** the link's wish; it ends with the first kind or day the visitor chooses themselves */
+  private wish: Wish = NO_WISH;
   private given = '';
 
   constructor(readonly data: BookingData, private readonly host: { close(): void; page: boolean }) {
@@ -96,6 +105,8 @@ export class Flow {
   }
 
   subscribe(f: () => void): () => void { this.listeners.add(f); return () => this.listeners.delete(f); }
+  /** The window grew or shrank past the width that has room for the slip beside the steps. */
+  beside(on: boolean): void { if (on === this.aside) return; this.aside = on; this.draw(); }
   private draw(): void { for (const f of this.listeners) f(); }
   w(key: string, vars: Record<string, string | number> = {}): string { return fill(this.data.w[key] ?? '', vars); }
 
@@ -128,15 +139,17 @@ export class Flow {
     const t = this.timesOf();
     return t && t !== 'failed' ? t.days.find((d) => d.date === this.day) : undefined;
   }
-  /** what a doctor's visit is before anything is chosen: at the clinic, or by video while only that can be booked */
-  usual(role: Role): Kind { return !this.can('clinic', role) && this.can('video', role) ? 'video' : 'clinic'; }
+  /** what a doctor's visit is before anything is chosen: at the clinic, or by video when the link asked for it or only that can be booked */
+  usual(role: Role): Kind { return (this.wish.video || !this.can('clinic', role)) && this.can('video', role) ? 'video' : 'clinic'; }
   /** the first free time of a doctor: undefined while not known, null when there is none, 'failed' when it could not be loaded */
-  firstFree(role: Role): string | null | undefined {
+  firstFree(role: Role): Slot | null | undefined | 'failed' {
     const t = this.timesOf(role, this.usual(role));
-    return t && t !== 'failed' ? t.days.find((d) => d.slots.length)?.slots[0]?.starts_at ?? null : t;
+    return t && t !== 'failed' ? t.days.find((d) => d.slots.length)?.slots[0] ?? null : t;
   }
   get adultFrom(): number { return this.policy?.site.ages.adult_from ?? 18; }
   get forOther(): boolean { return this.data.forOther && (this.policy?.site.booking_for_someone_else ?? true); }
+  /** a confirmation can reach the phone as an SMS */
+  get texts(): boolean { return !!this.policy?.site.channels.booking_confirmation.includes('sms'); }
   /** a confirmation is really emailed today */
   get emails(): boolean { return !!this.policy?.site.channels.booking_confirmation.includes('email'); }
   get age(): number | null { return /^\d{1,3}$/.test(this.form.age) ? Number(this.form.age) : null; }
@@ -163,7 +176,7 @@ export class Flow {
     }, () => {});
   }
 
-  start(role: Role | null, other: boolean, checkup: string | null): void {
+  start(role: Role | null, other: boolean, checkup: string | null, wish: Wish = NO_WISH): void {
     const only = this.data.doctors.filter((d) => d.bookable);
     const chosen = this.data.doctors.find((d) => d.role === role && d.bookable)?.role ?? (only.length === 1 && this.data.doctors.length === 1 ? only[0]!.role : null);
     const same = chosen !== null && chosen === this.role && this.dirty;
@@ -172,7 +185,9 @@ export class Flow {
     this.near = [];
     this.have = visit.read() !== null;
     if (this.receipt) this.clear();
-    if (!same) { this.role = chosen; this.kind = 'clinic'; this.slot = null; this.day = null; this.empty = null; this.chip = null; }
+    /* a booking half filled in keeps its own kind and day */
+    this.wish = same ? NO_WISH : wish;
+    if (!same) { this.role = chosen; this.kind = chosen ? this.usual(chosen) : 'clinic'; this.slot = null; this.day = null; this.empty = null; this.chip = null; }
     const f = this.form;
     if (other && this.forOther) this.setWho('other');
     else if (!(f.name || f.age || f.you || f.agree)) this.setWho('me');
@@ -202,6 +217,8 @@ export class Flow {
     const started = (this.startedAt = Date.now());
     this.failed = false;
     this.slow = false;
+    this.late = false;
+    setTimeout(() => { if (this.startedAt === started) { this.late = true; this.draw(); } }, 1500);
     setTimeout(() => { if (this.startedAt === started && !this.policy && !this.failed) { this.slow = true; this.draw(); } }, 4000);
     this.draw();
     try {
@@ -210,7 +227,7 @@ export class Flow {
       this.slow = false;
       if (!p.open) { if (['doctor', 'time', 'details'].includes(this.step)) this.show('closed'); return; }
       if (this.step === 'closed') this.show(this.stack.at(-1) ?? 'time');
-      if (this.role && !this.can(this.kind)) this.kind = this.usual(this.role);
+      if (this.role && (this.wish.video || !this.can(this.kind))) this.kind = this.usual(this.role);
       this.draw();
       await this.loadTimes(fresh);
     } catch {
@@ -222,7 +239,7 @@ export class Flow {
 
   async loadTimes(fresh = false): Promise<void> {
     if (!this.policy?.open) return;
-    const wanted = this.role ? [[this.role, this.kind] as const] : this.data.doctors.filter((d) => this.open(d.role)).map((d) => [d.role, this.usual(d.role)] as const);
+    const wanted = this.role && this.step !== 'doctor' ? [[this.role, this.kind] as const] : this.data.doctors.filter((d) => this.open(d.role)).map((d) => [d.role, this.usual(d.role)] as const);
     await Promise.all(wanted.map(async ([role, kind]) => {
       if (!this.can(kind, role)) return;
       const id = `${role}-${kind}`;
@@ -238,11 +255,15 @@ export class Flow {
     this.draw();
   }
 
-  /** The first day with a free time is open from the start; a chosen day stays while it still has one. */
+  /** The day the link asked for, or else the first with a free time, is open from the start; a chosen day stays while it is shown.
+      A wished day without a free time is said in the same line as a tapped one. */
   private settleDay(): void {
     const t = this.timesOf();
     if (!t || t === 'failed') return;
-    if (!this.day || !t.days.some((d) => d.date === this.day)) this.day = t.days.find((d) => d.slots.length)?.date ?? null;
+    if (this.day && t.days.some((d) => d.date === this.day)) return;
+    const wished = t.days.find((d) => d.date === this.wish.day);
+    if (wished && !wished.slots.length) this.empty = wished.date;
+    this.day = (wished?.slots.length ? wished : t.days.find((d) => d.slots.length))?.date ?? null;
   }
 
   /* ---------- moving ---------- */
@@ -271,18 +292,46 @@ export class Flow {
     if (this.stack.at(-1) === 'time' || this.stack.at(-1) === 'doctor') { this.slot = null; void this.loadTimes(); }
     this.show(this.stack.at(-1)!);
   }
+  /** a page of its own (/book), not the panel over another page */
+  get page(): boolean { return this.host.page; }
   get depth(): number { return this.stack.length - 1; }
 
-  chooseDoctor(role: Role): void {
-    if (role !== this.role) { this.day = null; this.slot = null; this.kind = 'clinic'; this.empty = null; }
+  private take(role: Role): void {
+    if (role !== this.role) { this.day = null; this.slot = null; this.kind = this.usual(role); this.empty = null; }
     this.role = role;
     this.writeNote();
     this.notice = null;
     if (this.policy && !this.can(this.kind)) this.kind = this.usual(role);
     this.settleDay();
+  }
+  /** The doctor's next free time, taken on their own card: straight to the details, the page of times is never opened. */
+  async chooseFirst(role: Role): Promise<void> {
+    const slot = this.firstFree(role);
+    if (this.leaving) return;
+    if (!slot || slot === 'failed') { this.chooseDoctor(role); return; }
+    this.kind = this.usual(role);
+    this.take(role);
+    this.day = dayOf(slot.starts_at);
+    this.slot = slot;
+    void this.engine.context().catch(() => {});
+    await this.forward('details');
+  }
+  /** "Other times", or a doctor chosen for other reasons: their days and times. */
+  chooseDoctor(role: Role): void {
+    this.take(role);
     /* "Change" came here from the times: back to them, not a step further */
     if (this.stack.at(-2) === 'time') { this.back(); return; }
     void this.forward('time');
+    void this.loadTimes();
+  }
+  /** "Change" at the chosen time: back to the times; who came straight from the doctor's card meets them here, in the details' own place. */
+  changeTime(): void {
+    if (this.stack.at(-2) === 'time') { this.back(); return; }
+    this.stack[this.stack.length - 1] = 'time';
+    this.direction = 'back';
+    this.notice = null;
+    this.slot = null;
+    this.show('time');
     void this.loadTimes();
   }
   changeDoctor(): void { void this.forward('doctor'); void this.loadAll(); }
@@ -296,6 +345,7 @@ export class Flow {
   chooseChip(id: string): void { this.chip = this.chip === id ? null : id; this.draw(); }
   chooseKind(kind: Kind): void {
     if (kind === this.kind) return;
+    this.wish = NO_WISH;
     this.kind = kind;
     delete this.errors.email;
     this.day = null; this.empty = null; this.near = []; this.notice = null;
@@ -307,6 +357,7 @@ export class Flow {
     const t = this.timesOf();
     const d = t && t !== 'failed' ? t.days.find((x) => x.date === date) : undefined;
     if (!d) return;
+    this.wish = NO_WISH;
     if (d.slots.length) { this.day = date; this.empty = null; this.near = []; this.notice = null; }
     else this.empty = date;
     this.draw();
@@ -355,8 +406,8 @@ export class Flow {
     const other = f.who === 'other';
     const nameOk = (s: string): boolean => [...s.trim()].length >= 2 && [...s.trim()].length <= 100;
     switch (field) {
-      case 'name': return nameOk(f.name) ? null : 'errors.name';
-      case 'age': return this.age !== null && this.age <= 120 ? null : 'errors.age';
+      case 'name': return nameOk(f.name) ? null : other ? 'errors.patientName' : 'errors.name';
+      case 'age': return this.age !== null && this.age <= 120 ? null : other ? 'errors.patientAge' : 'errors.age';
       case 'you': return !other || nameOk(f.you) ? null : 'errors.name';
       case 'mobile': return isMobile(f.mobile) ? null : 'errors.mobile';
       case 'agree': return !other || f.agree ? null : 'errors.agree';
@@ -487,7 +538,8 @@ export class Flow {
     const lost = this.slot?.starts_at ?? null;
     if (why === 'option') { await this.engine.policy(true).then((p) => { this.policy = p; }, () => {}); if (this.role && !this.can(this.kind)) this.kind = this.usual(this.role); }
     await this.loadTimes(true);
-    const at = Math.max(0, this.stack.lastIndexOf('time'));
+    /* no times behind the details (the doctor's next free time was taken): they take the details' own place */
+    const at = Math.max(0, this.stack.includes('time') ? this.stack.lastIndexOf('time') : this.stack.indexOf('details'));
     await this.unwind(this.stack.length - 1 - at);
     this.stack = [...this.stack.slice(0, at), 'time'];
     this.direction = 'back';
@@ -575,12 +627,10 @@ export class Flow {
       this.show(this.stack[0]!);
     }
   }
-  /** Done: nothing of the visit stays in this browser. */
-  done(): void { visit.forget(); this.clear(); this.host.close(); }
   /** The visit's facts leave the screen; the form is empty again. */
   private clear(): void {
     this.receipt = null; this.sentTo = null; this.fresh = false; this.code = null;
-    this.form = { ...BLANK }; this.checkup = null; this.given = ''; this.errors = {}; this.slot = null; this.day = null; this.notice = null; this.near = [];
+    this.form = { ...BLANK }; this.checkup = null; this.wish = NO_WISH; this.given = ''; this.errors = {}; this.slot = null; this.day = null; this.notice = null; this.near = [];
   }
   /** Back from the slip: a new booking may start; the slip stays one tap away. */
   private restart(): void {

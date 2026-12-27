@@ -29,8 +29,8 @@ test('a doctor who is switched off is named on no page', async () => {
 describe('when that doctor is next here', () => {
   /* Dr. Meera: Mon to Sat 11 to 2, and Mon, Wed, Fri 5:30 to 8. 22 December 2026 is a Tuesday. */
   test.each([
-    ['2026-12-22T09:00', /from 11:00 am/, 'before she comes'],
-    ['2026-12-22T15:00', /^Dr\. Meera: tomorrow from 11:00 am/, 'after her last sitting'],
+    ['2026-12-22T09:00', /from 11 am/, 'before she comes'],
+    ['2026-12-22T15:00', /^Dr\. Meera: tomorrow from 11 am/, 'after her last sitting'],
     ['2026-12-23T15:00', /5:30 pm/, 'between her two sittings on a Wednesday'],
     ['2026-12-26T15:00', /Monday/, 'on Saturday afternoon: not on Sunday'],
   ])('%s', async (now, says) => {

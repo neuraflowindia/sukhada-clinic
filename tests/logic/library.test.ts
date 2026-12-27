@@ -1,7 +1,9 @@
 /* The health library: which articles stand, how one is put together (and what stops it), its facts and the fasts to come. */
 import { beforeAll, describe, expect, test } from 'vitest';
-import { articleBySlug, articlePath, articlesFor, articlesOf, curveOf, headingsOf, linesOf, minutes, nextFast, partsOf, publishedAt, wordsOf, writtenOn, type Article } from '../../src/lib/articles.ts';
+import { articleBySlug, articlePath, articlesFor, articlesOf, asksOf, curveOf, headingsOf, linesOf, minutes, nextFast, partsOf, publishedAt, sourcesOf, wordsOf, writtenOn, type Article } from '../../src/lib/articles.ts';
 import type { SiteState } from '../../src/lib/site-state.ts';
+import { BLOOD_RANGE } from '../../src/components/library/figure-data-blood-scale.ts';
+import { TRAYS, sayingsOf } from '../../src/components/library/figure-data-sayings.ts';
 import { inLang, LANGS, off, read, siteAt, siteWith } from './helpers.ts';
 
 let site: SiteState;
@@ -81,13 +83,67 @@ describe('an article is put together', () => {
     const parts = partsOf(one(['p1', { note: 'n1' }, 'p2', { note: 'n2' }, 'figure'], { p1: long, n1: short, p2: long, n2: short }), 'a');
     expect(parts.map((p) => (p.kind === 'run' ? p.note?.split('.').pop() : p.kind))).toEqual(['n1', 'n2', 'figure']);
   });
+  test('a scale stands where the layout puts it, once, and does not make the reading longer', () => {
+    const at = (blocks: unknown[]) => partsOf(one([...blocks, 'figure'], { p1: long, hb: { yours: 'Your number' } as unknown as string }), 'a')[0]!;
+    expect(at(['p1', { scale: 'hb' }])).toMatchObject({ kind: 'run', before: [{ kind: 'title' }, { kind: 'text' }, { kind: 'scale', key: 'articles/a:sections.x.hb' }] });
+    expect(() => at([{ scale: 'hb' }, 'p1', { scale: 'hb' }])).toThrow('"hb" has no words or is used twice');
+    expect(() => at(['p1', { scale: 'none' }])).toThrow('"none" has no words or is used twice');
+  });
   test('a figure at the head of a section carries its title', () => expect(partsOf(one(['figure', 'p1'], { p1: short }), 'a')[0]).toEqual({ kind: 'figure', section: 'x', titled: true }));
+});
+
+describe('the questions on the library\u2019s page', () => {
+  /** the places an article has: its headings, its scale, and the sayings, each by its name */
+  const places = (s: SiteState, a: Article): string[] => [
+    ...headingsOf(s, a.slug).map((h) => h.id), ...(partsOf(s, a.slug).some((p) => p.kind === 'run' && [...p.before, ...p.beside, ...p.after].some((x) => x.kind === 'scale')) ? ['number'] : []),
+    ...(a.figure === 'sayings' ? TRAYS.flatMap((t) => sayingsOf((s.bundles[wordsOf(a.slug)]!.en as { figure: Record<string, unknown> }).figure, t.verdict)).map((id) => `say-${id}`) : []),
+  ];
+  test.each(LANGS)('%s: four or five of them, each to a place its article has', async (lang) => {
+    const s = await siteAt(inLang('/', lang)), asks = asksOf(s);
+    expect(asks.length).toBeGreaterThanOrEqual(4);
+    expect(asks.length).toBeLessThanOrEqual(5);
+    expect(new Set(asks.map((x) => x.text)).size).toBe(asks.length);
+    for (const { text, href } of asks) { expect(text).not.toMatch(/[*{}]/); expect(href).toMatch(new RegExp(`^${lang === 'en' ? '' : `/${lang}`}/health-library/[a-z-]+(\\?number=\\d+)?#[a-z-]+$`)); }
+    for (const a of articlesOf(s)) for (const x of a.asks ?? []) expect(places(s, a), `${a.slug}: ${x.to}`).toContain(x.to);
+  });
+  test('a number lies on its scale, and in the row its words speak of', () => {
+    const [ask] = articleBySlug(site, 'iron-and-tiredness')!.asks!;
+    expect(ask!.number).toBeGreaterThanOrEqual(BLOOD_RANGE.min);
+    expect(ask!.number).toBeLessThanOrEqual(BLOOD_RANGE.max);
+    expect(site.t(`library:list.asks.${ask!.ask}`)).toContain(String(ask!.number));
+  });
+  test('what is switched off is not asked', async () => {
+    const his = await siteWith(off('show.gynaecologist')), closed = await siteWith(off('library'));
+    expect(asksOf(his).map((x) => x.href).join()).not.toMatch(/iron|pregnancy/);
+    expect(asksOf(his)).toHaveLength(2);
+    expect(asksOf(closed)).toEqual([]);
+  });
 });
 
 describe('the facts of an article', () => {
   test('its small lists, and a list nobody wrote', () => {
     expect(linesOf(site, 'platelets-in-dengue', 'now').length).toBeGreaterThan(1);
     expect(() => linesOf(site, 'nothing', 'come')).toThrow('no words in `come`');
+  });
+  test.each(LANGS)('%s: every article names what it rests on, each with its year where it has one', async (lang) => {
+    const s = await siteAt(inLang('/', lang));
+    for (const { slug } of articlesOf(s)) {
+      const list = sourcesOf(s, articleBySlug(s, slug)!);
+      expect(list.length, slug).toBeGreaterThan(0);
+      for (const { name, by, url } of list) {
+        expect(name.length, `${slug}: a full name, two lines on a phone`).toBeGreaterThan(14);
+        expect(name.length, name).toBeLessThanOrEqual(100);
+        expect(by.trim(), name).not.toBe('');
+        expect(`${name} ${by}`).not.toMatch(/https?:|[*{}]/);
+        expect(new URL(url).protocol, name).toBe('https:');
+      }
+      expect(new Set(list.map((x) => x.url)).size, slug).toBe(list.length);
+    }
+  });
+  test('a name without an address, or an address without a name, stops the build', () => {
+    const a = articleBySlug(site, 'iron-and-tiredness')!;
+    expect(() => sourcesOf(site, { ...a, sources: a.sources.slice(1) })).toThrow('Article "iron-and-tiredness": more names than addresses');
+    expect(() => sourcesOf(site, { ...a, sources: [...a.sources, 'https://a.example/'] })).toThrow('sources.s5.name');
   });
   test('the dengue chart has one number a day in each line', () => {
     const lengths = Object.values(curveOf(site, 'platelets-in-dengue')).map((c) => c.length);
@@ -125,10 +181,13 @@ describe('the next fast', () => {
     expect(f.line).toContain('8 February 2027');
     expect(f.line).toContain('28 December');
   });
-  test('the last day to come is still in time; the day after it is "come now"', () => {
+  test('the last day to come is still in time; from the day after it, no missed date stands, but why it is this week', () => {
     expect(on('2026-12-28T23:59:00')!.line).toContain('28 December');
-    expect(on('2026-12-29T00:00:00')!.line).not.toContain('December');
+    for (const day of ['2026-12-29T00:00:00', '2027-02-07T23:59:00']) expect(on(day)!.line).toBe('Next: Ramzan, around 8 February 2027. Less than six weeks left: come this week.');
+    expect(on('2026-12-29T00:00:00', 'hinglish')!.line).toMatch(/6 hafte se kam bache hain: isi hafte aa jaayein\.$/);
+    expect(on('2026-12-29T00:00:00', 'hi')!.line).toMatch(/6 हफ़्ते से कम बचे हैं: इसी हफ़्ते आ जाएँ।$/);
   });
+  test('while the fast is on, nobody is told how many weeks are left', () => expect(on('2027-02-08T00:00:00')!.line).toBe('Ramzan is on now. Come this week.'));
   test('while it is on, no first day is promised; after its last day the next one stands, on India’s midnight', () => {
     expect(on('2027-02-08T00:00:00')!.line).not.toMatch(/2027/);
     expect(on('2027-03-09T23:59:00')!.fast).toBe('ramzan');

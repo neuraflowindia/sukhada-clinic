@@ -33,9 +33,12 @@ const PLAN: Partial<Record<DoorId, Array<{ id: ChapterId; sections: Array<[key: 
   women: [
     { id: 'month', sections: [['periods', 'periodCheck', 'month-page'], ['pcos', 'notes', 'ovary'], ['discharge', 'rows', 'swab-tube']] },
     { id: 'nine', sections: [['tryingForBaby', 'notes', 'two-cups'], ['pregnancy', 'weekFinder', 'pregnancy-wheel'], ['pregnancyNumbers', 'bpChart', 'bp-monitor']] },
-    { id: 'years', sections: [['familyPlanning', 'rows', 'contraception'], ['screening', 'rows', 'uterus-bisque'], ['menopause', 'notes', 'hand-fan']] },
+    { id: 'years', sections: [['familyPlanning', 'rows', 'contraception'], ['screening', 'rows', 'womb-pink'], ['menopause', 'notes', 'hand-fan']] },
   ],
 };
+
+/** The address of a problem's own tool, where the instruments on the tray in the first screen lead ("What does my number mean?"). */
+export const TOOL_ID: Partial<Record<string, string>> = { sugar: 'sugar-number', heart: 'bp-number', thyroid: 'tsh-number', periods: 'period-check', pregnancy: 'my-weeks', pregnancyNumbers: 'bp-in-pregnancy' };
 
 /** The doctor whose page it is. */
 export const roleOfDoor = (door: DoorId): Role => (Object.keys(DOOR_OF_ROLE) as Role[]).find((r) => DOOR_OF_ROLE[r] === door)!;
@@ -62,4 +65,22 @@ export function chaptersOf(site: SiteState, door: DoorId): Chapter[] {
 export function quietOf(site: SiteState, door: DoorId): { id: string; name: string } | null {
   const page = door === 'women' && site.care.pages.find((x) => x.id === 'pregnancy-loss');
   return page && careVisible(site, page) ? { id: page.id, name: site.rich(`condition:${door}.loss.title`).map((x) => x.text).join('') } : null;
+}
+
+/** the check-up made for a problem, where it has one (its id on the check-ups page) */
+const CHECKUP_OF: Record<string, string> = { sugar: 'diabetes', olderParent: 'older-parent' };
+
+/** What happens at the visit for a problem, two lines at most, and its links: `more`, the care explained step by step (Pregnancy: the six
+    stops, week by week), and one quiet one: after a loss (Pregnancy), or the check-up made for it. Phones show the lines and the quiet
+    link inside the problem's row, where the care itself stands right above; laptops all of it, once for each chapter (ChapterClose). */
+export interface VisitLink { href: string; text: string }
+export function visitOf(site: SiteState, section: Section): { lines: string[]; more: VisitLink | null; quiet: VisitLink | null } {
+  const door = DOOR_OF_ROLE[section.role], own = `condition:${door}.problems.${section.key}`;
+  const loss = section.tool === 'weekFinder' ? quietOf(site, door) : null;
+  return {
+    lines: ['v1', 'v2'].map((v) => `${own}.visit.${v}`).filter((k) => site.has(k)).map((k) => site.t(k)),
+    more: site.has(`${own}.stops`) ? { href: `#${TOOL_ID[section.key]}`, text: site.t(`${own}.stops`) } : null,
+    quiet: loss ? { href: `#${loss.id}`, text: loss.name }
+      : site.has(`${own}.checkup`) && site.switches.checkUpsPage && site.switches.packages ? { href: `${site.routes.path('checkUps', site.lang)}#${CHECKUP_OF[section.key] ?? 'women'}`, text: site.t(`${own}.checkup`) } : null,
+  };
 }

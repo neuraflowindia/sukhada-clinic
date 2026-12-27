@@ -17,7 +17,7 @@
      doctor       the doctor whose page this is ('physician' | 'gynaecologist'): the top line and the phone's bar say when that
                   doctor is here ("Dr. Meera: tomorrow from 11:00 am"), not when the clinic opens. Without it the address
                   decides (page-doctor.ts: the doctor's page, their page of problems, an article they wrote); null for no doctor
-     urgent       a page for someone in danger: the header has no clinic number and "Book a visit" is the quiet button, and
+     urgent       a page for someone in danger: the header has no clinic number and "Call 112" in place of "Book a visit", and
                   the top line has no emergency line (the page says it itself). Without it: true on /emergency, else false
      bar          true (default): the phone's action bar; false on /book, where its Book button would lead to the page itself
    Slots: default (the page), "head" (extra tags inside <head>). */

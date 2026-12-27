@@ -35,7 +35,7 @@ const scans = !s['show.gynaecologist'] ? null : s.ultrasound ? site.t('footer.sc
     <h2 class="t-h1 tl-title" id="tl-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
     <div class="tl-paper">
       {bands.map((b) => (
-        <div class="tl-band">
+        <div class={`tl-band tl-band--${b.id}`}>
           <div class="tl-when">
             <h3>{b.title}</h3>
             <span class={`tl-thing tl-thing--${b.id}`} aria-hidden="true">
@@ -116,5 +116,11 @@ const scans = !s['show.gynaecologist'] ? null : s.ultrasound ? site.t('footer.sc
     .tl-tests ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 48px; }
     .tl-tests li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
-  @media (min-width: 1500px) { .tl-tests ul { column-gap: 72px; } .tl-thing { width: 150px; } .tl-thing--day { width: 128px; } .tl-thing--days { width: 96px; } }
+  /* two tests only: the thing lies beside the words, and the band is as low as they are */
+  @media (min-width: 721px) {
+    .tl-band--days { padding-block: 20px 22px; align-items: center; }
+    .tl-band--days .tl-when { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 0; gap: 10px; }
+    .tl-thing.tl-thing--days { width: 46px; margin-right: 0; }
+  }
+  @media (min-width: 1500px) { .tl-tests ul { column-gap: 72px; } .tl-thing { width: 150px; } .tl-thing--day { width: 128px; }}
 </style>

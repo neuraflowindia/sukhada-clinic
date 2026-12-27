@@ -1,4 +1,4 @@
 {
-  "call-physician": [230, 460],
-  "call-gynaecologist": [230, 460]
+  "call-physician-hands": [210, 420, 640, 840],
+  "call-gynaecologist-hands": [210, 420, 640, 840]
 }

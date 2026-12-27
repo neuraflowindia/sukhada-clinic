@@ -1,9 +1,9 @@
 ---
-/* T6 In an emergency (/emergency; chunk 16 plan): one job, act now. The two numbers first, as enamel plates; then "what you see",
-   one press from its own card with "what to do until help comes"; then whoever did not find their sign or cannot tell; and
-   what to have ready before it happens. A light page: four pictures that show a position, each fetched only as its card comes
-   near, no booking panel, no moving light, and nothing that waits for a script or a picture.
-   Words: content/pages/emergency; structure: components/emergency/signs.ts; on paper: PrintSheet and emergency.css. */
+/* T6 In an emergency (/emergency; chunk 16 plan): one job, act now. The two numbers first, as enamel plates, and beside them "what you
+   see" in three groups, one press from its own card with "what to do until help comes"; then whoever did not find their sign or
+   cannot tell; and what to have ready before it happens. A light page: each card's picture shows the act and is fetched only as the
+   card comes near, no booking panel, no moving light, and nothing that waits for a script or a picture.
+   Words: content/pages/emergency; structure: components/emergency/signs.ts; on paper: PrintSheet alone (emergency.css, print). */
 import SiteFrame from '../components/parts/SiteFrame.astro';
 import ClockData from './ClockData.astro';
 import Seam from '../components/parts/Seam.astro';
@@ -12,10 +12,11 @@ import SignIndex from '../components/emergency/SignIndex.astro';
 import SignChart from '../components/emergency/SignChart.astro';
 import Elsewhere from '../components/emergency/Elsewhere.astro';
 import CalmDay from '../components/emergency/CalmDay.astro';
-import PrintSheet from '../components/emergency/PrintSheet.astro';
+import Button from '../components/ui/Button.astro';
 import EmergencyBar from '../components/emergency/EmergencyBar.astro';
 import { BANDS } from '../components/emergency/signs.ts';
 import { seoHead } from '../lib/seo.ts';
+import { shareHref } from '../lib/switches.ts';
 import type { SiteState } from '../lib/site-state.ts';
 import '../components/emergency/emergency.css';
 
@@ -26,16 +27,21 @@ const { site } = Astro.props;
 const title = site.t('emergency:meta.title');
 const description = site.t('emergency:meta.description');
 const far = site.t('emergency:head.far');   // its 112 is no link: from another city it reaches the wrong control room
-const SHAPES = ['sweep', 'dip', 'sweep-left'] as const;   // low joins (emergency.css): the bands only change the ground
+const near = shareHref(site.t('emergency:head.nearMessage', { url: `${site.settings.siteUrl.replace(/\/$/, '')}${site.routes.path('emergency', site.lang)}` }));
+const SHAPES = ['sweep', 'dip', 'sweep-left'] as const;   // low joins (emergency.css)
 ---
 <SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'emergency' })} booking={false} bar={false}>
   {site.lang === 'hi' && <link slot="head" rel="preload" href="/fonts/source-serif-4-plate.woff2" as="font" type="font/woff2" crossorigin />}
   <section class="va-section band--porcelain em-first" aria-labelledby="em-title">
-    <Calls site={site} />
-    <SignIndex site={site} />
-    <p class="em-in em-note em-far"><b>{far.slice(0, far.indexOf('?') + 1)}</b>{far.slice(far.indexOf('?') + 1)}</p>
+    <div class="em-in em-top">
+      <Calls site={site} />
+      <SignIndex site={site} />
+    </div>
+    <div class="em-in em-far">
+      <p><b>{far.slice(0, far.indexOf('?') + 1)}</b>{far.slice(far.indexOf('?') + 1)}</p>
+      <Button href={near} kind="quiet" icon="whatsapp" label={site.t('emergency:head.near')} target="_blank" rel="noopener" />
+    </div>
   </section>
-  <PrintSheet site={site} />
   <div class="em-charts">
     {BANDS.map((b, i) => (
       <>
@@ -43,7 +49,7 @@ const SHAPES = ['sweep', 'dip', 'sweep-left'] as const;   // low joins (emergenc
         <SignChart site={site} band={b} />
       </>
     ))}
-    <Seam to="porcelain" shape="slide" />
+    <Seam to="porcelain" shape="sweep" />
   </div>
   <Elsewhere site={site} />
   <Seam to="blush" shape="arc" lift />

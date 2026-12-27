@@ -2,7 +2,7 @@
    log, or anything the browser keeps; and what is kept goes when it should. */
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { lostAfter, refuse } from './clinic.ts';
-import { asked, at, atDetails, bookPage, clinic, clockInHand, fetched, field, fillIn, hurry, left, link, myBookingPage, reads, robot, tap, userEvent } from './helpers.ts';
+import { asked, at, atDetails, bookPage, clinic, clockInHand, fetched, field, fillIn, hurry, left, link, myBookingPage, note, reads, robot, tap, userEvent } from './helpers.ts';
 
 const SECRETS = ['Ramesh', 'Verma', '9839010047', '98390', 'ramesh@example.com', 'headaches'];
 const clean = (text: string): void => { const t = decodeURIComponent(text.replace(/%(?![0-9A-Fa-f]{2})/g, '%25')); for (const s of SECRETS) expect(t).not.toContain(s); };
@@ -34,7 +34,7 @@ async function everything(): Promise<void> {
   await atDetails();
   await fillIn();
   await userEvent.fill(field(/^Email/), 'ramesh@example.com');
-  await userEvent.fill(field(/^Anything Dr. Arjun should know/), 'Bad headaches');
+  await note('Bad headaches');
 }
 
 test('a booked visit: this tab keeps a key and a time of day, nothing else', async () => {
@@ -50,7 +50,7 @@ test('what the patient sends on or puts into the calendar names the clinic and t
   await everything();
   await tap('Confirm my visit');
   await reads('Your visit is booked');
-  for (const name of ['Send on WhatsApp', 'Add to calendar', 'Directions']) clean((link(name).element() as HTMLAnchorElement).href);
+  for (const name of ['Send to me or family on WhatsApp', 'Add to calendar', 'Directions']) clean((link(name).element() as HTMLAnchorElement).href);
   /* a calendar is seen by others: no doctor and no reason in it either */
   expect(decodeURIComponent((link('Add to calendar').element() as HTMLAnchorElement).href)).not.toMatch(/Arjun|physician|diabet/i);
 });
@@ -102,7 +102,7 @@ test('My booking: the number and the code go in the body; nothing is kept, not e
   clinic.book({ starts: at('2026-12-23', '10:10'), phone: '+919839010047' });
   await myBookingPage();
   await userEvent.fill(field(/^The mobile number you booked with/), '98390 10047');
-  await tap('Email me a code');
+  await tap('Send a code to my email');
   await userEvent.fill(field(/^6-digit code/), '482913');
   await reads('Your next visit');
   expect(sessionStorage).toHaveLength(0);

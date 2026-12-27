@@ -1,11 +1,11 @@
 # Hinglish. Same keys as en.yaml, which holds the layout, the notes on the figure and the pointer to the sources.
 # The baby's sex is never named, hinted at or linked with any food (PCPNDT Act; website plan §2).
 meta:
-  title: "Pregnancy mein khaana: aam salaah, kitni sahi · {gynaecologist.full}"
+  title: "Pregnancy mein khaana: kya sach hai, kya nahi · {gynaecologist.full}"
   description: "Papita, chai, ghee, kesar doodh, vrat aur roza: pregnancy mein kya sahi hai, kya nahi, aur kaunsi goliyan zaroori hain. {gynaecologist.full}, {clinic}, {city}."
 
-title: "*Pregnancy* mein khaana: aam salaah, kitni sahi"
-card: "Kya sach hai, kya nahi"
+title: "*Pregnancy* mein khaana: kya sach hai, kya nahi"
+card: "Papita, chai, ghee, kesar"
 
 short:
   s1: "Ghar ka taaza, garam khaana aapke liye sahi hai. Bahut kam badalna padta hai."
@@ -74,3 +74,8 @@ now:
   n2: "Din bhar paani bhi na tike, ya aath ghante se peshaab na hua ho."
   n3: "Aankhein peeli hon, ya bukhaar ke saath ulti ya dast hon."
   n4: "Din ho ya raat, aise hospital jaayein jahan delivery hoti ho, chahe hum band hon. {emergency} ya {ambulance} par call karein; {pregnancyTransport} par pregnant mahilaon ke liye free ambulance milti hai."
+
+sources:
+  s1: { name: "Dietary Guidelines for Indians", by: "ICMR, National Institute of Nutrition, 2024" }
+  s2: { name: "Anemia Mukt Bharat Abhiyaan: Operational Guidelines", by: "Health Ministry, 2026" }
+  s3: { name: "Foods to avoid in pregnancy", by: "NHS, Britain" }

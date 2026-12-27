@@ -1,9 +1,10 @@
 ---
-/* SignIndex — "Called? Find what you see": every sign by its plain name on one sheet, and on a row of its own the one that is not
-   an injury or an illness. A press goes straight to that card; the bar's "All signs" comes back here (EmergencyBar).
+/* SignIndex — "Called? Find what you see": every sign by its plain name and its small picture, in three groups that carry the colours of
+   the grounds the cards stand on. Two more ways close the last two groups: someone who thinks of ending their life, and "something
+   else". A press goes straight to that card; the bar's "All signs" comes back here (EmergencyBar).
    Links and anchors only, so it works without scripts, and the phone's back gesture returns to the names. */
-import Icon from '../ui/Icon.astro';
-import { DESPAIR_ID, FIND_ID, OTHER_ID, SIGNS } from './signs.ts';
+import Stamp from './Stamp.astro';
+import { BANDS, DESPAIR_ID, FIND_ID, OTHER_ID, type Band } from './signs.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 interface Props {
@@ -12,12 +13,26 @@ interface Props {
 const { site } = Astro.props;
 const t = (k: string) => site.t(`emergency:${k}`);
 const title = site.rich('emergency:find.title');
-const names = [...SIGNS.map((s) => ({ id: s.id, name: t(`signs.${s.key}.name`) })), { id: OTHER_ID, name: t('other.name') }];
+type Name = { id: string; name: string; small?: string; heavy?: true };
+const LAST: Partial<Record<Band['ground'], Name>> = {
+  sky: { id: DESPAIR_ID, name: t('despair.name'), small: 'telephone', heavy: true },
+  sage: { id: OTHER_ID, name: t('other.name') },
+};
+const groups = BANDS.map((b) => ({
+  ground: b.ground,
+  names: [...b.signs.map((s): Name => ({ id: s.id, name: t(`signs.${s.key}.name`), small: s.small })), ...(LAST[b.ground] ? [LAST[b.ground]!] : [])],
+}));
 ---
-<div class="em-in em-find" id={FIND_ID}>
+<div class="em-find" id={FIND_ID}>
   <h2 class="t-h2" id="em-find">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
   <nav class="em-index" aria-labelledby="em-find">
-    <ul class="em-names">{names.map((n) => <li><a href={`#${n.id}`}><span>{n.name}</span><Icon name="chevron-right" size="sm" /></a></li>)}</ul>
-    <a class="em-heavy" href={`#${DESPAIR_ID}`}><span>{t('despair.name')}</span><Icon name="chevron-right" size="sm" /></a>
+    {groups.map((g, i) => (
+      <div class={`em-group em-group--${g.ground}`}>
+        <h3 class="em-group-t" id={`em-find-${g.ground}`}>{t(`groups.${g.ground}`)}</h3>
+        <ul class="em-names" aria-labelledby={`em-find-${g.ground}`}>
+          {g.names.map((n) => <li><a class:list={[n.heavy && 'em-heavy']} href={`#${n.id}`}><Stamp name={n.small} first={i === 0} /><span>{n.name}</span></a></li>)}
+        </ul>
+      </div>
+    ))}
   </nav>
 </div>

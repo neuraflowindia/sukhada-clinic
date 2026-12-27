@@ -57,6 +57,11 @@ export function setupContents(nav: HTMLElement): void {
   document.addEventListener('condition:row', say);
   phone.addEventListener('change', say);
 
+  /* phones: the slim bar comes when the first heading has gone by; before that the rows are the list. The strip watched reaches far
+     below the screen, so a jump from deep in the page back to the top is noticed too */
+  const head = document.querySelector('.cn-title');
+  if (head) new IntersectionObserver((list) => nav.toggleAttribute('data-rest', list[list.length - 1]!.isIntersecting), { rootMargin: '0px 0px 100000px 0px' }).observe(head);
+
   /* ---------- the slim bar's list ---------- */
   const open = (yes: boolean, back = false): void => {
     nav.toggleAttribute('data-open', yes);
@@ -71,7 +76,8 @@ export function setupContents(nav: HTMLElement): void {
 
   /* ---------- timeline L: arriving at a problem ---------- */
   const land = (): void => {
-    const part = parts.find((p) => p.id === decodeURIComponent(location.hash.slice(1)));
+    const to = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const part = parts.find((p) => p === to) ?? to?.closest<HTMLElement>('.cnp-more > [id]');   // a problem, or a tool inside one
     if (!part || env.reduce) return;
     part.classList.remove('is-here');
     void part.offsetWidth;

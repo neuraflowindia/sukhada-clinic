@@ -1,0 +1,107 @@
+---
+/* DoctorScene — the still life across the top of a doctor's card on Home (second round, first-look objection 3): three
+   things from that doctor's desk, standing in one window light on the card's own paper, so the card says "what this
+   doctor looks after" and never "a photograph is missing here".
+     Dr. Arjun   the stethoscope, the BP machine with its dial and cuff, the sugar meter (the same three as on his desk, Our doctors)
+     Dr. Meera   the baby's heartbeat listener, the pregnancy wheel, the month page
+   One light for both cards: the window at the upper left, each thing dark where it touches the paper and a soft fall to the
+   right. One scale: a thing's height is a fraction of the scene's (--h), its foot a little lower the nearer it stands (--b).
+   The wall behind is a wash of the doctor's quiet colour that runs out into the card, so there is no box and no edge.
+
+   The photograph: when src/assets/portraits/<role>.jpg exists (practice/photos.ts), it stands in an arch at the scene's
+   left, the scene grows to its height, and the two smaller things stand beside it (the tall one makes room).
+
+   Movement (Doctors.astro plays it with the card): the things are set down one after the other, 90 ms apart, each shadow a
+   moment later; at rest the window's light passes slowly over the wall (one layer, transform only, while on screen). */
+import type { Role } from '../../lib/types.ts';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import { photograph } from '../practice/photos.ts';
+
+interface Props {
+  role: Role;
+  href: string;
+}
+const { role, href } = Astro.props;
+/* x: where it stands across the card (% of its width) · h: its height · b: its foot above the scene's edge (both fractions
+   of the scene's height) · turn: how far it leans · by: where it stands beside the photograph (the
+   tall one has none: it gives its place to it) */
+interface Thing { key: string; x: number; h: number; b: number; turn?: number; by?: number }
+const THINGS: Record<Role, Thing[]> = {
+  physician: [
+    { key: 'bp-gauge', x: 51, h: 0.82, b: 0.09 },
+    { key: 'glucometer', x: 78.5, by: 85, h: 0.6, b: 0.04 },
+    { key: 'stethoscope-gold', x: 23, by: 61, h: 0.58, b: 0.02 },
+  ],
+  gynaecologist: [
+    { key: 'pregnancy-wheel', x: 48, h: 0.8, b: 0.09 },
+    { key: 'month-page', x: 74.5, by: 83, h: 0.6, b: 0.05 },
+    { key: 'heartbeat-listener', x: 24, by: 60, h: 0.7, b: 0.03 },
+  ],
+};
+const photo = photograph('portraits', role);
+const things = THINGS[role].filter((t) => !photo || t.by).map((t) => ({ ...t, x: photo ? t.by! : t.x, pic: pictureSet('plates', t.key) }));
+/* the widest any of them is drawn: the stethoscope, 0.6 of a 216 px scene tall and half as wide again */
+const SIZES = '(max-width: 720px) 130px, 200px';
+---
+<a class={`dc-scene dc-scene--${role}`} href={href} tabindex="-1" aria-hidden="true" data-dc-scene data-photo={photo ? '' : undefined}>
+  <span class="dc-scene-wall"><span class="dc-scene-light"></span></span>
+  {photo && (
+    <picture class="dc-photo">
+      <source type="image/avif" srcset={srcset(photo, 'avif')} sizes="(max-width: 720px) 144px, 220px" />
+      <img src={fallbackSrc(photo)} srcset={srcset(photo, 'webp')} sizes="(max-width: 720px) 144px, 220px" width={photo.w} height={photo.h} alt="" loading="lazy" decoding="async" />
+    </picture>
+  )}
+  {things.map((t, i) => (
+    <span class="dc-thing" data-thing={t.key} style={`--x:${t.x}%;--h:${t.h};--b:${t.b};--ar:${(t.pic.w / t.pic.h).toFixed(4)};--turn:${t.turn ?? 0}deg;--i:${i};z-index:${i + 1}`}>
+      <i class="dc-touch"></i>
+      <picture>
+        <source type="image/avif" srcset={srcset(t.pic, 'avif')} sizes={SIZES} />
+        <img src={fallbackSrc(t.pic)} srcset={srcset(t.pic, 'webp')} sizes={SIZES} width={t.pic.w} height={t.pic.h} alt="" loading="lazy" decoding="async" />
+      </picture>
+    </span>
+  ))}
+</a>
+
+<style is:global>
+  /* the scene bleeds to the card's edges (--dc-pad: the card's own padding) and takes the card's two top corners */
+  .dc-scene { --dc-wash: #D6E1F4; --dc-light: rgb(255 255 255 / 0.9); --dc-ink: 30 43 82; --dc-ink-a: 0.34;
+    grid-row: 1; position: relative; isolation: isolate; display: block; height: var(--dc-sh); margin: calc(-1 * var(--dc-pad)) calc(-1 * var(--dc-pad)) 0;
+    border-top-left-radius: inherit; border-top-right-radius: inherit; overflow: hidden; text-decoration: none; }
+  @supports (corner-shape: squircle) { .dc-scene { corner-shape: squircle; } }
+  .dc-scene--gynaecologist { --dc-wash: #F2D8DF; --dc-ink: 74 34 50; }
+  [data-theme="night"] .dc-scene { --dc-wash: #3A4A78; --dc-light: rgb(206 220 252 / 0.24); --dc-ink: 0 0 0; --dc-ink-a: 0.6; }
+  [data-theme="night"] .dc-scene--gynaecologist { --dc-wash: #54405F; --dc-light: rgb(250 214 226 / 0.20); }
+  .dc-scene[data-photo] { height: calc(var(--dc-sh) * 1.45); }
+
+  /* the wall: the doctor's colour under the window's light, running out into the paper the things stand on */
+  .dc-scene-wall { position: absolute; inset: 0; z-index: 0; overflow: hidden;
+    background: linear-gradient(180deg, var(--dc-wash), color-mix(in srgb, var(--dc-wash) 62%, transparent) 52%, transparent 92%); }
+  .dc-scene-light { position: absolute; left: -14%; top: -58%; width: 74%; aspect-ratio: 1.5; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--dc-light), color-mix(in srgb, var(--dc-light) 46%, transparent) 46%, transparent); }
+
+  /* one thing: its height sets its width; it stands on its own foot */
+  .dc-thing { --tall: calc(var(--dc-sh) * var(--h)); position: absolute; left: var(--x); bottom: calc(var(--dc-sh) * var(--b)); height: var(--tall); width: calc(var(--tall) * var(--ar)); translate: -50% 0; }
+  .dc-thing picture { display: block; position: relative; width: 100%; height: 100%; transform: rotate(var(--turn)); transform-origin: 20% 100%; }
+  .dc-thing img { display: block; width: 100%; height: 100%; filter: var(--plate-filter-alone); }
+  /* dark where it touches, then a wide soft fall to the right (the recipe of library/Still) */
+  .dc-touch { position: absolute; left: -2%; right: -12%; bottom: -7%; height: 17%; pointer-events: none;
+    background: radial-gradient(50% 50% at 46% 46%, rgb(var(--dc-ink) / calc(var(--dc-ink-a) * 1.25)), rgb(var(--dc-ink) / calc(var(--dc-ink-a) * 0.5)) 48%, transparent 92%) 8% 22% / 86% 58% no-repeat,
+      radial-gradient(50% 50% at 55% 50%, rgb(var(--dc-ink) / calc(var(--dc-ink-a) * 0.5)), rgb(var(--dc-ink) / calc(var(--dc-ink-a) * 0.18)) 55%, transparent) 100% 60% / 100% 100% no-repeat; }
+
+  /* the photograph: an arch at the left, standing on the same foot line; the two things move to its right */
+  .dc-photo { position: absolute; z-index: 1; left: var(--dc-pad); bottom: 0; height: calc(var(--dc-sh) * 1.3); aspect-ratio: 4 / 5; border-radius: 999px 999px 20px 20px; overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 2px 4px rgb(var(--dc-ink) / 0.16), 0 18px 34px -14px rgb(var(--dc-ink) / 0.42); }
+  .dc-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* the entrance (the card's own switch: .is-pre / .is-in on .dc-cards) and the light at rest */
+  .dc-cards.is-pre .dc-thing picture { opacity: 0; transform: translate3d(0, -16px, 0) rotate(var(--turn)); }
+  .dc-cards.is-pre :is(.dc-touch, .dc-scene-light) { opacity: 0; }
+  .dc-cards.is-in .dc-scene-light { transition: opacity 800ms var(--ease-out) calc(120ms + var(--dc-d, 0ms)); }
+  .dc-cards.is-in .dc-thing picture { transition: opacity 360ms var(--ease-out) calc(220ms + var(--dc-d, 0ms) + var(--i) * 90ms), transform 620ms var(--ease-out) calc(220ms + var(--dc-d, 0ms) + var(--i) * 90ms); }
+  .dc-cards.is-in .dc-touch { transition: opacity 460ms var(--ease-out) calc(380ms + var(--dc-d, 0ms) + var(--i) * 90ms); }
+  html:not([data-motion="reduce"]) .dc-scene.is-live .dc-scene-light { animation: dc-light 14s var(--ease-inout) var(--dc-ld, 0s) infinite alternate; }
+  .dc-scene--physician { --dc-ld: -5s; }   /* the two cards' lights never pass together (D-043) */
+  @keyframes dc-light { from { transform: none; } to { transform: translate3d(46%, 10%, 0); } }
+  html[data-motion="reduce"] .dc-cards .dc-thing picture { transform: rotate(var(--turn)) !important; transition: opacity 200ms linear !important; }
+  html[data-motion="reduce"] .dc-cards :is(.dc-touch, .dc-scene-light) { transition: opacity 200ms linear !important; }
+</style>

@@ -13,6 +13,9 @@ export const GIVES: ReadonlyArray<{ id: string; mg: number }> = [
   { id: 'egg', mg: 1 },
   { id: 'gud', mg: 0.5 },
 ];
+/** A day's need, in milligrams, drawn as a row of beads, and how many of them the plate in the picture fills: palak or sarson 3,
+    two rotis 3, rajma 2, til 1.5. The need: ICMR-NIN 2020, table 4 (a woman's recommended allowance: 29 mg). */
+export const DAY = { need: 29, plate: 10 } as const;
 export const HELPS = ['nimbu', 'amla', 'sprouts', 'kadhai'] as const;
 export const BLOCKS = ['chai', 'calcium', 'antacid'] as const;
 

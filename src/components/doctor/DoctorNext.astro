@@ -1,7 +1,8 @@
 ---
 /* A doctor's page, section 7 — "See Dr. Arjun" (chunk 07 plan §5.7). The page's one ending: a centred card on the
-   doctor's own ground (his sky, hers blush) with a thing of the doctor's resting over its corner (his stethoscope, her
-   bead calendar): when he is in next (kept current by the page's clock), Book, the fees, and how to find the clinic.
+   doctor's own ground (his sky, hers blush) with a thing from the doctor's desk at its corner (his stethoscope, her listener for
+   a baby's heartbeat): when the doctor is in next (kept current by the page's clock), Book, and how to find the clinic. The fees
+   stand here only on a page that is not the doctor's own (`paid`): on the doctor's own they were said in the first card.
    Calling and WhatsApp are not said here: the phone's bar, the questions above and the footer have them.
    Motion: the thing is set down on the card as it is reached (its shadow last); nothing else moves.
    Switches: openNow off → his weekly timings in words; `fees`, video off → no fee; booking off → the main button calls. */
@@ -22,17 +23,19 @@ interface Props {
   w: string;
   /** on a page that is not the doctor's own: the full name as the heading, who they are under it, and a way to their page */
   who?: boolean;
+  /** the fees too; without it, wherever `who` is */
+  paid?: boolean;
   /** the band it stands on; without it, the doctor's own */
   ground?: 'sky' | 'blush';
 }
-const { site, role, w, who = false, ground = role === 'physician' ? 'sky' : 'blush' } = Astro.props;
+const { site, role, w, who = false, paid = who, ground = role === 'physician' ? 'sky' : 'blush' } = Astro.props;
 const s = site.switches;
 const book = bookControl(site, role);
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
-const thing = role === 'physician' ? 'stethoscope' : 'calendar';
-const pic = pictureSet('plates', thing === 'stethoscope' ? 'stethoscope-gold' : 'month-page');
+const thing = role === 'physician' ? 'stethoscope' : 'listener';
+const pic = pictureSet('plates', role === 'physician' ? 'stethoscope-gold' : 'heartbeat-listener');
 const d = site.practice.doctors.find((x) => x.role === role)!;
-const fees = s.fees
+const fees = s.fees && paid
   ? [site.t(`${w}.head.fee`, { fee: formatRupees(d.fee) }), ...(s[`videoFor.${role}`] ? [site.t(`${w}.head.videoFee`, { fee: formatRupees(d.videoFee) })] : [])]
   : [];
 const ways = [
@@ -42,7 +45,7 @@ const ways = [
 ---
 <section class={`va-section va-band band--${ground} dn`} aria-labelledby="dn-title">
   <LivingGround site={site} mirror />
-  <div class="dn-card" data-enter="dn">
+  <div class={`dn-card dn-card--${thing}`} data-enter="dn">
     <picture class={`dn-thing dn-thing--${thing}`} aria-hidden="true">
       <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 720px) 150px, 300px" />
       <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 720px) 150px, 300px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
@@ -73,19 +76,22 @@ const ways = [
   .dn-ways a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; color: var(--vein); text-decoration: none; }
   /* the doctor's thing over the card's corner */
   .dn-thing { position: absolute; right: -8px; top: -58px; width: 142px; pointer-events: none; filter: drop-shadow(2px 6px 5px rgb(30 43 82 / 0.26)); transform: rotate(8deg); }
-  .dn-thing img { display: block; width: 100%; height: auto; }
-  /* the calendar stands on the card's upper edge, beside the heading and never over it */
-  .dn-thing--calendar { width: 112px; right: 6px; top: -66px; transform: rotate(3deg); }
+  .dn-thing img { display: block; width: 100%; height: auto; filter: var(--plate-filter-alone); }
+  /* the listener is upright and closed where the stethoscope is wide and open: smaller, so that both weigh the same. Its picture
+     keeps to the middle of its place, whatever width a page gives that place. On a phone it stands over the words, never beside them */
+  .dn-thing--listener { width: 98px; right: 9px; top: -99px; transform: rotate(5deg); }
+  .dn-thing--listener img { width: 78%; margin-inline: auto; }
+  @media (max-width: 1099px) { .dn-card.dn-card--listener { margin-top: 84px; } }   /* it stands higher than his stethoscope: room for it under whatever comes before */
   @media (min-width: 721px) {
     .dn-card { padding: 48px 56px 34px; gap: 22px; margin-top: 64px; }
     .dn-thing { width: 280px; right: -110px; top: -84px; }
   }
   @media (min-width: 721px) and (max-width: 1099px) { .dn-thing { width: 200px; right: -8px; top: -76px; } }
-  @media (min-width: 721px) { .dn-thing--calendar { width: 226px; right: -84px; top: -96px; } }
-  @media (min-width: 721px) and (max-width: 1099px) { .dn-thing--calendar { width: 170px; right: -6px; top: -84px; } }
-  /* with the live line switched off the capsule holds the whole week's hours: it wraps before the calendar */
-  .dn-thing--calendar ~ :global(.dn-in) { text-wrap: balance; }
-  @media (min-width: 721px) { .dn-thing--calendar ~ :global(.dn-in) { max-width: calc(100% - 128px); } }
+  @media (min-width: 721px) { .dn-thing--listener { width: 196px; right: -84px; top: -84px; } }
+  @media (min-width: 721px) and (max-width: 1099px) { .dn-thing--listener { width: 156px; right: -6px; top: -88px; } }
+  /* no last word alone on a line; and the week's hours, there while the live line is switched off, wrap before the listener */
+  .dn-card :global(.dn-in) { text-wrap: balance; }
+  @media (min-width: 721px) { .dn-thing--listener ~ :global(.dn-in) { max-width: calc(100% - 128px); } }
   .dn-card:global([data-enter].is-pre), .dn-card:global([data-enter].is-in) { opacity: 1; }
   :global(html:not([data-motion="reduce"])) .dn-card:global(.is-pre) .dn-thing { opacity: 0; transform: translate3d(14px, -34px, 0) rotate(11deg); }
   :global(html:not([data-motion="reduce"])) .dn-card:global(.is-in) .dn-thing { transition: opacity 260ms var(--ease-out) 160ms, transform 640ms var(--ease-out) 160ms; }

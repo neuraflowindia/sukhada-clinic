@@ -1,5 +1,5 @@
 ---
-/* PeriodCheck — "Is my period in the usual range?" (chunk 16 plan §6.1, timeline K). Three questions, each a row of printed
+/* PeriodCheck — "Is your period in the usual range? Tap yours." (chunk 16 plan §6.1, timeline K). Three questions, each a row of printed
    answers, and every answer already says how soon it asks her to come, so the card is complete without a touch and without
    scripts. One tap on an answer: her month in dots changes with it (DotMonth) and the card says what to do and why, right
    under the row she has just pressed, never over the next question; a second tap takes it back. Any order, one is enough, nothing to type, so there is no wrong input. The most urgent answer
@@ -15,8 +15,10 @@ interface Props {
   site: SiteState;
   /** the problem's own words: "condition:women.problems.periods" */
   own: string;
+  /** its address on the page, for the calendar on the tray */
+  id?: string;
 }
-const { site, own } = Astro.props;
+const { site, own, id } = Astro.props;
 const t = (key: string, vars?: Record<string, string>) => site.t(`${own}.check.${key}`, vars);
 const live = !!site.switches.numberCheck;
 const num = site.practice.emergency.general;
@@ -32,16 +34,17 @@ const DO: Record<Timing, string> = { usual: t('doUsual'), book: t('doBook'), tes
 const asks = PERIOD_ASKS.map((ask) => ({ ask, text: t(ask), answers: PERIOD_ANSWERS.filter((a) => a.ask === ask) }));
 const say = live ? { does: Object.fromEntries(TIMINGS.map((x) => [x, DO[x]])), why: Object.fromEntries([...new Set([...PERIOD_ANSWERS.map((a) => a.why), 'whyTest'])].map((k) => [k, t(k, { n: n(k === 'whyDays' ? PERIOD.days : PERIOD.none) })])) } : null;
 ---
-<div class="pk" data-pk={live ? '' : undefined} data-say={say ? JSON.stringify(say) : undefined} data-enter="pk" role="group" aria-labelledby="pk-t">
+<div class="pk" id={id} data-pk={live ? '' : undefined} data-say={say ? JSON.stringify(say) : undefined} data-enter="pk" role="group" aria-labelledby="pk-t">
   <div class="pk-side"><DotMonth first={t('first')} /></div>
   <div class="pk-main">
-    <h4 class="pk-title" id="pk-t">{t('title')}</h4>
+    <h4 class="pk-title"><span id="pk-t">{t('title')}</span>{live && <> <span class="pk-tap">{t('tap')}</span></>}</h4>
     <form class="pk-paper" data-pk-form novalidate autocomplete="off">
       {asks.map((q) => {
         const Row = live ? 'fieldset' : 'div', Head = live ? 'legend' : 'p';
         return (
           <Row class="pk-ask" data-n={q.answers.length}>
             <Head class="pk-q">{q.text}</Head>
+            {q.ask === 'gap' && <p class="pk-young">{t('young', { a: n(PERIOD.young.from), b: n(PERIOD.young.to) })}</p>}
             <div class="pk-answers">
               {q.answers.map((a) => {
                 const Key = live ? 'label' : 'p';
@@ -64,10 +67,6 @@ const say = live ? { does: Object.fromEntries(TIMINGS.map((x) => [x, DO[x]])), w
       )}
       {live && <p class="va-sr" role="status" data-pk-status></p>}
     </form>
-  </div>
-  <div class="pk-notes">
-    <p class="pk-pregnant"><Icon name="alert" size="sm" /><span>{t('pregnant')}</span></p>
-    <p><Icon name="info" size="sm" /><span>{t('young', { a: n(PERIOD.young.from), b: n(PERIOD.young.to) })}</span></p>
   </div>
 </div>
 
@@ -106,9 +105,11 @@ const say = live ? { does: Object.fromEntries(TIMINGS.map((x) => [x, DO[x]])), w
   label.pk-a:has(input:checked) { color: var(--on-vein); background: var(--btn-face); box-shadow: var(--btn-bevel), var(--sh-btn); }
   label.pk-a:has(input:checked) small { color: inherit; opacity: 0.92; }
   label.pk-a:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  .pk-tap { color: var(--vein); }
   /* without scripts the answers are print, not keys */
+  html:not([data-js="on"]) .pk-tap { display: none; }
   html:not([data-js="on"]) .pk-a input { display: none; } html:not([data-js="on"]) label.pk-a { cursor: auto; }
-  .pk :is(.pk-q, .pk-a, .pk-a small, .pk-out, .pk-notes):lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+  .pk :is(.pk-q, .pk-a, .pk-a small, .pk-out, .pk-young):lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
 
   .pk-answer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 13px 16px 14px; border-radius: 18px; color: var(--ink);
     background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 30%, var(--paper)), color-mix(in srgb, var(--tone) 13%, var(--paper)) 70%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 60%, transparent), var(--sh-contact); }
@@ -118,26 +119,25 @@ const say = live ? { does: Object.fromEntries(TIMINGS.map((x) => [x, DO[x]])), w
   .pk-out b { font-weight: 700; }
   @keyframes pk-face { from { background-size: 0 0; box-shadow: none; } }
   html[data-motion="full"] .pk-answer { animation: pk-face 200ms var(--ease-out); }
-  .pk-notes { display: grid; gap: 8px; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink); }
-  .pk-notes p { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 0; text-wrap: pretty; }
-  .pk-notes .ico { margin-top: 0.14em; color: var(--vein); }
-  .pk-pregnant { font-weight: 650; color: var(--artery-text); } .pk-pregnant .ico.ico { color: inherit; }
+  /* the first years are different: said where the answer is chosen */
+  .pk-young { margin: -4px 0 10px; padding: 0 4px; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
 
   @media (max-width: 720px) {
     .pk-main { display: contents; } .pk .pk-title { order: -1; margin: 0; }
     .pk-call { flex: 1 1 auto; }
   }
   @media (min-width: 721px) {
-    .pk { grid-template-columns: clamp(200px, 20.6vw, 330px) minmax(0, 1fr); column-gap: clamp(28px, 3vw, 52px); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
-    .pk-side { grid-area: 1 / 1; padding-top: 8px; } .pk-side .dm { width: 100%; }
-    .pk-main { grid-area: 1 / 2 / 3 / 3; }
-    .pk-notes { grid-area: 2 / 1; font-size: var(--fs-small); }
+    .pk { grid-template-columns: clamp(200px, 20.6vw, 330px) minmax(0, 1fr); column-gap: clamp(28px, 3vw, 52px); align-items: center; }
+    .pk-side { grid-area: 1 / 1; } .pk-side .dm { width: 100%; }
+    .pk-main { grid-area: 1 / 2; }
     .pk-paper { gap: 20px; padding: 22px 20px 20px; }
     .pk-ask[data-n="4"] .pk-answers { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pk-ask[data-n="3"] .pk-answers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pk-ask[data-n="3"] .pk-a:last-child { grid-column: auto; }
     .pk-a { min-height: 76px; }
   }
   @media (min-width: 721px) and (max-width: 1099px) { .pk-ask[data-n="4"] .pk-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pk-a { min-height: 60px; } }
+  /* larger text: four answers in two rows, and every word stays inside its answer */
+  @media (min-width: 721px) and (max-width: 1279px) { html[data-text-size="large"] .pk-ask[data-n="4"] .pk-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-text-size="large"] .pk-a { min-height: 60px; padding-inline: 19px 6px; } }
 
   .pk[data-enter].is-pre, .pk[data-enter].is-in { opacity: 1; }
   html:not([data-motion="reduce"]) .pk.is-pre .pk-paper { transform: translate3d(0, 16px, 0); }

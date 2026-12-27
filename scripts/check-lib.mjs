@@ -129,16 +129,16 @@ function clockInput(lang, holidays, leaveMeera = []) {
 /* the phone bar's words, as ActionBar.astro hands them over */
 function barTemplates(lang) {
     const words = new Words({ lang, bundles, allowFallback: true });
-    const keys = ['open', 'opensToday', 'opensOn', 'hereTill', 'hereToday', 'hereTomorrow', 'hereOn', 'hereAway'];
+    const keys = ['doctorTill', 'opensToday', 'opensOn', 'hereTill', 'hereToday', 'hereTomorrow', 'hereOn', 'hereAway'];
     return { ...Object.fromEntries(keys.map((k) => [k, words.raw(`bar.${k}`)])), days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => words.raw(`days.short.${d}`)) };
 }
 /* fixed dates: Mon 23 Nov 2026 … Sun 29 Nov 2026; holiday Thu 24 Dec 2026 */
 const cases = [
-    { name: 'weekday morning', at: '2026-11-23T10:00', expect: { top: 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11:00 am', rows: { physician: 'Dr. Arjun · here till 1:30 pm', gynaecologist: 'Dr. Meera · today from 11:00 am' }, reply: null } },
-    { name: 'weekday mid-morning', at: '2026-11-23T11:30', expect: { top: 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2:00 pm' } },
-    { name: 'between sessions', at: '2026-11-24T15:00', expect: { top: 'Closed now · opens 6:00 pm', lines: { physician: 'Dr. Arjun: today from 6:00 pm' }, bars: { '': 'Opens 6 pm', physician: 'Dr. Arjun / today from 6 pm' }, reply: 'We reply from 6:00 pm' } },
-    { name: 'weekday evening', at: '2026-11-23T19:00', expect: { top: 'Open now · Dr. Arjun till 9:00 pm · Dr. Meera till 8:00 pm' } },
-    { name: 'weekday night', at: '2026-11-24T21:30', expect: { top: 'Closed now · opens 9:30 am tomorrow', rows: { gynaecologist: 'Dr. Meera · tomorrow from 11:00 am' }, lines: { gynaecologist: 'Dr. Meera: tomorrow from 11:00 am' }, bars: { '': 'Opens Wed 9:30', gynaecologist: 'Dr. Meera / tomorrow 11 am' }, reply: 'We reply from 9:30 am' } },
+    { name: 'weekday morning', at: '2026-11-23T10:00', expect: { top: 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11 am', rows: { physician: 'Dr. Arjun · here till 1:30 pm', gynaecologist: 'Dr. Meera · today from 11 am' }, reply: null } },
+    { name: 'weekday mid-morning', at: '2026-11-23T11:30', expect: { top: 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2 pm' } },
+    { name: 'between sessions', at: '2026-11-24T15:00', expect: { top: 'Closed now · opens 6 pm', lines: { physician: 'Dr. Arjun: today from 6 pm' }, bars: { '': 'Opens 6 pm', physician: 'Dr. Arjun / today from 6 pm' }, reply: 'We reply from 6 pm' } },
+    { name: 'weekday evening', at: '2026-11-23T19:00', expect: { top: 'Open now · Dr. Arjun till 9 pm · Dr. Meera till 8 pm' } },
+    { name: 'weekday night', at: '2026-11-24T21:30', expect: { top: 'Closed now · opens 9:30 am tomorrow', rows: { gynaecologist: 'Dr. Meera · tomorrow from 11 am' }, lines: { gynaecologist: 'Dr. Meera: tomorrow from 11 am' }, bars: { '': 'Opens Wed 9:30 am', gynaecologist: 'Dr. Meera / tomorrow 11 am' }, reply: 'We reply from 9:30 am' } },
     { name: 'Saturday evening', at: '2026-11-28T21:30', expect: { top: 'Closed now · opens 9:30 am Monday', reply: 'We reply on Monday from 9:30 am' } },
     { name: 'Sunday', at: '2026-11-29T11:00', expect: { top: 'Closed now · opens 9:30 am tomorrow', reply: 'We reply from 9:30 am' } },
     { name: 'holiday (Thu 24 Dec)', at: '2026-12-24T10:00', holidays: [{ date: '2026-12-24', kind: 'closed' }], expect: { top: 'Closed now · opens 9:30 am tomorrow', notice: 'Closed on Thursday 24 December.' } },
@@ -185,9 +185,9 @@ if (nb(closedHero) !== 'Closed now · opens 9:30 am tomorrow · Emergency? Call 
     fail('closed hero line');
 const plain = computeClock({ ...clockInput('en', []), live: false }, fromIndiaLocal('2026-11-23T10:00'));
 console.log(`  openNow off: ${nb(plain.topLine)}`);
-if (nb(plain.rows.gynaecologist ?? '') !== 'Dr. Meera: Mon–Sat, 11:00 am–2:00 pm; Mon, Wed and Fri, 5:30–8:00 pm')
+if (nb(plain.rows.gynaecologist ?? '') !== 'Dr. Meera: Mon–Sat, 11 am–2 pm; Mon, Wed and Fri, 5:30–8 pm')
     fail(`weekly timings: ${plain.rows.gynaecologist}`);
-if (nb(plain.rows.physician ?? '') !== 'Dr. Arjun: Mon–Sat, 9:30 am–1:30 pm and 6:00–9:00 pm')
+if (nb(plain.rows.physician ?? '') !== 'Dr. Arjun: Mon–Sat, 9:30 am–1:30 pm and 6–9 pm')
     fail(`weekly timings: ${plain.rows.physician}`);
 /* ---------- 3. routes ---------- */
 console.log('\n3. Routes');

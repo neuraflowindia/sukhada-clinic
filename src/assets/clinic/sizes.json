@@ -1,5 +1,5 @@
 {
-  "clinic-model": [900, 1533],
+  "clinic-model": [420, 900, 1533],
   "clinic-roof": [900],
   "nameplate": [540, 800],
   "shade-evening": [900],
@@ -9,5 +9,6 @@
   "shade-tests": [900],
   "shade-waiting": [900],
   "desk-wheel": [191, 290],
-  "desk-womb": [155, 235]
+  "desk-womb": [155, 235],
+  "desk-womb-cut": [165]
 }

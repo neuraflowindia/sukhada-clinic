@@ -3,7 +3,7 @@
 # `layout` is structure and stands in this file only.
 layout:
   - { id: feel, blocks: [p1, p2, [l1, l2, l3, l4, l5], p3] }
-  - { id: test, blocks: [p1, [l1, l2, l3, l4], p2, { note: p3 }] }
+  - { id: test, blocks: [p1, p2, { note: p3 }, { scale: hb }] }
   - { id: cause, blocks: [p1, [l1, l2, l3, l4], p2, p3, p4] }
   - { id: plate, blocks: [figure, p1] }
   - { id: tablets, blocks: [p1, { note: p3 }, [l1, l2, l3, l4, l5], p2] }
@@ -35,11 +35,17 @@ sections:
   test:
     title: "The test, and what the number means"
     p1: "The test is haemoglobin (Hb), part of a complete blood count. You can eat before it."
-    l1: "12 g/dL or more: normal"
-    l2: "11 to 11.9 g/dL: a little low"
-    l3: "8 to 10.9 g/dL: low, and treatment should start"
-    l4: "below 8 g/dL: very low, and I want to see you the same day"
-    p2: "In pregnancy the line is 11, or 10.5 in the middle three months."
+    # the haemoglobin scale (BloodScale.astro; its limits: figure-data-blood-scale.ts), highest first; in pregnancy the first
+    # two rows become one, "fine". `answer` stands large under the tube and follows the reader's number
+    hb:
+      yours: "Your haemoglobin"
+      pregnant: "Pregnant"
+      normal: { when: "12 or more", do: "Normal: still tired? Ask me", answer: "{n} is normal. Still tired? It may not be iron." }
+      little: { when: "11 to 11.9", do: "A little low: come this week", answer: "{n} is a little low. Come this week, with the report." }
+      low: { when: "8 to 10.9", do: "Low: come this week, to start treatment", answer: "{n} is low. Come this week, with the report." }
+      veryLow: { when: "Below 8", do: "Very low: see me the same day", answer: "{n} is very low. Come today. If we are closed, go to a hospital." }
+      fine: { when: "11 or more", do: "Fine: test again when I ask", answer: "{n} is fine in pregnancy. Still tired? It may not be iron." }
+    p2: "In pregnancy it should be at least 11, or 10.5 in the middle three months."
     p3: "Iron can be low while haemoglobin is still normal. If the signs fit, I may add ferritin, a test of the iron you have in store."
   cause:
     title: "Why iron runs low"
@@ -50,20 +56,20 @@ sections:
     l4: "you pass clots bigger than a ₹2 coin"
     p2: "Many women think this is normal, because their mother had it too. It can be treated, most often with medicines and not an operation."
     p3: "Worms also take a little iron every day. India’s own advice is a deworming tablet twice a year for women from 20 to 49. If you are pregnant or breastfeeding, ask me first."
-    p4: "After menopause there are no periods to explain it. Low iron may then come from slow bleeding in the stomach or bowel. That has to be checked."
+    p4: "After menopause there are no periods to explain it. Low iron may then come from slow bleeding in the stomach or bowel. {physician.who} has to check that, this week."
   plate:
     title: "What to put on the *plate*"
     p1: "Food keeps your iron up, but it is slow to bring it back. If your number is low, eat well and take the tablets too. If it is normal, India still advises one iron tablet a week for women from 20 to 49."
   tablets:
     title: "How to take iron tablets"
-    p1: "The usual dose is one tablet a day for three months, and then the test again. If I write down another dose for you, that one counts. In pregnancy it is different."
-    l1: "Take it with water, at the same time each day."
+    p1: "The usual dose is one tablet a day for three months, and then the test again. Once the number is normal, take it for two or three months more. If I write down another dose for you, that one counts. In pregnancy it is different."
+    l1: "Take it with water, not with chai or milk, at the same time each day."
     l2: "If it upsets your stomach, take it after food or at bedtime."
     l3: "Dark stools are normal. Black, sticky and smelly stools are not: go to a hospital."
     l4: "For constipation, drink more water, eat more fruit and walk every day."
-    l5: "*Do not stop when you feel better.* Your stores need two or three months more."
+    l5: "*Do not stop when you feel better.* Your iron stores still need to fill."
     p2: "In a month the number should rise by about 1. If it has not, come back. Either the iron is not getting in, or it is still being lost."
-    p3: "Before you start, tell me if you take a thyroid tablet. Iron can block it, so the two need a gap. Tell me too if thalassaemia or sickle cell disease runs in your family."
+    p3: "Before you start, tell me if you take a thyroid tablet. Iron can block it, so leave at least four hours between the two. Tell me too if thalassaemia or sickle cell disease runs in your family."
   other:
     title: "When it is not iron"
     p1: "Your iron is fine, but you are still tired? Then it may be thyroid, sugar, low vitamin B12 or poor sleep. {physician.who} is the right doctor for these."
@@ -84,6 +90,9 @@ figure:
   alt: "An everyday north Indian plate: the foods that give iron, what helps the body take it in, and what blocks it."
   gives:
     title: "Gives iron"
+    # what a woman needs in a day: ICMR-NIN 2020, table 4 (29 mg; in pregnancy tablets are added); the plate in the picture: palak or
+    # sarson 3, two rotis 3, rajma 2, til 1.5
+    need: "A woman needs about 29 mg a day. This plate has about 10."
     methi: { name: "Methi or chaulai saag", amount: "1 katori", iron: "about 5 mg" }
     palak: { name: "Palak, sarson or bathua", amount: "1 katori", iron: "about 3 mg" }
     dal: { name: "Rajma, chana or masoor", amount: "1 katori", iron: "about 2 mg" }
@@ -93,13 +102,13 @@ figure:
     liver: { name: "Kaleji (liver)", amount: "2 small pieces", iron: "about 3 mg", note: "The easiest iron to absorb. Not in pregnancy." }
     gud: { name: "Gud", amount: "1 small piece", iron: "about half a mg", note: "More sugar than iron. Keep it small." }
   helps:
-    title: "Helps it in"
+    title: "Helps iron in"
     nimbu: { name: "Lemon (nimbu)", how: "Squeezed over dal or saag" }
     amla: { name: "Amla or guava", how: "With the meal, not hours later" }
     sprouts: { name: "Sprouted moong or chana", how: "Soaking and sprouting free the iron" }
     kadhai: { name: "Iron kadhai", how: "Adds a little to what you cook" }
   blocks:
-    title: "Blocks it"
+    title: "Blocks iron"
     chai: { name: "Chai and coffee", how: "One hour away from the meal" }
     calcium: { name: "Calcium tablet", how: "Never at the same time as iron" }
     antacid: { name: "Antacid for gas", how: "Not together with the iron tablet" }
@@ -108,10 +117,17 @@ come:
   c1: "You have been tired for two weeks or more, or your periods are heavy: come this week, with the dates of your last few periods."
   c2: "Your haemoglobin is below 12, or below 11 in pregnancy: come this week, with the report."
   c3: "Your haemoglobin is below 8: come today, or go to a hospital if we are closed."
-  c4: "Your iron is low after menopause: come this week, even if you feel well."
+  c4: "Your iron is low after menopause: come this week, even if you feel well. {physician.who} is the right doctor for this."
 
 now:
   n1: "You soak a pad every hour, faint, have chest pain, or are breathless sitting still."
   n2: "Your stools are black, sticky and smelly, or there is blood in vomit. Iron tablets only make stools darker."
   n3: "A child has swallowed iron tablets, even if the child looks well."
-  n4: "Day or night, go straight to a hospital, or call {emergency} or {ambulance}. Do not wait for the clinic to open."
+
+# the guidelines this article rests on: the full name of each, in the order of their addresses in data/articles.yaml; the full
+# list with pages is in the chunk's sources files
+sources:
+  s1: { name: "Anemia Mukt Bharat Abhiyaan: Operational Guidelines", by: "Health Ministry, 2026" }
+  s2: { name: "Guideline on haemoglobin cutoffs to define anaemia", by: "World Health Organization, 2024" }
+  s3: { name: "Dietary Guidelines for Indians", by: "ICMR, National Institute of Nutrition, 2024" }
+  s4: { name: "Nutrient Requirements for Indians: a brief note", by: "ICMR, National Institute of Nutrition, 2020" }

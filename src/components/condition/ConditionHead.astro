@@ -1,21 +1,22 @@
 ---
 /* A condition page, section 1: the head (chunk 08 plan §4.1, §6 timeline W).
    The feeling: the doctor's own instruments, standing ready. On the left what this page is, who the doctor is and the one thing to do; on the
-   right the three things on their porcelain tray; under both, on one sheet of paper, the
+   right the three things on their porcelain tray, each with the question it answers; under both, on one sheet of paper, the
    nine problems in three columns, in the way families meet them (his: a number, this week, a while; hers: every month,
    nine months, through the years). The tray stands on the
-   sheet's upper edge, so the picture and the list are one thing.
+   sheet's upper edge, so the picture and the list are one thing. Phones have no sheet: the rows below are the list.
 
    Each doctor has a tray of their own: TrayGeneral (gauge, sugar meter, thermometer) and TrayWomen (a month in dots, the
    pregnancy wheel, the BP monitor), both on TrayFrame, which holds what they share: how a tray is placed and scaled
    (`--u`), how it arrives and how it lives. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import type { Chapter } from '../../lib/condition.ts';
+import { TOOL_ID, type Chapter } from '../../lib/condition.ts';
 import { bookControl } from '../../lib/switches.ts';
 import { formatRupees } from '../../lib/i18n.ts';
 import DoctorLine from '../parts/DoctorLine.astro';
 import Button from '../ui/Button.astro';
+import EveryVisit from './EveryVisit.astro';
 import Icon from '../ui/Icon.astro';
 import TrayGeneral from './TrayGeneral.astro';
 import TrayWomen from './TrayWomen.astro';
@@ -42,8 +43,11 @@ const fees = s.fees
 
 /* her page: three short promises in one line; a line breaks only between two of them */
 const privately = site.has(`${w}.head.private`) ? site.t(`${w}.head.private`).split(/(?<=[.।]) /) : [];
-/* each problem's place on this page, for the things on the tray; a problem switched off has none, and its thing is only a picture */
-const open = new Map(chapters.flatMap((c) => c.sections.map((x) => [x.key, `#${x.id}`] as const)));
+/* where the things on the tray lead: straight to a problem's own tool, or to the problem where it has none; a problem switched off has
+   no place on the page, and its thing is only a picture */
+const open = new Map(chapters.flatMap((c) => c.sections.map((x) => [x.key, `#${TOOL_ID[x.key] ?? x.id}`] as const)));
+/* his page: a son or a daughter books for a parent from the first screen, with that already chosen */
+const forParent = role === 'physician' && book?.kind === 'book' && s['booking.forOther'] ? site.t(`${w}.problems.olderParent.book`) : null;
 const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
 ---
 <section class:list={['va-section band--porcelain cnh', role === 'gynaecologist' && 'cnh--rose']} aria-labelledby="cnh-title" data-cnh>
@@ -54,7 +58,12 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
       <h1 class="cnh-title" id="cnh-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
       <DoctorLine site={site} role={role} class="cnh-who" />
       {privately.length > 0 && <p class="cnh-private">{privately.map((x, i) => <>{i > 0 && ' '}<span>{x}</span></>)}</p>}
-      {book && <Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} class="cnh-book" />}
+      {book && (
+        <div class="cnh-do">
+          <Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} class="cnh-book" />
+          {forParent && <Button kind="quiet" href={book.href} label={forParent} data-book={role} data-book-for="other" class="cnh-parent" />}
+        </div>
+      )}
       {fees.length > 0 && <p class="cnh-fees">{fees.map((f, i) => <>{i > 0 && ' · '}<span>{f}</span></>)}</p>}
     </div>
 
@@ -72,6 +81,7 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
       {quiet && <a class="cnh-quiet" href={`#${quiet.id}`}>{quiet.name}<Icon name="chevron-right" size="sm" /></a>}
     </nav>
   </div>
+  <EveryVisit site={site} w={w} />
 </section>
 
 <style>
@@ -97,6 +107,7 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
   .cnh-private { margin: 12px 0 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.42; color: var(--ink); text-wrap: balance; }
   .cnh-private span { white-space: nowrap; }
   .cnh-private:lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+  .cnh-do { display: flex; flex-wrap: wrap; gap: 12px 14px; }
   .cnh-fees { margin: 14px 0 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; color: var(--ink); }
   .cnh-fees span { white-space: nowrap; }
 
@@ -125,12 +136,19 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
     .cnh-title { order: 1; }
     .cnh :global(.cnh-who) { order: 2; margin-top: 8px; }
     .cnh-private { order: 2; margin-top: 6px; }
-    .cnh :global(.cnh-picture) { order: 3; margin: 2px 0 -14px; }
+    .cnh :global(.cnh-picture) { order: 3; margin: 22px 0 -14px; }
+    :global(html[data-text-size="large"]) .cnh :global(.cnh-picture) { margin-top: 38px; }
+    /* the wheel's question stands above it */
+    .cnh--rose :global(.cnh-picture) { margin-top: 58px; } :global(html[data-text-size="large"]) .cnh--rose.cnh--rose :global(.cnh-picture) { margin-top: 74px; }
     .cnh-index { order: 4; }
-    .cnh-fees { order: 5; justify-self: center; }
+    /* the nine problems stand right below as rows that open, so the sheet that lists them is for a page without scripts */
+    :global(html[data-js="on"]) .cnh-index { display: none; }
+    :global(html[data-js="on"]) .cnh { padding-bottom: 54px; } :global(html[data-js="on"]) .cnh :global(.cnh-picture) { margin-bottom: 0; }
+    .cnh-fees { order: 2; margin-top: 6px; }
     /* the phone's own bar below has Book from the first moment */
     :global(html[data-js="on"]) .cnh :global(.cnh-book) { display: none; }
-    .cnh :global(.cnh-book) { order: 6; justify-self: stretch; margin-top: 16px; }
+    .cnh-do { order: 3; margin-top: 10px; gap: 10px; }
+    :global(html[data-js="on"]) .cnh-do:not(:has(:global(.cnh-parent))) { display: none; }
   }
   /* ---------- tablets ---------- */
   @media (min-width: 721px) and (max-width: 1099px) {
@@ -138,7 +156,7 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
     .cnh-in { grid-template-columns: minmax(0, 1fr) auto; }
     .cnh-crumb, .cnh-index { grid-column: 1 / -1; }
     .cnh-words { align-self: center; padding-block: 24px 48px; }
-    .cnh-words :global(.cnh-book) { margin-top: 24px; }
+    .cnh-do { margin-top: 24px; } .cnh-do :global(.va-btn) { padding-inline: 16px; }
     .cnh :global(.cnh-picture) { align-self: end; margin-bottom: -26px; }
     .cnh-index { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 36px 14px 14px; }
     .cnh-col a { font-size: var(--fs-ui); min-height: 52px; }
@@ -150,7 +168,9 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
     .cnh-in { grid-template-columns: minmax(0, 1fr) auto; }
     .cnh-crumb { grid-area: 1 / 1; padding-top: 6px; }
     .cnh-words { grid-area: 2 / 1; align-self: center; padding-block: 12px clamp(40px, 7vh, 72px); }
-    .cnh-words :global(.cnh-book) { margin-top: clamp(24px, 3.4vh, 36px); }
+    .cnh-do { margin-top: clamp(24px, 3.4vh, 36px); }
+    /* the longer Hindi words, still side by side */
+    .cnh-do:lang(hi):not(:lang(hi-Latn)) { gap: 10px; margin-right: -14px; } .cnh-do:lang(hi):not(:lang(hi-Latn)) :global(.va-btn) { padding-inline: 16px; }
     .cnh :global(.cnh-picture) { grid-area: 1 / 2 / 3 / 3; align-self: end; margin: 14px -18px -30px 0; }
     .cnh-index { grid-area: 3 / 1 / 4 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: clamp(24px, 3.2vh, 34px) 20px 18px; }
     .cnh-col { padding-inline: 8px; }

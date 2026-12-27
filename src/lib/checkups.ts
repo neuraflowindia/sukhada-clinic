@@ -2,29 +2,28 @@
    the words (content/pages/checkups) and the control room's switches. The page's parts and the booking ask here and count nothing
    themselves, so a changed fee or a switched-off part can never leave two prices that disagree.
    Checked by scripts/check-checkups.mjs. */
-import { barTime } from './clock.ts';
+import { barTime, formatDayMonth, india } from './clock.ts';
 import { formatRupees, plain, type Segment } from './i18n.ts';
 import type { SiteState } from './site-state.ts';
-import type { CheckupsFile, Thing } from './source/checkups.ts';
+import type { Age, CheckupsFile, Thing } from './source/checkups.ts';
 import { bookControl, checkUpsTitle, doctorName, evalCondition, whatsappWith, type Control } from './switches.ts';
 import type { Role } from './types.ts';
 
 type Site = Pick<SiteState, 'lang' | 'switches' | 'practice' | 'checkups' | 't' | 'rich' | 'words'>;
+type Dated = Site & Pick<SiteState, 'now'>;
 type FileCheckup = CheckupsFile['checkups'][number];
 
-/** a thing on the tray: its middle from the left and from the top and its width, percent of the tray */
-export interface Placed { thing: Thing; x: number; y: number; w: number }
-/** a row of a check-up; `line` in segments: the key words of the vaccines' row lead down to their prices */
-export interface Row { id: string; name: string; line: Segment[]; things: Thing[] }
+/** a row of a check-up, as it lies on the tray; `line` in segments: the key words of the vaccines' row lead down to their prices */
+export interface Row { id: string; name: string; line: Segment[]; thing: Thing }
 export interface Checkup {
   /** its address on the page and in the booking */
   id: string;
   doctor: Role;
   forOther: boolean;
-  /** the choice's words ("With diabetes") and its small line ("Once a year") */
-  choice: string;
-  when: string;
+  /** its one name, on the choice, over the tray, in the visit's note and in the message */
   name: string;
+  /** whom it is for: "With diabetes, once a year" */
+  who: string;
   /** null while `fees` is off */
   price: string | null;
   /** "₹700 visit + ₹1,900 tests"; null while `fees` is off */
@@ -32,17 +31,18 @@ export interface Checkup {
   rows: Row[];
   /** "Before you come", in reading order */
   prepare: { id: string; text: string }[];
-  tray: Placed[];
 }
 export interface Test { id: string; name: string; line: string | null; price: string | null }
 export interface Vaccine { id: string; name: string; who: string; often: string; price: string | null; dose: Segment[]; extra: string | null }
+/** what is due at one age: a vaccine's name, the one line that matters there, its price */
+export interface Due { id: Age; name: string; rows: (Pick<Vaccine, 'id' | 'name' | 'price' | 'dose' | 'extra'> & { line: string })[]; note: string | null }
 
+const AGES: readonly Age[] = ['adult', 'older', 'pregnant'];
 const data = (site: Site): CheckupsFile => {
   if (!site.checkups) throw new Error('src/data/checkups.yaml is missing: the check-ups page cannot be drawn');
   return site.checkups;
 };
 const W = (id: string) => `checkups:${id}`;
-const placed = (thing: Thing, [x, y, w]: [number, number, number]): Placed => ({ thing, x, y, w });
 /** "₹1,000", "from ₹1,000"; null while `fees` is off */
 const priceOf = (site: Site, p: { price: number; from?: true }): string | null =>
   !site.switches.fees ? null : p.from ? site.t(W('tests.from'), { price: formatRupees(p.price) }) : formatRupees(p.price);
@@ -58,23 +58,24 @@ export function sums(site: Pick<Site, 'practice' | 'checkups'>, c: Pick<FileChec
 const offered = (site: Site): FileCheckup[] =>
   site.switches.packages ? data(site).checkups.filter((c) => site.switches[`show.${c.doctor}`]) : [];
 
-/** the rows and the words of "Before you come" follow the switches; a thing stands on the tray only while a row speaks of it */
+/** a check-up's one name; the age in it comes from the data (`from`) */
+const nameOf = (site: Site, c: FileCheckup): string => site.t(W(`checkups.${c.words}.name`), c.from ? { n: c.from } : {});
+
+/** the rows and the words of "Before you come" follow the switches */
 function build(site: Site, c: FileCheckup): Checkup {
   const s = site.switches;
   const key = (path: string) => W(`checkups.${c.words}.${path}`);
   const rows = c.rows.filter((r) => evalCondition(r.when, s)).map((r) => {
     const own = r.id === 'vaccines' ? W('sheet.vaccines') : key(`rows.${r.id}`);
-    return { id: r.id, name: site.t(`${own}.t`), line: site.rich(!s.vaccines && site.words.has(key(`${r.id}NoVaccines`)) ? key(`${r.id}NoVaccines`) : `${own}.d`), things: r.things };
+    return { id: r.id, name: site.t(`${own}.t`), line: site.rich(!s.vaccines && site.words.has(key(`${r.id}NoVaccines`)) ? key(`${r.id}NoVaccines`) : `${own}.d`), thing: r.thing };
   });
-  const spoken = new Set(rows.flatMap((r) => r.things));
   const { visit, tests, all } = sums(site, c);
   return {
     id: c.id,
     doctor: c.doctor,
     forOther: c.forOther && s['booking.forOther'] !== false,
-    choice: site.t(key('choice')),
-    when: site.t(key('when'), c.from ? { n: c.from } : {}),
-    name: site.t(key('name')),
+    name: nameOf(site, c),
+    who: site.t(key('who'), c.from ? { n: c.from } : {}),
     price: s.fees ? formatRupees(all) : null,
     split: s.fees ? site.t(W('sheet.split'), { visit: formatRupees(visit), tests: formatRupees(tests) }) : null,
     rows,
@@ -84,22 +85,37 @@ function build(site: Site, c: FileCheckup): Checkup {
       ...(s.fees && c.tests.includes('pap') ? [{ id: 'hpv', text: site.t(W('sheet.hpv'), { price: formatRupees(data(site).tests.hpv!.price - data(site).tests.pap!.price) }) }] : []),
       { id: 'repeat', text: site.t(W(s.fees ? 'sheet.repeat' : 'sheet.repeatNoPrice')) },
     ],
-    tray: (Object.keys(c.tray) as Thing[]).filter((t) => spoken.has(t)).map((t) => placed(t, c.tray[t]!)),
   };
 }
 
 export const checkups = (site: Site): Checkup[] => offered(site).map((c) => build(site, c));
 
-/** What stands on the tray while the check-ups are switched off: what the tests and vaccines need. */
-export const testsTray = (site: Site): Placed[] =>
-  data(site).testsTray.filter((x) => evalCondition(x.needs, site.switches)).map((x) => placed(x.thing, x.at));
+/** The report drawn beside "After the check-up", by check-up id: its printed lines, what the doctor writes under them, and the
+    month of the next date, counted from today. */
+export interface Report { lines: { name: string; value: string | null; says: string; ring: boolean }[]; notes: string[]; next: string; month: string }
+export function report(site: Dated, id: string): Report {
+  const c = data(site).checkups.find((x) => x.id === id)!, w = (key: string) => site.t(W(`sheet.report.${key}`));
+  const [year, month] = india(site.now).dateKey.split('-').map(Number) as [number, number];
+  const then = year * 12 + month - 1 + c.report.next.months;
+  const day = formatDayMonth(`${Math.floor(then / 12)}-${(then % 12) + 1}-1`, site.lang);
+  return {
+    lines: c.report.lines.map((l) => ({ name: w(`names.${l.id}`), value: l.value ?? null, says: w(`says.${l.says}`), ring: !!l.ring })),
+    notes: ['a', 'b'].map((x) => w(`notes.${c.words}.${x}`)),
+    next: w(`next.${c.report.next.as}`),
+    month: `${day.slice(day.indexOf(' ') + 1)} ${Math.floor(then / 12)}`,
+  };
+}
 
-/** What the booking writes into the visit's note, by check-up id: "Diabetes yearly check-up (₹2,600)". Empty while `booking.note`
+/** What stands on the tray while the check-ups are switched off: what the tests and vaccines need. */
+export const testsTray = (site: Site): Thing[] =>
+  data(site).testsTray.filter((x) => evalCondition(x.needs, site.switches)).map((x) => x.thing);
+
+/** What the booking writes into the visit's note, by check-up id: "Diabetes check-up (₹2,600)". Empty while `booking.note`
     is off, for then nobody could read it. */
 export function bookingNotes(site: Site): Record<string, { doctor: Role; note: string }> {
   if (!site.checkups || !site.switches['booking.note']) return {};
   return Object.fromEntries(offered(site).map((c) => {
-    const name = site.t(W(`checkups.${c.words}.name`));
+    const name = nameOf(site, c);
     const note = plain(site.switches.fees ? site.t(W('booking.note'), { name, price: formatRupees(sums(site, c).all) }) : site.t(W('booking.noteNoPrice'), { name }));
     return [c.id, { doctor: c.doctor, note }];
   }));
@@ -138,7 +154,9 @@ export function counted(site: Site): { groups: { id: 'blood' | 'urine' | 'choles
   return { groups, all: groups.reduce((sum, g) => sum + g.n, 0) };
 }
 
-export function vaccines(site: Site): { rows: Vaccine[]; hpv: string | null } {
+/** The vaccines: the full list, and what is due at each of the three ages (`due` in the file). A line of its own for an age
+    (rows.flu.at.pregnant) takes the place of "how often". */
+export function vaccines(site: Site): { rows: Vaccine[]; due: Due[]; hpv: string | null } {
   const { vaccines: list, hpv } = data(site);
   const fees = !!site.switches.fees;
   const rows = Object.entries(list).map(([id, v]) => {
@@ -150,7 +168,12 @@ export function vaccines(site: Site): { rows: Vaccine[]; hpv: string | null } {
         : v.doses ? site.t(W('vaccines.course'), { n: v.doses, price: formatRupees(v.price * v.doses) }) : null,
     };
   });
-  return { rows, hpv: priceOf(site, hpv) };
+  const own = (key: string, or: string | null): string | null => (site.words.has(key) ? site.t(key) : or);
+  const due = AGES.map((age) => ({
+    id: age, name: site.t(W(`vaccines.ages.${age}`)), note: own(W(`vaccines.ages.${age}Note`), null),
+    rows: rows.filter((v) => list[v.id]!.due?.includes(age)).map(({ id, name, often, price, dose, extra }) => ({ id, name, price, dose, extra, line: own(W(`vaccines.rows.${id}.at.${age}`), often)! })),
+  }));
+  return { rows, due, hpv: priceOf(site, hpv) };
 }
 
 /** The five facts about giving a sample at home. */

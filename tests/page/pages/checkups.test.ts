@@ -1,4 +1,4 @@
-/* The check-ups page: choosing one shows its own sheet and sum, the tray lays out its things, Book everywhere speaks of it, and
+/* The check-ups page: choosing one shows its own sheet and sum, the tray is its list of contents, Book everywhere speaks of it, and
    the choice goes along into another language. */
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -11,7 +11,6 @@ const bare = location.pathname + location.search;
 const choose = async (id: string): Promise<void> => { await userEvent.click($(`#${id}`).closest('label')!); await frames(); };
 const sheets = (): string[] => $$('.cs-one').filter(shown).map((a) => a.getAttribute('aria-labelledby')!.slice(3));
 const rupees = (s: string): number[] => [...s.matchAll(/₹([\d,]+)/g)].map((m) => Number(m[1]!.replace(/,/g, '')));
-const things = (cls: string): string[] => $$(`.ct-place.${cls}`).map((p) => p.dataset.thing!);
 const first = 'well';
 
 beforeAll(async () => {
@@ -63,26 +62,65 @@ describe('Book', () => {
   });
 });
 
-test('the tray: what is new comes down, what is not needed leaves, what stays is not moved', async () => {
-  await choose('diabetes');
-  const list = checkups(await siteAt('/check-ups')), of = (id: string): string[] => list.find((c) => c.id === id)!.tray.map((p) => p.thing);
-  expect(things('is-new').sort()).toEqual(of('diabetes').filter((t) => !of(first).includes(t)).sort());
-  expect($$('.ct-place:not(.is-off)').map((p) => p.dataset.thing!).sort()).toEqual(of('diabetes').sort());
+const plainly = (x: string): string => x.replace(/\u2060/g, '').replace(/\s+/g, ' ');
+const lies = (): HTMLElement[] => $$('.cs-rows > li').filter(shown);
+const box = (css: string, li: Element): DOMRect => $(css, li).getBoundingClientRect();
+
+test('the tray is the list of what is in it: every thing over its own name and one line, in the file’s order, nothing cut off', async () => {
+  for (const c of checkups(await siteAt('/check-ups'))) {
+    await choose(c.id);
+    expect(lies().map((li) => [li.dataset.thing, text($('b', li)), text($('.ct-line', li))])).toEqual(c.rows.map((r) => [r.thing, plainly(r.name), plainly(r.line.map((x) => x.text).join(''))]));
+    const tray = lies()[0]!.closest('.ct')!.getBoundingClientRect();
+    for (const li of lies()) {
+      expect(box('.ct-thing', li).bottom).toBeLessThanOrEqual(box('b', li).top + 1);
+      expect(box('b', li).bottom).toBeLessThanOrEqual(box('.ct-line', li).top + 1);
+      expect(box('.ct-line', li).bottom).toBeLessThan(tray.bottom);
+      expect(li.getBoundingClientRect().right).toBeLessThanOrEqual(tray.right);
+    }
+  }
 });
 
-test('a line of the list picks up its things from the tray', async () => {
-  const line = $('.cs-one[data-for="1"] [data-things]');
-  await userEvent.hover(line);
-  expect(things('is-up')).toEqual(line.dataset.things!.split(' '));
-  await userEvent.hover($('.ck-title'));
-  expect(things('is-up')).toEqual([]);
+describe('what two check-ups share', () => {
+  const shared = async (): Promise<string[]> => {
+    const list = checkups(await siteAt('/check-ups')), of = (id: string): string[] => list.find((c) => c.id === id)!.rows.map((r) => r.thing);
+    return of('diabetes').filter((t) => of(first).includes(t)).sort();
+  };
+  const kept = (): string[] => lies().filter((li) => li.classList.contains('is-kept')).map((li) => li.dataset.thing!).sort();
+  const glides = (): Animation[] => lies().flatMap((li) => $('.ct-thing', li).getAnimations());
+  const motion = async (to: 'full' | 'reduce'): Promise<void> => {
+    document.documentElement.dataset.motion = to;
+    (await import('../../../src/scripts/env.ts')).emitEnv();
+  };
+
+  test('stays on the tray, the rest is laid new; with less motion nothing glides', async () => {
+    await choose('diabetes');
+    expect((await shared()).length).toBeGreaterThan(0);
+    expect(kept()).toEqual(await shared());
+    expect(glides()).toEqual([]);
+  });
+  test('glides from where it stood to its new place', async () => {
+    await motion('full');
+    const names = await shared(), was = new Map(lies().map((li) => [li.dataset.thing!, box('.ct-thing', li)]));
+    $('#diabetes').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    $('#diabetes').click();
+    const running = glides();
+    running.forEach((a) => { a.pause(); a.currentTime = 0; });
+    expect(running).toHaveLength(names.length);
+    for (const li of lies().filter((x) => names.includes(x.dataset.thing!))) {
+      const at = box('.ct-thing', li), from = was.get(li.dataset.thing!)!;
+      expect(Math.abs(at.left - from.left)).toBeLessThan(1);
+      expect(Math.abs(at.top - from.top)).toBeLessThan(1);
+    }
+    running.forEach((a) => a.cancel());
+    await motion('reduce');
+  });
 });
 
 test('on a phone the chosen one’s price and Book come into view above the bar, also when it is pressed again', async () => {
   await size([390, 520]);
   window.scrollTo(0, 0);
   await choose('diabetes');
-  const seen = (): boolean => { const r = $$('.cs-cost').find((x) => (x as HTMLElement).offsetParent)!.getBoundingClientRect(); return r.bottom <= $('[data-sf-bar]').getBoundingClientRect().top && r.top >= 0; };
+  const seen = (): boolean => { const r = $$('.cs-book').find((x) => (x as HTMLElement).offsetParent)!.getBoundingClientRect(); return r.bottom <= $('[data-sf-bar]').getBoundingClientRect().top && r.top >= 0; };
   await vi.waitFor(() => expect(seen()).toBe(true));
   window.scrollTo(0, 0);
   $('#diabetes').click();
@@ -109,7 +147,7 @@ test('another language takes the choice along; the language in use does not', as
 });
 
 test('the light over the tray rests while nobody sees it, and where less motion is asked for', async () => {
-  const live = (): boolean => $('[data-ct]').classList.contains('is-live'), { emitEnv } = await import('../../../src/scripts/env.ts');
+  const live = (): boolean => $$('[data-ct]').some((t) => t.classList.contains('is-live')), { emitEnv } = await import('../../../src/scripts/env.ts');
   expect(live()).toBe(false);
   document.documentElement.dataset.motion = 'full';
   document.documentElement.dataset.tier = 'full';

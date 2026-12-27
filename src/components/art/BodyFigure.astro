@@ -4,8 +4,8 @@
    a WebP fallback): the bare porcelain figure (the page's largest paint), the organ atlas (one piece per organ), the
    arteries and the veins. The brighter copies (the organ a label points at, the circulation light) are the same files
    drawn again with a blend mode, never a new download.
-   Bottom to top: night glow (night only) → bare figure → the heart's glow → organs → lit organs → arteries → veins →
-   the circulation light (the arteries' and veins' shapes as masks over a ring of light) → the touch cue → hit areas.
+   Bottom to top: night glow (night only) → bare figure → the heart's glow → organs → lit organs → the lit heart (the
+   hero's copy) → arteries → veins → the circulation light (the arteries' and veins' shapes as masks over a ring of light) → hit areas → the dots.
    Every place comes from body-meta.json and body-organs.json (fractions of the figure), so a new body picture with the
    same file names and JSON shapes needs no change here.
 
@@ -18,6 +18,10 @@
      hits     organ name → the problem it opens ("physician.heart"): draws that organ's hit area. Pointing at an organ
               lights it and its labels; a click or a tap opens its card (home/organ-callout.ts). An organ without a
               problem (its doctor hidden) still lights but opens nothing
+     heart    true draws the heart lit and beating (.bf-heart: the hero's close view). The page decides when it shows:
+              on the stage it fades as the figure draws back (HeroBody.astro)
+     dots     where a dot stands on the figure, one for each kind of organ that opens a card: its problem, its organs, its
+              place (fractions of the figure), its doctor's side and its name (shown beside it while the organ is lit)
      sizes    the bare picture's sizes (both copies must give the same value, so the picture downloads once)
      class    extra classes
 
@@ -25,23 +29,28 @@
    the tab is hidden, which pauses them): the heartbeat (the glow peaks at 0.45, the five-second check: never the brightest thing on screen), the
    circulation light once after the assembly and on every third beat, the breath from the pelvis. Lite tier: the
    heartbeat only. Reduced motion: still.
-   The touch cue (chunk 06, N6): a soft ring visits one organ after another, as a fingertip would, and that organ warms for a
-   moment, so a visitor guesses the organs answer. It rests while the pointer is on the figure and ends for good once a
-   card has been opened. Reduced motion: one still ring on the stomach. */
+   The dots (the last round, 27 Dec 2026, in place of a ring that wandered from organ to organ): a small dot in its doctor's
+   colour lies on each organ that opens a card, at the very point its label's pointer starts from, so the band's own dots
+   take over from them unseen. One after another, about one a second, each sends out one faint ring; that rests while the
+   pointer is on the figure and ends for good once a card has been opened. The page shows them only once the organs answer
+   (body-figure.ts, cue). Reduced motion: still. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { pictureSet, srcset, fallbackSrc, type PictureSet } from './plates.ts';
 import meta from '../../assets/body/body-meta.json';
 import organMap from '../../assets/body/body-organs.json';
 
+export interface FigureDot { problem: string; organs: string[]; x: number; y: number; side: 'a' | 'm'; name: string }
 interface Props {
   site: SiteState;
   when: 'stage' | 'plain';
   labelled?: boolean;
+  heart?: boolean;
   hits?: Record<string, string>;
+  dots?: FigureDot[];
   sizes: string;
   class?: string;
 }
-const { site, when, labelled = false, hits, sizes, class: cls } = Astro.props;
+const { site, when, labelled = false, heart: lit = false, hits, dots = [], sizes, class: cls } = Astro.props;
 
 const pct = (n: number): string => `${+(n * 100).toFixed(3)}%`;
 const fig = meta.figure;
@@ -51,11 +60,16 @@ const arteries = pictureSet('body', 'body-arteries');
 const veins = pictureSet('body', 'body-veins');
 const atlasSet = pictureSet('body', 'body-organs');
 const largest = (set: PictureSet, fmt: 'avif' | 'webp'): string => set[fmt][String(set.widths[set.widths.length - 1])]!;
-const set = (s: PictureSet): string => `image-set(url("${largest(s, 'avif')}") type("image/avif"), url("${largest(s, 'webp')}") type("image/webp"))`;
+const imageSet = (avif: string, webp: string): string => `image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp"))`;
+const set = (s: PictureSet): string => imageSet(largest(s, 'avif'), largest(s, 'webp'));
 const plain = (s: PictureSet): string => `url("${largest(s, 'webp')}")`;
+/* the vessels: the small picture on a phone, the large one where the close view is wide (the picture and the mask of the
+   circulation light always take the same file, so each is downloaded once) */
+const small = (s: PictureSet, fmt: 'avif' | 'webp'): string => s[fmt][String(s.widths[0])]!;
+const vessels = [{ side: 'a', pic: arteries }, { side: 'v', pic: veins }] as const;
 
-/* the order the organs arrive in (timeline H stage 4): heart, lungs, thyroid, stomach, kidneys, pancreas, womb, ovaries */
-const ORDER = ['heart', 'lung', 'thyroid', 'stomach', 'kidney', 'pancreas', 'womb', 'ovary'];
+/* the order the organs arrive in (timeline H stage 4): heart, lungs, thyroid, liver, stomach, kidneys, pancreas, womb, ovaries */
+const ORDER = ['heart', 'lung', 'thyroid', 'liver', 'stomach', 'kidney', 'pancreas', 'womb', 'ovary'];
 const family = (name: string): string => name.replace(/-(l|r)$/, '');
 const orderOf = (name: string): number => { const i = ORDER.indexOf(family(name)); return i < 0 ? ORDER.length : i; };
 const A = organMap.atlas;
@@ -74,17 +88,12 @@ const organs = organMap.organs.map((o) => {
   };
 });
 /* hit areas, back to front: a small organ comes after the larger one whose box covers it (the ovaries after the womb,
-   the heart after the lungs), so the small one answers */
+   the heart after the lungs), so the small one answers. The liver stands for no problem on the site, so it has none */
 const HIT_ORDER = ['lung', 'stomach', 'pancreas', 'kidney', 'thyroid', 'womb', 'ovary', 'heart'];
-const hitList = [...organs].sort((a, b) => HIT_ORDER.indexOf(family(a.name)) - HIT_ORDER.indexOf(family(b.name)));
-/* the touch cue's round: one organ of each kind that opens a card, never two neighbours in a row */
-const CUE = ['stomach', 'thyroid', 'womb', 'lung-r', 'pancreas', 'heart', 'ovary-l', 'kidney-r'];
-const cue = CUE.filter((n) => hits?.[n]).map((n) => organMap.organs.find((o) => o.name === n)).filter((o) => !!o)
-  .map((o) => `${o.name},${+(o.centre.x * 100).toFixed(2)},${+(o.centre.y * 100).toFixed(2)}`);
-const [cueX, cueY] = (cue[0] ?? ',50,50').split(',').slice(1);
-
+const hitList = organs.filter((o) => HIT_ORDER.includes(family(o.name))).sort((a, b) => HIT_ORDER.indexOf(family(a.name)) - HIT_ORDER.indexOf(family(b.name)));
 const heart = meta.heart;
 const heartOrgan = organMap.organs.find((o) => o.name === 'heart');
+const heartStyle = organs.find((o) => o.name === 'heart')?.style;
 const glowW = heartOrgan ? Math.min(0.34, heartOrgan.rect.w * 2.6) : 0.26;
 const fade = (meta as { fadeStart?: number }).fadeStart;
 const ringHalfH = 105 * (fig.w / fig.h);   // the ring is 210% of the figure's width; its half height in % of the figure's height
@@ -96,8 +105,10 @@ const vars = [
   `--bf-glow-w:${pct(glowW)}`,
   `--bf-ring-t:calc(${pct(heart.y)} - ${ringHalfH.toFixed(3)}%)`,
   `--bf-atlas-w:${plain(atlasSet)}`, `--bf-atlas-s:${set(atlasSet)}`,
-  `--bf-art-w:${plain(arteries)}`, `--bf-art-s:${set(arteries)}`,
-  `--bf-vein-w:${plain(veins)}`, `--bf-vein-s:${set(veins)}`,
+  ...vessels.flatMap(({ side, pic }) => [
+    `--bf-${side}1-w:url("${small(pic, 'webp')}")`, `--bf-${side}1-s:${imageSet(small(pic, 'avif'), small(pic, 'webp'))}`,
+    `--bf-${side}2-w:${plain(pic)}`, `--bf-${side}2-s:${set(pic)}`,
+  ]),
 ].join(';');
 const alt = site.t('home:body.figureAlt');
 /* the atlas address the assembly waits for (the browser picks the same AVIF the CSS image-set picks) */
@@ -119,22 +130,34 @@ const atlasUrl = largest(atlasSet, 'avif');
         {organs.map((o) => <span class="bf-o" data-organ={o.name} style={o.style}></span>)}
         {organs.map((o) => <span class="bf-o bf-o--lit" data-organ={o.name} style={o.style}></span>)}
       </div>
-      <picture class="bf-v bf-v--a">
-        <source type="image/avif" srcset={srcset(arteries, 'avif')} />
-        <img src={fallbackSrc(arteries)} alt="" width={fig.w} height={fig.h} loading="eager" fetchpriority="low" decoding="async" crossorigin="anonymous" />
-      </picture>
-      <picture class="bf-v bf-v--v">
-        <source type="image/avif" srcset={srcset(veins, 'avif')} />
-        <img src={fallbackSrc(veins)} alt="" width={fig.w} height={fig.h} loading="eager" fetchpriority="low" decoding="async" crossorigin="anonymous" />
-      </picture>
-      <div class="bf-flow bf-flow--a" aria-hidden="true"><span class="bf-ring" data-ring="arteries"></span></div>
-      <div class="bf-flow bf-flow--v" aria-hidden="true"><span class="bf-ring" data-ring="veins"></span></div>
+      {lit && heartStyle && (
+        <span class="bf-heart" aria-hidden="true"><span class="bf-heart-in"><span class="bf-heart-glow"></span><span class="bf-heart-o" style={heartStyle}></span></span></span>
+      )}
+      {vessels.map(({ side, pic }) => (
+        <picture class={`bf-v bf-v--${side}`}>
+          <source type="image/avif" media="(max-width: 759px)" srcset={small(pic, 'avif')} />
+          <source type="image/webp" media="(max-width: 759px)" srcset={small(pic, 'webp')} />
+          <source type="image/avif" srcset={largest(pic, 'avif')} />
+          <img src={fallbackSrc(pic)} alt="" width={fig.w} height={fig.h} loading="eager" fetchpriority="low" decoding="async" crossorigin="anonymous" />
+        </picture>
+      ))}
+      {vessels.map(({ side }) => (
+        <div class={`bf-flow bf-flow--${side}`} aria-hidden="true"><span class="bf-flow-in"><span class="bf-ring" data-ring={side === 'a' ? 'arteries' : 'veins'}></span></span></div>
+      ))}
     </div>
   </div>
   {hits && (
     <div class="bf-hits" aria-hidden="true">
-      {cue.length > 0 && <span class="bf-cue" data-round={cue.join(' ')} style={`left:${cueX}%;top:${cueY}%`}></span>}
       {hitList.map((o) => <span class="bf-hit" data-organ={o.name} data-organs={o.group} data-problem={hits[o.name]} style={o.box}></span>)}
+      {dots.length > 0 && (
+        <span class="bf-dots" style={`--dn:${dots.length}`}>
+          {dots.map((d, i) => (
+            <span class={`bf-dot bf-dot--${d.side}${d.x < 0.62 ? ' bf-dot--left' : ''}`} data-dot={d.problem} data-organs={d.organs.join(' ')} style={`left:${pct(d.x)};top:${pct(d.y)};--di:${i}`}>
+              <span class="bf-tag"><span class="bf-tag-in">{d.name}</span></span>
+            </span>
+          ))}
+        </span>
+      )}
     </div>
   )}
 </div>
@@ -146,9 +169,12 @@ const atlasUrl = largest(atlasSet, 'avif');
   .bf-body { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, #000 var(--bf-fade), transparent 100%); mask-image: linear-gradient(180deg, #000 var(--bf-fade), transparent 100%); }
   .bf-breath { position: absolute; inset: 0; transform-origin: var(--bf-px) var(--bf-py); }
   .bf-bare, .bf-v, .bf-flow { position: absolute; inset: 0; display: block; }
-  /* the vessels and the light are clipped 2px inside the bare figure's box (their edges are empty), so a later layer never
-     outranks the bare figure as the page's largest paint (LCP), even while the breath scales them */
-  .bf-v, .bf-flow { clip-path: inset(2px); }
+  /* the vessels are clipped 2px inside the bare figure's box (their edges are empty), so a later layer never outranks the
+     bare figure as the page's largest paint (LCP), even while the breath scales them */
+  .bf-v { clip-path: inset(2px); }
+  /* the ring of light stops short of its mask's edges: at the very edge a browser may leave a column of it unmasked,
+     which showed as a hairline beside the figure at night */
+  .bf-flow-in { position: absolute; inset: 0; clip-path: inset(2%); }
   .bf-bare img, .bf-v img { display: block; width: 100%; height: 100%; }
   .bf-bare { transform-origin: 50% 70%; }
 
@@ -164,8 +190,8 @@ const atlasUrl = largest(atlasSet, 'avif');
 
   /* the organs: pieces of one atlas (AVIF where the browser takes image-set with types, else WebP) */
   .bf-organs { position: absolute; inset: 0; }
-  .bf-o { position: absolute; background-image: var(--bf-atlas-w); background-repeat: no-repeat; transition: opacity 220ms var(--ease-out); }
-  @supports (background-image: image-set(url("a.png") type("image/png"))) { .bf-o { background-image: var(--bf-atlas-s); } }
+  .bf-o, .bf-heart-o { position: absolute; background-image: var(--bf-atlas-w); background-repeat: no-repeat; transition: opacity 220ms var(--ease-out); }
+  @supports (background-image: image-set(url("a.png") type("image/png"))) { .bf-o, .bf-heart-o { background-image: var(--bf-atlas-s); } }
   /* the lit copy lies exactly on its organ: its own colours a little deeper and clearer, with a soft warm light round its
      edge. Never lighter than the painting: a brighter blend burns the porcelain out and shows the piece's cut edges */
   .bf-o--lit { opacity: 0; transition: opacity 220ms var(--ease-out);
@@ -173,19 +199,36 @@ const atlasUrl = largest(atlasSet, 'avif');
   .bf-o--lit.is-lit { opacity: 0.85; }
   .bf[data-lit] .bf-o:not(.bf-o--lit):not(.is-lit) { opacity: 0.8; }
   /* a card is open: its organ stays lit, the others step back; an organ pointed at meanwhile comes forward again */
-  .bf[data-pin] .bf-o:not(.bf-o--lit):not(.is-lit) { opacity: 0.55; }
+  .bf[data-pin] .bf-o:not(.bf-o--lit):not(.is-lit) { opacity: 0.45; }
   .bf[data-pin] .bf-o--lit.is-pinned { opacity: 1; }
-  /* the touch cue warms the organ it visits */
-  .bf-o--lit.is-hint { opacity: 0.6; transition-duration: 700ms; }
+
+  /* the heart of the close view: its own piece again, warm and lit, over a soft light that falls on the lungs beside it.
+     Three boxes, one job each: .bf-heart shows or hides it (the page), -in lets it in with the vessels and steps it back
+     while another organ is spoken of, the last two beat */
+  .bf-heart, .bf-heart-in { position: absolute; inset: 0; pointer-events: none; }
+  .bf-heart-in { transition: opacity 220ms var(--ease-out); }
+  .bf-heart-glow { position: absolute; left: var(--bf-hx); top: var(--bf-hy); width: calc(var(--bf-glow-w) * 1.5); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 206 178 / 0.95), rgb(248 150 132 / 0.55) 38%, rgb(226 104 104 / 0.18) 68%, rgb(206 92 100 / 0) 100%); opacity: 0.5; }
+  .bf-heart-o { filter: saturate(1.42) contrast(1.06) brightness(1.05) drop-shadow(0 0 10px rgb(255 178 152 / 0.6)); }
+  .bf[data-lit]:not([data-lit~="heart"]) .bf-heart-in { opacity: 0.35; }
+  .bf[data-pin]:not([data-pin~="heart"]) .bf-heart-in { opacity: 0; }
 
   /* the circulation light: a ring of warm light, seen only through the vessels' own shapes, added to them */
   .bf-flow { overflow: hidden; mix-blend-mode: plus-lighter; opacity: 0.35; pointer-events: none;
     -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-  .bf-flow--a { -webkit-mask-image: var(--bf-art-w); mask-image: var(--bf-art-w); }
-  .bf-flow--v { -webkit-mask-image: var(--bf-vein-w); mask-image: var(--bf-vein-w); }
+  .bf-flow--a { -webkit-mask-image: var(--bf-a2-w); mask-image: var(--bf-a2-w); }
+  .bf-flow--v { -webkit-mask-image: var(--bf-v2-w); mask-image: var(--bf-v2-w); }
   @supports (mask-image: image-set(url("a.png") type("image/png"))) {
-    .bf-flow--a { -webkit-mask-image: var(--bf-art-s); mask-image: var(--bf-art-s); }
-    .bf-flow--v { -webkit-mask-image: var(--bf-vein-s); mask-image: var(--bf-vein-s); }
+    .bf-flow--a { -webkit-mask-image: var(--bf-a2-s); mask-image: var(--bf-a2-s); }
+    .bf-flow--v { -webkit-mask-image: var(--bf-v2-s); mask-image: var(--bf-v2-s); }
+  }
+  @media (max-width: 759px) {
+    .bf-flow--a { -webkit-mask-image: var(--bf-a1-w); mask-image: var(--bf-a1-w); }
+    .bf-flow--v { -webkit-mask-image: var(--bf-v1-w); mask-image: var(--bf-v1-w); }
+    @supports (mask-image: image-set(url("a.png") type("image/png"))) {
+      .bf-flow--a { -webkit-mask-image: var(--bf-a1-s); mask-image: var(--bf-a1-s); }
+      .bf-flow--v { -webkit-mask-image: var(--bf-v1-s); mask-image: var(--bf-v1-s); }
+    }
   }
   .bf-ring { position: absolute; left: calc(var(--bf-hx) - 105%); top: var(--bf-ring-t); width: 210%; aspect-ratio: 1; border-radius: 50%;
     background: radial-gradient(closest-side, rgb(255 226 212 / 0) 78%, rgb(255 226 212 / 1) 89%, rgb(255 226 212 / 0) 100%);
@@ -194,18 +237,37 @@ const atlasUrl = largest(atlasSet, 'avif');
   .bf-hits { position: absolute; inset: 0; pointer-events: none; }
   .bf-hit { position: absolute; pointer-events: auto; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
   .bf-hit[data-problem] { cursor: pointer; }
-  /* the touch cue: a ring of light opening on one organ, then the next (body-figure.ts moves it at each turn) */
-  .bf-cue { position: absolute; width: 9.5%; aspect-ratio: 1; margin: -4.75% 0 0 -4.75%; border-radius: 50%; opacity: 0;
-    background: radial-gradient(closest-side, rgb(255 246 240 / 0) 52%, rgb(255 246 240 / 0.38) 82%, rgb(255 246 240 / 0.62) 100%);
-    box-shadow: 0 0 0 1.5px rgb(255 250 246 / 0.94), 0 0 0 2.5px rgb(74 30 34 / 0.24), 0 2px 10px rgb(20 14 30 / 0.30); }
-  .bf-cue::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: rgb(255 250 246 / 0.95); }
-  html[data-motion="full"] .bf.is-alive .bf-cue.is-on { animation: bf-cue 4200ms var(--ease-out) infinite; }
-  @keyframes bf-cue { 0% { opacity: 0; transform: scale(0.42); } 9% { opacity: 1; } 22% { opacity: 0.9; } 44%, 100% { opacity: 0; transform: scale(1.12); } }
+  /* the dots: a small bead in its doctor's colour with a porcelain rim, on every organ that answers */
+  .bf-dots { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms var(--ease-out); pointer-events: none; }
+  .bf:not([data-asm="pre"], [data-asm="run"]) .bf-dots.is-on { opacity: 1; }
+  .bf-dot { position: absolute; width: max(1.95%, 9px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--dot); transition: opacity 220ms var(--ease-out), scale 220ms var(--ease-out);
+    box-shadow: 0 0 0 2px rgb(255 252 248 / 0.95), 0 0 0 3px rgb(24 28 60 / 0.16), 0 2px 7px rgb(24 14 40 / 0.45); }
+  .bf-dot--a { --dot: #35498A; }
+  .bf-dot--m { --dot: #A83D5B; }
+  .bf-dot::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(255 252 248 / 0.95); opacity: 0; }
+  html[data-motion="full"] .bf.is-alive .bf-dots.is-calling .bf-dot::after { animation: bf-dot calc(var(--dn, 8) * 1100ms) var(--ease-out) calc(var(--di, 0) * 1100ms) infinite; }
+  @keyframes bf-dot { 0% { opacity: 0; transform: scale(1); } 2% { opacity: 0.85; } 17%, 100% { opacity: 0; transform: scale(2.9); } }
+  @media (hover: hover) and (pointer: fine) { .bf:hover .bf-dot::after { visibility: hidden; } }
+  .bf-dot.is-lit { scale: 1.2; }
+  .bf[data-pin] .bf-dot { opacity: 0.4; }
+  .bf[data-pin] .bf-dot.is-lit { opacity: 1; }
+  /* the organ's everyday name beside its dot, while the pointer is on the organ */
+  .bf-tag { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .bf-tag { display: block; position: absolute; left: calc(100% + 10px); top: 50%; translate: 0 -50%; }
+    .bf-dot--left .bf-tag { left: auto; right: calc(100% + 10px); }
+    .bf-tag-in { display: block; padding: 6px 13px 7px; border-radius: 10px; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; line-height: 1.25; color: #1F2F5E; background: linear-gradient(180deg, #FFFFFF, #F1F3F9);
+      box-shadow: 0 0 0 1px rgb(30 43 82 / 0.06), 0 8px 20px -6px rgb(6 10 28 / 0.55); opacity: 0; transform: translateX(-6px); transition: opacity 140ms var(--ease-out), transform 200ms var(--ease-out); }
+    .bf-dot--m .bf-tag-in { color: #7A2F42; background: linear-gradient(180deg, #FFFFFF, #FBF1F3); }
+    .bf-dot--left .bf-tag-in { transform: translateX(6px); }
+    .bf:not([data-pin]) .bf-dot.is-lit .bf-tag-in { opacity: 1; transform: none; }
+  }
 
   /* ---------- timeline H: the body builds itself (data-asm: pre → run → done; body-figure.ts) ---------- */
   .bf[data-asm="pre"] .bf-bare { opacity: 0.001; animation: bf-show 1ms 3500ms both; }
   .bf:is([data-asm="pre"], [data-asm="run"])[data-bare] .bf-bare { animation: bf-bare-in 900ms var(--ease-out) 150ms both; }
-  .bf[data-asm="pre"] :is(.bf-o:not(.bf-o--lit), .bf-glow, .bf-v) { opacity: 0; animation: bf-show 1ms 3500ms both; }
+  .bf[data-asm="pre"] :is(.bf-o:not(.bf-o--lit), .bf-glow, .bf-heart-in, .bf-v) { opacity: 0; animation: bf-show 1ms 3500ms both; }
+  .bf[data-asm="run"] .bf-heart-in { animation: bf-fade 900ms var(--ease-out) var(--bf-d5, 0ms) both; }   /* the heart lights as the vessels draw out from it */
   .bf[data-asm="run"] .bf-o:not(.bf-o--lit) { animation: bf-organ 420ms var(--ease-out) calc(var(--bf-d4, 0ms) + var(--oi, 0) * 70ms) both; }
   .bf[data-asm="run"] .bf-glow { animation: bf-glow-in 500ms var(--ease-out) var(--bf-d3, 0ms) both; }
   .bf:is([data-asm="pre"], [data-asm="run"]) .bf-v {
@@ -226,12 +288,18 @@ const atlasUrl = largest(atlasSet, 'avif');
 
   /* ---------- life at rest: one movement (heartbeat every 6 s; circulation light every third beat; breath) ---------- */
   html[data-motion="full"] .bf.is-alive .bf-glow { animation: bf-beat 6s linear infinite; }
+  html[data-motion="full"] .bf.is-alive .bf-heart-o { animation: bf-heart 3s linear infinite; }
+  html[data-motion="full"] .bf.is-alive .bf-heart-glow { animation: bf-heart-light 3s linear infinite; }
   html[data-motion="full"][data-tier="full"] .bf.is-alive .bf-breath { animation: bf-breath 10s ease-in-out infinite; }
   html[data-motion="full"][data-tier="full"] .bf.is-alive .bf-flow--a .bf-ring { animation: bf-ring-out 18s linear infinite; }
   html[data-motion="full"][data-tier="full"] .bf.is-alive .bf-flow--v .bf-ring { animation: bf-ring-in 18s linear infinite; }
-  .bf.is-off, .bf.is-off * { animation-play-state: paused !important; }
+  .bf.is-off, .bf.is-off *, .bf.is-off *::after { animation-play-state: paused !important; }
+  .bf.is-off .bf-heart { animation-play-state: running !important; }   /* the scroll moves this one, not the clock */
   /* lub-dub over 900 ms, peak 0.45 (the five-second check), resting at 0.12 */
   @keyframes bf-beat { 0% { opacity: 0.12; } 4% { opacity: 0.45; } 8% { opacity: 0.21; } 11% { opacity: 0.37; } 15% { opacity: 0.12; } 100% { opacity: 0.12; } }
+  /* the lit heart: the same lub-dub, twice as often as the quiet glow behind it (so the two always fall together) */
+  @keyframes bf-heart { 0%, 34%, 100% { transform: none; } 6% { transform: scale(1.055); } 13% { transform: scale(1.01); } 19% { transform: scale(1.04); } }
+  @keyframes bf-heart-light { 0%, 42%, 100% { opacity: 0.5; transform: none; } 6% { opacity: 0.95; transform: scale(1.1); } 13% { opacity: 0.66; transform: scale(1.03); } 19% { opacity: 0.86; transform: scale(1.08); } }
   @keyframes bf-breath { 0%, 100% { transform: none; } 50% { transform: scale(1.004); } }
   /* 1.6 s out from the heart along the arteries; the veins' light 800 ms later, inward */
   @keyframes bf-ring-out {
@@ -247,5 +315,4 @@ const atlasUrl = largest(atlasSet, 'avif');
     100% { transform: scale(0.04); opacity: 0; }
   }
   html[data-motion="reduce"] .bf *, html[data-motion="reduce"] .bf { animation: none !important; transition: none !important; }
-  html[data-motion="reduce"] .bf-cue.is-on { opacity: 0.85; transform: scale(0.8); }
 </style>

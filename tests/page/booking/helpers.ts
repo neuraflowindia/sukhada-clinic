@@ -177,8 +177,9 @@ export async function bookPage(query = '', { lang = 'en', change }: Visit = {}, 
   document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
   document.body.innerHTML = `
     <header><a href="${d.paths.book}">Book a visit now</a> <a href="${d.paths.book}?doctor=gynaecologist">Book Meera</a> <a href="/hi/book" hreflang="hi">हिन्दी</a> <a href="${d.paths.home}">Home</a></header>
-    <section class="bp"><h1>${confirmed ? 'Your booking' : 'Book a visit'}</h1>
-      <div class="bp-card" data-book-steps>${confirmed ? '<div class="bk-state"><p>This page no longer holds your booking.</p></div>' : '<div class="bp-wait" aria-hidden="true"></div>'}</div></section>
+    <section class="bp"><div class="bp-in"><h1 class="bp-title" data-book-title>${confirmed ? 'Your booking' : 'Book a visit'}</h1>
+      <div class="bp-main"><div class="bp-card" data-book-steps>${confirmed ? '<div class="bk-state"><p>This page no longer holds your booking.</p></div>' : '<div class="bp-wait" aria-hidden="true"></div>'}</div></div>
+      <div class="bp-slip" data-book-slip></div></div></section>
     ${inPage(d)}`;
   await start('book-page.tsx');
   return d;
@@ -188,7 +189,7 @@ export async function myBookingPage(hash = '', { lang = 'en', change }: Visit = 
   const d = await siteWords(lang, change);
   history.replaceState(null, '', d.paths.myBooking + hash);
   document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
-  document.body.innerHTML = `<section class="bp bp--my"><h1>My booking</h1><div class="bp-card" data-my-booking><p>To find a visit, call or WhatsApp us.</p></div></section>${inPage(d)}`;
+  document.body.innerHTML = `<section class="bp bp--my"><div class="bp-in"><h1 class="bp-title" data-my-title>My booking</h1><div class="bp-main"><div class="bp-card" data-my-booking><p>To find a visit, call or WhatsApp us.</p></div></div><div class="bp-slip" data-my-slip></div></div></section>${inPage(d)}`;
   await start('my-booking.tsx');
   return d;
 }
@@ -230,7 +231,12 @@ export function countTaps(): () => number {
   document.addEventListener('click', (e) => { if (e.isTrusted) n += 1; }, true);
   return () => n;
 }
+/** The note stands behind its button until it is wanted. */
+export async function note(words: string, doctor = 'Dr. Arjun'): Promise<void> { await tap(`Add a note for ${doctor}`); await userEvent.fill(field(new RegExp(`^Anything ${doctor} should know`)), words); }
 export const tap = async (name: string | RegExp): Promise<void> => { await userEvent.click(button(name)); };
+/** "Which doctor?": the days and times of this doctor, or their next free time (straight to the details). */
+export const times = (doctor: 'Dr. Arjun' | 'Dr. Meera'): Promise<void> => tap(new RegExp(`^${doctor}\\. Other times`));
+export const firstTime = (doctor: 'Dr. Arjun' | 'Dr. Meera'): Promise<void> => tap(new RegExp(`^${doctor}\\. Next free: `));
 /** The names and roles the browser itself hands a screen reader, in reading order. */
 export async function spoken(...roles: string[]): Promise<string[]> {
   interface Node { ignored: boolean; role?: { value: string }; name?: { value: string } }

@@ -1,10 +1,11 @@
 ---
 /* Our doctors, section 3 (chunk 10 plan §4.3, §6 timelines C and D): "Inside the clinic", the page's one signature.
-   The clinic as a small porcelain model in the evening, its roof lifted off. One room is lit; pressing another lights that one
-   and lets the first go dark, and beside the model stands what happens to you in that room.
+   The clinic as a small porcelain model in the evening, its roof lifted off. Every room is softly lit, for the clinic is open; one is
+   fully lit. Pressing another lights that one, and beside the model stands what happens to you in that room.
    One picture with every lamp on. Over it lie soft evening shades, one for each room, worked out from the picture so that they follow
    the walls, let a little light through the doorways and leave each globe as pale glass (0006-qa, make-shades.py). Lighting a
-   room only takes its shade away: nothing else is drawn, loaded or moved.
+   room only takes its shade away: nothing else is drawn, loaded or moved. At rest the shades lie at less than half their strength
+   (`--dusk`) and every lamp has a small light of its own.
 
    Layout     laptops: the model left, the words right, centred on it · phones, tablets: the words directly under the heading, the
               model under them, so that a pressed room and what happens there are in view together; the two arrows stand beside
@@ -13,10 +14,10 @@
               Where the words have already gone under the page's top line, the page comes back to them by that much
    No script  every lamp is on, and the five rooms stand under the model as a list
    Timeline C, once, when 40% of the model is on the screen (the signs stand there from the start): the roof lifts off and fades (900 ms, once its pictures are in) → the lamps go on in the order of
-   a visit (from 260 ms, 90 apart) → four rooms sink into the evening, the view leans to the lit one (from 1,150 ms, 620).
-   Timeline D, per press: the new lamp on (260 ms), the old room dark (420), the words change (120 out, 260 in).
+   a visit (from 260 ms, 90 apart) → four rooms sink into a softer light, the view leans to the lit one (from 1,150 ms, 620).
+   Timeline D, per press: the new lamp on (260 ms), the old room soft again (420), the words change (120 out, 260 in).
    Rest: the lit lamp breathes, 6 s. Reduced motion, lighter tier: everything stands in its place; the light changes in a short fade.
-   Switches: `tour` off → this section is not drawn; one doctor shown → the other room stays dark, with no sign and no words;
+   Switches: `tour` off → this section is not drawn; one doctor shown → the other room alone stays dark, with no sign and no words;
    `ultrasound` off, or Dr. Meera not shown → the tests are told without scans. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
@@ -74,7 +75,7 @@ const y = (v: number) => `${((v / MODEL.h) * 100).toFixed(2)}%`;
         <div class="cm-model" role="img" aria-label={picture}>
           <picture><source type="image/avif" srcset={srcset(model, 'avif')} sizes={wide} /><img src={fallbackSrc(model)} srcset={srcset(model, 'webp')} sizes={wide} width={model.w} height={model.h} alt="" loading="lazy" decoding="async" /></picture>
           {[{ id: 'evening', pic: evening }, ...shades].map((s) => (
-            <picture class="cm-shade" data-shade={s.id} data-off={s.id === first ? '' : undefined}><source type="image/avif" srcset={one(s.pic).avif} /><img src={one(s.pic).src} width={s.pic.w} height={s.pic.h} alt="" loading="lazy" decoding="async" /></picture>
+            <picture class="cm-shade" data-shade={s.id} data-off={s.id === first ? '' : undefined} data-closed={s.id === 'evening' || open.some((r) => r.id === s.id) ? undefined : ''}><source type="image/avif" srcset={one(s.pic).avif} /><img src={one(s.pic).src} width={s.pic.w} height={s.pic.h} alt="" loading="lazy" decoding="async" /></picture>
           ))}
         </div>
         {rooms.map((r) => <span class="cm-glow" data-glow={r.id} data-on={r.id === first ? '' : undefined} style={`left:${x(r.lamp.x)};top:${y(r.lamp.y)};--r:${r.lamp.r}`} aria-hidden="true"></span>)}
@@ -150,6 +151,7 @@ const y = (v: number) => `${((v / MODEL.h) * 100).toFixed(2)}%`;
     .cm { --side: 48px; }
     .cm-in { grid-template-columns: minmax(0, 730px) minmax(0, 340px); justify-content: space-between; column-gap: 44px; align-items: center; }
     .cm-title, .cm-words { grid-column: 1 / -1; }
+    .cm-title { justify-self: center; text-align: center; }
     .cm-stage { max-width: none; margin-top: calc(var(--sign-h) + 26px); }
   }
   @media (min-width: 1600px) { .cm-in { grid-template-columns: minmax(0, 896px) minmax(0, 400px); } }
@@ -181,17 +183,22 @@ const y = (v: number) => `${((v / MODEL.h) * 100).toFixed(2)}%`;
     .cm-happens { margin-top: 6px; }
   }
 
-  .cm-shade { opacity: 1; transition: opacity 420ms var(--ease-inout); }
+  .cm { --dusk: 0.44; --soft: 0.42; }
+  /* tablets: the heading in the middle, as everywhere on the page; the arrows keep the right side */
+  @media (min-width: 721px) and (max-width: 1099px) { :global(html[data-js="on"]) .cm-title { padding-left: 152px; text-align: center; } :global(html[data-js="on"]) .cm-room { align-items: center; text-align: center; } }
+
+  .cm-shade { opacity: var(--dusk); transition: opacity 420ms var(--ease-inout); }
+  .cm-shade[data-closed] { opacity: 1; }
   .cm-shade[data-off] { opacity: 0; transition: opacity 260ms var(--ease-out); }
-  .cm-shade[data-near]:not([data-off]) { opacity: 0.62; }
+  .cm-shade[data-near]:not([data-off], [data-closed]) { opacity: 0.2; }
   .cm:not([data-ready]) .cm-shade { opacity: 0; }
   .cm-view { transition: transform 620ms var(--ease-inout); }
 
   /* the lamp's own light: a warm bloom round the globe */
-  .cm-glow { position: absolute; width: 23%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 420ms var(--ease-inout);
+  .cm-glow { position: absolute; width: 23%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: var(--soft); transition: opacity 420ms var(--ease-inout);
     background: radial-gradient(closest-side, rgb(255 244 214 / 0.62) 0, rgb(255 226 170 / 0.44) 13%, rgb(255 206 138 / 0.20) 36%, rgb(255 196 128 / 0.07) 66%, transparent); }
   .cm-glow[data-on] { opacity: 1; transition: opacity 260ms var(--ease-out); }
-  .cm:not([data-ready]) .cm-glow[data-on] { opacity: 0; }
+  .cm:not([data-ready]) .cm-glow { opacity: 0; }
 
   /* ---------- the signs: porcelain, standing on the back wall or hung on the plinth ---------- */
   .cm-sign { position: absolute; translate: -50% 0; height: var(--sign-h); padding: 0 11px 2px; border: 0; border-radius: 9px; display: grid; place-items: center; font: inherit; font-size: var(--fs-small); font-weight: 650; line-height: 1; white-space: nowrap; cursor: pointer; color: #22336A;
@@ -213,7 +220,7 @@ const y = (v: number) => `${((v / MODEL.h) * 100).toFixed(2)}%`;
   .cm[data-cm-act="shut"] :is(.cm-shade) { opacity: 1; transition: none; }
   .cm[data-cm-act="shut"] .cm-glow { opacity: 0; transition: none; }
   .cm[data-cm-act="lift"] .cm-roof { opacity: 0; transform: translateY(-13%); transition: transform 900ms var(--ease-out), opacity 620ms var(--ease-inout) 180ms; }
-  .cm[data-cm-act="lift"] .cm-shade:not([data-shade="evening"]) { opacity: 0; transition: opacity 420ms var(--ease-inout) calc(260ms + 90ms * var(--n, 0)); }
+  .cm[data-cm-act="lift"] .cm-shade:not([data-shade="evening"], [data-closed]) { opacity: 0; transition: opacity 420ms var(--ease-inout) calc(260ms + 90ms * var(--n, 0)); }
   .cm[data-cm-act="lift"] .cm-glow { opacity: 1; transition: opacity 420ms var(--ease-inout) calc(260ms + 90ms * var(--n, 0)); }
   .cm[data-cm-act="dusk"] .cm-roof { opacity: 0; transform: translateY(-13%); }
   .cm[data-cm-act="dusk"] .cm-shade, .cm[data-cm-act="dusk"] .cm-glow { transition: opacity 620ms var(--ease-inout); }

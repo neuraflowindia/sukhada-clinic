@@ -12,8 +12,14 @@ export const card = (): HTMLDialogElement => $('[data-oc-card]');
 export const state = (): string => $('[data-oc]').dataset.state!;
 export const name = (): string | undefined => card().querySelector('.pc-h')?.textContent ?? undefined;
 export const label = (key: string): HTMLElement => $(`a[data-problem$=".${key}"]`);
-/** The figure that stands on the screen on this layout, and an organ's place on it. */
-export const figure = (): HTMLElement => $$('[data-bf]').find((f) => { const r = f.getBoundingClientRect(); return f.checkVisibility() && r.bottom > 60 && r.top < innerHeight - 60; })!;
+/** The figure of which most is on the screen on this layout (the hero's stands close, cut by its case), and an organ's place on it. */
+export const figure = (): HTMLElement => {
+  const seen = (f: HTMLElement): number => {
+    const r = f.getBoundingClientRect(), c = f.closest('.hb-case, .hb-fig')!.getBoundingClientRect();
+    return f.checkVisibility() ? Math.min(r.bottom, c.bottom, innerHeight) - Math.max(r.top, c.top, 0) : 0;
+  };
+  return $$('[data-bf]').reduce((a, b) => (seen(b) > seen(a) ? b : a));
+};
 export const organ = (n: string): readonly [number, number] => middle(figure().querySelector(`.bf-hit[data-organ="${n}"]`)!);
 /** The links to a doctor's booking that can be seen in the card. */
 export const books = (): string[] => $$('[data-oc-book]').filter(shown).map((b) => `${b.textContent} → ${b.getAttribute('href')}`);
@@ -25,6 +31,7 @@ export const cards = (): number => [...document.querySelectorAll('dialog')].filt
 export const top = (sel: string): number => $(sel).getBoundingClientRect().top + window.scrollY;
 /** Home on this window: on a laptop the band with its labels fills the screen, on a phone the hero's figure does. */
 export const open = async (window_: readonly [number, number], options: { reduce?: boolean; cores?: number; roles?: Role[] } = {}): Promise<void> => {
+  document.documentElement.dataset.js = 'on';      // as the page's first script says
   await device(options);
   await size(window_);
   await mouse.move([2, 100]);
@@ -39,7 +46,7 @@ export const open = async (window_: readonly [number, number], options: { reduce
   else await scrollTo(top('.hb-band') - 64);
   await finish(page);
 };
-/** On a phone: the hero's figure under the header. */
+/** On a phone or a tablet: the one figure, in the hero, under the header. */
 export const toFigure = (): Promise<void> => scrollTo(top('.hb-case') - 80);
 export const settled = async (): Promise<void> => { await finish(page); await paint(); };
 

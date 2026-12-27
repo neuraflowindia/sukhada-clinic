@@ -9,7 +9,7 @@ import type { SiteState } from './site.ts';
 
 export function putEmergency(site: SiteState): void {
   const { general, ambulance } = site.practice.emergency, s = site.switches, t = (k: string): string => site.t(`emergency:${k}`);
-  const live = s.openNow !== false && site.clock.live, clinic = !!s.call && live, open = clinic && site.clock.open;
+  const live = s.openNow !== false && site.clock.live, open = !!s.call && live && site.clock.open;
   const states = !s.call ? ['noCall'] : live ? ['open', 'closed'] : ['both'], now = !s.call ? 'noCall' : live ? (open ? 'open' : 'closed') : 'both';
   const when = (state: string): string => (state === 'open' ? ' data-em-open="true"' : state === 'closed' ? ' data-em-open="false"' : '');
   const map = `<a class="va-btn em-to-map" href="${hospitalHref(site)}" target="_blank" rel="noopener">${t('head.hospital')}</a>`;
@@ -23,8 +23,7 @@ export function putEmergency(site: SiteState): void {
     <nav class="em-bar" aria-label="${site.t('nav.emergencyPage')}" data-em-bar><div class="em-bar-in">
       <a class="em-b em-b--any" href="${telHref(site, general)}" aria-label="${site.t('actions.callEmergency')}"><b>${general}</b></a>
       <a class="em-b em-b--ambulance" href="${telHref(site, ambulance)}" aria-label="${site.t('actions.callAmbulance')}"><b>${ambulance}</b></a>
-      ${clinic ? `<a class="em-b" href="${telHref(site)}" aria-label="${site.t('actions.callClinic')}" data-em-open="true"${open ? '' : ' hidden'}><span>${t('bar.clinic')}</span></a>` : ''}
-      <a class="em-b" href="${hospitalHref(site)}" target="_blank" rel="noopener" aria-label="${t('head.hospital')}"${clinic ? ' data-em-open="false"' : ''}${open ? ' hidden' : ''}><span>${t('bar.hospital')}</span></a>
+      <a class="em-b" href="${hospitalHref(site)}" target="_blank" rel="noopener" aria-label="${t('head.hospital')}"><span>${t('bar.hospital')}</span></a>
       <a class="em-b em-b--all" href="#${FIND_ID}"><span>${t('bar.all')}</span></a></div></nav>
     <script type="application/json" data-clock-input>${JSON.stringify(site.clockPayload).replaceAll('<', '\\u003c')}</script>`, `${tokens} ${danger} ${emergency} [hidden] { display: none !important; }`);
 }

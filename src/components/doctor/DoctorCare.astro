@@ -1,19 +1,21 @@
 ---
-/* A doctor's page, section 2 — "What Dr. Arjun looks after" (chunk 07 plan §5.2, §6 timeline I).
+/* A doctor's page, section 2 — "What Dr. Arjun treats" (chunk 07 plan §5.2, §6 timeline I).
    Its job: "does this doctor treat what we have?" answered by looking, not by hunting.
    Ground: the page's own (`ground`: his sky, hers blush), with the living light.
 
-   Laptops (1,100 px and up): a file and its index. On the left the doctor's problems, one row each; the chosen row is a paper
+   Laptops (1,100 px and up): a file and its index. On the left the doctor's problems, one row each with its picture; the chosen row is a paper
    tab of the card on the right (one piece of paper: the tab runs into the card's edge with rounded inner corners). The
    card is always open, the first problem from the start; its picture stands large on a pool of light, past the card's
-   upper right corner. The rows keep their places; the card is as tall as the open problem's words, so its button always
+   upper right corner. The row is the card's title, so the card does not say it again (it is there for screen readers): it
+   opens with what the problem is, in the display face, and its list stands in two columns. The rows keep their places; the card is as tall as the open problem's words, so its button always
    follows them and no card ends in a hole. A vertical tab list for the keyboard: arrows, Home, End.
    Phones and tablets: the same problems as full rows, each with its picture in a small lit tray; a tap opens the same
    sheet as on Home (home/OrganCallout.astro), with the one before and the one after.
    Without scripts: the rows are links, and every problem's words stand open in the card, one under the other.
 
    The words name this doctor and leave out a medical name that only repeats the title (doctor-words.ts).
-   Names, order and switches: lib/problems.ts (a problem whose care page is switched off is left out, as on Home). Words:
+   Names, order and switches: lib/problems.ts, ownListOf (a problem whose care page is switched off is left out, as on Home;
+   Dr. Meera's list also holds what stands nowhere else: leaking urine, a breast lump, the Pap test, the HPV vaccine). Words:
    content/problems. The pictures of the problems that are not open load only when a pointer or the focus reaches
    their row.
    The light: [data-dcare-light] is the window's patch of light across the card's upper left; the head section drives
@@ -25,7 +27,7 @@
    Entrance: the card rises 16 px, the rows settle 40 ms apart; the words are readable from the first frame. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { problemsOf } from '../../lib/problems.ts';
+import { ownListOf } from '../../lib/problems.ts';
 import { bookControl } from '../../lib/switches.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -49,14 +51,15 @@ const sun = pictureSet('desk', DESKS[role].sun);
 const PICTURE: Record<Role, Record<string, string>> = {
   physician: {
     sugar: 'glucometer', heart: 'bp-gauge', thyroid: 'thyroid', fever: 'thermometer', lungs: 'lungs', stomach: 'stomach',
-    kidneys: 'kidneys', tiredness: 'blood-tube', olderParent: 'pill-organiser',
+    kidneys: 'kidneys', tiredness: 'blood-tube', olderParent: 'spectacles',
   },
+  /* hers are porcelain in her own rose (scripts/make-care-plates.mjs for the womb, the cover, the cup and the vials) */
   gynaecologist: {
-    periods: 'month-page', pregnancy: 'pregnancy', pcos: 'ovary', tryingForBaby: 'uterus-bisque', menopause: 'hand-fan', discharge: 'swab-tube',
-    familyPlanning: 'contraception',
+    periods: 'month-page', pregnancy: 'belly', pcos: 'ovary-pink', tryingForBaby: 'pregnancy-wheel', menopause: 'hand-fan', leaking: 'sample-cup',
+    discharge: 'swab-tube', breast: 'cover-pink', familyPlanning: 'contraception', smear: 'womb-pink', vaccine: 'vaccine-vials',
   },
 };
-const list = problemsOf(site, role).map((p) => {
+const list = ownListOf(site, role).map((p) => {
   const picture = PICTURE[role][p.key]!;
   return { ...p, id: `${role}.${p.key}`, uid: `care-${p.key}`, text: site.t(p.name), picture, pic: pictureSet('plates', picture) };
 });
@@ -130,9 +133,6 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
   .dcare-row { color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .dcare-name { min-width: 0; text-wrap: balance; }
   .dcare .pc-med:empty { display: none; }
-  /* the womb is glazed in the palest blue of the set: on the blush it needs a deeper glaze to be seen */
-  .dcare :is([data-problem="gynaecologist.tryingForBaby"] .dcare-thumb, [data-panel="gynaecologist.tryingForBaby"] .pc-obj, .pc-tray) img[src*="uterus-bisque"] {
-    filter: var(--plate-filter) brightness(0.86) contrast(1.3) saturate(1.25) drop-shadow(1px 4px 4px rgb(30 43 82 / 0.34)); }
 
   /* ========== phones and tablets: one row for each problem ========== */
   @media (max-width: 1099px) {
@@ -147,6 +147,8 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
     [data-theme="night"] .dcare { --dcare-row-sh: inset 0 1px 0 rgb(255 255 255 / 0.07), 0.25px 1px 0 rgb(0 0 0 / 0.5), 1px 4px 8px -3px rgb(0 0 0 / 0.4), 3px 12px 18px -12px rgb(0 0 0 / 0.5); }
     @supports (corner-shape: squircle) { .dcare-row { corner-shape: squircle; border-radius: 36px; } }
     .dcare-row:active { scale: 0.985; }
+    /* a long list (hers) stands a little closer on a phone */
+    @media (max-width: 720px) { .dcare-list:has(> :nth-child(10)) { gap: 8px; } .dcare-list:has(> :nth-child(10)) .dcare-row { min-height: 66px; padding-block: 5px; } }
     .dcare-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
     .dcare-go { color: var(--vein); }
     /* the object in its lit tray, as on the sheet it opens */
@@ -169,22 +171,27 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
   /* ========== laptops: the file and its index ========== */
   @media (min-width: 1100px) {
     .dcare { --dcare-pad: clamp(32px, calc(32px + (100vw - 1210px) * 0.0197), 46px);
-      --dcare-index: clamp(330px, calc(338px + (100vw - 1210px) * 0.127), 428px);
-      --dcare-inset: 38px; --dcare-fillet: 18px; }
+      --dcare-index: clamp(344px, calc(352px + (100vw - 1210px) * 0.11), 428px);
+      --dcare-inset: 34px; --dcare-fillet: 18px; }
     .dcare.va-band { padding-top: calc(var(--section-pad) - 26px); }
     .dcare-set { display: grid; grid-template-columns: var(--dcare-index) minmax(0, 1fr); align-items: stretch; margin-top: clamp(28px, 4.4vh, 48px); }
     .dcare-set:lang(hi):not(:lang(hi-Latn)) { margin-top: clamp(16px, 2.6vh, 32px); }
-    .dcare-thumb, .dcare-row .dcare-go.dcare-go { display: none; }
+    .dcare-row .dcare-go.dcare-go { display: none; }
 
     /* the index: equal rows, inside the rounded corners of the shortest card */
-    .dcare { --dcare-row: 62px; }
+    .dcare { --dcare-row: 45px; }
     .dcare:has(.dcare-index[data-role="physician"]) { --dcare-row: 52px; }
+    html[data-text-size="large"] .dcare { --dcare-row: 50px; }
+    html[data-text-size="large"] .dcare:has(.dcare-index[data-role="physician"]) { --dcare-row: 68px; }   /* room for a name of two lines */
     .dcare-index { position: relative; z-index: 2; align-self: start; margin-block: var(--dcare-inset); }
     .dcare-list { position: relative; display: grid; grid-auto-rows: var(--dcare-row); }
     .dcare-list > li { display: grid; }
-    .dcare-row { position: relative; display: flex; align-items: center; padding: 6px 24px; border-radius: 18px; font-size: var(--fs-lead); font-weight: 500; line-height: 1.2; color: var(--ink-soft);
+    .dcare-row { position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; column-gap: 13px; padding: 3px 10px 3px 12px; border-radius: 18px; font-size: var(--fs-lead); font-weight: 500; line-height: 1.2; color: var(--ink-soft);
       transition: color 160ms var(--ease-out); }
     .dcare-row[data-open] { color: var(--ink); font-weight: 650; }
+    .dcare-thumb { position: relative; height: 38px; }
+    .dcare-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: var(--plate-filter) drop-shadow(0.5px 2px 2px rgb(30 43 82 / 0.28)); transition: scale 260ms var(--ease-out); }
+    .dcare-row[data-open] .dcare-thumb img { scale: 1.1; }
     .dcare-name { transition: translate 260ms var(--ease-out); }
     .dcare-row[data-open] .dcare-name { translate: 4px 0; }
     .dcare-row:active .dcare-name { translate: 2px 0; transition-duration: 90ms; }
@@ -233,7 +240,7 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
     /* and on the pool under the picture, which brightens with it */
     .dcare-light::after { content: ''; position: absolute; inset: 0; background: radial-gradient(calc(var(--dcare-stage) * 0.86) calc(var(--dcare-stage) * 0.80) at calc(100% - var(--dcare-stage) * 0.52) calc(var(--dcare-stage) * 0.46), var(--dcare-pool), transparent 64%); }
     .dcare { --dcare-pool: rgb(255 253 247 / 0.9); --dcare-sun: 0.5; }
-    [data-theme="night"] .dcare { --dcare-pool: rgb(214 214 236 / 0.12); --dcare-sun: 0.1; }
+    [data-theme="night"] .dcare { --dcare-pool: rgb(255 224 184 / 0.15); --dcare-sun: 0.12; }
 
     /* the open one gives the card its height; the others wait on the same spot */
     .dcare-panels { position: relative; }
@@ -245,6 +252,21 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
     .dcare-panel:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 10px; border-radius: 12px; }
     .dcare-foot { margin-top: 26px; display: flex; }
     .dcare-foot .va-btn { min-width: 280px; }
+
+    /* the open row is the title: the card's own is for screen readers, and what the problem is opens the card */
+    .dcare-panel .pc-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .dcare-panel .pc-med { margin-bottom: 8px; }
+    .dcare-panel .pc-about { margin-top: 0; font-family: var(--font-display); font-variation-settings: 'opsz' 30; font-size: var(--fs-h3); line-height: 1.3; letter-spacing: -0.005em; }
+    .dcare-panel .pc-about .pc-more { font-family: var(--font-text); font-size: var(--fs-ui); letter-spacing: 0; }
+    .dcare .dcare-panel .pc-probs ul { grid-template-columns: repeat(2, auto); justify-content: start; gap: 6px 22px; margin-right: -84px; }
+    .dcare .dcare-panels .dcare-panel .pc-probs ul:lang(hi):not(:lang(hi-Latn)) { column-gap: 22px; }
+    /* every card is at least as tall as the index, its button at its foot: what room is left lies evenly between the parts */
+    .dcare-panels { flex: 1; display: grid; }
+    .dcare .dcare-panels .dcare-panel { grid-template-rows: none; align-self: stretch; align-content: space-between; }
+    /* without a danger line the picture stands larger and the list goes back to one column */
+    .dcare .dcare-panel:not(:has(.pc-danger)) { --pc-stage: calc(var(--dcare-stage) * 1.2); }
+    .dcare .dcare-panel:not(:has(.pc-danger)) .pc-probs ul { grid-template-columns: minmax(0, 1fr); }
+    html:not([data-js="on"]) .dcare-panels { display: block; }
 
     /* the picture: past the card's upper right corner; it changes after the words */
     .dcare-panel .pc-obj { translate: calc(var(--dcare-pad) * 0.8) calc(var(--dcare-pad) * -1.7); align-self: start; margin-bottom: calc(var(--dcare-pad) * -1.7); }

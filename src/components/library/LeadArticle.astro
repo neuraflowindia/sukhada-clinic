@@ -1,0 +1,135 @@
+---
+/* LeadArticle — the article that stands first in the library, large, because of the time of the year (leadArticle in
+   lib/articles.ts): its still life and a desk calendar on one ledge, the calendar turned to the reason (the first day of the
+   next fast, a yearly day, or simply the month it is); beside them a small line that says why now, its title, which is the
+   link, what is in it, and whose it is with the time it takes. The page's own crumb and title come in as the slot and stand
+   above the words, clearly apart from them, so that the picture rises beside both.
+   Motion on opening: the things are set down one after the other (Still), the calendar last; its leaf then turns to the date.
+   A still life with a blank calendar of its own (the first-period guide) carries the date itself.
+   Props: lead */
+import type { SiteState } from '../../lib/site-state.ts';
+import { articlePath, minutes, wordsOf, type Lead } from '../../lib/articles.ts';
+import { doctorName } from '../../lib/switches.ts';
+import { pictureSet } from '../art/plates.ts';
+import PortraitFrame from '../art/PortraitFrame.astro';
+import Icon from '../ui/Icon.astro';
+import Still from './Still.astro';
+
+interface Props {
+  site: SiteState;
+  lead: Lead;
+}
+const { site, lead } = Astro.props;
+const { article: a, page } = lead;
+const pic = pictureSet('articles', a.picture), r = pic.w / pic.h;
+const own = a.picture === 'article-first-period';
+/* the same visual mass for a tall thing and a low one: its share of the box's width (470 × 400 on a laptop) */
+const share = Math.round(Math.min(own ? 116 : 100, (400 * r) / 4.7, Math.sqrt((own ? 200000 : 158000) * r) / 4.7));
+const title = site.t(`${wordsOf(a.slug)}:title`), cut = title.lastIndexOf(' ') + 1;
+---
+<div class="ld">
+  <div class="ld-page"><slot /></div>
+  <div class="ld-card">
+    <div class="ld-words">
+      {lead.why && <p class="ld-why">{lead.why}</p>}
+      <h2 class="ld-title"><a href={articlePath(site, a)}>{title.slice(0, cut)}<span class="ld-last">{title.slice(cut)}<Icon name="arrow-right" /></span></a></h2>
+      <p class="ld-line">{site.t(`${wordsOf(a.slug)}:card`)}</p>
+      <div class="ld-by"><PortraitFrame site={site} role={a.author} variant="disc" glint={false} class="ld-disc" /><span>{doctorName(site, a.author, 'full')} · <span class="ld-min">{site.t('library:list.minutes', { n: minutes(site, a.slug) })}</span></span></div>
+    </div>
+    <div class="ld-things" style={`--share:${share}`}>
+      <span class="ld-big">
+        <Still name={a.picture} drop="load" load sizes="(max-width: 720px) 252px, (max-width: 1599px) 470px, 560px" />
+        {own && <span class="ld-leaf ld-leaf--own" aria-hidden="true"><b style={`--letters:${page.month.length}`}>{page.month}</b>{page.day && <i>{page.day}</i>}</span>}
+      </span>
+      {!own && (
+        <span class="ld-cal" aria-hidden="true">
+          <Still name="kit-calendar" drop="load" load sizes="(max-width: 720px) 112px, 224px" style="--d:110" />
+          <span class="ld-leaf"><b style={`--letters:${page.month.length}`}>{page.month}</b>{page.day && <i>{page.day}</i>}</span>
+        </span>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  .ld { position: relative; display: grid; --ledge: 10px; }
+  .ld-card { position: relative; display: grid; }
+  .ld-title { margin: 0; font-family: var(--font-display); font-size: 1.625rem; font-weight: var(--wght-head); line-height: 1.16; letter-spacing: var(--tracking-head); text-wrap: balance; }
+  .ld-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+  .ld-title a { color: var(--vein); text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 0.16em; transition: text-decoration-color 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  .ld-last { white-space: nowrap; }
+  .ld-last :global(.ico) { display: inline-block; width: 0.72em; height: 0.72em; margin-left: 0.36em; vertical-align: -0.02em; transition: translate 220ms var(--ease-out); }
+  /* the whole card opens it: words, things and ledge */
+  .ld-title a::after { content: ''; position: absolute; z-index: 3; inset: -8px -10px; border-radius: 26px; }
+  .ld-title a:focus-visible { outline: none; box-shadow: none; }
+  .ld-title a:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: 0; }
+  .ld-words p { margin: 0; }
+  .ld-words .ld-why { margin-bottom: 6px; font-size: var(--fs-ui); font-weight: 650; line-height: 1.35; color: var(--ink-soft); text-wrap: balance; }
+  .ld-words .ld-line { margin-top: 10px; font-size: var(--fs-lead); line-height: 1.42; color: var(--ink); text-wrap: balance; }
+  .ld-by { margin-top: 14px; display: flex; align-items: center; gap: 12px; font-size: var(--fs-ui); font-weight: 500; line-height: 1.35; color: var(--ink-soft); }
+  .ld-min { white-space: nowrap; }
+  .ld-words :is(p, .ld-by):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+  .ld :global(.ld-disc) { flex: none; width: 40px; }
+
+  /* the things on their ledge: the same porcelain sliver as the shelves' (Shelf.astro) */
+  .ld-things { position: relative; isolation: isolate; display: flex; align-items: flex-end; justify-content: center; gap: 0; padding-bottom: calc(var(--ledge) - 3px); pointer-events: none;
+    --ledge-a: #FFFFFF; --ledge-b: #EFE7DD; --ledge-c: #CDBFB0; --ledge-fall: 84 62 48; --ledge-a1: 0.3; }
+  :global([data-theme="night"]) .ld-things { --ledge-a: #A39AA6; --ledge-b: #6C6374; --ledge-c: #453D4C; --ledge-fall: 0 0 0; --ledge-a1: 0.62; }
+  .ld-things::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: var(--ledge); border-radius: 3px 3px 50% 50% / 2px 2px 100% 100%;
+    background: linear-gradient(180deg, var(--ledge-a) 0, var(--ledge-a) 2px, var(--ledge-b) 3px, var(--ledge-c) 100%);
+    box-shadow: 0 1px 1px rgb(var(--ledge-fall) / calc(var(--ledge-a1) * 0.7)), 0 7px 9px -5px rgb(var(--ledge-fall) / var(--ledge-a1)), 0 24px 26px -16px rgb(var(--ledge-fall) / calc(var(--ledge-a1) * 0.9)); }
+  .ld-big { position: relative; flex: none; width: calc(var(--share) * var(--box) / 100); container-type: inline-size; transition: translate 220ms var(--ease-out); }
+  .ld-things :global(.still-shadow) { left: 3%; right: -2%; bottom: -5px; height: 15px; transition: opacity 220ms var(--ease-out); }
+
+  /* the desk calendar: what is printed on it lies on its leaning face (corners measured in the picture) */
+  .ld-cal { position: relative; flex: none; width: var(--cal); margin-left: calc(var(--cal) * -0.02); container-type: inline-size; }
+  .ld-leaf { --u: 1cqw; position: absolute; left: 15%; top: 20.8%; width: 67.7%; height: 75.4%; transform-origin: 0 0; transform: matrix(0.9935, -0.113, 0.226, 0.974, 0, 0);
+    display: grid; align-content: center; justify-items: center; row-gap: 0; padding-top: calc(8.5 * var(--u)); color: #1E2B52; font-family: var(--font-display); font-weight: 600; line-height: 1; }
+  .ld-leaf b { font-size: calc(11.4 * var(--u)); font-weight: 600; color: var(--cal-red, #9A2530); }
+  .ld-leaf i { margin-top: calc(1.5 * var(--u)); font-size: calc(30 * var(--u)); line-height: 0.9; font-style: normal; font-variant-numeric: lining-nums; letter-spacing: -0.02em; }
+  /* a month alone is printed large, and a long one (September) as large as the leaf holds */
+  .ld-leaf b:only-child { font-size: min(15.5 * var(--u), 104 * var(--u) / var(--letters)); padding-bottom: calc(7 * var(--u)); }
+  .ld-leaf:lang(hi):not(:lang(hi-Latn)) { padding-top: calc(17 * var(--u)); }
+  .ld-leaf:lang(hi):not(:lang(hi-Latn)) b { font-size: calc(12.4 * var(--u)); line-height: 1; }
+  .ld-leaf:lang(hi):not(:lang(hi-Latn)) i { margin-top: 0; line-height: 0.86; }
+  .ld-leaf:lang(hi):not(:lang(hi-Latn)) b:only-child { font-size: calc(17 * var(--u)); padding-bottom: calc(9 * var(--u)); }
+  .ld-leaf.ld-leaf--own { --u: 0.62cqw; left: 56.4%; top: 31.5%; width: 34.6%; height: 27%; padding-top: 0; transform: skewX(-5.4deg); }
+  :global([data-theme="night"]) .ld-leaf { filter: brightness(0.9); }
+
+  @media (max-width: 720px) {
+    .ld-things { --box: 252px; --cal: 112px; order: -1; margin: 14px 0 26px; min-height: 176px; }
+  }
+  @media (max-width: 389px) { .ld-things { --box: 226px; --cal: 100px; } }
+  @media (min-width: 721px) {
+    .ld { --ledge: 15px; grid-template: auto minmax(0, 1fr) / minmax(0, 0.76fr) minmax(0, 1fr); column-gap: 24px; }
+    .ld-page { position: relative; z-index: 4; justify-self: start; grid-area: 1 / 1; }
+    .ld-card { display: contents; }
+    .ld-words { grid-area: 2 / 1; padding-top: 44px; }
+    .ld-things { grid-area: 1 / 2 / span 2; align-self: end; --box: 262px; --cal: 108px; min-height: 300px; }
+    .ld-title { font-size: clamp(1.75rem, calc(1.75rem + (100vw - 721px) * 0.012), 2.0625rem); }
+    /* the title's link lies over the words and the things alike: the block they share is the lead itself */
+    .ld-title a::after { inset: 0 -14px -18px; }
+  }
+  @media (min-width: 1100px) {
+    .ld { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 32px; }
+    .ld-things { --box: 470px; --cal: 200px; min-height: 424px; }
+    .ld-title { font-size: clamp(2.25rem, calc(2.3125rem + (100vw - 1210px) * 0.006), 2.625rem); }
+    .ld-words { padding-top: 58px; }
+    .ld-words .ld-why { margin-bottom: 10px; }
+    .ld-words .ld-line { margin-top: 14px; }
+    .ld-by { margin-top: 20px; }
+    .ld :global(.ld-disc) { width: 44px; }
+  }
+  @media (min-width: 1600px) { .ld { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); } .ld-things { --box: 560px; --cal: 224px; min-height: 500px; } }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ld-title a:hover { text-decoration-color: color-mix(in srgb, currentColor 60%, transparent); }
+    .ld-title a:hover .ld-last :global(.ico) { translate: 5px 0; }
+    .ld:has(.ld-title a:hover) .ld-big { translate: 0 -5px; }
+  }
+
+  /* the date is printed a moment after the calendar stands */
+  @keyframes ld-print { from { opacity: 0; } }
+  :global(html:not([data-motion="reduce"])) .ld-leaf :is(b, i) { animation: ld-print 260ms var(--ease-out) 620ms backwards; }
+  :global(html:not([data-motion="reduce"])) .ld-leaf i { animation-delay: 700ms; }
+</style>

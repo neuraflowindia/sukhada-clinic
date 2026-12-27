@@ -5,9 +5,9 @@
 
 layout:
   - { id: who, blocks: [p2, { note: p1 }, p3, [l1, l2, l3, l4, l5, l6, l7], p4] }
+  - { id: day, blocks: [figure, p1, { note: p2 }] }
   - { id: medicines, blocks: [p1, p2, p3, p4] }
   - { id: festivals, blocks: [p1, p2, p3, p4] }
-  - { id: day, blocks: [figure, p1, { note: p2 }] }
   - { id: after, blocks: [p1, p2] }
 
 meta:
@@ -15,18 +15,18 @@ meta:
   description: "Who can fast with diabetes, which medicines change, when to test on a fasting day and when to end the fast. {physician.full}, {clinic}, {city}."
 
 title: "Fasting with *diabetes* in Navratri and Ramzan"
-card: "Who can, and when to stop"
+card: "Who can, and when to break the fast"
 
 short:
   s1: "Many people with type 2 diabetes can fast safely, once their medicines are adjusted for it."
-  s2: "Come six weeks before the first fast. Never halve or stop a medicine on your own."
+  s2: "Come six weeks before the first fast, or this week if it is closer. Never halve or stop a medicine on your own."
   s3: "If sugar goes under 70 or over 300, or you feel unwell, end the fast at once."
 
 sections:
   who:
     title: "Can you fast this year?"
     p1: "Whether to fast is your decision. My work is to make it safe, or to tell you plainly when I cannot."
-    p2: "If your sugar has been steady on food, walking or metformin, you usually can. But a good year behind you does not settle this one. Kidneys, medicines and age all change."
+    p2: "If your sugar has been steady with diet, walking or metformin, you usually can. But a good year behind you does not settle this one. Kidneys, medicines and age all change."
     p3: "I would ask you not to fast if:"
     l1: "you are pregnant or breastfeeding, or you have type 1 diabetes"
     l2: "in the past three months your sugar fell so low that you needed help, or rose so high that you needed a hospital"
@@ -40,7 +40,7 @@ sections:
     title: "Your medicines, changed before day one"
     p1: "The tablet that suits a day with lunch can be too strong for a day without it. That is why I want to see you early."
     p2: "Insulin, and tablets such as glimepiride, gliclazide and glibenclamide, can push sugar too low. Their dose and time usually change."
-    p3: "Tablets whose names end in “gliflozin” make you pass more water. If you are older, frail or on a water tablet, I may pause them."
+    p3: "Look at the strip: tablets whose names end in “gliflozin”, such as dapagliflozin or empagliflozin, make you pass more water. If you are older, frail or on a water tablet, I may pause them."
     p4: "Bring every strip you take, your last HbA1c and your kidney report. You go home with one sheet: each medicine, its dose and its time, for the fasting days and for after."
   festivals:
     title: "Two festivals, two different fasts"
@@ -65,39 +65,51 @@ sections:
 # - Navratri food: the Indian paper on food for diabetes in Navratri (small meals about every 3 hours; milk, curd, paneer,
 #   chaach, nuts, whole fruit; steamed, boiled or roasted, not fried). Navratri tests: adapted from the Ramzan checks; the
 #   Indian consensus of 2019 only says "regularly", so a doctor must confirm them.
+# - 180 and more after a meal is above the target: ICMR, Standard Treatment Workflow for type 2 diabetes (after meals under 180).
+#   It ends no fast; the doctor wants to see it.
 # - Stopping: under 70, over 300 or unwell, and a second test within the hour at 70 to 90: IDF-DAR 2021 and the Indian
-#   consensus of 2019. 250 or more on waking: the article's own line in "Come to the clinic". Three teaspoons of glucose powder or six of sugar (Union Health Ministry, diabetes in pregnancy, 2018), again after 15 minutes: the same everywhere on this site. Still low
+#   consensus of 2019. 250 or more on waking: the article's own line in "Come to the clinic"; a second test after 1 to 2 hours: IDF-DAR, guide to a safe fast, 2024. Three teaspoons of glucose powder or six of sugar (Union Health Ministry, diabetes in pregnancy, 2018), again after 15 minutes: the same everywhere on this site. Still low
 #   after that, drowsy, cannot swallow: the NHS page on low blood sugar (sources.md, section 5).
 # - `next`: which fast comes next and when are the dates in src/data/articles.yaml; come six weeks before.
 figure:
   unit: "mg/dL"
   eat: "Eat and drink"
   test: "Test sugar"
-  next: { about: "Next: {fast}, around {date}.", from: "Next: {fast}, from {date}.", on: "{fast} is on now.", comeBy: "Come by {date}.", comeNow: "Come this week." }
+  # the reader's own day: insulin and tablets that can push sugar too low, and everybody from 65 on, test at every moment;
+  # on diet or metformin alone twice a day is enough, and whenever they feel unwell. IDF-DAR 2021, chapter 7, 4.2, and
+  # chapter 12 (from 65); which two moments: figure-data-fasting-day.ts
+  which: { label: "Which are you?", many: "On insulin, glimepiride or gliclazide, or 65 and over", few: "Under 65, on diet or metformin only" }
+  testDay: "Test sugar, {n} times a day"
+  next: { about: "Next: {fast}, around {date}.", from: "Next: {fast}, from {date}.", on: "{fast} is on now.", comeBy: "Come by {date}.", comeNow: "Come this week.", late: "Less than six weeks left: come this week." }
   ramzan:
     name: "Ramzan"
-    m1: { time: "Before dawn", eat: "Sehri as late as you can: roti, dal, eggs or curd, and water", test: "Before sehri" }
-    m2: { time: "Morning", eat: "No food or water", test: "Once" }
-    m3: { time: "Midday", eat: "No food or water; rest in the heat", test: "Once" }
-    m4: { time: "Late afternoon", eat: "No food or water; no heavy work", test: "Once; sugar can be lowest now" }
-    m5: { time: "Sunset", eat: "Iftar: water and 1 or 2 dates, then roti, dal and vegetables. No sherbet, little fried food", test: "Just before iftar" }
-    m6: { time: "Two hours after iftar", eat: "Water through the evening", test: "Once" }
-    m7: { time: "Bedtime", eat: "Water; only a little tea or coffee", test: "If you feel unwell" }
+    m1: { time: "Before dawn", eat: "Sehri as late as you can: roti, dal, eggs or curd, and water", test: "Test before sehri" }
+    m2: { time: "Morning", eat: "No food or water", test: "Test once" }
+    m3: { time: "Midday", eat: "No food or water; rest if you can", test: "Test once" }
+    m4: { time: "Late afternoon", eat: "No food or water; no heavy work", test: "Test once; sugar can be lowest now" }
+    m5: { time: "Sunset", eat: "Iftar: water and 1 or 2 dates, then roti, dal and vegetables. No sherbet, little fried food", test: "Test just before iftar" }
+    m6: { time: "Two hours after iftar", eat: "Water through the evening", test: "Test once" }
+    m7: { time: "Bedtime", eat: "Water; only a little tea or coffee", test: "Test if you feel unwell" }
   navratri:
     name: "Navratri"
-    m1: { time: "Morning", eat: "Milk or curd, a few nuts, one whole fruit", test: "On waking" }
-    m2: { time: "Midday", eat: "Paneer or curd with lauki or another vegetable", test: "Before you eat" }
-    m3: { time: "Afternoon", eat: "Water or plain chaach, and a small roasted snack", test: "If you feel unwell" }
-    m4: { time: "Evening", eat: "A small helping: kuttu or singhara roti, not puri, with vegetables", test: "Before you eat" }
-    m5: { time: "Two hours after the evening meal", eat: "Water", test: "Once" }
-    m6: { time: "Bedtime", eat: "Water", test: "If you feel unwell" }
+    m1: { time: "Morning", eat: "Milk or curd, a few nuts, one whole fruit", test: "Test on waking" }
+    m2: { time: "Midday", eat: "Paneer or curd with lauki or another vegetable", test: "Test before you eat" }
+    m3: { time: "Afternoon", eat: "Water or plain chaach, and a small roasted snack", test: "Test if you feel unwell" }
+    m4: { time: "Evening", eat: "A small helping: kuttu or singhara roti, not puri, with vegetables", test: "Test before you eat" }
+    m5: { time: "Two hours after the evening meal", eat: "Water", test: "Test once" }
+    m6: { time: "Bedtime", eat: "Water", test: "Test if you feel unwell" }
   limits:
     title: "What your sugar number means"
-    low: { when: "Under 70", do: "End the fast. Take 3 teaspoons of glucose powder, or 6 of sugar, in water. Test again in 15 minutes.", again: "Still under 70: take the same again and call us. If we are closed, call {emergency} or {ambulance}.", never: "Drowsy, or cannot swallow: nothing by mouth. Call {emergency} or {ambulance}." }
-    near: { when: "70 to 90", do: "Test again within the hour" }
-    morning: { when: "250 or more", do: "On waking: come the same day" }
-    high: { when: "Over 300", do: "End the fast, drink water and come today. If we are closed, go to a hospital." }
-    unwell: { when: "Shaking, sweating, confused, very thirsty or sick", do: "End the fast, whatever the number says" }
+    # the scale (highest first). For screen readers: whose number it is.
+    yours: "Your sugar"
+    over: { when: "Over 300", do: "End the fast, drink water and come today. If we are closed, go to a hospital." }
+    high: { when: "250 to 300", do: "On waking: come the same day. Later in the day: test again in 1 to 2 hours." }
+    raised: { when: "180 to 249", do: "Carry on. Write it down and show us." }
+    ok: { when: "91 to 179", do: "Carry on, and test at the next time." }
+    near: { when: "70 to 90", do: "Test again within the hour." }
+    low: { when: "Under 70", do: "End the fast and take sugar now." }
+    sugar: { title: "Under 70: take sugar", s1: "3 teaspoons of glucose powder, or 6 of sugar, in water.", s2: "Test again in 15 minutes.", s3: "Still under 70: the same again, and call us on {phone}. If we are closed, call {emergency} or {ambulance}.", s3NoPhone: "Still under 70: the same again, then call {emergency} or {ambulance}.", never: "Drowsy, or cannot swallow: nothing by mouth. Call {emergency} or {ambulance}." }
+    unwell: { title: "Unwell, whatever the number", s1: "Shaking, sweating, very thirsty or sick: end the fast.", s2: "Confused or fainting: call {emergency} or {ambulance}." }
 
 come:
   c1: "About six weeks before the first fast, even if last year went well."
@@ -108,3 +120,10 @@ now:
   n1: "Very drowsy, confused, fainting, or shaking that sugar does not settle: call {emergency} or {ambulance}. Give nothing by mouth to someone who cannot swallow."
   n2: "High sugar with vomiting, stomach pain or fast breathing: go to a hospital now. On a “gliflozin” tablet, go even if the reading looks normal."
   n3: "Sugar over 300 and the clinic is closed: go to a hospital. Do not wait for morning."
+
+# the guidelines this article rests on: the full name of each, in the order of their addresses in data/articles.yaml; the full
+# list with pages is in the chunk's sources files
+sources:
+  s1: { name: "Diabetes and Ramadan: Practical Guidelines", by: "International Diabetes Federation, 2021" }
+  s2: { name: "Management of Diabetes during Fasting and Feasting in India", by: "Journal of the Association of Physicians of India, 2019" }
+  s3: { name: "Standard Treatment Workflow: Diabetes Mellitus Type 2", by: "ICMR" }

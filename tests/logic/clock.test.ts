@@ -13,7 +13,7 @@ beforeAll(async () => {
     const site = await siteAt(inLang('/', lang));
     words[lang] = site.clockPayload.input;
     const bar = (k: string) => site.words.raw(`bar.${k}`);
-    bars[lang] = { open: bar('open'), opensToday: bar('opensToday'), opensOn: bar('opensOn'), hereTill: bar('hereTill'), hereToday: bar('hereToday'), hereTomorrow: bar('hereTomorrow'), hereOn: bar('hereOn'), hereAway: bar('hereAway'), days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => site.words.raw(`days.short.${d}`)) };
+    bars[lang] = { doctorTill: bar('doctorTill'), opensToday: bar('opensToday'), opensOn: bar('opensOn'), hereTill: bar('hereTill'), hereToday: bar('hereToday'), hereTomorrow: bar('hereTomorrow'), hereOn: bar('hereOn'), hereAway: bar('hereAway'), days: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => site.words.raw(`days.short.${d}`)) };
   }
 });
 
@@ -38,17 +38,17 @@ const bar = (when: string, day: Day = {}, role?: 'physician' | 'gynaecologist') 
 describe('the minutes around opening and closing', () => {
   test.each([
     ['2026-12-21T09:29', 'Closed now · opens 9:30 am'],
-    ['2026-12-21T09:30', 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11:00 am'],
-    ['2026-12-21T10:59', 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11:00 am'],
-    ['2026-12-21T11:00', 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2:00 pm'],
-    ['2026-12-21T13:29', 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2:00 pm'],
-    ['2026-12-21T13:30', 'Open now · Dr. Arjun from 6:00 pm · Dr. Meera till 2:00 pm'],
-    ['2026-12-21T13:59', 'Open now · Dr. Arjun from 6:00 pm · Dr. Meera till 2:00 pm'],
+    ['2026-12-21T09:30', 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11 am'],
+    ['2026-12-21T10:59', 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11 am'],
+    ['2026-12-21T11:00', 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2 pm'],
+    ['2026-12-21T13:29', 'Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2 pm'],
+    ['2026-12-21T13:30', 'Open now · Dr. Arjun from 6 pm · Dr. Meera till 2 pm'],
+    ['2026-12-21T13:59', 'Open now · Dr. Arjun from 6 pm · Dr. Meera till 2 pm'],
     ['2026-12-21T14:00', 'Closed now · opens 5:30 pm'],
     ['2026-12-21T17:29', 'Closed now · opens 5:30 pm'],
-    ['2026-12-21T17:30', 'Open now · Dr. Arjun from 6:00 pm · Dr. Meera till 8:00 pm'],
-    ['2026-12-21T20:00', 'Open now · Dr. Arjun till 9:00 pm'],
-    ['2026-12-21T20:59', 'Open now · Dr. Arjun till 9:00 pm'],
+    ['2026-12-21T17:30', 'Open now · Dr. Arjun from 6 pm · Dr. Meera till 8 pm'],
+    ['2026-12-21T20:00', 'Open now · Dr. Arjun till 9 pm'],
+    ['2026-12-21T20:59', 'Open now · Dr. Arjun till 9 pm'],
     ['2026-12-21T21:00', 'Closed now · opens 9:30 am tomorrow'],
     ['2026-12-21T23:59', 'Closed now · opens 9:30 am tomorrow'],
     ['2026-12-22T00:00', 'Closed now · opens 9:30 am'],
@@ -79,11 +79,11 @@ describe('the minutes around opening and closing', () => {
 
 describe('a doctor’s own next sitting', () => {
   test.each([
-    ['Tuesday evening: she does not come back today', '2026-12-22T14:30', 'gynaecologist', 'tomorrow from 11:00 am'],
+    ['Tuesday evening: she does not come back today', '2026-12-22T14:30', 'gynaecologist', 'tomorrow from 11 am'],
     ['Wednesday between her two sittings', '2026-12-23T15:00', 'gynaecologist', 'today from 5:30 pm'],
-    ['Friday night', '2026-12-25T20:30', 'gynaecologist', 'tomorrow from 11:00 am'],
-    ['Saturday afternoon: over the Sunday', '2026-12-26T14:00', 'gynaecologist', 'Monday from 11:00 am'],
-    ['Saturday afternoon: he comes back in the evening', '2026-12-26T14:00', 'physician', 'today from 6:00 pm'],
+    ['Friday night', '2026-12-25T20:30', 'gynaecologist', 'tomorrow from 11 am'],
+    ['Saturday afternoon: over the Sunday', '2026-12-26T14:00', 'gynaecologist', 'Monday from 11 am'],
+    ['Saturday afternoon: he comes back in the evening', '2026-12-26T14:00', 'physician', 'today from 6 pm'],
     ['Sunday', '2026-12-27T12:00', 'physician', 'tomorrow from 9:30 am'],
   ] as const)('%s', (_what, when, role, words) => {
     const view = at(when);
@@ -91,7 +91,7 @@ describe('a doctor’s own next sitting', () => {
     expect(read(view.rows[role])).toBe(`${role === 'physician' ? 'Dr. Arjun' : 'Dr. Meera'} · ${words}`);
     expect(read(view.lines[role])).toBe(`${role === 'physician' ? 'Dr. Arjun' : 'Dr. Meera'}: ${words}`);
   });
-  test('while one is here, the line leaves out the one who does not come back today', () => expect(top('2026-12-22T19:00')).toBe('Open now · Dr. Arjun till 9:00 pm'));
+  test('while one is here, the line leaves out the one who does not come back today', () => expect(top('2026-12-22T19:00')).toBe('Open now · Dr. Arjun till 9 pm'));
 });
 
 describe('holidays', () => {
@@ -108,7 +108,7 @@ describe('holidays', () => {
     expect(top('2026-12-25T21:30', { holidays: [closed('2026-12-26'), closed('2026-12-28')] })).toBe('Closed now · opens 9:30 am Tuesday'));
   test('a morning-only day keeps the morning and drops the evening', () => {
     const day = { holidays: [morning('2026-12-21')] };
-    expect(top('2026-12-21T12:00', day)).toBe('Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2:00 pm');
+    expect(top('2026-12-21T12:00', day)).toBe('Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2 pm');
     expect(top('2026-12-21T14:00', day)).toBe('Closed now · opens 9:30 am tomorrow');
     expect(at('2026-12-21T18:30', day).open).toBe(false);
     expect(notices('2026-12-21T12:00', day)).toEqual(['Monday 21 December: morning clinic only.']);
@@ -141,24 +141,24 @@ describe('leave', () => {
     for (const day of ['22', '23', '24']) expect(read(at(`2026-12-${day}T11:30`, { hers: week }).when.gynaecologist)).toBe('away today');
     expect(at('2026-12-25T11:30', { hers: week }).doctors.gynaecologist?.state).toBe('open');
   });
-  test('the evening before: the next sitting is after the leave', () => expect(read(at('2026-12-21T20:30', { hers: week }).when.gynaecologist)).toBe('Friday from 11:00 am'));
+  test('the evening before: the next sitting is after the leave', () => expect(read(at('2026-12-21T20:30', { hers: week }).when.gynaecologist)).toBe('Friday from 11 am'));
   test('on a day on which she never sits, or a closed one, "away today" is not said', () => {
     const long = [{ from: '2026-12-25', to: '2026-12-29' }];
-    expect(read(at('2026-12-27T11:30', { hers: long }).when.gynaecologist)).toBe('Wednesday from 11:00 am');
-    expect(read(at('2026-12-25T11:30', { hers: long, holidays: [{ date: '2026-12-25', kind: 'closed' }] }).when.gynaecologist)).toBe('Wednesday from 11:00 am');
+    expect(read(at('2026-12-27T11:30', { hers: long }).when.gynaecologist)).toBe('Wednesday from 11 am');
+    expect(read(at('2026-12-25T11:30', { hers: long, holidays: [{ date: '2026-12-25', kind: 'closed' }] }).when.gynaecologist)).toBe('Wednesday from 11 am');
   });
   test('both away: closed, with the day somebody is back', () => {
     const day = { his: [{ from: '2026-12-21', to: '2026-12-23' }], hers: [{ from: '2026-12-21', to: '2026-12-22' }] };
-    expect(top('2026-12-21T11:30', day)).toBe('Closed now · opens 11:00 am Wednesday');
-    expect(read(at('2026-12-21T11:30', day).reply)).toBe('We reply on Wednesday from 11:00 am');
-    expect(read(bar('2026-12-21T11:30', day)?.text)).toBe('Opens Wed 11');
+    expect(top('2026-12-21T11:30', day)).toBe('Closed now · opens 11 am Wednesday');
+    expect(read(at('2026-12-21T11:30', day).reply)).toBe('We reply on Wednesday from 11 am');
+    expect(read(bar('2026-12-21T11:30', day)?.text)).toBe('Opens Wed 11 am');
     expect(Object.values(at('2026-12-21T11:30', day).when)).toEqual(['away today', 'away today']);
-    expect(top('2026-12-20T12:00', day)).toBe('Closed now · opens 11:00 am Wednesday');
+    expect(top('2026-12-20T12:00', day)).toBe('Closed now · opens 11 am Wednesday');
   });
   test('he is away for one day, she has gone home: the clinic opens with him tomorrow, not with her later hour', () => {
     const day = { his: [{ from: '2026-12-22', to: '2026-12-22' }] };
     expect(top('2026-12-22T15:00', day)).toBe('Closed now · opens 9:30 am tomorrow');
-    expect(read(bar('2026-12-22T15:00', day)?.text)).toBe('Opens Wed 9:30');
+    expect(read(bar('2026-12-22T15:00', day)?.text)).toBe('Opens Wed 9:30 am');
   });
   test('notices: one day, a stretch in one month, a stretch over two', () => {
     expect(notices('2026-12-21T12:00', { hers: [{ from: '2026-12-23', to: '2026-12-23' }] })).toEqual(['Dr. Meera is away on Wednesday 23 December. Dr. Arjun is at the clinic as usual.']);
@@ -182,7 +182,7 @@ describe('leave', () => {
     expect(at('2026-12-20T12:00', day).reply).toBeNull();
     expect(at('2026-12-20T12:00', day).doctors.physician).toEqual({ state: 'none' });
     /* with nothing to say of today, the doctor's own line falls back to the weekly hours */
-    expect(read(at('2026-12-20T12:00', day).when.physician)).toBe('Mon–Sat, 9:30 am–1:30 pm and 6:00–9:00 pm');
+    expect(read(at('2026-12-20T12:00', day).when.physician)).toBe('Mon–Sat, 9:30 am–1:30 pm and 6–9 pm');
     expect(bar('2026-12-20T12:00', day)).toEqual({ state: 'none', text: '', time: '' });
     expect(bar('2026-12-20T12:00', day, 'physician')).toEqual({ state: 'none', text: '', time: '' });
   });
@@ -205,7 +205,7 @@ describe('India’s day, whatever the phone believes', () => {
   test.each([['America/Los_Angeles', 20], ['Asia/Dubai', 8], ['Pacific/Kiritimati', 18], ['Europe/London', 4], ['Asia/Kolkata', 9]])('a phone set to %s shows the same clock', (zone, itsHour) => {
     vi.stubEnv('TZ', zone);
     expect(new Date('2026-12-21T04:00:00Z').getHours(), 'the zone is really in force').toBe(itsHour);
-    expect(top(new Date('2026-12-21T04:00:00Z'))).toBe('Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11:00 am');
+    expect(top(new Date('2026-12-21T04:00:00Z'))).toBe('Open now · Dr. Arjun till 1:30 pm · Dr. Meera from 11 am');
     expect(top(new Date('2026-12-21T03:59:59Z'))).toBe('Closed now · opens 9:30 am');
     expect(at(new Date('2026-07-05T20:00:00Z')).at).toBe('2026-07-06T01:30');
     expect(formatDate('2026-12-25', 'en')).toBe('Friday 25 December');
@@ -221,28 +221,24 @@ describe('the live line switched off', () => {
   test('the weekly hours stand in its place, with no "open" and no "closed", and the notices stay', () => {
     const view = at('2026-12-21T10:00', { live: false, holidays: [{ date: '2026-12-25', kind: 'closed' }] });
     expect(view).toMatchObject({ live: false, open: false, reply: null, doctors: {}, notices: ['Closed on Friday 25 December.'] });
-    expect(read(view.topLine)).toBe('Dr. Arjun: Mon–Sat, 9:30 am–1:30 pm and 6:00–9:00 pm · Dr. Meera: Mon–Sat, 11:00 am–2:00 pm; Mon, Wed and Fri, 5:30–8:00 pm');
+    expect(read(view.topLine)).toBe('Dr. Arjun: Mon–Sat, 9:30 am–1:30 pm and 6–9 pm · Dr. Meera: Mon–Sat, 11 am–2 pm; Mon, Wed and Fri, 5:30–8 pm');
     expect(bar('2026-12-21T10:00', { live: false })).toBeNull();
   });
 });
 
 describe('the phone bar’s short line', () => {
-  test('the clinic is open till the last of the sittings that touch', () => {
-    expect(bar('2026-12-21T09:30')).toEqual({ state: 'open', text: 'Open · till 2 pm', time: '2 pm' });
-    expect(bar('2026-12-21T17:30')?.text).toBe('Open · till 9 pm');
-    expect(bar('2026-12-22T18:00')?.text).toBe('Open · till 9 pm');
-  });
-  test('a gap between two sittings ends the stretch', () => {
-    const input = clinic();
-    input.doctors[1]!.sessions = [{ days: [1], from: '13:31', to: '15:00' }];
-    expect(barStatus(input, bars.en!, fromIndiaLocal('2026-12-21T12:00'))?.text).toBe('Open · till 1:30 pm');
-    input.doctors[1]!.sessions = [{ days: [1], from: '13:30', to: '15:00' }];
-    expect(barStatus(input, bars.en!, fromIndiaLocal('2026-12-21T12:00'))?.text).toBe('Open · till 3 pm');
+  test('while the clinic is open it says who is in, by name, to that doctor’s own minute', () => {
+    const now = (when: string) => { const b = bar(when); return [b?.state, read(b?.who), read(b?.text), !!b?.both]; };
+    expect(now('2026-12-21T09:30')).toEqual(['open', 'Dr. Arjun', 'here till 1:30 pm', false]);
+    expect(now('2026-12-21T11:00')).toEqual(['open', 'Dr. Arjun till 1:30 pm', 'Dr. Meera till 2 pm', true]);
+    expect(now('2026-12-21T13:30')).toEqual(['open', 'Dr. Meera', 'here till 2 pm', false]);
+    expect(now('2026-12-21T19:59')).toEqual(['open', 'Dr. Arjun till 9 pm', 'Dr. Meera till 8 pm', true]);
+    expect(now('2026-12-22T18:00')).toEqual(['open', 'Dr. Arjun', 'here till 9 pm', false]);
   });
   test('closed: later today, tomorrow, after the Sunday', () => {
     expect(bar('2026-12-21T15:00')).toEqual({ state: 'today', text: 'Opens 5:30 pm', time: '5:30 pm' });
-    expect(bar('2026-12-21T22:00')).toEqual({ state: 'on', text: 'Opens Tue 9:30', time: 'Tue 9:30' });
-    expect(bar('2026-12-26T22:00')?.text).toBe('Opens Mon 9:30');
+    expect(bar('2026-12-21T22:00')).toEqual({ state: 'on', text: 'Opens Tue 9:30 am', time: 'Tue 9:30 am' });
+    expect(bar('2026-12-26T22:00')?.text).toBe('Opens Mon 9:30 am');
   });
   test('one doctor’s own page says that doctor’s own hours', () => {
     const her = (when: string, day?: Day) => { const b = bar(when, day, 'gynaecologist'); return [read(b?.who), b?.state, read(b?.text)]; };
@@ -252,12 +248,15 @@ describe('the phone bar’s short line', () => {
     expect(her('2026-12-26T19:00')).toEqual(['Dr. Meera', 'on', 'Mon 11 am']);
     expect(her('2026-12-22T12:00', { hers: [{ from: '2026-12-22', to: '2026-12-22' }] })).toEqual(['Dr. Meera', 'on', 'away today']);
   });
-  test('on a page of a doctor who is not shown, the clinic’s line stands', () => expect(bar('2026-12-21T12:00', { only: 'physician' }, 'gynaecologist')).toEqual({ state: 'open', text: 'Open · till 1:30 pm', time: '1:30 pm' }));
+  test('on a page of a doctor who is not shown, the clinic’s line stands', () => {
+    const b = bar('2026-12-21T12:00', { only: 'physician' }, 'gynaecologist');
+    expect([b?.state, read(b?.who), read(b?.text)]).toEqual(['open', 'Dr. Arjun', 'here till 1:30 pm']);
+  });
   test.each([
     ['hinglish', '2026-12-21T12:00', '2 baje tak', '2 baje tak'],
-    ['hinglish', '2026-12-21T22:00', '9:30', 'kal subah 11 baje se'],
+    ['hinglish', '2026-12-21T22:00', 'subah 9:30 se', 'kal subah 11 baje se'],
     ['hi', '2026-12-21T12:00', '2 बजे तक', '2 बजे तक'],
-    ['hi', '2026-12-21T22:00', 'मंगल', 'कल सुबह 11 बजे से'],
+    ['hi', '2026-12-21T22:00', 'मंगल सुबह 9:30 से', 'कल सुबह 11 बजे से'],
   ] as const)('%s at %s', (lang, when, clinicSays, sheSays) => {
     expect(read(bar(when, { lang })?.text)).toContain(clinicSays);
     expect(read(bar(when, { lang }, 'gynaecologist')?.text)).toContain(sheSays);
@@ -276,7 +275,7 @@ describe('times, days and dates as they are said', () => {
     [1139, '6:59 pm', 'शाम 6:59 बजे', 'shaam 6:59 baje'],
     [1140, '7:00 pm', 'रात 7 बजे', 'raat 7 baje'],
   ])('minute %i of the day', (minute, en, hi, hinglish) => {
-    expect([read(spokenTime(minute, 'en')), read(spokenTime(minute, 'hi')), read(spokenTime(minute, 'hinglish'))]).toEqual([en, hi, hinglish]);
+    expect([read(spokenTime(minute, 'en')), read(spokenTime(minute, 'hi')), read(spokenTime(minute, 'hinglish'))]).toEqual([en.replace(':00', ''), hi, hinglish]);   // in a sentence ":00" is never said
     expect(read(formatTime(minute, 'hinglish'))).toBe(en);
   });
   test('the end of a sitting leaves the part of the day out', () => expect([untilTime(810, 'en'), untilTime(810, 'hi'), untilTime(1260, 'hinglish')].map(read)).toEqual(['1:30 pm', '1:30 बजे', '9 baje']));
@@ -288,6 +287,8 @@ describe('times, days and dates as they are said', () => {
     expect(formatRange(570, 810, 'hi')).toBe('सुबह 9:30 से दोपहर 1:30 बजे तक');
     expect([570, 810, 1080].map((m) => formatTime(m, 'hi'))).toEqual(['सुबह 9:30 बजे', 'दोपहर 1:30 बजे', 'शाम 6:00 बजे']);
     expect(formatRangeShort(1050, 1200, 'hi')).toBe('शाम 5:30–8');
+    /* over noon both parts of the day are said: nobody reads "सुबह 11–2" as two in the afternoon */
+    expect([[570, 810], [660, 840], [540, 720], [540, 690], [750, 840]].map(([a, b]) => formatRangeShort(a!, b!, 'hi'))).toEqual(['सुबह 9:30 – दोपहर 1:30', 'सुबह 11 – दोपहर 2', 'सुबह 9 – दोपहर 12', 'सुबह 9–11:30', 'दोपहर 12:30–2']);
   });
   test('three days in a row are a run, two are not; the week begins on Monday', () => {
     expect(formatDays([1, 2, 3], 'en')).toBe('Mon–Wed');
@@ -298,7 +299,7 @@ describe('times, days and dates as they are said', () => {
     expect(formatDays([], 'en')).toBe('');
   });
   test('two sittings on the same days are one line, however their days are written', () =>
-    expect(read(weeklyTimings([{ days: [2, 1], from: '09:00', to: '10:00' }, { days: [1, 2], from: '17:00', to: '18:00' }], 'en'))).toBe('Mon and Tue, 9:00–10:00 am and 5:00–6:00 pm'));
+    expect(read(weeklyTimings([{ days: [2, 1], from: '09:00', to: '10:00' }, { days: [1, 2], from: '17:00', to: '18:00' }], 'en'))).toBe('Mon and Tue, 9–10 am and 5–6 pm'));
   test('dates and the small names of a calendar', () => {
     expect(['en', 'hinglish', 'hi'].map((l) => formatDate('2027-01-01', l as Lang))).toEqual(['Friday 1 January', 'Friday 1 January', 'शुक्रवार, 1 जनवरी']);
     expect(formatDate('2027-01-01', 'hi', false)).toBe('शुक्रवार, 1');

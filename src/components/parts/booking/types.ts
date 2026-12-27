@@ -6,6 +6,15 @@
 import type { Lang, Role } from '../../../lib/types.ts';
 export type { Lang, Role };
 
+/** one picture of a doctor's desk: `at` is its place, in em of the scene (desk-scene.ts) */
+export interface ScenePicture { avif: string; src: string; w: number; h: number; sizes: string; at: string; cast?: true }
+export interface Scene {
+  /** the wall's own colours, until its picture is in */
+  wall: string;
+  room: ScenePicture;
+  light: ScenePicture;
+  things: ScenePicture[];
+}
 export interface BookingDoctor {
   role: Role;
   /** "Dr. Arjun Mehta" */
@@ -16,8 +25,8 @@ export interface BookingDoctor {
   icon: 'stethoscope' | 'uterus';
   /** "17 years in practice" */
   years: string;
-  /** the doctor's plate, as on Home's cards */
-  art: { avif: string; webp: string; src: string; w: number; h: number };
+  /** the doctor's own desk, in which the nameplate stands (as on "Our doctors") */
+  scene: Scene;
   /** the practice offers video visits with this doctor */
   video: boolean;
   /** the website's own switch: online booking on for this doctor; `call` says how to book when it is off (or closed) */
@@ -51,7 +60,9 @@ export interface BookingData {
   chips: BookingChip[];
   /** the check-ups, by the name a Book link's address gives (?checkup=): what stands ready in the visit's note, and its doctor */
   checkups: Record<string, { doctor: Role; note: string }>;
-  clinic: { name: string; address: string; directions: string };
+  clinic: { name: string; city: string; address: string; directions: string };
+  /** the engraved porcelain nameplate on which each doctor's name stands */
+  nameplate: { avif: string; src: string; w: number; h: number };
   phone: { href: string; label: string } | null;
   whatsapp: { href: string; label: string } | null;
   /** `ask`: "Emergency? Call 112", as in the page's own header */

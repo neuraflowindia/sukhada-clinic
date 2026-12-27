@@ -1,9 +1,12 @@
 ---
 /* ProblemCard — the inside of a problem's card: what it is, what people come for, when to come, and the danger line
-   where there is one, with its own call button. The words are content/problems/<lang>.yaml; the card around it, its
+   where there is one, with its own call button: straight after the first paragraph, so a phone never cuts it off (the
+   standing card draws it at its foot, all of it in view). The words are content/problems/<lang>.yaml; the card around it, its
    button and its neighbours belong to the caller. One part, two looks:
      callout    (default) Home's card beside the figure, and the sheet on phones and tablets (home/OrganCallout.astro):
-                the picture stands small in a lit tray beside the name
+                the organ stands large in the card's lit corner and rises over its upper edge, the name beside it; the
+                card says how large (`--pc-o`, by its own width) and whether it may rise (`data-rise`: only while
+                nothing in it has to scroll). On a card that shows everything the danger line stands last
      standing   the open card of "What Dr. Arjun looks after" on laptops (doctor/DoctorCare.astro): the picture stands
                 large on a pool of light in its doctor's quiet colour, past the card's upper right corner
    "Read more" ends the overview and leads to the problem's section of its door's page; while that door has no page, or for
@@ -16,6 +19,7 @@
      name      the everyday name, as its label says it
      picture   the picture's key in the plate registry
      uid       the start of the ids inside (`<uid>-h` names the card; one card of a uid may be in the page at a time)
+   A test or a vaccine names its list itself (`list`: "When it is due") in place of "People often come for".
      class     extra classes on the outer element; anything else (data-*, id) goes on it too */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
@@ -51,7 +55,7 @@ const [moreBefore, moreAfter] = site.t('actions.readMoreAbout', { problem: name 
 const standing = look === 'standing';
 /* the standing picture's box is 240 px at 1,210 and 350 px at 1,920; a tall picture is narrower than its box */
 const narrow = Math.min(1, pic.w / pic.h);
-const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${Math.round(290 * narrow)}px` : '88px';
+const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${Math.round(290 * narrow)}px` : `(min-width: 1100px) ${Math.round(188 * narrow)}px, ${Math.round(128 * narrow)}px`;
 ---
 <div class:list={['pc', standing && 'pc--standing', extra]} {...rest}>
   {standing && (
@@ -77,14 +81,14 @@ const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${M
     </div>
   </div>
   <p class="pc-about">{site.t(`${key}.about`)}{more && <>{'\u00A0'}<a class="va-link pc-more" href={more}>{moreBefore && <span class="va-sr">{moreBefore}</span>}{moreWord}{moreAfter && <span class="va-sr">{moreAfter}</span>}</a></>}</p>
-  <div class="pc-probs">
-    <p id={`${uid}-p`}>{site.t('home:body.callout.problems')}</p>
-    <ul role="list" aria-labelledby={`${uid}-p`}>{lines.map((p) => <li>{p}</li>)}</ul>
-  </div>
-  <p class="pc-when"><Icon name="clock" size="sm" /><span><span class="va-sr">{site.t('home:body.callout.when')} </span>{site.t(`${key}.when`)}</span></p>
   {danger && (
     <p class="pc-danger"><Icon name="alert" size="sm" /><span>{danger.map((part, n) => <>{n > 0 && <b>{num}</b>}{n < danger.length - 1 ? part.replace(/ $/, '\u00A0') : part}</>)}</span><a class="pc-call" href={telHref(site, num)} aria-label={site.t('actions.callEmergency', { emergency: num })}><Icon name="phone" size="sm" />{standing ? site.t('actions.callEmergency', { emergency: num }) : num}</a></p>
   )}
+  <div class="pc-probs">
+    <p id={`${uid}-p`}>{site.t(site.has(`${key}.list`) ? `${key}.list` : 'home:body.callout.problems')}</p>
+    <ul role="list" aria-labelledby={`${uid}-p`}>{lines.map((p) => <li>{p}</li>)}</ul>
+  </div>
+  <p class="pc-when"><Icon name="clock" size="sm" /><span><span class="va-sr">{site.t('home:body.callout.when')} </span>{site.t(`${key}.when`)}</span></p>
 </div>
 
 <style is:global>
@@ -95,24 +99,19 @@ const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${M
   [data-theme="night"] .pc-tint[data-role="gynaecologist"] { --pc-hi: #3A3150; --pc-lo: #241D33; }
 
   /* ---------- callout ---------- */
-  .pc { display: grid; gap: 12px; padding-bottom: 16px; }
+  .pc { display: grid; gap: 13px; padding-bottom: 16px; }
 
-  /* the head: the organ stands in its lit tray, a little taller than it, so it reads as an object and not an icon */
-  .pc-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; min-height: 72px; }
-  .pc-tray { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 18px;
-    background: radial-gradient(76% 56% at 26% 12%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 72%), linear-gradient(162deg, var(--pc-hi) 0%, var(--pc-lo) 100%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 8px 16px -12px rgb(30 43 82 / 0.16), inset 0 -16px 22px -18px rgb(30 43 82 / 0.20), 0 0 0 1px rgb(30 43 82 / 0.05); }
-  [data-theme="night"] .pc-tray { background: radial-gradient(76% 56% at 26% 12%, rgb(220 230 255 / 0.14), rgb(220 230 255 / 0) 72%), linear-gradient(162deg, var(--pc-hi) 0%, var(--pc-lo) 100%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), inset 0 -16px 22px -18px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(157 178 230 / 0.10); }
-  @supports (corner-shape: squircle) { .pc-tray { corner-shape: squircle; border-radius: 30px; } }
+  /* the head: the organ stands large in the card's lit corner and rises over the card's edge, so it reads as an object
+     on the page and not an icon in a box; the name stands beside it */
+  .pc-top { display: grid; grid-template-columns: var(--pc-o, 120px) minmax(0, 1fr); align-items: center; column-gap: 18px; min-height: calc(var(--pc-o, 120px) - var(--pc-rise, 0px)); }
+  .pc-tray { position: relative; align-self: start; display: block; width: var(--pc-o, 120px); height: calc(var(--pc-o, 120px) - var(--pc-rise, 0px)); }
   .pc-tray picture { display: contents; }
-  .pc-tray img { position: absolute; left: 50%; top: 50%; width: 62px; height: 54px; max-width: none; object-fit: contain; translate: -50% -50%;
-    filter: var(--plate-filter) drop-shadow(1px 5px 5px rgb(30 43 82 / 0.26)); transition: opacity 200ms var(--ease-out); }
-  .pc-tray--tall img { width: 60px; height: 84px; top: 46%; }
-  .pc-tray--even img { width: 66px; height: 68px; }
+  .pc-tray img { position: absolute; left: 0; bottom: 0; width: var(--pc-o, 120px); height: var(--pc-o, 120px); max-width: none; object-fit: contain; object-position: 50% 100%;
+    filter: var(--plate-filter) drop-shadow(1px 2px 2px rgb(30 43 82 / 0.20)) drop-shadow(4px 14px 12px rgb(30 43 82 / 0.24)); transition: opacity 200ms var(--ease-out); }
+  .pc-tray--wide img { left: -4%; bottom: calc(var(--pc-rise, 0px) * 0.42); width: calc(var(--pc-o, 120px) * 1.12); }   /* a low, wide organ stands higher and a little larger */
   .pc-tray img.is-waiting { opacity: 0; }
-  .pc-names { display: grid; gap: 2px; min-width: 0; }
-  .pc-h { margin: 0; padding-right: 36px; outline: none; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h3) * 1.1); line-height: 1.12; letter-spacing: var(--tracking-head);
+  .pc-names { display: grid; gap: 4px; min-width: 0; }
+  .pc-h { margin: 0; padding-right: 36px; outline: none; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h2); line-height: 1.1; letter-spacing: var(--tracking-head);
     font-variation-settings: 'opsz' 40; color: var(--ink); text-wrap: balance; box-shadow: none; }
   .pc-h:lang(hi):not(:lang(hi-Latn)) { line-height: 1.3; }
   .pc-med { margin: 0; font-family: var(--font-display); font-style: italic; font-size: var(--fs-small); line-height: 1.3; color: var(--ink-soft); text-wrap: balance; }
@@ -136,12 +135,7 @@ const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${M
   @media (min-width: 1100px) {
     .pc-about { font-size: var(--fs-ui); }
     .pc-probs, .pc-when, .pc .pc-danger { font-size: var(--fs-small); }
-  }
-  /* very low windows: no picture, smaller gaps */
-  @media (min-width: 1100px) and (max-height: 699px) {
-    .pc-top { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .pc-tray { display: none; }
-    .pc { gap: 11px; padding-bottom: 14px; }
+    .pc:not(.pc--standing) .pc-danger { order: 1; }
   }
 
   /* ---------- standing: the words on the left, the object large beside them, then the two lines across ---------- */

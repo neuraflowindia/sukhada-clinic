@@ -14,13 +14,13 @@ general:
     title: "Internal medicine and *diabetes*"
     fee: "{fee} at the clinic"
     videoFee: "{fee} by video"
-    # the picture's three links, for screen readers
-    toGauge: "BP gauge: go to BP and heart"
-    toMeter: "Sugar meter: go to Sugar"
+    # the keys on the picture's instruments: each opens its tool. The thermometer has none; its line is for screen readers
+    askBp: "What does my BP mean?"
+    askNumber: "What does my number mean?"
     toThermometer: "Thermometer: go to Fever"
   contents:
     # the list's accessible name; the phone bar's button
-    label: "Problems on this page"
+    label: "On this page"
   # said once, above the first problem: what is true at every visit
   every:
     title: "At every visit"
@@ -38,20 +38,22 @@ general:
     # read before the row that a typed number belongs to: "162: Diabetes range."
     yours: "{number}: {band}."
     check: "Please check the number."
-    # {call} in a row's words is where its "Call 112" stands
     treated: "Already on treatment? Your own target may be different: ask {physician}."
-    or: "or"
-    and: "and"
-    # the numbers of a row: "under 70", "70 to 99", "250 or more"
+    # what the tool shows before a number is typed
+    example: "For example, {number}: {band}."
+    # a BP row has a limit for each of the two numbers: "Upper 120 to 139" and under it "or lower 80 to 89"
+    upper: "Upper {range}"
+    andLower: "and lower {range}"
+    orLower: "or lower {range}"
+    # the numbers of a row: "under 70", "70 to 99", "250 or more", "over 4"
     under: "under {n}"
+    over: "over {n}"
     range: "{a} to {b}"
     from: "{n} or more"
   steps:
     home: "At home"
     clinic: "Come to the clinic"
     hospital: "Go to hospital"
-    # the note beside the first problem of the chapter
-    water: "If a doctor has limited your water for your heart or kidneys, keep to that limit."
   problems:
     sugar:
       # the short line under the name of a closed row (phones)
@@ -74,11 +76,25 @@ general:
         borderline: "Borderline"
         diabetes: "Diabetes range"
         veryHigh: "Very high"
-        lowDo: "If this is now: 3 teaspoons of glucose powder, or 6 of sugar, in water. Check again in 15 minutes: still low, once more; then eat. Too drowsy to swallow: nothing by mouth. {call}"
-        inRangeDo: "Test again in a year."
-        borderlineDo: "Come within a month. Food and walking matter most now."
-        diabetesDo: "One report is not the last word. Come this week and bring it."
-        veryHighDo: "With vomiting, drowsiness or fast breathing: {call} Otherwise come today; if we are closed, go to a hospital."
+        # said when the test makes no difference (under 70, from 300) and none is chosen: "Blood sugar 320: very high."
+        any: "Blood sugar"
+        # HbA1c is chosen, but the number can only be a blood sugar
+        percent: "HbA1c is a % number, like 6.8. Was it another test?"
+        lowSoon: "If this is now, take sugar."
+        # opens the three steps in the printed row
+        lowMore: "How much, and what next"
+        low1: "3 teaspoons of glucose powder, or 6 of sugar, in water."
+        low2: "Check again in 15 minutes. Still low: once more, and call 112."
+        low3: "Better: eat something."
+        lowUrgent: "Too drowsy to swallow? Nothing by mouth."
+        inRangeSoon: "Test again in a year."
+        borderlineSoon: "Come within a month."
+        borderlineDo: "Food and walking matter most now."
+        diabetesSoon: "Come this week."
+        diabetesDo: "Bring the report. We repeat the test before we call it diabetes."
+        veryHighSoon: "Come today."
+        veryHighUrgent: "Vomiting, drowsiness or fast breathing?"
+        veryHighDo: "If we are closed, go to a hospital."
         adults: "For adults who are not pregnant. Pregnant? Call us with your reading."
     heart:
       row: "What your reading means, and when it is urgent"
@@ -89,26 +105,34 @@ general:
         v2: "If you need an echo or a treadmill test, {physician} sends you to a heart specialist."
       chart:
         title: "What does your BP reading mean?"
+        kinds: "Where was it measured?"
+        home: "At home"
+        clinic: "At a clinic"
         field: "Your reading"
-        upper: "Upper number"
-        lower: "Lower number"
+        upper: "Upper"
+        lower: "Lower"
         low: "Low"
         inRange: "In range"
         raised: "A little high"
         high: "High"
         veryHigh: "Very high"
-        lowDo: "Dizzy or faint: lie down and call us now; if we are closed, go to a hospital. Feeling well: tell us at your next visit."
-        inRangeDo: "Measure again in a year."
-        raisedDo: "Less salt, more walking; measure again in a month. If it was 135/85 or more at home, come this week."
-        highDo: "Come this week, with a few readings from home."
-        veryHighDo: "With chest pain, breathlessness, severe headache, confusion, or trouble speaking or seeing: {call} Otherwise sit quietly for five minutes and measure again. Still this high: come today; if we are closed, go to a hospital."
+        lowSoon: "Dizzy or faint? Lie down and call us now."
+        lowDo: "If we are closed, go to a hospital. Feeling well: tell us at your next visit."
+        inRangeSoon: "Measure again in a year."
+        raisedSoon: "Measure again in a month."
+        raisedDo: "Less salt, more walking."
+        highSoon: "Come this week."
+        highDo: "Bring a few readings from home."
+        veryHighSoon: "Sit quietly for five minutes, then measure again."
+        veryHighUrgent: "Chest pain, breathlessness, severe headache, confusion, or trouble speaking or seeing?"
+        veryHighDo: "Still this high: come today; if we are closed, go to a hospital."
         adults: "For adults who are not pregnant. Pregnant? 140/90 or more is high: call us the same day. 160/110 or more: go to a hospital."
+        atHome: "At home the line is lower: 135/85 already counts as high (Indian guidelines on hypertension)."
       measure:
         title: "Measuring at home"
         m1: "Sit quietly for five minutes, your arm resting at heart height."
         m2: "No tea, coffee, tobacco or exercise in the half hour before."
         m3: "Take two readings, one minute apart, and write both down."
-        m4: "At home, 135/85 already counts as high."
     thyroid:
       row: "TSH high or low, and what comes next"
       visit:
@@ -122,18 +146,20 @@ general:
         highMeans: "The gland is usually slow. The body slows down with it."
         inRangeMeans: "Usually no thyroid trouble."
         lowMeans: "The gland is usually too fast."
-        range: "Every laboratory prints its own range beside the number. A T4 test confirms what the TSH suggests."
+        # over the column of numbers (src/data/number-bands.ts, TSH)
+        usual: "Usual for adults"
+        range: "A guide for adults (American Thyroid Association): your laboratory’s own range, printed beside your number, comes first. A T4 test confirms what the TSH suggests."
         pregnant: "Pregnant or trying for a baby? The range is different: call us."
     fever:
       row: "Stay home, come to us or go to hospital"
       more: "By mouth, 100.4 °F or more is a fever; under the arm, 99 °F."
       visit:
         v1: "Which fever it is: a blood count, and tests for dengue, malaria or typhoid when they fit."
-      home1: "Rest and drink plenty."
+      home1: "Rest, and drink plenty, unless a doctor has limited your water for your heart or kidneys."
       home2: "Paracetamol only, as the strip says; many cold medicines already contain it. No ibuprofen or aspirin until dengue is ruled out."
       home3: "If you take aspirin every day for your heart, do not stop it: call us the same day."
       clinicMore: "Come today, too, if it reaches 103 °F."
-      hospitalMore: "Fever just gone, but feeling worse, vomiting or bleeding: go now."
+      hospitalMore: "Fever gone but you feel worse, or keep vomiting: this can be dengue. Go now."
     lungs:
       row: "Cough, wheezing, breathlessness"
       visit:
@@ -188,7 +214,7 @@ general:
         c7: "Weight"
         c8: "Mood and sleep"
         c9: "Every medicine"
-      checkup: "The older parent’s check-up and its price"
+      checkup: "The check-up from 60 and its price"
       visit:
         v1: "One clear list of medicines, with duplicates removed."
       book: "Book for your parent"
@@ -214,10 +240,10 @@ women:
     private: "Married or not. Private. A woman attendant in the room."
     fee: "{fee} at the clinic"
     videoFee: "{fee} by video"
-    # the picture's three links, for screen readers
-    toWheel: "Pregnancy wheel: go to Pregnancy"
-    toCalendar: "Calendar: go to Periods"
-    toMonitor: "BP monitor: go to Sugar or BP in pregnancy"
+    # the keys on the picture's three things: each opens its tool
+    askWeeks: "How many weeks?"
+    askPeriod: "Is my period usual?"
+    askBp: "BP in pregnancy"
     # what the instruments show once they wake (hidden from screen readers): the number stands above the word
     weeksWord: "weeks"
     daysWord: "{n} days"
@@ -226,9 +252,9 @@ women:
   # said once, above the first problem: what is true at every visit
   every:
     title: "At every visit"
-    e1: "You are examined only after your yes."
+    e1: "We examine you only after you say yes."
     e2: "A woman attendant is in the room."
-    e3: "At the desk, say only that you have come to see {gynaecologist}. Nobody asks why."
+    e3: "At the desk, say only “{gynaecologist}”. Nobody asks why."
   chapters:
     month: "Every month"
     nine: "Nine months, and before"
@@ -239,9 +265,12 @@ women:
     yours: "{number}: {band}."
     check: "Please check the number."
     treated: "Already on treatment? Your own target may be different: ask {gynaecologist}."
-    or: "or"
-    and: "and"
+    example: "For example, {number}: {band}."
+    upper: "Upper {range}"
+    andLower: "and lower {range}"
+    orLower: "or lower {range}"
     under: "under {n}"
+    over: "over {n}"
     range: "{a} to {b}"
     from: "{n} or more"
   problems:
@@ -249,10 +278,12 @@ women:
     periods:
       # the short line under the name of a closed row (phones)
       row: "Heavy, painful, late or missed"
-      when: "Pain that stops your day, or a change that worries you: come this week, with the dates of your last few periods."
+      when: "Pain that stops your day, or a change that worries you: come this week, with the dates of your last few periods. Under 18? Please come with a parent or guardian."
       # the numbers come from src/data/women-bands.ts
       check:
-        title: "Is my period in the usual range?"
+        title: "Is your period in the usual range?"
+        # after the title, where a tap answers
+        tap: "Tap yours."
         usual: "usual"
         gap: "From the first day of one period to the first day of the next"
         gapShort: "Less than {n} days"
@@ -269,7 +300,7 @@ women:
         padHour: "1 hour, again and again"
         # the timing in small words under every answer
         atBook: "book a visit"
-        atTest: "test, then book"
+        atTest: "pregnancy test, then book"
         atWeek: "this week"
         atHospital: "hospital now"
         # the answer: what to do (the most urgent choice decides), then why
@@ -290,10 +321,10 @@ women:
         # her month in dots: what the ringed dot is, under the page
         first: "First day"
         pregnant: "Pregnant, or it could be? Any bleeding: go to hospital now."
-        young: "In the first three years of periods, {a} to {b} days is usual. Under 18? Please come with a parent or guardian."
+        young: "In the first three years of periods, {a} to {b} days is usual."
       visit:
         v1: "Your dates, your story and a blood test for low iron."
-        v2: "Never had sex? Tell her. She will explain what can be checked from outside, and asks you first."
+        v2: "If you have never had sex, tell her: she explains what can be checked from outside, and asks you first."
     pcos:
       row: "Late periods, acne, extra hair"
       more: "Newer reports may call it PMOS."
@@ -368,8 +399,8 @@ women:
         s4What: "Sugar and haemoglobin; an injection if your blood group is negative. Not felt the baby move by now? Call us the same day; if we are closed, go to a hospital."
         s5: "Growth and plans"
         s5What: "BP, growth, and the hospital chosen for the birth."
-        s6: "Every week"
-        s6What: "BP, urine and growth, each week until the birth."
+        s6: "A visit every week"
+        s6What: "BP, urine and growth, until the birth."
         # with her date: "12 to 25 January"
         dates: "{from} to {to}"
         # the answer; {time} is "9 weeks and 3 days"
@@ -379,11 +410,19 @@ women:
         weeksWord: "weeks"
         early: "It is early to say."
         earlyNext: "If your period is late, do a home test. If it is positive, come between {from} and {to}."
-        today: "You are {time} today. Due around {due}."
-        now: "Now: {stop}, until {to}."
-        next: "Next: {stop}, {from} to {to}."
+        you: "You are {time}."
+        now: "Now: {stop}."
+        next: "Next: {stop}."
+        # under it: the stop after the one she is in; or, before a stop, its days; then the due date
+        after: "Next: {stop}, {from} to {to}."
+        when: "Between {from} and {to}."
+        due: "Due around {due}."
+        # before a date is chosen the dial and the first row show one; {time} is "8 weeks"
+        example: "For example, {time}: {stop}."
         unseen: "Not seen a doctor yet? Come this week."
         late: "You are past 41 weeks. Call us today; if we are closed, go to your hospital."
+      # the link at the end of the chapter that leads back up to the six stops
+      stops: "Pregnancy care, visit by visit"
       visit:
         v1: "Folic acid, then iron and calcium, and the tetanus and diphtheria injection."
         v2: "A phone number for the night, for our pregnancy patients."
@@ -392,23 +431,29 @@ women:
       chart:
         title: "What does your BP reading mean now?"
         field: "Your reading"
-        upper: "Upper number"
-        lower: "Lower number"
+        upper: "Upper"
+        lower: "Lower"
         inRange: "Usual"
         high: "High in pregnancy"
         veryHigh: "Very high"
-        inRangeDo: "We measure it again at every visit."
-        highDo: "Call us the same day, even if you feel well. If we are closed, go to a hospital."
-        veryHighDo: "Go to hospital now, even if you feel well. {call}"
+        inRangeSoon: "We measure it again at every visit."
+        highSoon: "Call us the same day."
+        highDo: "Even if you feel well. If we are closed, go to a hospital."
+        veryHighSoon: "Go to hospital now."
+        veryHighUrgent: "Even if you feel well."
         adults: "For pregnancy, and for six weeks after the birth."
       measure:
         title: "Sugar in pregnancy"
         fasting: "Fasting"
         after: "2 hours after food"
         high: "High"
-        highDo: "Two high readings: come this week."
+        highSoon: "Two high readings: come this week."
         low: "Low"
-        lowDo: "3 teaspoons of glucose powder, or 6 of sugar, in water, now. Test again in 15 minutes: better, then eat; still low, the same once more, and call us. Drowsy, or cannot swallow: nothing by mouth. {call}"
+        lowSoon: "Take sugar now."
+        low1: "3 teaspoons of glucose powder, or 6 of sugar, in water."
+        low2: "Test again in 15 minutes. Still low: once more, and call 112."
+        low3: "Better: eat something."
+        lowUrgent: "Drowsy, or cannot swallow? Nothing by mouth."
       visit:
         v1: "Food and walking first; tablets or insulin only if they are not enough."
         v2: "More checks of your baby’s growth, and a sugar test six weeks after the birth, then every year."
@@ -458,14 +503,14 @@ women:
       rows:
         title: "Which test, at what age?"
         what: "Age"
-        often: "Test"
+        often: "Test or vaccine"
         know: "Good to know"
         r1: "Girls, 9 to 14"
         r1Often: "HPV vaccine"
-        r1Know: "Protects against most cervical cancer. Free at government centres at 14."
+        r1Know: "Protects against most cervical cancer. Free at government centres at 14. Missed it? It is still worth having up to 26."
         r2: "30 to 65"
         r2Often: "Cervix test"
-        r2Know: "An HPV test every 5 years, or a Pap test every 3. Never had sex? The risk is low, but not zero: ask the doctor."
+        r2Know: "An HPV test every 5 years, or a Pap test every 3. If you have never had sex, the risk is low but not zero: ask the doctor."
         r3: "From 30"
         r3Often: "Breast check"
         r3Know: "By the doctor, with a woman attendant beside you."
@@ -490,7 +535,7 @@ women:
         v2: "BP, breasts and bones, and the cervix test if it is due."
   # ---------- the quiet section: the last line of the two lists of topics, never in a menu or a search; its title names it everywhere
   loss:
-    title: "After a pregnancy *loss*"
+    title: "After a pregnancy loss"
     sorry: "We are sorry. It is very unlikely that anything you did caused it."
     body: "Your body"
     body1: "Bleeding can go on for up to two weeks, and up to four after a later loss. Longer than that: call us. No period after eight weeks: do a pregnancy test and call us."
@@ -508,7 +553,11 @@ women:
   also:
     title: "Also *ask us* about"
     a1: "Something coming down below"
+    a1When: "A lump, a heavy feeling or leaking urine: book a visit."
     a2: "Fibroids and cysts"
+    a2When: "Heavy or painful periods, or an ache low down: book a visit. Sudden strong pain, or pain with vomiting: go to hospital now."
     a3: "Breast pain"
+    a3When: "It does not ease: book a visit. A lump: come this week. Hot, swollen or with fever: come today."
     a4: "The check-up after a birth"
+    a4When: "Six weeks after: for you, not only for the baby."
   approved: "Read and approved by {gynaecologist.full} on {date}."

@@ -14,7 +14,6 @@ box:
   clear: "Clear"
   # for screen readers only
   follows: "Answers appear below as you type."
-  bell: "Type your question"
 
 groups:
   # the list's name for screen readers
@@ -29,6 +28,13 @@ groups:
   privacy: "Your privacy"
   tests: "Tests and reports"
   urgent: "Emergencies"
+
+# The questions people come with most often stand open first; some of them in shorter words than the bank's.
+most:
+  title: "Most asked"
+  timings: "When are the doctors here?"
+  getting-here: "Where is the clinic?"
+  for-someone-else: "Can I book for my mother?"
 
 found:
   one: "1 answer"

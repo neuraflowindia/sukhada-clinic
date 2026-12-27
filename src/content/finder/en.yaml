@@ -80,7 +80,7 @@ chips:
     danger: none
     care: older-parents
     lights: { door: family, strength: low }
-    label: "An older parent’s check-up"
+    label: "Check-up from 60"
     when: "Bring every medicine strip they take; you can sit in with them."
   periods:
     doctors: [gynaecologist]

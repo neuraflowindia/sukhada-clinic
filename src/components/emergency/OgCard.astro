@@ -24,9 +24,9 @@ const { site } = Astro.props;
   .em-og-mark b { font-weight: 600; }
   .em-og .em-in { width: 100%; }
   .em-og .em-title { margin: 0 0 24px; font-size: 58px; }
-  .em-og .em-calls { grid-template: 'any ambulance' 1fr / 610fr 454fr; gap: 16px; }
+  .em-og .em-calls { grid-template-columns: 610fr 454fr; gap: 16px; }
   .em-og .em-plate { padding: 24px 34px 30px; min-height: 294px; }
-  .em-og .em-plate--any { --fig: 272px; --disc: 100px; }
+  .em-og .em-plate--any { grid-column: 1; --fig: 272px; --disc: 100px; }
   .em-og .em-plate--ambulance { --fig: 200px; --disc: 84px; }
   .em-og .em-word { font-size: 30px; }
   .em-og :is(.em-map, .em-note) { display: none; }

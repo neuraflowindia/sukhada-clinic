@@ -2,17 +2,18 @@
 /* ActionBar — the phone's one-row action bar, fixed at the bottom from first paint on every page (chunk 04 §6.2 and
    plan row 14; earlier: website plan §3.1, chunk 03 §4). 56 px plus the safe area, glass (solid paper on the lite tier).
      left    the clinic's short status: a dot and a few words from lib/clock.ts barStatus()
-               open "Open · till 9 pm" · closed, opens later today "Opens 6 pm" · closed until another day
-               "Opens Mon 9:30"; the words come from `bar.*` and `days.short.*`.
-             On a page of one doctor (`doctor`, SiteFrame.astro) that doctor's own, on two short lines: "Dr. Meera" over
-             "tomorrow 11 am".
-             If the words do not fit (360 px), the letters go down to 15 px, then a shorter form shows ("9 pm", "Mon 9:30");
+               open: who is in, on two short lines: "Dr. Meera" over "here till 2 pm", or with both in "Dr. Arjun till
+               1:30 pm" over "Dr. Meera till 2 pm" · closed, opens later today "Opens 6 pm" · closed until another day
+               "Opens Mon 9:30 am"; the words come from `bar.*` and `days.short.*`.
+             On a page of one doctor (`doctor`, SiteFrame.astro) that doctor's own: "Dr. Meera" over "tomorrow 11 am".
+             If the words do not fit (360 px), the letters go down to 15 px, then a shorter form shows ("6 pm", "Mon 9:30 am");
              if even that does not fit (a long "Call to book" label), the status steps aside rather than being cut. It
              shows once per screen: while the page's own open-now line (hero or top line) is on screen, the bar's
              status steps aside. The `openNow` switch off → no status at all.
      right   Call and WhatsApp as 44 px round icon buttons (their names are the accessible names), then the one
              labelled button: Book. Booking off → "Call to book" is the labelled button and the Call icon goes.
              With call off too, WhatsApp is the labelled one; with nothing else, Directions.
+             On My booking there is no Book, and the labelled button is a quiet one: the visit found there comes first.
    It slides away while the booking sheet is open and while the phone's keyboard is up (a field has focus).
    The status re-renders each minute through clock-hook.ts (registerClock('bar')), from the page's own clock payload
    (script[data-clock-input]; a fixed review moment there holds still). Drawn by the server; not shown above 720 px. */
@@ -28,7 +29,8 @@ interface Props {
   doctor?: Role | null;
 }
 const { site, doctor = null } = Astro.props;
-const controls = actionBar(site).filter((c) => c.kind !== 'directions' || !site.switches.call && !site.switches.whatsapp);
+const onMine = site.route.kind === 'page' && site.route.page === 'myBooking';
+const controls = actionBar(site).filter((c) => (c.kind !== 'directions' || !site.switches.call && !site.switches.whatsapp) && !(onMine && c.kind === 'book'));
 const ICON: Record<string, IconName> = { call: 'phone', whatsapp: 'whatsapp', book: 'calendar', directions: 'directions' };
 /* the one labelled button: Book; with booking off, Call ("Call to book"), else WhatsApp, else Directions */
 const mainKind = (['book', 'call', 'whatsapp', 'directions'] as const).find((k) => controls.some((c) => c.kind === k));
@@ -41,7 +43,7 @@ const icons = controls.filter((c) => c !== main && (c.kind === 'call' || c.kind 
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const bar: BarTemplates = {
-  open: site.t('bar.open', { time: '{time}' }),
+  doctorTill: site.t('bar.doctorTill', { doctor: '{doctor}', time: '{time}' }),
   opensToday: site.t('bar.opensToday', { time: '{time}' }),
   opensOn: site.t('bar.opensOn', { day: '{day}', time: '{time}' }),
   hereTill: site.t('bar.hereTill', { time: '{time}' }),
@@ -62,10 +64,10 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
   <div class="sf-bar va-glass" data-sf-bar>
     <div class="sf-bar-row" data-status={showStatus ? 'on' : 'off'}>
       {showStatus && (
-        <p class="sf-bar-status" data-state={status!.state} data-doctor={doctor ?? undefined} data-bar-templates={JSON.stringify(bar)} data-time-probe={timeProbe}>
+        <p class="sf-bar-status" data-state={status!.state} data-doctor={doctor ?? undefined} data-both={status!.both ? '' : undefined} data-bar-templates={JSON.stringify(bar)} data-time-probe={timeProbe}>
           <i class="sf-bar-dot" aria-hidden="true"></i>
           <span class="sf-bar-say">
-            {status!.who && <b class="sf-bar-who">{status!.who}</b>}
+            <b class="sf-bar-who" hidden={!status!.who}>{status!.who}</b>{' '}
             <span class="sf-bar-words" data-tick="bar" data-time={status!.time}>{status!.text}</span>
           </span>
         </p>
@@ -77,7 +79,7 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
         {main && (
           <Button
             href={main.href}
-            kind="primary"
+            kind={onMine ? 'quiet' : 'primary'}
             icon={main.kind === 'book' ? undefined : ICON[main.kind]}
             label={mainLabel}
             class:list={['sf-bar-main', `sf-bar-b--${main.kind}`]}
@@ -112,7 +114,9 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
     } catch { input = null; }
 
     /* too long for the row (360 px): 15 px letters; then the shorter form; no room even for that: no status */
-    const over = (words: HTMLElement): boolean => words.scrollWidth > words.clientWidth + 1;
+    const whoEl = statusEl.querySelector<HTMLElement>('.sf-bar-who');
+    const wide = (el: HTMLElement): boolean => el.scrollWidth > el.clientWidth + 1;
+    const over = (words: HTMLElement): boolean => wide(words) || (!!whoEl && !whoEl.hidden && wide(whoEl));
     const mainBtn = bar.querySelector<HTMLElement>('.sf-bar-main[data-short-label]');
     const fit = (words: HTMLElement, full: string, time: string): void => {
       /* first the label: a long "Call to book" that leaves no room even for the widest time becomes "Call" (once) */
@@ -141,6 +145,11 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
         const time = s?.time ?? '';
         if (statusEl.dataset.state !== (s?.state ?? 'none')) statusEl.dataset.state = s?.state ?? 'none';
         statusEl.hidden = !full;
+        statusEl.toggleAttribute('data-both', !!s?.both);
+        if (whoEl) {
+          if (whoEl.textContent !== (s?.who ?? '')) whoEl.textContent = s?.who ?? '';
+          whoEl.hidden = !s?.who;
+        }
         el.dataset.time = time;
         fit(el, full, time);
       });
@@ -192,10 +201,12 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
     .sf-bar-status[data-fit="none"] { visibility: hidden; }
     .sf-bar-say { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
     .sf-bar-words { min-width: 0; white-space: nowrap; overflow: hidden; }
-    .sf-bar-status:not([data-doctor]) .sf-bar-words::first-letter { text-transform: uppercase; }
-    .sf-bar-who { font-weight: 650; color: var(--ink); white-space: nowrap; }
+    .sf-bar-who[hidden] + .sf-bar-words::first-letter { text-transform: uppercase; }
+    .sf-bar-who { min-width: 0; font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; }
+    .sf-bar-who[hidden] { display: none; }
+    .sf-bar-status[data-both] :is(.sf-bar-who, .sf-bar-words) { font-weight: 600; color: var(--ink); }
     .sf-bar-status:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
-    .sf-bar-status[data-doctor] :is(.sf-bar-who, .sf-bar-words):lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }   /* two lines of tall letters, whole inside 56 px */
+    .sf-bar-status :is(.sf-bar-who:not([hidden]), .sf-bar-who:not([hidden]) + .sf-bar-words):lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }   /* two lines of tall letters, whole inside 56 px */
     .sf-bar-status[data-fit="small"] { font-size: 15px; letter-spacing: -0.01em; }
     .sf-bar-status[data-fit="small"]:lang(hi):not(:lang(hi-Latn)) { font-size: 15px; }
     @media (max-width: 374px) { .sf-bar-row { gap: 4px; } .sf-bar-status { gap: 6px; } }

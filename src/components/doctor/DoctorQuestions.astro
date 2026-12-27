@@ -12,10 +12,10 @@ interface Props {
   ground?: 'sage' | 'porcelain' | 'blush';
 }
 const { site, role, ground = 'sage' } = Astro.props;
-/** in order, the first one open */
+/** in order, the first one open; what her card on the desk answers (married or not, does it hurt …) is not asked again */
 const IDS: Record<Role, string[]> = {
   physician: ['first-diabetes-visit', 'home-visit', 'tests', 'heart-specialist', 'medical-certificate', 'walk-in'],
-  gynaecologist: ['first-gyn-visit', 'unmarried', 'private', 'teenage-daughter', 'deliveries', 'sex-of-baby'],
+  gynaecologist: ['first-gyn-visit', 'private', 'first-pregnancy-visit', 'teenage-daughter', 'deliveries', 'sex-of-baby'],
 };
 const ids = IDS[role];
 ---

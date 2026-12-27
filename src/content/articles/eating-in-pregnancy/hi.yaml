@@ -1,11 +1,11 @@
 # हिंदी. Same keys as en.yaml, which holds the layout, the notes on the figure and the pointer to the sources.
 # The baby's sex is never named, hinted at or linked with any food (PCPNDT Act; website plan §2).
 meta:
-  title: "प्रेगनेंसी में खाना: आम सलाह, कितनी सही · {gynaecologist.full}"
+  title: "प्रेगनेंसी में खाना: क्या सच है, क्या नहीं · {gynaecologist.full}"
   description: "पपीता, चाय, घी, केसर वाला दूध, व्रत और रोज़ा: प्रेगनेंसी में क्या सही है, क्या नहीं, और कौन-सी गोलियाँ ज़रूरी हैं। {gynaecologist.full}, {clinic}, {city}।"
 
-title: "*प्रेगनेंसी* में खाना: आम सलाह, कितनी सही"
-card: "क्या सच है, क्या नहीं"
+title: "*प्रेगनेंसी* में खाना: क्या सच है, क्या नहीं"
+card: "पपीता, चाय, घी, केसर"
 
 short:
   s1: "घर का ताज़ा, गर्म खाना आपके लिए सही है। बहुत कम बदलना पड़ता है।"
@@ -74,3 +74,8 @@ now:
   n2: "दिन भर पानी भी न टिके, या आठ घंटे से पेशाब न हुआ हो।"
   n3: "आँखें पीली हों, या बुख़ार के साथ उल्टी या दस्त हों।"
   n4: "दिन हो या रात, ऐसे अस्पताल जाएँ जहाँ डिलीवरी होती हो, चाहे हम बंद हों। {emergency} या {ambulance} पर कॉल करें; {pregnancyTransport} पर प्रेगनेंट महिलाओं के लिए मुफ़्त एम्बुलेंस मिलती है।"
+
+sources:
+  s1: { name: "Dietary Guidelines for Indians", by: "आईसीएमआर, राष्ट्रीय पोषण संस्थान, 2024" }
+  s2: { name: "Anemia Mukt Bharat Abhiyaan: Operational Guidelines", by: "स्वास्थ्य मंत्रालय, 2026" }
+  s3: { name: "Foods to avoid in pregnancy", by: "एनएचएस, ब्रिटेन (NHS)" }

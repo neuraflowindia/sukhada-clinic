@@ -10,6 +10,7 @@
 import Button from '../ui/Button.astro';
 import StatusCapsule from '../ui/StatusCapsule.astro';
 import Say from './Say.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import { telHref } from '../../lib/switches.ts';
 import { DESPAIR_ID, hospitalHref, OTHER_ID, OTHER_LINES } from './signs.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -26,6 +27,7 @@ const now = !s.call ? 'noCall' : live ? (site.clock.open ? 'open' : 'closed') : 
 const phone = site.practice.clinic.phone;
 const other = site.rich('emergency:other.title');
 const despair = site.rich('emergency:despair.title');
+const telephone = pictureSet('reception', 'telephone');
 ---
 <section class="va-section va-band band--porcelain em-else" aria-labelledby="em-other">
   <div class="em-in">
@@ -37,12 +39,17 @@ const despair = site.rich('emergency:despair.title');
       </div>
       {states.map((state) => (
         <div class="em-answer" data-em-open={state === 'open' ? 'true' : state === 'closed' ? 'false' : undefined} hidden={state !== now}>
+          <picture class="em-ring" aria-hidden="true">
+            <source type="image/avif" srcset={srcset(telephone, 'avif')} sizes="210px" />
+            <img src={fallbackSrc(telephone)} srcset={srcset(telephone, 'webp')} sizes="210px" width={telephone.w} height={telephone.h} alt="" loading="lazy" decoding="async" />
+          </picture>
           <p><Say site={site} k={`other.${state}`} asked /></p>
           {(state === 'open' || state === 'both') && (
             <div class="em-clinic">
               <Button href={telHref(site)} icon="phone" label={site.t('actions.callClinic')} aria-label={`${site.t('actions.callClinic')}, ${phone.display}`} />
               <span class="em-phone" aria-hidden="true">{phone.display}</span>
               {state === 'open' && <StatusCapsule site={site} variant="inline" />}
+              <p class="em-no"><Say site={site} k="other.noAnswer" /></p>
             </div>
           )}
           {state !== 'open' && <Button href={hospitalHref(site)} kind={state === 'both' ? 'quiet' : 'primary'} icon="map-pin" label={site.t('emergency:head.hospital')} target="_blank" rel="noopener" />}

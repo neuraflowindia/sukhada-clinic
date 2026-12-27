@@ -1,0 +1,35 @@
+---
+/* DangerWords — one sentence of danger with its number as the thing to press: "… go to hospital now, or call [112]." The number is a red
+   link with the telephone, or (`solid`) a small red button on the line; a full stop after a button is left out. Its name for a
+   screen reader is "Call 112", and it is never parted from the word before it at a line's end.
+   `line`: the key of a sentence whose `{emergency}` is where the number stands. Used by DangerLine and ThreeSteps. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { telHref } from '../../lib/switches.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+  line: string;
+  solid?: boolean;
+}
+const { site, line, solid = false } = Astro.props;
+const num = site.practice.emergency.general;
+const [first, ...rest] = site.t(line, { emergency: '{emergency}' }).split('{emergency}');
+/** the words up to the last one, and that one, which stays with the number */
+const cut = first!.trimEnd().lastIndexOf(' ') + 1;
+const after = solid ? rest.join(num).replace(/^[.।]$/, '') : rest.join(num);
+---
+{rest.length === 0 ? first : <>{first!.slice(0, cut)}<span class="c112-kept">{first!.slice(cut)}<a class:list={['c112', solid && 'c112--solid']} href={telHref(site, num)} aria-label={site.t('actions.callEmergency', { emergency: num })}><Icon name="phone" size="sm" />{num}</a></span>{after}</>}
+
+<style is:global>
+  .c112-kept { white-space: nowrap; }
+  .c112 { position: relative; display: inline-flex; align-items: center; gap: 0.3em; vertical-align: baseline; white-space: nowrap; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums lining-nums; color: var(--artery-text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+  .c112 .ico { width: 0.92em; height: 0.92em; translate: 0 0.06em; }
+  /* the finger's room: 44 px high, whatever the line is */
+  .c112::after { content: ''; position: absolute; inset: 50% -9px auto; height: 44px; margin-top: -22px; }
+  .c112--solid { gap: 0.38em; margin-inline: 2px; padding: 0.3em 0.78em 0.34em 0.62em; border-radius: var(--r-pill); text-decoration: none; color: #fff; background: linear-gradient(180deg, #A8333B 0%, #8A242B 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 1px rgb(80 14 18 / 0.35), 0 4px 7px -4px rgb(80 14 18 / 0.45); transition: transform 160ms var(--ease-out); }
+  [data-theme="night"] .c112--solid { color: #2A0B0E; background: linear-gradient(180deg, #F0B0A4 0%, #DE8F83 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 1px rgb(0 0 0 / 0.5); }
+  @media (hover: hover) and (pointer: fine) { .c112--solid:hover { transform: translateY(-1px); } }
+  .c112--solid:active { transform: scale(0.97); transition-duration: 90ms; }
+  .c112:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+</style>

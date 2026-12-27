@@ -6,6 +6,7 @@
   "desk-meter": [180, 303],
   "desk-pad": [220, 384],
   "desk-stethoscope": [240, 422],
+  "wall-chart": [320, 640],
   "gynaecologist-room": [1400, 2100],
   "gynaecologist-room-phone": [860],
   "gynaecologist-light": [420],
@@ -15,5 +16,7 @@
   "gynaecologist-wheel": [191, 290],
   "gynaecologist-womb": [155, 235],
   "gynaecologist-listener": [185, 280],
-  "gynaecologist-disc": [104, 157]
+  "gynaecologist-disc": [104, 157],
+  "gynaecologist-top": [1400, 2000],
+  "gynaecologist-top-phone": [860]
 }

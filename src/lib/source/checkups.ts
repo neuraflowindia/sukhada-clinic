@@ -4,9 +4,6 @@ import { z } from 'astro/zod';
 
 const id = z.string().regex(/^[a-z][a-zA-Z0-9-]*$/);
 const rupees = z.number().int().positive();
-const percent = z.number().min(0).max(100);
-/** the middle from the left, the middle from the top, the width: percent of the tray */
-const place = z.tuple([percent, percent, percent]);
 /** switches joined by "&", as in the word files (lib/switches.ts, evalCondition) */
 const condition = z.string().min(1);
 const hour = z.number().int().min(0).max(23);
@@ -14,9 +11,13 @@ const areas = z.array(z.string().min(1)).min(1);
 const price = { price: rupees, from: z.literal(true).optional() };
 
 /** the things that can stand on the tray: pictures of src/assets/checkup */
-export const THINGS = ['cuff', 'tubes', 'tape', 'torch', 'card', 'vials', 'ecg', 'cup', 'fork', 'glasses', 'pills', 'pot', 'watch', 'goldtube', 'shoes', 'tea', 'meter', 'month', 'cloth'] as const;
+export const THINGS = ['cuff', 'tubes', 'tape', 'torch', 'vials', 'ecg', 'cup', 'fork', 'glasses', 'pills', 'pot', 'watch', 'goldtube', 'shoes', 'tea', 'meter', 'month', 'cloth', 'risk', 'clock'] as const;
 const thing = z.enum(THINGS);
 export type Thing = (typeof THINGS)[number];
+
+/** the three buttons over the vaccines: 18 to 49, 50 and over, pregnant */
+const age = z.enum(['adult', 'older', 'pregnant']);
+export type Age = z.infer<typeof age>;
 
 export const checkupsSchema = z.object({
   days: z.number().int().positive(),
@@ -32,12 +33,16 @@ export const checkupsSchema = z.object({
     forOther: z.boolean().default(false),
     tests: z.array(id).min(1),
     prepare: z.array(id).min(1),
-    rows: z.array(z.object({ id, things: z.array(thing).min(1), when: condition.optional() })).min(1),
-    tray: z.partialRecord(thing, place),
+    rows: z.array(z.object({ id, thing, when: condition.optional() })).min(1),
+    /** the report drawn beside "After the check-up": printed lines, one value ringed by pen, and the next date */
+    report: z.object({
+      lines: z.array(z.object({ id, value: z.union([z.string().min(1), z.number()]).transform(String).optional(), says: id, ring: z.literal(true).optional() })).length(4),
+      next: z.object({ months: z.number().int().positive(), as: z.enum(['checkup', 'visit']) }),
+    }),
   })).min(1),
-  testsTray: z.array(z.object({ thing, at: place, needs: condition.optional() })).min(1),
+  testsTray: z.array(z.object({ thing, needs: condition.optional() })).min(1),
   homeSamples: z.object({ from: hour, till: hour, askBy: hour, price: rupees, areas: z.object({ en: areas, hinglish: areas, hi: areas }) }),
-  vaccines: z.record(id, z.object({ ...price, booster: rupees.optional(), doses: z.number().int().min(2).optional() })),
+  vaccines: z.record(id, z.object({ ...price, booster: rupees.optional(), doses: z.number().int().min(2).optional(), due: z.array(age).min(1).optional() })),
   hpv: z.object(price),
 }).superRefine((file, ctx) => {
   const wrong = (message: string) => ctx.addIssue({ code: 'custom', message });
@@ -47,11 +52,9 @@ export const checkupsSchema = z.object({
     for (const t of c.tests) if (!file.tests[t]) wrong(`${c.id}: there is no test "${t}"`);
     const rows = c.rows.map((r) => r.id);
     if (new Set(rows).size !== rows.length) wrong(`${c.id}: a row stands twice`);
-    const first = c.rows.map((r) => r.things[0]);
-    if (new Set(first).size !== first.length) wrong(`${c.id}: two rows begin with the same thing`);
-    const named = new Set(c.rows.flatMap((r) => r.things));
-    for (const t of named) if (!c.tray[t]) wrong(`${c.id}: "${t}" belongs to a row but does not stand on the tray`);
-    for (const t of Object.keys(c.tray)) if (!named.has(t as Thing)) wrong(`${c.id}: "${t}" stands on the tray but belongs to no row`);
+    const shown = c.rows.map((r) => r.thing);
+    if (new Set(shown).size !== shown.length) wrong(`${c.id}: two rows show the same thing`);
+    if (c.report.lines.filter((l) => l.ring && l.value).length !== 1) wrong(`${c.id}: the report rings one value, no more and no fewer`);
   }
   if (file.homeSamples.till <= file.homeSamples.from) wrong('homeSamples: "till" is not after "from"');
 });

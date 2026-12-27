@@ -1,7 +1,7 @@
 /* The panel as a thing on the page: how it opens and closes, where the focus goes, what a screen reader hears, what is kept. */
 import { expect, test, vi } from 'vitest';
 import { refuse } from './clinic.ts';
-import { at, atDetails, button, clinic, field, fillIn, heading, leavePage, left, link, page, press, reads, seen, sitePage, soon, spoken, styles, tap, userEvent, wordsAnswer } from './helpers.ts';
+import { at, atDetails, button, clinic, field, fillIn, heading, leavePage, left, link, page, press, reads, seen, sitePage, soon, spoken, styles, tap, times, userEvent, wordsAnswer } from './helpers.ts';
 
 const dialog = page.getByRole('dialog', { includeHidden: true });
 const open = (): boolean => !!document.querySelector<HTMLDialogElement>('.bk-dialog')?.open;
@@ -133,7 +133,11 @@ test('a screen reader hears the panel by its step, the step by its number, each 
   expect((await spoken('StaticText')).join(' ')).not.toContain('1 of 2 Step');
   await tap('6:20 pm');
   await expect.element(heading('Your details')).toBeVisible();
+  expect(await spoken('textbox')).toEqual(['Name', 'Age', 'Mobile number']);
+  /* the note stands behind its button; pressed, its field is there and has the focus */
+  await tap('Add a note for Dr. Arjun');
   expect(await spoken('textbox')).toEqual(['Name', 'Age', 'Mobile number', 'Anything Dr. Arjun should know']);
+  await expect.element(field(/^Anything Dr. Arjun should know/)).toHaveFocus();
   /* a button's label is said once, though it is drawn twice */
   expect(await spoken('button')).toContain('Confirm my visit');
   for (const f of ['Name', 'Age', 'Mobile number']) await expect.element(field(f)).toBeRequired();
@@ -246,14 +250,14 @@ test('the browser’s Back from the first step asks too; pressed again it leaves
 test('the browser’s Back goes one step back at a time, keeping what was typed', async () => {
   await sitePage();
   await press('Book');
-  await tap(/^Dr\. Arjun Mehta/);
+  await times('Dr. Arjun');
   await tap('6:20 pm');
   await fillIn();
   await goBack();
   await expect.element(heading('Choose a time')).toBeVisible();
   await goBack();
   await expect.element(heading('Which doctor?')).toBeVisible();
-  await tap(/^Dr\. Meera Mehta/);
+  await times('Dr. Meera');
   await tap('11:20 am');
   await expect.element(field(/^Name/)).toHaveValue('Ramesh Verma');
 });
@@ -358,17 +362,7 @@ test('a visit cancelled meanwhile is seen as cancelled', async () => {
   await reads('Cancelled');
   expect(seen()).not.toContain('Your visit is booked');
   expect(seen()).not.toContain('Pay at the clinic');
-  expect(button('Print').elements()).toHaveLength(0);
-});
-
-test('“Done” forgets the visit in this browser at once', async () => {
-  await booked();
-  await tap('Done');
-  await soon(open).toBe(false);
-  expect(sessionStorage).toHaveLength(0);
-  await press('Book Arjun');
-  await expect.element(heading('Choose a time')).toBeVisible();
-  expect(seen()).not.toContain('You have a visit booked.');
+  for (const over of ['Save slip', 'Send to me or family on WhatsApp', 'Add to calendar']) expect([...button(over).elements(), ...link(over).elements()], over).toHaveLength(0);
 });
 
 test('a page left with a half-filled form keeps nothing of it', async () => {

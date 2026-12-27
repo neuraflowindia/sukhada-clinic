@@ -95,7 +95,7 @@ pages:
     plates: [stethoscope]
     variant: standard
     title: { en: "Care for older parents", hinglish: "Bade-buzurgon ki care", hi: "बुज़ुर्ग माता-पिता की देखभाल" }
-    menu: { en: "An older parent’s check-up", hinglish: "Bade-buzurgon ka check-up", hi: "बुज़ुर्ग माता-पिता का चेक-अप" }
+    menu: { en: "Check-up from 60", hinglish: "60 ki umar ke baad ka check-up", hi: "60 की उम्र के बाद का चेक-अप" }
   - id: periods
     door: women
     lead: gynaecologist
@@ -124,8 +124,8 @@ pages:
     with: physician
     plates: [uterus, stethoscope]
     variant: twoDoctor
-    title: { en: "Trying for a baby", hinglish: "Maa banne ki koshish", hi: "माँ बनने की कोशिश" }
-    menu: { en: "Trying for a baby", hinglish: "Maa banne ki koshish", hi: "माँ बनने की कोशिश" }
+    title: { en: "Trying for a baby", hinglish: "Bachche ki koshish", hi: "बच्चे की कोशिश" }
+    menu: { en: "Trying for a baby", hinglish: "Bachche ki koshish", hi: "बच्चे की कोशिश" }
   - id: pregnancy
     door: women
     lead: gynaecologist

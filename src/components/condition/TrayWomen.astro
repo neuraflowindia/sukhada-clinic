@@ -19,7 +19,7 @@ interface Props {
   site: SiteState;
   /** the page's words: "condition:women" */
   w: string;
-  /** each problem's place on this page */
+  /** each problem's place on this page: its tool, where it has one */
   open: Map<string, string>;
 }
 const { site, w, open } = Astro.props;
@@ -30,9 +30,9 @@ const wheel = stand({ x: 894, y: 648 }, { x: 838, y: 684 }, 1.07);
 const month = stand({ x: 538, y: 577 }, { x: 372, y: 716 }, 1.3);
 const monitor = stand({ x: 1228, y: 725 }, { x: 1222, y: 748 }, 1.1);
 const things = {
-  wheel: { to: open.get('pregnancy'), label: site.t(`${w}.head.toWheel`), hit: wheel({ x: 682, y: 183, w: 425, h: 466 }) },
-  calendar: { to: open.get('periods'), label: site.t(`${w}.head.toCalendar`), hit: month({ x: 423, y: 332, w: 229, h: 245 }) },
-  monitor: { to: open.get('pregnancyNumbers'), label: site.t(`${w}.head.toMonitor`), hit: monitor({ x: 1105, y: 509, w: 246, h: 217 }) },
+  wheel: { to: open.get('pregnancy'), ask: site.t(`${w}.head.askWeeks`), hit: wheel({ x: 682, y: 183, w: 425, h: 466 }) },
+  calendar: { to: open.get('periods'), ask: site.t(`${w}.head.askPeriod`), hit: month({ x: 423, y: 332, w: 229, h: 245 }) },
+  monitor: { to: open.get('pregnancyNumbers'), ask: site.t(`${w}.head.askBp`), hit: monitor({ x: 1105, y: 509, w: 246, h: 217 }) },
 };
 const face = { x: meta.wheel.cx - meta.wheel.rx, y: meta.wheel.cy - meta.wheel.ry, w: meta.wheel.rx * 2, h: meta.wheel.ry * 2 };
 /* the month: its four weeks of dots, and the blank band under them */
@@ -59,11 +59,16 @@ const dots = meta.dots.y.flatMap((y) => meta.dots.x.map((x) => [Math.round((x - 
 
 <style is:global>
   .cnh-thing--wheel { --rise: -40; --d: 180ms; } .cnh-thing--calendar { --rise: -44; --d: 300ms; } .cnh-thing--monitor { --rise: -40; --tilt: 1.5deg; --d: 420ms; transform-origin: 90% 70%; }
+  .cnh-thing--monitor { --ask-w: 196px; --ask-x: 10px; } .cnh-thing--calendar { --ask-w: 232px; }
+  @media (max-width: 1099px) { .cnh-thing--calendar { --ask-w: 119px; --ask-x: -9px; } .cnh-thing--monitor { --ask-w: 118px; } }
+  @media (max-width: 720px) { html[data-text-size="large"] .cnh-thing--wheel { --ask-x: 20px; } }
+  @media (min-width: 721px) and (max-width: 1099px) { .cnh-thing--calendar { --ask-x: 7px; } .cnh-thing--wheel { --ask-x: 16px; } }
+  .cnh-tray .ww-numbers text { font-size: 29px; }
   .cnh-tray .cnh-thing--wheel .cnh-hit { border-radius: 212em 212em 120em 120em; }
   .cnh-tray .cnh-thing--calendar .cnh-hit { border-radius: 26em; }
 
   /* phones and tablets: the five small numbers would be too small to read, so the week stands alone */
-  @media (max-width: 1099px) { .cnh-tray .ww-numbers { display: none; } .cnh-tray .ww .ww-small { font-size: 42px; } .cnh-tray .ww .ww-big { font-size: 100px; } }
+  @media (max-width: 1099px) { .cnh-tray .ww-numbers { display: none; } .cnh-tray .ww .ww-small { font-size: 36px; } .cnh-tray .ww .ww-big { font-size: 88px; } }
 
   /* the numbers on the porcelain dim with it at night */
   [data-theme="night"] .cnh-tray :is(.cnh-dial--wheel, .cnh-month) { filter: brightness(0.8); }

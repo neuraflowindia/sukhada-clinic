@@ -29,7 +29,7 @@ body:
   title: "Aapko kya *takleef* hai?"
   doorRow: "{doctor} · {door}"
   facts:
-    physician: "Bade, aur {minChildAge} ki umar se bachche"
+    physician: "Bade aur {minChildAge} se upar ke bachche"
     physicianAdults: "Sirf bade"
     gynaecologist: "Har umar · shaadishuda hon ya nahi"
   labels:
@@ -44,14 +44,14 @@ body:
       periods: "Periods"
       pregnancy: "Pregnancy"
       pcos: "PCOS"
-      tryingForBaby: "Maa banne ki koshish"
+      tryingForBaby: "Bachche ki koshish"
       pregnancyNumbers: "Pregnancy mein sugar ya BP"
       screening: "Sehat ke liye jaanch"
   chips:
     physician:
       fever: "Bukhaar"
       tiredness: "Thakaan"
-      olderParent: "Bade-buzurgon ka check-up"
+      olderParent: "60 ki umar ke baad ka check-up"
     gynaecologist:
       menopause: "Menopause"
       discharge: "Safed paani"
@@ -68,7 +68,7 @@ doctors:
   title: "Hamare *doctors*"
   titleOne: "Hamare *doctor*"
   # chunk 05 §7.3 (see en.yaml)
-  feeLine: "{fee} · {followUpDays} din mein follow-up free"
+  feeLine: "{fee} · {followUpDays} din ke andar dobara dikhane ki koi fees nahi"
   # chunk 04, doctors: the role line under each name
   role:
     physician: "Consultant physician aur diabetologist"
@@ -81,22 +81,27 @@ doctors:
   degree:
     physician: "MD Medicine"
     gynaecologist: "MS Obs & Gynae"
+  here:
+    physician: "ECG aur sugar test yahin"
+    gynaecologist: "Delivery Saanvi Maternity Hospital mein"
   # chunk 06 §4.5: one sentence in each doctor’s own voice
   quote:
     physician: "Main do baar samjha dunga, par aapko uljhan mein ghar nahi jaane dunga."
     gynaecologist: "Jo bhi mann mein ho, poochh lijiye. Yahan koi sawaal bekaar nahi hota."
   # chunk 04, doctors: the registration seal
-  seal: "UPMC Reg. {registration}"
+  seal: "UP Medical Council {registration}"
   # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
   video: "Video appointment"
 
 # chunk 05 §7.4: the week calendar (see en.yaml)
 timings:
   title: "Timings"
+  choose: "Book karne ke liye time chunein"
   boardLabel: "Agle saat din ki timings"
   dayDate: "{day} {date}"
   now: "Abhi {time}"
   onLeave: "Chhutti par"
+  noEvening: "Shaam ko nahi"
   blockLabel: "{doctor}, {day}, {time}"
 
 visit:
@@ -107,27 +112,25 @@ visit:
     book:
       title: "Book karein"
       # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
-      line: "Online, {channels}. Ya seedhe aa jaayein; booking wale pehle."
-      lineCall: "Book karne ke liye {contactUs}. Ya seedhe aa jaayein; booking wale pehle."
+      line: "Online, {channels}. Ya seedhe aa jaayein; booking walon ko pehle dekha jaata hai."
+      lineCall: "Book karne ke liye {contactUs}. Ya seedhe aa jaayein; booking walon ko pehle dekha jaata hai."
     arrive:
       title: "Clinic aayein"
       # chunk 04, your visit
-      line: "{arriveEarlyMinutes} min pehle, purani reports aur dawai ke patton ke saath"
+      line: "{arriveEarlyMinutes} min pehle, purani reports aur apni dawaiyon ke saath"
     doctor:
       title: "Doctor ke saath"
       # chunk 04, your visit: the line and its badge
-      line: "{visitMinutes} min · ECG aur sugar test yahin"
+      line: "{visitMinutes} min"
       badge: "Mahila attendant saath"
     plan:
       title: "Plan lekar jaayein"
       # chunk 04, your visit
-      line: "Plan aapki bhasha mein"
-      lineNoMessages: "Plan, aapki bhasha mein samjhaya hua"
+      line: "Dawaiyan, khaan-paan aur agli tareekh, Hindi ya English mein"
   checkUpsLink: "Health check-up aur unke daam"
   checkUpsLinkNoPrices: "Health check-up"
   # chunk 04, your visit: the strip under the steps
   pay: "UPI · card · cash"
-  video: "Video appointment"
 
 reviews:
   title: "*Patients* kya kehte hain"
@@ -146,10 +149,10 @@ visitUs:
   # chunk 04, visit us: the icon rows
   parkingShort: "{parkingSpaces} gaadiyon ki parking · auto gate tak"
   receipts: "Insurance ke liye receipt"
-  access: "Pehli manzil tak lift aur ramp"
+  access: "Gate par ramp, pehli manzil tak lift"
   map:
     landmark: "Patrakarpuram chauraha"
-    door: "Neela\u00A0signboard · pehli\u00A0manzil"
+    door: "Neela\u00A0signboard, pehli\u00A0manzil"
     alt: "{clinic} ke aas-paas ki galiyon ka map: Patrakarpuram chaurahe se neele darwaze, pehli manzil, tak ka raasta."
     credit: "Map data © OpenStreetMap contributors"
 

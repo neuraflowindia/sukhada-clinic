@@ -166,7 +166,7 @@ describe('by keyboard', () => {
     await gone();
   });
   test('the names under the button step through the same doctor’s list, round its ends, and are read out', { timeout: 60_000 }, async () => {
-    await focus('thyroid');
+    await focus('sugar');
     await key('{Enter}');
     await settled();
     const next = $('[data-oc-step="1"]'), previous = $('[data-oc-step="-1"]'), step = (b: HTMLElement): string => b.querySelector('[data-oc-step-name]')!.textContent!;
@@ -179,7 +179,7 @@ describe('by keyboard', () => {
       expect([name(), $('[data-oc-say]').textContent, document.activeElement === next, books()]).toEqual([list[i % list.length], list[i % list.length], true, book('physician')]);
     }
     await key('{Escape}');
-    expect(document.activeElement).toBe(label('thyroid'));
+    expect(document.activeElement).toBe(label('sugar'));
     await gone();
   });
   test('a label in focus lights its organ', async () => {
@@ -329,14 +329,15 @@ test('a tablet turned while its sheet closes opens the next one as the laptop’
 
 test('with less motion a phone’s page jumps to the organ instead of gliding', async () => {
   await open([412, 915], { reduce: true });
-  await scrollTo(organ('womb')[1] + window.scrollY - 835);
+  const womb = (): readonly [number, number] => middle($('.hb-case .bf-hit[data-organ="womb"]'));
+  await scrollTo(womb()[1] + window.scrollY - 835);
   const glide = vi.spyOn(window, 'scrollBy');
-  await finger.tap(organ('womb'));
+  await finger.tap(womb());
   await settled();
   expect([state(), name()]).toEqual(['open', 'Periods']);
   expect(glide.mock.calls.every(([to]) => (to as ScrollToOptions).behavior === 'instant')).toBe(true);
   expect(glide).toHaveBeenCalled();
-  expect(organ('womb')[1]).toBeLessThan(card().getBoundingClientRect().top);
+  expect(womb()[1]).toBeLessThan(card().getBoundingClientRect().top);
 });
 
 test('with less motion the card is simply there, swaps at once and closes soon', async () => {

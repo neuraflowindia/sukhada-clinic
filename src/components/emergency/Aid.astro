@@ -1,32 +1,64 @@
 ---
-/* Aid — a picture of what to do: porcelain figures on a deep navy cloth, the person in ivory, whoever helps in blue. The cloth
-   stays navy by day and by night, so the figures always stand out. Every position was checked against the first-aid source named
-   in 0006-qa/2026-12-22-chunk-16-emergency/sources.md §9: a picture is only ever changed with it.
-   Props: picture (src/assets/aid/<picture>.webp), alt; title: the case the picture is for, printed on the cloth.
-   The words beside it say the same, so nothing is lost before the picture has arrived. */
+/* Aid — what to do, seen: porcelain figures in the navy studio, the person in ivory, whoever helps in blue. The cloth stays navy by
+   day and by night, so the figures always stand out. Every position was checked against the first-aid source named in
+   0006-qa/2026-12-22-chunk-16-emergency/sources.md §9 and 0006-qa/2026-12-27-second-round/notes/emergency.md: a picture is only
+   ever changed with it.
+   Props: picture (a key of PLACES), alt.
+   The words beside it say the same, so nothing is lost before the picture has arrived.
+
+   PLACES: where a picture stands on the cloth, whatever the cloth's shape (it grows with the card, so that two cards side by side
+   end together). `w`, `h`: the most of the cloth's width and height it may take, in per cent; `x`: 0 at the left edge, 50 in the
+   middle, 100 at the right; `y`: its distance from the floor (`top`: from the upper edge instead). `on` is its shadow: from where
+   to where the figure touches the floor, in per cent of the picture. A picture that ends in a cut arm or body stands against the edge
+   it was cut at, so the cut is never seen. `lens`: a close look in a round glass; `beside`: a second thing on the same cloth. */
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 
+interface Place { from?: [string, string]; w: number; h: number; x: number; y?: number; top?: number; on?: [number, number]; sizes: string; lens?: string; beside?: Place }
 interface Props {
   picture: string;
   alt: string;
-  title?: string;
 }
-const { picture, alt, title } = Astro.props;
-const set = pictureSet('aid', picture);
-const SIZES: Record<string, string> = {
-  side: '(min-width: 1100px) 560px, 88vw', push: '(min-width: 1100px) 530px, 82vw',
-  blows: '(min-width: 1100px) 330px, 56vw', stroke: '(min-width: 1100px) 480px, 80vw',
+const wide = '(min-width: 1100px) 560px, 88vw', half = '(min-width: 1100px) 330px, 56vw';
+const PLACES: Record<string, Place> = {
+  side: { w: 84, h: 62, x: 50, y: 14, on: [2, 98], sizes: wide },
+  push: { w: 95, h: 79, x: 60, y: 9, on: [1, 98], sizes: wide, lens: 'hands' },
+  blows: { w: 78, h: 94, x: 100, y: 0, sizes: half, lens: 'thrust' },
+  stroke: { w: 86, h: 96, x: 100, y: -1, sizes: wide, lens: 'stroke-face' },
+  chest: { w: 84, h: 86, x: 50, y: 7, on: [2, 98], sizes: half },
+  breath: { w: 70, h: 88, x: 50, y: 6, on: [0, 100], sizes: half },
+  legs: { w: 86, h: 70, x: 42, y: 6, on: [1, 98], sizes: wide, lens: 'swollen' },
+  fit: { w: 90, h: 76, x: 50, y: 13, on: [2, 98], sizes: wide },
+  sip: { w: 88, h: 93, x: 50, y: 0, sizes: half },
+  heat: { w: 88, h: 84, x: 50, y: 8, on: [1, 99], sizes: wide },
+  left: { w: 88, h: 70, x: 50, y: 13, on: [0, 100], sizes: wide },
+  baby: { w: 80, h: 94, x: 50, y: 0, sizes: half },
+  press: { w: 92, h: 96, x: 0, top: -1, sizes: wide },
+  tap: { w: 100, h: 120, x: 0, top: 2, sizes: half },
+  head: { w: 94, h: 70, x: 50, y: 20, on: [1, 99], sizes: wide },
+  packet: { w: 74, h: 76, x: 50, y: 11, on: [1, 99], sizes: half },
+  splint: { w: 88, h: 84, x: 50, y: 9, on: [1, 98], sizes: wide },
+  wash: { w: 90, h: 95, x: 100, top: 3, sizes: wide },
+  meter: { w: 44, h: 80, x: 22, y: 9, on: [6, 98], sizes: half, beside: { from: ['bring', 'bring-medicines'], w: 40, h: 72, x: 84, y: 8, sizes: '230px' } },
+  thermometer: { w: 84, h: 74, x: 50, y: 20, on: [4, 96], sizes: wide },
 };
-const face = picture === 'stroke' ? pictureSet('aid', 'stroke-face') : null;
+const { picture, alt } = Astro.props;
+const place = PLACES[picture];
+if (!place) throw new Error(`Aid: "${picture}" has no place on the cloth (PLACES)`);
+const lens = place.lens ? pictureSet('aid', place.lens) : null;
+const figures = [place, ...(place.beside ? [place.beside] : [])].map((p) => {
+  const set = pictureSet(...(p.from ?? ['aid', picture]) as [string, string]);
+  return { p, set, style: `--w:${p.w};--h:${p.h};--x:${p.x};--ar:${(set.w / set.h).toFixed(4)};${p.top === undefined ? `bottom:${p.y}%` : `top:${p.top}%`}${p.on ? `;--on:0 ${100 - p.on[1]}% 0 ${p.on[0]}%` : ''}` };
+});
 ---
 <div class={`em-aid em-aid--${picture}`}>
-  {title && <h3 class="em-aid-t">{title}</h3>}
-  <picture class="em-fig-p">
-    <source type="image/avif" srcset={srcset(set, 'avif')} sizes={SIZES[picture]} />
-    <img src={fallbackSrc(set)} srcset={srcset(set, 'webp')} sizes={SIZES[picture]} width={set.w} height={set.h} alt={alt} loading="lazy" decoding="async" />
-  </picture>
-  {face && <span class="em-lens" aria-hidden="true"><picture>
-    <source type="image/avif" srcset={srcset(face, 'avif')} sizes="130px" />
-    <img src={fallbackSrc(face)} srcset={srcset(face, 'webp')} sizes="130px" width={face.w} height={face.h} alt="" loading="lazy" decoding="async" />
+  {figures.map(({ p, set, style }, i) => (
+    <picture class:list={['em-fig-p', p.on && 'em-fig-p--on']} style={style}>
+      <source type="image/avif" srcset={srcset(set, 'avif')} sizes={p.sizes} />
+      <img src={fallbackSrc(set)} srcset={srcset(set, 'webp')} sizes={p.sizes} width={set.w} height={set.h} alt={i ? '' : alt} loading="lazy" decoding="async" />
+    </picture>
+  ))}
+  {lens && <span class:list={['em-lens', `em-lens--${place.lens}`]} aria-hidden="true"><picture>
+    <source type="image/avif" srcset={srcset(lens, 'avif')} sizes="140px" />
+    <img src={fallbackSrc(lens)} srcset={srcset(lens, 'webp')} sizes="140px" width={lens.w} height={lens.h} alt="" loading="lazy" decoding="async" />
   </picture></span>}
 </div>

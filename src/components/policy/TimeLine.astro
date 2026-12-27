@@ -1,0 +1,89 @@
+---
+/* TimeLine — what the clinic keeps, and until when, on the privacy page: the day of booking, 12 months, 3 years and the tax law's
+   own time, each with its object on one long shelf, what is noted, deleted or stays then, and what it is for. The slip of the
+   booking lies beside the phone and is gone at the calendar.
+   An ordered list, so that the order is read out; the pictures say nothing of their own.
+   Tablets and laptops: the day of booking over the whole width, what is noted beside its picture; then, on one shelf, what goes and what stays.
+   Phones: one under the other, the picture beside its name.
+   Motion: the four objects are set down, one after the other, the first time the shelf is reached (8 px, 420 ms). */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import Mark from '../ui/Mark.astro';
+import PolicyLine from './PolicyLine.astro';
+import type { Moment } from './policy.ts';
+
+interface Props { moments: Moment[] }
+const { moments } = Astro.props;
+const month = pictureSet('plates', 'month-page');
+const PIC: Record<string, ReturnType<typeof pictureSet>> = { book: pictureSet('plates', 'phone-and-card'), write: pictureSet('reception', 'phone'), year: month, message: month, care: pictureSet('promises', 'file'), tax: pictureSet('reception', 'receipt') };
+---
+<ol class={`tl tl--${moments.length}`} role="list" data-enter="tl">
+  {moments.map((m, i) => {
+    const pic = PIC[m.id]!;
+    return (
+      <li class={`tl-m tl-m--${m.id}`} style={`--i:${i}`}>
+        <span class="tl-scene" aria-hidden="true">
+          <picture>
+            <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 719px) 84px, 200px" />
+            <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 719px) 84px, 200px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+          </picture>
+          {m.id === 'book' && <span class="tl-slip"><Mark size={13} /></span>}
+        </span>
+        <h3>{m.when}</h3>
+        <div class="tl-t">
+          <ul role="list">{m.lines.map((l) => <li><PolicyLine line={l} /></li>)}</ul>
+          {m.why && <p class="tl-why">{m.why}</p>}
+        </div>
+      </li>
+    );
+  })}
+</ol>
+
+<style is:global>
+  .tl { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .tl :is(h3, p, ul) { margin: 0; } .tl ul { padding: 0; list-style: none; display: grid; gap: 7px; }
+  .tl-m { --g: #E3EBF8; display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px 14px; padding: 14px 16px 18px; border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--g) 72%, #fff) 0%, var(--g) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 0 0 1px rgb(21 34 43 / 0.04); }
+  .tl-m:is(.tl-m--year, .tl-m--message) { --g: #F6E7E1; } .tl-m--care { --g: #EFE5EC; } .tl-m--tax { --g: #F1E6D2; }
+  [data-theme="night"] .tl-m { background: var(--g); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07); --g: #25325A; } [data-theme="night"] .tl-m:is(.tl-m--year, .tl-m--message) { --g: #322D4C; } [data-theme="night"] .tl-m--care { --g: #2B2C50; } [data-theme="night"] .tl-m--tax { --g: #2D3148; }
+  .tl-scene { position: relative; display: grid; place-items: center; height: 78px; }
+  .tl-scene img { display: block; width: 84px; height: auto; max-height: 78px; object-fit: contain; filter: drop-shadow(0 6px 6px rgb(40 34 40 / 0.24)); }
+  [data-theme="night"] .tl-scene img { filter: drop-shadow(0 7px 8px rgb(0 0 0 / 0.5)); }
+  .tl h3 { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--fs-h3) * 1.04); line-height: 1.18; color: var(--ink); text-wrap: balance; }
+  .tl-t { grid-column: 1 / -1; display: grid; gap: 10px; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink); }
+  .tl-t strong { font-weight: 650; }
+  .tl .tl-t .tl-why { margin: 0; } .tl-why { font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
+  [data-theme="night"] .tl-why { color: #C3CCDA; }
+  /* several things noted: each with its small dot */
+  .tl-t ul:has(> li:nth-child(3)) > li { position: relative; padding-left: 18px; }
+  .tl-t ul:has(> li:nth-child(3)) > li::before { content: ''; position: absolute; left: 2px; top: 0.54em; width: 7px; height: 7px; border-radius: 50%; background: var(--pt-dot, var(--vein)); }
+  .tl :is(h3):lang(hi):not(:lang(hi-Latn)) { line-height: 1.36; } .tl :is(.tl-t, .tl-t li, .tl-why):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+
+  /* the booking itself: a slip with the clinic's mark and two lines of writing */
+  .tl-slip { position: absolute; z-index: 2; right: -2px; bottom: 0; display: block; width: 36px; height: 25px; padding: 4px; border-radius: 3px; rotate: -7deg;
+    background: linear-gradient(168deg, #FFFEFB 0%, #F7EFE1 100%); box-shadow: 0 0 0 0.5px rgb(96 74 44 / 0.22), 0 1px 1px rgb(60 44 24 / 0.2), 1px 5px 7px -3px rgb(30 43 82 / 0.42); }
+  .tl-slip .va-brand { display: block; } .tl-slip .va-mark { width: 11px; height: 11px; } .tl-slip .va-mark-heart { /* line-ok: the logo */ stroke: #26376A; }
+  .tl-slip::before { content: ''; position: absolute; left: 18px; right: 5px; top: 7px; height: 2.5px; border-radius: 2px; background: #B9AE9A; box-shadow: 0 5px 0 #CFC5B3; }
+  .tl-slip::after { content: ''; position: absolute; left: 5px; right: 12px; bottom: 4px; height: 2.5px; border-radius: 2px; background: #CFC5B3; }
+
+  @media (min-width: 720px) {
+    .tl { --shelf: 142px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 0; } .tl--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tl-scene { height: auto; } .tl-scene img { width: 100%; max-height: none; }
+    .tl h3 { font-size: calc(var(--fs-h3) * 0.96); }
+    .tl .tl-m:is(.tl-m--book, .tl-m--write) { grid-column: 1 / -1; grid-template-columns: 206px minmax(0, 1fr); gap: 10px 26px; align-items: start; padding: 24px 28px 26px 26px; border-radius: var(--r-lg); }
+    .tl-m:is(.tl-m--book, .tl-m--write) .tl-scene { grid-row: 1 / 3; align-self: center; }
+    .tl-m:is(.tl-m--book, .tl-m--write) .tl-t { grid-column: 2; } .tl-m:is(.tl-m--book, .tl-m--write) ul { display: block; columns: 2; column-gap: 30px; } .tl-m:is(.tl-m--book, .tl-m--write) li { break-inside: avoid; margin-bottom: 8px; }
+    .tl-slip { width: 54px; height: 37px; padding: 5px; right: -8px; bottom: -4px; } .tl-slip .va-mark { width: 15px; height: 15px; } .tl-slip::before { left: 26px; right: 7px; top: 11px; height: 3px; box-shadow: 0 6px 0 #CFC5B3; } .tl-slip::after { left: 7px; right: 16px; bottom: 6px; height: 3px; }
+    /* one shelf for the three things that follow, and the paper under it; it runs on from one to the next */
+    .tl .tl-m:not(.tl-m--book, .tl-m--write) { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0 14px 26px 26px; border-radius: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75);
+      background: linear-gradient(180deg, #E9F0FA 0, #DBE5F5 var(--shelf), #FDFBF7 var(--shelf), #F5EEE2 100%); }
+    .tl .tl-m:nth-child(2) { border-start-start-radius: var(--r-lg); border-end-start-radius: var(--r-lg); } .tl .tl-m:last-child { border-start-end-radius: var(--r-lg); border-end-end-radius: var(--r-lg); }
+    [data-theme="night"] .tl .tl-m:not(.tl-m--book, .tl-m--write) { background: linear-gradient(180deg, #2A3866 0, #222D54 var(--shelf), #2A3355 var(--shelf), #232B48 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07); }
+    .tl-m:not(.tl-m--book, .tl-m--write) .tl-scene { place-items: end start; height: calc(var(--shelf) + 8px); } .tl-m:not(.tl-m--book, .tl-m--write) .tl-scene img { width: auto; max-width: 160px; max-height: 126px; } .tl-m--tax .tl-scene img { max-height: 118px !important; }
+    .tl-m:not(.tl-m--book, .tl-m--write) h3 { margin: 16px 0 10px; }
+    .tl-t { line-height: 1.42; }
+  }
+  @media (min-width: 720px) and (max-width: 1099px) { .tl .tl-m:is(.tl-m--book, .tl-m--write) { grid-template-columns: 168px minmax(0, 1fr); gap: 10px 22px; padding: 20px; } .tl .tl-m:not(.tl-m--book, .tl-m--write) { padding-inline: 20px 10px; } }
+  @media (min-width: 1600px) { .tl { --shelf: 158px; } .tl .tl-m:not(.tl-m--book, .tl-m--write) { padding-inline: 34px 18px; } .tl .tl-m:is(.tl-m--book, .tl-m--write) { grid-template-columns: 230px minmax(0, 1fr); padding: 30px 36px; } }
+  .tl[data-enter]:is(.is-pre, .is-in) { opacity: 1; }
+  html:not([data-motion="reduce"]) .tl.is-pre .tl-scene { transform: translate3d(0, -8px, 0); }
+  html:not([data-motion="reduce"]) .tl.is-in .tl-scene { transition: transform 420ms var(--ease-out) calc(var(--i) * 90ms); }
+</style>

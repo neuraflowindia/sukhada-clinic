@@ -1,0 +1,37 @@
+---
+/* HourTable — when the doctors are here, from src/data/practice.yaml (book.ts, hourTable): a line for each doctor, a column for each
+   sitting; the hours large, the days they are held on small under them. On "Most asked" and under its question among the subjects.
+   Where it is narrow (phones, small laptops, large words) the doctor's name stands over the two sittings. */
+import type { HourTable } from './book.ts';
+
+interface Props {
+  hours: HourTable;
+  class?: string;
+}
+const { hours, class: cls } = Astro.props;
+---
+<div class:list={['qh-box', cls]}><table class="qh">
+  <tbody>
+    {hours.rows.map((d) => (
+      <tr><th scope="row">{d.doctor}</th>{Array.from({ length: hours.parts }, (_, i) => d.parts[i]).map((x) => <td>{x && <><b>{x.time}</b>{' '}<span>{x.days}</span></>}</td>)}</tr>
+    ))}
+  </tbody>
+</table></div>
+
+<style is:global>
+  .qh-box { container-type: inline-size; }
+  .qh { width: 100%; border-collapse: collapse; color: var(--ink); }
+  .qh :is(th, td) { padding: 6px 0 6px 18px; text-align: start; vertical-align: baseline; }
+  .qh th { padding-left: 0; font-size: var(--fs-body); font-weight: 600; white-space: nowrap; }
+  .qh b { display: block; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; font-variation-settings: 'opsz' 36; line-height: 1.2; letter-spacing: -0.005em; font-variant-numeric: lining-nums; color: var(--fee, var(--vein)); white-space: nowrap; }
+  .qh span { display: block; margin-top: 2px; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-soft); }
+  @container (max-width: 444px) {
+    .qh { display: block; }
+    .qh tbody { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(14px, 7cqi, 36px); }
+    .qh tr { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding: 4px 0 8px; }
+    .qh tr + tr { padding-top: 10px; }
+    .qh th { grid-column: 1 / -1; padding: 0 0 2px; }
+    .qh td { padding: 0; }
+  }
+  html[data-text-size="large"] .qh b { white-space: normal; text-wrap: balance; }
+</style>

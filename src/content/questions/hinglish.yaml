@@ -6,9 +6,9 @@
 how-to-book:
   q: "Appointment kaise lein?"
   parts:
-    online: "Online, isi site par, lagbhag ek minute mein: doctor, din aur time chunein, phir naam, umar aur mobile number likhein."
-    onlinePhysician: "{physician} ke liye online, isi site par, lagbhag ek minute mein: din aur time chunein, phir naam, umar aur mobile number likhein."
-    onlineGynaecologist: "{gynaecologist} ke liye online, isi site par, lagbhag ek minute mein: din aur time chunein, phir naam, umar aur mobile number likhein."
+    online: "Online, lagbhag ek minute mein: doctor, din aur time chunein, phir naam, umar aur mobile number likhein."
+    onlinePhysician: "{physician} ke liye online, lagbhag ek minute mein: din aur time chunein, phir naam, umar aur mobile number likhein."
+    onlineGynaecologist: "{gynaecologist} ke liye online, lagbhag ek minute mein: din aur time chunein, phir naam, umar aur mobile number likhein."
     also: "Aap {channels} bhi book kar sakte hain."
     contact: "{contactUs}, hum aapke liye time nikaal denge."
 
@@ -20,7 +20,8 @@ walk-in:
 for-someone-else:
   q: "Kya maa ke liye, ya kisi aur ke liye book kar sakte hain?"
   parts:
-    online: "Haan. Book karte samay “Kisi aur ke liye” chunein, aur unka naam aur umar likhein. Unhe is appointment ka pata ho, aur unki haan ho."
+    online: "Haan. Book karte samay “Kisi aur ke liye” chunein, aur patient ka naam aur umar likhein. Pehle unhe bata dein aur unki haan le lein."
+    confirmation: "Mobile number aur email apna likhein: confirmation aapke paas aayega."
     contact: "Haan. {contactUs} aur unka naam aur umar batayein, hum time nikaal denge."
     under18: "18 saal se kam ho, toh maata-pita ya guardian book karte hain."
 
@@ -34,7 +35,7 @@ change-cancel:
     noEmail: "Bina email ke book kiya tha? Humse {channels} poochhein."
 
 video:
-  q: "Kya video appointment bhi hota hai?"
+  q: "Kya video par doctor se mil sakte hain?"
   parts:
     yes: "Haan, follow-up ke liye, report dikhane ke liye, ya baad mein koi sawaal ho toh."
     onlyPhysician: "Video appointment sirf {physician} ke saath hota hai."
@@ -102,14 +103,15 @@ timings:
 getting-here:
   q: "Clinic kahan hai? Kya parking aur lift hai?"
   parts:
-    address: "{address}. {landmark}"
+    address: "{address}."
+    landmark: "{landmark}"
     parking: "Saamne {parkingSpaces} gaadiyon ki parking hai, aur auto gate par rukte hain."
 
 bring:
   q: "Kya saath laana hai?"
   parts:
-    list: "Purani reports aur parche, jo bhi dawai lete hain uska patta, aur sugar ya BP ki diary agar rakhte hain."
-    pregnancy: "Pregnant hain, toh pregnancy file bhi laayein."
+    list: "Purani reports aur parche; jo bhi dawai lete hain, uska patta ya sheeshi; aur sugar ya BP ki readings, agar likhte hain."
+    pregnancy: "Pregnant hain, toh apni file ya jachcha-bachcha card bhi laayein."
     early: "Please {arriveEarlyMinutes} minute pehle aayein."
 
 wait:

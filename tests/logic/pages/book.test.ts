@@ -1,10 +1,11 @@
 /* The questions' book: what stands in it follows the switches, every answer's next step leads somewhere that exists, and the
    numbers in an answer are the right links. */
 import { describe, expect, test } from 'vitest';
-import { askGroups, askProblems, findLists, lossSection, spareWay } from '../../../src/components/questions/book.ts';
+import { askGroups, askProblems, findLists, lossSection, mostAsked, signedBy, spareWay } from '../../../src/components/questions/book.ts';
 import { CHAT } from '../../../src/components/questions/chat.ts';
 import { numberLinks, withNumbers } from '../../../src/components/questions/numbers.ts';
 import { siteAt } from './site-words.ts';
+import { questionGroupsSchema } from '../../../src/lib/source/question-groups.ts';
 
 const LANGS = ['/questions', '/hinglish/questions', '/hi/questions'];
 const off = (...keys: string[]) => ({ switches: Object.fromEntries(keys.map((k) => [k, false])) });
@@ -45,6 +46,68 @@ describe('the fees', () => {
   });
 });
 
+describe('the hours', () => {
+  const parts = (site: Awaited<ReturnType<typeof siteAt>>) => one(site, 'timings')!.hours!.rows.map((r) => [r.doctor, ...r.parts.flatMap((p) => [p.time, p.days])].map((x) => x.replace(/\u00A0/g, ' ')));
+  test('each doctor’s own sittings, from the clinic’s data', async () => {
+    expect(parts(await siteAt('/questions'))).toEqual([['Dr. Arjun', '9:30 am–1:30 pm', 'Mon–Sat', '6–9 pm', 'Mon–Sat'], ['Dr. Meera', '11 am–2 pm', 'Mon–Sat', '5:30–8 pm', 'Mon, Wed and Fri']]);
+    expect(parts(await siteAt('/hi/questions'))[1]).toEqual(['डॉ. मीरा', 'सुबह 11 – दोपहर 2', 'सोम–शनि', 'शाम 5:30–8', 'सोम, बुध और शुक्र']);
+  });
+  test.each(LANGS)('%s: beside the table stands only what it does not say; the bank’s whole answer stays for the search', async (path) => {
+    const q = one(await siteAt(path), 'timings')!, open = (await siteAt(path)).t('questions:timings.parts.open');
+    expect(q.hours!.rest).toBe(open);
+    expect(q.a.length).toBeGreaterThan(q.hours!.rest.length + 40);
+  });
+  test('a doctor switched off has no row', async () => {
+    expect(parts(await siteAt('/questions', off('show.gynaecologist'))).map((r) => r[0])).toEqual(['Dr. Arjun']);
+  });
+});
+
+test('Emergencies are the first subject', async () => {
+  expect(askGroups(await siteAt('/questions'))[0]!.id).toBe('urgent');
+});
+
+test.each(LANGS)('%s: the answer about booking for a mother names the booking screen’s own button, and says who hears from us', async (path) => {
+  const site = await siteAt(path), button = site.t('booking:details.someoneElse');
+  expect(one(site, 'for-someone-else')!.a).toContain(`“${button}”`);
+  const own = site.t('questions:for-someone-else.parts.confirmation');
+  expect(one(site, 'for-someone-else')!.a).toContain(own);
+  expect(one(await siteAt(path, off('msg.email')), 'for-someone-else')!.a).not.toContain(own);
+});
+
+describe('"Most asked"', () => {
+  const most = async (path: string, ...keys: string[]) => { const site = await siteAt(path, off(...keys)); return mostAsked(site, askGroups(site)); };
+
+  test.each(LANGS)('%s: five questions with a short answer each, the fees and the hours first and as tables', async (path) => {
+    const list = await most(path);
+    expect(list.map((m) => m.id)).toEqual(['cost', 'timings', 'getting-here', 'walk-in', 'for-someone-else']);
+    expect(list[0]!.fees!.rows).toHaveLength(2);
+    expect(list[1]!.hours!.rows).toHaveLength(2);
+    expect(list[1]!.a, 'the hours are said by their table alone').toBe('');
+    for (const m of list) { expect(m.q + m.a, m.id).not.toMatch(/[{}]|undefined|^\s|\s$/); expect(m.a.length, m.id).toBeLessThan(215); }
+    const site = await siteAt(path), whole = all(site);
+    for (const m of list) expect(m.a.length, `${m.id}: never longer than the full answer`).toBeLessThanOrEqual(whole.find((q) => q.id === m.id)!.a.length);
+  });
+
+  test('it says only what is switched on', async () => {
+    const none = await most('/questions', 'fees', 'show.gynaecologist');
+    expect(none[0]!.fees).toBeUndefined();
+    expect(none.map((m) => m.a).join(' ')).not.toMatch(/₹|Meera/);
+    expect((await most('/questions', 'booking')).find((m) => m.id === 'for-someone-else')!.a).not.toContain('someone else');
+  });
+
+  test('a question that no subject holds stops the build', () => {
+    const file = { most: ['walk-in', 'nowhere'], groups: [{ id: 'booking', questions: [{ id: 'walk-in', find: 'walkin' }] }], chest: [], danger: [], low: [], problems: {} };
+    expect(questionGroupsSchema.safeParse(file).error?.issues[0]?.message).toContain('nowhere');
+    expect(questionGroupsSchema.safeParse({ ...file, most: ['walk-in'] }).success).toBe(true);
+  });
+});
+
+test('medical advice carries the name of the doctor who gives it, while that doctor is shown', async () => {
+  const site = await siteAt('/questions');
+  expect([signedBy(site, 'fasting'), signedBy(site, 'first-gyn-visit'), signedBy(site, 'cost')]).toEqual(['physician', 'gynaecologist', null]);
+  expect(signedBy(await siteAt('/questions', off('show.physician')), 'fasting')).toBeNull();
+});
+
 describe('what the control room switches off is not promised', () => {
   test('booking off: call instead; calls off too: WhatsApp; nothing left: the way to the door', async () => {
     const step = async (...keys: string[]) => one(await siteAt('/questions', off(...keys)), 'how-to-book')?.go;
@@ -71,6 +134,13 @@ describe('what the control room switches off is not promised', () => {
     expect(to).toBeDefined();
     const now = one(await siteAt('/questions', off('care.diabetes')), to.id);
     expect(now?.go ?? null).toBeNull();
+  });
+
+  test('reports collected at the clinic: the booking emails stay promised', async () => {
+    const site = await siteAt('/questions', off('reports.sent')), tests = all(site).find((q) => q.id === 'tests')!;
+    expect(tests.a).toContain(site.t('questions:tests.parts.reportsCollect'));
+    expect(tests.a).not.toContain('by email');
+    expect(all(site).some((q) => q.go?.href.includes('my-booking'))).toBe(true);
   });
 
   test('my booking, check-ups and tests: only while they exist', async () => {
@@ -138,7 +208,7 @@ describe('numbers in an answer', () => {
 test('the small chat lies on the telephone’s leaning screen', () => {
   const points = (path: string): Array<[number, number]> => [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
   /* the screen's corners in the picture: a point is inside when it is on the same side of all four edges */
-  const corners = [[495, 128], [882, 38], [1382, 581], [951, 698]] as const;
+  const corners = [[29, 104], [416, 14], [916, 557], [485, 674]] as const;
   const inside = ([x, y]: [number, number]): boolean => corners.every(([ax, ay], i) => { const [bx, by] = corners[(i + 1) % 4]!; return (bx - ax) * (y - ay) - (by - ay) * (x - ax) >= -1; });
   for (const b of CHAT.bubbles) for (const path of [b.path, ...(b.dots ?? [])]) expect(points(path).every(inside)).toBe(true);
   expect(points(CHAT.field).every(inside) && points(CHAT.send).every(inside)).toBe(true);

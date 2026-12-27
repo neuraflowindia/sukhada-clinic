@@ -6,5 +6,7 @@
   "entrance-lift": [110],
   "entrance-door": [138],
   "entrance-leaf": [120],
-  "entrance-glow": [138]
+  "entrance-glow": [138],
+  "reception": [170, 290, 480],
+  "waiting": [120, 240, 350]
 }

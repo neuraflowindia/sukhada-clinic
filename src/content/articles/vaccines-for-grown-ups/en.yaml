@@ -55,7 +55,7 @@ sections:
 # The figure: one vaccine card, for adults. Every value is from the "Unified Consensus on Adult Immunization 2026" of the
 # Indian Medical Association with API, RSSDI, FOGSI and others (3 May 2026), its age table, its table for diabetes, heart
 # and lung disease and its page on pregnancy. "Ask me" stands where that document leaves it to the doctor or its parts
-# differ (shingles under 50; pneumonia vaccine in pregnancy; typhoid between 46 and 49 or a second dose; HPV from 27).
+# differ (shingles under 50; pneumonia vaccine in pregnancy; a second typhoid dose; HPV from 27).
 # HPV at 14 in the government programme is one dose (in the text's sources). Covid-19 is left out: see the sources file.
 figure:
   who: "Who needs it"
@@ -69,7 +69,7 @@ figure:
   tetanus: { name: "Tetanus (Tdap or Td)", age: "Every adult", diabetes: "Yes", heart: "Yes", pregnancy: "Each time, week 27 to 36", often: "Every 10 years" }
   shingles: { name: "Shingles", age: "From 50", diabetes: "Under 50, ask me", heart: "Under 50, ask me", pregnancy: "No", often: "Two doses, 2 to 6 months apart" }
   hepatitisB: { name: "Hepatitis B", age: "Any adult not vaccinated before", diabetes: "Yes", heart: "Yes", pregnancy: "Can be given", often: "Three doses in 6 months" }
-  typhoid: { name: "Typhoid", age: "18 to 45, and from 50", diabetes: "Yes", heart: "Yes", pregnancy: "No", often: "Once" }
+  typhoid: { name: "Typhoid", age: "18 to 65", diabetes: "Yes", heart: "Yes", pregnancy: "No", often: "Once" }
   hpv: { name: "HPV", age: "Up to 26; 27 to 45, ask me", diabetes: "By age", heart: "By age", pregnancy: "No, after the birth", often: "Three doses in 6 months; two if under 15" }
 
 come:
@@ -81,3 +81,8 @@ now:
   n1: "Soon after a vaccine, trouble breathing, a swollen face or throat, or fainting: call {emergency} or {ambulance}."
   n2: "A bite or scratch from a dog, cat or monkey: wash it with soap under running water for 15 minutes. Then go to a hospital at once, day or night, for the rabies vaccine."
   n3: "Flu or a cough with breathlessness at rest, blue lips or confusion: go to a hospital now."
+
+# the guidelines this article rests on: the full name of each, in the order of their addresses in data/articles.yaml; the full
+# list with pages is in the chunk's sources files
+sources:
+  s1: { name: "Unified Consensus on Adult Immunization", by: "Indian Medical Association, 2026" }

@@ -1,0 +1,25 @@
+---
+/* BringRow — what to bring, laid out under a booked visit on a laptop: the three things, each with its name under it. Drawn by the
+   server and shown once a visit at the clinic stands on the page (pages.css); the gynaecologist asks for the scans and the pregnancy
+   file, the physician for the readings. A phone says the same in one line (screens.tsx, my-booking.tsx). */
+import type { SiteState } from '../../../lib/site-state.ts';
+import { fallbackSrc, pictureSet, srcset } from '../../art/plates.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const things = [['bring-reports', 'reports'], ['bring-medicines', 'medicines'], ['bring-diary', 'diary', 'is-physician'], ['bring-pregnancy', 'scans', 'is-gynaecologist']]
+  .map(([key, word, cls]) => ({ pic: pictureSet('bring', key!), word: site.t(`booking:bring.${word}`), cls }));
+---
+<div class="bp-things">
+  <h2 class="bk-group">{site.t('booking:bring.title')}</h2>
+  <ul role="list">
+    {things.map((t, n) => (
+      <li class={t.cls} style={`--n:${Math.min(n, 2)}`}>
+        <picture><source type="image/avif" srcset={srcset(t.pic, 'avif')} sizes="190px" /><img src={fallbackSrc(t.pic)} srcset={srcset(t.pic, 'webp')} sizes="190px" width={t.pic.w} height={t.pic.h} alt="" loading="lazy" decoding="async" /></picture>
+        <span>{t.word}</span>
+      </li>
+    ))}
+  </ul>
+</div>

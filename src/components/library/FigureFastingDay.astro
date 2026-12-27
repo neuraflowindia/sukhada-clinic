@@ -1,23 +1,26 @@
 ---
 /* FigureFastingDay — "One fasting day, from dawn to night" (chunk 13 plan §5.1). The board is one sky, read downwards: before
    dawn at the top, night at the foot, a row for each moment of the day, with what to eat and when to test. The sun crosses it
-   as the reader scrolls past. On the paper at its foot stands what a reading means: four numbers, and the signs that count more.
+   as the reader scrolls past. On the paper at its foot stands what a reading means: the sugar scale, which answers the reader's
+   own number (SugarScale), and beside it what to do when it is low, and the signs that count more than any number.
    The reader keeps one of two fasts and chooses it at the top right; it opens on the one that comes next, named with its date
    under the title (nextFast in lib/articles.ts; the dates are in src/data/articles.yaml). Both days lie in the same place, so
    nothing below moves when the choice changes. Without scripts both stand one under the other, each with its name.
+   A second choice, what the reader takes for sugar, says how often to test: two real radio buttons, followed in CSS (:has), so
+   it needs no script; the rows that differ hold both answers in one place. It opens on the fuller one.
 
-   Two signs that differ by shape, not only by colour: a round plate (food, only water, or empty) for eating and drinking; a square tile with
+   Two signs that differ by shape, not only by colour: a plate with food, a crossed plate or a glass of water for eating and drinking; a square tile with
    a drop for testing, filled when the test is always due, only outlined when it is "if you feel unwell".
    The tones are flat behind the words and blend only where two rows meet, so every contrast is known (9.2:1 or better by day,
    8.2:1 by night). The codes of every moment: figure-data-fasting-day.ts. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { articleBySlug, nextFast } from '../../lib/articles.ts';
-import Dial from './Dial.astro';
+import Linked from './Linked.astro';
 import FigureBoard from './FigureBoard.astro';
 import Segmented from '../ui/Segmented.astro';
-import Icon from '../ui/Icon.astro';
+import SugarScale from './SugarScale.astro';
 import { articleWords, boardTitle } from './figure.ts';
-import { FAST_DAYS, LIMITS } from './figure-data-fasting-day.ts';
+import { FAST_DAYS } from './figure-data-fasting-day.ts';
 
 interface Props {
   site: SiteState;
@@ -28,7 +31,10 @@ const f = `${articleWords(slug)}:figure`;
 const title = boardTitle(site, slug)!;
 const days = FAST_DAYS.map((d) => {
   const at = (tone: string) => d.moments.findIndex((m) => m.tone === tone) + 2;   // row 1 holds the two names
-  return { ...d, name: site.t(`${f}.${d.id}.name`), track: `grid-row: ${at('morning')} / ${at('sunset') + 1}` };
+  /* the count keeps together: "Test sugar, / 6 times a day" */
+  const often = (few: boolean) => site.t(`${f}.testDay`, { n: d.moments.filter((m) => (few ? m.few : m.test === 'due')).length }).replace(/(?<=, ).*/, (x) => x.replaceAll(' ', '\u00a0'));
+  const unwell = site.t(`${f}.${d.id}.${d.moments.find((m) => m.test === 'ifUnwell')!.key}.test`);
+  return { ...d, often: { many: often(false), few: often(true) }, unwell, name: site.t(`${f}.${d.id}.name`), track: `grid-row: ${at('morning')} / ${at('sunset') + 1}` };
 });
 const next = nextFast(site, articleBySlug(site, slug)!, f);
 const first = next?.fast ?? days[0]!.id;
@@ -37,15 +43,23 @@ const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
 <FigureBoard site={site} label={site.t(title)} title={title} ground="none" class="ff" data-ff>
   <Segmented slot="aside" label={site.t('library:figure.fast')} items={days.map((d) => ({ label: d.name, value: d.id, current: d.id === first }))} class="ff-choice" />
   {next && <p class="ff-next">{next.line}</p>}
+  <fieldset class="ff-which">
+    <legend>{site.t(`${f}.which.label`)}</legend>
+    <div class="ff-seg">
+      {(['many', 'few'] as const).map((x) => <label><input type="radio" name={`${slug}-which`} value={x} checked={x === 'many'} autocomplete="off" /><i class="ff-face"></i><span>{site.t(`${f}.which.${x}`)}</span></label>)}
+    </div>
+  </fieldset>
 
   <svg class="ff-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="ff-rim" cx="36%" cy="28%" r="84%"><stop offset="0" stop-color="#FFFFFF" /><stop offset="0.62" stop-color="#F6EFE4" /><stop offset="1" stop-color="#DCCDB8" /></radialGradient>
       <radialGradient id="ff-well" cx="58%" cy="66%" r="76%"><stop offset="0" stop-color="#FFFDF8" /><stop offset="0.6" stop-color="#F1E7D8" /><stop offset="1" stop-color="#D5C3AB" /></radialGradient>
-      <radialGradient id="ff-deep" cx="58%" cy="64%" r="70%"><stop offset="0" stop-color="#CBE6F6" /><stop offset="0.7" stop-color="#7FB6DC" stop-opacity="0.6" /><stop offset="1" stop-color="#3F7FB4" /></radialGradient>
       <symbol id="ff-plate" viewBox="0 0 44 44"><circle cx="22.6" cy="24" r="19.6" fill="rgb(20 24 48 / 0.22)" /><circle cx="22" cy="22" r="20" fill="url(#ff-rim)" /><circle cx="22" cy="22" r="18.9" fill="none" stroke="#C39A4E" stroke-width="0.9" /><circle cx="22" cy="22" r="13.4" fill="url(#ff-well)" /></symbol>
+      <symbol id="ff-no" viewBox="0 0 44 44"><use href="#ff-plate" /><path d="M8 36.500 36.500 8" fill="none" stroke="#FFFDF8" stroke-width="7.500" stroke-linecap="round" /><path d="M8 36.500 36.500 8" fill="none" stroke="#A8333B" stroke-width="4" stroke-linecap="round" /></symbol>
       <symbol id="ff-food" viewBox="0 0 44 44"><path d="M10.4 20.6a11.8 11.8 0 0 1 22.8-3.4c-4 5-15.500 8-22.8 3.400z" fill="#D9A45F" /><path d="M12.600 19.300a10 10 0 0 1 17.800-3.600" fill="none" stroke="#F1CB90" stroke-width="1.300" stroke-linecap="round" /><circle cx="17.200" cy="26.400" r="6.300" fill="#E2A92F" /><circle cx="15.800" cy="24.800" r="2.400" fill="#F4CB64" /><circle cx="27.200" cy="25.800" r="6.700" fill="#4E8A54" /><circle cx="25.200" cy="23.800" r="1.700" fill="#8CBF7F" /><circle cx="29.200" cy="26.900" r="1.500" fill="#79B06F" /></symbol>
-      <symbol id="ff-water" viewBox="0 0 44 44"><circle cx="22" cy="22" r="11.8" fill="#8FC3E4" /><circle cx="22" cy="22" r="11.8" fill="url(#ff-deep)" /><path d="M14.300 19.600a8.600 8.600 0 0 1 6.500-6" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round" /><path d="M27.600 28.800a8.600 8.600 0 0 0 2.300-3.200" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round" opacity="0.750" /></symbol>
+      <linearGradient id="ff-glass" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95" /><stop offset="0.2" stop-color="#E9F3FA" stop-opacity="0.72" /><stop offset="0.72" stop-color="#DCEAF5" stop-opacity="0.62" /><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.95" /></linearGradient>
+      <linearGradient id="ff-deep" x1="0" x2="1"><stop offset="0" stop-color="#5FA3D3" /><stop offset="0.3" stop-color="#A9D5F0" /><stop offset="0.75" stop-color="#6CAEDB" /><stop offset="1" stop-color="#3F84B9" /></linearGradient>
+      <symbol id="ff-water" viewBox="0 0 44 44"><ellipse cx="24" cy="40.400" rx="12.500" ry="2.600" fill="rgb(20 24 48 / 0.26)" /><path d="M10.200 5.200h23.600l-2.700 33a3 3 0 0 1-3 2.700H15.900a3 3 0 0 1-3-2.700z" fill="url(#ff-glass)" /><path d="M11.900 15.400h20.200l-1.850 21.800a2 2 0 0 1-2 1.800H15.750a2 2 0 0 1-2-1.800z" fill="url(#ff-deep)" /><ellipse cx="22" cy="15.400" rx="10.100" ry="2" fill="#CDE9F8" /><ellipse cx="22" cy="5.300" rx="11.800" ry="2.300" fill="#F4FAFD" /><ellipse cx="22" cy="5.400" rx="10.300" ry="1.500" fill="#B9D0E2" /><path d="M14.300 18.500l1.200 15.500" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round" opacity="0.850" /></symbol>
       <symbol id="ff-drop" viewBox="0 0 24 24"><path d="M12 3.200c3.500 4.300 6 7.200 6 10.600a6 6 0 0 1-12 0c0-3.400 2.500-6.300 6-10.600z" /></symbol>
     </defs>
   </svg>
@@ -55,15 +69,20 @@ const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
       <section class:list={['ff-day', d.id === first && 'is-on']} aria-label={d.name} data-ff-day={d.id}>
         <div class="ff-names" aria-hidden="true">
           <b class="ff-name">{d.name}</b>
-          <span class="ff-eat"><svg class="ff-sign" viewBox="0 0 44 44"><use href="#ff-plate" /></svg>{eat}</span>
-          <span class="ff-test"><i class="ff-tile"><svg viewBox="0 0 24 24"><use href="#ff-drop" /></svg></i>{test}</span>
+          <span class="ff-eat"><svg class="ff-sign" viewBox="0 0 44 44"><use href="#ff-plate" /><use href="#ff-food" /></svg>{eat}</span>
+          <span class="ff-test"><i class="ff-tile"><svg viewBox="0 0 24 24"><use href="#ff-drop" /></svg></i><span class="ff-both"><span class="ff-many">{d.often.many}</span><span class="ff-few">{d.often.few}</span></span></span>
         </div>
         <ol role="list">
           {d.moments.map((m, n) => (
             <li class="ff-row" data-tone={m.tone} style={`grid-row:${n + 2};--tone:var(--t-${m.tone});--prev:var(--t-${d.moments[n - 1]?.tone ?? 'predawn'});--next:var(--t-${d.moments[n + 1]?.tone ?? 'bedtime'})`}>
               <h3 class="ff-time">{site.t(`${f}.${d.id}.${m.key}.time`)}</h3>
-              <p class="ff-eat"><svg class="ff-sign" viewBox="0 0 44 44" aria-hidden="true"><use href="#ff-plate" />{m.plate === 'food' && <use href="#ff-food" />}{m.plate === 'water' && <use href="#ff-water" />}</svg><span class="va-sr">{eat}: </span><span>{site.t(`${f}.${d.id}.${m.key}.eat`)}</span></p>
-              <p class:list={['ff-test', m.test === 'ifUnwell' && 'ff-test--if']}><i class="ff-tile ff-sign" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ff-drop" /></svg></i><span class="va-sr">{test}: </span><span>{site.t(`${f}.${d.id}.${m.key}.test`)}</span></p>
+              <p class="ff-eat"><svg class="ff-sign" viewBox="0 0 44 44" aria-hidden="true"><use href={`#ff-${m.plate === 'water' ? 'water' : m.plate === 'empty' ? 'no' : 'plate'}`} />{m.plate === 'food' && <use href="#ff-food" />}</svg><span class="va-sr">{eat}: </span><span>{site.t(`${f}.${d.id}.${m.key}.eat`)}</span></p>
+              {/* what the reader tests; where the two choices differ, both lie in one place */}
+              <div class="ff-tests">
+                {(m.test === 'due' && !m.few ? ['many', 'few'] : ['']).map((x) => { const only = x === 'few' || m.test === 'ifUnwell'; return (
+                  <p class:list={['ff-test', only && 'ff-test--if', x && `ff-${x}`]}><i class="ff-tile ff-sign" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ff-drop" /></svg></i><span class="va-sr">{test}: </span><span>{x === 'few' ? d.unwell : site.t(`${f}.${d.id}.${m.key}.test`)}</span></p>
+                ); })}
+              </div>
             </li>
           ))}
         </ol>
@@ -72,18 +91,20 @@ const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
     ))}
   </div>
 
-  <div class="ff-limits">
-  <h3 class="t-h3 ff-means">{site.t(`${f}.limits.title`)}</h3>
-  <ul role="list">
-    {LIMITS.map((l) => (
-      <li class={`ff-limit ff-limit--${l.kind} ff-limit--${l.key}`}>
-        <span class="ff-flag" aria-hidden="true">{l.kind === 'stop' ? <Icon name="alert" /> : <i class="ff-tile"><svg viewBox="0 0 24 24"><use href="#ff-drop" /></svg></i>}</span>
-        <h4>{site.t(`${f}.limits.${l.key}.when`)}{l.key !== 'unwell' && <small> {site.t(`${f}.unit`)}</small>}</h4>
-        <p>{site.t(`${f}.limits.${l.key}.do`)}</p>
-        {l.key === 'low' && ['again', 'never'].map((k) => <p class={`ff-${k}`}><Dial site={site} text={site.t(`${f}.limits.low.${k}`)} /></p>)}
-      </li>
-    ))}
-  </ul>
+  <div class="ff-foot" id="number">
+    <h3 class="t-h2 ff-means">{site.t(`${f}.limits.title`)} <small>{site.t(`${f}.unit`)}</small></h3>
+    <SugarScale site={site} w={`${f}.limits`} unit={site.t(`${f}.unit`)} />
+    <div class="ff-acts">
+      <section class="ff-act" aria-labelledby="ff-sugar">
+        <h4 id="ff-sugar">{site.t(`${f}.limits.sugar.title`)}</h4>
+        <ol role="list">{['s1', 's2', site.switches.call ? 's3' : 's3NoPhone'].map((k) => <li><span><Linked site={site} text={site.t(`${f}.limits.sugar.${k}`)} /></span></li>)}</ol>
+        <p><Linked site={site} text={site.t(`${f}.limits.sugar.never`)} /></p>
+      </section>
+      <section class="ff-act" aria-labelledby="ff-unwell">
+        <h4 id="ff-unwell">{site.t(`${f}.limits.unwell.title`)}</h4>
+        {['s1', 's2'].map((k) => <p><Linked site={site} text={site.t(`${f}.limits.unwell.${k}`)} /></p>)}
+      </section>
+    </div>
   </div>
 </FigureBoard>
 
@@ -104,6 +125,26 @@ const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
   html:not([data-js="on"]) .ff .ff-choice { display: none; }
   .ff .ff-next { margin: 0; padding: 12px var(--ff-in) 6px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.42; color: var(--ff-night-ink); text-wrap: balance; }
   .ff .ff-next:lang(hi):not(:lang(hi-Latn)) { line-height: 1.58; }
+  /* what the reader takes for sugar: which of the day's tests are theirs */
+  .ff .ff-which { min-width: 0; margin: 0; padding: 10px var(--ff-in) 6px; border: 0; color: var(--ff-night-ink); }
+  .ff-which legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.35; }
+  .ff-seg { clear: left; display: grid; gap: 4px; padding: 4px; border-radius: 24px; background: var(--ground-deep); box-shadow: inset 0.25px 1px 2px rgb(21 34 43 / 0.10), inset 0 -1px 0 rgb(255 255 255 / 0.5); }
+  [data-theme="night"] .ff-seg { box-shadow: inset 0.25px 1px 2px rgb(0 0 0 / 0.4); }
+  .ff-seg label { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 48px; padding: 6px 18px; border-radius: 20px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.25; color: var(--ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ff-seg label:lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+  .ff-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .ff-seg span { text-wrap: balance; }
+  .ff-face { position: absolute; z-index: -1; inset: 0; border-radius: inherit; opacity: 0; background: var(--card-face); box-shadow: inset 0 1px 0 var(--top-light), var(--sh-contact), 0 0 0 1px var(--divider); transition: opacity var(--dur-2) var(--ease-out); }
+  .ff-seg label:has(:checked) { color: var(--vein); }
+  .ff-seg :checked + .ff-face { opacity: 1; }
+  @media (hover: hover) { .ff-seg label:hover { color: var(--ink); } .ff-seg label:has(:checked):hover { color: var(--vein); } }
+  .ff-seg label:has(:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  /* both answers in one place; the board opens on the fuller one. `inherit`, not `visible`: the other fast's day stays hidden */
+  .ff-both, .ff-tests { display: grid; }
+  .ff-both > *, .ff-tests > * { grid-area: 1 / 1; }
+  .ff-few { visibility: hidden; }
+  .ff:has([value="few"]:checked) .ff-few { visibility: inherit; }
+  .ff:has([value="few"]:checked) .ff-many { visibility: hidden; }
   .ff-defs { position: absolute; }
 
   /* ---------- the day: both fasts in one place; the chosen one is on top, the other keeps its room ---------- */
@@ -117,7 +158,7 @@ const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
   .ff-day.is-on .ff-sign { transition: opacity 180ms var(--ease-out); }
 
   .ff-names { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 12px var(--ff-in) 16px; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ff-night-ink); }
-  .ff-names span { display: inline-flex; align-items: center; gap: 9px; }
+  .ff-names > span { display: inline-flex; align-items: center; gap: 9px; }
   .ff-names .ff-sign, .ff-names .ff-tile { --s: 24px; opacity: 1; }
   .ff-name { flex-basis: 100%; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; }
 
@@ -156,28 +197,29 @@ const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
   /* night: a moon after sunset, and stars where no word lies */
   .ff-row[data-tone="evening"]::before { content: ''; position: absolute; left: calc(var(--ff-track) / 2); top: 50%; width: var(--moon, 24px); height: var(--moon, 24px); margin: calc(var(--moon, 24px) / -2); border-radius: 50%; box-shadow: inset calc(var(--moon, 24px) * -0.26) calc(var(--moon, 24px) * -0.10) 0 0 #F4E9CF; transform: rotate(-22deg); filter: drop-shadow(0 0 9px rgb(244 233 207 / 0.5)); }
   .ff-row:is([data-tone="predawn"], [data-tone="bedtime"])::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: var(--ff-track); opacity: 0.9;
-    background: radial-gradient(1.3px 1.3px at 30% 22%, #fff 98%, transparent), radial-gradient(1px 1px at 68% 40%, #DDE6FB 98%, transparent), radial-gradient(1.6px 1.6px at 44% 66%, #fff 98%, transparent), radial-gradient(1px 1px at 78% 82%, #fff 98%, transparent), radial-gradient(1px 1px at 18% 88%, #DDE6FB 98%, transparent); }
+    background: radial-gradient(7px 7px at 32% 24%, #FFFDF2 0 20%, rgb(214 226 255 / 0.42) 34%, transparent 72%), radial-gradient(5px 5px at 70% 46%, #FFFDF2 0 20%, rgb(214 226 255 / 0.42) 34%, transparent 72%), radial-gradient(6px 6px at 40% 76%, #FFFDF2 0 20%, rgb(214 226 255 / 0.42) 34%, transparent 72%); }
 
-  /* ---------- the foot, on paper: what holds at any hour ---------- */
-  .ff .ff-limits { padding: 24px 14px 26px; color: var(--ink); background: var(--grain) 0 0 / var(--grain-size), linear-gradient(180deg, #FFFDF8, #F8F1E4); }
-  [data-theme="night"] .ff .ff-limits { background: var(--grain) 0 0 / var(--grain-size), linear-gradient(180deg, #1E2546, #1A2040); }
-  .ff-limits ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-  .ff .ff-means { margin: 0 6px 16px; color: inherit; }
-  .ff-limit { --lim: #F7DDDA; --lim-ink: var(--artery-text); display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: start; gap: 6px 14px; padding: 16px 18px 18px; border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--lim) 72%, var(--paper)), var(--lim)); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent), 0.5px 2px 3px rgb(13 21 38 / 0.10); }
-  @supports (corner-shape: squircle) { .ff-limit { corner-shape: squircle; border-radius: 34px; } }
-  .ff-limit--test { --lim: #F6E5B8; --lim-ink: #26376A; }
-  [data-theme="night"] .ff-limit { --lim: #4A2935; } [data-theme="night"] .ff-limit--test { --lim: #423A24; --lim-ink: #E6ECF0; }
-  .ff-flag { grid-row: 1 / span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--lim-ink); background: var(--paper); box-shadow: var(--sh-contact); }
-  .ff-flag .ff-tile { --s: 25px; }
-  .ff-limit h4 { margin: 0; align-self: center; min-height: 38px; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 0.35em; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.22; text-wrap: balance; }
-  .ff-limit small { font-family: var(--font-text); font-size: var(--fs-small); font-weight: 500; }
-  .ff-limit p { grid-column: 2; margin: 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
-  .ff-limit .ff-never { font-weight: 650; }
-  .ff-limit :is(p, h4):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  /* ---------- the foot, on paper: what a number means at any hour, and what to do when it is low or the reader is unwell ---------- */
+  .ff .ff-foot { display: grid; gap: 22px; padding: 30px var(--ff-in) 28px; color: var(--ink); background: var(--grain) 0 0 / var(--grain-size), linear-gradient(180deg, #FFFDF8, #F8F1E4); scroll-margin-top: 84px; }
+  [data-theme="night"] .ff .ff-foot { background: var(--grain) 0 0 / var(--grain-size), linear-gradient(180deg, #1E2546, #1A2040); }
+  .ff .ff-means { margin: 0; color: inherit; }
+  .ff-means small { font-family: var(--font-text); font-size: var(--fs-small); font-weight: 500; letter-spacing: 0; color: var(--ink-soft); white-space: nowrap; }
+  .ff-acts { display: grid; gap: 12px; }
+  .ff-act { --act: #F7DDDA; display: grid; align-content: start; gap: 10px; padding: 18px 20px 20px; border-radius: 22px; background: linear-gradient(180deg, color-mix(in srgb, var(--act) 66%, var(--paper)), var(--act)); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent), 0.5px 2px 3px rgb(13 21 38 / 0.10); }
+  @supports (corner-shape: squircle) { .ff-act { corner-shape: squircle; border-radius: 38px; } }
+  [data-theme="night"] .ff-act { --act: #4A2935; }
+  .ff-act h4 { margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.24; text-wrap: balance; }
+  .ff-act :is(p, li) { margin: 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
+  .ff-act ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; counter-reset: act; }
+  .ff-act li { counter-increment: act; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+  .ff-act li::before { content: counter(act); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: var(--fs-small); font-weight: 700; line-height: 1; color: var(--artery-text); background: var(--paper); box-shadow: var(--sh-contact); }
+  .ff-act li > span { padding-top: 2px; }
+  .ff-act ol + p { font-weight: 650; }
+  .ff-act :is(p, h4, li):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
 
   @container fb (min-width: 560px) and (max-width: 999px) {
     .ff-days { --ff-track: 84px; } .ff-orb { --sun: 44px; } .ff-row { --moon: 30px; padding-block: 16px; }
-    .ff .ff-limits { padding: 28px 24px 32px; } .ff-limits ul { grid-template-columns: 1fr 1fr; gap: 14px; } .ff-limit--low { grid-column: 1 / -1; }
+    .ff .ff-foot { padding: 34px 28px 32px; } .ff-acts { grid-template-columns: 1.35fr 1fr; gap: 16px; }
   }
   @container fb (min-width: 1000px) {
     .fb.ff .fb-head { padding: clamp(28px, 2.6vw, 42px) var(--ff-r) 0; }
@@ -187,14 +229,14 @@ const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
     .ff-row[data-tone="morning"] { padding-top: 32px; } .ff-row[data-tone="sunset"] { padding-bottom: 28px; }
     .ff-names { min-height: 0; padding-block: 14px 12px; font-size: var(--fs-ui); }
     .ff-names > .ff-eat { grid-column: 3; } .ff-names > .ff-test { grid-column: 4; } .ff-names > .ff-name { grid-column: 2; }
-    .ff-names span { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; } .ff-names .ff-sign, .ff-names .ff-tile { justify-self: center; }
-    .ff-row > .ff-time { grid-column: 2; } .ff-row > .ff-eat { grid-column: 3; } .ff-row > .ff-test { grid-column: 4; }
+    .ff-names > span { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; } .ff-names .ff-sign, .ff-names .ff-tile { justify-self: center; }
+    .ff-row > .ff-time { grid-column: 2; } .ff-row > .ff-eat { grid-column: 3; } .ff-row > .ff-tests { grid-column: 4; }
     .ff-row p { --s: 44px; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; }
     .ff .ff-next { padding: 6px var(--ff-r) 0; }
-    /* the low number, which has the most to do, stands beside the other four */
-    .ff .ff-limits { padding: 30px 30px 34px; } .ff .ff-means { margin: 0 14px 18px; }
-    .ff-limits ul { grid-template-columns: 1.24fr 1fr 1fr; gap: 16px; }
-    .ff-limit { padding: 20px 22px 22px 20px; } .ff-limit--low { grid-row: span 2; row-gap: 10px; }
+    .ff .ff-which { display: flex; align-items: center; gap: 22px; padding: 18px var(--ff-r) 10px; } .ff-which legend { width: auto; margin: 0; white-space: nowrap; } .ff-seg { flex: 1; grid-template-columns: 1fr 1fr; } .ff-seg label { justify-items: center; text-align: center; }
+    /* the scale, and beside it what to do when the number is low or the reader is unwell */
+    .ff .ff-foot { grid-template-columns: minmax(0, 1fr) minmax(300px, 0.54fr); gap: 24px 40px; padding: 38px 36px 40px var(--ff-r); } .ff .ff-means { grid-column: 1 / -1; }
+    .ff-acts { align-content: space-between; gap: 16px; } .ff-act { padding: 20px 24px 22px; }
   }
   .ff { --ff-r: 44px; }
 </style>

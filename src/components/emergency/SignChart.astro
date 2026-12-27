@@ -1,5 +1,5 @@
 ---
-/* SignChart — one band of cards. Its ground has no title: the names on the cards are the titles, and the index above names them all. */
+/* SignChart — one group of cards on its own ground, under the same name as in the list above (SignIndex). */
 import SignCard from './SignCard.astro';
 import type { Band } from './signs.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -10,6 +10,9 @@ interface Props {
 }
 const { site, band } = Astro.props;
 ---
-<div class={`va-section va-band band--${band.ground} em-chart`}>
-  <div class="em-in em-cards">{band.signs.map((s) => <SignCard site={site} sign={s} />)}</div>
-</div>
+<section class={`va-section va-band band--${band.ground} em-chart`} aria-labelledby={`em-${band.ground}`}>
+  <div class="em-in">
+    <h2 class="t-h1 em-h em-chart-t" id={`em-${band.ground}`}>{site.t(`emergency:groups.${band.ground}`)}</h2>
+    <div class="em-cards">{band.signs.map((s) => <SignCard site={site} sign={s} />)}</div>
+  </div>
+</section>

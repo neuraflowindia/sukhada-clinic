@@ -66,6 +66,7 @@ status:
   atClinic: "क्लिनिक पर: {timings}"
   dayClosed: "बंद"
   today: "आज"
+  now: "अभी"
   replyFrom: "हम {time} से जवाब देंगे"
   replyOn: "हम {day} को {time} से जवाब देंगे"
 
@@ -75,7 +76,7 @@ status:
 # end. In `opensOn`, {time} is the bare "9:30" and {day} is `days.short.*`; in `hereOn`, {day} is the short name too.
 # Each fits about 135 px at 15 px on a 360 px phone.
 bar:
-  open: "{time} तक खुला"
+  doctorTill: "{doctor} {time} तक"
   opensToday: "{time} खुलेगा"
   opensOn: "{day} {time} से"
   hereTill: "{time} तक हैं"
@@ -137,9 +138,9 @@ messageChannels:
 
 fees:
   perVisit: "अपॉइंटमेंट की फ़ीस {fee}"
-  followUp: "{followUpDays} दिन के अंदर फ़ॉलो-अप की कोई फ़ीस नहीं"
+  followUp: "{followUpDays} दिन के अंदर दोबारा दिखाने की कोई फ़ीस नहीं"
   withDoctor: "{doctor} के यहाँ {fee}"
-  followUpSentence: "{followUpDays} दिन के अंदर फ़ॉलो-अप की कोई फ़ीस नहीं।"
+  followUpSentence: "{followUpDays} दिन के अंदर दोबारा दिखाने की कोई फ़ीस नहीं।"
   pay: "यूपीआई, कार्ड या कैश से पेमेंट करें।"
   payAtClinic: "दिखाने के बाद पेमेंट करें: कैश, यूपीआई या कार्ड।"
   shownWhenBooking: "बुक करते समय आपकी फ़ीस दिख जाती है, और आप हमसे {channels} पूछ सकते हैं।"
@@ -157,7 +158,7 @@ doctor:
   inPracticeSince: "{year} से प्रैक्टिस में"
   portrait: "{doctor} की तस्वीर"
   specialty:
-    physician: "कंसल्टेंट फ़िज़िशियन और डायबिटीज़ विशेषज्ञ"
+    physician: "मेडिसिन और शुगर (डायबिटीज़) के विशेषज्ञ"
     gynaecologist: "स्त्री एवं प्रसूति रोग विशेषज्ञ"
   anyone:
     physician: "फ़िज़िशियन"
@@ -219,14 +220,12 @@ footer:
   scanRegistration: "पीसी-पीएनडीटी एक्ट में रजिस्टर्ड: {pndt}"
   since: "{clinic}, {area} · {since} से"
   copyright: "© {year} {clinic}"
-  pictures: "तस्वीरें एआई (AI) से बनी हैं"
+  pictures: "चित्र एआई (AI) से बने हैं"
   privacy: "प्राइवेसी"
   terms: "इस्तेमाल की शर्तें"
   cancellations: "कैंसिलेशन और रिफ़ंड"
 
 notFound:
   title: "यह पेज नहीं मिला"
-  everyday: "या चुनिए, आपको क्या तकलीफ़ है"
   bookingOff: "बुकिंग {channels} होती है।"
   careOff: "इसकी जानकारी {door} पेज पर मिलेगी।"
-  home: "होम पर जाएँ"

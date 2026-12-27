@@ -27,9 +27,9 @@ how-to-book:
     - { part: contact, when: "!bookingFor.physician & !bookingFor.gynaecologist" }
   q: "How do I book a visit?"
   parts:
-    online: "Online, right here, in about a minute: choose a doctor, a day and a time, then give your name, age and mobile number."
-    onlinePhysician: "With {physician} online, right here, in about a minute: choose a day and a time, then give your name, age and mobile number."
-    onlineGynaecologist: "With {gynaecologist} online, right here, in about a minute: choose a day and a time, then give your name, age and mobile number."
+    online: "Online, in about a minute: choose a doctor, a day and a time, then give your name, age and mobile number."
+    onlinePhysician: "With {physician} online, in about a minute: choose a day and a time, then give your name, age and mobile number."
+    onlineGynaecologist: "With {gynaecologist} online, in about a minute: choose a day and a time, then give your name, age and mobile number."
     also: "You can also book {channels}."
     contact: "{contactUs}, and we will find you a time."
 
@@ -40,16 +40,21 @@ walk-in:
   parts:
     yes: "Yes. Book, or just come while your doctor is here. Booked patients go in first."
 
+# `online` names the button of the booking screen, letter for letter (content/pages/booking details.someoneElse; a test holds them
+# together). There the mobile number and the email stand under the name of who books.
 for-someone-else:
   order:
     - { part: online, when: "booking.forOther & bookingFor.physician" }
     - { part: online, when: "booking.forOther & !bookingFor.physician & bookingFor.gynaecologist" }
+    - { part: confirmation, when: "booking.forOther & msg.email & bookingFor.physician" }
+    - { part: confirmation, when: "booking.forOther & msg.email & !bookingFor.physician & bookingFor.gynaecologist" }
     - { part: contact, when: "booking.forOther & !bookingFor.physician & !bookingFor.gynaecologist" }
     - { part: contact, when: "!booking.forOther" }
     - { part: under18 }
   q: "Can I book for my mother, or for someone else?"
   parts:
-    online: "Yes. When you book, choose “Someone else” and give their name and age. They should know about the visit and agree to it."
+    online: "Yes. When you book, choose “For someone else” and give the patient’s name and age. Tell them first, and make sure they agree."
+    confirmation: "Use your own mobile number and email: the confirmation comes to you."
     contact: "Yes. {contactUs} with their name and age, and we will find a time."
     under18: "For anyone under 18, a parent or guardian books."
 
@@ -79,7 +84,7 @@ video:
     - { part: clinic, when: "videoAny" }
     - { part: pregnancy, when: "videoFor.gynaecologist" }
     - { part: no, when: "!videoAny" }
-  q: "Do you do video visits?"
+  q: "Can I see the doctor by video?"
   parts:
     yes: "Yes, for follow-ups, reports and questions after a visit."
     onlyPhysician: "Video visits are with {physician} only."
@@ -119,8 +124,8 @@ cost:
   parts:
     fees: "{feeList}."
     videoFees: "Video visits are {videoFeeList}."
-    followUp: "A follow-up within {followUpDays} days has no fee, at the clinic or by video, with the same doctor."
-    followUpClinic: "A follow-up within {followUpDays} days has no fee, with the same doctor."
+    followUp: "No fee for a follow-up within {followUpDays} days with the same doctor, at the clinic or by video."
+    followUpClinic: "No fee for a follow-up within {followUpDays} days with the same doctor."
     feeOnBooking: "Your fee is shown when you book, and you can ask us {channels}."
     askFees: "Please ask us about fees {channels}."
     tests: "Tests are extra, and we tell you the price before each one."
@@ -185,10 +190,12 @@ timings:
 getting-here:
   order:
     - { part: address }
+    - { part: landmark }
     - { part: parking }
   q: "Where are you, and is there parking and a lift?"
   parts:
-    address: "{address}. {landmark}"
+    address: "{address}."
+    landmark: "{landmark}"
     parking: "There is parking for {parkingSpaces} cars in front, and autos stop at the gate."
 
 bring:
@@ -198,8 +205,8 @@ bring:
     - { part: early }
   q: "What should I bring?"
   parts:
-    list: "Old reports and prescriptions, the strip of every medicine you take, and your sugar or BP diary if you keep one."
-    pregnancy: "If you are pregnant, bring your pregnancy file too."
+    list: "Old reports and prescriptions; every medicine you take, in its strip or bottle; and your sugar or BP readings, if you write them down."
+    pregnancy: "If you are pregnant, bring your file or MCP card too."
     early: "Please come {arriveEarlyMinutes} minutes early."
 
 wait:
@@ -466,16 +473,17 @@ collect-report:
 # ---------- Tests and reports ----------
 
 # The partner laboratory's name is invented (invented-details list). `reports` is listed three times so that exactly
-# one copy shows while any message channel is on; `reportsCollect` while all three are off.
+# one copy shows while reports are sent (`reports.sent`) and any message channel is on; `reportsCollect` otherwise.
 tests:
   order:
     - { part: here }
     - { part: scans, when: "ultrasound & show.gynaecologist" }
     - { part: lab }
-    - { part: reports, when: "msg.whatsapp" }
-    - { part: reports, when: "!msg.whatsapp & msg.sms" }
-    - { part: reports, when: "!msg.whatsapp & !msg.sms & msg.email" }
-    - { part: reportsCollect, when: "!msg.whatsapp & !msg.sms & !msg.email" }
+    - { part: reports, when: "reports.sent & msg.whatsapp" }
+    - { part: reports, when: "reports.sent & !msg.whatsapp & msg.sms" }
+    - { part: reports, when: "reports.sent & !msg.whatsapp & !msg.sms & msg.email" }
+    - { part: reportsCollect, when: "!reports.sent" }
+    - { part: reportsCollect, when: "reports.sent & !msg.whatsapp & !msg.sms & !msg.email" }
   q: "Are tests done at the clinic?"
   parts:
     here: "ECG and sugar tests are done here, during your visit."

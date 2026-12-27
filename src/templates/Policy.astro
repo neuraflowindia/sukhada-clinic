@@ -38,7 +38,7 @@ const description = site.t(`${ns}:meta.description`);
     <div class="va-section va-band band--porcelain pl-text">
       <LivingGround site={site} />
       <div class="pl-col">
-        <div class="pl-paper">{text.map((p) => <PolicyText site={site} ns={ns} part={p} />)}</div>
+        <div class="pl-paper">{text.map((p) => <PolicyText site={site} part={p} />)}</div>
       </div>
     </div>
     {person && (
@@ -83,7 +83,7 @@ const description = site.t(`${ns}:meta.description`);
   @media print {
     @page { size: A4; margin: 15mm 18mm 14mm; }
     html, body { background: #fff !important; color: #000 !important; }
-    body > :not(main), .plc, .ph-back, .ph-under, .ph-mark, .ph-act, .pp-disc, .pp-go, .pp-sos, .pp-post .ico, .pl-on .ico, .pl-out .ico, main .va-living, main [class*="seam"], main > :not(.ph, .pl-body) { display: none !important; }
+    body > :not(main), .plc, .ph-back, .ph-under, .ph-mark, .ph-act, .pp-disc, .pp-go, .pp-sos, .pp-post .ico, .ph-lock, .ot-pic, .ot-a .ico, .tl-scene, .pw picture, .pt-pic, .pt-act, .pf-i, .pg-disc, .pl-on .ico, .pl-out .ico, main .va-living, main [class*="seam"], main > :not(.ph, .pl-body) { display: none !important; }
     main, main * { color: #000 !important; background: none !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
     main .va-band::before, main .va-band::after, .pp-card::before, .pp-card::after { content: none !important; }
     .va-band, .pl-body .pl-text, .pl-paper { padding: 0 !important; overflow: visible !important; border-radius: 0 !important; }
@@ -107,21 +107,29 @@ const description = site.t(`${ns}:meta.description`);
     .ph-lines li, .pt :is(p, ul), .pt-h ~ p, .pp-for, .pp-way b, .pp-role { max-width: none; font-size: 11pt !important; line-height: 1.5; }
     .pt p + p, .pt ul + p, .pt p + ul { margin-top: 2mm; }
     .pt ul { gap: 1mm; } .pt li { padding-left: 5mm; break-inside: avoid; }
-    .pt li::before { background: #000 !important; width: 1.4mm; height: 1.4mm; left: 0; print-color-adjust: exact; }
-    .pt p, .kt-g tr { orphans: 3; widows: 3; }
+    .pt ul:not([class]) > li::before { background: #000 !important; width: 1.4mm; height: 1.4mm; left: 0; print-color-adjust: exact; }
+    .pt p, .tl li { orphans: 3; widows: 3; }
     main :is(a, .pl-on span) { text-decoration-color: #000; }
     .pl-on--next { min-height: 0; margin-top: 1mm; }
-    /* the table keeps its three columns */
-    .pt .kt { display: block; width: 100%; margin: 2mm 0 0; }
-    .kt thead { position: static; width: auto; height: auto; clip-path: none; display: block; padding: 0 0 1.5mm; }
-    .kt thead tr, .kt-g { display: grid !important; grid-template-columns: 38mm minmax(0, 1fr) 44mm; column-gap: 5mm; }
-    .kt thead th { font-size: 9.5pt; font-weight: 600; }
-    .kt-g { row-gap: 2.4mm; margin: 0; padding: 2.6mm 0 !important; transform: none !important; border-radius: 0; /* line-ok: a table on paper needs its rows told apart */ border-top: 0.5pt solid #000; }
-    .kt-g tr { display: contents; }
-    .kt-long { grid-column: 1; grid-row: 1 / span var(--n); position: static; font-size: 11.5pt; padding: 0 !important; }
-    .kt-what { grid-column: 2; font-size: 10.5pt; line-height: 1.4; break-inside: avoid; } .kt-why { grid-column: 3; margin: 0; font-size: 10pt; line-height: 1.4; break-inside: avoid; }
-    .kt tr + tr { margin: 0; }
-    .pt .kt + p { margin-top: 3mm; }
+    /* the time line: each moment with its lines */
+    .pt > .tl { display: block; width: 100%; margin: 2mm 0 0; }
+    .tl .tl-m.tl-m { display: grid !important; grid-template-columns: 42mm minmax(0, 1fr); gap: 0 6mm; align-items: start; padding: 2.6mm 0; border-radius: 0; transform: none; break-inside: avoid; /* line-ok: a list on paper needs its rows told apart */ border-top: 0.5pt solid #000; }
+    .tl h3 { grid-column: 1; margin: 0 !important; font-size: 11.5pt; line-height: 1.3; } .tl .tl-m .tl-t { grid-column: 2; grid-row: 1; gap: 1mm; font-size: 10.5pt; line-height: 1.4; }
+    .tl .tl-m ul { display: grid; columns: 1; gap: 0.8mm; } .tl .tl-m .tl-t li { margin: 0; padding-left: 0 !important; } .tl-t li::before { content: none !important; } .tl-why { font-size: 10pt; line-height: 1.4; }
+    /* who can see it: one line each */
+    .pt > .pw { display: block; width: 100%; margin: 1.5mm 0 0; } .pw .pw-p { display: block; min-height: 0; padding: 0 0 1mm; } .pw-p p, .pw-p b { font-size: 11pt; line-height: 1.5; } .pw-p b { display: inline; }
+    /* the closed parts are open (PolicyFolds.astro opens them for the printer) */
+    .pt > .pf { display: block; width: 100%; margin: 0; } .pf .pf-f { border-radius: 0; margin-top: 3mm; } .pf-f summary { display: block; min-height: 0; padding: 0; } .pf-s h3 { font-size: 12pt; } .pf-s > span { font-size: 11pt; }
+    .pf-f::details-content { display: block; content-visibility: visible; } .pf .pf-t { display: block; max-width: none; padding: 1mm 0 0; font-size: 11pt; animation: none; } .pf .pf-t > :is(p, ul) { margin: 0 0 1.6mm; }
+    .pt--row { display: block; border: 0; }
+    .pt--row > .pt-h { line-height: 1.2; }
+    .pt > :is(.tl, .pw, .pg) + :is(p, ul) { margin-top: 3mm; }
+    /* the answers of the cancellations page: each visit, its fee, then a line for each case */
+    .ot { display: block; margin: 0; } .ot .ot-r { display: grid; grid-template-columns: 62mm minmax(0, 1fr); gap: 0 6mm; align-items: start; padding: 2.6mm 0; border-radius: 0; break-inside: avoid; /* line-ok: a list on paper needs its rows told apart */ border-top: 0.5pt solid #000; }
+    .ot-what h3 { font-size: 12pt; } .ot .ot-what p { font-size: 10pt; margin-top: 0.5mm; }
+    .ot .ot-r .ot-cells { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6mm; } .ot .ot-cells .ot-c { display: grid; grid-template-columns: 38mm minmax(0, 1fr); gap: 3mm; padding: 0; border-radius: 0; } .ot .ot-c dd { grid-column: 2; }
+    .ot .ot-c dt, .ot .ot-also { font-size: 10.5pt; line-height: 1.4; } .ot .ot-r .ot-c .ot-a { font-size: 11pt; line-height: 1.4; }
+    .pt > .pg { display: block; margin-top: 0; } .pg > li { display: list-item; margin-left: 5mm; padding: 0; border-radius: 0; list-style: disc; font-size: 11pt; line-height: 1.5; }
     /* the person: name, then the ways as lines of text */
     .pl-person { break-inside: avoid; padding-top: 6.5mm !important; }
     .pp { display: block; }

@@ -1,21 +1,50 @@
 ---
-/* PolicyText — one part of a policy page: its heading, then its paragraphs, lists and table (chunk 15 plan §4.2). The parts
-   stand on one sheet of paper with air between them; each has its own address (#ask), so it can be sent to someone.
+/* PolicyText — one part of a policy page: its heading, then its paragraphs, lists and pictures (chunk 15 plan §4.2). The
+   parts stand on one sheet of paper; each has its own address (#ask), so it can be sent to someone.
+   Laptops: a part of words alone is a row, its heading at the left (with its picture, where it has one) and its text at the right,
+   with a hairline between two rows; a part with a time line, people or closed rows takes the whole width of the sheet, so the page
+   changes its pace as one scrolls.
    Arriving by a link, the heading's ground warms once (condition-contents.ts, .is-here). */
 import type { SiteState } from '../../lib/site-state.ts';
-import KeepTable from './KeepTable.astro';
+import { telHref, whatsappHref } from '../../lib/switches.ts';
+import Button from '../ui/Button.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import TimeLine from './TimeLine.astro';
+import PolicyPeople from './PolicyPeople.astro';
+import PolicyTiles from './PolicyTiles.astro';
+import PolicyFolds from './PolicyFolds.astro';
 import PolicyLine from './PolicyLine.astro';
-import type { Part, PolicyPage } from './policy.ts';
+import type { Part } from './policy.ts';
 
-interface Props { site: SiteState; ns: PolicyPage; part: Part }
-const { site, ns, part } = Astro.props;
+interface Props { site: SiteState; part: Part }
+const { site, part } = Astro.props;
+const s = site.switches;
+const wide = part.blocks.some((b) => b.kind === 'times' || b.kind === 'people' || b.kind === 'folds');
+const PIC: Record<string, ReturnType<typeof pictureSet>> = { telephone: pictureSet('reception', 'telephone'), 'phone-and-card': pictureSet('plates', 'phone-and-card') };
+const pic = part.pic ? PIC[part.pic] : undefined;
+if (part.pic && !pic) throw new Error(`policy: no picture "${part.pic}"`);
 ---
-<section class="pt" id={part.id} aria-labelledby={`pt-${part.id}`}>
+<section class:list={['pt', wide ? 'pt--wide' : 'pt--row', pic && 'pt--pic']} id={part.id} aria-labelledby={`pt-${part.id}`}>
   <h2 class="pt-h" id={`pt-${part.id}`}><span>{part.title}</span></h2>
+  {pic && (
+    <picture class="pt-pic" aria-hidden="true">
+      <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 1099px) 96px, 176px" />
+      <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 1099px) 96px, 176px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+    </picture>
+  )}
   {part.blocks.map((b) =>
     b.kind === 'text' ? <p><PolicyLine line={b.line} /></p>
     : b.kind === 'list' ? <ul>{b.lines.map((l) => <li><PolicyLine line={l} /></li>)}</ul>
-    : b.kind === 'table' ? <KeepTable site={site} ns={ns} groups={b.groups} label={`pt-${part.id}`} />
+    : b.kind === 'times' ? <TimeLine moments={b.moments} />
+    : b.kind === 'people' ? <PolicyPeople people={b.people} />
+    : b.kind === 'tiles' ? <PolicyTiles tiles={b.tiles} />
+    : b.kind === 'folds' ? <PolicyFolds folds={b.folds} />
+    : b.kind === 'actions' && (s.whatsapp || s.call) ? (
+      <div class="pt-act">
+        {s.whatsapp && <Button href={whatsappHref(site)} kind="quiet" icon="whatsapp" label={site.t('actions.whatsapp')} target="_blank" rel="noopener" />}
+        {s.call && <Button href={telHref(site)} kind="quiet" icon="phone" label={site.t('actions.call')} />}
+      </div>
+    )
     : null)}
 </section>
 
@@ -26,15 +55,21 @@ const { site, ns, part } = Astro.props;
   .pt + .pt { padding-top: var(--pt-air, 44px); scroll-margin-top: calc(var(--pt-stop) - var(--pt-air, 44px)); }
   .pt:last-child { padding-bottom: calc(var(--pl-foot, 0px) + var(--section-pad)); margin-bottom: calc(-1 * (var(--pl-foot, 0px) + var(--section-pad))); }
   .pt-h { font-variation-settings: 'opsz' 32; margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--wght-display); font-size: calc(var(--fs-h2) * 1.08); line-height: 1.18; letter-spacing: var(--tracking-display); color: var(--ink); text-wrap: balance; }
-  .pt :is(p, ul) { max-width: var(--measure); margin: 0; font-size: var(--fs-body); line-height: 1.56; color: var(--ink); text-wrap: pretty; }
+  .pt > :is(p, ul:where(:not([class]))) { max-width: var(--measure); margin: 0; font-size: var(--fs-body); line-height: 1.56; color: var(--ink); text-wrap: pretty; }
   .pt p + p, .pt ul + p, .pt p + ul { margin-top: 14px; }
-  .pt ul { padding: 0; list-style: none; display: grid; gap: 10px; }
-  .pt li { position: relative; padding-left: 26px; }
-  .pt li::before { content: ''; position: absolute; left: 4px; top: 0.58em; width: 9px; height: 9px; border-radius: 50%; background: var(--pt-dot, var(--vein)); }
-  .pt .kt { margin-top: 18px; }
-  .pt .kt + p { margin-top: 24px; }
-  .pt :is(p, li):lang(hi):not(:lang(hi-Latn)) { line-height: 1.75; }
-  .pt li:lang(hi):not(:lang(hi-Latn))::before { top: 0.68em; }
+  .pt > ul:where(:not([class])) { padding: 0; list-style: none; display: grid; gap: 10px; }
+  .pt > ul:where(:not([class])) > li { position: relative; padding-left: 26px; }
+  .pt > ul:where(:not([class])) > li::before { content: ''; position: absolute; left: 4px; top: 0.58em; width: 9px; height: 9px; border-radius: 50%; background: var(--pt-dot, var(--vein)); }
+  .pt > :is(.tl, .pw, .pg, .pf) { margin-top: 18px; }
+  .pt > :is(.tl, .pw, .pg) + :is(p, ul) { margin-top: 24px; }
+  .pt strong { font-weight: 650; }
+  .pt-act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; } .pt-act + p { margin-top: 24px !important; }
+  /* the part's own thing: on phones small at the right of its name, on laptops under it */
+  .pt-pic { display: block; } .pt-pic img { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 9px rgb(40 34 40 / 0.22)); } [data-theme="night"] .pt-pic img { filter: drop-shadow(0 8px 9px rgb(0 0 0 / 0.5)); }
+  @media (max-width: 1099px) { .pt--pic { display: grid; grid-template-columns: minmax(0, 1fr) 96px; column-gap: 16px; } .pt--pic > * { grid-column: 1 / -1; } .pt--pic > .pt-h { grid-column: 1; align-self: center; } .pt--pic > .pt-pic { grid-column: 2; grid-row: 1; align-self: center; margin-bottom: 12px; } }
+  @media (max-width: 480px) { .pt-act { display: grid; grid-template-columns: 1fr 1fr; } }
+  .pt > :is(p, ul):lang(hi):not(:lang(hi-Latn)) { line-height: 1.75; }
+  .pt > ul:where(:not([class])) > li:lang(hi):not(:lang(hi-Latn))::before { top: 0.68em; }
   .pt-h:lang(hi):not(:lang(hi-Latn)) { line-height: 1.38; letter-spacing: 0; }
 
   .pt-h span { position: relative; }
@@ -45,5 +80,13 @@ const { site, ns, part } = Astro.props;
 
   /* the site's bar comes back when the way leads up: room for it and the slim bar */
   @media (min-width: 721px) and (max-width: 1099px) { .pt { --pt-stop: 56px; } }
-  @media (min-width: 1100px) { .pt { --pt-air: 64px; --pt-stop: 24px; } .pt-h { margin-bottom: 14px; font-size: var(--fs-h2); } .pt .kt { margin-top: 20px; margin-inline: -28px; width: calc(100% + 56px); } }
+  @media (min-width: 1100px) { .pt { --pt-air: 64px; --pt-stop: 24px; } .pt-h { margin-bottom: 14px; font-size: var(--fs-h2); } .pt > :is(.tl, .pw, .pf) { margin-top: 20px; margin-inline: -28px; width: calc(100% + 56px); }
+    .pt--row { display: grid; grid-template-columns: minmax(0, 0.44fr) minmax(0, 1fr); column-gap: 36px; align-content: start; }
+    .pt--row > * { grid-column: 2; }
+    .pt--row.pt--pic { /* a picture taller than the words adds its height at the end, never between two of them */ grid-template-rows: repeat(11, auto) 1fr; } .pt--row > .pt-pic { grid-column: 1; grid-row: 2 / span 11; width: min(100%, 176px); margin-top: 18px; } .pt--row.pt--pic > .pt-h { grid-row: 1; }
+    .pt--row > .pt-h { grid-column: 1; grid-row: 1 / span 12; margin: -0.12em 0 0; font-size: calc(var(--fs-h3) * 1.04); line-height: 1.22; }
+    .pt--row + .pt--row { --pt-air: 34px; margin-top: 34px; /* line-ok: a hairline between two rows of the page's text */ border-top: 1px solid var(--divider); }
+    .pt--row > .pt-h:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
+  }
+  @media (min-width: 1600px) { .pt--row { grid-template-columns: minmax(0, 0.46fr) minmax(0, 1fr); column-gap: 56px; } }
 </style>

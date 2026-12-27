@@ -66,7 +66,9 @@ export async function press(target: Locator): Promise<void> {
   await target.evaluate(async (el) => {
     const until = performance.now() + 5000;
     let still = 0, was = '';
-    while (still < 6 && performance.now() < until) {
+    /* an entrance that is still to come, or under way, also counts as not standing yet */
+    const coming = (): boolean => el.getAnimations().some((a) => a.playState === 'running' && a.timeline instanceof DocumentTimeline && a.effect!.getComputedTiming().endTime !== Infinity);
+    while ((still < 6 || coming()) && performance.now() < until) {
       await new Promise((done) => requestAnimationFrame(done));
       const r = el.getBoundingClientRect(), now = `${r.x} ${r.y} ${r.width}`;
       const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);

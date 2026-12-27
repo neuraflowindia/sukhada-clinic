@@ -1,8 +1,9 @@
 ---
 /* T6 Visit us (/visit; chunk 11 plan): a thin shell that renders the page's sections in order, each one file in
    src/components/visit/ (the week is Home's own calendar section with the lines of this page under it; its key also says what
-   each doctor is here for and, on phones and tablets, stays in view while the week scrolls: the .vt-week rules below).
-   One run of numbers leads through the first two sections: 1 to 3 on the street map, 3 to 5 on the model of the clinic.
+   each doctor is here for: the .vt-week rules below).
+   The way has two parts, each under its own numbers 1 to 3 and in the same dark blue: through the streets (map and driver's card), then
+   from the gate to the blue door (the model of the clinic).
    A Seam goes between every two drawn sections, in the ground of the section that follows; no two neighbouring joins share a
    shape. With `video` off its section goes and the blush ground meets the porcelain directly. The footer draws its own.
    The anchors #timings, #fees and #contact are linked from the whole site: on laptops they stop with the heading a little
@@ -92,43 +93,17 @@ const weekWords = roles.map((r) => {
 <style is:global>
   @media (min-width: 1100px) { :is(#timings, #fees, #contact) { scroll-margin-top: calc(40px - var(--section-pad)); } }
 
-  /* ---------- the week on this page ---------- */
+  /* ---------- the week on this page: its key also says what each doctor is here for ---------- */
   .vt-week .wk-key--physician { --name: var(--vt-name-physician); --field: var(--vt-field-physician); }
   .vt-week .wk-key--gynaecologist { --name: var(--vt-name-gynaecologist); --field: var(--vt-field-gynaecologist); }
   .vt-week .wk-key-name::after { content: var(--field); margin-left: 10px; font-weight: 500; color: var(--ink-soft); }
-  /* the hours stand on their bar and nothing else: only today's need their own ground, over the "now" line */
-  .vt-week .wk-day:not(.is-live) .wk-time > span { background: none; }
-  /* every bar is drawn 0.7 s after the week comes into view */
-  html:not([data-motion="reduce"]) .vt-week .wk.is-in .wk-day { transition-delay: calc(var(--i, 0) * 25ms); }
-  html:not([data-motion="reduce"]) .vt-week .wk.is-in .wk-fill { transition: clip-path 420ms var(--ease-out) calc(min(var(--k, 0), 24) * 11ms), box-shadow var(--dur-2) var(--ease-out); }
-  html:not([data-motion="reduce"]) .vt-week .wk.is-in .wk-day.is-today,
-  html:not([data-motion="reduce"]) .vt-week .wk.is-in .wk-grid.has-gap .wk-day.is-today::before,
-  html:not([data-motion="reduce"]) .vt-week .wk.is-in .wk-grid.has-gap .wk-day.is-today::after { transition-delay: 0ms, 420ms, 420ms; }
-  html:not([data-motion="reduce"]) .vt-week .wk.is-in .wk-now-line { transition-delay: 500ms; }
-  /* narrower laptops: closer columns, so "5:30–8" keeps clear of both sides of its bar */
-  @media (min-width: 1100px) and (max-width: 1279px) { .vt-week .wk { --wk-axis: 74px; } .vt-week .wk-days { gap: 6px; } .vt-week .wk-day { padding-inline: 3px; } .vt-week .wk-track { gap: 3px; } .vt-week .wk-block { padding-inline: 5px 3px; } .vt-week .wk-time { letter-spacing: -0.02em; } }
-  @media (max-width: 1099px) {
-    /* the key stays under the header while the seven days pass: which colour is which doctor */
-    .vt-week .wk-legend { position: sticky; top: var(--header-h); z-index: 5; margin: -18px -14px 8px; padding: 14px 14px 10px; border-radius: var(--r-lg) var(--r-lg) 14px 14px; background: var(--ground); box-shadow: 0 10px 12px -12px color-mix(in srgb, var(--ink) 34%, transparent); }
-    [data-theme="night"] .vt-week .wk-legend { background: var(--paper); }
-    /* a bar is never narrower than its hours */
-    .vt-week .wk-block { min-width: max-content; padding-right: 8px; }
-  }
-  @media (min-width: 721px) and (max-width: 1099px) { .vt-week .wk-legend { margin: -28px -28px 12px; padding: 20px 28px 14px; } }
-  /* on phones the header waits above the screen and comes back when she scrolls up: the key makes room for it */
-  @media (max-width: 720px) {
-    .vt-week .wk-legend { top: 0; transition: top 220ms var(--ease-out); }
-    html:has(.sf-head[data-phone="back"]) .vt-week .wk-legend { top: var(--header-h); }
-    html[data-motion="reduce"] .vt-week .wk-legend { transition: none; }
-  }
+  /* small laptops: the key starts at the card's edge, so it ends before "Choose a time to book"; where it would still meet it (larger text, Hinglish on the narrowest), one line for each doctor */
+  @media (min-width: 1100px) and (max-width: 1279px) { .vt-week .wk--board .wk-legend.wk-legend { padding-left: 8px; column-gap: 24px; } }
+  @media (min-width: 1100px) and (max-width: 1439px) { html[data-text-size="large"] .vt-week .wk--board .wk-legend.wk-legend { display: grid; gap: 6px; padding-left: 8px; } }
+  @media (min-width: 1100px) and (max-width: 1209px) { .vt-week .wk--board .wk-legend.wk-legend:lang(hi-Latn) { display: grid; gap: 6px; } }
   /* phones: one line for each doctor, by the short name; the full one stays in the text for a screen reader */
   @media (max-width: 720px) {
-    /* the hours keep apart on the narrowest phones: the first stands over its own line, the last leans to the card's edge */
-    .vt-week .wk-tick.is-first:not(:has(.wk-tw)) { transform: translate(-50%, -50%); }
-    .vt-week .wk-tick.is-last:not(:has(.wk-tw)) { transform: translate(-84%, -50%); }
-    [data-text-size="large"] .vt-week .wk-pill { padding-inline: 5px; letter-spacing: -0.02em; }
-    .vt-week .wk-legend { display: grid; gap: 6px; }
-    .vt-week .wk-disc { width: 28px; height: 28px; font-size: 0.8125rem; }
+    .vt-week .wk-legend { display: grid; gap: 7px; }
     .vt-week .wk-key-name { font-size: 0; }
     .vt-week .wk-key-name::before, .vt-week .wk-key-name::after { font-size: var(--fs-label); line-height: 1.3; }
     .vt-week .wk-key-name::before { content: var(--name); content: var(--name) / ""; }

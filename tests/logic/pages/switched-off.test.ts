@@ -19,13 +19,13 @@ afterAll(() => stop());
 
 /** What nobody may find once the switch is off: in the page's code, and in its words (English pages). */
 const GONE: Record<string, { code?: RegExp; said?: RegExp }> = {
-  booking: { code: /href="[^"]*\/(?:book|my-booking)\b|data-book\b/, said: /(?<!How do I )\bBook (?:a visit|with|online|this)|Book a visit online|My booking/ },
+  booking: { code: /href="[^"]*\/(?:book|my-booking)\b|data-book\b/, said: /(?<!How do I )\bBook (?:a visit|with|online|this)|Book a visit online|My booking|Choose a time to book/ },
   'booking.physician': { code: /doctor=physician|data-book="physician"/, said: /\bBook with Dr\. Arjun/ },
   'booking.gynaecologist': { code: /doctor=gynaecologist|data-book="gynaecologist"/, said: /\bBook with Dr\. Meera/ },
   'booking.forOther': { code: /for=other|data-book-for/ },
   'booking.note': { code: /[?&]checkup=/ },
-  // "Do you do video visits? No." stays
-  video: { said: /(?<!Do you do )video (?:visit|call|consult)|by video/i },
+  // "Can I see the doctor by video? No." stays
+  video: { said: /video (?:visit|call|consult)|(?<!Can I see the doctor )by video/i },
   // a share link has no number, and people may still ask whether they can send their reports there
   whatsapp: { code: /wa\.me\/91/, said: /WhatsApp us|WhatsApp to book|(?:phone|call|email|online),? (?:and|or|on)(?: on)? WhatsApp|on WhatsApp or/i },
   call: { code: /tel:\+91522/, said: /0522 ?\d|\bby phone\b|Call to book|\bcall or WhatsApp/i },
@@ -36,7 +36,7 @@ const GONE: Record<string, { code?: RegExp; said?: RegExp }> = {
   children: { said: /children from|from 12 years/i },
   homeVisits: { said: /home visit|visit you at home/i },
   numberCheck: { said: /Your number/ },
-  deliveries: { said: /Where your baby is born/i },
+  deliveries: { said: /Where your baby is born|Deliveries at /i },
   pregnancyCosts: { said: /What it costs/ },
   ultrasound: { said: /PNDT/ },
   unplanned: { code: /unplanned/, said: /unplanned|abortion/i },
@@ -106,7 +106,7 @@ test('as it opens: nothing is broken, in each language', LONG, async () => {
 /* switches that touch nothing of each other are turned together: one walk through the site proves them all */
 describe('turned off', () => {
   test.each([
-    ['booking'], ['whatsapp'], ['call'], ['email', 'homeCollection'], ['library'], ['show.physician'], ['show.gynaecologist'], ['packages'], ['vaccines', 'video'], ['fees'],
+    ['booking'], ['whatsapp'], ['call'], ['email', 'homeCollection', 'reports.sent'], ['library'], ['show.physician'], ['show.gynaecologist'], ['packages'], ['vaccines', 'video'], ['fees'],
     ['booking.physician', 'video.gynaecologist', 'children', 'deliveries', 'night', 'tour'],
     ['booking.gynaecologist', 'video.physician', 'homeVisits', 'pregnancyCosts', 'textSize', 'certificates'],
     ['booking.forOther', 'booking.note', 'payment.atClinic', 'openNow', 'ultrasound', 'reviews', 'lang.hinglish'],

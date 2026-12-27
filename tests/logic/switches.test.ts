@@ -64,8 +64,8 @@ describe('sentences that name the ways to reach the clinic', () => {
     expect([site.words.values.channels, site.words.values.contactUs]).toEqual([channels, contact]);
   });
   test.each([
-    [{}, 'by email'], [{ 'msg.whatsapp': true }, 'on WhatsApp'], [{ 'msg.sms': true }, 'by SMS or by email'], [{ 'msg.sms': true, 'msg.email': false }, 'by SMS'], [{ 'msg.email': false }, ''],
-  ])('booking messages with %j: "%s"', async (turned, says) => expect(messageChannelsPhrase(await siteWith(turned as Record<string, boolean>))).toBe(says));
+    [{}, 'by email'], [{ 'msg.whatsapp': true }, 'on WhatsApp'], [{ 'msg.sms': true }, 'by SMS or by email'], [{ 'msg.sms': true, 'msg.email': false }, 'by SMS'], [{ 'msg.email': false }, ''], [{ 'reports.sent': false }, ''],
+  ])('a report with %j: "%s"', async (turned, says) => expect(messageChannelsPhrase(await siteWith(turned as Record<string, boolean>))).toBe(says));
 });
 
 describe('fees', () => {

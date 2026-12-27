@@ -9,7 +9,8 @@
              the shadow follows its outline, down and to the right
      drop    'load' it is set down when the page opens (14 px, 520 ms, its shadow 120 ms later) · 'enter' the same when the
              nearest [data-enter] part is first reached; --d on it delays (ms). Left out: it simply stands there
-     load    the first screen: fetched at once and first */
+     load    the first screen: fetched at once and first
+   A picture with a blank screen shows a number on it (LIT): the meter of the fasting article is on. */
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 
 interface Props {
@@ -24,12 +25,16 @@ interface Props {
 }
 const { name, sizes, alt = '', stand = 'edge', drop, load = false, class: cls, ...rest } = Astro.props;
 const pic = pictureSet('articles', name);
+/* the blank screen's place in the picture, in percent, and what it shows: a good sugar before a meal */
+const LIT: Record<string, { at: [number, number, number, number]; number: string; unit: string }> = { 'article-fasting': { at: [46.3, 37.6, 48.5, 27.4], number: '104', unit: 'mg/dL' } };
+const lit = LIT[name];
 ---
 <span class:list={['still', `still--${stand}`, cls]} data-drop={drop} {...rest}>
   {stand === 'edge' && <i class="still-shadow" aria-hidden="true"></i>}
   <picture class="still-pic">
     <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
     <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt={alt} loading={load ? 'eager' : 'lazy'} decoding="async" fetchpriority={load ? 'high' : undefined} />
+    {lit && <span class="still-lit" aria-hidden="true" lang="en" style={`left:${lit.at[0]}%;top:${lit.at[1]}%;width:${lit.at[2]}%;height:${lit.at[3]}%`}><b>{lit.number}</b><i>{lit.unit}</i></span>}
   </picture>
 </span>
 
@@ -38,6 +43,11 @@ const pic = pictureSet('articles', name);
   [data-theme="night"] .still { --still-ink: 0 0 0; --still-a: 0.6; }
   .still-pic { display: block; }
   .still-pic img { display: block; width: 100%; height: auto; filter: var(--plate-filter-alone); }
+  /* the lit screen: its number stands to the right, clear of whatever stands before the instrument */
+  .still-pic:has(.still-lit) { position: relative; container-type: inline-size; }
+  .still-lit { position: absolute; display: flex; align-items: center; justify-content: flex-end; gap: 2cqw; padding-right: 3.6cqw; font-family: var(--font-text); line-height: 1; color: #EAF4F6; text-shadow: 0 0 0.45em rgb(180 226 236 / 0.5); }
+  .still-lit b { font-size: 15.5cqw; font-weight: 550; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; }
+  .still-lit i { align-self: flex-end; padding-bottom: 7.4cqw; font-size: 4.1cqw; font-style: normal; font-weight: 500; opacity: 0.86; }
   /* it stands: dark where it touches, then a wide soft fall to the right */
   .still-shadow { position: absolute; z-index: -1; left: 1%; right: -7%; bottom: -5.5%; height: 15%; pointer-events: none;
     background: radial-gradient(50% 50% at 47% 46%, rgb(var(--still-ink) / calc(var(--still-a) * 1.25)), rgb(var(--still-ink) / calc(var(--still-a) * 0.55)) 48%, transparent 92%) 8% 20% / 88% 62% no-repeat,

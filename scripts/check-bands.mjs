@@ -2,7 +2,7 @@
    mixed BP pairs, impossible numbers, and that the printed rows leave no gap and never overlap.
    Run from the website folder:  node scripts/check-bands.mjs   (exits with code 1 if anything is wrong) */
 import { BP_PREGNANCY } from '../src/data/women-bands.ts';
-import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, SUGAR_KINDS, bpBand, depth, sugarBand } from '../src/data/number-bands.ts';
+import { BP, BP_BANDS, BP_HOME, SUGAR, SUGAR_BANDS, SUGAR_KINDS, bpAnyway, bpBand, depth, sugarAnyway, sugarBand } from '../src/data/number-bands.ts';
 
 let bad = 0, n = 0;
 const is = (what, got, want) => { n++; if (got !== want) { bad++; console.log(`  FAIL ${what}: ${got}, expected ${want}`); } };
@@ -26,6 +26,14 @@ const PAIRS = [
 for (const [u, l, band, by] of PAIRS) { const r = bpBand(u, l); is(`${u}/${l}`, r?.band, band); is(`${u}/${l} decided by`, r?.by, by); }
 for (const [u, l] of [[80, 120], [100, 100], [12, 8], [1200, 80], [120, 200], [NaN, 80]]) is(`${u}/${l}`, bpBand(u, l), null);
 
+/* at home the line is lower: 135/85 already counts as high; before the place is known, only what both say */
+for (const [u, l, home, any = home] of [[119, 79, 'inRange'], [120, 79, 'raised'], [134, 84, 'raised'], [135, 84, 'high', null], [134, 85, 'high', null], [139, 89, 'high', null], [140, 80, 'high'], [130, 90, 'high'], [179, 109, 'high'], [180, 90, 'veryHigh'], [150, 110, 'veryHigh'], [89, 60, 'low']]) {
+  is(`at home ${u}/${l}`, bpBand(u, l, BP_HOME)?.band, home);
+  is(`${u}/${l}, place unknown`, bpAnyway(u, l)?.band ?? null, any);
+}
+/* sugar before the test is known: under 70 and from 300 both blood sugars say the same; up to 20 it may be a HbA1c */
+for (const [v, want] of [[6.8, null], [20, null], [21, 'low'], [69, 'low'], [70, null], [250, null], [299, null], [300, 'veryHigh'], [900, 'veryHigh'], [901, null], [NaN, null]]) is(`sugar ${v}, test unknown`, sugarAnyway(v), want);
+
 /* BP in pregnancy: three rows, other limits (src/data/women-bands.ts) */
 const PREGNANT = [
   [118, 76, 'inRange'], [139, 89, 'inRange'], [80, 50, 'inRange'],
@@ -40,6 +48,8 @@ const chain = (what, ranges) => ranges.slice(1).forEach((r, i) => is(`${what}: r
 for (const kind of SUGAR_KINDS) chain(`sugar, ${kind}`, SUGAR_BANDS.map((b) => SUGAR[b][kind]).filter(Boolean));
 chain('BP, lower', BP_BANDS.map((b) => BP[b].lower).filter(Boolean));
 chain('BP, upper', BP_BANDS.filter((b) => b !== 'low').map((b) => BP[b].upper));
+chain('BP at home, lower', BP_BANDS.map((b) => BP_HOME[b].lower).filter(Boolean));
+chain('BP at home, upper', BP_BANDS.filter((b) => b !== 'low').map((b) => BP_HOME[b].upper));
 const pregnant = BP_BANDS.map((b) => BP_PREGNANCY[b]).filter(Boolean);
 chain('BP in pregnancy, lower', pregnant.map((r) => r.lower));
 chain('BP in pregnancy, upper', pregnant.map((r) => r.upper));

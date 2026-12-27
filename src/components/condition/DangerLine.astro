@@ -1,0 +1,33 @@
+---
+/* DangerLine — the signs that cannot wait, on a condition page (the last round, 27 December 2026). One sentence, and its number is the
+   call: 112 stands once, as something to press, never beside a second button that says it again.
+     strong   the full red edge, for a problem where minutes count: chest pain, a stroke, an emergency in pregnancy
+     else     a soft rose ground and a red sign: every word is there, and nine of them on one page do not frighten
+   `more`: a second sentence for the same box ("Pregnant, or it could be? …"), so a problem never has two warnings.
+   The sentence is the card's own (content/problems, `danger`; `{emergency}` is where the number stands). */
+import type { SiteState } from '../../lib/site-state.ts';
+import Icon from '../ui/Icon.astro';
+import DangerWords from './DangerWords.astro';
+
+interface Props {
+  site: SiteState;
+  /** the key of the sentence: "problems:physician.heart.danger" */
+  line: string;
+  more?: string;
+  strong?: boolean;
+  class?: string;
+}
+const { site, line, more, strong = false, class: cls } = Astro.props;
+---
+<p class:list={['dg', strong && 'dg--strong', cls]}><Icon name="alert" size={strong ? 'md' : 'sm'} /><span><DangerWords site={site} line={line} solid={strong} />{more && ` ${more}`}</span></p>
+
+<style is:global>
+  .dg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; margin: 0; padding: 14px 18px 15px 16px; border-radius: 20px; font-size: var(--fs-ui); font-weight: 500; line-height: 1.5; color: var(--ink); background: color-mix(in srgb, var(--artery-tint) 72%, var(--paper)); }
+  @supports (corner-shape: squircle) { .dg { corner-shape: squircle; border-radius: 34px; } }
+  .dg > span { text-wrap: pretty; }
+  .dg > .ico { margin-top: 0.2em; color: var(--artery-text); }
+  /* minutes count: white, a deep red edge, the words in red and the number a solid button */
+  .dg--strong { gap: 13px; padding: 16px 20px 17px 18px; font-size: var(--fs-body); font-weight: 600; line-height: 1.6; color: var(--artery-text); background: var(--paper); /* line-ok: the edge of an emergency */ box-shadow: inset 0 0 0 2px #9A2E35, var(--sh-2); }
+  [data-theme="night"] .dg--strong { /* line-ok: the edge of an emergency */ box-shadow: inset 0 0 0 2px #DE8F83, var(--sh-2); }
+  .dg:lang(hi):not(:lang(hi-Latn)) { line-height: 1.68; }
+</style>

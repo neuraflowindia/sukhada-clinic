@@ -6,19 +6,13 @@ import { flatten } from '../../../lib/words-check.ts';
 import { india } from '../../../lib/clock.ts';
 import { bookingNotes } from '../../../lib/checkups.ts';
 import { fallbackSrc, pictureSet, srcset } from '../../art/plates.ts';
+import { sceneOf } from './desk-scene.ts';
 import type { SiteState } from '../../../lib/site-state.ts';
-import type { BookingData, Role } from './types.ts';
+import type { BookingData } from './types.ts';
 
 /** This website's place in the booking system (appointment-system/): both are public, as is Cloudflare's site key. */
 const INSTALLATION = { id: '0b46a9e8-1d03-4644-b0a4-ae24b28ff5bc', environment: 'production' };
 const TURNSTILE_KEY = '0x4AAAAAAG0vpiD9zyaeDBky';
-
-/** The plate that stands for each doctor, the same as on Home's cards. */
-const PLATE: Record<Role, string> = { physician: 'stethoscope', gynaecologist: 'pregnancy' };
-function art(role: Role): BookingData['doctors'][number]['art'] {
-  const set = pictureSet('plates', PLATE[role]);
-  return { avif: srcset(set, 'avif'), webp: srcset(set, 'webp'), src: fallbackSrc(set), w: set.w, h: set.h };
-}
 
 /** Words only the pages draw, on the server. */
 const PAGE_ONLY = /^(page\.|my\.meta|my\.title$|doctor\.years$)/;
@@ -36,6 +30,7 @@ function words(site: SiteState): Record<string, string> {
   out.myBooking = site.t('footer.myBooking');
   out.privacy = site.t('footer.privacy');
   out.dangerHead = site.t('emergency.dangerHead');
+  out.followUp = site.switches.fees ? site.t('fees.followUpSentence') : '';
   return out;
 }
 
@@ -44,6 +39,7 @@ export function bookingData(site: SiteState): BookingData {
   const c = site.practice.clinic;
   const path = (key: string): string => site.routes.path(key, site.lang);
   const seen = new Set<string>();
+  const nameplate = pictureSet('clinic', 'nameplate');
   return {
     lang: site.lang,
     language: site.lang === 'hinglish' ? 'hi-Latn' : site.lang,
@@ -66,7 +62,7 @@ export function bookingData(site: SiteState): BookingData {
         specialty: site.t(`doctor.specialty.${role}`),
         icon: role === 'physician' ? ('stethoscope' as const) : ('uterus' as const),
         years: site.t('booking:doctor.years', { years: String(india(site.now).wall.getUTCFullYear() - site.practice.doctors.find((d) => d.role === role)!.inPracticeSince) }),
-        art: art(role),
+        scene: sceneOf(role),
         video: !!s[`videoFor.${role}`],
         bookable: bookControl(site, role)?.kind === 'book',
         call: alt,
@@ -86,9 +82,11 @@ export function bookingData(site: SiteState): BookingData {
     checkups: bookingNotes(site),
     clinic: {
       name: c.name[site.lang],
+      city: c.address.city[site.lang],
       address: `${c.address.line1[site.lang]}, ${c.address.city[site.lang]}\u00A0${c.address.postcode}`,
       directions: directionsHref(site),
     },
+    nameplate: { avif: srcset(nameplate, 'avif'), src: fallbackSrc(nameplate), w: nameplate.w, h: nameplate.h },
     phone: s.call ? { href: telHref(site), label: site.t('actions.callNumber', { phone: c.phone.display }) } : null,
     whatsapp: s.whatsapp ? { href: whatsappHref(site), label: site.t('actions.whatsapp') } : null,
     emergency: { number: site.practice.emergency.general, href: `tel:${site.practice.emergency.general}`, label: site.t('actions.callEmergency'), ask: site.t('emergency.short') },

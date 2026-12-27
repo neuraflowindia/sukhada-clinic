@@ -3,11 +3,11 @@ import { describe, expect, test } from 'vitest';
 import emergencyWords from '../../../src/content/pages/emergency/en.yaml?raw';
 import { castStyle } from '../../../src/components/checkups/cast.ts';
 import { asSaidBy } from '../../../src/components/doctor/doctor-words.ts';
-import { BANDS, bits, hospitalHref, nightNumber, SIGNS } from '../../../src/components/emergency/signs.ts';
+import { BANDS, bits, hospitalHref, nightNumber, SHEET_ACTS, SIGNS } from '../../../src/components/emergency/signs.ts';
 import { MODEL, ROOMS } from '../../../src/components/practice/clinic-rooms.ts';
 import { photograph } from '../../../src/components/practice/photos.ts';
 import { weekLine } from '../../../src/components/practice/week-line.ts';
-import { pictureSet } from '../../../src/components/art/plates.ts';
+import { pictureSet, srcset } from '../../../src/components/art/plates.ts';
 import { siteAt } from './site-words.ts';
 
 const plain = (s: string): string => s.replace(/\u2060/g, '').replace(/\s+/g, ' ');
@@ -78,7 +78,7 @@ describe('the clinic’s rooms', () => {
 });
 
 test('every thing on the tray has its own shadow, cut from the sheet at a place inside it', async () => {
-  const site = await siteAt('/check-ups'), names = [...new Set(site.checkups!.checkups.flatMap((c) => Object.keys(c.tray)))];
+  const site = await siteAt('/check-ups'), names = [...new Set(site.checkups!.checkups.flatMap((c) => c.rows.map((r) => r.thing)))];
   const at = names.map((n) => {
     const style = castStyle(n, pictureSet('checkup', n)), place = /background-position:(-?[\d.]+)% (-?[\d.]+)%/.exec(style)!.slice(1).map(Number);
     expect(place.every((p) => p >= 0 && p <= 100), `${n}: ${place.join(' ')}`).toBe(true);
@@ -95,31 +95,53 @@ describe('the emergency signs', () => {
     expect(BANDS.map((b) => b.ground)).toEqual(['blush', 'sky', 'sage']);
     for (const path of LANGS) {
       const site = await siteAt(path);
+      for (const b of BANDS) expect(plain(site.t(`emergency:groups.${b.ground}`)), `${path} ${b.ground}`).toBeTruthy();
       for (const s of SIGNS) {
-        const keys = [...(s.call === 'own' ? ['call'] : []), 'name', ...(s.see === false ? [] : ['sign']), ...(s.picture ? ['picture'] : []), ...(s.cases ?? []).flatMap((c) => [c.key, `${c.key}Case`, `${c.key}Picture`]), ...[...(s.steps ?? []), ...(s.dos ?? []), ...(s.also ?? []), ...(s.notes ?? [])].map((l) => l.key), ...(s.nots ?? [])];
+        const keys = [...(s.call === 'own' ? ['call'] : []), ...(s.none ? ['none'] : []), 'name', ...(s.see === false ? [] : ['sign']), ...(s.picture ? ['picture'] : []), ...(s.check ? [s.check] : []), ...(s.cases ?? []).flatMap((c) => [...(c.steps ? [...c.steps, ...(c.notes ?? [])].map((l) => l.key) : [c.key]), `${c.key}Case`, `${c.key}Picture`]), ...[...(s.steps ?? []), ...(s.dos ?? []), ...(s.also ?? []), ...(s.notes ?? [])].map((l) => l.key), ...(s.nots ?? [])];
         for (const k of keys) expect(plain(site.t(`emergency:signs.${s.key}.${k}`)), `${path} ${s.key}.${k}`).toBeTruthy();
       }
+      for (const k of SHEET_ACTS) expect(plain(site.t(`emergency:sheet.${k}`)), `${path} sheet.${k}`).toBeTruthy();
     }
   });
 
-  test('every sign that needs an ambulance now names the number, as a link', async () => {
+  test('every sign is found by a figure in the list, and its card shows what to do; a card sends nobody to a card that is not there', () => {
+    const stamps = [...SIGNS.map((s) => s.small), ...SHEET_ACTS];
+    for (const k of stamps) expect(srcset(pictureSet('aid-small', k), 'avif'), k).toContain('192w');
+    expect(new Set(SIGNS.map((s) => s.small)).size).toBe(SIGNS.length);
+    for (const s of SIGNS) expect(s.picture ?? s.cases?.length, s.key).toBeTruthy();
+    for (const s of SIGNS.filter((x) => x.none)) expect(SIGNS.map((x) => x.id)).toContain(s.none);
+    expect(SIGNS[0]!.cases?.[0]?.picture, 'the first card opens with the chest pushes: "Stops breathing?" leads there').toBe('push');
+  });
+
+  /* depths and hands: the American Heart Association 2025 and the NHS (0006-qa/2026-12-27-second-round/notes/emergency.md) */
+  test('chest pushes: how to tell comes first, then numbered steps; an adult, a child and a baby each have their own depth', async () => {
+    const first = SIGNS[0]!, pushes = first.cases![0]!;
+    expect(pushes.steps!.map((l) => l.key)).toEqual(['floor', 'hands', 'push', 'keep']);
+    for (const path of LANGS) {
+      const site = await siteAt(path), say = (k: string): string => plain(site.t(`emergency:signs.notWaking.${k}`)).replace(/\u00A0/g, ' ');
+      expect(say(first.check!), path).toMatch(/\b10 /);
+      expect(say('push'), path).toMatch(/5 (to|se|से) 6 /);
+      expect(say('child'), path).toMatch(/ 5 (cm|सेमी)/);
+      expect(say('baby'), path).toMatch(/ 4 (cm|सेमी)/);
+    }
+  });
+
+  test('the line beside the two call buttons names no number a second time, and every sign but a bite has the buttons', async () => {
+    expect(SIGNS.filter((s) => !s.call).map((s) => s.key)).toEqual(['bite']);
     for (const path of LANGS) {
       const site = await siteAt(path);
-      for (const s of SIGNS.filter((x) => x.call)) {
-        const said = bits(site, s.call === 'own' ? `signs.${s.key}.call` : s.call!), numbers = said.flatMap((b) => ('number' in b ? [b] : []));
-        const any = said.map((b) => ('text' in b ? b.text : b.number)).join('');
-        if (/112|108|102|1800/.test(any)) expect(numbers.length, `${path} ${s.key}: "${any}"`).toBeGreaterThan(0);
-        if (s.call === 'act.now' || s.call === 'act.speaker') expect(numbers.map((n) => n.tel), s.key).toContain('112');
-      }
+      for (const s of SIGNS.filter((x) => x.call)) expect(bits(site, s.call === 'own' ? `signs.${s.key}.call` : s.call!).filter((b) => 'number' in b), `${path} ${s.key}`).toEqual([]);
     }
   });
 
   test('a sentence keeps its words around its numbers; "112 or 108" never parts at a line’s end', async () => {
-    const said = bits(await siteAt('/'), 'act.now');
+    const site = await siteAt('/'), said = bits(site, 'other.go');
     expect(said.find((b) => 'number' in b)).toMatchObject({ number: '112', tel: '112', label: expect.stringContaining('112') });
-    const between = SIGNS.flatMap((s) => (s.call === 'own' ? [`signs.${s.key}.call`] : [])).concat('act.now', 'act.speaker', 'act.go');
-    const site = await siteAt('/');
-    for (const key of between) { const b = bits(site, key); b.forEach((x, i) => { if ('text' in x && i > 0 && i < b.length - 1 && x.text.length < 6) expect(x.text).not.toContain(' '); }); }
+    for (const key of ['other.go', 'other.closed', 'despair.now', 'signs.choking.limp', 'signs.sugarLow.again']) {
+      const b = bits(site, key);
+      expect(b.filter((x) => 'number' in x).map((x) => ('number' in x ? x.tel : '')), key).toEqual(['112', '108']);
+      b.forEach((x, i) => { if ('text' in x && i > 0 && i < b.length - 1 && x.text.length < 6) expect(x.text).not.toContain(' '); });
+    }
     expect(bits(site, 'signs.poison.line').find((b) => 'number' in b)).toMatchObject({ number: '1800 116 117', tel: '1800116117' });
   });
 

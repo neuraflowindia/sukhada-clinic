@@ -9,7 +9,8 @@ meta:
 doctors:
   for:
     physician: "Diabetes, BP, thyroid, bukhaar, khaansi, pet ki takleef aur thakaan"
-    gynaecologist: "Pregnancy, periods, PCOS, maa banne ki koshish, infection aur menopause"
+    gynaecologist: "Pregnancy, periods, PCOS, bachche ki koshish, safed paani aur menopause"
+  whom: { physician: "12 saal se upar", physicianAdults: "badon ke liye", gynaecologist: "shaadi hui ho ya nahi" }
   years: "*{years} saal* ki practice"
   degree: "*{degree}*, {college}"
   degrees: { physician: "MD Medicine", gynaecologist: "MS (Obs & Gynae)" }
@@ -18,7 +19,7 @@ doctors:
   hours: "{days}, {times}"
   to: "se"
   picture:
-    physician: "Khidki ke paas {physician} ki table: sugar naapne ki machine, likhne ka pad, pen aur stethoscope."
+    physician: "Khidki ke paas {physician} ki table: sugar naapne ki machine, BP naapne ki machine aur stethoscope."
     gynaecologist: "Khidki ke paas {gynaecologist} ki table: safed phool, periods ka calendar, bachchedani ka model aur pregnancy ki date wheel."
   photo: "{doctor} apne kamre mein, table par."
 
@@ -27,32 +28,32 @@ which:
   olderParent:
     name: "Bade-buzurg"
     physician: "BP, sugar, baar-baar girna, yaaddaasht, aur unki har dawai."
-    gynaecologist: "agar maa ka peshaab nikal jaata ho."
+    gynaecologist: "Agar maa ko peshaab rokne mein dikkat ho."
   pregnancySugarBp:
     name: "Pregnancy mein sugar ya BP"
-    gynaecologist: "poori pregnancy mein. BP 140/90 ya zyada: usi din doctor ko dikhayein. 160/110 ya zyada: turant hospital jaayein. Upar ya neeche ka ek number bhi itna ho, tab bhi."
-    physician: "delivery ke baad bhi badha rahe toh."
+    gynaecologist: "Poori pregnancy mein. Upar ka BP 140 ya neeche ka 90 tak pahunche: usi din dikhayein."
+    physician: "Agar delivery ke baad bhi badha rahe."
   thyroid:
     name: "Thyroid"
-    physician: "test, dawai aur baad ke check-up."
-    gynaecologist: "pregnancy mein aur usse pehle."
+    physician: "Test, sahi dose aur check-up."
+    gynaecologist: "Pregnancy mein aur usse pehle."
   pcos:
     name: "PCOS"
-    gynaecologist: "periods late aana, pimples, zyada baal, ya maa banne ki koshish."
-    physician: "wazan, sugar ya BP ke liye."
+    gynaecologist: "Periods late aana, pimples, zyada baal, ya bachche ki koshish."
+    physician: "Wazan, sugar ya BP ke liye."
   tiredness:
     name: "Thakaan"
-    physician: "khoon ki kami, thyroid, sugar aur neend, sab dekhte hain."
-    gynaecologist: "bahut bleeding ya pregnancy mein."
+    physician: "Khoon ki kami, thyroid, sugar aur neend, sab dekhte hain."
+    gynaecologist: "Periods mein zyada bleeding ho, ya pregnancy mein."
   menopause:
     name: "Menopause"
-    gynaecologist: "achaanak garmi lagna, neend na aana, sookhapan. Menopause ke baad bleeding ho: isi hafte aayein."
+    gynaecologist: "Achaanak garmi lagna, neend na aana, sookhapan. Menopause ke baad bleeding ho: isi hafte aayein."
   urine:
     name: "Peshaab mein jalan"
-    physician: "mard ho ya mahila. Saath mein bukhaar, kapkapi ya kamar dard ho, ya pregnant hon: usi din doctor ko dikhayein."
-    gynaecologist: "pregnancy mein, ya khujli bhi ho."
-  danger: "Seene mein dard, saans lene mein takleef, chehra ek taraf latak jaaye, baanh kamzor pade, boli ladkhadaye, bahut zyada bleeding ya behoshi: turant hospital jaayein, ya {emergency} ya {ambulance} par call karein."
-  pregnant: "Pregnancy mein bleeding ho, ya baby kam hil raha ho? Delivery ke baad BP zyada ho, saath mein sar dard, dhundhla dikhna ya saans phoolna? Turant hospital jaayein."
+    physician: "Mard ho ya mahila. Saath mein bukhaar, kapkapi ya kamar dard ho: usi din dikhayein."
+    gynaecologist: "Pregnancy ho toh usi din, ya saath mein khujli ho."
+  danger: "Seene mein dard, saans lene mein takleef, chehra ek taraf latak jaaye, baanh kamzor pade, boli ladkhadaye, bahut zyada bleeding ya behoshi."
+  pregnant: "Pregnancy mein: bleeding ho, ya baby kam hile. Pregnancy mein ya delivery ke baad: tez sar dard ya pet dard, dhundhla dikhna, saans phoolna, daura, ya upar ka BP 160 ya neeche ka 110 tak pahunche."
   closed: "Aaj hi doctor ko dikhana hai aur clinic band hai? Hospital jaayein."
   unsure: "Ab bhi samajh nahi aa raha? {phone} par call karein, hum bata denge kis doctor ko dikhana hai."
   unsureWhatsapp: "Ab bhi samajh nahi aa raha? WhatsApp par poochhiye, hum bata denge kis doctor ko dikhana hai."

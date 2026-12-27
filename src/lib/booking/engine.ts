@@ -10,7 +10,7 @@
      phoneCode()     the six-digit code before a booking, only while the booking system asks for one
      codeLookup(), linkLookup(), takeLinkToken()   "My booking"
    Privacy: phones are shared in families, so nothing outlives this tab. The key of a try whose outcome is not known yet
-   and the key of the visit just booked stay in sessionStorage; the second is forgotten after 30 minutes or with "Done".
+   and the key of the visit just booked stay in sessionStorage; the second is forgotten after 30 minutes.
    Nothing the visitor typed is ever stored. */
 import * as core from '../../../appointment-system/browser/booking/format-3.mjs';
 import * as phone from '../../../appointment-system/browser/booking/format-3-phone-code.mjs';

@@ -4,10 +4,11 @@
 
    Opening (timeline O): the organ lights and the others step back (0 ms) → the leader draws from the organ (40 ms, 240 ms) →
    the card arrives 14 px from the figure's side, growing from the leader's height (80 ms, 320 ms); what it covers steps
-   back meanwhile (160 ms). Closing: everything reversed, 180 ms (sheet 240). CSS transitions carry both, so a change of
+   back meanwhile (160 ms), and where the card needs the room the figure steps aside with its labels (420 ms). Closing: everything reversed, 180 ms (sheet 240). CSS transitions carry both, so a change of
    mind half-way turns round from where it is. A swap: the old words fade where they stood (140 ms) while the paper,
    the button and the leader glide to the new place (280 ms); a second swap starts from what is on the screen. The two
    names under the button step through the same doctor's list, since the card stands on it.
+   The card has one generous size (WIDE); only where even the stepped-aside figure leaves less room is it narrower.
    Placed once, on opening, from the measured boxes of the figure, the header and the band's heading; nothing is
    measured while scrolling. */
 import type { BodyFigureHandle } from '../art/body-figure';
@@ -15,8 +16,12 @@ import { env, onEnvChange, $$ } from '../../scripts/env';
 
 const LAPTOP = window.matchMedia('(min-width: 1100px)');
 const EDGE = 16;           // the least space to the window's edges, px
+const ASIDE = 520;         // the width it asks of a figure that has to step aside for it, px
+const GUTTER = 48;         // the page's own margin on a laptop, which the card keeps where it can, px
 const LOW = 32;            // the space it likes to keep under itself, px
 const CLEAR_ARM = 16;      // from the card to the figure's arm, px
+const WIDE = 600;          // the card's width where the figure leaves the room, px
+const SPLIT = 440;         // from this width the doctor and the button share one line, and the organ stands larger
 const SCROLL_CLOSE = 80;   // px of scrolling that close a card
 const OUT_CARD = 180, OUT_SHEET = 240, SWAP = 280;
 const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
@@ -27,6 +32,10 @@ export interface CalloutHost {
   root: HTMLElement;
   /** every figure copy with its handle; `band` marks the one the labels point at. None: no body on this page */
   figures?: { el: HTMLElement; handle: BodyFigureHandle; band: boolean }[];
+  /** what steps aside together (the figure and its labels) where a card needs the room; none: everything stays */
+  aside?: HTMLElement[];
+  /** the band's heading: it moves over beside the card rather than vanish under it, where the window has the room */
+  title?: HTMLElement;
   /** true while the figure stays put under a small scroll (the sticky stage), so the card need not follow the page */
   pinnedStage?: () => boolean;
 }
@@ -47,10 +56,11 @@ export function setupCallout(host: CalloutHost): Callout | null {
   if (!oc || !card || typeof card.show !== 'function') return null;
   const paper = card.querySelector<HTMLElement>('[data-oc-paper]')!;
   const body = card.querySelector<HTMLElement>('[data-oc-body]')!;
+  const whos = $$('[data-oc-who]', card);
   const foot = card.querySelector<HTMLElement>('[data-oc-foot]');
   const shut = card.querySelector<HTMLElement>('[data-oc-close]')!;
   const lead = oc.querySelector<HTMLElement>('[data-oc-lead]')!;
-  const line = lead.querySelector<HTMLElement>('.oc-line')!;
+  const curve = lead.querySelector<SVGGElement>('.oc-curve');
   const bead = lead.querySelector<HTMLElement>('.oc-bead')!;
   const arm = Number(oc.dataset.arm) || 0.1;
   const figures = host.figures ?? [];
@@ -113,18 +123,28 @@ export function setupCallout(host: CalloutHost): Callout | null {
   };
   /* on the page now (the stage keeps the hero's words and the band's labels in one place, one of them unseen) */
   const seen = (el: HTMLElement): boolean => el.classList.contains('is-back') || typeof el.checkVisibility !== 'function' || el.checkVisibility({ opacityProperty: true });
-  const stepBack = (r: DOMRect | null): void => {
+  /* `go`, `moved`: the way that what steps aside, and the heading, still have to go */
+  const stepBack = (r: DOMRect | null, go = 0, moved = 0): void => {
     yields.forEach((el) => {
-      const under = !!r && seen(el) && boxes(el).some((b) => b.left < r.right + 6 && b.right > r.left - 6 && b.top < r.bottom + 6 && b.bottom > r.top - 6);
+      const dx = host.title?.contains(el) ? moved : host.aside?.some((a) => a.contains(el)) ? go : 0;
+      const under = !!r && seen(el) && boxes(el).some((b) => b.left + dx < r.right + 6 && b.right + dx > r.left - 6 && b.top < r.bottom + 6 && b.bottom > r.top - 6);
       el.classList.toggle('is-back', under);
       el.inert = under;
     });
   };
 
+  /* ---------- the figure and its labels step aside for a card that needs the room ---------- */
+  const aside = host.aside ?? [];
+  let gave = 0;
+  /* how far they stand aside at this moment (they may still be on their way) */
+  const standing = (el = aside[0]): number => (el ? parseFloat(getComputedStyle(el).translate) || 0 : 0);
+  const over = (el: HTMLElement | undefined, px: number): void => { if (el) el.style.translate = px ? `${px}px 0` : ''; };
+  const give = (px: number): void => { gave = px; aside.forEach((el) => over(el, px)); };
+
   /* the sheet takes the lower part of a phone: the page moves until the organ it speaks of shows above it */
   const reveal = (p: Panel): void => {
     const fr = figure?.el.getBoundingClientRect();
-    if (!fr || !p.at) return;
+    if (!fr?.height || !p.at) return;                      // no organ, or no figure on the screen
     const y = fr.top + p.at.y * fr.height;
     const top = 76, bottom = window.innerHeight - card.offsetHeight - 16;    // under the header; the sheet's top edge
     if (bottom - top < 90 || (y > top + 30 && y < bottom - 30)) return;
@@ -132,47 +152,83 @@ export function setupCallout(host: CalloutHost): Callout | null {
   };
 
   /* ---------- place ---------- */
+  /* nothing to scroll: the organ may rise over the card's edge; a card that is a little too long first draws its lines
+     closer (`data-tight`). Returns how far the organ stands out, px */
+  const rise = (): number => {
+    const fits = (): boolean => body.scrollHeight - body.clientHeight <= 2;
+    card.removeAttribute('data-tight');
+    card.setAttribute('data-rise', '');
+    if (!fits()) card.setAttribute('data-tight', '');
+    if (!fits()) { card.removeAttribute('data-rise'); return 0; }
+    if (!body.querySelector('.pc-tray')) return 0;
+    return Math.max(0, (parseFloat(getComputedStyle(card).getPropertyValue('--pc-rise')) || 0) - parseFloat(getComputedStyle(body).paddingTop));
+  };
   const place = (p: Panel): void => {
-    if (sheet()) { card.removeAttribute('style'); oc.dataset.lead = 'off'; more(); reveal(p); return; }
-    const fr = (figure ?? figures[0]!).el.getBoundingClientRect();
+    if (sheet()) { card.removeAttribute('style'); card.removeAttribute('data-wide'); oc.dataset.lead = 'off'; rise(); more(); reveal(p); return; }
+    const own = figure ?? figures[0]!;
+    const box = own.el.getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const head = document.querySelector('[data-sf-head]')?.getBoundingClientRect();
     const under = Math.max(72, head && head.top < 60 ? head.bottom : 72) + 12;
-    const right = fr.left + arm * fr.width - CLEAR_ARM;
-    let wide = Math.min(460, Math.max(400, 400 + (vw - 1210) * 0.1));
+    const moves = aside.some((el) => el.contains(own.el));
+    const at = moves ? standing() : 0;
+    const room = box.left - at + arm * box.width - CLEAR_ARM;                      // the card's right edge while nothing has moved
+    let wide = moves ? Math.min(WIDE, Math.max(ASIDE, room - GUTTER)) : WIDE;
+    /* the figure in the middle of the band gives the card the room it lacks, as far as its own labels keep theirs */
+    const lacks = wide - (room - GUTTER);
+    if (moves && lacks > 24) {
+      const last = Math.max(box.left + box.width * (1 - arm), ...aside.filter((el) => !el.contains(own.el)).flatMap(boxes).map((b) => b.right)) - at;
+      give(Math.round(Math.max(0, Math.min(lacks, vw - EDGE - last))));
+    } else give(0);
+    const right = room + gave;
+    const go = moves ? gave - at : 0;                       // the way the figure still has to go: the leader aims at where it comes to rest
     /* a slightly narrower card leaves the words beside it alone, where there is room for that */
-    const reach = yields.filter(seen).flatMap(boxes).filter((b) => b.left < right && b.bottom > under && b.top < vh).map((b) => b.right);
-    const beside = right - 14 - Math.max(0, ...reach);
-    if (beside >= 390) wide = Math.min(wide, beside);
-    const left = Math.max(EDGE, right - wide);
-    const w = Math.max(320, Math.min(wide, right - left));
+    if (!gave) {
+      const reach = yields.filter(seen).flatMap(boxes).filter((b) => b.left < right && b.bottom > under && b.top < vh).map((b) => b.right);
+      const free = right - 14 - Math.max(0, ...reach);
+      if (free >= ASIDE - 40) wide = Math.min(wide, free);
+    }
+    const w = Math.max(340, Math.min(wide, right - EDGE));
+    const left = Math.max(EDGE, right - w);
     const s = card.style;
+    card.toggleAttribute('data-wide', w >= SPLIT);
     s.width = `${w}px`;
     s.maxHeight = `${vh - under - EDGE}px`;
     s.left = `${left}px`;
+    let pop = rise();
+    if (pop) {
+      s.maxHeight = `${vh - under - EDGE - pop}px`;
+      pop = rise();
+    }
     const h = card.offsetHeight;
-    /* below the band's heading where it fits; else over it (the heading then steps back) */
-    const h2 = host.root.querySelector<HTMLElement>('.hb-h2')?.getBoundingClientRect();
-    let top0 = under;
-    if (figure?.band && h2 && h2.left < left + w + 8 && h2.right > left && h2.bottom > under && h2.bottom + 14 + h <= vh - EDGE) top0 = h2.bottom + 14;
-    const ox = p.at ? fr.left + p.at.x * fr.width : 0;
+    /* the band's heading moves over beside the card; without the room for that the card stands below it, or it steps back */
+    const words = host.title?.firstElementChild?.getBoundingClientRect();
+    let top0 = under + pop, shift = 0, moved = 0;
+    if (figure?.band && host.title && words && words.bottom > under) {
+      const from = standing(host.title), l = words.left - from, r = words.right - from;
+      if (l < left + w + 8 && r > left) {
+        if (r + left + w + 28 - l <= vw - 28) { shift = Math.round(left + w + 28 - l); moved = shift - from; }
+        else if (words.bottom + 14 + pop + h <= vh - EDGE) top0 = Math.max(top0, words.bottom + 14 + pop);
+      }
+    }
+    over(host.title, shift);
+    const ox = p.at ? box.left + go + p.at.x * box.width : 0;
     const by = opener?.getBoundingClientRect();
-    const oy = p.at ? fr.top + p.at.y * fr.height : by ? by.top + by.height / 2 : vh / 2;
+    const oy = p.at ? box.top + p.at.y * box.height : by ? by.top + by.height / 2 : vh / 2;
     const top = Math.max(top0, Math.min(oy - h * 0.42, vh - LOW - h));
     s.top = `${top}px`;
-    const ey = Math.max(top + 40, Math.min(oy, top + h - 40));
+    /* the leader leaves the organ level and arrives at the card level, a little higher or lower: one calm curve */
+    const aim = Math.max(-72, Math.min(72, top + Math.min(h * 0.3, 150) - oy));
+    const ey = Math.max(top + 44, Math.min(oy + (Math.abs(aim) < 16 ? (aim < 0 ? -16 : 16) : aim), top + h - 44));
     s.setProperty('--oc-oy', `${ey - top}px`);
     const ex = left + w;
     const show = !!p.at && ox > ex + 12 && oy > under && oy < vh;
     if (show) {
-      const dx = ex - ox, dy = ey - oy;
       lead.style.left = `${ox}px`; lead.style.top = `${oy}px`;
-      lead.style.setProperty('--len', `${Math.hypot(dx, dy)}px`);
-      lead.style.setProperty('--ang', `${(Math.atan2(dy, dx) * 180) / Math.PI}deg`);
-      lead.style.setProperty('--bx', `${dx}px`); lead.style.setProperty('--by', `${dy}px`);
+      lead.style.setProperty('--bx', String(ex - ox)); lead.style.setProperty('--by', String(ey - oy));
     }
     oc.dataset.lead = show ? 'on' : 'off';
-    stepBack(new DOMRect(left, top, w, h));
+    stepBack(new DOMRect(left, top - pop, w, h + pop), go, moved);
     more();
   };
   /* a card that has to scroll fades its last line, so it reads as going on */
@@ -188,6 +244,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
     body.scrollTop = 0;
     card.dataset.role = p.role;
     $$('[data-oc-book]', card).forEach((b) => { b.hidden = b.dataset.ocBook !== p.role; });
+    whos.forEach((w) => { w.hidden = w.dataset.ocWho !== p.role; });
     steps.forEach((b) => {
       const to = beside(id, Number(b.dataset.ocStep));
       b.hidden = !to;
@@ -238,9 +295,8 @@ export function setupCallout(host: CalloutHost): Callout | null {
       const at = lead.getBoundingClientRect();
       const bx = beadWas.left + beadWas.width / 2 - pinWas.left, by = beadWas.top + beadWas.height / 2 - pinWas.top;
       const nx = parseFloat(lead.style.getPropertyValue('--bx')), ny = parseFloat(lead.style.getPropertyValue('--by'));
-      const deg = (x: number, y: number): number => ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
       play(lead, [{ transform: `translate(${pinWas.left - at.left}px, ${pinWas.top - at.top}px)` }, { transform: 'none' }], glide);
-      play(line, [{ transform: `rotate(${deg(bx, by)}deg) scaleX(${Math.hypot(bx, by) / Math.hypot(nx, ny)})` }, { transform: `rotate(${deg(nx, ny)}deg) scaleX(1)` }], glide);
+      if (curve) play(curve, [{ transform: `scale(${bx}, ${by})` }, { transform: `scale(${nx}, ${ny})` }], glide);
       play(bead, [{ transform: `translate(${bx - nx}px, ${by - ny}px)` }, { transform: 'none' }], glide);
     }
   };
@@ -298,6 +354,8 @@ export function setupCallout(host: CalloutHost): Callout | null {
   const settle = (): void => {
     calm();
     delete card.dataset.lit;
+    give(0);
+    over(host.title, 0);
     stepBack(null);
     figure?.handle.pin(null);
     mark(null);

@@ -5,7 +5,9 @@
    load, simply follows the link.
    A Book control is any link marked data-book, or any link to this language's /book address (so sections need no extra
    attribute). The doctor comes from data-book="physician|gynaecologist" or the link's ?doctor= value; data-book-for="other"
-   opens the booking for someone else; the link's ?checkup= value names a check-up, whose name and price then stand in the note. */
+   opens the booking for someone else; the link's ?checkup= value names a check-up, whose name and price then stand in the
+   note; ?visit=video opens it on a video visit, ?day=2026-12-30 (data-book-day in the
+   week's calendar) on that day. */
 
 import panelCss from './panel.css?url';
 import type { Panels } from './island';
@@ -66,7 +68,7 @@ document.addEventListener('click', (e) => {
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   load(doctorOf(a)).then(
-    (p) => p.open(doctorOf(a), a, a.dataset.bookFor === 'other', asked(a, 'checkup')),
+    (p) => p.open(doctorOf(a), a, a.dataset.bookFor === 'other', asked(a, 'checkup'), { video: (asked(a, 'visit') ?? a.dataset.bookVisit) === 'video', day: asked(a, 'day') ?? a.dataset.bookDay ?? null }),
     () => { panels = null; location.href = a.href; },
   );
 });

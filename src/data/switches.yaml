@@ -28,7 +28,8 @@ groups:
     switches:
       - { key: msg.whatsapp, label: "Messages by WhatsApp", default: false, off: "WhatsApp is never used for booking messages (phone codes are still sent)." }
       - { key: msg.sms, label: "Messages by SMS", default: false, off: "SMS is never used for booking messages (phone codes are still sent)." }
-      - { key: msg.email, label: "Messages by email", default: true, off: "The pages promise no email (reminders, reports, the code for My booking). This changes only the website’s words: the emails themselves are switched in the control room. Turn both together." }
+      - { key: msg.email, label: "Messages by email", default: true, off: "The pages promise no email (reminders, the code for My booking; reports are then collected at the clinic). This changes only the website’s words: the emails themselves are switched in the control room. Turn both together." }
+      - { key: reports.sent, label: "Laboratory reports sent to patients", default: true, off: "Reports are collected at the clinic. The booking emails stay as they are. No program sends reports: on only while somebody at the clinic does." }
       - { key: msg.reminder, label: "Reminder the day before", default: true, off: "“We will remind you the day before” lines go." }
   - label: "Doctors"
     switches:

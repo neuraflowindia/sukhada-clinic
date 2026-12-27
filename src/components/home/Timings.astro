@@ -1,7 +1,8 @@
 ---
 /* Home section 4 — "Timings" (chunk 05 plan §7, row 4; §7.4; D-047): when the doctors are here, as a week board.
-   Sky ground; the H2, then the board (parts/WeekCalendar.astro), nothing else (D-046: no line
-   under the heading). The board's entrance is timeline K; the heading reveals like every section title.
+   Sky ground; the H2, then the board (parts/WeekCalendar.astro), nothing else (D-046: no line under the heading). While
+   visits can be booked here, "Choose a time to book" says what the blocks are for: in the board's empty upper right corner on
+   laptops, at the end of the heading's own row on narrower screens. The board's entrance is timeline K; the heading reveals like every section title.
    Switches: with no doctor shown the section draws nothing; everything else is the board's (show.<role>, booking,
    openNow). The header's "Timings" link lands here (#timings). Visit us uses the same section and may put one line under the
    board (the slot); Home puts nothing there.
@@ -12,7 +13,7 @@
    lighter than the ground and by night it keeps clear of the heading, so no word loses contrast. It rests off-screen
    and on a hidden tab (scripts/living-light.ts), and stands still on the lite tier and under reduced motion. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { shownRoles } from '../../lib/switches.ts';
+import { bookControl, shownRoles } from '../../lib/switches.ts';
 import WeekCalendar from '../parts/WeekCalendar.astro';
 import { daylight } from './daylight.ts';
 
@@ -21,6 +22,7 @@ interface Props {
 }
 const { site } = Astro.props;
 const shown = shownRoles(site).length > 0;
+const books = shownRoles(site).some((r) => bookControl(site, r)?.kind === 'book');
 const title = site.rich('home:timings.title');
 ---
 {shown && (
@@ -33,6 +35,7 @@ const title = site.rich('home:timings.title');
       <h2 class="t-h1 tm-title" id="tm-title" data-reveal="head">
         {title.map((seg) => (seg.key ? <span class="w-life">{seg.text}</span> : seg.text))}
       </h2>
+      {books && <p class="tm-choose">{site.t('home:timings.choose')}</p>}
       <WeekCalendar site={site} />
       <slot />
     </div>
@@ -68,8 +71,27 @@ const title = site.rich('home:timings.title');
   html[data-motion="reduce"] .tm-ray, html[data-tier="lite"] .tm-ray { animation: none; }
 
   .tm-wrap { width: min(var(--content), 100% - 96px); margin-inline: auto; }
-  .tm-title { margin-bottom: 48px; }
+  .tm-title { margin-bottom: 28px; }
+  /* the heading and the whole week on one laptop screen */
+  @media (min-width: 1100px) { .tm { padding-top: 72px; scroll-margin-top: 20px; } }
   .tm-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
+  /* what the blocks are for: in the board's upper right corner, level with the doctors' names at its left */
+  .tm-choose { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.35; color: var(--ink); }
+  .tm-choose:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva); }
+  @media (min-width: 1100px) {
+    .tm-wrap:has(.tm-choose) { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .tm-wrap > .wk { grid-area: 2 / 1; min-width: 0; }
+    .tm-choose { grid-area: 2 / 1; position: relative; z-index: 1; justify-self: end; align-self: start; --mid: 35px; padding: 0 34px 0 0; padding-top: calc(var(--mid) - 0.5lh); pointer-events: none; }
+  }
+  @media (min-width: 1100px) and (max-width: 1279px) { .tm-choose { --mid: 33px; padding-right: 28px; } }
+  @media (min-width: 1100px) and (max-height: 979px) and (hover: hover) { .tm-choose { --mid: 29px; } }
+  /* narrower: at the end of the heading's row (never under it) */
+  @media (max-width: 1099px) {
+    .tm-wrap:has(.tm-choose) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: baseline; }
+    .tm-wrap > .tm-title { min-width: 0; }
+    .tm-choose { justify-self: end; text-align: right; font-size: var(--fs-small); color: var(--ink-soft); text-wrap: balance; }
+    .tm-wrap > :not(.tm-title, .tm-choose) { grid-column: 1 / -1; min-width: 0; }
+  }
   @media (max-width: 1023px) { .tm-wrap { width: calc(100% - 40px); } }
   @media (max-width: 720px) { .tm-title { margin-bottom: 24px; } }
 </style>

@@ -1,14 +1,16 @@
 ---
 /* T9 Booking on a page of its own: /book, and /book/confirmed, where it ends (chunk 09 plan §4.8). The steps are the panel's
-   own (components/parts/booking/book-page.tsx); at the left stand a person to talk to and what to bring. Without
-   scripts the page says how to book by phone. The phone's bottom bar is not here: its Book button would lead to this
+   own (components/parts/booking/book-page.tsx). The two doctors stand first, over the whole width; the address that names a doctor
+   (?doctor=) opens on their times, with the clinic's own slip at the left on laptops. The server draws that first screen itself, so
+   nothing moves when the free times arrive. Without scripts the page says how to book by phone. The phone's bottom bar is not here: its Book button would lead to this
    page. Booking off, the address is a "not found" (lib/routes.ts). */
 import SiteFrame from '../components/parts/SiteFrame.astro';
 import ClockData from './ClockData.astro';
-import Plate from '../components/art/Plate.astro';
 import Button from '../components/ui/Button.astro';
-import Icon from '../components/ui/Icon.astro';
 import LivingGround from '../components/parts/LivingGround.astro';
+import { DeskScene, DoctorFrame } from '../components/parts/booking/DoctorFrame.tsx';
+import { PaperSlip } from '../components/parts/booking/Slip.tsx';
+import BringRow from '../components/parts/booking/BringRow.astro';
 import { bookingData, inlineJson } from '../components/parts/booking/data.ts';
 import { telHref, whatsappHref } from '../lib/switches.ts';
 import { seoHead } from '../lib/seo.ts';
@@ -26,18 +28,18 @@ const s = site.switches;
 const confirmed = site.route.kind === 'page' && site.route.page === 'bookConfirmed';
 const title = site.t('booking:page.metaTitle');
 const description = site.t('booking:page.metaDescription');
-const bring = [
-  { icon: 'report', text: site.t('booking:page.bringReports') },
-  { icon: 'pill', text: site.t('booking:page.bringMedicines') },
-  { icon: 'drop', text: site.t('booking:page.bringDiary') },
-] as const;
+const data = bookingData(site);
+/* the doctor the address names; a clinic with one doctor has nothing to choose */
+const asked = Astro.url.searchParams.get('doctor');
+const named = data.doctors.find((d) => d.bookable && (d.role === asked || data.doctors.length === 1));
 ---
 <SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} booking={false} bar={false}>
   {confirmed && <meta slot="head" name="robots" content="noindex" />}
   <section class="va-section va-band band--sky bp" aria-labelledby="bp-title">
     <LivingGround site={site} />
     <div class="bp-in">
-      <h1 class="t-h1 bp-title" id="bp-title" >{confirmed ? site.t('booking:page.confirmedTitle') : site.rich('booking:page.title').map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}</h1>
+      <h1 class="t-h1 bp-title" id="bp-title" data-book-title>{confirmed ? site.t('booking:page.confirmedTitle') : site.rich('booking:page.title').map((t) => (t.key ? <span class="w-life">{t.text}</span> : t.text))}</h1>
+      <div class="bp-main">
       <div class="bp-card" data-book-steps>
         {confirmed ? (
           <div class="bk-state">
@@ -46,38 +48,36 @@ const bring = [
           </div>
         ) : (
           <>
-            <div class="bp-wait" aria-hidden="true"><i class="bk-bar bk-bar--h" /><i class="bk-bar bk-bar--t bp-wait-1" /><i class="bk-bar bk-bar--t bp-wait-2" /><i class="bk-bar bk-bar--t bp-wait-3" /></div>
+            {named ? (
+              <div class="bp-wait" aria-hidden="true"><i class="bk-bar bk-bar--h" /><i class="bk-bar bk-bar--t bp-wait-1" /><i class="bk-bar bk-bar--t bp-wait-2" /></div>
+            ) : (
+              <>
+                <header class="bk-head bp-wait"><h2 class="bk-title">{site.t('booking:doctor.title')}</h2></header>
+                <div class="bk-steps is-doctor"><div class="bk-step">
+                  <div class={`bk-docs${data.doctors.length > 1 ? '' : ' is-one'}`}>{data.doctors.map((d) => <DoctorFrame data={data} d={d} off={!d.bookable} fee={d.bookable ? null : undefined}><i class="bk-bar bk-bar--btn" aria-hidden="true" /></DoctorFrame>)}</div>
+                </div></div>
+              </>
+            )}
             <noscript>
-              <style>.bp-wait, .bp-talk { display: none !important; } .bp-in .bp-side { visibility: visible !important; } .bp-card { padding-bottom: 28px !important; }</style>
-              <div class="bk-state">
-                <p class="bk-state-t">{site.t('booking:page.noScript')}</p>
+              <style>.bp-wait, .bp .bk-bar { display: none !important; } .bp-late { visibility: visible !important; margin: 16px 0 28px !important; }</style>
+              <p class="bk-state-t">{site.t('booking:page.noScript')}</p>
+            </noscript>
+            {(s.call || s.whatsapp) && (
+              <div class="bk-reach bp-late">
                 {s.call && <Button label={site.t('actions.callNumber', { phone: site.practice.clinic.phone.display })} icon="phone" href={telHref(site)} />}
                 {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" href={whatsappHref(site)} target="_blank" rel="noopener" />}
               </div>
-            </noscript>
+            )}
           </>
         )}
       </div>
-      <aside class="bp-side">
-        {(s.call || s.whatsapp) && (
-          <div class="bp-talk">
-            <h2 class="t-h3">{site.t('booking:page.talk')}</h2>
-            <div class="bp-talk-b">
-              {s.call && <Button kind="quiet" label={site.t('actions.callNumber', { phone: site.practice.clinic.phone.display })} icon="phone" href={telHref(site)} />}
-              {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" href={whatsappHref(site)} target="_blank" rel="noopener" />}
-            </div>
-          </div>
-        )}
-        <div class="bp-bring">
-          <h2 class="t-h3">{site.t('booking:page.bringTitle')}</h2>
-          <ul>{bring.map((b) => <li><Icon name={b.icon} size="sm" /><span>{b.text}</span></li>)}</ul>
-          <Plate site={site} plate="reports-and-medicines" sizes="(max-width: 720px) 220px, 300px" enter="none" decorative class="bp-plate" />
-        </div>
-      </aside>
+      <BringRow site={site} />
+      </div>
+      <div class="bp-slip" data-book-slip>{named && <div class="bp-desk"><DeskScene d={named} /><PaperSlip data={data} today="" doctor={named} /></div>}</div>
     </div>
   </section>
   <ClockData site={site} />
-  <script is:inline type="application/json" id="booking-data" set:html={inlineJson(bookingData(site))}></script>
+  <script is:inline type="application/json" id="booking-data" set:html={inlineJson(data)}></script>
 </SiteFrame>
 <script>
   import '../components/parts/booking/book-page.tsx';

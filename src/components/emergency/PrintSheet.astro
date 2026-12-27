@@ -1,6 +1,11 @@
 ---
-/* PrintSheet — side 1 of the page on paper, drawn only when it is printed: the three numbers large enough to read from across
-   a kitchen, and three lines to fill in by hand. The signs that follow are the page's own (SignChart), set for paper. */
+/* PrintSheet — the sheet for the fridge, as real paper under a magnet: the three numbers, four acts as small figures, and lines to
+   fill in by hand. What stands here is what prints: one A4 sheet and nothing else of the page (emergency.css, print). Its sizes are
+   parts of its own width, so it is the same sheet 360 px wide on a laptop and 190 mm wide on paper. By night it stays paper. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import Mark from '../ui/Mark.astro';
+import Stamp from './Stamp.astro';
+import { SHEET_ACTS } from './signs.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 interface Props {
@@ -10,11 +15,19 @@ const { site } = Astro.props;
 const { general, ambulance, pregnancyTransport } = site.practice.emergency;
 const t = (k: string) => site.t(`emergency:${k}`);
 const { clinic } = site.practice;
+const magnet = pictureSet('reception', 'lamp');
 ---
-<div class="em-paper" aria-hidden="true">
-  <p class="em-p em-p--any"><b>{general}</b><span>{t('head.any')}</span></p>
-  <p class="em-p"><b>{ambulance}</b><span>{t('head.ambulance')}</span></p>
-  <p class="em-p"><b>{pregnancyTransport}</b><span>{t('sheet.labour')}</span></p>
-  {['address', 'hospital', 'medicines'].map((k) => <p class="em-fill">{t(`sheet.${k}`)}</p>)}
-  <p class="em-from">{clinic.name[site.lang]}{site.switches.call && ` · ${clinic.phone.display}`}</p>
+<div class="em-paper">
+  <picture class="em-magnet" aria-hidden="true">
+    <source type="image/avif" srcset={srcset(magnet, 'avif')} sizes="48px" />
+    <img src={fallbackSrc(magnet)} srcset={srcset(magnet, 'webp')} sizes="48px" width={magnet.w} height={magnet.h} alt="" loading="lazy" decoding="async" />
+  </picture>
+  <div class="em-sheet">
+    <p class="em-p em-p--any"><b>{general}</b><span>{t('head.any')}</span></p>
+    <p class="em-p"><b>{ambulance}</b><span>{t('head.ambulance')}</span></p>
+    <p class="em-p"><b>{pregnancyTransport}</b><span>{t('sheet.labour')}</span></p>
+    <ul class="em-acts-p">{SHEET_ACTS.map((k) => <li><Stamp name={k} /><span>{t(`sheet.${k}`)}</span></li>)}</ul>
+    {['address', 'hospital', 'medicines'].map((k) => <p class="em-fill">{t(`sheet.${k}`)}</p>)}
+    <p class="em-from"><Mark size={20} /><b>{clinic.name[site.lang]}</b>{site.switches.call && <span>{clinic.phone.display}</span>}</p>
+  </div>
 </div>

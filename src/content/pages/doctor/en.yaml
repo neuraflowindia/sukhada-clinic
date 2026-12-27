@@ -3,8 +3,8 @@
 # without a group here has no page yet (the address shows the not-found page).
 # Names, fees, years, colleges and numbers come from practice.yaml, never typed here. Words both pages share stay in
 # home/en.yaml (role, seal, reviews, questions) and in words/en.yaml.
-# The doctors' own words (`words`, and `head.card`, which only Dr. Meera's desk carries) are invented until each of them
-# approves or replaces them (invented-details list).
+# The doctors' own words (`words`, `plan`, `promises`, `ask`, and `head.card`, which only Dr. Meera's desk carries) are
+# invented until each of them approves or replaces them (invented-details list).
 
 physician:
   meta:
@@ -15,19 +15,20 @@ physician:
     years: "{years} years in practice"
     # {degree} = home doctors.degree.<role>, {college} = the last degree's collegeShort
     degree: "{degree}, {college}"
+    # the last fact: the number itself stands in the record
+    registered: "Registered, {council}"
     fee: "{fee} at the clinic"
     videoFee: "{fee} by video"
-    # the week strip in Hinglish and Hindi writes these before the hours; in English the sun, the moon and "pm" say it
-    morning: "Morning"
-    evening: "Evening"
     # the picture's description for screen readers
     picture: "A consulting desk by a window, with a nameplate, a stethoscope, a blood-sugar meter, a pad and a pen."
+    # the framed chart on his wall, until his photograph hangs there
+    chart: "A framed chart of the body on the wall: the heart, lungs, stomach and kidneys, with the blood vessels."
     # the week strip's accessible name
     week: "{physician}’s timings for the next seven days"
     # the strip's own name, on the page
     hours: "{physician}’s hours"
   care:
-    title: "What {physician} *looks after*"
+    title: "What {physician} *treats*"
     # the list's accessible name
     list: "Health problems"
   record:
@@ -44,16 +45,35 @@ physician:
     frames:
       mbbs: "MBBS"
       md: "MD Medicine"
-      diabetes: "Diabetes management"
-      hypertension: "High blood pressure"
+      diabetes: "Certificate course: diabetes management"
+      hypertension: "Certificate course: high blood pressure"
       registration: "Medical council registration"
     open: "See {name}"
   words:
-    # the heading of the section, in the doctor's own voice (the page adds the quotation marks)
-    title: "I would rather see you *early* with a small worry than late with a big one."
-    note: "Most people come to me with something ordinary: a fever that will not settle, sugar that has crept up, a parent who is not eating well. I listen first, examine you properly and explain what I find in plain words. I ask for a test only when its result will change what we do. You leave with a written plan and a date to come back."
+    # the heading of the section, in the doctor's own voice (the page adds the quotation marks); beside it his plan (`plan`)
+    title: "You leave with a *written plan* and a date to come back."
+    note: "I listen first, examine you properly and explain what I find in plain words. I ask for a test only when its result will change what we do."
+  # The sheet on the blue band (PlanSheet.astro): what one patient took home. `label` is read by screen readers; the clinic,
+  # the doctor and the dates are printed by the page; the readings are numbers in PlanSheet.astro. The other lines are in his
+  # hand, in the letters of scripts/make-hand-fonts.py: run it again when one of them changes. No medicine is named, no strength given.
+  # `your…` are the three printed names in the sheet's margin: what stands beside each is what the reader will have too.
+  plan:
+    label: "The plan one patient took home"
+    yourReadings: "Your readings"
+    yourTablets: "What to take, and when"
+    yourDay: "The day you return"
+    who: "Ramesh ji, 62 years"
+    readings: "BP at home"
+    morning: "Morning"
+    evening: "Evening"
+    goal: "Keep it under 135/85"
+    bp: "BP tablet"
+    bpWhen: "1 after breakfast"
+    chol: "Cholesterol tablet"
+    cholWhen: "1 after dinner"
+    walk: "Walk 30 minutes a day"
   reviews:
-    count: "{reviewCount} reviews of {clinic} on Google"
+    count: "{reviewCount} reviews of {clinic}"
   visit:
     title: "See {physician}"
     find: "How to find us"
@@ -67,15 +87,15 @@ gynaecologist:
     years: "{years} years in practice"
     # {degree} = home doctors.degree.<role>, {college} = the last degree's collegeShort
     degree: "{degree}, {college}"
-    # her page only: the third fact (172 px at most on a 1,210 px laptop, so the facts keep to one line each)
-    attendant: "Woman attendant"
+    # her page only: what people search for, before her speciality
+    lady: "Lady doctor"
+    # her page only: a fact on a line of its own
+    attendant: "A woman attendant in the room"
     # her page only, while the switch `deliveries` is on; the hospital as in content/questions (`deliveries`)
     deliveries: "Deliveries at Saanvi Maternity Hospital"
+    registered: "Registered, {council}"
     fee: "{fee} at the clinic"
     videoFee: "{fee} by video"
-    # the week strip in Hinglish and Hindi writes these before the hours; in English the sun, the moon and "pm" say it
-    morning: "Morning"
-    evening: "Evening"
     # her page only: the words on the folded card on her desk (her own sentence from Home, its first half); two short lines
     card: "Ask me anything."
     # the picture's description for screen readers; it says the card's words, which are hidden from them on the picture
@@ -96,21 +116,48 @@ gynaecologist:
     number: "Registration no. {registration}"
     check: "Check it on the National Medical Commission’s register"
     member: "Member of"
-    # the frames' names on the wall, by the ids in practice.yaml. One line each for `ficog`: its college takes three
+    # the frames' names on the wall, by the ids in practice.yaml. A course says that it is one; `ficog` has its full name
     wall: "Certificates"
     frames:
       mbbs: "MBBS"
       ms: "MS Obs & Gynae"
-      gdm: "Diabetes in pregnancy"
-      ficog: "Fellowship"
+      gdm: "Certificate course: diabetes in pregnancy"
+      ficog: "FICOG"
       registration: "Medical council registration"
     open: "See {name}"
+  # Her desk, seen from above (AskDesk.astro): the six question cards, her note, and the way to ask one's own. All that is in
+  # her hand is in the letters of scripts/make-hand-fonts.py: run it again when one of these lines changes.
   words:
-    # the heading of the section, in the doctor's own voice (the page adds the quotation marks)
-    title: "Start wherever it is *easiest*. The rest can come when you are ready."
-    note: "You may come for a pregnancy, a late period, or something you have never said aloud. We sit and talk first, and nothing you tell me needs an excuse. I examine you only if it is needed, only once you say yes, and always with a woman attendant in the room. You decide who sits with you. Before you go, I write down what I found and what comes next."
+    # the heading of the section, the same words as on the folded card of the first picture, which leads here
+    title: "Ask me *anything*."
+    # her note, then the three promises, one line each
+    note: "Start wherever it is easiest. We talk first, and you never have to explain yourself."
+  # The third starts at 18: below that the law gives a parent or guardian a part (content/questions `private`), so it may never
+  # be promised to a child.
+  promises:
+    label: "Three promises"
+    exam: "I examine you only if it is needed, and only after your yes."
+    company: "You choose who sits with you."
+    private: "If you are 18 or older, what you say stays with me."
+  # Six questions as a woman would ask them, each on a card; turned over, her answer. Each answer says no more than
+  # content/questions does (unmarried, private, first-gyn-visit, teenage-daughter).
+  ask:
+    q1: "I am not married. Will you still see me?"
+    a1: "Yes. I see women and girls, married or not."
+    q2: "Will my family find out?"
+    a2: "At 18 or older, only if you say yes. Under 18, please come with a parent or guardian."
+    q3: "Will it hurt?"
+    a3: "Usually not, though it can feel uncomfortable. If it hurts, say so, and I stop."
+    q4: "Can I come during my period?"
+    a4: "Yes. If a test is better done on another day, I will tell you."
+    q5: "Can I say stop?"
+    a5: "Yes, at any moment. You need not give a reason."
+    q6: "May my mother wait outside?"
+    a6: "Yes. If you want a few minutes alone with me, you have them."
+    else: "Something else?"
+    whatsapp: "Ask on WhatsApp"
   reviews:
-    count: "{reviewCount} reviews of {clinic} on Google"
+    count: "{reviewCount} reviews of {clinic}"
   visit:
     title: "See {gynaecologist}"
     find: "How to find us"

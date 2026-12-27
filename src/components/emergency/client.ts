@@ -1,6 +1,6 @@
 /* client.ts — the little the emergency page asks of a script; without it every call, name and sign still works.
      - the bar comes once the plates have left the screen, so 112 stands there in red only once;
-     - the parts that follow the clock ([data-em-open]) turn over at the minute the clinic opens or closes;
+     - the answer to "not sure if it is serious?" ([data-em-open]) turns over at the minute the clinic opens or closes;
      - "Print it for the fridge". */
 import { onMinute } from '../../scripts/clock-hook';
 import { computeClock, fromIndiaLocal, type ClockInput } from '../../lib/clock';

@@ -71,7 +71,7 @@ describe('the assembly', () => {
     expect(seen()).toBe(true);
     expect(el.classList.contains('is-alive')).toBe(false);
     expect(el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')).toEqual([]);
-    expect(shown(part('.bf-cue'))).toBe(true);           // one still ring says the organs answer
+    expect(shown(part('.bf-dots'))).toBe(true);          // the dots say that the organs answer
   });
   test('the copy that is not on this layout does not assemble', () => {
     open({ when: 'stage' });
@@ -113,39 +113,52 @@ describe('the life at rest', () => {
   });
 });
 
-describe('the ring that shows the organs answer', () => {
-  const warm = (): string[] => parts('.bf-o.is-hint').map((o) => o.dataset.organ!);
-  const place = (): string => part('.bf-cue').style.left;
-  const turn = (type: string): boolean => part('.bf-cue').dispatchEvent(new AnimationEvent(type, { animationName: 'bf-cue' }));
-  test('visits one organ after another; each is warm for a moment', async () => {
+describe('the dots that show the organs answer', () => {
+  const dots = (): HTMLElement[] => parts('.bf-dot');
+  const dot = (problem: string): HTMLElement => part(`[data-dot="${problem}"]`);
+  const seen = (): boolean => getComputedStyle(part('.bf-dots')).opacity === '1';
+  const calling = (): number => dots().flatMap((d) => d.getAnimations({ subtree: true })).filter((a) => (a as CSSAnimation).animationName === 'bf-dot' && a.playState === 'running').length;
+  test('one lies on each organ that opens a card; they appear once the figure answers, and call one after another', async () => {
+    open();
+    expect(dots()).toHaveLength(8);
+    figure.settle();
+    await finish(el);
+    expect(seen()).toBe(false);
+    figure.cue(true);
+    await finish(el);
+    expect(seen()).toBe(true);
+    await paint(3);
+    expect(calling()).toBe(8);
+    expect(new Set(dots().map((d) => getComputedStyle(d, '::after').animationDelay)).size).toBe(8);
+  });
+  test('after a card has been opened they only rest: seen, and still', async () => {
     open();
     figure.settle();
-    stopClock();
     figure.cue(true);
-    turn('animationstart');
-    expect(new Set(warm())).toEqual(new Set(['stomach']));
-    await pass(1300);
-    expect(warm()).toEqual([]);
-    const first = place();
-    turn('animationiteration');
-    expect(new Set(warm())).toEqual(new Set(['thyroid']));
-    expect(place()).not.toBe(first);
-    for (let i = 0; i < 7; i++) turn('animationiteration');
-    expect(place()).toBe(first);                         // once round
-  });
-  test('ends for good, and never warms an organ after that', () => {
-    open();
-    figure.cue(true);
-    turn('animationstart');
     figure.cue(false);
-    expect(warm()).toEqual([]);
-    turn('animationiteration');
-    expect(warm()).toEqual([]);
-    expect(shown(part('.bf-cue'))).toBe(false);
+    await finish(el);
+    expect([seen(), calling()]).toEqual([true, 0]);
   });
-  test('a figure whose organs open nothing has no ring', () => {
+  test('a finger on a dot, or beside it, means its own problem, also where two organs lie close', () => {
+    open();
+    for (const d of dots()) {
+      const [x, y] = middle(d);
+      expect(figure.nearest(x, y)!.dataset.problem, d.dataset.dot).toBe(d.dataset.dot);
+      expect(figure.nearest(x + 4, y + 4)!.dataset.problem, d.dataset.dot).toBe(d.dataset.dot);
+    }
+  });
+  test('while a card is open its own dot stays clear and the others step back', () => {
+    open();
+    figure.settle();
+    figure.cue(true);
+    figure.pin(['heart']);
+    expect([dot('physician.heart').classList.contains('is-lit'), dot('physician.stomach').classList.contains('is-lit')]).toEqual([true, false]);
+    figure.pin(null);
+    expect(dots().filter((d) => d.classList.contains('is-lit'))).toEqual([]);
+  });
+  test('a figure whose organs open nothing has none', () => {
     open({ roles: [] });
-    expect(part('.bf-cue')).toBeNull();
+    expect(part('.bf-dots')).toBeNull();
     expect(() => { figure.cue(true); figure.cue(false); }).not.toThrow();
     expect(figure.nearest(...middle(part('[data-organ="heart"].bf-hit')))).toBeNull();
   });

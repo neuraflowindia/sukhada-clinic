@@ -1,0 +1,35 @@
+---
+/* LibraryQuestions — a second way into the health library, by question (last round of 27 December 2026): four real questions
+   under the article that leads, each opening its article where the answer stands; "My haemoglobin is 10" also sets the tube to
+   10 (scale.ts). One row on a laptop, a short stack on a phone. Which ones: `asks` in data/articles.yaml, read by asksOf(). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { asksOf } from '../../lib/articles.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const asks = asksOf(site);
+---
+{asks.length > 0 && (
+  <nav class="lq" aria-label={site.t('nav.questions')}>
+    <ul role="list" style={`--n:${asks.length}`}>{asks.map((a) => <li><a href={a.href}><span>{a.text}</span><Icon name="arrow-right" size="sm" /></a></li>)}</ul>
+  </nav>
+)}
+
+<style>
+  .lq { position: relative; z-index: 4; }
+  .lq ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .lq a { height: 100%; min-height: 52px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 16px 9px 18px; border-radius: 18px; color: var(--ink); font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; text-decoration: none; -webkit-tap-highlight-color: transparent;
+    background: color-mix(in srgb, var(--paper) 66%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent), 0 1px 2px rgb(13 21 38 / 0.05); transition: background-color 180ms var(--ease-out), scale 140ms var(--ease-out); }
+  @supports (corner-shape: squircle) { .lq a { corner-shape: squircle; border-radius: 30px; } }
+  .lq a:lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+  .lq span { text-wrap: balance; }
+  .lq :global(.ico) { color: var(--vein); transition: translate 220ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .lq a:hover { background: var(--paper); } .lq a:hover :global(.ico) { translate: 4px 0; } }
+  .lq a:active { scale: 0.985; }
+  .lq a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  @media (min-width: 721px) { .lq ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .lq a { min-height: 60px; } }
+  @media (min-width: 1100px) { .lq ul { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; } .lq a { min-height: 68px; } }
+</style>

@@ -1,0 +1,14 @@
+---
+/* CallPair — 112 and 108 as two buttons, wherever a card says "call now". 112 is the only filled red of the page (D-134). */
+import Icon from '../ui/Icon.astro';
+import { telHref } from '../../lib/switches.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props { site: SiteState }
+const { site } = Astro.props;
+const { general, ambulance } = site.practice.emergency;
+---
+<span class="em-pair">
+  <a class="em-tel em-tel--any" href={telHref(site, general)} aria-label={site.t('actions.callEmergency')}><Icon name="phone" size="sm" /><b>{general}</b></a>
+  <a class="em-tel" href={telHref(site, ambulance)} aria-label={site.t('actions.callAmbulance')}><Icon name="ambulance" size="sm" /><b>{ambulance}</b></a>
+</span>

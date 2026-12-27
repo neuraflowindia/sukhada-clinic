@@ -1,7 +1,7 @@
 /* The labels beside the body: they must stay readable and point at their organs, whatever the window's height. */
 import { describe, expect, test } from 'vitest';
 import { layoutBand, layoutSide, placeSide, type LabelSpec, type Placed } from '../../../src/components/art/body-figure';
-import { CHIPS, of, specs } from '../../page/figures/hero-data';
+import { specs } from '../../page/figures/hero-data';
 
 type P = [number, number];
 /** A pointer: from the organ's point to where it meets its chip. */
@@ -13,7 +13,7 @@ const cross = (one: Placed, two: Placed): boolean => {
 };
 const pairs = <T,>(list: T[]): [T, T][] => list.flatMap((a, i) => list.slice(i + 1).map((b): [T, T] => [a, b]));
 const steep = (p: Placed): number => { const a = Math.abs(p.ang); return Math.min(a, 180 - a); };
-const both = [{ side: 'a' as const, specs: specs('physician'), more: of(CHIPS, 'physician').length }, { side: 'm' as const, specs: specs('gynaecologist'), more: of(CHIPS, 'gynaecologist').length }];
+const both = [{ side: 'a' as const, specs: specs('physician') }, { side: 'm' as const, specs: specs('gynaecologist') }];
 
 describe.each([520, 560, 640, 720, 800, 960])('a figure %i px high', (H) => {
   const [arjun, meera] = layoutBand(both, H) as [ReturnType<typeof layoutBand>[number], ReturnType<typeof layoutBand>[number]];
@@ -21,21 +21,22 @@ describe.each([520, 560, 640, 720, 800, 960])('a figure %i px high', (H) => {
     expect([arjun, meera].map((g) => g.placed.map((p) => p.key))).toEqual([specs('physician'), specs('gynaecologist')].map((l) => l.map((s) => s.key)));
     for (const g of [arjun, meera]) for (const [a, b] of pairs(g.placed)) expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(51.8);
   });
-  test('no two pointers cross and none is steeper than 30°', () => {
-    for (const g of [arjun, meera]) {
+  test('no two pointers cross and none is steeper than 30°, or 35° where the labels are lifted', () => {
+    for (const [g, limit] of [[arjun, 30.1], [meera, 35.1]] as const) {
       for (const [a, b] of pairs(g.placed)) expect(cross(a, b), `${a.key} and ${b.key}`).toBe(false);
-      for (const p of g.placed) expect(steep(p), p.key).toBeLessThanOrEqual(30.1);
+      for (const p of g.placed) expect(steep(p), p.key).toBeLessThanOrEqual(limit);
     }
   });
-  test('Dr. Arjun stands left, Dr. Meera right, their names at one height above everything of theirs', () => {
-    expect(arjun.hy).toBe(meera.hy);
+  test('Dr. Arjun stands left, Dr. Meera right, each name straight above its own labels', () => {
+    for (const g of [arjun, meera]) expect(Math.min(...g.placed.map((p) => p.y - 22)) - g.hy).toBeCloseTo(12, 0);
     for (const p of arjun.placed) expect(p.x).toBeLessThan(p.ax);
     for (const p of meera.placed) expect(p.x).toBeGreaterThan(p.ax);
     for (const g of [arjun, meera]) for (const p of g.placed) expect(p.y - 22).toBeGreaterThanOrEqual(g.hy);
   });
-  test('the other problems never lie over the labels', () => {
-    expect(arjun.my).toBeGreaterThanOrEqual(Math.max(...arjun.placed.map((p) => p.y + 22)));
-    expect(meera.my + 3 * 52 - 8).toBeLessThanOrEqual(Math.min(...meera.placed.map((p) => p.y - 22)));
+  test('on both sides the problems with an organ come first and the others under them, two rows of them above the screen’s foot', () => {
+    for (const g of [arjun, meera]) expect(g.my).toBeGreaterThanOrEqual(Math.max(...g.placed.map((p) => p.y + 22)));
+    /* the figure starts 220 px from the screen's top, and the screen is 200 px taller than the case (H / 0.93) */
+    expect(220 + meera.my + 96).toBeLessThan(H / 0.93 + 200);
   });
 });
 
@@ -46,7 +47,7 @@ test('with one doctor hidden the other keeps a full side', () => {
 });
 
 test('a side without labels keeps its heading and its other problems', () => {
-  const [a, m] = layoutBand([{ side: 'a', specs: [], more: 2 }, { side: 'm', specs: [], more: 0 }], 800);
+  const [a, m] = layoutBand([{ side: 'a', specs: [] }, { side: 'm', specs: [] }], 800);
   expect(a).toMatchObject({ placed: [], my: a!.hy + 12 });
   expect(m!.hy).toBe(a!.hy);
 });
@@ -57,11 +58,11 @@ test('two labels on one spot of an organ get two dots', () => {
   expect(Math.abs(two!.y - one!.y)).toBeGreaterThanOrEqual(51.8);
 });
 
-test('a crowd of labels round one organ still keeps its distances and the 30°', () => {
+test('a crowd of labels round one organ still keeps its distances and its slopes', () => {
   const crowd: LabelSpec[] = Array.from({ length: 9 }, (_, i) => ({ key: `l${i}`, ax: 0.45, ay: 0.5 + i * 0.002 }));
   for (const s of ['a', 'm'] as const) {
     const { placed } = layoutSide(crowd, s, 800, { lift: true });
     for (const [a, b] of pairs(placed)) expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(51.8);
-    for (const p of placed) expect(steep(p)).toBeLessThanOrEqual(30.1);
+    for (const p of placed) expect(steep(p)).toBeLessThanOrEqual(35.1);
   }
 });

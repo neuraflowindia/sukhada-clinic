@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { chaptersOf, quietOf, roleOfDoor } from '../../src/lib/condition.ts';
 import { carePagesFor, careVisible, finderDoors, questions } from '../../src/lib/content.ts';
 import { DESKS, place } from '../../src/lib/desks.ts';
-import { carePageOf, doorHasPage, problem, problemHref, problemsOf, PROBLEMS } from '../../src/lib/problems.ts';
+import { carePageOf, doorHasPage, ownListOf, problem, problemHref, problemsOf, PROBLEMS } from '../../src/lib/problems.ts';
 import type { SiteState } from '../../src/lib/site-state.ts';
 import { ROLES } from '../../src/lib/types.ts';
 import { LANGS, off, siteAt, siteWith } from './helpers.ts';
@@ -78,6 +78,24 @@ describe('problems', () => {
   test('Home and the doctor’s page leave out what stands on the door’s page only', () => {
     const keys = (all: boolean) => problemsOf(site, 'gynaecologist', { all }).map((p) => p.key);
     expect(keys(true).filter((k) => !keys(false).includes(k))).toEqual(['pregnancyNumbers', 'screening']);
+  });
+  test('a doctor’s own list also names what has no section of its own, each with its words in every language', async () => {
+    const keys = (s: SiteState) => ownListOf(s, 'gynaecologist').map((p) => p.key);
+    expect(keys(site)).toEqual(['periods', 'pregnancy', 'pcos', 'tryingForBaby', 'menopause', 'leaking', 'discharge', 'breast', 'familyPlanning', 'smear', 'vaccine']);
+    expect(ownListOf(site, 'physician')).toEqual(problemsOf(site, 'physician'));
+    expect(problemsOf(site, 'gynaecologist', { all: true }).map((p) => p.key).filter((k) => ['leaking', 'breast', 'smear', 'vaccine'].includes(k))).toEqual([]);
+    expect([problemHref(site, problem('gynaecologist', 'leaking')), problemHref(site, problem('gynaecologist', 'smear'))]).toEqual([null, '/womens-health#screening']);
+    for (const lang of LANGS) {
+      const s = await siteWith({}, lang);
+      for (const p of ownListOf(s, 'gynaecologist')) for (const key of [p.name, `problems:gynaecologist.${p.key}.about`, `problems:gynaecologist.${p.key}.when`]) expect(s.has(key), `${lang} ${key}`).toBe(true);
+    }
+  });
+  test('what the clinic does not offer leaves that list by its switch, and what stood after it stays', async () => {
+    const without = async (...k: string[]) => ownListOf(await siteWith(off(...k)), 'gynaecologist').map((p) => p.key);
+    expect(await without('vaccines')).not.toContain('vaccine');
+    expect(await without('vaccines')).toContain('smear');
+    expect((await without('care.screening')).filter((k) => ['breast', 'smear', 'vaccine', 'leaking'].includes(k))).toEqual(['leaking']);
+    expect(await without('care.menopause', 'care.contraception')).toEqual(['periods', 'pregnancy', 'pcos', 'tryingForBaby', 'leaking', 'discharge', 'breast', 'smear', 'vaccine']);
   });
   test('switched off: gone from the lists, the menu and the page, and it has no address', async () => {
     const s = await siteWith(off('care.pcos')), p = problem('gynaecologist', 'pcos');

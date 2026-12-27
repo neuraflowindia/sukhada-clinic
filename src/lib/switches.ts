@@ -159,9 +159,11 @@ export function contactUsPhrase(site: SiteState): string {
   return site.t('contactUs.none');
 }
 
-/** "on WhatsApp" while booking messages go by WhatsApp; otherwise the channels that are on ("by SMS or by email"); "" when none. */
+/** How a laboratory report reaches the patient, while the clinic sends reports (`reports.sent`): "on WhatsApp", else the channels
+    that are on ("by SMS or by email"); "" when none: it is collected at the desk. */
 export function messageChannelsPhrase(site: SiteState): string {
   const s = site.switches;
+  if (!s['reports.sent']) return '';
   if (s['msg.whatsapp']) return site.t('messageChannels.whatsapp');
   const rest = [s['msg.sms'] ? site.t('messageChannels.sms') : null, s['msg.email'] ? site.t('messageChannels.email') : null].filter(
     (x): x is string => !!x,

@@ -3,11 +3,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { formatDate, formatTime, india, monthShort, weekdayShort } from '../../../lib/clock.ts';
 import { dayGrid, type SessionGrid } from '../../../lib/booking/day-grid.ts';
 import { addDays, clockAlone, dayOf, dayTitle, nextFree, showMobile, tenDigits, weekday } from '../../../lib/booking/format.ts';
+import { DeskScene, DoctorFrame } from './DoctorFrame.tsx';
 import type { Flow, Form } from './flow.ts';
+import { Hours } from './Hours.tsx';
 import { Btn, CallUs, Field, Ico, Msg, Notice, Reach, ReachLine, wired } from './pieces.tsx';
-import { Slip } from './Slip.tsx';
-import { calendarLink, printSlip, shareLink } from './keep.ts';
-import type { BookingChip, BookingDoctor } from './types.ts';
+import { PaperSlip, Slip } from './Slip.tsx';
+import { bringKey, calendarLink, printSlip, shareLink } from './keep.ts';
+import type { SlipFacts } from './slip-picture.ts';
+import type { BookingChip, BookingData, BookingDoctor, Role } from './types.ts';
 
 type P = { f: Flow };
 
@@ -20,8 +23,8 @@ export function DoctorStep({ f }: P) {
   return (
     <>
       <Notice f={f} text={f.notice} />
-      <div class="bk-docs">
-        {data.doctors.map((d) => <DoctorCard f={f} d={d} />)}
+      <div class={`bk-docs${data.doctors.length > 1 ? '' : ' is-one'}`}>
+        {data.doctors.map((d) => <DoctorCard key={d.role} f={f} d={d} />)}
       </div>
       {data.chips.length > 0 && (
         <div class={`bk-help${help ? ' is-open' : ''}`}>
@@ -52,43 +55,39 @@ export function DoctorStep({ f }: P) {
   );
 }
 
+/** A doctor, and at the foot of the frame the two ways on: the next free time (straight to the details) or the days and times. */
 function DoctorCard({ f, d }: P & { d: BookingDoctor }) {
-  const open = f.open(d.role);
-  const free = f.firstFree(d.role);
-  const fee = f.fee(f.usual(d.role), d.role);
-  const inner = (
-    <>
-      <span class={`bk-art bk-art--${d.role}`} aria-hidden="true">
-        <picture>
-          <source type="image/avif" srcset={d.art.avif} sizes="150px" />
-          <source type="image/webp" srcset={d.art.webp} sizes="150px" />
-          <img src={d.art.src} width={d.art.w} height={d.art.h} alt="" decoding="async" />
-        </picture>
-      </span>
-      <span class="bk-doc-t">
-        <span class="bk-doc-h">
-          <span class="sl-name">{d.full}</span>
-          {open !== false && <span class="bk-doc-f t-num">{fee ?? <i class="bk-bar" aria-hidden="true" />}</span>}
-        </span>
-        <span class="bk-doc-r">{d.specialty}</span>
-        <span class="bk-doc-r">{d.years}</span>
-        {open !== false && (
-          <span class="bk-doc-n">
-            {free === undefined ? <i class="bk-bar" aria-hidden="true" /> : free === null ? f.w('doctor.none') : free === 'failed' ? f.w('time.failed') : f.w('doctor.next', { when: nextFree(free, f.today, f.data.lang, f.data.w) })}
-          </span>
-        )}
-      </span>
-    </>
+  const off = f.open(d.role) === false;
+  return (
+    <DoctorFrame data={f.data} d={d} off={off} fee={off ? undefined : f.fee(f.usual(d.role), d.role) ?? (f.late ? undefined : null)}>
+      {off ? d.call && <CallToBook d={d} /> : <Free f={f} d={d} />}
+    </DoctorFrame>
   );
-  if (open === false) {
+}
+const CallToBook = ({ d }: { d: BookingDoctor }) => d.call && <Btn kind="quiet" icon={d.call.kind === 'call' ? 'phone' : 'whatsapp'} label={d.call.label} href={d.call.href} />;
+
+function Free({ f, d }: P & { d: BookingDoctor }) {
+  const free = f.firstFree(d.role);
+  const times = (label: string, kind: 'primary' | 'quiet') => <Btn kind={kind} label={label} say={`${d.short}. ${label}`} onClick={() => f.chooseDoctor(d.role)} />;
+  if (f.failed || free === 'failed') return <><p>{f.w('time.failed')}</p><Btn kind="quiet" label={f.w('frame.retry')} say={`${d.short}. ${f.w('frame.retry')}`} onClick={() => void f.load(true)} /></>;
+  if (free === null) {
+    const back = returnOf(f, d.role);
     return (
-      <div class="bk-doc is-off">
-        {inner}
-        {d.call && <Btn kind="quiet" icon={d.call.kind === 'call' ? 'phone' : 'whatsapp'} label={d.call.label} href={d.call.href} class="bk-doc-call" />}
-      </div>
+      <>
+        <p>{back?.first ? f.w('time.backOn', { doctor: d.short, date: formatDate(back.first, f.data.lang) }) : f.w('doctor.none')}</p>
+        {(['clinic', 'video'] as const).every((k) => f.can(k, d.role)) ? times(f.w('doctor.other'), 'quiet') : <CallToBook d={d} />}
+      </>
     );
   }
-  return <button class="bk-doc" type="button" onClick={() => f.chooseDoctor(d.role)}>{inner}</button>;
+  /* a wait that is longer than a glance says what the button does instead of showing a bar */
+  if (!free) return f.late ? times(f.w('doctor.see'), 'primary') : <><i class="bk-bar bk-bar--btn" aria-hidden="true" />{times(f.w('doctor.other'), 'quiet')}</>;
+  const when = nextFree(free.starts_at, f.today, f.data.lang, f.data.w), next = f.w('doctor.next', { when });
+  return (
+    <>
+      <Btn icon="clock" class="bk-first" label={f.aside ? next : when} say={`${d.short}. ${next}`} onClick={() => void f.chooseFirst(d.role)} />
+      {times(f.w('doctor.other'), 'quiet')}
+    </>
+  );
 }
 
 function Picked({ f, chip }: P & { chip: BookingChip }) {
@@ -110,7 +109,7 @@ function Picked({ f, chip }: P & { chip: BookingChip }) {
       {chip.note && <p class="bk-picked-t">{chip.note}</p>}
       {d && (f.open(d.role) !== false
         ? <Btn label={f.w('bookWith', { doctor: d.short })} onClick={() => f.chooseDoctor(d.role)} />
-        : d.call && <Btn kind="quiet" icon={d.call.kind === 'call' ? 'phone' : 'whatsapp'} label={d.call.label} href={d.call.href} />)}
+        : <CallToBook d={d} />)}
     </div>
   );
 }
@@ -121,7 +120,7 @@ export function TimeStep({ f }: P) {
   const t = f.timesOf();
   const doctor = f.doctor;
   const shut = f.role && f.open(f.role) === false;
-  if (shut && doctor) return <ClosedStep f={f} text={f.w('state.closedDoctor', { doctor: doctor.short })} />;
+  if (shut && doctor) return <div class="bk-state"><p>{f.w('state.findTime')}</p><Reach data={data} /><Hours data={data} role={doctor.role} /></div>;
   if (f.failed || t === 'failed') {
     return (
       <div class="bk-state">
@@ -131,13 +130,12 @@ export function TimeStep({ f }: P) {
       </div>
     );
   }
-  const days = t?.days ?? null;
-  const none = days !== null && !days.some((d) => d.slots.length);
-  if (none && doctor) {
+  /* no free time on any day: the head says until when (titleOf), here stands what can be done today */
+  if (noTimes(f)) {
+    const opens = returnOf(f)?.opens;
     return (
       <div class="bk-state">
-        <p class="bk-state-t">{f.w('time.noneTitle', { doctor: doctor.short })}</p>
-        <p>{f.w('state.findTime')}</p>
+        <p>{opens ? f.w('time.opensOn', { date: formatDate(opens, data.lang) }) : f.w('state.findTime')}</p>
         <Reach data={data} />
       </div>
     );
@@ -145,7 +143,7 @@ export function TimeStep({ f }: P) {
   return (
     <>
       <Notice f={f} text={f.notice} />
-      <Kinds f={f} />
+      {f.aside && <Kinds f={f} />}
       <Days f={f} />
       <Times f={f} />
       {f.slow && !f.policy && <div class="bk-slow"><p>{f.w('frame.still')}</p><Reach data={data} first={false} /></div>}
@@ -175,8 +173,8 @@ function Days({ f }: P) {
           const cls = `bk-day${!answer ? ' is-waiting' : free ? ' is-free' : ' is-none'}${date === f.today ? ' is-today' : ''}`;
           return (
             <button class={cls} type="button" disabled={!answer} aria-pressed={date === f.day ? 'true' : 'false'}
+              data-month={num === 1 ? monthShort(date, data.lang) : undefined}
               aria-label={f.w(free || !answer ? 'time.freeDay' : 'time.noDay', { date: formatDate(date, data.lang) })} onClick={() => f.chooseDay(date)}>
-              {num === 1 && <small>{monthShort(date, data.lang)}</small>}
               <span class="t-num">{num}</span>
             </button>
           );
@@ -188,7 +186,7 @@ function Days({ f }: P) {
   );
 }
 
-/** "Dr. Meera is away from Monday 4 to Saturday 9 January." for what falls inside the days shown. */
+/** "Dr. Meera is away from Monday 4 to Saturday 9 January." for what falls inside the days shown; once she has left, only until when. */
 function away(f: Flow, dates: string[]): string[] {
   const d = f.doctor;
   if (!d) return [];
@@ -196,11 +194,27 @@ function away(f: Flow, dates: string[]): string[] {
     const from = dayOf(a.starts_at);
     const to = dayOf(Date.parse(a.ends_at) - 1);
     if (to < dates[0]! || from > dates.at(-1)!) return [];
-    return [from === to
-      ? f.w('time.awayDay', { doctor: d.short, date: formatDate(from, f.data.lang) })
-      : f.w('time.away', { doctor: d.short, from: formatDate(from, f.data.lang, from.slice(0, 7) !== to.slice(0, 7)), to: formatDate(to, f.data.lang) })];
+    if (from === to) return [f.w('time.awayDay', { doctor: d.short, date: formatDate(from, f.data.lang) })];
+    if (from <= f.today) return [f.w('time.awayUntil', { doctor: d.short, to: formatDate(to, f.data.lang) })];
+    return [f.w('time.away', { doctor: d.short, from: formatDate(from, f.data.lang, from.slice(0, 7) !== to.slice(0, 7)), to: formatDate(to, f.data.lang) })];
   });
 }
+/** Away on every day that can be booked: until when, the first day with visiting hours again, and from which day this page offers
+    that day (it always shows the same number of days ahead). Null when no such absence stands behind the empty days. */
+function returnOf(f: Flow, role: Role | null = f.role): { to: string; first: string | null; opens: string | null } | null {
+  const provider = f.provider(role);
+  const off = provider?.away?.find((a) => dayOf(a.starts_at) <= f.today && dayOf(Date.parse(a.ends_at) - 1) >= f.today);
+  if (!provider || !off) return null;
+  const to = dayOf(Date.parse(off.ends_at) - 1);
+  const free = (date: string): boolean => (provider.hours ?? []).some((h) => (h.weekday + 1) % 7 === weekday(date))
+    && !(provider.away ?? []).some((a) => date >= dayOf(a.starts_at) && date <= dayOf(Date.parse(a.ends_at) - 1));
+  const first = Array.from({ length: 14 }, (_x, i) => addDays(to, i + 1)).find(free) ?? null;
+  const ahead = f.timesOf(role, role === f.role ? f.kind : f.usual(role!));
+  const shown = ahead && ahead !== 'failed' ? ahead.days.length : 14;
+  return { to, first, opens: first && first > addDays(f.today, shown - 1) ? addDays(first, 1 - shown) : null };
+}
+/** The times are known, and none is free on any day that can be booked. */
+const noTimes = (f: Flow): boolean => { const t = f.timesOf(); return !!t && t !== 'failed' && !t.days.some((d) => d.slots.length); };
 
 function Times({ f }: P) {
   const { data } = f;
@@ -210,7 +224,7 @@ function Times({ f }: P) {
     return (
       <div class="bk-times is-waiting" aria-hidden="true">
         <i class="bk-bar bk-bar--h" />
-        <div class="bk-grid" style="--cols:3">{Array.from({ length: 12 }, () => <i class="bk-bar bk-bar--t" />)}</div>
+        <div class="bk-grid">{Array.from({ length: 12 }, () => <i class="bk-bar bk-bar--t" />)}</div>
       </div>
     );
   }
@@ -229,7 +243,7 @@ function Session({ f, s, day, id }: P & { s: SessionGrid; day: string; id: strin
     <div class="bk-session" role="group" aria-labelledby={`bk-daytitle ${id}`}>
       <p class="bk-session-h" id={id}><Ico name={s.part === 'evening' ? 'moon' : 'sun'} />{f.w(`time.${s.part}`)}</p>
       {s.free ? (
-        <div class="bk-grid" style={`--cols:${s.columns}`}>
+        <div class="bk-grid">
           {s.cells.map((c) => c.slot ? (
             <button class={`bk-time${f.tapped === c.slot.starts_at ? ' is-tapped' : ''}${f.near.includes(c.slot.starts_at) ? ' is-near' : ''}`} type="button"
               aria-label={formatTime(c.minutes, f.data.lang)} data-at={c.slot.starts_at} onClick={() => void f.chooseTime(c.slot!)}>
@@ -247,7 +261,7 @@ function Session({ f, s, day, id }: P & { s: SessionGrid; day: string; id: strin
 /** The slip's second line while a booking is made: where, and what it costs. */
 export function Place({ f }: P) {
   const fee = f.fee();
-  return <p>{f.w(f.kind === 'clinic' ? 'time.atClinic' : 'time.video')}{fee ? <> · <span class="t-num">{fee}</span></> : <i class="bk-bar bk-bar--fee" aria-hidden="true" />}</p>;
+  return <p>{f.w(f.kind === 'clinic' ? 'time.atClinic' : 'time.video')}{fee ? <> · <span class="t-num">{fee}</span></> : !f.late && <i class="bk-bar bk-bar--fee" aria-hidden="true" />}</p>;
 }
 /** At the clinic or by video: asked only when a video visit can really be booked. */
 function Kinds({ f }: P) {
@@ -279,6 +293,10 @@ export function DetailsStep({ f }: P) {
     ...(field === 'note' ? {} : { onBlur: () => f.left(field) }),
   });
   const minorMe = me && f.minor && !f.tooYoung;
+  /* a check-up's name already stands in the note: then it is open from the start */
+  const [noting, setNoting] = useState(form.note.trim() !== '');
+  const noteBox = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (noting && !form.note) noteBox.current?.querySelector('textarea')?.focus(); }, [noting]);
   const nameAge = (
     <div class="bk-pair">
       <Field id="bk-name" label={f.w('details.name')} required error={errors.name}>
@@ -329,11 +347,13 @@ export function DetailsStep({ f }: P) {
           <input class="va-f-input" type="email" inputMode="email" maxLength={254} autocomplete="email" enterkeyhint="next" required={f.kind === 'video'} {...text('email')} {...wired('bk-email', 'email', errors.email, true)} />
         </Field>
       )}
-      {data.note && f.doctor && (
-        <Field id="bk-note" label={f.w('details.note', { doctor: f.doctor.short })} hint={f.w('details.noteHint', { doctor: f.doctor.short })} class="bk-f--note">
-          <textarea class="va-f-input" id="bk-note" rows={1} maxLength={1000} autocomplete="off" aria-describedby="bk-note-hint" {...text('note')} />
-        </Field>
-      )}
+      {data.note && f.doctor && (noting ? (
+        <div ref={noteBox}>
+          <Field id="bk-note" label={f.w('details.note', { doctor: f.doctor.short })} class="bk-f--note">
+            <textarea class="va-f-input" id="bk-note" rows={1} maxLength={1000} autocomplete="off" {...text('note')} />
+          </Field>
+        </div>
+      ) : <button class="bk-text bk-add" type="button" onClick={() => setNoting(true)}><Ico name="plus" />{f.w('details.addNote', { doctor: f.doctor.short })}</button>)}
       {other && (
         <div class={`va-f bk-f${errors.agree ? ' is-error' : ''}`}>
           <label class="va-check">
@@ -347,12 +367,14 @@ export function DetailsStep({ f }: P) {
       <p class="bk-quiet">{f.w('details.privacy')} <a class="va-link" href={data.paths.privacy} target="_blank" rel="noopener">{data.w.privacy}</a></p>
       <div class="bk-foot">
         <Notice f={f} text={f.notice} />
-        <p class="bk-pay"><Ico name="rupee" /><span>{f.w(f.kind === 'clinic' ? 'slip.pay' : 'details.payVideo')}</span></p>
-        <Btn type="submit" class="bk-main" busy={f.busy} label={f.w(f.busy ? 'details.confirming' : 'details.confirm')} />
+        <p class="bk-pay"><Ico name="rupee" /><span>{f.kind === 'clinic' ? <>{f.w('slip.pay')}{dot(data)}{data.w.followUp && <> <span class="bk-pay-more">{data.w.followUp}</span></>}</> : f.w('details.payVideo')}</span></p>
       </div>
+      <div class="bk-go"><Btn type="submit" class="bk-main" busy={f.busy} label={f.w(f.busy ? 'details.confirming' : other ? 'details.confirmOther' : 'details.confirm')} /></div>
     </form>
   );
 }
+/** The end of a line whose words carry no full stop of their own. */
+const dot = (data: BookingData): string => (!data.w.followUp ? '' : data.lang === 'hi' ? '।' : '.');
 /** The keyboard's "Next": the following field, or nothing after the last. */
 function next(from: HTMLElement): boolean {
   const fields = [...(from.closest('form')?.querySelectorAll<HTMLElement>('.va-f-input') ?? [])];
@@ -380,7 +402,7 @@ export function CodeForm(p: { f: { data: Flow['data']; w: Flow['w'] }; sentTo: s
       {p.call !== false && <CallUs f={f} text={code.error} />}
       <div class="bk-code-more">
         {code.sendsLeft > 0 && (left > 0
-          ? <span class="t-num">{f.w('code.resendIn', { time: `0:${String(left).padStart(2, '0')}` })}</span>
+          ? <span class="t-num">{f.w('code.resendIn', { n: left })}</span>
           : <button class="bk-text" type="button" onClick={p.onResend}>{f.w('code.resend')}</button>)}
         <button class="bk-text" type="button" onClick={p.onChange}>{p.changeLabel}</button>
       </div>
@@ -409,47 +431,60 @@ export function BookedStep({ f }: P) {
   if (!r || !doctor) return null;
   const live = r.appointment_state === 'confirmed';
   const video = r.meeting_mode !== 'in_person';
-  /* said only when it is certain: no address was given, or the clinic sends no email */
-  const silent = f.told || (f.policy !== null && !f.emails);
+  /* said only when it is certain: no address was given, or the clinic sends no email; and nothing goes out by SMS */
+  const silent = !f.texts && (f.told || (f.policy !== null && !f.emails));
+  /* a visit booked with an email is found again on "My booking"; without one, the clinic changes it on the telephone */
+  const mine = f.sentTo !== null && f.policy?.site.lookup === 'code';
   return (
     <div class="bk-booked" ref={root}>
-      {live && <Keep f={f} receipt={r} />}
-      {video && live && r.meet_url && <Btn icon="video" label={f.w('booked.videoOpen')} href={r.meet_url} newTab />}
+      {video && live && r.meet_url && <Btn icon="video" class="bk-main" label={f.w('booked.videoOpen')} href={r.meet_url} newTab />}
+      {live && <Keep f={f} receipt={r} patient={f.form.name.trim() || undefined} lead={!r.meet_url} />}
       <div class="bk-after">
-        {live && (video ? <p>{f.w(r.meet_url ? 'booked.videoPay' : 'booked.videoSoon')} {f.w('booked.videoReady')}</p> : <p><span class="bk-bring">{f.w('booked.bring')} </span>{f.w('booked.early')}</p>)}
-        {live && (f.sentTo
-          ? <p>{f.w('booked.sent', { toEmail: f.sentTo })} {f.w('booked.later')} <a class="va-link" href={data.paths.myBooking}>{data.w.myBooking}</a>{data.lang === 'hi' ? '।' : '.'}</p>
-          : <p>{f.w('booked.keep')}{silent && ` ${f.w('booked.noMessage')}`}</p>)}
-        <ReachLine data={data} text={f.w('booked.change')} />
+        {live && video && <p>{f.w(r.meet_url ? 'booked.videoPay' : 'booked.videoSoon')} {f.w('booked.videoReady')}</p>}
+        {live && !video && <p>{!f.aside && `${f.w(bringKey(doctor.role))} `}{f.w('booked.early')}</p>}
+        {live && !video && <p>{f.w('booked.eat')}</p>}
+        {live && (f.sentTo ? <p>{f.w('booked.sent', { toEmail: f.sentTo })}</p> : silent && <p>{f.w('booked.noMessage')}</p>)}
+        {mine ? <p class="bk-line"><a class="bk-link" href={data.paths.myBooking}><Ico name="calendar" />{f.w('booked.mine')}</a></p> : <ReachLine data={data} text={f.w('booked.change')} />}
       </div>
-      <Btn class="bk-main" label={f.w('booked.done')} onClick={() => f.done()} />
     </div>
   );
 }
 
-/** What a visitor does with the slip: send it, put it in the calendar, find the way; laptops print it too. */
-export function Keep({ f, receipt }: { f: { data: Flow['data']; w: Flow['w'] }; receipt: NonNullable<Flow['receipt']> }) {
+/** What a visitor does with the slip: send it on, keep it as a picture, put the visit in the calendar, find the way. */
+export function Keep({ f, receipt, patient, lead = true }: { f: { data: Flow['data']; w: Flow['w'] }; receipt: NonNullable<Flow['receipt']>; patient?: string; /** the first button leads (a video visit's own link leads before it) */ lead?: boolean }) {
   const { data } = f;
   const d = data.doctors.find((x) => x.role === receipt.resource_id);
   const cal = calendarLink(receipt, data);
+  const facts: SlipFacts = { data, receipt, patient };
+  /* the picture's letters are fetched as soon as the slip stands, so that one tap is enough */
+  useEffect(() => { void import('./slip-picture.ts').then((m) => m.lettersReady(facts), () => {}); }, []);
   return (
     <div class="bk-keep">
-      <Btn kind="quiet" icon="whatsapp" label={f.w('booked.share')} href={shareLink(receipt, data, d?.full ?? '')} newTab />
+      <Btn kind={lead ? 'primary' : 'quiet'} class="bk-main" icon="whatsapp" label={f.w('booked.share')} href={shareLink(receipt, data, d?.full ?? '')} newTab />
+      <Btn kind="quiet" class="bk-save" icon="report" label={f.w('booked.save')} onClick={() => void import('./slip-picture.ts').then((m) => m.saveSlip(facts))} />
       <Btn kind="quiet" icon="calendar" label={f.w('booked.calendar')} href={cal.href} newTab={cal.newTab} onClick={cal.onClick} />
       {receipt.location && <Btn kind="quiet" icon="directions" label={f.w('booked.directions')} href={data.clinic.directions} newTab />}
-      <Btn kind="quiet" class="bk-lap" icon="printer" label={f.w('booked.print')} onClick={(e) => { printSlip(e.currentTarget as HTMLElement, data); window.print(); }} />
     </div>
   );
 }
 
 /* ================================================================ closed, checking, unknown */
-export function ClosedStep({ f, text }: P & { text?: string }) {
+/** Booking is closed: how to book all the same, and when each doctor is there. On /book the doctors stand in their own frames. */
+export function ClosedStep({ f }: P) {
+  const { data } = f;
+  const shown = f.page || !f.role ? data.doctors : data.doctors.filter((d) => d.role === f.role);
   return (
-    <div class="bk-state">
-      <p class="bk-state-t">{text ?? f.w('state.closed')}</p>
-      <p>{f.w('state.findTime')}</p>
-      <Reach data={f.data} />
-    </div>
+    <>
+      <div class="bk-state bk-closed">
+        <div><p class="bk-state-t">{f.w('state.closed')}</p><p>{f.w('state.findTime')}</p></div>
+        <Reach data={data} />
+      </div>
+      <div class={`bk-docs${shown.length > 1 ? '' : ' is-one'}`}>
+        {shown.map((d) => f.page
+          ? <DoctorFrame key={d.role} data={data} d={d} fee={f.fee('clinic', d.role) ?? undefined}><Hours data={data} role={d.role} /></DoctorFrame>
+          : <div class="bk-hours"><p class="sl-name">{d.full}</p><Hours data={data} role={d.role} /></div>)}
+      </div>
+    </>
   );
 }
 export function CheckingStep({ f }: P) {
@@ -468,24 +503,59 @@ export function UnknownStep({ f }: P) {
 
 /* ================================================================ the whole booking, without its frame */
 const TITLE: Record<Flow['step'], string> = { doctor: 'doctor.title', time: 'time.title', details: 'details.title', code: 'code.title', booked: 'booked.title', closed: 'frame.title', checking: 'frame.title', unknown: 'frame.title' };
-export const titleOf = (f: Flow): string => f.w(f.step === 'booked' && f.receipt?.appointment_state !== 'confirmed' ? 'my.next' : TITLE[f.step]);
-export const counted = (f: Flow): boolean => ['doctor', 'time', 'details', 'code'].includes(f.step) && !f.failed;
+/** A title carries no full stop. */
+const bare = (words: string): string => words.replace(/[.।]$/, '');
+export function titleOf(f: Flow): string {
+  if (f.step === 'booked' && f.receipt?.appointment_state !== 'confirmed') return f.w('booked.receipt');
+  if (f.step === 'time' && f.doctor) {
+    const doctor = f.doctor.short, { lang } = f.data;
+    if (f.open(f.doctor.role) === false) return bare(f.w('state.closedDoctor', { doctor }));
+    if (noTimes(f)) {
+      const back = returnOf(f);
+      return back?.first ? f.w('time.backOn', { doctor, date: formatDate(back.first, lang) }) : back ? bare(f.w('time.awayUntil', { doctor, to: formatDate(back.to, lang) })) : f.w('time.noneTitle', { doctor });
+    }
+  }
+  return f.w(TITLE[f.step]);
+}
+/** "2 of 3" stands only where the booking can go on. */
+export const counted = (f: Flow): boolean => ['doctor', 'time', 'details', 'code'].includes(f.step) && !f.failed && !(f.step === 'time' && !!f.role && (f.open(f.role) === false || noTimes(f)));
+
+const change = (words: string, label: string, act: () => void) => <button class="bk-text" type="button" aria-label={label} onClick={act}>{words}</button>;
+/** What both slips show of the booking so far. */
+function slipOf(f: Flow) {
+  const onTimes = f.step === 'time';
+  return {
+    data: f.data, today: f.today, fresh: f.fresh, place: <Place f={f} />,
+    at: f.step === 'details' || f.step === 'code' ? f.slot?.starts_at : null,
+    receipt: f.step === 'booked' ? f.receipt : null,
+    action: onTimes && f.data.doctors.length > 1 ? change(f.w('time.change'), f.w('time.changeDoctor'), () => f.changeDoctor()) : undefined,
+    timeAction: f.step === 'details' ? change(f.w('time.change'), f.w('time.changeTime'), () => f.changeTime()) : undefined,
+  };
+}
+/** Beside the steps on a laptop (/book), once a doctor is chosen: their desk, and on it the slip, into which each choice is written. */
+export function SideSlip({ f }: P) {
+  const d = f.doctor;
+  if (!f.aside || !d || ['doctor', 'closed'].includes(f.step)) return null;
+  const typed = f.step === 'time' ? undefined : f.form.name.trim() || undefined;
+  return (
+    <div class="bp-desk">
+      <DeskScene d={d} />
+      <PaperSlip {...slipOf(f)} doctor={d} at={['details', 'code', 'checking', 'unknown'].includes(f.step) ? f.slot?.starts_at : null} video={f.kind === 'video'} patient={typed} />
+    </div>
+  );
+}
 
 export function Steps({ f }: P) {
   const d = f.doctor;
-  const onSlip = d && ['time', 'details', 'code', 'booked'].includes(f.step) && !(f.step === 'time' && f.open(d.role) === false);
+  const onSlip = d && !f.aside && ['time', 'details', 'code', 'booked'].includes(f.step) && !(f.step === 'time' && f.open(d.role) === false);
   return (
     <div class={`bk-steps is-${f.step} to-${f.direction}${f.leaving ? ' is-leaving' : ''}`}>
       {f.have && ['doctor', 'time'].includes(f.step) && (
         <p class="bk-have"><Ico name="check" /><span>{f.w('frame.have')}</span> <button class="bk-text" type="button" onClick={() => void f.seeBooked()}>{f.w('frame.see')}</button></p>
       )}
       {onSlip && (
-        <Slip data={f.data} doctor={d} today={f.today} place={<Place f={f} />} fresh={f.fresh}
-          at={f.step === 'details' || f.step === 'code' ? f.slot?.starts_at : null}
-          patient={f.step === 'code' || f.step === 'booked' ? f.form.name.trim() || undefined : undefined}
-          receipt={f.step === 'booked' ? f.receipt : null}
-          action={f.step === 'time' && f.data.doctors.length > 1 ? <button class="bk-text" type="button" aria-label={f.w('time.changeDoctor')} onClick={() => f.changeDoctor()}>{f.w('time.change')}</button> : undefined}
-          timeAction={f.step === 'details' ? <button class="bk-text" type="button" aria-label={f.w('time.changeTime')} onClick={() => f.back()}>{f.w('time.change')}</button> : undefined} />
+        <Slip {...slipOf(f)} doctor={d} kinds={f.step === 'time' && f.kinds.length > 1 ? <Kinds f={f} /> : undefined}
+          patient={f.step === 'code' || f.step === 'booked' ? f.form.name.trim() || undefined : undefined} />
       )}
       <div class="bk-step" key={f.step}>
         {f.step === 'doctor' && <DoctorStep f={f} />}
@@ -501,18 +571,19 @@ export function Steps({ f }: P) {
     </div>
   );
 }
-/** At the foot of every step: a person to ask; where the booking starts (or is closed), the emergency number first. */
+/** At the foot of every step: a person to ask; where the booking starts (or is closed), the emergency number first. The panel covers
+    the page's own emergency line; on /book that line stands above the steps. */
 function Ends({ f }: P) {
   const { emergency, whatsapp } = f.data;
-  const start = f.depth === 0 || f.step === 'closed';
+  const start = !f.page && (f.depth === 0 || f.step === 'closed');
   /* a doctor who also sees patients by video, where the panel itself cannot book it */
   const video = f.step === 'time' && f.doctor?.video && !f.kinds.includes('video');
-  const help = whatsapp && f.step !== 'closed';
+  const help = whatsapp && f.step !== 'closed' && !f.failed;
   if (!start && !help) return null;
   return (
     <p class="bk-ends">
       {start && <a class="bk-sos" href={emergency.href}><Ico name="alert" /><span>{emergency.ask}</span></a>}
-      {help && <a class={`va-link${video ? '' : ' bk-ask-us'}`} href={whatsapp.href} target="_blank" rel="noopener">{f.w(video ? 'frame.helpVideo' : 'frame.help')}</a>}
+      {help && <a class="va-link" href={whatsapp.href} target="_blank" rel="noopener">{f.w(video ? 'frame.helpVideo' : 'frame.help')}</a>}
     </p>
   );
 }

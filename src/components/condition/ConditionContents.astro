@@ -6,6 +6,7 @@
    Phones and tablets: one slim bar (48 px) under the top of the screen with the name of the problem being read; a tap
    opens the nine names under it, a tap on a name goes there. Phones, while no problem is open: "On this page". When the site's own bar comes back (scrolling up), it moves
    down under it.
+   Phones: the rows themselves are the list, so the bar waits (data-rest) until the first heading has left the screen.
    Without scripts: laptops keep the list as plain links; phones have the same links in the page's head.
    The wrapper around the chapters (templates/Condition.astro, [data-cn-body]) holds it; behaviour: condition-contents.ts. */
 import type { SiteState } from '../../lib/site-state.ts';
@@ -23,7 +24,7 @@ const { site, w, chapters, quiet } = Astro.props;
 const label = site.t(`${w}.contents.label`);
 ---
 <div class="cnc">
-  <nav class="cnc-nav" aria-label={label} data-cnc>
+  <nav class="cnc-nav" aria-label={label} data-cnc data-rest>
     <button type="button" class="cnc-bar" aria-expanded="false" aria-controls="cnc-list" data-cnc-bar>
       <span class="va-sr" hidden>{label}: </span><b data-cnc-now>{label}</b><Icon name="chevron-down" />
     </button>
@@ -108,5 +109,8 @@ const label = site.t(`${w}.contents.label`);
     .cnc-list .cnc-quiet { grid-column: 1 / -1; }
   }
   /* the phone's own bar is back: this one stands under it */
-  @media (max-width: 720px) { html:has(.sf-head[data-phone="back"]) .cnc-nav { transform: translateY(var(--header-h)); } }
+  @media (max-width: 720px) {
+    .cnc-bar { transition: opacity 160ms var(--ease-out); }
+    .cnc-nav[data-rest]:not([data-open], :focus-within) .cnc-bar { opacity: 0; pointer-events: none; }
+    html:has(.sf-head[data-phone="back"]) .cnc-nav { transform: translateY(var(--header-h)); } }
 </style>

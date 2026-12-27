@@ -37,7 +37,7 @@ const sections = ORDER.map((name) => ({ name, Section: modules[`../components/pr
   .filter((s): s is { name: Name; Section: AnyComponent } => !!s.Section && drawn[s.name] !== false)
   .map((s, i) => ({ ...s, seam: i > 0 ? JOIN[s.name] ?? null : null }));
 
-const who = one && { doctor: site.practice.doctors.find((d) => d.role === one)!.name.full[site.lang], role: site.t(`home:doctors.role.${one}`) };
+const who = one && { doctor: site.practice.doctors.find((d) => d.role === one)!.name.full[site.lang], role: site.t(`doctor.specialty.${one}`) };
 const title = who ? site.t('practice:meta.titleOne', who) : site.t('practice:meta.title');
 const description = who ? site.t('practice:meta.descriptionOne', who) : site.t('practice:meta.description');
 ---

@@ -1,0 +1,84 @@
+---
+/* OutcomeTable — "What you pay, and what comes back", the first thing on the cancellations page: a row for each kind of visit
+   with its picture, its fee and when it is paid; then what happens in each case, the answer large, in the colour of what it
+   means: nothing to pay (blue), all of it or the extra comes back (green), the fee is kept (red). The case where a patient
+   loses money is said as plainly as the good ones, with what is offered instead. Where one answer holds in every case it
+   takes the whole width.
+   Laptops: a row each. Phones: a sheet each, its answers under each other.
+   Motion: none of its own; it settles with the sheet it stands on. */
+import Icon from '../ui/Icon.astro';
+import type { IconName } from '../ui/icons.ts';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import type { Answer, OutcomeRow } from './policy.ts';
+
+interface Props { rows: OutcomeRow[] }
+const { rows } = Astro.props;
+const ICON: Record<Answer['is'], IconName> = { free: 'check', back: 'rupee', kept: 'close', extra: 'rupee' };
+const door = pictureSet('reception', 'door');
+const PIC = { clinic: door, clinicOnline: door, clinicLater: door, video: pictureSet('reception', 'phone'), mistake: pictureSet('reception', 'receipt') };
+---
+<ul class="ot" role="list">
+  {rows.map((r) => {
+    const pic = PIC[r.id as keyof typeof PIC];
+    return (
+      <li class={`ot-r ot-r--${r.id}`}>
+        <picture class="ot-pic" aria-hidden="true">
+          <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="130px" />
+          <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="130px" width={pic.w} height={pic.h} alt="" decoding="async" />
+        </picture>
+        <div class="ot-what">
+          <h3>{r.name}</h3>
+          {r.fees.length > 0 && <p class="ot-fees">{r.fees.map((f) => <span>{f.who} <b>{f.fee}</b></span>)}</p>}
+          <p>{r.note}</p>
+        </div>
+        <dl class:list={['ot-cells', r.cells.length === 1 && 'ot-cells--one']}>
+          {r.cells.map((a) => (
+            <div class={`ot-c ot-c--${a.is}`}>
+              {a.case && <dt>{a.case}</dt>}
+              <dd><b class="ot-a"><Icon name={ICON[a.is]} size="sm" /><span>{a.text}</span></b>{a.also && <span class="ot-also">{a.also}</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      </li>
+    );
+  })}
+</ul>
+
+<style is:global>
+  .ot { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .ot :is(h3, p, dl, dd) { margin: 0; }
+  .ot-r { --g: #F6E7E1; display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px; border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--g) 74%, #fff) 0%, var(--g) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 0 0 1px rgb(21 34 43 / 0.04); }
+  .ot-r--video { --g: #DFE8F6; } .ot-r--mistake { --g: #F1E6D2; } .ot-r--clinicLater { --g: #DFEBE1; }
+  .ot-pic { display: grid; place-items: center; }
+  .ot-pic img { display: block; width: 100%; height: auto; max-height: 92px; object-fit: contain; filter: drop-shadow(0 7px 8px rgb(60 44 24 / 0.24)); }
+  .ot-what h3 { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--fs-h3) * 1.06); line-height: 1.16; color: var(--ink); text-wrap: balance; }
+  .ot-what p { margin-top: 3px; font-size: var(--fs-small); font-weight: 450; line-height: 1.35; color: var(--ink-soft); text-wrap: pretty; }
+  .ot-fees { display: flex; flex-wrap: wrap; gap: 0 14px; } .ot-fees span { white-space: nowrap; }
+  .ot-fees b { font-weight: 680; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+
+  .ot-cells { grid-column: 1 / -1; display: grid; gap: 8px; }
+  .ot-c { display: grid; align-content: center; gap: 3px; padding: 11px 15px 13px; border-radius: 14px; background: linear-gradient(180deg, #FFFFFF 0%, #FCFAF6 100%); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(21 34 43 / 0.04), 0 1px 2px rgb(13 21 38 / 0.10), 0 8px 14px -9px rgb(30 43 82 / 0.26); }
+  .ot-c dt { font-size: var(--fs-small); font-weight: 500; line-height: 1.3; color: var(--ink-soft); }
+  .ot-c dd { display: grid; gap: 3px; }
+  .ot-c--free { --a: var(--vein); } .ot-c:is(.ot-c--back, .ot-c--extra) { --a: #1F5B41; } .ot-c--kept { --a: #9A2530; }
+  .ot-a { display: flex; align-items: baseline; gap: 8px; color: var(--a); font-family: var(--font-display); font-weight: 650; font-size: calc(var(--fs-h3) * 1.06); line-height: 1.18; }
+  .ot-a .ico { flex: none; width: 0.86em; height: 0.86em; translate: 0 0.08em; stroke-width: 2.4; }
+  .ot-also { font-size: var(--fs-small); font-weight: 500; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+  .ot :is(h3, .ot-a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.36; } .ot :is(p, dt, .ot-also):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+
+  /* after dark the sheet keeps the cream of the clinic's paper, so the day's own colours stand on it, a little deeper */
+  [data-theme="night"] .ot-r { --g: #E3CBBB; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45); } [data-theme="night"] .ot-r--video { --g: #C9D0DE; } [data-theme="night"] .ot-r--mistake { --g: #DCC9A4; } [data-theme="night"] .ot-r--clinicLater { --g: #C5D2BF; }
+  [data-theme="night"] .ot-r { background: linear-gradient(180deg, color-mix(in srgb, var(--g) 82%, #fff) 0%, var(--g) 100%); }
+  [data-theme="night"] .ot-c { background: linear-gradient(180deg, #FAF4E8 0%, #F4EBDA 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(60 44 24 / 0.24), 0 8px 14px -9px rgb(60 44 24 / 0.4); }
+  [data-theme="night"] .ot-c--kept { --a: #8E1F2A; }
+
+  @media (min-width: 620px) and (max-width: 1099px) { .ot-r { grid-template-columns: 104px minmax(0, 1fr); padding: 18px; gap: 18px; } .ot-pic img { max-height: 108px; } .ot-cells:not(.ot-cells--one) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ot-cells:not(.ot-cells--one) .ot-c { padding-inline: 13px 9px; } .ot-cells:not(.ot-cells--one) .ot-a { gap: 5px; font-size: calc(var(--fs-h3) * 0.84); } }
+  @media (min-width: 1100px) {
+    .ot { gap: 10px; }
+    .ot-r { grid-template-columns: 104px minmax(0, 1fr) minmax(0, 2.42fr); gap: 20px; padding: 12px 14px 12px 16px; }
+    .ot-pic { height: 104px; } .ot-pic img { max-height: 104px; }
+    .ot-cells { grid-column: auto; align-self: stretch; /* the case that costs money has the most to say */ grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 0.96fr); gap: 10px; } .ot-cells:not(.ot-cells--one) .ot-c { padding-inline: 14px 10px; } .ot-cells:not(.ot-cells--one) .ot-a { gap: 6px; font-size: calc(var(--fs-h3) * 0.88); } .ot-cells--one { grid-template-columns: minmax(0, 1fr); }
+    .ot-cells--one .ot-c { padding-inline: 22px; } .ot-cells--one .ot-a { font-size: calc(var(--fs-h2) * 0.84); }
+  }
+  @media (min-width: 1600px) { .ot { gap: 14px; } .ot-r { grid-template-columns: 132px minmax(0, 1fr) minmax(0, 2.2fr); gap: 28px; padding: 18px 20px 18px 28px; } .ot-pic { height: 124px; } .ot-pic img { max-height: 124px; } .ot-cells { gap: 12px; } .ot-cells:not(.ot-cells--one) .ot-c { padding-inline: 20px 14px; } .ot-cells:not(.ot-cells--one) .ot-a { font-size: calc(var(--fs-h3) * 0.94); } }
+</style>

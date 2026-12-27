@@ -1,0 +1,37 @@
+---
+/* VisitDesk — "My booking" before a visit is found: the clinic's desk with a calendar, one visit stamped on its page, reports and a
+   stethoscope beside it. The page carries no date, so that nobody takes it for a visit of their own. Decorative; it leaves when the
+   visitor's own slip arrives (pages.css). The things' places are desk-scene.ts, the alcove is booking.css. */
+import type { BookingData } from './types.ts';
+import { PAGE, visitScene } from './desk-scene.ts';
+import { DeskPicture } from './DoctorFrame.tsx';
+import { Stamp } from './Slip.tsx';
+
+interface Props {
+  data: BookingData;
+}
+const { data } = Astro.props;
+/* the page leans back a little: the first and the last dot of its top and its bottom row, in the picture's own pixels; no dot under the stamp */
+const W = 703, H = 766, ROWS = 6, STAMP = { x: 366, y: 478, r: 168 };
+const dots = Array.from({ length: ROWS * 7 }, (_x, i) => {
+  const t = Math.floor(i / 7) / (ROWS - 1), x0 = 111 - 15 * t, x1 = 560 - 8 * t;
+  return { x: x0 + ((x1 - x0) * (i % 7)) / 6, y: 206 + 446 * t };
+}).filter((d) => Math.hypot(d.x - STAMP.x, d.y - STAMP.y) > STAMP.r + 24);
+const pct = (n: number, of: number): string => `${Math.round((n / of) * 10000) / 100}%`;
+---
+<div class="vd" aria-hidden="true">
+  <DeskPicture scene={visitScene()} class="bk-scene--visit">
+    <span class="vd-page" style={`left:${PAGE.x}em;top:${PAGE.y}em;width:${PAGE.w}em;height:${PAGE.h}em`}>
+      {dots.map((d) => <i style={`left:${pct(d.x, W)};top:${pct(d.y, H)}`}></i>)}
+      <span class="vd-stamp" style={`left:${pct(STAMP.x - STAMP.r, W)};top:${pct(STAMP.y - STAMP.r, H)};width:${pct(2 * STAMP.r, W)}`}><Stamp data={data} /></span>
+    </span>
+  </DeskPicture>
+</div>
+
+<style is:global>
+  .vd .bk-scene { aspect-ratio: 520 / 366; --round: 28px; }
+  .vd-page { position: absolute; z-index: 1; }
+  .vd-page > i { position: absolute; width: 5.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #FFFBF4 0 14%, #F1E4D3 52%, #D9C6B0 100%); box-shadow: 0.25px 1px 1.5px rgb(122 88 58 / 0.42); }
+  .vd-stamp { position: absolute; }
+  .vd-stamp .sl-stamp { display: block; width: 100%; height: auto; margin: 0; color: #2B3D70; opacity: 0.9; }
+</style>

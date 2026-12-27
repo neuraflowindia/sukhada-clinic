@@ -15,7 +15,7 @@ import FigureBoard from './FigureBoard.astro';
 import Still from './Still.astro';
 import Tray from './Tray.astro';
 import { articleWords, boardTitle } from './figure.ts';
-import { ANSWERS, BLOCKS, GIVES, HELPS, TAGS } from './figure-data-iron-plate.ts';
+import { ANSWERS, BLOCKS, DAY, GIVES, HELPS, TAGS } from './figure-data-iron-plate.ts';
 
 interface Props {
   site: SiteState;
@@ -82,6 +82,10 @@ const columns = [GIVES.slice(0, 4), GIVES.slice(4)];
         </Tray>
       ))}
     </div>
+    <Tray as="div" tone="sage" class="ip-tray ip-day">
+      <p>{t('gives.need')}</p>
+      <span class="ip-row" aria-hidden="true">{Array.from({ length: DAY.need }, (_, i) => <i class={i < DAY.plate ? 'is-on' : undefined}></i>)}</span>
+    </Tray>
   </div>
 </FigureBoard>
 
@@ -93,13 +97,13 @@ const columns = [GIVES.slice(0, 4), GIVES.slice(4)];
 
 <style is:global>
   .ip { --ip-go: 520ms; }
-  /* phones and tablets: one column in this order: the plate, the choices, the three trays */
+  /* phones and tablets: one column in this order: the plate, the choices, the trays, and what the plate adds up to */
   .ip-board { display: grid; gap: 14px; }
   .ip-left, .ip-right { display: contents; }
-  .ip-scene { order: 1; } .ip-side { order: 2; } .ip-gives { order: 3; } .ip-helps { order: 4; } .ip-blocks { order: 5; }
+  .ip-scene { order: 1; } .ip-side { order: 2; } .ip-gives { order: 3; } .ip-day { order: 4; } .ip-helps { order: 5; } .ip-blocks { order: 6; }
 
   /* ---------- the table: every place is in parts of the plate's width (--p) ---------- */
-  .ip-scene { --p: 57cqw; --ip-x: calc(var(--p) * 0.26); --ip-y: calc(var(--p) * 0.7); --ip-tilt: 38deg; position: relative; height: calc(var(--p) * 1.52); }
+  .ip-scene { --p: 67cqw; --ip-x: 0px; --ip-y: calc(var(--p) * 0.4); --ip-tilt: 27deg; position: relative; height: calc(var(--p) * 1.18); }
   .ip-plate { position: absolute; left: 0; top: calc(var(--p) * 0.06); width: var(--p); }
   /* the plate warms a step at a time: a bright rim of light, no wider than a hand */
   .ip-warm { position: absolute; z-index: -1; inset: -5.5%; border-radius: 50%; opacity: 0; transition: opacity 600ms var(--ease-out);
@@ -112,15 +116,15 @@ const columns = [GIVES.slice(0, 4), GIVES.slice(4)];
   [data-theme="night"] .ip-tag { background: linear-gradient(178deg, #F2E7D3, #E2D3BA); }
   .ip-tag:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; padding-block: 1px; }
   .ip-nimbu { position: absolute; left: 106%; top: 0; width: 27%; transition: transform var(--ip-go) var(--ease-out); }
-  .ip-cup { position: absolute; left: calc(var(--p) * 0.95); top: calc(var(--p) * 0.34); width: calc(var(--p) * 0.54); transition: transform var(--ip-go) var(--ease-out); }
+  .ip-cup { position: absolute; left: calc(var(--p) * 0.98); top: calc(var(--p) * 0.36); width: calc(var(--p) * 0.5); transition: transform var(--ip-go) var(--ease-out); }
   /* the hour, measured between the plate's rim and the saucer's */
-  .ip-hour { position: absolute; left: calc(var(--p) * 0.96); top: calc(var(--p) * 0.92); width: calc(var(--p) * 0.42); height: 12px; rotate: var(--ip-tilt); opacity: 0; transition: opacity 160ms var(--ease-out); }
+  .ip-hour { position: absolute; left: calc(var(--p) * 0.91); top: calc(var(--p) * 0.92); width: calc(var(--p) * 0.21); height: 12px; transform-origin: 0 50%; rotate: var(--ip-tilt); opacity: 0; transition: opacity 160ms var(--ease-out); }
   .ip-hour b { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-ui); font-weight: 650; line-height: 1.2; white-space: nowrap; color: var(--fb-ink); }
   .ip-hour::before, .ip-hour::after { content: ''; position: absolute; left: 0; right: 0; transform: scaleX(0.2); transform-origin: 0 50%; transition: transform var(--ip-go) var(--ease-out); }
   /* line-ok: it measures the space between plate and cup, with a stop at each end */
   .ip-hour::after { top: 5px; height: 2px; background: currentColor; }
   .ip-hour::before { top: 0; height: 12px; background: linear-gradient(currentColor, currentColor) 0 0 / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 100% 0 / 2px 100% no-repeat; }
-  @container fb (max-width: 639px) { .ip-hour b { left: 92%; bottom: 24px; rotate: calc(var(--ip-tilt) * -1); } }
+  @container fb (max-width: 639px) { .ip-hour b { left: 0; bottom: auto; top: 22px; translate: -58% 0; rotate: calc(var(--ip-tilt) * -1); } }
   /* three drops of nimbu */
   .ip-drop { position: absolute; left: 41%; top: 17%; width: 9px; height: 12px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; opacity: 0; background: radial-gradient(circle at 36% 58%, #FFFDE6, #F2DC62 58%, #D9B92E); box-shadow: 0.5px 1.5px 2px rgb(90 70 10 / 0.35); }
   .ip-drop:nth-of-type(4) { left: 45.5%; top: 20%; } .ip-drop:nth-of-type(5) { left: 49%; top: 17%; }
@@ -171,9 +175,9 @@ const columns = [GIVES.slice(0, 4), GIVES.slice(4)];
   html:not([data-motion="reduce"]) .ip:has(.va-switch:checked) .ip-drop:nth-of-type(5) { animation-delay: 700ms; }
   html[data-motion="reduce"] .ip :is(.ip-cup, .ip-nimbu, .ip-hour, .ip-warm, .ip-say), html[data-motion="reduce"] .ip :is(.ip-hour, .ip-steps i, .ip-seg label)::after, html[data-motion="reduce"] .ip .ip-hour::before { transition: none; }
 
-  /* ---------- the three trays ---------- */
+  /* ---------- the trays: what gives, what helps, what blocks, and what the plate adds up to ---------- */
   .ip-tray { padding: 15px 18px 18px; }
-  .ip-tray h3 { margin: 0 0 9px; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.2; }
+  .ip-tray h3 { margin: 0 0 9px; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.2; text-wrap: balance; }
   .ip-tray ul, .ip-cols { display: grid; gap: 8px; align-content: start; }
   .ip-tray li { line-height: 1.32; }
   .ip-tray li b { font-size: var(--fs-ui); font-weight: 650; }
@@ -184,13 +188,23 @@ const columns = [GIVES.slice(0, 4), GIVES.slice(4)];
   .ip-beads i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #F2B7A2 0 8%, #B4553F 42%, #7E2F22 100%); box-shadow: 0.25px 1px 1.5px rgb(70 20 10 / 0.45); }
   .ip-beads i.is-half { clip-path: inset(-2px 50% -3px -2px); margin-right: -7px; }
   [data-theme="night"] .ip-beads i { background: radial-gradient(circle at 34% 28%, #FBD5C6 0 8%, #E08E73 42%, #B25A43 100%); }
-  .ip-tray :is(li, .ip-line):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+  /* a day's need, a bead for every milligram: what this plate gives is filled */
+  .ip-day { display: grid; align-items: center; gap: 10px 28px; }
+  .ip-day p { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+  .ip-row { display: grid; grid-template-columns: repeat(29, minmax(0, 1fr)); gap: 3px; max-width: 520px; }
+  .ip-row i { aspect-ratio: 1; border-radius: 50%; background: rgb(70 40 25 / 0.10); box-shadow: inset 0 1px 1.5px rgb(60 30 15 / 0.34); }
+  .ip-row i.is-on { background: radial-gradient(circle at 34% 28%, #F2B7A2 0 8%, #B4553F 42%, #7E2F22 100%); box-shadow: 0.25px 1px 1.5px rgb(70 20 10 / 0.45); }
+  [data-theme="night"] .ip-row i { background: rgb(0 0 0 / 0.24); box-shadow: inset 0 1px 1.5px rgb(0 0 0 / 0.5), 0 0 0 0.5px rgb(255 255 255 / 0.18); }
+  [data-theme="night"] .ip-row i.is-on { background: radial-gradient(circle at 34% 28%, #FBD5C6 0 8%, #E08E73 42%, #B25A43 100%); }
+  @container fb (max-width: 639px) { .ip-row { gap: 1.5px; } }
+  .ip-tray :is(li, .ip-line, .ip-day p):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
 
   /* ---------- tablets: the choices beside the plate, two trays side by side ---------- */
   @container fb (min-width: 640px) {
     .ip-board { grid-template-columns: 1fr 1fr; gap: 18px; }
     .ip-scene { --p: min(50cqw, 380px); grid-column: 1 / -1; }
-    .ip-side, .ip-gives { grid-column: 1 / -1; }
+    .ip-side, .ip-gives, .ip-day { grid-column: 1 / -1; }
+    .ip-day { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .ip-row { justify-self: end; width: 100%; }
     .ip-scene { --ip-x: calc(var(--p) * 0.36); --ip-y: 0px; --ip-tilt: 0deg; height: calc(var(--p) * 1.06); }
     .ip-cup { left: calc(var(--p) * 1.0); top: calc(var(--p) * 0.45); width: calc(var(--p) * 0.51); }
     .ip-hour { left: calc(var(--p) * 1.08); top: calc(var(--p) * 0.575); width: calc(var(--p) * 0.275); }
@@ -202,12 +216,21 @@ const columns = [GIVES.slice(0, 4), GIVES.slice(4)];
     .ip-board { grid-template-columns: minmax(0, 1fr) clamp(352px, 33cqw, 400px); gap: 22px; }
     .ip-left, .ip-right { display: flex; flex-direction: column; min-width: 0; }
     .ip-left { gap: 20px; } .ip-right { gap: 14px; margin-top: calc((var(--fs-h2) * var(--ip-lh, 1.18) + var(--ip-head)) * -1); }
-    .ip-gives, .ip-blocks { flex: 1; display: flex; flex-direction: column; } .ip-cols { row-gap: 12px; }
+    .ip-gives, .ip-helps, .ip-blocks { flex: 1; display: flex; flex-direction: column; } .ip-cols { row-gap: 12px; }
+    /* across both columns: what the plate adds up to */
+    .ip-day { order: 1; }
     /* what is left over goes between the lines, never under them */
-    .ip-cols, .ip-blocks ul { flex: 1; align-content: space-between; }
+    .ip-cols, .ip-right .ip-tray ul { flex: 1; align-content: space-between; }
+    /* four things and three: shared out so that their lines stand equally far apart */
+    .ip-helps { flex: 3 0 auto; } .ip-blocks { flex: 2 0 auto; }
     .ip-right .ip-tray { padding-block: 13px 15px; }
-    .ip-scene { --p: clamp(310px, 33cqw, 396px); height: calc(var(--p) * 1.0); }
+    .ip-scene { --p: clamp(372px, 39cqw, 470px); height: calc(var(--p) * 1.0); }
     .ip-plate { left: calc(var(--p) * 0.04); top: calc(var(--p) * 0.035); }
+    /* the cup goes as far as the column lets it, a little downwards, where the plate's rim falls away; the hour is what lies between */
+    .ip-scene { --ip-x: min(var(--p) * 0.36, 100cqw - clamp(352px, 33cqw, 400px) - 22px - var(--p) * 1.42); --ip-y: calc(var(--p) * 0.12); }
+    .ip-cup { left: calc(var(--p) * 0.96); width: calc(var(--p) * 0.46); }
+    .ip-hour { left: calc(var(--p) * 0.985); top: calc(var(--p) * 0.79); width: calc(var(--ip-x) - var(--p) * 0.035); }
+    .ip-hour b { bottom: auto; top: 17px; }
   }
   .ip { --ip-head: 14px; } .ip .fb-head { margin-bottom: var(--ip-head); }
   .ip:lang(hi):not(:lang(hi-Latn)) { --ip-lh: 1.38; }

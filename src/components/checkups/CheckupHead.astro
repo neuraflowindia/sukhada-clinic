@@ -1,12 +1,14 @@
 ---
-/* CheckupHead — the first section of /check-ups (chunk 16 plan §5.1): the question that brings people here ("Who is it for?"), four
-   answers with their prices, and beside them the tray that is laid for the answer. The paper under the tray (CheckupSheet, in
-   the slot) says who does it, what it costs and what each thing is for.
-   The four answers are ordinary radio buttons in a form of their own; the first is chosen on arrival, so nothing is ever empty.
-   What belongs to one answer carries data-for="1" … "4"; the rules under `.cu:has(…)` show it anywhere on the page. All of it
+/* CheckupHead — the first section of /check-ups: the four check-ups side by side, each with its one name, whom it is for and its price,
+   and the tray that is laid for the chosen one (CheckupSheet, in the slot).
+   From 721 px up the four stand along the tray's upper edge, and the chosen one is a tab of the tray itself: the same porcelain,
+   whiter towards its top, the same gilt rim, open below, with a tick. So its name and price stand once, over what is in it.
+   On a phone the four are rows, the chosen one white with a gilt edge and a tick, and the BP cuff lies beside the title.
+   The four are ordinary radio buttons in a form of their own; the first is chosen on arrival, so nothing is ever empty.
+   What belongs to one of them carries data-for="1" … "4"; the rules under `.cu:has(…)` show it anywhere on the page. All of it
    works without the script. An address with an answer in it (/check-ups#women) opens with that answer (checkups.ts).
-   `packages` off: no answers and no paper: the title names the tests and vaccines, the three ways on become large rows, and
-   Book stands under them. With one check-up only (one doctor shown), there is nothing to choose: its paper is open. */
+   `packages` off: no choice and no paper: the title names the tests and vaccines, the three ways on become large rows, and
+   Book stands under them, the tray beside them. With one check-up only (one doctor shown), there is nothing to choose. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { bookControl } from '../../lib/switches.ts';
 import { testsTray, titleKey, type Checkup } from '../../lib/checkups.ts';
@@ -14,6 +16,8 @@ import LivingGround from '../parts/LivingGround.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import CheckupTray from './CheckupTray.astro';
+import Thing from './Thing.astro';
+import { trayFace } from './cast.ts';
 
 interface Props {
   site: SiteState;
@@ -27,41 +31,42 @@ const ways = [
   ...(s.homeCollection ? [{ to: '#home-samples', label: site.t('checkups:head.toHome') }] : []),
   ...(s.vaccines ? [{ to: '#vaccines', label: site.t('checkups:head.toVaccines') }] : []),
 ];
-const trays = list.length ? list.map((c) => c.tray) : [testsTray(site)];
 const book = list.length ? null : bookControl(site);
 const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 ---
-<section class:list={['va-section band--porcelain ck', list.length > 0 && 'ck--long']} aria-labelledby="ck-title">
-  <LivingGround site={site} arch="right" />
-  <div class="ck-in">
+<section class:list={['va-section band--porcelain ck', list.length ? 'ck--long' : 'ck--bare']} aria-labelledby="ck-title">
+  <LivingGround site={site} />
+  <div class="ck-in" style={trayFace()}>
     <nav class="ck-crumb" aria-label={site.t('nav.youAreHere')}><a href={site.routes.path('home', site.lang)}><Icon name="arrow-left" size="sm" />{site.t('nav.home')}</a></nav>
-    <h1 class="ck-title" id="ck-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
-    <div class="ck-choose">
-      {list.length > 1 && (
-        <form class="ck-form" data-ck-form autocomplete="off">
-          <fieldset>
-            <legend>{site.t('checkups:head.choose')}</legend>
-            <div class="ck-keys">
-              {list.map((c, i) => (
-                <label class="ck-key">
-                  <input class="va-sr" type="radio" name="checkup" value={c.id} id={c.id} data-pick={i + 1} checked={i === 0} />
-                  <span class="ck-name">{c.choice}</span>
-                  <span class="ck-when">{c.when}</span>
-                  {c.price && <span class="ck-price">{c.price}</span>}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </form>
-      )}
+    {list.length > 0 && <span class="ck-cuff" aria-hidden="true"><Thing name="cuff" sizes="112px" first /></span>}
+    <div class="ck-top">
+      <h1 class="ck-title" id="ck-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
       {(ways.length > 1 || !list.length) && (
-        <ul class:list={['ck-ways', !list.length && 'ck-ways--large', list.length === 1 && 'ck-ways--one']} role="list">
-          {ways.map((x) => <li><a href={x.to}><span>{x.label}</span><Icon name="chevron-down" size="sm" /></a></li>)}
+        <ul class="ck-ways" role="list">
+          {ways.map((x) => <li><a href={x.to}><span>{x.label}</span><Icon name="arrow-right" size="sm" /></a></li>)}
         </ul>
       )}
       {book && <Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? '' : undefined} class="ck-book" />}
     </div>
-    <div class="ck-tray"><CheckupTray trays={trays} /></div>
+    {list.length > 1 && (
+      <form class="ck-form" data-ck-form autocomplete="off">
+        <fieldset>
+          <legend>{site.t('checkups:head.choose')}</legend>
+          <div class="ck-keys" style={`--keys:${list.length}`}>
+            {list.map((c, i) => (
+              <label class="ck-key">
+                <input class="va-sr" type="radio" name="checkup" value={c.id} id={c.id} data-pick={i + 1} checked={i === 0} />
+                <span class="ck-name">{c.name}</span>
+                <span class="ck-who">{c.who}</span>
+                {c.price && <span class="ck-price">{c.price}</span>}
+                <span class="ck-tick" aria-hidden="true"><Icon name="check" size="sm" /></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </form>
+    )}
+    {!list.length && <div class="ck-tray"><CheckupTray things={testsTray(site)} /></div>}
     <slot />
   </div>
 </section>
@@ -74,91 +79,119 @@ const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions
   /* the chosen check-up, anywhere on the page; without :has() the first one stands */
   .cu:has([data-pick="1"]:checked) [data-for]:not([data-for="1"]), .cu:has([data-pick="2"]:checked) [data-for]:not([data-for="2"]),
   .cu:has([data-pick="3"]:checked) [data-for]:not([data-for="3"]), .cu:has([data-pick="4"]:checked) [data-for]:not([data-for="4"]) { display: none; }
-  .cu:has([data-pick="2"]:checked) .ct-place { --x: var(--x2); --y: var(--y2); --s: var(--s2); --on: var(--on2); }
-  .cu:has([data-pick="3"]:checked) .ct-place { --x: var(--x3); --y: var(--y3); --s: var(--s3); --on: var(--on3); }
-  .cu:has([data-pick="4"]:checked) .ct-place { --x: var(--x4); --y: var(--y4); --s: var(--s4); --on: var(--on4); }
   @supports not selector(:has(*)) { [data-for]:not([data-for="1"]) { display: none; } }
 
   .ck { --side: 20px; padding: 0 0 var(--section-pad); overflow-x: clip; /* a thing's soft shadow never widens the page */ }
   /* the section is long and arrives in parts on a slow line: its light keeps its size and place meanwhile */
   .ck--long > .va-living { bottom: auto; height: 1200px; }
-  /* of the pale arch behind the tray only the curve is seen: it fades away before its upright sides begin */
-  .ck .lg-arch { -webkit-mask-image: linear-gradient(180deg, #000 0 90px, transparent min(420px, 27vw)); mask-image: linear-gradient(180deg, #000 0 90px, transparent min(420px, 27vw)); }
-  .ck-in { position: relative; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; }
+  /* --corner: the tray's; everything between the tray's own shadow and the words on it is laid in one order: shadow, porcelain, tab, words */
+  .ck-in { --corner: 46px; position: relative; isolation: isolate; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); }
   .ck-crumb { font-size: var(--fs-small); font-weight: 600; line-height: 1.3; }
   .ck-crumb a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -2px -8px; padding-inline: 8px; color: var(--ink-soft); text-decoration: none; }
   .ck-crumb a:is(:hover, :focus-visible) { color: var(--vein); }
   .ck-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-display); font-size: var(--fs-display); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-variation-settings: 'opsz' 60; text-wrap: balance; }
   .ck-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.3; letter-spacing: 0; }
 
-  /* ---------- the four answers ---------- */
+  /* ---------- the four check-ups ---------- */
   .ck-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   .ck-form legend { display: block; width: 100%; padding: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.35; color: var(--ink-soft); }
-  .ck-keys { display: grid; gap: 8px; grid-auto-rows: 1fr; }
-  /* name, age and price on one line; where a language or large text leaves no room, the age stands under the name */
-  .ck-key { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; border-radius: 16px; color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 16%, transparent), var(--sh-btn-quiet); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  .ck-keys { display: grid; gap: 8px; }
+  /* on a phone: the name, whom it is for under it, the price at the right */
+  .ck-key { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; column-gap: 12px; border-radius: 16px; color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 16%, transparent), var(--sh-btn-quiet); cursor: pointer; -webkit-tap-highlight-color: transparent;
     transition: background-color 160ms var(--ease-out), color 120ms linear, translate 260ms var(--ease-lift), scale 140ms var(--ease-out), box-shadow 200ms var(--ease-out); }
   @supports (corner-shape: squircle) { .ck-key { corner-shape: squircle; border-radius: 26px; } }
-  .ck-key:has(:checked) { color: var(--on-vein); background: var(--btn-face); box-shadow: var(--btn-bevel), var(--sh-btn); }
+  .ck-key { position: relative; }
+  .ck-key:has(:checked) { cursor: default; }
+  .ck-tick { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #15222B; background: linear-gradient(160deg, #EBCB84, #C9A04C); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1px 2px rgb(70 48 16 / 0.35); }
+  .ck-tick .ico { width: 15px; height: 15px; stroke-width: 2.6; }
+  .ck-key:not(:has(:checked)) .ck-tick { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-soft) 46%, transparent); }
+  .ck-key:not(:has(:checked)) .ck-tick .ico { visibility: hidden; }
   .ck-key:active { scale: 0.985; }
   @media (hover: hover) and (pointer: fine) { .ck-key:not(:has(:checked)):hover { translate: 0 -2px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 34%, transparent), var(--sh-btn-lift); } }
   .ck-key:has(:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
   /* an address that opens one of them shows the whole page from its top */
   .ck-key input { scroll-margin-top: 100vh; }
-  .ck-name { font-size: var(--fs-lead); font-weight: 600; line-height: 1.2; }
-  .ck-when { font-size: var(--fs-small); font-weight: 500; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; }
-  .ck-key:has(:checked) .ck-when { color: color-mix(in srgb, var(--on-vein) 88%, transparent); }
-  .ck-price { position: absolute; right: 17px; top: 50%; translate: 0 -50%; font-size: var(--fs-lead); font-weight: 600; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-  :is(.ck-name, .ck-form legend):lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+  .ck-name { grid-column: 1; font-size: var(--fs-lead); font-weight: 650; line-height: 1.22; text-wrap: balance; }
+  .ck-who { grid-column: 1; font-size: var(--fs-small); font-weight: 500; line-height: 1.32; color: var(--ink-soft); }
+  .ck-price { grid-column: 2; grid-row: 1 / 3; font-size: var(--fs-lead); font-weight: 650; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  :is(.ck-name, .ck-who, .ck-form legend):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
 
   /* ---------- the ways down the page ---------- */
   .ck-ways { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
-  .ck-ways a { display: inline-flex; align-items: center; gap: 3px; min-height: 48px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; color: var(--vein); text-decoration: none; white-space: nowrap; }
-  .ck-ways a .ico { transition: translate 220ms var(--ease-out); }
+  .ck-ways a { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.3; color: var(--vein); text-decoration: none; white-space: nowrap; }
+  .ck-ways a .ico { rotate: 90deg; /* down the page, not a menu that opens */ transition: translate 220ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) { .ck-ways a:hover .ico { translate: 0 3px; } }
   .ck-ways a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 0; border-radius: 10px; }
-  .ck-ways.ck-ways--large { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .ck-ways--large a { display: flex; justify-content: space-between; min-height: 60px; padding: 0 20px; border-radius: 16px; font-size: var(--fs-lead); color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 16%, transparent), var(--sh-btn-quiet); }
-  .ck-ways--large a .ico { color: var(--vein); }
+  .ck--bare .ck-ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 18px; }
+  .ck--bare .ck-ways a { display: flex; justify-content: space-between; min-height: 60px; padding: 0 20px; border-radius: 16px; font-size: var(--fs-lead); color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 16%, transparent), var(--sh-btn-quiet); }
+  .ck--bare .ck-ways a .ico { color: var(--vein); }
 
   /* ---------- phones ---------- */
+  .ck-cuff { display: none; }
   @media (max-width: 720px) {
-    .ck-choose { display: grid; }
-    /* the ways down stand under the title, so that the four answers, the tray and the paper's head share one screen */
-    .ck-ways:not(.ck-ways--large) { order: -1; margin-top: 2px; }
-    .ck-form legend { padding: 2px 0 7px; }
+    /* the cuff lies beside the title, which stands in two lines */
+    .ck-cuff { display: block; position: absolute; right: 3px; top: 3px; width: 98px; }
+    .ck--long .ck-title { max-width: calc(100% - 118px); font-size: calc(var(--fs-display) * 1.06); }
+    .ck-key:has(:checked) { background: var(--raised); box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), var(--sh-btn); }
+    /* the ways down stand under the title, so that the four and the chosen one's price and Book share one screen */
+    .ck--long .ck-ways { margin-top: -2px; }
+    .ck--long .ck-ways a { font-size: var(--fs-small); }
+    .ck-form legend { padding: 0 0 6px; font-size: var(--fs-small); }
     .ck-keys { gap: 6px; }
-    .ck-key { column-gap: 9px; min-height: 46px; padding: 8px 86px 8px 14px; border-radius: 14px; }
+    .ck-key { grid-template-columns: minmax(0, 1fr) auto 22px; min-height: 54px; padding: 6px 12px 7px 14px; border-radius: 14px; }
+    .ck-tick { grid-column: 3; grid-row: 1 / 3; }
     @supports (corner-shape: squircle) { .ck-key { border-radius: 22px; } }
-    .ck-price { right: 14px; }
-    .ck-tray { margin: 12px -4px 0; }
-    .ck-ways a { font-size: var(--fs-small); }
-    .ck-ways--large { margin-top: 18px; }
-    .ck-ways--large a { font-size: var(--fs-lead); }
+    .ck-tray { margin-top: 18px; }
     html[data-js="on"] .ck-book { display: none; }
     .ck-book { margin-top: 14px; }
   }
-  @media (max-width: 389px) { .ck { --side: 16px; } .ck-key { padding-left: 12px; column-gap: 7px; } .ck-price { right: 12px; } .ck-ways:not(.ck-ways--large) .ico { display: none; /* the three stay on one line */ } }
-  /* ---------- tablets ---------- */
+  @media (max-width: 389px) { .ck { --side: 16px; } .ck-key { padding-inline: 12px; } .ck--long .ck-ways .ico { display: none; /* the three stay on one line */ } }
+  /* ---------- tablets and laptops ---------- */
   @media (min-width: 721px) {
     .ck { --side: 48px; }
-    .ck-form legend { padding: 18px 0 10px; }
-    .ck-key { column-gap: 11px; min-height: 56px; padding: 6px 98px 6px 17px; }
-    .ck-choose { display: grid; align-content: start; }
-    .ck-ways { margin-top: 8px; gap: 0 6px; }
-    .ck-ways--large { margin-top: 26px; }
+    .ck-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; }
+    .ck--long .ck-ways { gap: 0 26px; }
+    .ck-form legend { padding: 10px 0 9px; }
+    .ck-in { --corner: 56px; --drop: 11px; }
+    /* side by side along the tray's edge: the name, whom it is for, then the price and the tick */
+    .ck-keys { grid-template-columns: repeat(var(--keys), minmax(0, 1fr)); gap: 10px; margin-bottom: var(--drop); }
+    .ck-key { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; align-content: stretch; padding: 13px 13px 12px 16px; }
+    .ck-key:active { scale: none; }
+    :is(.ck-name, .ck-who) { grid-column: 1 / -1; }
+    .ck-name { font-size: var(--fs-ui); }
+    .ck-who { align-self: start; margin-top: 2px; }
+    .ck-price { grid-column: 1; grid-row: 3; margin-top: 6px; }
+    .ck-tick { grid-column: 2; grid-row: 3; align-self: end; }
+    /* the chosen one: a piece of the tray. It reaches --deep into it, over the rim there, and melts into its porcelain; its two
+       sides end where they meet the tray's rim, on the mitre. The first and the last share the tray's own side */
+    .ck-key:has(:checked) { --deep: 38px; --rim: calc(var(--corner) * 0.108); --turn: calc(100% - var(--deep)); --ink: #15222B; --ink-soft: #3B4650; color: var(--ink); background: none; box-shadow: none; }
+    .ck-key:is(:first-child, :last-child):has(:checked) { --deep: calc(var(--corner) + 26px); }
+    .ck-key:has(:checked)::before { content: ''; position: absolute; z-index: 1; inset: 0 0 calc(-1 * var(--drop) - var(--deep)); pointer-events: none;
+      border: var(--corner) solid transparent; border-bottom: 0; border-image: var(--tray-webp) var(--cut) fill / 1 / 0 stretch;
+      --melt: 50% 100% at 50% 0;
+      -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(var(--turn) + var(--rim)) no-repeat, radial-gradient(var(--melt), #000 52%, transparent) 0 100% / 100% calc(var(--deep) - var(--rim)) no-repeat;
+      mask: linear-gradient(#000 0 0) 0 0 / 100% calc(var(--turn) + var(--rim)) no-repeat, radial-gradient(var(--melt), #000 52%, transparent) 0 100% / 100% calc(var(--deep) - var(--rim)) no-repeat;
+      clip-path: polygon(0 0, 100% 0, 100% calc(var(--turn) + 2px), calc(100% - var(--rim)) calc(var(--turn) + var(--rim)), calc(100% - var(--rim)) 100%, var(--rim) 100%, var(--rim) calc(var(--turn) + var(--rim)), 0 calc(var(--turn) + 2px)); }
+    .ck-key:first-child:has(:checked)::before { --melt: 100% 100% at 0 0; clip-path: polygon(0 0, 100% 0, 100% calc(var(--turn) + 2px), calc(100% - var(--rim)) calc(var(--turn) + var(--rim)), calc(100% - var(--rim)) 100%, 0 100%); }
+    .ck-key:last-child:has(:checked)::before { --melt: 100% 100% at 100% 0; clip-path: polygon(0 0, 100% 0, 100% 100%, var(--rim) 100%, var(--rim) calc(var(--turn) + var(--rim)), 0 calc(var(--turn) + 2px)); }
+    @supports (border-image-source: image-set(url('a') type('image/avif'))) { .ck-key:has(:checked)::before { border-image-source: var(--tray-avif); } }
+    /* white at the top */
+    .ck-key:has(:checked)::after { content: ''; position: absolute; z-index: 1; inset: var(--rim) var(--rim) -18px; border-radius: calc(var(--corner) * 0.62) calc(var(--corner) * 0.62) 0 0; background: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.62) 62%, rgb(255 255 255 / 0)); pointer-events: none; }
+    [data-theme="night"] .ck-key:has(:checked)::before { filter: sepia(0.2) saturate(1.24) hue-rotate(-5deg) brightness(0.84); }
+    [data-theme="night"] .ck-key:has(:checked)::after { background: linear-gradient(180deg, rgb(255 244 226 / 0.6), rgb(255 244 226 / 0.3) 62%, rgb(255 244 226 / 0)); }
+    .ck-key > :not(input) { position: relative; z-index: 3; }
+    .ck-key:has(:checked:focus-visible) { outline-offset: -9px; /* inside the tab's rim */ }
+    .ck--bare .ck-top { display: grid; justify-items: stretch; }
+    .ck--bare .ck-ways { margin-top: 26px; }
     .ck-book { margin-top: 22px; justify-self: start; }
+    .ck-tray { margin-top: 26px; }
   }
-  @media (min-width: 721px) and (max-width: 1099px) { .ck-tray { margin-top: 18px; } .ck-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1100px) and (max-width: 1499px) { html[data-text-size="large"] .ck-ways:not(.ck-ways--large) .ico { display: none; } }
-  /* ---------- laptops ---------- */
   @media (min-width: 1100px) {
-    .ck-in { grid-template-columns: minmax(0, 43fr) minmax(0, 64fr); column-gap: 44px; grid-template-rows: auto auto 1fr; }
-    .ck-crumb { grid-area: 1 / 1; padding-top: 6px; }
-    .ck-title { grid-area: 2 / 1; padding-top: 6px; }
-    .ck-choose { grid-area: 3 / 1; }
-    .ck-ways--one { margin-top: 22px; display: grid; }
-    .ck-ways--one a { min-height: 52px; font-size: var(--fs-lead); }
-    .ck-tray { grid-area: 1 / 2 / 4 / 3; align-self: center; padding-top: 10px; }
+    .ck-in { --corner: 64px; }
+    .ck-keys { gap: 12px; }
+    .ck--bare .ck-in { grid-template-columns: minmax(0, 43fr) minmax(0, 64fr); column-gap: 44px; }
+    .ck--bare .ck-crumb { grid-column: 1 / -1; }
+    .ck--bare .ck-tray { margin-top: 0; }
   }
+  @media (min-width: 1360px) { .ck-name { font-size: var(--fs-lead); } }
 </style>

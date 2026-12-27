@@ -21,16 +21,17 @@ export function setupAsk(desk: HTMLElement): void {
   const $ = <T extends HTMLElement = HTMLElement>(name: string, scope: ParentNode = desk): T | null => scope.querySelector<T>(`[data-ask-${name}]`);
   const all = <T extends HTMLElement = HTMLElement>(name: string, scope: ParentNode = desk): T[] => [...scope.querySelectorAll<T>(`[data-ask-${name}]`)];
   const book = $('book')!, left = $('left')!, right = $('right')!, subjects = $('subjects')!, box = $<HTMLInputElement>('box')!, clear = $('clear')!, found = $('found')!;
-  const groups = all('group'), links = all<HTMLAnchorElement>('to'), bell = $('bell')?.parentElement;
+  const groups = all('group'), most = groups[0]!, links = all<HTMLAnchorElement>('to');
   const answers = [...subjects.querySelectorAll<HTMLDetailsElement>('details[data-find]')];
   const idOf = (d: HTMLDetailsElement): string => d.id.slice(2);
 
   /* ---------- a subject ----------
-     Laptops: one always stands on the right page. Phones and tablets: nine rows, closed; at most one is open. */
-  const list = $('list')!;
+     Laptops: one always stands on the right page, "Most asked" first. Phones and tablets: "Most asked" on a sheet of its own, always
+     there, then nine rows, closed; at most one is open. */
+  const list = $('list')!, asked = [...most.querySelectorAll<HTMLElement>('[data-most]')];
   let at = groups[0]!.dataset.askGroup!, open = false;       // `open`: whether its row is open on a phone
   const remember = (): void => {
-    history.replaceState({ ...(history.state as object | null), ask: { at, row: open, open: answers.filter((d) => d.open).map(idOf) } }, '');
+    history.replaceState({ ...(history.state as object | null), ask: { at, row: open, open: answers.filter((d) => d.open).map(idOf), most: asked.filter((one) => 'open' in one.dataset).map((one) => one.dataset.most) } }, '');
   };
   const place = (): void => {
     const row = list.querySelector<HTMLElement>(`[data-ask-to="${at}"]`);
@@ -48,8 +49,9 @@ export function setupAsk(desk: HTMLElement): void {
     groups.forEach((g) => {
       const now = g.dataset.askGroup === id, unfolded = now && row && !wide.matches;
       g.classList.toggle('is-now', now);
-      g.toggleAttribute('data-open', unfolded);
       away(g, wide.matches && !now);
+      if (g === most) return;
+      g.toggleAttribute('data-open', unfolded);
       away($('body', g)!, !wide.matches && !unfolded);
       $('fold', g)!.setAttribute('aria-expanded', String(unfolded));
       if ((unfolded || (now && wide.matches)) && !g.querySelector('details[open]')) reveal(g.querySelector('details')!);
@@ -60,29 +62,40 @@ export function setupAsk(desk: HTMLElement): void {
   };
   const group = (id: string): HTMLElement => groups.find((g) => g.dataset.askGroup === id)!;
   const choose = (id: string, keys: boolean): void => {
-    const asked = 'asking' in book.dataset;
-    if (asked) empty();
-    if (id !== at || asked) { list.dataset.moves = ''; show(id); play(group(id), 'is-turned'); play(right, 'is-turning'); }
+    const asking = 'asking' in book.dataset;
+    if (asking) empty();
+    if (id !== at || asking) { list.dataset.moves = ''; show(id); play(group(id), 'is-turned'); play(right, 'is-turning'); }
     if (book.getBoundingClientRect().top < 0) book.scrollIntoView({ block: 'start', behavior: glide() });
     if (keys) group(id).querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
     remember();
   };
   links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); choose(a.dataset.askTo!, e.detail === 0); }));
+  /** phones: what has just opened comes into view, as far as it fits below the box */
+  const bring = (el: HTMLElement): void => {
+    const r = el.getBoundingClientRect(), floor = innerHeight - (document.querySelector<HTMLElement>('.sf-bar')?.offsetHeight ?? 0) - 12;
+    const title = r.top - under() - 8;     // below zero: the row was pressed while the box covered a part of it
+    const by = title < 0 ? title - behind() : Math.max(0, Math.min(r.bottom - floor, title));
+    if (by) window.scrollBy({ top: by, behavior: glide() });
+  };
+  /* "Most asked" on phones: each answer opens by itself; nothing closes under the reader */
+  const unfoldOne = (one: HTMLElement, yes: boolean): void => {
+    one.toggleAttribute('data-open', yes);
+    $('more-of', one)!.setAttribute('aria-expanded', String(yes));
+  };
+  asked.forEach((one) => $('more-of', one)!.addEventListener('click', () => {
+    unfoldOne(one, !one.hasAttribute('data-open'));
+    if (one.hasAttribute('data-open')) { play(one, 'is-turned'); bring(one); }
+    remember();
+  }));
   groups.forEach((g) => {
     g.addEventListener('beforematch', () => show(g.dataset.askGroup!, true));
-    /* phones: the pressed row stays under the finger although another one closes above it; then what has opened comes into
-       view, as far as it fits below the box */
+    if (g === most) return;
+    /* phones: the pressed row stays under the finger although another one closes above it; then what has opened comes into view */
     $('fold', g)!.addEventListener('click', () => {
       const before = g.getBoundingClientRect().top, unfold = !g.hasAttribute('data-open');
       show(g.dataset.askGroup!, unfold);
       window.scrollBy({ top: g.getBoundingClientRect().top - before, behavior: 'instant' });
-      if (unfold) {
-        play(g, 'is-turned');
-        const r = g.getBoundingClientRect(), floor = innerHeight - (document.querySelector<HTMLElement>('.sf-bar')?.offsetHeight ?? 0) - 12;
-        const title = r.top - under() - 8;     // below zero: the row was pressed while the box covered a part of it
-        const by = title < 0 ? title - behind() : Math.max(0, Math.min(r.bottom - floor, title));
-        if (by) window.scrollBy({ top: by, behavior: glide() });
-      }
+      if (unfold) { play(g, 'is-turned'); bring(g); }
       remember();
     });
   });
@@ -91,7 +104,7 @@ export function setupAsk(desk: HTMLElement): void {
   new ResizeObserver(place).observe(list);
 
   /* ---------- phones: the box stays at the top of the screen ----------
-     Its label slips off the top (--slip); the plain strip under it stands only while it is stuck there. */
+     Its label slips off the top (--slip); while it is stuck there it lies on a plain bar. */
   const field = box.parentElement!, top = $('top')!;
   /** where the box ends when it stands at the top of the screen */
   const under = (): number => (parseFloat(getComputedStyle(left).top) || 0) + left.offsetHeight - 8;
@@ -136,11 +149,17 @@ export function setupAsk(desk: HTMLElement): void {
     ...[...problems].map(([id, t]): FindRow => ({ id, kind: 'problem', words: t.dataset.find!, title: t.content.querySelector('h3')!.textContent!, text: t.content.querySelector('p')!.textContent! })),
   ], JSON.parse($('lists')!.textContent!)));
 
+  /** under every closed answer the line that brought it: the first sentence that holds a typed word, else the answer's first */
+  const lines = (f: Found): void => rowsAt.querySelectorAll('details').forEach((d) => {
+    const said = [...d.querySelectorAll('.va-q-a > p:not(.qy)')].flatMap((p) => p.textContent!.trim().split(/(?<=[.?!।])\s+/)).filter(Boolean);
+    d.querySelector('.qf-line')!.textContent = said.find((x) => f.marks(x).length > 0) ?? said[0] ?? '';
+  });
   /** the typed words, marked in the rows that stand there */
   const mark = (f: Found): void => {
     rowsAt.querySelectorAll('mark').forEach((m) => m.replaceWith(m.textContent!));
     rowsAt.normalize();
-    rowsAt.querySelectorAll('h3, .va-q-a > p').forEach((el) => [...el.childNodes].forEach((node) => {
+    lines(f);
+    rowsAt.querySelectorAll('h3, .qf-line, .va-q-a > p:not(.qy)').forEach((el) => [...el.childNodes].forEach((node) => {
       if (node.nodeType !== Node.TEXT_NODE) return;
       f.marks(node.textContent!).reverse().forEach(([from, to]) => {
         const word = (node as Text).splitText(from);
@@ -157,6 +176,11 @@ export function setupAsk(desk: HTMLElement): void {
     d.open = false;
     d.className = 'va-q';
     [d, ...d.querySelectorAll('[id]')].forEach((x) => x.removeAttribute('id'));
+    const both = document.createElement('div'), line = document.createElement('p'), name = d.querySelector('h3')!;
+    both.className = 'qf-row';
+    line.className = 'qf-line';
+    name.replaceWith(both);
+    both.append(name, line);
     return d;
   };
 
@@ -201,7 +225,7 @@ export function setupAsk(desk: HTMLElement): void {
       book.dataset.asking = '';
       list.dataset.none = '';
       list.querySelectorAll('[aria-current]').forEach((a) => a.removeAttribute('aria-current'));
-      if (begins) { play(found, 'is-new'); play(bell, 'is-answered'); }
+      if (begins) play(found, 'is-new');
       align(found);
     }
     count.textContent = us ? about : close ? text.close : fill(hits.length === 1 ? text.one : text.many, { n: String(hits.length) });
@@ -224,7 +248,6 @@ export function setupAsk(desk: HTMLElement): void {
     if (found.hidden) return;
     [...found.querySelectorAll<HTMLElement>('[data-ask-alarm] a, [data-ask-loss], [data-ask-ways] a, summary')].find((x) => x.offsetHeight)?.focus({ preventScroll: wide.matches });
   });
-  $('bell')?.addEventListener('click', () => { play(bell, 'is-pressed'); box.focus({ preventScroll: wide.matches }); });
   /* phones: the box goes to the top of the screen, so that its answers stand above the keyboard; once for each visit to it, after
      the browser's own scrolling */
   box.addEventListener('focus', () => {
@@ -250,14 +273,15 @@ export function setupAsk(desk: HTMLElement): void {
     return true;
   };
   window.addEventListener('hashchange', arrive);
-  const before = (history.state as { ask?: { at: string; row?: boolean; open: string[] } } | null)?.ask;
+  const before = (history.state as { ask?: { at: string; row?: boolean; open: string[]; most?: string[] } } | null)?.ask;
   if (before && groups.some((g) => g.dataset.askGroup === before.at)) {
     answers.forEach((d) => { d.open = before.open.includes(idOf(d)); });
+    if (before.most) asked.forEach((one) => unfoldOne(one, before.most!.includes(one.dataset.most!)));
     show(before.at, !!before.row);
   } else if (!arrive()) show(at);
   if (box.value) ask();
 
-  /* the light on the bell passes only while it is on the screen and the tab is visible */
+  /* the light on the stethoscope passes only while it is on the screen and the tab is visible */
   const counter = $('counter')!;
   let seen = true;
   const live = (): void => { counter.classList.toggle('is-live', seen && !document.hidden && !env.reduce && !env.lite); };

@@ -1,8 +1,10 @@
 ---
-/* T8 The health library (/health-library; chunk 13 plan §6): the doctors' desks, one above the other, each on its doctor's
-   ground with the doctor's name at its left and the articles standing on their thin ledge; then "Not here? Ask us".
-   Joins: `sweep` between the desks, `dip` into the ending. From four articles on, the doctor's name stays in view while the
-   rows pass. A hidden doctor's desk is left out; with no article at all the page still answers with its ending. */
+/* T8 The health library (/health-library; chunk 13 plan §6; the lead since 27 December 2026): the article for this time of
+   the year stands first and large (LeadArticle; leadArticle in lib/articles.ts), on its own doctor's ground; under it four
+   questions people ask, each opening the right part of an article (LibraryQuestions); then the two doctors' shelves, that
+   doctor's first, each with the same nameplate at its start; then "Not here? Ask us". Joins: `sweep` between the desks, `dip`
+   into the ending. From four articles on, the doctor's name stays in view while the rows pass. A hidden doctor's desk is left
+   out; with no article at all the page still answers with its ending. */
 import SiteFrame from '../components/parts/SiteFrame.astro';
 import ClockData from './ClockData.astro';
 import Seam from '../components/parts/Seam.astro';
@@ -10,9 +12,11 @@ import LivingGround from '../components/parts/LivingGround.astro';
 import DoctorLine from '../components/parts/DoctorLine.astro';
 import PortraitFrame from '../components/art/PortraitFrame.astro';
 import Icon from '../components/ui/Icon.astro';
+import LeadArticle from '../components/library/LeadArticle.astro';
+import LibraryQuestions from '../components/library/LibraryQuestions.astro';
 import LibraryAsk from '../components/library/LibraryAsk.astro';
 import Shelf from '../components/library/Shelf.astro';
-import { articlesOf } from '../lib/articles.ts';
+import { articlesOf, leadArticle } from '../lib/articles.ts';
 import { doctorName, shownRoles } from '../lib/switches.ts';
 import { seoHead } from '../lib/seo.ts';
 import type { SiteState } from '../lib/site-state.ts';
@@ -24,7 +28,12 @@ const { site } = Astro.props;
 const title = site.t('library:list.meta.title');
 const description = site.t('library:list.meta.description');
 const GROUND = { physician: 'sky', gynaecologist: 'blush' } as const;
-const desks = shownRoles(site).map((role) => ({ role, ground: GROUND[role], articles: articlesOf(site, role) })).filter((d) => d.articles.length > 0);
+const lead = leadArticle(site);
+/* the doctor whose article leads comes first; the lead does not stand a second time on the shelf */
+const desks = shownRoles(site)
+  .map((role) => ({ role, ground: GROUND[role], lead: lead?.article.author === role ? lead : undefined, articles: articlesOf(site, role).filter((a) => a !== lead?.article) }))
+  .filter((d) => d.lead || d.articles.length > 0)
+  .sort((a, b) => Number(Boolean(b.lead)) - Number(Boolean(a.lead)));
 const heading = site.rich('library:list.title');
 ---
 <SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} current="library">
@@ -32,20 +41,25 @@ const heading = site.rich('library:list.title');
   {desks.map((d, i) => (
     <>
       {i > 0 && <Seam to={d.ground} shape="sweep" lift />}
-      <section class:list={['va-section', `band--${d.ground}`, 'lb', i === 0 && 'lb--first']} aria-label={site.t('library:list.shelf', { doctor: doctorName(site, d.role, 'full') })}>
+      <section class:list={['va-section', `band--${d.ground}`, 'lb', d.lead && 'lb--first']} aria-label={site.t('library:list.shelf', { doctor: doctorName(site, d.role, 'full') })}>
         <LivingGround site={site} mirror={i % 2 === 1} />
         <div class="lb-in">
-          {i === 0 && (
-            <div class="lb-head">
+          {d.lead && (
+            <LeadArticle site={site} lead={d.lead}>
               <nav class="lb-crumb" aria-label={site.t('nav.youAreHere')}><a href={site.routes.path('home', site.lang)}><Icon name="arrow-left" size="sm" />{site.t('nav.home')}</a></nav>
               <h1 class="lb-title">{heading.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
+            </LeadArticle>
+          )}
+          {d.lead && <LibraryQuestions site={site} />}
+          {d.articles.length > 0 && (
+            <div class="lb-desk">
+              <div class="lb-who">
+                <PortraitFrame site={site} role={d.role} variant="disc" glint={false} class="lb-disc" />
+                <DoctorLine site={site} role={d.role} />
+              </div>
+              <Shelf site={site} articles={d.articles} label={site.t('library:list.shelf', { doctor: doctorName(site, d.role, 'full') })} h={2} under />
             </div>
           )}
-          <div class="lb-who">
-            <PortraitFrame site={site} role={d.role} variant="disc" glint={false} class="lb-disc" />
-            <DoctorLine site={site} role={d.role} />
-          </div>
-          <Shelf site={site} articles={d.articles} label={site.t('library:list.shelf', { doctor: doctorName(site, d.role, 'full') })} load={i === 0} h={2} class="lb-shelf" />
         </div>
       </section>
     </>
@@ -60,7 +74,8 @@ const heading = site.rich('library:list.title');
   .lb { --side: 20px; padding-block: 44px calc(var(--section-pad) + 4px); }
   .lb--first { padding-top: 2px; }
   @media (max-width: 389px) { .lb { --side: 16px; } }
-  .lb-in { position: relative; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; }
+  .lb-in { position: relative; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; row-gap: var(--gap); --gap: 28px; }
+  .lb-desk { display: grid; }
   .lb-crumb { font-size: var(--fs-small); font-weight: 600; line-height: 1.3; }
   .lb-crumb a { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--ink-soft); text-decoration: none; }
   .lb-crumb a::after { content: ''; position: absolute; inset: -2px -8px; }
@@ -68,11 +83,7 @@ const heading = site.rich('library:list.title');
   .lb-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-h1); font-weight: var(--wght-head); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-wrap: balance; }
   .lb-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
   .lb-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
-  .lb :global(.lb-disc) { width: 56px; }
-  /* the links of this page are its articles: the doctor's name still opens the doctor's page, but quietly */
-  .lb-who :global(.dl-name .va-link) { color: var(--ink); text-decoration-color: transparent; }
-  .lb-who :global(.dl-name .ico) { display: none; }
-  @media (hover: hover) and (pointer: fine) { .lb-who :global(.dl-name:hover .va-link) { text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); } }
+  .lb :global(.lb-disc) { width: 60px; }
 
   /* the years and the degree do not fit side by side here: each has its own line, without the dot between them */
   @media (max-width: 720px), (min-width: 1100px) {
@@ -81,23 +92,25 @@ const heading = site.rich('library:list.title');
   }
   @media (max-width: 720px) {
     .lb-title { font-size: 1.75rem; }
-    .lb-who { margin: 16px 0 14px; }
+    .lb-who { margin: 0 0 16px; }
+    .lb--first .lb-desk { margin-top: 14px; }
   }
   @media (min-width: 721px) {
     .lb { --side: 48px; padding-block: 64px calc(var(--section-pad) + 8px); }
     .lb--first { padding-top: 8px; }
+    .lb-in { --gap: 34px; }
     .lb-who { margin-bottom: 34px; }
-    .lb-head { margin-bottom: 26px; }
-    .lb :global(.lb-disc) { width: 72px; }
+    .lb--first .lb-desk { margin-top: 22px; }
+    .lb-title { margin-top: 8px; }
+    .lb :global(.lb-disc) { width: 84px; }
   }
   @media (min-width: 1100px) {
     .lb { padding-block: 44px clamp(64px, 8vh, 96px); }
     .lb--first { padding-top: 6px; }
-    .lb-in { grid-template-columns: 236px minmax(0, 1fr); column-gap: 36px; }
-    .lb-head { grid-column: 1 / -1; margin-bottom: 18px; }
+    .lb-desk { grid-template-columns: 236px minmax(0, 1fr); column-gap: 36px; }
     /* the name stays while the rows pass */
     .lb-who { grid-template-columns: minmax(0, 1fr); align-self: start; align-content: start; gap: 16px; position: sticky; top: 108px; margin: 14px 0 0; }
-    .lb :global(.lb-disc) { width: 88px; }
+    .lb :global(.lb-disc) { width: 124px; }
   }
-  @media (min-width: 1600px) { .lb-in { grid-template-columns: 320px minmax(0, 1fr); column-gap: 64px; } }
+  @media (min-width: 1600px) { .lb-in { --gap: 44px; } .lb-desk { grid-template-columns: 320px minmax(0, 1fr); column-gap: 64px; } .lb :global(.lb-disc) { width: 148px; } }
 </style>

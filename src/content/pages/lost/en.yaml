@@ -1,0 +1,9 @@
+# The page for an address that leads nowhere (templates/NotFound.astro), English: `looked` and `gone` are the title's two
+# sentences (`gone` with `site.rich(…)`: its one crimson word stands between *asterisks*), `topics` stands over the row of
+# topics (`address` and `video` are two of them), `safe` before the clinic's telephone number, while people can book here. The document's title, and the line for a page that is switched off, are shared words: words/en.yaml, `notFound`.
+looked: "We looked everywhere."
+gone: "*This page* is not here."
+topics: "What were you looking for?"
+address: "Address and fees"
+video: "Video visit"
+safe: "Link from our message not opening? *Your booking is safe.*"

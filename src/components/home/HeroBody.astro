@@ -3,21 +3,25 @@
    arched case with the porcelain body building itself inside it) and the body band "What is troubling you?" (which
    doctor for my problem: Dr. Arjun's problems on the left, Dr. Meera's on the right, each label on its organ).
 
+   One figure, one journey: the hero stands close to it (head and chest, the heart lit and beating); scrolling draws the
+   same figure back to its full height, the heart's light quietens, and the problems take their places at the organs.
+   Where the page does not tie this to the scroll, the two sections hold the two ends of it: the close view, the whole.
+
    Three layouts (§7.0), chosen by CSS before first paint:
      STAGE   tall laptop (≥ 1200 × 760) on the full tier with full motion: one sticky stage 2.5 screens tall. The case's
-             ground is its own plate, opened by a clip-path from the arch to the whole band while the figure travels
-             from the case to the band's centre (§8 T); the labels arrive, then a hold; then the band scrolls away and the
+             ground is its own plate, opened by a clip-path from the arch to the whole band while the figure draws back
+             from the close view to its full height at the band's centre (§8 T); the labels arrive, then a hold; then the band scrolls away and the
              figure steps back (§8 D). Each moving part is its own scroll-driven animation on the track's view timeline,
              run by the browser off the main thread (only the plate's clip-path is sampled per frame). The opening takes
              0.58 screen, the labels 0.18, the hold 0.74 (a Page Down lands at about 0.8); no snap point (in the check it
              pulled a slow wheel back to the band).
      TALL    the same composition as two plain sections (reduced motion, the lite tier at first paint, or no
              scroll-driven animations): everything settled.
-     SHORT   laptop or tablet (≥ 760 wide, not a tall laptop): the case beside the words; the band as its own section
-             (§8 B): from 1,100 px the chip lists on the left and the figure on the right (the organ card opens at the
-             figure's left, over the lists); narrower, the figure on the left and the lists on the right.
-     PHONE   (< 760): stacked; the case under the words (its arch shows the head and shoulders above the action bar);
-             the band's figure (its phone crop) above the two chip lists.
+     SHORT   laptop (≥ 1,100 wide, not a tall one): the case beside the words; the band as its own section (§8 B), the
+             chip lists on the left and the figure on the right (the organ card opens at the figure's left, over the lists).
+     TABLET  (760 to 1,099): the case beside the words, with one body as on the phone; the two chip lists side by side.
+     PHONE   (< 760): stacked, with one body: the case under the words shows the figure large, from the head to below the
+             womb, and its organs are pressed there; the band under it holds the question and the two chip lists.
    The same picture files serve every layout (the two figure copies share every address and the same sizes value, so
    nothing downloads twice). Words and buttons are never held back (readable from the first frame).
 
@@ -38,9 +42,10 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import LivingGround from '../parts/LivingGround.astro';
 import Seam from '../parts/Seam.astro';
-import BodyFigure from '../art/BodyFigure.astro';
+import BodyFigure, { type FigureDot } from '../art/BodyFigure.astro';
 import { layoutBand, type LabelSpec } from '../art/body-figure.ts';
 import { pictureSet, srcset } from '../art/plates.ts';
+import { organPoint } from './organ-points.ts';
 import OrganCallout, { type CalloutItem } from './OrganCallout.astro';
 import meta from '../../assets/body/body-meta.json';
 import organMap from '../../assets/body/body-organs.json';
@@ -61,41 +66,34 @@ const google = reviewsMode(site) !== 'off' ? site.practice.clinic.google : null;
 const sinceOf = (role: Role) => site.t('home:hero.since', { degree: site.t(`home:doctors.degree.${role}`), year: String(doctorOf(role).inPracticeSince) });
 
 /* ---------- the figure's geometry (all from body-meta.json) ---------- */
-const FIG = meta.figure;
 const HT = meta.headTop.y;
 const HEAD = 64 / 860;                      // the head sits 64 px below the arch's top at a case 860 px tall (§7.1)
-const KH = (1 - HEAD) / (1 - HT);           // the case's figure height, in case heights: its bottom edge on the case's foot
+const ZOOM = 1.52;                          // the close view: how much larger the figure is than one that just fills the case (the kidneys whole, the womb below the edge)
+const KH = (ZOOM * (1 - HEAD)) / (1 - HT);  // the case's figure height, in case heights
 const KB = 0.93;                            // the band's figure height, in case heights (800 px at 1080)
-const caseFig = {
-  h: KH * 100,
-  top: (HEAD - HT * KH) * 100,
-  w: ((KH * FIG.w) / FIG.h / 0.72) * 100,
-};
-const caseFigStyle = `left:${((100 - caseFig.w) / 2).toFixed(3)}%;top:${caseFig.top.toFixed(3)}%;width:${caseFig.w.toFixed(3)}%`;
-const pc = meta.phoneCrop;
-const cropStyle = `--hb-crop-ar:${((pc.w * FIG.w) / (pc.h * FIG.h)).toFixed(4)};--hb-crop-w:${(100 / pc.w).toFixed(3)}%;--hb-crop-l:${((-pc.x / pc.w) * 100).toFixed(3)}%;--hb-crop-t:${((-pc.y / pc.h) * 100).toFixed(3)}%`;
-const rootVars = `--hb-kh:${KH.toFixed(5)};--hb-k:${(KH / KB).toFixed(5)};--hb-ht:${HT};--hb-hoff:${HEAD.toFixed(5)};--hb-kb:${KB}`;
-/* both figure copies: the same sizes, so the browser picks the same picture once */
-const SIZES = '(max-width: 759px) 125vw, 560px';
+const H0 = 800;   // the band figure's height the server lays the labels out for (about 1920 × 1080): the page draws them again for its own
+const rootVars = `--hb-kh:${KH.toFixed(5)};--hb-k:${(KB / KH).toFixed(5)};--hb-ht:${HT};--hb-hoff:${HEAD.toFixed(5)};--hb-kb:${KB};--hb-h0:${H0}px`;
+/* both figure copies: the same sizes (the close view's), so the browser picks the same picture once */
+const SIZES = '(max-width: 759px) 104vw, min(860px, 100vh - 200px)';
 const bare = pictureSet('body', 'body-bare');
 
 /* ---------- the labels (names and care pages: lib/problems.ts; here only where each one sits on the figure) ---------- */
 type Side = 'a' | 'm';
-/* `at`: the label's own point inside an organ's box (fractions of it), where the meta's edge points would put two
-   labels on one spot (the womb: the body for Pregnancy, the lower womb for Periods, the tube for Trying for a baby) */
+/* a label stands at its organ (organ-points.ts), and its card's pointer ends on the same point */
 /* `pic`: the picture on the problem's card (plate registry); `show`: the organ a chip's card lights, for a chip that has one */
-/* `pin`: the card's pointer ends in the middle of the organ, where its near edge is hidden behind another one (the stomach) */
-interface Def { key: string; pin?: 'middle'; organs: string[]; anchor?: string; at?: { organ: string; rx: number; ry: number }; lower?: boolean; pic: string; show?: string[] }
+interface Def { key: string; organs: string[]; pic: string; show?: string[] }
 const GROUPS: Record<Role, { side: Side; door: 'general' | 'women'; labels: Def[]; chips: Def[] }> = {
   physician: {
     side: 'a', door: 'general',
+    /* sugar leads (D-122): first on phones and tablets, by keyboard and in the card's own list. On a tall laptop each label
+       stands at the height its pointer needs, so there sugar is only the strongest of them */
     labels: [
-      { key: 'thyroid', organs: ['thyroid'], anchor: 'thyroid', pic: 'thyroid' },
-      { key: 'lungs', organs: ['lung-l', 'lung-r'], anchor: 'lung-l', lower: true, pic: 'lungs' },
-      { key: 'heart', organs: ['heart'], anchor: 'heart', pic: 'heart' },
-      { key: 'stomach', pin: 'middle', organs: ['stomach'], anchor: 'stomach', pic: 'stomach' },
-      { key: 'sugar', organs: ['pancreas'], anchor: 'pancreas', pic: 'pancreas' },
-      { key: 'kidneys', organs: ['kidney-l', 'kidney-r'], anchor: 'kidney-l', pic: 'kidneys' },
+      { key: 'sugar', organs: ['pancreas'], pic: 'pancreas' },
+      { key: 'thyroid', organs: ['thyroid'], pic: 'thyroid' },
+      { key: 'lungs', organs: ['lung-l', 'lung-r'], pic: 'lungs' },
+      { key: 'heart', organs: ['heart'], pic: 'heart' },
+      { key: 'stomach', organs: ['stomach'], pic: 'stomach' },
+      { key: 'kidneys', organs: ['kidney-l', 'kidney-r'], pic: 'kidneys' },
     ],
     chips: [
       { key: 'fever', organs: [], pic: 'thermometer' },
@@ -106,10 +104,10 @@ const GROUPS: Record<Role, { side: Side; door: 'general' | 'women'; labels: Def[
   gynaecologist: {
     side: 'm', door: 'women',
     labels: [
-      { key: 'periods', organs: ['womb'], at: { organ: 'womb', rx: 0.549, ry: 0.681 }, pic: 'uterus' },
-      { key: 'pregnancy', organs: ['womb'], at: { organ: 'womb', rx: 0.584, ry: 0.135 }, pic: 'pregnancy' },
-      { key: 'pcos', organs: ['ovary-l', 'ovary-r'], anchor: 'ovary-r', pic: 'ovary' },
-      { key: 'tryingForBaby', organs: ['womb', 'ovary-l', 'ovary-r'], at: { organ: 'womb', rx: 0.776, ry: 0.144 }, pic: 'ovary' },
+      { key: 'periods', organs: ['womb'], pic: 'uterus' },
+      { key: 'pregnancy', organs: ['womb'], pic: 'pregnancy' },
+      { key: 'pcos', organs: ['ovary-l', 'ovary-r'], pic: 'ovary' },
+      { key: 'tryingForBaby', organs: ['womb', 'ovary-l', 'ovary-r'], pic: 'ovary' },
     ],
     chips: [
       { key: 'menopause', organs: [], pic: 'ovary', show: ['ovary-l', 'ovary-r'] },
@@ -118,26 +116,7 @@ const GROUPS: Record<Role, { side: Side; door: 'general' | 'women'; labels: Def[
     ],
   },
 };
-type MetaLabel = { doctor: string; centre: { x: number; y: number }; left: { x: number; y: number }; right: { x: number; y: number } };
-const metaLabels = meta.labels as Record<string, MetaLabel>;
-const organRect = (name: string) => organMap.organs.find((o) => o.name === name)?.rect;
-const organNames = new Set(organMap.organs.map((o) => o.name));
-/** the organ point a label's pointer ends at (its organ's solid edge facing the doctor's side), or none */
-function anchorOf(d: Def, side: Side): { x: number; y: number } | null {
-  if (d.at) {
-    const r = organNames.has(d.at.organ) ? organRect(d.at.organ) : undefined;
-    return r ? { x: r.x + r.w * d.at.rx, y: r.y + r.h * d.at.ry } : null;
-  }
-  if (!d.anchor || !metaLabels[d.anchor] || !organNames.has(d.anchor)) return null;
-  const p = { ...metaLabels[d.anchor]![side === 'a' ? 'left' : 'right'] };
-  /* the lungs' centre is level with the heart: their point moves down the lower lobe, so the two labels keep 52 px */
-  if (d.lower && metaLabels.heart && Math.abs(p.y - metaLabels.heart.left.y) < 0.03) {
-    const r = organRect(d.anchor);
-    p.y = metaLabels.heart.left.y + 0.045;
-    if (r) p.x = side === 'a' ? r.x + r.w * 0.25 : r.x + r.w * 0.75;
-  }
-  return p;
-}
+const organMeta = (name: string) => organMap.organs.find((o) => o.name === name);
 const doorHref = (id: 'general' | 'women') => site.routes.path(`door:${id}`, site.lang);
 /** a label's link: its care page while switched on; the door page while the page does not exist yet; null = drawn no more */
 function hrefOf(role: Role, d: Def, door: 'general' | 'women'): string | null {
@@ -145,20 +124,19 @@ function hrefOf(role: Role, d: Def, door: 'general' | 'women'): string | null {
   if (!page) return doorHref(door);
   return careVisible(site, page) ? site.routes.path(`care:${page.id}`, site.lang) : null;
 }
-const H0 = 800;   // the band figure's height at 1920 × 1080: the server's label layout (the page redraws it on resize)
 const pre = roles.map((role) => {
   const g = GROUPS[role];
   const withLinks = (list: Def[]) => list.map((d) => ({ d, href: hrefOf(role, d, g.door) })).filter((x) => x.href !== null) as { d: Def; href: string }[];
-  const all = withLinks(g.labels).map((x) => ({ ...x, a: anchorOf(x.d, g.side) }));
+  const all = withLinks(g.labels).map((x) => ({ ...x, a: organPoint(x.d.key) }));
   const onFigure = all.filter((x) => x.a);
   /* labels whose organ the picture does not show become chips beside the others (plan §10.1) */
-  const chips = [...all.filter((x) => !x.a).map((x) => ({ d: x.d, href: x.href, organs: x.d.organs.filter((o) => organNames.has(o)) })),
+  const chips = [...all.filter((x) => !x.a).map((x) => ({ d: x.d, href: x.href, organs: x.d.organs.filter((o) => !!organMeta(o)) })),
     ...withLinks(g.chips).map((x) => ({ ...x, organs: [] as string[] }))];
   const specs: LabelSpec[] = onFigure.map((x) => ({ key: x.d.key, ax: x.a!.x, ay: x.a!.y }));
   return { role, g, onFigure, chips, specs };
 });
-/* both doctors' heading rows at one height; each column fills downward (body-figure.ts, layoutBand) */
-const band = layoutBand(pre.map((x) => ({ side: x.g.side, specs: x.specs, more: x.chips.length })), H0);
+/* each doctor's block at the height of the organs it speaks of (body-figure.ts, layoutBand) */
+const band = layoutBand(pre.map((x) => ({ side: x.g.side, specs: x.specs })), H0);
 const groups = pre.map(({ role, g, onFigure, chips }, gi) => {
   const doc = doctorOf(role);
   const short = doc.name.short[site.lang];
@@ -172,16 +150,14 @@ const groups = pre.map(({ role, g, onFigure, chips }, gi) => {
       ? site.t(site.switches.children === false ? 'home:body.facts.physicianAdults' : 'home:body.facts.physician')
       : site.t('home:body.facts.gynaecologist'),
     items: [...onFigure, ...chips].map(({ d }): CalloutItem => {
-      const lit = (d.organs.length ? d.organs : d.show ?? []).filter((o) => organNames.has(o));
-      const point = lit[0] ? metaLabels[lit[0]] : undefined;
-      const edge = d.pin === 'middle' ? point?.centre : point?.left;   // the organ's edge facing the card (always at the left)
-      return { id: `${role}.${d.key}`, role, name: site.t(labelKey(d)), picture: d.pic, organs: lit, at: edge ? { x: edge.x, y: edge.y } : null };
+      const lit = (d.organs.length ? d.organs : d.show ?? []).filter((o) => !!organMeta(o));
+      return { id: `${role}.${d.key}`, role, name: site.t(labelKey(d)), picture: d.pic, organs: lit, at: organPoint(d.key) ?? (lit[0] ? organMeta(lit[0])!.centre : null) };
     }),
     labels: onFigure.map((x, i) => {
       const p = lay.placed[i]!;
       return {
-        key: x.d.key, href: x.href, text: site.t(labelKey(x.d)), organs: x.d.organs.filter((o) => organNames.has(o)),
-        ax: x.a!.x, ay: x.a!.y,
+        key: x.d.key, href: x.href, text: site.t(labelKey(x.d)), organs: x.d.organs.filter((o) => !!organMeta(o)),
+        ax: x.a!.x, ay: x.a!.y, at: p.y,
         style: `--y:${p.y}px;--x:${p.x}px;--ax:${p.ax}px;--ay:${p.ay}px;--len:${p.len}px;--ang:${p.ang}deg`,
       };
     }),
@@ -189,15 +165,13 @@ const groups = pre.map(({ role, g, onFigure, chips }, gi) => {
     groupStyle: `--xc:${lay.col}px;--hy:${lay.hy}px;--my:${lay.my}px`,
   };
 });
-/* the labels' reveal order on the stage (§8 T stage 5), top to bottom on each side, Dr. Arjun's side first: his
-   heading, his labels, his other problems; her heading, her other problems, her labels */
+/* the labels' reveal order on the stage (§8 T stage 5), top to bottom on each side, Dr. Arjun's side first: the heading,
+   the labels, the other problems */
 let li = 0;
 const order = groups.map((g) => {
   const head = li++;
-  const before = g.side === 'm' ? li++ : -1;     // Dr. Meera's other problems sit straight under her heading
-  const labels = [...g.labels].sort((a, b) => a.ay - b.ay).map((l) => ({ key: l.key, i: li++ }));
-  const more = before >= 0 ? before : li++;
-  return { head, labels: Object.fromEntries(labels.map((x) => [x.key, x.i])), more };
+  const labels = [...g.labels].sort((a, b) => a.at - b.at).map((l) => ({ key: l.key, i: li++ }));
+  return { head, labels: Object.fromEntries(labels.map((x) => [x.key, x.i])), more: li++ };
 });
 /* the organ callout: every drawn label and chip opens its card, and each organ opens the label it stands for */
 const items = groups.flatMap((g) => g.items);
@@ -207,6 +181,13 @@ for (const o of organMap.organs) {
   const it = items.find((i) => i.id.split('.')[1] === ORGAN_OPENS[o.name.replace(/-(l|r)$/, '')]);
   if (it) hits[o.name] = it.id;
 }
+/* a dot on each kind of organ, where its label's pointer starts */
+const dots = Object.values(ORGAN_OPENS).flatMap((key): FigureDot[] => {
+  const g = groups.find((x) => x.items.some((i) => i.id === `${x.role}.${key}`));
+  const it = g?.items.find((i) => i.id === `${g.role}.${key}`);
+  const organs = Object.keys(hits).filter((o) => hits[o] === it?.id);
+  return g && it?.at && organs.length ? [{ problem: it.id, organs, x: it.at.x, y: it.at.y, side: g.side, name: it.name }] : [];
+});
 const title = site.rich('home:body.title');
 ---
 <link rel="preload" as="image" type="image/avif" imagesrcset={srcset(bare, 'avif')} imagesizes={SIZES} fetchpriority="high" />
@@ -252,11 +233,12 @@ const title = site.rich('home:body.title');
           </div>
           </div>
           <div class="hb-case">
+            <span class="va-sr hb-alt">{site.t('home:body.figureAlt')}</span>
             <span class="hb-case-shadow" aria-hidden="true"></span>
             <div class="hb-case-in">
               <span class="hb-case-lamp" aria-hidden="true"></span>
               <span class="hb-case-lift" aria-hidden="true"></span>
-              <div class="hb-case-fig" style={caseFigStyle}><BodyFigure site={site} when="plain" hits={hits} sizes={SIZES} /></div>
+              <div class="hb-case-fig"><BodyFigure site={site} when="plain" heart hits={hits} dots={dots} sizes={SIZES} /></div>
               <span class="hb-case-glass" aria-hidden="true"></span>
             </div>
             <span class="hb-case-rim" aria-hidden="true"></span>
@@ -271,7 +253,7 @@ const title = site.rich('home:body.title');
           <span class="hb-pl-lamp" aria-hidden="true"></span>
           <span class="hb-pl-lift" aria-hidden="true"></span>
           <div class="hb-fig">
-            <div class="hb-crop" style={cropStyle}><BodyFigure site={site} when="stage" labelled hits={hits} sizes={SIZES} class="hb-bf" /></div>
+            <div class="hb-crop"><BodyFigure site={site} when="stage" labelled heart hits={hits} dots={dots} sizes={SIZES} class="hb-bf" /></div>
           </div>
           <span class="hb-pl-glass" aria-hidden="true"></span>
           <span class="hb-pl-rim" aria-hidden="true"></span>
@@ -367,14 +349,14 @@ const title = site.rich('home:body.title');
     const sNow = (): number => -track.getBoundingClientRect().top / window.innerHeight;
     const trackTop = (): number => track.getBoundingClientRect().top + window.scrollY;
 
-    /* the labels at the height of their organs, for the figure's real size (both headings at one height) */
+    /* the labels at the height of their organs, for the figure's real size, each heading above its own */
     const place = (): void => {
       if (!TALL.matches) return;
       const H = frame.offsetHeight;
       if (!H) return;
       const gs = $$('.hb-group', frame).map((g) => ({ g, lis: $$('.hb-l', g), side: g.classList.contains('hb-group--a') ? ('a' as const) : ('m' as const) }));
-      const out = layoutBand(gs.map(({ g, lis, side }) => ({
-        side, more: $$('.hb-m', g).length,
+      const out = layoutBand(gs.map(({ lis, side }) => ({
+        side,
         specs: lis.map((li) => ({ key: li.dataset.key ?? '', ax: Number(li.dataset.ax), ay: Number(li.dataset.ay) })),
       })), H);
       gs.forEach(({ g, lis }, k) => {
@@ -396,6 +378,8 @@ const title = site.rich('home:body.title');
     /* the organ callout (N6): an organ, a label or a chip opens its card; without scripts the labels are plain links */
     const callout = setupCallout({
       root,
+      aside: $$('.hb-fig, .hb-frame', band),
+      title: band.querySelector<HTMLElement>('.hb-h2') ?? undefined,
       figures: figEls.map((el, i) => ({ el, handle: figs[i]!, band: el === bandFigEl })),
       pinnedStage: () => stageNow,
     });
@@ -478,13 +462,16 @@ const title = site.rich('home:body.title');
       $$('.hb-chip', frame).forEach((c) => c.classList.toggle('is-near', organsOf(c).some((o) => names.has(o))));
     });
 
-    /* the doctor rows: a smooth scroll to that doctor's card; focus moves to its heading */
+    /* the doctor rows: a smooth scroll to that doctor's card, whole from its top edge; focus moves to its heading. The
+       place is read from the layout, because a card that has not come in yet still stands lower */
     $$('.hb-doc', root).forEach((a) => a.addEventListener('click', (e) => {
       const h = document.getElementById(a.dataset.doc ?? '');
       if (!h) return;
       e.preventDefault();
       if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
-      h.scrollIntoView({ behavior: behaviour(), block: 'start' });
+      let y = -parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      for (let el: HTMLElement | null = h.closest<HTMLElement>('.dc-card') ?? h; el; el = el.offsetParent as HTMLElement | null) y += el.offsetTop;
+      window.scrollTo({ top: y, behavior: behaviour() });
       h.focus({ preventScroll: true });
     }));
 
@@ -514,6 +501,7 @@ const title = site.rich('home:body.title');
   .hb { --hb-a-tint: #DCE4F5; --hb-a-ink: #1F2F5E; --hb-a-deep: #9DB2E6; --hb-m-tint: #F6DDE3; --hb-m-ink: #7A2F42; --hb-m-deep: #F0A9B8;
     --hb-side: var(--gutter); position: relative; }
   .hb-track, .hb-stage { position: relative; }
+  .hb-track { isolation: isolate; }   /* the band lies over the hero, never over the curve of the section after it */
 
   /* ---------- the hero ---------- */
   /* the hero's ground runs up behind the header and the top line, so its light has no edge under them (--hb-over: their
@@ -569,7 +557,9 @@ const title = site.rich('home:body.title');
 
   /* the lit arched case (plain layouts): deep ground lifted around the figure, a lamp from the top, glass, a warm rim,
      a long soft shadow onto the page. The arch: radius half the width (36% of a 0.72-wide case's height) */
-  .hb-case { --hb-arch: 50% 50% 28px 28px / 36% 36% 28px 28px; position: relative; aspect-ratio: 0.72; width: 100%; margin-top: 28px; }
+  /* --hb-fz: the figure's width, --hb-fh: the head's distance from the arch's top, both in case widths */
+  .hb-case { --hb-ar: 0.68; --hb-fz: 1.12; --hb-fh: 0.085; --hb-arch: 50% 50% 28px 28px / calc(var(--hb-ar) * 50%) calc(var(--hb-ar) * 50%) 28px 28px;
+    position: relative; aspect-ratio: var(--hb-ar); width: 100%; margin-top: 28px; }
   .hb-case-shadow, .hb-case-in, .hb-case-rim { position: absolute; inset: 0; border-radius: var(--hb-arch); }
   .hb-case-shadow { box-shadow: 0 40px 80px rgb(27 33 53 / 0.18), 0 6px 14px rgb(27 33 53 / 0.10); }
   .hb-case-in { overflow: hidden; isolation: isolate; background-color: var(--deep-band-a);
@@ -580,10 +570,13 @@ const title = site.rich('home:body.title');
   .hb-case-lift { inset: 0; background: radial-gradient(62% 52% at 50% 46%, var(--hb-lift), transparent 100%); }
   .hb-case-glass { inset: 0; background: linear-gradient(90deg, transparent 11%, rgb(255 255 255 / 0.05) 16%, rgb(255 255 255 / 0.05) 23%, transparent 28%),
     linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 18%); }
+  @media (min-width: 760px) { .hb-case-glass { background: linear-gradient(90deg, transparent 11%, rgb(255 255 255 / 0.05) 16%, rgb(255 255 255 / 0.05) 23%, transparent 28%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 18%), var(--hb-foot); } }
   .hb-case-rim { box-shadow: inset 0 0 0 1.5px var(--hb-rim); pointer-events: none; }
-  .hb-case-fig { position: absolute; }
-  .hb, [data-theme="day"] .hb { --hb-lamp: rgb(240 196 150 / 0.22); --hb-lift: rgb(150 170 228 / 0.16); --hb-rim: rgb(250 236 216 / 0.78); }
-  [data-theme="night"] .hb { --hb-lamp: rgb(170 190 240 / 0.24); --hb-lift: rgb(74 90 146 / 0.62); --hb-rim: rgb(214 222 244 / 0.42); }
+  .hb-case-fig { position: absolute; top: 0; left: calc((1 - var(--hb-fz)) * 50%); width: calc(var(--hb-fz) * 100%); margin-top: calc((var(--hb-fh) - var(--hb-ht) * var(--hb-fz) * 1.5) * 100%); }
+  .hb, [data-theme="day"] .hb { --hb-lamp: rgb(240 196 150 / 0.22); --hb-lift: rgb(150 170 228 / 0.16); --hb-rim: rgb(250 236 216 / 0.78);
+    --hb-foot: linear-gradient(0deg, rgb(24 36 84 / 0.86), rgb(24 36 84 / 0.38) 12%, transparent 27%); }   /* the close view sinks into the case's shade at its foot */
+  [data-theme="night"] .hb { --hb-lamp: rgb(170 190 240 / 0.24); --hb-lift: rgb(74 90 146 / 0.62); --hb-rim: rgb(214 222 244 / 0.42); --hb-foot: linear-gradient(0deg, rgb(17 24 48 / 0.88), rgb(17 24 48 / 0.40) 12%, transparent 27%); }
   html[data-motion="full"] .hb-case-lamp, html[data-motion="full"] .hb-pl-lamp { animation: hb-lamp-in 500ms var(--ease-out) both; }
   @keyframes hb-lamp-in { from { opacity: 0.5; } to { opacity: 1; } }
 
@@ -591,7 +584,7 @@ const title = site.rich('home:body.title');
   .hb-band { position: relative; z-index: 2; overflow-x: clip; }
   .hb-band > .hb-seam { position: absolute; left: 0; right: 0; top: 0; margin: 0; translate: 0 -100%; }
   .hb-shadow, .hb-pl-glass, .hb-pl-rim, .hb-lamp, .hb-pl-lift { display: none; }
-  .hb-plate { position: relative; justify-self: stretch; display: grid; justify-items: center; }
+  .hb-plate { position: relative; justify-self: stretch; display: none; }   /* a phone has one body, the hero's */
   .hb-pl-lamp { left: 50%; top: -72px; width: min(900px, 160%); height: 520px; translate: -50% 0;
     background: radial-gradient(closest-side, var(--hb-lamp), transparent 100%); }
   .hb-band { display: grid; justify-items: center; padding-inline: var(--hb-side); }
@@ -599,12 +592,13 @@ const title = site.rich('home:body.title');
     line-height: var(--lh-head); letter-spacing: var(--tracking-head); color: var(--ink); }
   .hb-h2 .w-life { color: var(--deep-life); }
   .hb-h2:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
-  .hb-fig { position: relative; margin-top: 28px; width: 94%; max-width: 480px; }
-  /* the phone crop: the same files less their empty sides, so the hands show; the thighs fade into the band */
-  .hb-crop { position: relative; aspect-ratio: var(--hb-crop-ar); overflow: hidden;
-    -webkit-mask-image: linear-gradient(180deg, #000 90%, transparent 100%); mask-image: linear-gradient(180deg, #000 90%, transparent 100%); }
-  .hb-crop > .bf { position: absolute; left: var(--hb-crop-l); top: var(--hb-crop-t); width: var(--hb-crop-w); }
-  .hb-frame { width: 100%; max-width: 560px; margin-top: 32px; display: grid; gap: 28px; }
+  .hb-fig { position: relative; }
+  /* the figure and its labels step aside together for a card that needs the room (organ-callout.ts) */
+  .hb .hb-band :is(.hb-fig, .hb-frame, .hb-h2) { transition: translate 420ms var(--ease-inout); }
+  .hb-plate .bf-heart { display: none; }   /* the whole figure has no one organ lit (the stage: below) */
+  .hb-crop { position: relative; aspect-ratio: 2 / 3; height: 100%; }
+  .hb-crop > .bf { position: absolute; left: 0; top: 0; width: 100%; }
+  .hb-frame { width: 100%; max-width: 560px; margin-top: 20px; display: grid; gap: 28px; }
   .hb-group { display: grid; gap: 12px; justify-items: start; }
   .hb-head { display: grid; gap: 10px; justify-items: start; }
   .hb-door { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--deep-ink); text-decoration: none; font-size: var(--fs-ui); font-weight: 600; line-height: 1.25; }
@@ -630,7 +624,11 @@ const title = site.rich('home:body.title');
   .hb-chip-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
   .hb-group--a .hb-chip-dot { background: var(--hb-a-deep); }
   .hb-group--m .hb-chip-dot { background: var(--hb-m-deep); }
-  .hb-chip--plain .hb-chip-dot { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.55; }
+  .hb-chip--plain { padding-left: 14px; }
+  .hb-chip--plain .hb-chip-dot { display: none; }   /* no organ of its own: no dot */
+  /* sugar leads: the same glass, a step brighter */
+  .hb .hb-l[data-key="sugar"] > .hb-chip:not(.is-on) { font-weight: 680; background: rgb(255 255 255 / 0.25); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.2); }
+  .hb .hb-l[data-key="sugar"] > .hb-chip:not(.is-on):is(:hover, :focus-visible, .is-near, .is-press) { background: rgb(255 255 255 / 0.34); }
   .hb-chip:is(:hover, :focus-visible, .is-near, .is-press) { background: rgb(255 255 255 / 0.20); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.16); }
   [data-theme="night"] .hb-chip { background: rgb(255 255 255 / 0.15); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.12); }
   .hb-chip { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; touch-action: manipulation; }
@@ -640,16 +638,16 @@ const title = site.rich('home:body.title');
   .hb-group--m .hb-chip.is-on, [data-theme="night"] .hb-group--m .hb-chip.is-on { color: var(--hb-m-ink); background: linear-gradient(180deg, #FFFFFF, #FBF1F3); }
   .hb-group--a .hb-chip.is-on .hb-chip-dot { background: #3E5596; }
   .hb-group--m .hb-chip.is-on .hb-chip-dot { background: #B4526A; }
-  .hb-group .hb-chip--plain.is-on .hb-chip-dot { background: transparent; }
-  @media (hover: hover) and (pointer: fine) { .hb :is(.hb-case, .hb-plate) .bf:hover .bf-cue { visibility: hidden; } }
+  /* the names beside the dots belong to the hero; in the band the labels say them */
+  .hb-plate .bf-tag { display: none; }
 
-  /* timeline B: the band arrives on its own (the sheet rises, the figure settles, the chips fade up in reading order) */
-  .hb-band[data-enter].is-pre { opacity: 1; transform: translateY(40px); }
-  .hb-band[data-enter].is-in { opacity: 1; transform: none; transition: transform 600ms var(--ease-out); }
+  /* timeline B: the band arrives on its own (the figure settles, the chips fade up in reading order). The band's own box
+     never moves: the hero's ground runs on behind its curve, and a gap there would show as a hard step of colour */
+  .hb-band[data-enter] { opacity: 1; transform: none; }
   .hb-band.is-pre .hb-fig { opacity: 0.6; transform: scale(0.97); }
   .hb-band.is-in .hb-fig { transition: opacity 700ms var(--ease-out) 100ms, transform 700ms var(--ease-out) 100ms; }
   .hb-band.is-pre :is(.hb-head, .hb-chip) { opacity: 0.5; transform: translateY(10px); }
-  .hb-band.is-in :is(.hb-head, .hb-chip) { transition: opacity 420ms var(--ease-out) calc(300ms + var(--ci, 0) * 30ms), transform 420ms var(--ease-out) calc(300ms + var(--ci, 0) * 30ms), background-color 200ms, box-shadow 200ms; }
+  .hb-band.is-in :is(.hb-head, .hb-chip) { transition: opacity 420ms var(--ease-out) calc(var(--ci, 0) * 30ms), transform 420ms var(--ease-out) calc(var(--ci, 0) * 30ms), background-color 200ms, box-shadow 200ms; }
   /* timeline D (plain layouts): the figure steps back whole as the doctors' sheet rises; the lamp eases */
   @supports (animation-timeline: view()) {
     html[data-motion="full"] .hb-band { view-timeline: --hb-band block; }
@@ -666,7 +664,7 @@ const title = site.rich('home:body.title');
     .hb-hero > .va-living .lg-pool--2 { width: min(1280px, 76%); height: 124%; right: -18%; left: auto; bottom: -30%; }
     .hb { --hb-cH: min(860px, 100svh - 200px, (100vw - 2 * var(--hb-side)) * 0.5 / 0.72); }
     .hb-hero-in { grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; align-items: center; }
-    .hb-case { margin-top: 0; width: calc(var(--hb-cH) * 0.72); height: var(--hb-cH); }
+    .hb-case { --hb-ar: 0.72; --hb-fz: calc(var(--hb-kh) / 1.08); --hb-fh: calc(var(--hb-hoff) / 0.72); margin-top: 0; width: calc(var(--hb-cH) * 0.72); height: var(--hb-cH); }
     .hb-place { margin-top: 28px; gap: 10px; font-size: var(--fs-lead); }
     .hb-proof { margin-top: 8px; gap: 10px; font-size: var(--fs-body); }
     .hb-doc-n { font-size: var(--fs-lead); }
@@ -693,10 +691,20 @@ const title = site.rich('home:body.title');
       width: 100%; padding-inline: max(var(--hb-side), (100% - var(--content)) / 2); justify-items: stretch; }
     .hb-plate { grid-column: 1; grid-row: 1 / span 2; display: grid; justify-items: center; align-self: center; }
     .hb-fig { margin: 0; width: auto; max-width: none; height: min(640px, 100svh - 200px); aspect-ratio: 2 / 3; }
-    .hb-crop { aspect-ratio: 2 / 3; height: 100%; -webkit-mask-image: none; mask-image: none; overflow: visible; }
-    .hb-crop > .bf { left: 0; top: 0; width: 100%; }
+    .hb-alt { display: none; }
     .hb-h2 { grid-column: 2; grid-row: 1; order: 0; text-align: left; align-self: end; }
     .hb-frame { grid-column: 2; grid-row: 2; max-width: none; margin-top: 36px; align-self: start; }
+  }
+  /* tablets have one body too: the hero's shows itself down to below the womb, the two lists stand side by side */
+  @media (min-width: 760px) and (max-width: 1099px) {
+    .hb-case { --hb-fz: 1.12; --hb-fh: 0.085; }
+    .hb-case-glass { background: linear-gradient(90deg, transparent 11%, rgb(255 255 255 / 0.05) 16%, rgb(255 255 255 / 0.05) 23%, transparent 28%), linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 18%); }
+    .hb-band { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+    .hb-plate { display: none; }
+    .hb-h2, .hb-frame { grid-column: 1; grid-row: auto; }
+    .hb-h2 { text-align: center; }
+    .hb-frame { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 40px; width: min(100%, 860px); margin-inline: auto; }
+    .hb-group { align-content: start; }
   }
   /* from 1,100 px the organ card opens at the figure's left, so the figure stands on the right (as in the hero) and the
      lists, which the card may cover, on the left */
@@ -723,12 +731,14 @@ const title = site.rich('home:body.title');
     .hb-acts { margin-top: clamp(32px, 4.6svh, 60px); }
     /* the band: H2 at 132 px, the figure from 220 px, labels at both sides (the side means the doctor) */
     .hb-band { display: block; height: 100svh; min-height: 760px; padding: 0; container-type: size; }
+    /* without scripts nobody draws the labels again: the figure keeps the height they were laid out for */
+    html:not([data-js='on']) .hb { --hb-Fb: var(--hb-h0); }
+    html:not([data-js='on']) .hb-band { height: max(100svh, calc(var(--hb-h0) / var(--hb-kb) + 200px)); }
     .hb-band > :is(.hb-plate, .hb-h2, .hb-frame) { align-self: normal; justify-self: normal; }
     .hb-plate { position: absolute; inset: 0; display: block; }
     .hb-pl-lamp { left: 50cqw; top: -10%; width: min(1100px, 70cqw); height: 70cqh; translate: -50% 0; }
     .hb-fig { position: absolute; left: calc(50cqw - var(--hb-Fb) / 3); top: 220px; width: calc(var(--hb-Fb) * 2 / 3); height: var(--hb-Fb); margin: 0; max-width: none; }
-    .hb-crop { position: absolute; inset: 0; aspect-ratio: auto; height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-    .hb-crop > .bf { position: absolute; left: 0; top: 0; width: 100%; }
+    .hb-crop { position: absolute; inset: 0; aspect-ratio: auto; height: auto; }
     .hb-h2 { position: absolute; left: 0; right: 0; top: 132px; z-index: 3; font-size: var(--fs-section); text-align: center; }
     .hb-h2:lang(hi):not(:lang(hi-Latn)) { top: 120px; }   /* taller letters: the same space above the doctors' names */
     .hb-frame { position: absolute; z-index: 3; left: calc(50cqw - var(--hb-Fb) / 3); top: 220px; width: calc(var(--hb-Fb) * 2 / 3); height: var(--hb-Fb);
@@ -744,21 +754,20 @@ const title = site.rich('home:body.title');
     .hb-ls { display: block; }
     .hb-l { position: absolute; left: 0; top: 0; width: 0; height: 0; }
     .hb-l:has(.hb-chip:is(:hover, :focus-visible)) { z-index: 4; }
-    .hb-dot { display: block; position: absolute; left: var(--ax); top: var(--ay); width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
-      box-shadow: 0 0 0 2px rgb(255 255 255 / 0.6), 0 1px 3px rgb(10 16 40 / 0.4); }
-    .hb-group--a .hb-dot { background: var(--hb-a-deep); }
-    .hb-group--m .hb-dot { background: var(--hb-m-deep); }
+    /* the same bead as the figure's own (BodyFigure.astro, .bf-dot), over which it comes to lie */
+    .hb-dot { --d: max(9px, calc(var(--hb-Fb) * 0.013)); display: block; position: absolute; left: var(--ax); top: var(--ay); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%;
+      box-shadow: 0 0 0 2px rgb(255 252 248 / 0.95), 0 0 0 3px rgb(24 28 60 / 0.16), 0 1px 4px rgb(24 14 40 / 0.45); }
+    .hb-group--a .hb-dot { background: #35498A; }
+    .hb-group--m .hb-dot { background: #A83D5B; }
     /* the pointer: straight and neutral, from the organ's dot to its chip (the one functional line here; D-045) */
-    .hb-ptr { display: block; position: absolute; left: var(--ax); top: var(--ay); width: var(--len); height: 1px; margin-top: -0.5px; transform-origin: 0 50%;
-      transform: rotate(var(--ang)); background: rgb(255 255 255 / 0.62); box-shadow: 0 0 0 0.5px rgb(12 18 40 / 0.22); } /* line-ok: label pointer */
+    .hb-ptr { display: block; position: absolute; left: var(--ax); top: var(--ay); width: var(--len); height: 1.5px; margin-top: -0.75px; transform-origin: 0 50%;
+      transform: rotate(var(--ang)); background: rgb(255 255 255 / 0.88); box-shadow: 0 0 0 0.5px rgb(12 18 40 / 0.3); } /* line-ok: label pointer */
     .hb-l > .hb-chip { position: absolute; top: var(--y); translate: 0 -50%; white-space: nowrap; }
     .hb-group--a .hb-l > .hb-chip { right: calc(0px - var(--x)); }
     .hb-group--m .hb-l > .hb-chip { left: var(--x); }
     .hb-more { position: absolute; top: var(--my); display: flex; flex-wrap: wrap; gap: 8px; width: min(460px, calc(var(--hb-colW) / 2 - var(--hb-Fb) / 3 + var(--xc))); }
     .hb-group--a .hb-more { right: calc(100% - var(--xc)); justify-content: flex-end; }
-    /* Dr. Meera's other problems: one per row, straight under her heading (her labels follow lower, at her organs) */
-    .hb-group--m .hb-more { left: var(--xc); width: min(460px, calc(var(--hb-colW) / 2 + var(--hb-Fb) / 3 - var(--xc)));
-      flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+    .hb-group--m .hb-more { left: var(--xc); width: min(460px, calc(var(--hb-colW) / 2 + var(--hb-Fb) / 3 - var(--xc))); }
     .hb-m { display: block; }
     /* the examination lamp follows the pointer across the band (hero-body.ts; fine pointers, full tier) */
     .hb-lamp { display: block; position: absolute; left: 0; top: 0; z-index: 2; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; pointer-events: none;
@@ -811,16 +820,22 @@ const title = site.rich('home:body.title');
     .hb[data-mode="stage"] .hb-shadow { box-shadow: 0 40px 80px rgb(27 33 53 / 0.18), 0 6px 14px rgb(27 33 53 / 0.10); animation-name: hb-out; animation-range: cover 30.857% cover 36.429%; }
     .hb[data-mode="stage"] .hb-pl-rim { box-shadow: inset 0 0 0 1.5px var(--hb-rim); animation-name: hb-out; animation-range: cover 30.857% cover 33.143%; }
     .hb[data-mode="stage"] .hb-pl-lift { background: radial-gradient(62% 52% at 50% 46%, var(--hb-lift), transparent 100%); animation-name: hb-out; animation-range: cover 30.857% cover 36.429%; }
-    .hb[data-mode="stage"] .hb-pl-glass { background: linear-gradient(90deg, transparent 11%, rgb(255 255 255 / 0.05) 16%, rgb(255 255 255 / 0.05) 23%, transparent 28%), linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 18%);
+    .hb[data-mode="stage"] .hb-pl-glass { background: linear-gradient(90deg, transparent 11%, rgb(255 255 255 / 0.05) 16%, rgb(255 255 255 / 0.05) 23%, transparent 28%), linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 18%), var(--hb-foot);
       animation-name: hb-out; animation-range: cover 30.857% cover 36.429%; }
     /* the lamp: from above the case to above the band's centre, widening; dims as the band steps back (D) */
     .hb[data-mode="stage"] .hb-band .hb-pl-lamp { left: calc(var(--hb-cL) + var(--hb-cW) / 2); top: calc(var(--hb-cT) - 4px); width: calc(var(--hb-cW) * 1.4); height: calc(var(--hb-cH) * 0.92);
       translate: -50% 0; transform-origin: 50% 0;
       animation: hb-lamp-in 500ms var(--ease-out) both, hb-lamp-go var(--ease-inout) both, hb-lamp-dim linear both;
       animation-timeline: auto, --hbt, --hbt; animation-duration: 500ms, auto, auto; animation-range: normal, cover 30.857% cover 45.143%, cover 71.429% cover 100%; }
-    /* the figure: laid out at the band's size and place, carried from the case (stages 2–3); then steps back (D) */
-    .hb[data-mode="stage"] .hb-fig { transform-origin: 50% 0; animation-name: hb-carry; animation-timing-function: var(--ease-inout); animation-range: cover 30.857% cover 45.143%; }
+    /* the figure: laid out in the close view (so it is drawn at its largest and stays sharp), then drawn back to its full
+       height in the band (stages 2–3); then steps back (D) */
+    .hb[data-mode="stage"] .hb-fig { --hb-Fz: calc(var(--hb-cH) * var(--hb-kh)); width: calc(var(--hb-Fz) * 2 / 3); height: var(--hb-Fz);
+      left: calc(var(--hb-cL) + var(--hb-cW) / 2 - var(--hb-Fz) / 3); top: calc(var(--hb-cT) + var(--hb-cH) * (var(--hb-hoff) - var(--hb-ht) * var(--hb-kh)));
+      transform-origin: 50% 0; animation-name: hb-carry; animation-timing-function: var(--ease-inout); animation-range: cover 30.857% cover 45.143%; }
     .hb[data-mode="stage"] .hb-band .hb-crop { animation: hb-step linear both; animation-timeline: --hbt; animation-range: cover 71.429% cover 100%; }
+    /* the heart is lit while the visitor is close; its light goes as the whole figure comes into view */
+    .hb[data-mode="stage"] .hb-plate .bf-heart { display: block; animation: hb-out linear both; animation-timeline: --hbt; animation-range: cover 33.143% cover 43%; }
+    @media (hover: hover) and (pointer: fine) { .hb[data-mode="stage"] .hb-plate .bf-tag { display: block; animation: hb-out linear both; animation-timeline: --hbt; animation-range: cover 31% cover 37%; } }
     /* the H2 (stage 4) and the labels (stage 5): each label's range starts 0.01 screen after the one before */
     .hb[data-mode="stage"] .hb-h2 { animation-name: hb-rise; animation-timing-function: var(--ease-out); animation-range: cover 41.429% cover 44.857%; }
     .hb[data-mode="stage"] :is(.hb-head, .hb-more, .hb-dot, .hb-ptr, .hb-l > .hb-chip) {
@@ -829,6 +844,7 @@ const title = site.rich('home:body.title');
     .hb[data-mode="stage"] .hb-dot { animation-name: hb-dot; }
     .hb[data-mode="stage"] .hb-ptr { animation-name: hb-ptr; }
     .hb[data-mode="stage"] .hb-l > .hb-chip { animation-name: hb-chip; }
+    .hb[data-mode="stage"] .hb-group--m { --hb-from: -14px; }
     /* the labels take the pointer once they arrive (s 0.62); the organs answer from the first screen on (their own rule) */
     .hb[data-mode="stage"] .hb-band { animation: hb-pe linear both; animation-timeline: --hbt; animation-range: cover 46.286% cover 46.4%; }
     .hb[data-mode="stage"] .hb-band.is-pre .hb-fig { opacity: 1; }
@@ -839,15 +855,16 @@ const title = site.rich('home:body.title');
     from { clip-path: inset(var(--hb-cT) calc(100cqw - var(--hb-cR)) calc(100cqh - var(--hb-cT) - var(--hb-cH)) var(--hb-cL) round calc(var(--hb-cW) / 2) calc(var(--hb-cW) / 2) 28px 28px); }
     to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
   @keyframes hb-carry {
-    from { transform: translate(calc(var(--hb-cL) + var(--hb-cW) / 2 - 50cqw), calc(var(--hb-cT) + var(--hb-cH) * (var(--hb-hoff) - var(--hb-ht) * var(--hb-kh)) - 220px)) scale(var(--hb-k)); }
-    to { transform: none; } }
+    from { transform: none; }
+    to { transform: translate(calc(50cqw - var(--hb-cL) - var(--hb-cW) / 2), calc(220px - var(--hb-cT) - var(--hb-cH) * (var(--hb-hoff) - var(--hb-ht) * var(--hb-kh)))) scale(var(--hb-k)); } }
   @keyframes hb-lamp-go { from { transform: none; } to { transform: translateX(calc(50cqw - var(--hb-cL) - var(--hb-cW) / 2)) translateY(-150px) scale(1.7); } }
   @keyframes hb-lamp-dim { from { filter: opacity(1); } to { filter: opacity(0.7); } }
   @keyframes hb-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @keyframes hb-label { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes hb-dot { from { opacity: 0; } 33% { opacity: 1; } to { opacity: 1; } }
   @keyframes hb-ptr { from, 15% { transform: rotate(var(--ang)) scaleX(0); } 70%, to { transform: rotate(var(--ang)) scaleX(1); } }
-  @keyframes hb-chip { from, 45% { opacity: 0; } to { opacity: 1; } }
+  /* a chip slides the last 14 px out from the figure to its place at the pointer's end */
+  @keyframes hb-chip { from, 45% { opacity: 0; translate: var(--hb-from, 14px) -50%; } to { opacity: 1; translate: 0 -50%; } }
   @keyframes hb-pe { from { --hb-pe: none; } to { --hb-pe: auto; } }
 
   html[data-motion="reduce"] .hb-band[data-enter], html[data-motion="reduce"] .hb-band.is-pre :is(.hb-fig, .hb-head, .hb-chip) { transform: none !important; opacity: 1 !important; transition: none !important; }

@@ -1,11 +1,11 @@
 ---
-/* SignCard — one sign, one card. It reads in one order: its name; who to call; what you see; what it looks like, where a picture
-   helps; what to do, numbered; what not to do, with a cross; what else belongs to it. Which lines: signs.ts.
-   On paper (emergency.css, print) the card falls away and the signs run on in two columns, their pictures on white. */
+/* SignCard — one sign, one card. It reads in one order: its name; who to call, with both numbers as buttons; what you see; what to do,
+   as a picture; what to do, numbered; what not to do, with a cross; what else belongs to it. Which lines: signs.ts. */
 import Icon from '../ui/Icon.astro';
 import Say from './Say.astro';
 import Aid from './Aid.astro';
-import { nightNumber, type Sign } from './signs.ts';
+import CallPair from './CallPair.astro';
+import { nightNumber, SIGNS, type Sign } from './signs.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 interface Props {
@@ -18,19 +18,26 @@ const t = (k: string) => site.t(`emergency:${w}.${k}`);
 const notes = (s.notes ?? []).filter((l) => l.key !== 'night' || nightNumber(site));
 ---
 <article class:list={['em-sign', s.cases && 'em-sign--wide']} id={s.id} aria-labelledby={`${s.id}-n`}>
-  <h2 class="t-h2" id={`${s.id}-n`}>{t('name')}</h2>
-  {s.call && <p class="em-go"><Icon name="phone" size="sm" /><span><Say site={site} k={s.call === 'own' ? `${w}.call` : s.call} /></span></p>}
+  <h3 class="t-h2" id={`${s.id}-n`}>{t('name')}</h3>
+  {s.none && <a class="em-jump" href={`#${s.none}`}><span>{t('none')}</span><Icon name="arrow-right" size="sm" /></a>}
+  {s.call && <div class="em-go"><p><Say site={site} k={s.call === 'own' ? `${w}.call` : s.call} /></p><CallPair site={site} /></div>}
   {s.see !== false && <p class="em-see">{t('sign')}</p>}
   {s.also?.map((l) => <p class="em-more"><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></p>)}
   {s.picture && <Aid picture={s.picture} alt={t('picture')} />}
-  {s.cases && <div class="em-cases">{s.cases.map((x) => (
-    <div class="em-one">
-      <Aid picture={x.picture} alt={t(`${x.key}Picture`)} title={t(`${x.key}Case`)} />
-      <p>{t(x.key)}</p>
+  {s.check && <p class="em-check"><Icon name="clock" /><span>{t(s.check)}</span></p>}
+  {s.cases && <div class="em-cases">{s.cases.map((x, i) => (
+    <div class:list={['em-one', i === 0 && 'em-one--first']}>
+      <h4 class="em-one-t">{t(`${x.key}Case`)}</h4>
+      <Aid picture={x.picture} alt={t(`${x.key}Picture`)} />
+      <div class="em-one-do">
+        {x.steps ? <ol class="em-do" role="list">{x.steps.map((l, n) => <li><span class="em-n" aria-hidden="true">{n + 1}</span><span>{t(l.key)}</span></li>)}</ol> : <p>{t(x.key)}</p>}
+        {x.notes && <div class="em-ages">{x.notes.map((l) => <p><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></p>)}</div>}
+      </div>
     </div>
   ))}</div>}
   {s.steps && <ol class="em-do" role="list">{s.steps.map((l, i) => <li><span class="em-n" aria-hidden="true">{i + 1}</span><span><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></span></li>)}</ol>}
   {s.dos && <ul class="em-do" role="list">{s.dos.map((l) => <li><span class="em-tick" aria-hidden="true"><Icon name="check" size="sm" /></span><span><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></span></li>)}</ul>}
   {s.nots && <ul class="em-do em-nots" role="list">{s.nots.map((k) => <li><span class="em-tick" aria-hidden="true"><Icon name="close" size="sm" /></span><span><Say site={site} k={`${w}.${k}`} /></span></li>)}</ul>}
   {notes.length > 0 && <div class="em-notes">{notes.map((l) => <p><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></p>)}</div>}
+  {s.stops && <a class="em-jump em-jump--last" href={`#${SIGNS[0]!.id}`}><span>{site.t('emergency:act.stops')}</span><Icon name="arrow-right" size="sm" /></a>}
 </article>

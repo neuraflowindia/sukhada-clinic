@@ -1,0 +1,81 @@
+---
+/* Scale — one number, and what it means: the reader moves it up and down a real scale and the row it stands in comes forward.
+   Every row is printed with its answer, so nothing waits for a hand or a script; without scripts the scale is a plain coloured
+   chart. Highest at the top, as on a thermometer. Behaviour: scale.ts. Callers: SugarScale, BloodScale.
+   Slots: `default` what stands in the lane beside the rows, and rides on it ([data-scale-grip], [data-scale-number]);
+          `choice` a switch that changes the rows (with a second set: its rows apply while [data-scale-choice] is on);
+          `answer` what stands under the rows and follows them (data-now on the scale names the row the number is in). */
+export interface Row {
+  id: string;
+  /** the first number of this row */
+  from: number;
+  tone: 'top' | 'high' | 'pale' | 'ok' | 'near' | 'low';
+  when: string;
+  do: string;
+}
+interface Props {
+  /** what the number is, for screen readers: "Your sugar" */
+  label: string;
+  unit: string;
+  range: { min: number; max: number; step: number; start: number };
+  /** the rows, highest first; a second set applies while the choice is on */
+  sets: Row[][];
+  class?: string;
+}
+const { label, unit, range, sets, class: cls } = Astro.props;
+---
+<div class:list={['sc', cls]} data-scale data-enter="scale" role="group" aria-label={label}>
+  <slot name="choice" />
+  <div class="sc-body" data-scale-body>
+    <div class="sc-lane" data-scale-lane>
+      <div class="sc-things" aria-hidden="true"><slot /></div>
+      <input class="sc-range" type="range" min={range.min} max={range.max} step={range.step} value={range.start} aria-label={label} data-unit={unit} autocomplete="off" data-scale-range />
+    </div>
+    {sets.map((rows) => (
+      <dl class="sc-rows" data-scale-rows>
+        {rows.map((r) => (
+          <div class="sc-row" data-tone={r.tone} data-row={r.id} data-from={r.from} data-say={r.do}><dt class="sc-when">{r.when}</dt><dd class="sc-do">{r.do}</dd></div>
+        ))}
+      </dl>
+    ))}
+  </div>
+  <slot name="answer" />
+</div>
+
+<script>
+  import { $$, ready } from '../../scripts/env';
+  import { setupScale } from './scale';
+  ready(() => $$('[data-scale]').forEach(setupScale));
+</script>
+
+<style is:global>
+  .sc { --sc-lane: 150px; --sc-bar: 34px; --sc-gap: 12px; --sc-row: 64px;
+    --sc-top: #A8333B; --sc-high: #D98A5C; --sc-pale: #EBD98F; --sc-ok: #6FA383; --sc-near: #E0B44E; --sc-low: #C2454A; }
+  [data-theme="night"] .sc { --sc-top: #B5444C; --sc-high: #C97F55; --sc-pale: #D6C27A; --sc-ok: #5F9475; --sc-near: #CDA345; --sc-low: #CF5A5F; }
+  .sc { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .sc-body { grid-row: 2; position: relative; display: grid; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  html:not([data-js="on"]) .sc-body { cursor: auto; }
+  .sc-lane { position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: var(--sc-lane); --y: 40%; }
+  .sc-things { position: absolute; inset: 0; }
+  .sc-rows { grid-area: 1 / 1; margin: 0 0 0 calc(var(--sc-lane) + var(--sc-gap)); padding: 0; display: grid; }
+  .sc-row { --tone: var(--sc-ok); position: relative; isolation: isolate; display: grid; align-content: center; gap: 2px; min-height: var(--sc-row); padding: 11px 16px 12px 18px; color: var(--ink); }
+  .sc-row[data-tone="top"] { --tone: var(--sc-top); } .sc-row[data-tone="high"] { --tone: var(--sc-high); } .sc-row[data-tone="pale"] { --tone: var(--sc-pale); } .sc-row[data-tone="near"] { --tone: var(--sc-near); } .sc-row[data-tone="low"] { --tone: var(--sc-low); }
+  .sc-when { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--wght-name); line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; }
+  .sc-do { margin: 0; font-size: var(--fs-ui); line-height: 1.4; text-wrap: pretty; }
+  .sc-row :is(dt, dd):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
+  /* the row the number is in comes forward on a face of its own */
+  .sc-row::before { content: ''; position: absolute; z-index: -1; inset: 3px 0; border-radius: 18px; opacity: 0; transform: translate3d(-6px, 0, 0); transition: opacity 180ms var(--ease-out), transform 220ms var(--ease-out);
+    background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 22%, var(--sc-face, #FFFFFF)), color-mix(in srgb, var(--tone) 9%, var(--sc-face, #FFFFFF)) 70%); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px color-mix(in srgb, var(--tone) 34%, transparent), 0.5px 2px 3px rgb(13 21 38 / 0.14), 3px 14px 20px -12px rgb(13 21 38 / 0.34); }
+  @supports (corner-shape: squircle) { .sc-row::before { corner-shape: squircle; border-radius: 30px; } }
+  [data-theme="night"] .sc { --sc-face: #2B3560; }
+  .sc-row.is-now::before { opacity: 1; transform: none; }
+  @media (hover: hover) and (pointer: fine) { html[data-js="on"] .sc-row:not(.is-now):hover::before { opacity: 0.42; } }
+
+  /* what rides on the scale can be taken in the hand; the page still scrolls from everywhere else */
+  .sc [data-scale-grip] { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+  .sc[data-held], .sc[data-held] [data-scale-grip] { cursor: grabbing; }
+  html:not([data-js="on"]) .sc [data-scale-grip] { display: none; }
+  .sc-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+  html:not([data-js="on"]) .sc-range { display: none; }
+  html[data-motion="reduce"] .sc-row::before { transition: none; transform: none; }
+</style>

@@ -5,6 +5,8 @@ import { z } from 'astro/zod';
 const id = z.string().regex(/^[a-z][a-z0-9-]*$/);
 
 export const questionGroupsSchema = z.object({
+  /** asked most often: these stand open before the groups, in this order */
+  most: z.array(id).min(1),
   groups: z.array(
     z.object({
       id,
@@ -35,6 +37,8 @@ export const questionGroupsSchema = z.object({
 }).superRefine((file, ctx) => {
   const ids = file.groups.flatMap((g) => g.questions.map((q) => q.id));
   const twice = ids.filter((x, i) => ids.indexOf(x) !== i);
+  const unknown = file.most.filter((x) => !ids.includes(x));
+  if (unknown.length) ctx.addIssue({ code: 'custom', message: `most: no group holds ${unknown.join(', ')}` });
   if (twice.length) ctx.addIssue({ code: 'custom', message: `a question stands in two groups: ${twice.join(', ')}` });
 });
 

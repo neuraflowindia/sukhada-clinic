@@ -1,16 +1,20 @@
 # The privacy notice (English). Words for src/content/pages/privacy/en.yaml.
 #
 # `layout` is structure and stands in this file only: the parts in reading order.
-#   blocks   p1 is a paragraph; an inner list is a bullet list; { table: keep } is the table under `keep`,
-#            its rows grouped by how long we keep them
+#   blocks   p1 is a paragraph; an inner list is a bullet list;
+#            { times } is the time line under `times`: each moment with its picture, its lines and what it is for (`why`);
+#            { people } are the people who can see it, each with a picture (`people`);
+#            { tiles } is the list of what one can ask for, each line with its icon;
+#            { folds } are the parts few people need: closed rows, each with one line that answers it (`say`)
 #   link     these exact words in the paragraph (the same in all three languages) are the link to `href`
-#   when     a part, a block, a bullet or a table row shows only while the condition holds (the site's own switches)
-#   contacts is the card of the person to write to (`person` below); actions is the pair of buttons
-#            Call and WhatsApp
+#   when     a part, a block, a bullet or a moment shows only while the condition holds (the site's own switches)
+#   contacts is the card of the person to write to (`person` below); actions is the buttons WhatsApp and Call
 #   A list whose bullets are all hidden, or a part left without blocks, is not drawn and leaves the contents list too.
-#   *words*  between asterisks in a line of `short` stand out, so the answers can be read at a glance
-#   to       the line leads to that part of the page (a part’s id) or, on the terms page, to that page (`cancellations`)
+#   *words*  between asterisks stand out, so the answers can be read at a glance
+#   to       after the line stands the link to that part of the page (a part’s id) or, on the terms page, to that page (`cancellations`)
 # `prevails` closes the Hinglish and Hindi pages. `person` is written here once and used by all three policy pages.
+# What the booking system really keeps and removes: appointment-system/docs/format-3-records.md. What the clinic must do by
+# hand (chats, emails, calls and the calendar, 12 months after the visit): the list of what must happen before opening, part (c).
 layout:
   - id: short
     blocks:
@@ -18,71 +22,84 @@ layout:
       - { b: s1Off, when: "!booking" }
       - s2
       - { b: s3, when: "booking" }
-      - s4
       - s5
-      - { b: s6, to: person }
+      - s4
   - id: keep
     blocks:
-      - table: keep
-        groups:
-          - id: year
-            rows:
-              - { id: visit, when: "booking" }
-              - { id: note, when: "booking & booking.note" }
-              - { id: booker, when: "booking & booking.forOther" }
-              - { id: contact }
-              - { id: safety }
-          - id: calendar
+      - times: times
+        moments:
+          - id: book
             when: "booking"
-            rows:
-              - { id: calendar, when: "video" }
-              - { id: calendarClinic, when: "!video" }
-          - id: tax
-            when: "booking"
-            rows:
-              - { id: fee }
-              - { id: online, when: "payment" }
-          - id: care
-            rows:
-              - { id: medical }
-      - { b: p1, when: "booking" }
+            lines:
+              - visit
+              - { b: extra, when: "booking.note" }
+              - { b: extraOff, when: "!booking.note" }
+              - { b: booker, when: "booking.forOther" }
+              - contact
+              - { b: calendar, when: "video" }
+              - { b: calendarClinic, when: "!video" }
+              - safety
+          - { id: write, when: "!booking", lines: [contact, safety] }
+          - { id: year, when: "booking", lines: [gone, copy] }
+          - { id: message, when: "!booking", lines: [gone] }
+          - { id: care, lines: [medical] }
+          - { id: tax, when: "booking", lines: [fee, { b: online, when: "payment" }] }
   - id: see
     blocks:
-      - - l1
-        - l2
-        - { b: l3, when: "booking" }
-        - { b: l3Off, when: "!booking" }
-        - { b: l5, when: "whatsapp" }
-        - { b: l4, when: "booking & payment" }
-        - { b: l6, when: "booking" }
+      - { people: people, rows: [doctor, staff, lab, family] }
       - p1
       - p2
-  - id: where
-    when: "booking"
-    blocks: [p1, p2, p3]
-  - id: device
+      - { b: p3, to: where }
+  - id: ask
     blocks:
-      - { b: p1, when: "booking" }
-      - { b: p2, when: "booking" }
-      - p3
-      - { b: p3Booked, when: "booking" }
-      - { b: p4, when: "numberCheck" }
+      - tiles:
+          - { b: l1, icon: eye }
+          - { b: l2, icon: report }
+          - { b: l3, icon: bin }
+          - { b: l4, icon: hand }
+          - { b: l5, icon: users }
+      - p1
+      - actions
+      - p2
   - id: children
     blocks: [{ b: p1, when: "booking" }, p2]
-  - id: ask
-    blocks: [[l1, l2, l3, l4, l5], p1, p2]
   - id: wrong
     blocks: [p1, p2, p3]
-  - id: google
-    when: "booking"
+  - id: more
     blocks:
-      - p1
-      - [{ b: l1, when: "video" }, { b: l1Clinic, when: "!video" }, l2]
-      - { b: p2, when: "video" }
-      - { b: p2Clinic, when: "!video" }
-      - b: p3
-        link: "Google API Services User Data Policy"
-        href: "https://developers.google.com/terms/api-services-user-data-policy"
+      - folds:
+          - id: where
+            say: [{ b: say, when: "booking" }, { b: sayOff, when: "!booking" }]
+            blocks:
+              - { b: p1, when: "booking" }
+              - - vercel
+                - { b: cloudflare, when: "booking" }
+                - { b: neon, when: "booking" }
+                - { b: google, when: "booking" }
+                - { b: resend, when: "booking" }
+                - { b: razorpay, when: "booking & payment" }
+                - { b: whatsapp, when: "whatsapp" }
+                - { b: system, when: "booking" }
+              - { b: p2, when: "booking" }
+              - { b: p3, when: "booking" }
+          - id: device
+            say: [{ b: say, when: "booking" }, { b: sayOff, when: "!booking" }]
+            blocks:
+              - { b: p1, when: "booking" }
+              - { b: p2, when: "booking" }
+              - p3
+              - { b: p3Booked, when: "booking" }
+              - { b: p4, when: "numberCheck" }
+          - id: google
+            when: "booking"
+            say: [say]
+            blocks:
+              - { b: p2, when: "video" }
+              - { b: p2Clinic, when: "!video" }
+              - never
+              - b: p3
+                link: "Google API Services User Data Policy"
+                href: "https://developers.google.com/terms/api-services-user-data-policy"
   - id: person
     blocks: [contacts, p1]
 
@@ -90,119 +107,123 @@ meta:
   title: "Privacy at {clinic}"
   description: "What {clinic} keeps about you and why, who can see it, for how long, and how to see, correct or delete it."
 title: "Your *privacy*"
-changed: "Last changed on 22 December 2026"
-changedOn: "2026-12-22"
+changed: "Last changed on 27 December 2026"
+changedOn: "2026-12-27"
 prevails: "If the languages differ, the English text applies."
 
 contents:
   label: "On this page"
-  others: "Our other two pages"
+  others: "Also read"
 
 short:
   title: "In short"
   s1: "To book, we need your *name, mobile number and age*. Anything more is your choice."
   s1Off: "This website *does not ask for your details*. We keep what you tell us when you call, write or come in."
   s2: "Your doctor and our staff use them for your visit. We *never sell them* or use them for advertising."
-  s3: "We keep your booking details for *12 months* after your visit, then we delete them. The last locked copy goes a month later."
-  s4: "Ask us any time to *show, correct or delete* them. It is free."
-  s5: "*No advertising and no tracking* on this website."
-  s6: "Ritu Srivastava, our clinic manager, answers for all of this."
+  s3: "We remove your name and number from our bookings *12 months* after your visit."
+  s4: "Ask us any time to *show, correct or delete* what we have. It is free."
+  s5: "Your doctor’s notes stay at the clinic for *at least 3 years*."
 
-keep:
-  long: "How long"
-  what: "What we keep"
-  why: "Why"
-  groups:
-    year: "12 months after your visit or last message"
-    tax: "As long as tax law asks"
-    care: "At least 3 years after your last visit"
-    calendar: "Until the doctor clears the calendar"
-  rows:
-    visit:
-      what: "Your name, mobile number and age, your email if you give it, the doctor, the time, and our messages about the visit"
-      why: "To hold your time and reach you"
-    note:
-      what: "Your note to the doctor, if you write one"
-      why: "So the doctor can prepare"
-    booker:
-      what: "If someone books for you: their name and how they are related to you"
-      why: "To know who we are speaking to"
-    contact:
-      what: "Your chats and emails with us, and our list of calls"
-      why: "To answer you"
-    safety:
-      what: "Technical records, such as when the website was used and from which internet address"
-      why: "To keep the website working and safe"
-    calendar:
-      what: "The time and booking number of your visit in the doctor’s calendar. For a video visit, your email too"
-      why: "So the doctor sees you on time"
-    calendarClinic:
-      what: "The time and booking number of your visit in the doctor’s calendar"
-      why: "So the doctor sees you on time"
-    fee:
-      what: "Booking number, doctor, date and fee. Your name comes off after 12 months"
-      why: "For accounts and tax"
-    online:
-      what: "The receipt number of an online payment, never your card number or UPI PIN"
-      why: "To match your payment, or refund it"
-    medical:
-      what: "The doctor’s notes, your prescriptions and reports, kept at the clinic and not on this website"
-      why: "For your care"
+times:
+  book:
+    when: "When you book"
+    visit: "Your name, mobile number and age"
+    extra: "Your email and a note to the doctor, if you give them"
+    extraOff: "Your email, if you give it"
+    booker: "Who booked, and how they are related to you, if someone does it for you"
+    contact: "Our messages, emails and calls with you"
+    calendar: "In the doctor’s calendar, the time and booking number, never your name. For a video visit, your email and the call link too"
+    calendarClinic: "In the doctor’s calendar, the time and booking number, never your name"
+    safety: "Technical records: when the website was used, and from which internet address"
+    why: "To hold your time, answer you and keep the website safe."
+  write:
+    when: "When you call or write"
+    contact: "Our messages, emails and calls with you"
+    safety: "Technical records: when the website was used, and from which internet address"
+    why: "To answer you and keep the website safe."
+  year:
+    when: "12 months after your visit"
+    gone: "*We delete all of it*: your name and number, the calendar entry, our messages and list of calls."
+    copy: "The last locked copy goes about a month later."
+    why: "No visit? 12 months after your last message."
+  message:
+    when: "12 months after your last message"
+    gone: "*We delete all of it*: our messages, emails and list of calls."
+  care:
+    when: "At least 3 years after your last visit"
+    medical: "*The doctor’s notes, your prescriptions and reports* stay at the clinic, never on this website."
+    why: "For your care."
+  tax:
+    when: "As long as tax law asks"
+    fee: "*Booking number, doctor, date and fee*, without your name."
+    online: "The receipt number of an online payment, never your card number or UPI PIN."
+    why: "For accounts and tax."
+
+people:
+  doctor: { name: "The doctor you see" }
+  staff: { name: "Our staff", note: "for your visit" }
+  lab: { name: "A lab or hospital", note: "only if your doctor sends you there" }
+  family: { name: "Your family", note: "only after you say yes; once is enough" }
 
 sections:
   keep:
-    title: "What we keep, why, and how long"
-    p1: "You give us the booking details yourself, and we use them only for your visit. Only what has a star is needed."
+    title: "What we keep, and how long"
   see:
     title: "Who can see it"
-    l1: "The doctor you see, and the staff who look after your visit."
-    l2: "The lab, for tests your doctor asks for, and a hospital, if your doctor sends you there."
-    l3: "The companies that keep things running, only for that work: Vercel (website), Neon (booking records), Resend (emails), Google (calendar and locked copies) and Cloudflare (the check that you are not a robot)."
-    l4: "Razorpay, the payment company, if you pay online."
-    p1: "We share nothing with insurers, employers or relatives unless you say yes. Asking for your mother or father? They tell us yes once, on the phone or at the desk."
+    p1: "*Nobody else, unless you say yes*: no insurer, no employer."
     p2: "The law can make us share something, for example with a court, or to protect a child from harm."
-    l3Off: "Vercel, the company that runs our website, only for that work."
-    l5: "WhatsApp, if you write to us there."
-    l6: "The company that runs our booking system, only to keep it working."
-  where:
-    title: "Where it is kept"
-    p1: "Booking details are kept on protected computers in Singapore. Some companies, such as Google and Resend, may keep them in other countries too. We choose only companies that protect them as Indian law asks."
-    p2: "What you send through this website travels encrypted, and our staff sign in to see it."
-    p3: "Once a day we make a locked copy of the booking records. We keep the newest 30, so what we delete leaves the last copy about a month later."
-  device:
-    title: "On your phone or computer"
-    p1: "We set one cookie, only when you book or look up a booking. It ends within a day."
-    p2: "At that moment Cloudflare, a security company, checks that you are not a robot. It sees your browser and internet address."
-    p3: "Your choice of day or night and of text size stays in your own browser."
-    p3Booked: "The visit you have just booked stays open in the same tab for 30 minutes."
-    p4: "The numbers you type into our sugar and BP charts are never saved or sent."
+    p3: "The companies behind this website and our bookings are all named, with what each one does."
+  ask:
+    title: "What you can ask us to do"
+    l1: "See what we keep, and who has received it."
+    l2: "Correct or complete it."
+    l3: "Delete it. Only what the law makes us keep stays."
+    l4: "Stop using it. If a visit is booked, we cancel it."
+    l5: "Name someone who may ask for you if you no longer can."
+    p1: "Write or call. We first check that it is you."
+    p2: "Not satisfied? Tell us first. After that, you can complain as the law allows: from May 2027, when that part of the law starts, to the Data Protection Board of India."
   children:
     title: "Under 18"
     p1: "A parent or guardian books and agrees to the visit. We keep the time they agreed, with the booking number."
     p2: "We use a child’s details only for that child’s care."
-  ask:
-    title: "What you can ask us to do"
-    l1: "Show you what we keep, and who has received it."
-    l2: "Correct or complete it."
-    l3: "Delete it. Only what the law makes us keep stays."
-    l4: "Stop using it. If a visit is booked, we cancel it."
-    l5: "Note who may ask for you, if you die or cannot ask yourself."
-    p1: "Write or call. We check that it is you, reply within 2 days, and finish within one month."
-    p2: "Not satisfied? Tell us first. After that, you can complain as the law allows: from May 2027, when that part of the law starts, to the Data Protection Board of India."
   wrong:
     title: "If something goes wrong or changes"
     p1: "If your details are ever lost or seen by the wrong person, we tell you without delay what happened and what to do."
     p2: "When this page changes, so does the date at the top. Before we use your details in a new way, we ask you."
     p3: "This page follows India’s Information Technology Act, 2000, its data rules of 2011, and the Digital Personal Data Protection Act, 2023."
+  more:
+    title: "Computers, cookies and Google"
+  where:
+    title: "Where it is kept"
+    say: "Locked, on protected computers in Singapore."
+    sayOff: "This website keeps only technical records."
+    p1: "Your details travel to us encrypted, and our staff sign in to see them. *Each company does only its own work*:"
+    vercel: "*Vercel*: this website"
+    cloudflare: "*Cloudflare*: the check that you are not a robot"
+    neon: "*Neon*: the booking records, in Singapore"
+    google: "*Google*: the doctors’ calendar and the locked copies"
+    resend: "*Resend*: our emails to you"
+    razorpay: "*Razorpay*: online payment"
+    whatsapp: "*WhatsApp*: what you write to us there"
+    system: "*The company that runs our booking system*: only to keep it working"
+    p2: "Some of them, such as Google and Resend, may keep details in other countries too. We choose only companies that protect them as Indian law asks."
+    p3: "Once a day we make a locked copy of the booking records, in the clinic’s Google Drive. We keep the newest 30, so what we delete leaves the last copy about a month later."
+  device:
+    title: "On your phone or computer"
+    say: "One cookie, only when you book. No advertising, no tracking."
+    sayOff: "No cookies, no advertising, no tracking."
+    p1: "We set the cookie when you book or look up a booking. It ends within a day."
+    p2: "At that moment Cloudflare, a security company, checks that you are not a robot. It sees your browser and internet address."
+    p3: "Your choice of day or night and of text size stays in your own browser."
+    p3Booked: "The visit you have just booked stays open in the same tab for 30 minutes."
+    p4: "The numbers you type into our sugar and BP charts are never saved or sent."
   google:
-    title: "What we keep with Google"
-    p1: "*You need no Google account, and there is nothing for you to do.* The clinic itself keeps two things there:"
-    l1: "Your visit in the doctor’s calendar: the time and booking number, not your name. For a video visit, your email and the link for the call too."
-    l1Clinic: "Your visit in the doctor’s calendar: the time and booking number, not your name."
-    l2: "The locked daily copy of the booking records, in the clinic’s Google Drive."
-    p2: "In these Google accounts, our booking system uses only the account’s email address, and the entries and files it made itself. It adds, moves and removes your visit, and makes the link for a video visit. Each permission is kept encrypted and can be taken back at any time."
-    p2Clinic: "In these Google accounts, our booking system uses only the account’s email address, and the entries and files it made itself. It adds, moves and removes your visit. Each permission is kept encrypted and can be taken back at any time."
-    p3: "Our use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements. We never sell it or use it for advertising."
+    title: "How we use Google"
+    say: "Only the clinic’s own accounts. You need none."
+    p2: "Our booking system reads only the email address of the clinic’s own Google accounts, and the calendar entries and files it made itself. It uses them to add, move and remove your visit, to make the link for a video visit, and to keep the locked copies."
+    p2Clinic: "Our booking system reads only the email address of the clinic’s own Google accounts, and the calendar entries and files it made itself. It uses them to add, move and remove your visit, and to keep the locked copies."
+    never: "*We never sell this information, never use it for advertising*, and share it with nobody else. Each permission is kept encrypted and can be taken back at any time."
+    p3: "Our use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements."
   person:
     title: "The person to write to"
     p1: "For any question, request or complaint about your details, your booking or your money."

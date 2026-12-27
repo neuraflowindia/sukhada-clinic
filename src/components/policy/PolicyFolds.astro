@@ -1,0 +1,66 @@
+---
+/* PolicyFolds — the parts of the privacy page that few people need (where it is kept, what stands on one's phone, Google): closed
+   rows, each with its answer in one line; the whole text opens on demand (native <details>, so it opens with no script, by keyboard and in
+   the browser's own find-in-page). A link to one of them (#where) opens it; on paper all stand open.
+   Its answer arrives with a short fade; the height is never animated (weight rules). */
+import Icon from '../ui/Icon.astro';
+import PolicyLine from './PolicyLine.astro';
+import type { Fold } from './policy.ts';
+
+interface Props { folds: Fold[] }
+const { folds } = Astro.props;
+---
+<div class="pf">
+  {folds.map((f) => (
+    <details class="pf-f" id={f.id} data-pf>
+      <summary><span class="pf-s"><h3>{f.title}</h3><span>{f.say}</span></span><i class="pf-i" aria-hidden="true"><Icon name="chevron-down" /></i></summary>
+      <div class="pf-t">
+        {f.blocks.map((b) => (b.kind === 'text' ? <p><PolicyLine line={b.line} /></p> : b.kind === 'list' ? <ul>{b.lines.map((l) => <li><PolicyLine line={l} /></li>)}</ul> : null))}
+      </div>
+    </details>
+  ))}
+</div>
+
+<script>
+  /* a link to a closed part opens it; the printer gets them all */
+  const all = (): HTMLDetailsElement[] => [...document.querySelectorAll<HTMLDetailsElement>('[data-pf]')];
+  const reach = (): void => {
+    const d = all().find((x) => `#${x.id}` === location.hash);
+    if (d && !d.open) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+  };
+  if (all().length) {
+    reach();
+    addEventListener('hashchange', reach);
+    /* a second press on the same link, after the part was closed by hand */
+    document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); const d = a && all().find((x) => `#${x.id}` === a.getAttribute('href')); if (d) d.open = true; });
+    let shut: HTMLDetailsElement[] = [];
+    addEventListener('beforeprint', () => { shut = all().filter((d) => !d.open); shut.forEach((d) => { d.open = true; }); });
+    addEventListener('afterprint', () => shut.forEach((d) => { d.open = false; }));
+  }
+</script>
+
+<style is:global>
+  .pf { display: grid; gap: 10px; }
+  .pf-f { scroll-margin-top: var(--pt-stop); border-radius: 20px; background: linear-gradient(180deg, #F6F9FD 0%, #EAF0F9 100%); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(21 34 43 / 0.05); }
+  [data-theme="night"] .pf-f { background: linear-gradient(180deg, #29355E 0%, #222D50 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07); }
+  .pf-f summary { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 14px; min-height: 84px; padding: 14px 14px 15px 20px; border-radius: inherit; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pf-f summary::-webkit-details-marker { display: none; }
+  .pf-s { display: grid; gap: 3px; }
+  .pf-s h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; color: var(--ink); }
+  .pf-s > span { font-size: var(--fs-ui); line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
+  [data-theme="night"] .pf-s > span { color: #C9D2E0; }
+  .pf-i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--vein); background: linear-gradient(180deg, #FFFFFF, #F3F6FB); box-shadow: 0 1px 2px rgb(13 21 38 / 0.14), 0 5px 10px -6px rgb(30 43 82 / 0.3); }
+  [data-theme="night"] .pf-i { background: linear-gradient(180deg, #4A5A92, #3C4A7C); color: #E3EAFF; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
+  .pf-i .ico { transition: transform 220ms var(--ease-out); } .pf-f[open] .pf-i .ico { transform: rotate(180deg); }
+  @media (hover: hover) and (pointer: fine) { .pf-f summary:hover .pf-i { background: var(--vein); color: #fff; } [data-theme="night"] .pf-f summary:hover .pf-i { background: #B7C8F0; color: #10131F; } }
+  .pf-f summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+  .pf-t { display: grid; gap: 12px; max-width: var(--measure); padding: 2px 20px 24px; font-size: var(--fs-body); line-height: 1.54; color: var(--ink); }
+  .pf .pf-t > :is(p, ul) { margin: 0; } .pf-t p { text-wrap: pretty; }
+  .pf-t strong { font-weight: 650; }
+  .pf-t ul { padding: 0; list-style: none; display: grid; gap: 6px; }
+  .pf-t li { position: relative; padding-left: 22px; } .pf-t li::before { content: ''; position: absolute; left: 3px; top: 0.58em; width: 8px; height: 8px; border-radius: 50%; background: var(--pt-dot, var(--vein)); }
+  @keyframes pf-in { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+  html:not([data-motion="reduce"]) .pf-f[open] .pf-t { animation: pf-in 240ms var(--ease-out) both; }
+  .pf :is(h3):lang(hi):not(:lang(hi-Latn)) { line-height: 1.38; } .pf :is(.pf-s > span, .pf-t, .pf-t li):lang(hi):not(:lang(hi-Latn)) { line-height: 1.65; }
+  @media (min-width: 1100px) { .pf-f summary { padding: 16px 18px 17px 26px; } .pf-t { padding-inline: 26px; } }
+</style>

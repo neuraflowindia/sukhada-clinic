@@ -1,6 +1,6 @@
 /* A day's visits as the clinic keeps them: a time always stands in the same place. */
 import { describe, expect, test } from 'vitest';
-import { dayGrid, nearest, type SessionGrid } from '../../../src/lib/booking/day-grid.ts';
+import { COLUMNS, dayGrid, nearest, type SessionGrid } from '../../../src/lib/booking/day-grid.ts';
 import type { Day, Provider } from '../../../src/lib/booking/engine.ts';
 
 const TUESDAY = '2026-12-22';
@@ -18,19 +18,15 @@ const read = (s: SessionGrid): string[] => s.cells.map((c) => {
 });
 
 describe('a time’s place', () => {
-  test('every visit of the session stands in the grid, free or not, three to an hour', () => {
+  test('every visit of the session stands in the grid, free or not', () => {
     const [morning] = dayGrid(day(['09:50', '10:30'], ['10:10']), doctor(['09:30', '11:00']), 20, TOMORROW);
-    expect(morning).toMatchObject({ part: 'morning', columns: 3, free: true });
+    expect(morning).toMatchObject({ part: 'morning', free: true });
     expect(read(morning!)).toEqual(['(09:30)', '09:50', '(10:10)', '10:30']);
   });
 
   test('a visit that would run past closing time is not offered', () => {
     const [s] = dayGrid(day([]), doctor(['09:30', '10:20']), 20, TOMORROW);
     expect(read(s!)).toEqual(['(09:30)', '(09:50)']);
-  });
-
-  test.each([[15, 4], [20, 3], [30, 3], [10, 3], [25, 3]])('visits of %i minutes stand %i in a row', (minutes, columns) => {
-    expect(dayGrid(day([]), doctor(['09:00', '11:00']), minutes, TOMORROW)[0]!.columns).toBe(columns);
   });
 
   test('hours that run on past noon and past five are parted there', () => {
@@ -70,14 +66,16 @@ describe('a day with hours of its own', () => {
 
 describe('today', () => {
   const hours = doctor(['09:00', '12:00'], ['18:00', '19:00']);
-  test('whole rows that have passed leave; the row the clock is in keeps its places', () => {
+  test('whole rows of four that have passed leave; the row the clock is in keeps its places', () => {
+    expect(COLUMNS).toBe(4);
     const [morning, evening] = dayGrid(day(['10:40', '11:00', '18:00']), hours, 20, at('10:30'));
-    expect(read(morning!)).toEqual(['(10:00)', '(10:20)', '10:40', '11:00', '(11:20)', '(11:40)']);
+    /* 9:00 to 10:00 has gone; 10:20 has passed too, but its row still holds times to choose */
+    expect(read(morning!)).toEqual(['(10:20)', '10:40', '11:00', '(11:20)', '(11:40)']);
     expect(evening!.part).toBe('evening');
   });
   test('a row further on that is all taken stays', () => {
-    const [morning] = dayGrid(day(['11:00'], ['10:00', '10:20', '10:40']), hours, 20, at('09:55'));
-    expect(read(morning!)[0]).toBe('(10:00)');
+    const [morning] = dayGrid(day(['11:40'], ['10:20', '10:40', '11:00', '11:20']), hours, 20, at('10:15'));
+    expect(read(morning!)).toEqual(['(10:20)', '(10:40)', '(11:00)', '(11:20)', '11:40']);
   });
   test('a session that has passed leaves altogether', () => {
     expect(dayGrid(day(['18:20']), hours, 20, at('13:00')).map((s) => s.part)).toEqual(['evening']);

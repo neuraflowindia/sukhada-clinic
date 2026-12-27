@@ -10,7 +10,7 @@ describe.each([['1920', LAPTOP], ['1210', SMALL_LAPTOP], ['phone', PHONE]] as co
   test('every organ opens its own card, inside the window, with its doctor’s Book', { timeout: 60_000 }, async () => {
     await open(window_);
     const touch = window_ === PHONE;
-    for (const o of organs.filter((x) => !x.name.endsWith('-r'))) {
+    for (const o of organs.filter((x) => !x.name.endsWith('-r') && OPENS[family(x.name)])) {
       const [role, key] = OPENS[family(o.name)]!.split('.') as [Role, string];
       if (touch) { await toFigure(); await finger.tap(organ(o.name)); } else await mouse.click(organ(o.name));
       await settled();
