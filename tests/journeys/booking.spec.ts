@@ -177,7 +177,7 @@ for (const later of ['answers', 'does not answer'] as const) {
 }
 
 test('no network at all: the details are kept and it books once it is back', async ({ page, context, clinic, watched }) => {
-  watched.expect(/\/api\//);
+  watched.expect(/\/api\//, /\/sprite\.[\w-]+\.svg$/);   // Safari's engine asks for the icons again, and there is no network
   await open(page, `${at('book')}?doctor=physician`);
   const she = new Booker(page);
   await she.time(await she.day(1));
@@ -274,7 +274,8 @@ test('leaving half-way asks once, and Back goes one step', async ({ page, clinic
 });
 
 test.describe('on a small phone in Hindi', () => {
-  test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+  // (Playwright's Firefox can't imitate a phone's page scaling)
+  test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: async ({ browserName }, use) => use(browserName !== 'firefox') });
   test('a whole booking for a mother', async ({ page, clinic }) => {
     await open(page, at('doctor:gynaecologist', 'hi'));
     const she = new Booker(page, 'hi');

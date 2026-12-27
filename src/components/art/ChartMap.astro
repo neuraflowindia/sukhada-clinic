@@ -129,9 +129,9 @@ const spots = g && large ? places.flatMap((p) => { const from = g.wide[p.at]; re
   .cm-svg .cm-case--lane { stroke-width: 6.5; }   .cm-svg .cm-road--lane { stroke-width: 4.5; }
   .cm-svg .cm-case--street { stroke-width: 11; }  .cm-svg .cm-road--street { stroke-width: 8.5; }
   .cm-svg .cm-case--major { stroke-width: 20; }   .cm-svg .cm-road--major { stroke-width: 17; }
-  .cm-svg .cm-route-under { stroke: var(--paper); stroke-width: 9; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--cm-route, 1)); }
+  .cm-svg .cm-route-under { stroke: var(--paper); stroke-width: 9; stroke-dasharray: 1 1; stroke-dashoffset: calc((1 - var(--cm-route, 1)) * 1px); }
   /* the route: a functional line in the chart's neutral ink (line-ok: the map's route, D-045) */
-  .cm-svg .cm-route { stroke: var(--ink-soft); stroke-width: 4.5; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--cm-route, 1)); }
+  .cm-svg .cm-route { stroke: var(--ink-soft); stroke-width: 4.5; stroke-dasharray: 1 1; stroke-dashoffset: calc((1 - var(--cm-route, 1)) * 1px); }
   .cm-svg .cm-start { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 3; }
   .cm-svg .cm-door { fill: var(--vein); stroke: var(--paper); stroke-width: 2.5; }
 

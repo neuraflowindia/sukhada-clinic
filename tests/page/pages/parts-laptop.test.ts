@@ -93,7 +93,7 @@ describe('the menu sheet', () => {
     button().focus();
     await userEvent.keyboard('{Enter}');
     await vi.waitFor(() => expect(sheet().matches(':modal')).toBe(true));
-    expect(document.activeElement).toBe($('[data-sf-sheet-close]'));
+    expect(document.activeElement).toBe($('#sf-menu-h'));
     expect($$('.sf-sheet-links a').filter(shown)).toHaveLength(2);
     for (let i = 0; i < 12; i++) { await userEvent.tab(); expect(sheet().contains(document.activeElement) || document.activeElement === document.body).toBe(true); }
     await userEvent.keyboard('{Escape}');

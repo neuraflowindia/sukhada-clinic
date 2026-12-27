@@ -18,6 +18,7 @@
        where the browser lacks closedby="any".
      - the notice strip: closed for this visit (sessionStorage). */
 
+import { refreshClock } from '../../lib/clock-client';
 import { setTextSize, settings, sync } from '../../scripts/theme';
 
 const root = document.documentElement;
@@ -30,6 +31,7 @@ function fill(panel: Element): void {
   tpl.replaceWith(tpl.content);
   holder.querySelectorAll(':scope > noscript').forEach((n) => n.remove());
   sync(holder);   // the Display controls show the current settings
+  refreshClock();  // and the open-now line is this minute's
 }
 
 /* ---------- header: scrolled and over-art ---------- */
@@ -282,6 +284,11 @@ function setupSheet(): void {
   if (!sheet) return;
   const commands = 'command' in HTMLButtonElement.prototype;
   const body = (): void => { const b = sheet.querySelector('[data-sf-sheet-body]'); if (b) fill(b); };
+  /* Safari gives a pressed button no focus, so what the sheet hands back on closing looks like a keyboard's: after a finger or
+     a mouse the button gets it without the ring */
+  let opener: HTMLElement | null = null;
+  document.addEventListener('click', (e) => { const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-sf-menu-open]') : null; if (b) opener = e.detail > 0 ? b : null; });
+  sheet.addEventListener('close', () => { if (opener) opener.focus({ preventScroll: true, focusVisible: false } as FocusOptions); opener = null; });
   sheet.addEventListener('command', body);
   sheet.addEventListener('beforetoggle', body);
   if (sheet.open) body();                      // pressed before this script arrived (a slow connection)

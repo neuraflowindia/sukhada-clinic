@@ -94,3 +94,16 @@ test('an article whose heading is missing keeps a plain list of links', () => {
   setupArticleContents(list.querySelector('[data-lc]')!);
   expect(list.querySelector('[aria-current]')).toBeNull();
 });
+
+test('a flick of the page before the first measuring breaks nothing', async () => {
+  page.remove();
+  page = show(markup);
+  const broken: string[] = [], hear = (e: ErrorEvent): void => { broken.push(e.message); e.preventDefault(); };
+  window.addEventListener('error', hear);
+  setupArticleContents($('[data-lc]'));
+  window.dispatchEvent(new Event('scroll'));          // its frame comes before the measuring's
+  await paint(3);
+  window.removeEventListener('error', hear);
+  expect(broken).toEqual([]);
+  expect(now()).toEqual(['What the count means']);
+});

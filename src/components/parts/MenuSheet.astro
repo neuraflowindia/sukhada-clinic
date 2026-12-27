@@ -54,8 +54,8 @@ const em = site.practice.emergency;
   <div class="sf-sheet-panel">
     <div class="sf-sheet-head">
       <Mark size={24} />
-      <h2 class="sf-sheet-h" id="sf-menu-h">{t('nav.menu')}</h2>
-      <button class="sf-sheet-x" type="button" commandfor="sf-menu" command="close" aria-label={t('nav.closeMenu')} data-sf-sheet-close autofocus>
+      <h2 class="sf-sheet-h" id="sf-menu-h" tabindex="-1" autofocus>{t('nav.menu')}</h2>
+      <button class="sf-sheet-x" type="button" commandfor="sf-menu" command="close" aria-label={t('nav.closeMenu')} data-sf-sheet-close>
         <Icon name="close" />
       </button>
     </div>
@@ -149,7 +149,7 @@ const em = site.practice.emergency;
   .sf-sheet-panel { display: flex; flex-direction: column; height: 100%; background: var(--raised); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--sh-overlay), 0 0 0 1px var(--divider); overflow: hidden; }
   @supports (corner-shape: squircle) { .sf-sheet-panel { corner-shape: squircle; border-radius: 48px 48px 0 0; } }
   .sf-sheet-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px 20px; }
-  .sf-sheet-h { flex: 1; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); font-variation-settings: 'opsz' 24; }
+  .sf-sheet-h { flex: 1; margin: 0; outline: none; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); font-variation-settings: 'opsz' 24; }
   .sf-sheet-x { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer;
     box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); }
   .sf-sheet-x:hover { color: var(--vein); }

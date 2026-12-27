@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 from appointment_system import configuration, plug_actions as actions, read_budget
 from appointment_system.owner_operations import settings_projection
 from appointment_system.plug_catalogue import CATALOGUE, FEATURES, PAIRS, effective, scope_for
+from appointment_system.plug_features import PLUG_FEATURES
 from appointment_system.plug_routes import PlugContext, PlugWiring, handlers_from_lanes
 from appointment_system.plug_token import PlugRefused
 from appointment_system.service_control import ControlError
@@ -70,7 +71,9 @@ FORMS = {
     'connections.link': [{'operation_id': OP, 'resource': 'calendar_sudha', 'reference': REFERENCE,
                           'reason': 'Repair from the room'}],
     'payments.done': [{'operation_id': OP, 'kind': 'dispute', 'case_id': CLAIM, 'expected_revision': 0,
-                       'reason': 'Dispute reviewed'}],
+                       'reason': 'Dispute reviewed'},
+                      {'operation_id': OP, 'kind': 'kept', 'case_id': CLAIM, 'expected_revision': 0,
+                       'reason': 'Kept, as agreed with the customer'}],
 }
 
 # The 060/063 staff function each `any` row's body calls, with its success code.
@@ -304,7 +307,8 @@ class OwnerScope(Handlers):
                  ('bookings.cancel', None): ('studio_appointment_cancel', 'cancelled'),
                  ('bookings.correct_contact', None): ('studio_support_change', 'contact_corrected'),
                  ('payments.done', None): ('studio_inbox_refund_verified', 'refund_verified'),
-                 ('payments.done', 0): ('studio_inbox_resource_reviewed', 'resource_reviewed')}
+                 ('payments.done', 0): ('studio_inbox_resource_reviewed', 'resource_reviewed'),
+                 ('payments.done', 1): ('studio_inbox_payment_kept', 'payment_kept')}
         self.wake.publish.side_effect = RuntimeError('ring failed')
         for (action, form), (name, success) in cases.items():
             body = None if form is None else FORMS[action][form]
@@ -329,6 +333,9 @@ class OwnerScope(Handlers):
         values = self.company.calls[-1][1]
         self.assertEqual(values[3:], (values[3], 'payment:' + CLAIM, 0, 'Refund made, seen at Razorpay'))
         self.assertEqual(str(values[3]), OP)
+        self.company.answers['studio_inbox_payment_kept'] = {'code': 'payment_kept', 'revision': 1}
+        self.assertEqual(self.run_action('payments.done', FORMS['payments.done'][1]), (200, {'code': 'payment_kept', 'revision': 1}))
+        self.assertEqual(self.company.calls[-1][1][3:], (values[3], 'payment:' + CLAIM, 0, 'Kept, as agreed with the customer'))
 
     def test_a_contact_correction_without_a_payment_id_needs_a_booking_paid_directly(self):
         body = {key: value for key, value in BODIES['bookings.correct_contact'].items() if key != 'verified_payment_id'}
@@ -373,6 +380,7 @@ class OwnerScope(Handlers):
                  ('payments.done', None): ('studio_inbox_refund_verified', {'item_unavailable': 409,
                                            'refund_not_verified': 409}),
                  ('payments.done', 0): ('studio_inbox_resource_reviewed', {'resource_not_verified': 409}),
+                 ('payments.done', 1): ('studio_inbox_payment_kept', {'item_unavailable': 409, 'payment_not_kept': 409}),
                  ('connections.finish', None): ('finish_resource_consent', {'consent_unavailable': 409,
                                                 'consent_changed': 409})}
         for (action, form), (name, codes) in cases.items():
@@ -394,7 +402,7 @@ class Website(Handlers):
         self.assertEqual(status, 200)
         self.assertEqual(body, {'installation_id': configuration.installation()['installation_id'],
                                 'release': '2.0.0-rc.1', 'settings_format': 3, 'booking': {'enabled': True},
-                                'actions': sorted(CATALOGUE), 'features': ['filled_profile'],
+                                'actions': sorted(CATALOGUE), 'features': sorted(PLUG_FEATURES),
                                 'provider_word': {'en': 'Advisor'}, 'contract': 1})
         self.assertEqual(self.company.calls[-1][1], ())
         self.company.answers['plug_hello_facts'] = {'format': 2, 'provider_word': None, 'booking_enabled': False}
@@ -404,7 +412,7 @@ class Website(Handlers):
         status, body = self.run_action('plug.hello', wiring=wiring)
         self.assertNotIn('provider_word', body)
         self.assertEqual((body['settings_format'], body['booking'], body['actions'], body['features']),
-                         (2, {'enabled': False}, ['plug.hello', 'plug.sign_out'], ['filled_profile']))
+                         (2, {'enabled': False}, ['plug.hello', 'plug.sign_out'], sorted(PLUG_FEATURES)))
 
     def test_booking_switch_answers_200_when_effective_and_202_while_pending(self):
         self.company.answers['control_command'] = {'progress': 'requested'}
@@ -891,7 +899,8 @@ class Matrix(Handlers):
         'studio_booking_lookup': {'code': 'ok'}, 'studio_appointment_reschedule': {'code': 'rescheduled'},
         'studio_appointment_cancel': {'code': 'cancelled'}, 'studio_support_change': {'code': 'contact_corrected'},
         'studio_inbox_refund_verified': {'code': 'refund_verified'},
-        'studio_inbox_resource_reviewed': {'code': 'resource_reviewed'}, 'resource_connection_status': [],
+        'studio_inbox_resource_reviewed': {'code': 'resource_reviewed'},
+        'studio_inbox_payment_kept': {'code': 'payment_kept', 'revision': 1}, 'resource_connection_status': [],
         'pending_resource_consents': [], 'issue_resource_owner_link': {'id': OP}, 'issue_resource_connect_link': {'id': OP},
         'finish_resource_consent': {'code': 'saved'}, 'plug_sheet_status': {'records': [], 'total': 0, 'limited': False}}
 

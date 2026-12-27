@@ -133,6 +133,22 @@ describe('the language sheet', () => {
   });
 });
 
+test('the menu sheet opens on its own name and gives its button back, without a ring after a finger', async () => {
+  const button = $('[data-sf-menu-open]');
+  await userEvent.click(button);
+  expect(document.activeElement).toBe($('#sf-menu-h'));
+  await userEvent.click($('[data-sf-sheet-close]', sheet()));
+  await vi.waitFor(() => expect(open(sheet())).toBe(false));
+  await vi.waitFor(() => expect(document.activeElement).toBe(button));
+  expect(button.matches(':focus-visible')).toBe(false);
+  button.focus();
+  await userEvent.keyboard('{Enter}');
+  await vi.waitFor(() => expect(open(sheet())).toBe(true));
+  await userEvent.keyboard('{Escape}');
+  await vi.waitFor(() => expect(document.activeElement).toBe(button));
+  expect(button.matches(':focus-visible')).toBe(true);
+});
+
 test('the menu sheet: one doctor’s list opens at a time, and a place on this page closes the sheet', async () => {
   await userEvent.click($('[data-sf-menu-open]'));
   expect(sheet().matches(':modal')).toBe(true);

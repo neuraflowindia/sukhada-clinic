@@ -19,6 +19,7 @@ export function setupArticleContents(stay: HTMLElement): void {
   };
   const read = (): void => {
     tick = 0;
+    if (!spots.length) return;                 // scrolled before the first measuring, which reads as its last act
     const y = window.scrollY, line = y + window.innerHeight * 0.34;
     let now = 0;
     tops.forEach((t, i) => { if (t <= line) now = i; });

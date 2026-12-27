@@ -46,6 +46,10 @@ function apply(view: ClockView, root: ParentNode): void {
   document.documentElement.dataset.clockOpen = String(view.open);
 }
 
+let now: () => void = () => {};
+/** Redraws every time line at once: for parts of the page that arrive after the minute was drawn (a panel's lazy content). */
+export function refreshClock(): void { now(); }
+
 /** Starts the minute clock. Returns a stop function. Safe to call when the page has no clock. */
 export function startClock(root: ParentNode = document): () => void {
   const source = root.querySelector<HTMLScriptElement>('script[data-clock-input]');
@@ -58,6 +62,7 @@ export function startClock(root: ParentNode = document): () => void {
   }
   const tick = () => apply(computeClock(payload.input, payload.fixedAt ? fromIndiaLocal(payload.fixedAt) : new Date()), root);
   tick();
+  now = tick;
   if (payload.fixedAt) return () => {};
 
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -23,5 +23,25 @@ It sends nothing to anybody, and is removed at the end. The first run puts the p
 `node_modules/.cache/`; `BOOKING_PYTHON` names a Python that already has them. Without Docker these journeys are listed as skipped,
 with one line that says so, never as passed.
 
+## The other browsers
+
+The same journeys in Safari's engine (WebKit) and in Firefox, at the same two sizes. The browsers run in Playwright's own container, so
+nothing is installed; its version must be the one of `@playwright/test` in `package.json` (now 1.63.0).
+
+    docker run -d --name browsers --network host --ipc=host --init -v "$PWD/node_modules:/pw/node_modules:ro" \
+      mcr.microsoft.com/playwright:v1.63.0-noble node /pw/node_modules/playwright/cli.js run-server --port 4540 --host 127.0.0.1
+    npx playwright test -c playwright.browsers.config.ts --trace off                            everything; about half an hour on four cores
+    npx playwright test -c playwright.browsers.config.ts --trace off --project=safari-phone     one browser and size
+    docker rm -f browsers
+
+Projects: `safari-laptop`, `safari-phone`, `firefox-laptop`, `firefox-phone`. `BROWSERS_AT` names another place the browsers answer at.
+
+- Safari's engine keeps no secure cookie over plain http, so its bookings run over https, with a certificate made for the run.
+- Firefox can't imitate a phone's page scaling: `firefox-phone` is a narrow window with a finger.
+- This is Safari's engine on Linux, not Safari. It draws no glass blur, and it shows nothing of a real iPhone's speed, its bars that
+  come and go, its keyboard, its edges or its own way of printing. Those need a real phone: `0006-qa/2026-12-27-other-browsers/README.md`.
+
+## Good to know
+
 A list of addresses, words or facts is never typed here: `site.ts` reads them from the files the site is made of.
 To look into a failure, run that one test with `--trace on`.

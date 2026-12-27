@@ -45,6 +45,32 @@ Extended to session 07's fixes (plan `chunk-07-check-and-seal.md` sections 6.5 a
    on compared without their top-level comments (RD-73).
 14. 084 makes exactly `address_origin_valid`, re-made once from its running definition (082), which the comments before
    it name, and drops nothing.
+
+Extended to 2.0.0-rc.3 (the ways to talk; its build map, section 6), 085-090, and 091 (the unpaid order and the refund told
+once, 24 December 2026):
+
+15. 001-084 are never edited: their texts are exactly those the sealed `2.0.0-rc.2` holds (`SEALED_001_084`), 069 on
+   compared without their top-level comments (RD-73).
+16. No function is created or re-made in two of 085-091, nor twice in one; each file makes exactly the functions
+   `RC3` gives it, less those still `TO_COME`. The lane that makes a function takes its name out of `TO_COME` in the
+   same change; at the last join `TO_COME` is empty.
+17. Every function an 085-091 file re-makes names, in the comments before it, the last of 001-084 that made it; the only
+   functions dropped are the two whose argument list grows (`DROPPED_RC3`).
+
+Extended to 2.0.0-rc.4 (no copy waits for a Google Sheet the website does not have, 25 December 2026), 092:
+
+18. 001-091 are never edited: their texts are exactly those the sealed `2.0.0-rc.3` holds (`SEALED_001_091`), byte for byte.
+19. 092 makes exactly `queue_sheet_copy`, new, re-makes nothing and drops nothing.
+
+Extended to 2.0.0-rc.5 (a payment kept on purpose; chats and calls in the person's calendar, 25 December 2026), 093:
+
+20. 001-092 are never edited: their texts are exactly those the sealed `2.0.0-rc.4` holds (`SEALED_001_092`), byte for byte.
+21. 093 makes exactly `RC5_NEW`, new, and re-makes exactly `RC5_REMADE`, each once, naming in the comments before it the last
+   of 001-092 that made it; it drops nothing.
+
+2.0.0-rc.6 (newer versions of four packages, 27 December 2026) adds no file:
+
+22. 001-093 are exactly those the sealed `2.0.0-rc.5` holds (`SEALED_001_093`), byte for byte, and there is no later one.
 """
 import hashlib
 import os
@@ -400,7 +426,8 @@ class OneOwnerSession07(unittest.TestCase):
         self.assertEqual(digest(''.join(sealed_line(n) for n in range(1, 84))), SEALED_001_083)
 
     def test_the_files_after_083_are_session_07_s(self):
-        later = sorted(p.name[:3] for p in path('083').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '083')
+        # rc.3 adds 085-091, which `OneOwnerRC3` checks the same way.
+        later = sorted(p.name[:3] for p in path('083').parent.glob('[0-9][0-9][0-9]_*.sql') if '083' < p.name[:3] < '085')
         self.assertEqual(later, sorted(SESSION_07))
 
     def test_each_file_re_makes_exactly_its_functions_once_from_their_running_definitions(self):
@@ -420,6 +447,166 @@ class OneOwnerSession07(unittest.TestCase):
         self.assertEqual(remade, REMADE_07)
         self.assertEqual(self.last['address_origin_valid'], '082')
         self.assertEqual(dropped(list(SESSION_07)), set())
+
+
+# 2.0.0-rc.3: the functions each file makes, new and re-made (the build map's section 6). One file, one lane.
+RC3 = {
+    # Ways and contact (W); `cancelled_refund` is this release's shared schema's (S).
+    '085': {'cancelled_refund', 'contact_channel_answer', 'service_meeting_terms', 'meeting_words_line',
+            'message_pack_missing_words', 'message_pack_meeting_words', 'message_booking_facts', 'message_state', 'message_email_payload',
+            'message_booking_snapshot', 'booking_receipt_facts', 'entry_studio_support_change',
+            'privacy_erase_consultation', 'privacy_strip_booking', 'configure_message_pack', 'staff_booking_facts',
+            'plug_calendar_item'},
+    # The second notice and full days (N).
+    '086': {'start_notice', 'provider_timing', 'schedule_starts_from_windows', 'provider_day_starts',
+            'weekly_windows_valid', 'provider_windows'},
+    # A fee per way and online only (F).
+    '087': {'service_for_way', 'public_read_route_choices'},
+    # The cancellation rule, one shared cancel, cancelling online, the cancelled row (C).
+    '088': {'cancellation_verdict', 'booking_money_held', 'booking_change_mode', 'booking_cancel_offer', 'booking_cancelled_money', 'cancelled_email_goes',
+            'cancel_confirmed_booking', 'staff_cancel_answer', 'my_booking_open', 'my_booking_admission', 'lock_my_booking_context',
+            'api_booking_cancel', 'entry_studio_appointment_cancel', 'entry_studio_appointment_reschedule',
+            'studio_appointment_reschedule', 'staff_appointment_answer', 'studio_move_times', 'queue_format3_booking',
+            'plug_money_to_do', 'consume_booking_lookup_limits', 'api_booking_link', 'api_booking_lookup_list',
+            'api_booking_lookup_start', 'api_booking_lookup_resend', 'api_booking_lookup_check', 'api_create_context',
+            'control_guard_context'},
+    # Connecting a person after installation (P).
+    '089': {'connect_person'},
+    # The functions several parts share (S).
+    '090': {'notice_bands_valid', 'contact_rule_valid', 'service_fees_valid', 'provider_timing_valid',
+            'cancellation_valid', 'settings_provider_valid', 'settings_service_valid', 'validate_business_v3',
+            'public_read_promise_route', 'public_read_provider', 'public_read_body', 'plug_settings_sections',
+            'plug_settings_projection', 'plug_settings_merge', 'entry_reserve_checkout_v3',
+            # The settings save looks at the website's own message pack (the fix round's S1).
+            'company_save_settings_body'},
+    # An order nobody paid is closed, and one refund is told once (fix D).
+    '091': {'payment_under_way', 'entry_close_unpaid_order', 'close_unpaid_order', 'abandon_unattempted', 'claim_payment_recovery_v1',
+            'entry_finish_payment_recovery', 'entry_api_wake_payment_recovery', 'entry_studio_inbox_retry', 'message_review',
+            'refund_known', 'refund_total_told', 'refund_told', 'cancellation_refunded', 'entry_observe_payment',
+            'entry_observe_financial_resource'},
+}
+# Named above, not made yet. A lane that makes one takes it out here in the same change; empty at the last join.
+TO_COME = {
+    '085': set(),
+    '086': set(),
+    '087': set(),
+    '088': set(),
+    '089': set(),
+    '090': set(),
+    '091': set(),
+}
+# The move's two functions gain `p_asked_by` (default NULL, so an older caller's eight arguments still fit).
+DROPPED_RC3 = {'entry_studio_appointment_reschedule', 'studio_appointment_reschedule'}
+SEALED_001_084 = '7cd40cdcec56d30f5bbf102b82423da90de39b0db75c2a116f040806378477d0'
+
+
+class OneOwnerRC3(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.made = {number: created(number) for number in RC3}
+        cls.last = {}
+        for number in ['%03d' % n for n in range(1, 85)]:
+            for name in functions(path(number).read_text()):
+                cls.last[name] = number
+
+    def test_001_to_084_are_as_the_sealed_release_holds_them(self):
+        self.assertEqual(digest(''.join(sealed_line(n) for n in range(1, 85))), SEALED_001_084)
+
+    def test_the_files_after_084_are_rc3_s(self):
+        # rc.4 adds 092, which `OneOwnerRC4` checks.
+        later = sorted(p.name[:3] for p in path('084').parent.glob('[0-9][0-9][0-9]_*.sql') if '084' < p.name[:3] < '092')
+        self.assertEqual(later, sorted(RC3))
+
+    def test_every_function_has_one_owner(self):
+        owned = [name for names in RC3.values() for name in names]
+        self.assertEqual(len(owned), len(set(owned)))
+        for number, names in TO_COME.items():
+            self.assertLessEqual(names, RC3[number], number)
+
+    def test_each_file_makes_exactly_its_functions_once_from_their_running_definitions(self):
+        for number, made in self.made.items():
+            self.assertEqual(set(made), RC3[number] - TO_COME[number], number)
+            text = path(number).read_text()
+            before = 0
+            for start, name, length in sorted((text.index(s[0]), name, len(s[0])) for name, s in made.items()):
+                self.assertEqual(len(made[name]), 1, (number, name))
+                comments = ' '.join(COMMENT.findall(text[before:start]))
+                before = start + length
+                if name in self.last:
+                    self.assertIn(self.last[name], set(SOURCE_04.findall(comments)), (number, name))
+
+    def test_nothing_else_is_dropped(self):
+        self.assertEqual(dropped(['088']), {name for name in DROPPED_RC3 if name not in TO_COME['088']})
+        self.assertEqual(dropped([number for number in RC3 if number != '088']), set())
+
+
+# 2.0.0-rc.4: no copy waits for a Google Sheet the website does not have.
+RC4 = {'092': {'queue_sheet_copy'}}
+# sha256 over the lines '<number> <sha256 of the file>' of 001-091, as the sealed 2.0.0-rc.3 holds them.
+SEALED_001_091 = 'c652ea14cd918465b270e6c99ed57c67336e8895228a76271629c9aa789487ef'
+
+
+class OneOwnerRC4(unittest.TestCase):
+    def test_001_to_091_are_as_the_sealed_release_holds_them(self):
+        lines = ''.join('%03d %s\n' % (n, hashlib.sha256(path('%03d' % n).read_bytes()).hexdigest()) for n in range(1, 92))
+        self.assertEqual(digest(lines), SEALED_001_091)
+
+    def test_the_files_after_091_are_rc4_s(self):
+        # rc.5 adds 093, which `OneOwnerRC5` checks.
+        later = sorted(p.name[:3] for p in path('091').parent.glob('[0-9][0-9][0-9]_*.sql') if '091' < p.name[:3] < '093')
+        self.assertEqual(later, sorted(RC4))
+
+    def test_each_file_makes_its_new_functions_once_and_drops_nothing(self):
+        before = {name for n in range(1, 92) for name in functions(path('%03d' % n).read_text())}
+        for number, names in RC4.items():
+            made = created(number)
+            self.assertEqual({name: len(statements) for name, statements in made.items()}, dict.fromkeys(names, 1), number)
+            self.assertFalse(names & before, number)
+        self.assertEqual(dropped(list(RC4)), set())
+
+
+# 2.0.0-rc.5: a payment kept on purpose, and chats and calls in the person's calendar.
+RC5_NEW = {'payment_money', 'entry_studio_inbox_payment_kept', 'studio_inbox_payment_kept', 'calendar_copy', 'calendar_copy_snapshot',
+           'queue_calendar_copies'}
+RC5_REMADE = {'plug_money_to_do', 'capture_in_person_calendar_revision', 'enqueue_in_person_calendar_revision', 'finish_resource_consent',
+              'configure_worker_release', 'entry_finish_google_delivery', 'entry_studio_inbox_retry', 'studio_site_retry'}
+# sha256 over the lines '<number> <sha256 of the file>' of 001-092, as the sealed 2.0.0-rc.4 holds them.
+SEALED_001_092 = 'd5bf0f5610e27a70a06cd3c558e483b9f15669e1a6cea9173f9c498338acb69c'
+
+
+class OneOwnerRC5(unittest.TestCase):
+    def test_001_to_092_are_as_the_sealed_release_holds_them(self):
+        lines = ''.join('%03d %s\n' % (n, hashlib.sha256(path('%03d' % n).read_bytes()).hexdigest()) for n in range(1, 93))
+        self.assertEqual(digest(lines), SEALED_001_092)
+
+    def test_the_files_after_092_are_this_release_s(self):
+        later = sorted(p.name[:3] for p in path('092').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '092')
+        self.assertEqual(later, ['093'])
+
+    def test_it_makes_exactly_its_functions_once_and_drops_none(self):
+        last = {name: '%03d' % n for n in range(1, 93) for name in functions(path('%03d' % n).read_text())}
+        made, text, before = created('093'), path('093').read_text(), 0
+        self.assertEqual({name: len(statements) for name, statements in made.items()}, dict.fromkeys(RC5_NEW | RC5_REMADE, 1))
+        self.assertEqual({name for name in made if name not in last}, RC5_NEW)
+        for start, name, length in sorted((text.index(s[0]), name, len(s[0])) for name, s in made.items()):
+            comments = ' '.join(COMMENT.findall(text[before:start]))
+            before = start + length
+            if name in RC5_REMADE:
+                self.assertIn(last[name], set(SOURCE_04.findall(comments)), name)
+        self.assertEqual(dropped(['093']), set())
+
+
+# 2.0.0-rc.6: no migration of its own. sha256 over the lines '<number> <sha256 of the file>' of 001-093, as the sealed
+# 2.0.0-rc.5 holds them.
+SEALED_001_093 = '83d87f129afb4963bfa202560f15a34278c17b76a74464dec37115a81b22a547'
+
+
+class NoFileInRC6(unittest.TestCase):
+    def test_the_files_are_exactly_the_sealed_release_s(self):
+        numbers = sorted(p.name[:3] for p in path('093').parent.glob('[0-9][0-9][0-9]_*.sql'))
+        self.assertEqual(numbers, ['%03d' % n for n in range(1, 94)])
+        lines = ''.join('%s %s\n' % (n, hashlib.sha256(path(n).read_bytes()).hexdigest()) for n in numbers)
+        self.assertEqual(digest(lines), SEALED_001_093)
 
 
 @unittest.skipUnless(os.environ.get('BOOKING_SQL_TEST_TARGET'), 'Owned isolated SQL target required.')

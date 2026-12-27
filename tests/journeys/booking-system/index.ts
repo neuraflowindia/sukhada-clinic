@@ -1,8 +1,10 @@
 /* Real bookings on a private copy of the booking system (system.py). Each worker that needs one starts its own, with a front
    that serves the website and `/api/` from one address, as the live website does, and removes both when it is done. */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
-import { createServer, request, type Server } from 'node:http';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { createServer, request, type RequestListener, type Server } from 'node:http';
+import { createServer as createSecureServer } from 'node:https';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base } from '../visitor.ts';
@@ -41,8 +43,20 @@ function startSystem(port: number): Promise<ChildProcess> {
   });
 }
 
-function startFront(port: number, website: URL, engine: number): Promise<Server> {
-  const front = createServer((asked, answer) => {
+/** A certificate for this computer alone, made for one run and kept nowhere. */
+function certificate(): { key: Buffer; cert: Buffer } {
+  const folder = mkdtempSync(join(tmpdir(), 'journeys-'));
+  const [key, cert] = [join(folder, 'key.pem'), join(folder, 'cert.pem')];
+  const made = spawnSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2',
+    '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', key, '-out', cert], { encoding: 'utf8' });
+  try {
+    if (made.status !== 0) throw new Error(`a certificate for the front: ${made.stderr || made.error}`);
+    return { key: readFileSync(key), cert: readFileSync(cert) };
+  } finally { rmSync(folder, { recursive: true }); }
+}
+
+function startFront(port: number, website: URL, engine: number, secure: boolean): Promise<Server> {
+  const pass: RequestListener = (asked, answer) => {
     const api = asked.url!.startsWith('/api/');
     const headers = { ...asked.headers };
     if (api) {
@@ -56,7 +70,8 @@ function startFront(port: number, website: URL, engine: number): Promise<Server>
     });
     to.on('error', () => answer.destroy());
     asked.pipe(to);
-  });
+  };
+  const front = secure ? createSecureServer(certificate(), pass) : createServer(pass);
   return new Promise((done, failed) => { front.on('error', failed); front.listen(port, 'localhost', () => done(front)); });
 }
 
@@ -90,13 +105,15 @@ export class Clinic {
 
 /* ---------- for the journeys ---------- */
 export const test = base.extend<{ clinic: Clinic }, { system: { address: string; clinic: Clinic } | null }>({
-  system: [async ({}, use, { parallelIndex, project }) => {
+  system: [async ({ browserName }, use, { parallelIndex, project }) => {
     if (process.env.JOURNEYS_WITHOUT_DOCKER) { await use(null); return; }
     const website = new URL(project.use.baseURL!);
     const port = Number(website.port) + 2 + 2 * parallelIndex;
     const system = await startSystem(port);
-    const front = await startFront(port + 1, website, port);
-    await use({ address: `http://localhost:${port + 1}`, clinic: new Clinic(port) });
+    /* the booking session's cookie is for secure pages only; Chrome and Firefox take this computer for secure, Safari does not */
+    const secure = browserName === 'webkit';
+    const front = await startFront(port + 1, website, port, secure);
+    await use({ address: `${secure ? 'https' : 'http'}://localhost:${port + 1}`, clinic: new Clinic(port) });
     front.closeAllConnections();
     front.close();
     system.removeAllListeners('exit');

@@ -150,7 +150,7 @@ const columns = [GIVES.slice(0, 4), GIVES.slice(4)];
   [data-theme="night"] .ip-steps i { background: rgb(255 255 255 / 0.12); }
   .ip-steps i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #F6C566, #DB9430); transform: translateX(-101%); transition: transform var(--ip-go) var(--ease-out); }
   .ip-steps i:first-child::after { transform: none; }
-  .ip-say { grid-area: 2 / 1; margin: 0; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: var(--wght-head); line-height: 1.18; letter-spacing: var(--tracking-head); text-wrap: balance; visibility: hidden; opacity: 0; transition: opacity 160ms var(--ease-out), visibility 0s linear 160ms; }
+  .ip-say { font-variation-settings: 'opsz' 32; grid-area: 2 / 1; margin: 0; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: var(--wght-head); line-height: 1.18; letter-spacing: var(--tracking-head); text-wrap: balance; visibility: hidden; opacity: 0; transition: opacity 160ms var(--ease-out), visibility 0s linear 160ms; }
   .ip-say:lang(hi) { font-size: calc(var(--fs-h2) * 0.9); } .ip-say:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
   .ip:not(:has([value="later"]:checked)):not(:has(.va-switch:checked)) .ip-say--low,
   .ip:has([value="later"]:checked):not(:has(.va-switch:checked)) .ip-say--more, .ip:has(.va-switch:checked):not(:has([value="later"]:checked)) .ip-say--more,

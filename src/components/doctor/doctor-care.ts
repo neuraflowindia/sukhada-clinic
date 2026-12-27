@@ -64,7 +64,7 @@ export function setupCare(root: HTMLElement): void {
     const c = m.setupCallout({ root });
     if (LAPTOP.matches) layout();             // turned wide while it loaded: the rows are tabs, not ways to the sheet
     return c;
-  }));
+  }, () => { sheet = null; return null; }));   // the file did not come: the next press asks for it again
 
   /* ---------- the two layouts ---------- */
   const layout = (): void => {
@@ -113,7 +113,11 @@ export function setupCare(root: HTMLElement): void {
     e.preventDefault();
     const row = rows[i]!;
     if (LAPTOP.matches) choose(i, e.detail === 0);
-    else void callout().then((c) => c?.open(row.dataset.problem!, row, null));
+    else void callout().then((c) => {
+      if (c) { c.open(row.dataset.problem!, row, null); return; }
+      const more = panels[i]!.querySelector<HTMLAnchorElement>('a.pc-more');   // no sheet: the same problem, told on its own page
+      if (more) location.assign(more.href);
+    });
   });
   list.addEventListener('keydown', (e) => {
     const i = rowOf(e);

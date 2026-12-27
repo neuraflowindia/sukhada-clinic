@@ -9,13 +9,17 @@ export class Watch {
   constructor(page: Page) {
     const add = (what: string, at = ''): void => { this.found.push({ what, at }); };
     const home = (url: string): boolean => /^(https?:\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(url);
-    page.on('pageerror', (e) => add(`script error: ${e.message}`));
-    page.on('console', (m) => { if (m.type() === 'error') add(`console: ${m.text().slice(0, 300)}`, m.location().url); });
+    /* a browser's note that some measuring waits for the next frame, not an error; a busy computer makes it more likely */
+    page.on('pageerror', (e) => { if (e.message !== 'ResizeObserver loop completed with undelivered notifications.') add(`script error: ${e.message}`); });
+    page.on('console', (m) => {
+      /* Safari's engine repeats a lost connection here without saying which; the request itself is watched below */
+      if (m.type() === 'error' && m.text() !== 'Failed to load resource: WebKit encountered an internal error') add(`console: ${m.text().slice(0, 300)}`, m.location().url);
+    });
     page.on('response', (r) => { if (r.status() >= 400) add(`${r.status()} ${r.url()}`, r.url()); });
     page.on('request', (r) => { if (!home(r.url())) add(`asks elsewhere: ${r.url()}`, r.url()); });
     page.on('requestfailed', (r) => {
-      /* a page that is left stops what it was still loading */
-      if (r.failure()?.errorText !== 'net::ERR_ABORTED') add(`failed: ${r.url()} ${r.failure()?.errorText}`, r.url());
+      /* a page that is left stops what it was still loading; Chrome, Firefox and Safari each say it their own way */
+      if (!/^(net::ERR_ABORTED|NS_BINDING_ABORTED|Load request cancelled|cancelled)$/.test(r.failure()?.errorText ?? '')) add(`failed: ${r.url()} ${r.failure()?.errorText}`, r.url());
     });
   }
 
@@ -46,9 +50,11 @@ export async function open(page: Page, address: string): Promise<void> {
   await ready(page);
 }
 
-/** The page is no wider than the screen. */
+/** The page is no wider than the screen. A phone makes its page as wide as the widest thing on it, so there the screen's own
+    width is the measure. */
 export async function noSidewaysScroll(page: Page, where: string): Promise<void> {
-  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const screen = page.viewportSize()!.width;
+  const over = await page.evaluate((w) => Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, window.innerWidth - w), screen);
   expect(over, `${where} scrolls sideways by ${over}px`).toBeLessThanOrEqual(0);
 }
 

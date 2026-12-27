@@ -33,7 +33,7 @@ for (const lang of LANGS) {
   for (const key of PAGES) {
     const address = at(key, lang);
     test(`${address} opens whole`, async ({ page, request }, { project }) => {
-      const widths = WIDTHS[project.name as keyof typeof WIDTHS];
+      const size = project.name.endsWith('phone') ? 'phone' : 'laptop', widths = WIDTHS[size];
       const answer = await page.goto(address);
       expect(answer!.status()).toBe(200);
       await ready(page);
@@ -95,8 +95,14 @@ for (const lang of LANGS) {
 
       await test.step('it fits every width', async () => {
         await noSidewaysScroll(page, `${widths[0]} wide`);
+        /* what comes in from the side while the page is read must not widen it either */
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        for (let y = 0; y < height; y += 500) {
+          await page.evaluate((to) => new Promise((done) => { window.scrollTo({ top: to, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(done)); }), y);
+          await noSidewaysScroll(page, `${widths[0]} wide, read down to ${y}`);
+        }
         for (const width of widths.slice(1)) {
-          await page.setViewportSize({ width, height: project.name === 'phone' ? 640 : 880 });
+          await page.setViewportSize({ width, height: size === 'phone' ? 640 : 880 });
           await page.reload();
           await ready(page);
           await noSidewaysScroll(page, `${width} wide`);

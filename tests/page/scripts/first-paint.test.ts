@@ -5,14 +5,14 @@ import { device, firstPaint } from '../figures/helpers';
 
 interface Look { theme: string; textSize: string; sound: string; motion: string; tier: string; js: string; bar: string; scheme: string; body: boolean }
 /** Opens a page at an hour of the visitor's own clock and says how it looks while its head is being read. */
-function open({ hour = 12, forced = '', blocked = false } = {}): Promise<Look> {
+function open({ hour = 12, forced = '', blocked = false, iphone = false } = {}): Promise<Look> {
   const frame = document.createElement('iframe');
   if (blocked) frame.setAttribute('sandbox', 'allow-scripts');       // a page of its own, whose storage the browser refuses
   const report = `var d=document.documentElement,q=function(n){return document.querySelector('meta[name="'+n+'"]').content};
     parent.postMessage(Object.assign({},d.dataset,{bar:q('theme-color'),scheme:q('color-scheme'),body:!!document.body}),'*')`;
   frame.srcdoc = `<!doctype html><html data-theme="${forced || 'day'}" ${forced && `data-theme-forced="${forced}"`}><head>
     <meta name="color-scheme" content="light"><meta name="theme-color" content="#FAF7F2">
-    <script>Date.prototype.getHours=function(){return ${hour}}</script><script>${firstPaint}</script><script>${report}</script></head><body>…</body></html>`;
+    <script>Date.prototype.getHours=function(){return ${hour}};${iphone ? `var s=CSS.supports.bind(CSS);CSS.supports=function(p,v){return p==='-webkit-touch-callout'||s(p,v)}` : ''}</script><script>${firstPaint}</script><script>${report}</script></head><body>…</body></html>`;
   return new Promise((done) => {
     window.addEventListener('message', (e) => done(e.data as Look), { once: true });
     document.body.append(frame);
@@ -54,6 +54,8 @@ test('the device decides how much moves', async () => {
   expect(await open()).toMatchObject({ motion: 'full', tier: 'full' });
   await device({ cores: 4 });
   expect(await open()).toMatchObject({ motion: 'full', tier: 'lite' });
+  /* an iPhone always says four */
+  expect(await open({ iphone: true })).toMatchObject({ motion: 'full', tier: 'full' });
   await device({ reduce: true });
   expect(await open()).toMatchObject({ motion: 'reduce', tier: 'lite' });
   await device();

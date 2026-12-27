@@ -32,7 +32,10 @@ const mqLaptop = window.matchMedia('(min-width: 900px)');
 type Nav = Navigator & { deviceMemory?: number };
 function lowEnd(): boolean {
   const n = navigator as Nav;
-  return (typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency > 0 && n.hardwareConcurrency <= 4)
+  /* An iPhone or iPad always says it has 4 cores, however strong it is: there the frame-rate test below decides alone.
+     (The first-paint script in Base.astro holds the same rule.) */
+  const counts = !CSS.supports('-webkit-touch-callout', 'none');
+  return (counts && typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency > 0 && n.hardwareConcurrency <= 4)
     || (typeof n.deviceMemory === 'number' && n.deviceMemory <= 4);
 }
 

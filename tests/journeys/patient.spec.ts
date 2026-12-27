@@ -290,6 +290,19 @@ test('the emergency page prints as a sheet for the fridge', async ({ page }) => 
   await expect(page.locator('header.sf-head, .sf-foot, .em-bar').locator('visible=true')).toHaveCount(0);
 });
 
+test('on paper, no page carries the bar, the footer or a word too light to read', async ({ page }) => {
+  test.slow();
+  for (const key of ['home', 'doctors', 'visit', 'checkUps', 'questions', 'emergency', 'privacy']) {
+    await open(page, at(key));
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.sf-bar, .sf-foot').locator('visible=true'), key).toHaveCount(0);
+    if (key === 'emergency') continue;       // its sheet keeps the numbers in red; it has its own journey above
+    const light = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('main *')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && getComputedStyle(e).color !== 'rgb(21, 34, 43)').map((e) => e.className));
+    expect(light, key).toEqual([]);
+    await page.emulateMedia({ media: null });
+  }
+});
+
 /* ---------- with JavaScript switched off ---------- */
 
 test.describe('without JavaScript', () => {
@@ -374,8 +387,9 @@ test.describe('when the device asks for less motion', () => {
 
 test.describe('on a strong laptop', () => {
   /* the site draws its fullest version only on a computer with more than four cores and 4 GB: this one says it is one */
-  test.beforeEach(({ page, isMobile }) => {
+  test.beforeEach(({ page, isMobile, browserName }) => {
     test.skip(isMobile, 'laptops only');
+    test.skip(browserName === 'firefox', 'Firefox can\'t tie a movement to the scroll yet: Home keeps its plain layout there');
     return page.addInitScript(() => { for (const what of ['hardwareConcurrency', 'deviceMemory']) Object.defineProperty(navigator, what, { get: () => 8 }); });
   });
 

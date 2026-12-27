@@ -17,7 +17,7 @@ Written 2 December 2026 at step R of chunk 02 ("every kind of business"). Status
 
 | Member | Gain | Shape | Who may change it through the plug |
 | --- | --- | --- | --- |
-| `services[].meetings` | G1 | non-empty ordered list, unique, of `google_meet`, `phone`, `in_person` | master only, with `fees.save` [CR-M3] |
+| `services[].meetings` | G1 | non-empty ordered list, unique, of `google_meet`, `phone`, `in_person` and, since rc.3, `chat` | master only, with `fees.save` [CR-M3] |
 | `services[].location` | G1 | `{name, address, maps_url}`, today's location rules | master only, with `fees.save` [CR-M3] |
 | `direct_per_phone` | G3 | removed by 078 (chunk 04 A2, RD-89): 076 refuses it | – |
 | `site_catalogue` | G9 | list of switches (§10) | each entry's `on`: `website.save` with `website.change`; entries added, removed, reworded or reordered: master only (§10.4) [CR-M3] |
@@ -28,6 +28,8 @@ Written 2 December 2026 at step R of chunk 02 ("every kind of business"). Status
 | `ages` | G17 (chunk 04) | `{"asked": boolean, "adult_from": 12–21}` | `website.save` with `website.change` |
 | `messages.grid.booking_reminder`, `messages.reminder_hours_before` | G18 (chunk 04) | a grid row of three channel switches; 2–72 (absent: 24) | master only, with `website.save` |
 | a closure's `public` part | G19 (chunk 04) | `{"kind": "away"}` or `{"kind": "closed", "names": {…}}` | `bookings.close_time` with `bookings.change` (client staff: own person, `away` only) |
+| `contact_rule` | rc.3 | `{"phone": [one or two of "whatsapp", "phone", "phone_in"]}` ([format-3-booking.md](format-3-booking.md), "How the customer is reached") | `website.save` with `website.change` |
+| `email_required` | rc.3 | boolean (absent: `false`) | `website.save` with `website.change` |
 
 The plug's member table for every other member of the document is the room map's §9.3 (outside this package); each member belongs to exactly one save action [CR-M3].
 
@@ -39,7 +41,7 @@ The plug's client projection (`plug_settings_projection`, 063; its Python twin i
 
 **Rules (settings):**
 - `services[].meetings` absent: the service offers the website's `meeting`, exactly as today.
-- Present: non-empty, at most 3, unique, each one of the three kinds. `internal` is never a member value.
+- Present: non-empty, unique, each one of the three kinds (or, since rc.3, `chat`: [format-3-booking.md](format-3-booking.md), "A chat on WhatsApp"). `internal` is never a member value.
 - A service whose kinds include `in_person` carries `location`, or the website's `location` must exist; otherwise the save is refused (`location` names the missing member). `location` on a service that does not offer `in_person` is refused.
 - **The website's `location` [CR-S12]:** today it must be `null` unless the website's `meeting` is `in_person` (`settings.py:206-221`, and its SQL twin). It is now allowed when the website's `meeting` is `in_person` **or** any service's `meetings` includes `in_person`, and still refused otherwise; changed in both layers (`settings.py` `_location`, `validate_business_v3`).
 - A document in which any service offers `phone` must list `phone` in `required_contacts` (the provider cannot call without a mobile).
@@ -57,13 +59,14 @@ The plug's client projection (`plug_settings_projection`, 063; its Python twin i
 
 **Public read.** For a service carrying `meetings`, the service entry gains `meetings: [{"kind": …, "bookable": true|false}]` in the document's order; a service without `meetings` gets no new member (byte-identical answers). Per-service `location` is served where today's website `location` is served.
 
-**Messages.** Messages, calendar files and both languages' pack words follow the chosen kind. The Meet lane (`booking_calendar` with a Meet) runs only for `google_meet`.
+**Messages.** Messages, calendar files and both languages' pack words follow the chosen kind. The Meet lane (`booking_calendar` with a Meet) runs only for `google_meet`; the private entries of the other kinds are in §3.
 
 ## 3. G1b — in-person visits copied to the provider's own calendar
 
 Under format 3, when `resource_calendars` maps a provider id, an `in_person` booking with that provider queues 040's private copy (booking reference and times only; no visitor details, no Meet, no attendee) and completes it through the same private-copy branch. Without a map nothing is queued and booking is unaffected.
 - `resource_calendar_map_valid` (046:18, re-made in 065) admits format 3 provider ids (active or draft providers of the saved document), **never `default`**. Before chunk 02 it refused a private calendar map on format 3 ("until P2"), and the settings save calls it (`company_save_settings`, 064:355-357, and its re-make in 066), so 065's re-make lifts the refusal for format 3 only.
 - A map entry never changes a `google_meet` booking: the Meet lane keeps using `provider_calendar_resource`.
+- Since 093 (2.0.0-rc.5) a `chat` and a `phone` booking have a private entry in her calendar too, once she connected it ([format-3-meet.md](format-3-meet.md), "Chats and audio calls in her calendar").
 
 ## 4. G2 — the legacy provider id `default`
 

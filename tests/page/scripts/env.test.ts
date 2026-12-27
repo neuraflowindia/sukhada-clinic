@@ -60,6 +60,16 @@ test('a tab that is left during that second is not taken for a slow device', asy
   expect(root.dataset.tier).toBe('full');
 });
 
+test('four cores mean a weak device, except on an iPhone, which always says four', async () => {
+  vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(4);
+  await reduceMotion(true); await reduceMotion(false);
+  expect(root.dataset.tier).toBe('lite');
+  const supports = CSS.supports.bind(CSS) as (p: string, v: string) => boolean;
+  vi.spyOn(CSS, 'supports').mockImplementation(((p: string, v: string) => p === '-webkit-touch-callout' || supports(p, v)) as typeof CSS.supports);
+  await reduceMotion(true); await reduceMotion(false);
+  expect(root.dataset.tier).toBe('full');
+});
+
 test('a phone with little memory gets the lighter page when its motion setting changes back', async () => {
   vi.spyOn(navigator as Navigator & { deviceMemory: number }, 'deviceMemory', 'get').mockReturnValue(2);
   await reduceMotion(true);

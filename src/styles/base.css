@@ -19,6 +19,8 @@ body {
   font-weight: var(--wght-text); font-kerning: normal; font-variant-numeric: proportional-nums;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip;
 }
+/* what hangs over a card's edge, or comes in from the side, never widens a phone's screen (the body's own clip is the window's) */
+main { overflow-x: clip; }
 img, svg, canvas, video, picture { display: block; max-width: 100%; }
 img { height: auto; }
 button, input, select, textarea { font: inherit; color: inherit; }

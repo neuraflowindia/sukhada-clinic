@@ -110,7 +110,7 @@ const clinic = site.practice.clinic.name[lang];
   .wi-scene { position: relative; grid-row: 2; height: 82vw; overflow: clip; isolation: isolate; margin-top: -6vw; }
   .wi-stage { position: absolute; left: calc(-96 * var(--u)); bottom: calc(-46 * var(--u)); width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); font-size: var(--u); }
   .wi-model { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 88%, transparent 95%); mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 88%, transparent 95%); }
-  .wi-room img { position: absolute; top: 0; height: 100%; max-width: none; left: calc(var(--phone-x) * 1em); width: calc(var(--phone-w) * 1em); }
+  .wi-room img { position: absolute; top: 0; height: 100%; max-width: none; left: calc(var(--phone-x) * var(--u)); width: calc(var(--phone-w) * var(--u)); }
   .wi-piece, .wi-leaves, .wi-lamp { position: absolute; display: block; }
   .wi-piece img, .wi-leaves img { display: block; width: 100%; height: 100%; max-width: none; }
   .wi-leaves { left: 40em; top: 20em; width: 560em; height: 380em; opacity: 0.5; mix-blend-mode: soft-light; }
@@ -123,7 +123,7 @@ const clinic = site.practice.clinic.name[lang];
     box-shadow: inset 0 0 0 3.2em #C9A04A, inset 0 0 0 4.6em rgb(13 21 48 / 0.45), inset 0 7em 5em -4em rgb(255 255 255 / 0.24), 0 1.5em 1.5em rgb(60 40 24 / 0.4), 5em 16em 20em -7em rgb(66 42 22 / 0.5); }
   .wi-name :global(.va-mark) { flex: none; width: 52em; height: 52em; color: #FBF4E4; }
   .wi-name :global(.va-mark-heart) { stroke: #FBF4E4; }
-  .wi-name b { font-family: var(--font-display); font-weight: 600; font-size: min(max(50em, 15px), calc(800em / var(--len))); line-height: 1.24; white-space: nowrap; color: #FBF4E4; text-shadow: 0 0.02em 0.04em rgb(9 15 36 / 0.55); }
+  .wi-name b { font-variation-settings: 'opsz' 34; font-family: var(--font-display); font-weight: 600; font-size: min(max(50em, 15px), calc(800em / var(--len))); line-height: 1.24; white-space: nowrap; color: #FBF4E4; text-shadow: 0 0.02em 0.04em rgb(9 15 36 / 0.55); }
 
   /* the closed leaf hangs on its left side over the open doorway; when it has swung in, the open door is the picture's own */
   .wi-leaf { transform-origin: 0 50%; opacity: 0; transform: perspective(640em) rotateY(62deg); }
