@@ -39,6 +39,10 @@ export function setupAskDesk(root: HTMLElement): void {
       card.querySelector('[data-dq-body]')!.animate([{ transform: `translateZ(0) rotateY(${from}deg)` }, { transform: 'translateZ(90px) rotateY(90deg)' }, { transform: `translateZ(0) rotateY(${to}deg)` }], TURN),
       away.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 1 }], shade),
       up.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], shade),
+      /* the sides change places as the card stands on its edge, also where a browser draws nothing in space and would show the
+         answer from behind (Safari's engine without a graphics card, 27 December 2026) */
+      away.animate([{ visibility: 'visible' }, { visibility: 'hidden', offset: 0.5 }, { visibility: 'hidden' }], TURN),
+      up.animate([{ visibility: 'hidden' }, { visibility: 'hidden', offset: 0.5 }, { visibility: 'visible' }], TURN),
     ];
     turns.set(card, all);
     all[0]!.onfinish = () => { card.removeAttribute('data-turning'); turns.delete(card); all.forEach((a) => a.cancel()); };

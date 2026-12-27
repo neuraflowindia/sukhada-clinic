@@ -5,7 +5,7 @@ import { placer, sizes, stand } from '../../../src/components/condition/tray.ts'
 const cup = { x: 300, y: 200, w: 80, h: 120 };
 
 test('a piece is placed from the corner of the part of the picture that is shown', () => {
-  expect(placer(100, 50)(cup)).toBe('left:200em;top:150em;width:80em;height:120em');
+  expect(placer(100, 50)(cup)).toBe('left:calc(200 * var(--u));top:calc(150 * var(--u));width:calc(80 * var(--u));height:calc(120 * var(--u))');
 });
 
 test('the browser is told a smaller width on a phone', () => {

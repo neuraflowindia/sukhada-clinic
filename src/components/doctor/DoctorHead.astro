@@ -89,7 +89,7 @@ const fees = s.fees
 /* ---------- the desk ---------- */
 const desk = DESKS[role];
 const C = desk.canvas;
-const at = (b: Parameters<typeof place>[1]) => place(desk, b);
+const at = (b: Parameters<typeof place>[1]) => place(C, b);
 const room = pictureSet('desk', desk.room);
 const roomPhone = pictureSet('desk', desk.roomPhone);
 const light = pictureSet('desk', desk.sun);
@@ -121,7 +121,7 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
             <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={desk.sizes(box.w)} width={pic.w} height={pic.h} alt="" decoding="async" />
           </picture>
           {disc && (
-            <span class="dh-disc" style={`left:${disc.x - box.x}em;top:${disc.y - box.y}em;width:${disc.w}em;height:${disc.h}em`}>
+            <span class="dh-disc" style={place(box, disc)}>
               <picture>
                 <source type="image/avif" srcset={srcset(disc.pic, 'avif')} sizes={desk.sizes(disc.w)} />
                 <img src={fallbackSrc(disc.pic)} srcset={srcset(disc.pic, 'webp')} sizes={desk.sizes(disc.w)} width={disc.pic.w} height={disc.pic.h} alt="" decoding="async" />
@@ -225,10 +225,10 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
   .dh-scene { position: relative; height: var(--scene-h); overflow: clip; isolation: isolate;
     /* the room's own colours until its picture is in */
     background: var(--wall); }
-  /* the canvas: its em is one source pixel; its foot stands on the scene's foot */
+  /* the canvas: --u is one source pixel; nothing is placed in em (lib/desks.ts says why); its foot stands on the scene's foot */
   .dh-desk { position: absolute; bottom: 0; left: var(--desk-l, calc(-1 * (var(--cx) + 215) * var(--u))); width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); font-size: var(--u); }
   .dh-room { display: contents; }
-  .dh-room img { position: absolute; top: 0; height: 100%; max-width: none; object-fit: fill; left: calc(var(--phone-x) * 1em); width: calc(var(--phone-w) * 1em); }
+  .dh-room img { position: absolute; top: 0; height: 100%; max-width: none; object-fit: fill; left: calc(var(--phone-x) * var(--u)); width: calc(var(--phone-w) * var(--u)); }
   .dh-piece, .dh-disc, .dh-light, .dh-glint, .dh-says, .dh-plate-name { position: absolute; display: block; }
   .dh-piece--card { clip-path: inset(-20% -20% 23% -20%); }
   .dh-piece--pen { clip-path: inset(77% -20% -20% -20%); }
@@ -246,15 +246,15 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
 
   /* the name, pressed into the porcelain */
   .dh-plate-name { display: grid; place-items: center; }
-  .dh-plate-name b { font-family: var(--font-display); font-weight: 600; font-size: min(calc(var(--max) * 1em), calc(var(--room) * 1em / var(--len))); line-height: 1; letter-spacing: 0.005em; white-space: nowrap; color: var(--ink-desk);
+  .dh-plate-name b { font-family: var(--font-display); font-weight: 600; font-size: min(var(--max) * var(--u), var(--room) * var(--u) / var(--len)); line-height: 1; letter-spacing: 0.005em; white-space: nowrap; color: var(--ink-desk);
     text-shadow: 0 0.02em 0 rgb(255 255 255 / 0.9), 0 -0.012em 0 rgb(13 21 38 / 0.35); }
   .dh-plate-name b:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
 
   /* the folded card: her own sentence, in the site's voice for quotations */
   .dh-says { display: grid; place-items: center; text-align: center; }
-  .dh-says > span { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 60em; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; color: var(--ink-desk); }
-  .dh-says > span:lang(hi-Latn) { font-size: 52em; }   /* "poochhiye." is the longest word it ever carries */
-  .dh-says > span:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-size: 56em; line-height: 1.35; letter-spacing: 0; }
+  .dh-says > span { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: calc(60 * var(--u)); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; color: var(--ink-desk); }
+  .dh-says > span:lang(hi-Latn) { font-size: calc(52 * var(--u)); }   /* "poochhiye." is the longest word it ever carries */
+  .dh-says > span:lang(hi):not(:lang(hi-Latn)) { font-style: normal; font-size: calc(56 * var(--u)); line-height: 1.35; letter-spacing: 0; }
 
   /* ---------- the wall and the hand: two more layers with the desk's own measure, over the wall's melting top ---------- */
   .dh-wall { position: absolute; z-index: 5; inset: 0; display: none; pointer-events: none; container-type: size; }
@@ -262,11 +262,11 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
   /* the frame: a porcelain moulding, a gilt slip, the paper behind glass. It hangs in the middle over the nameplate, its foot a
      little behind it, and is as tall as the wall under the page's path allows (100cqh), so a low window gets a smaller frame.
      The chart is a sheet wider than it is tall; a photograph hangs upright */
-  .dh-frame { --foot: 524em; --free: 44px; position: absolute; left: calc((var(--cx) + 740) * 1em); bottom: var(--foot); height: min(520em, 100cqh - var(--foot) - var(--free)); aspect-ratio: 1.236; translate: -50% 0; padding: 17em; box-sizing: border-box; border-radius: 5em;
+  .dh-frame { --foot: calc(524 * var(--u)); --free: 44px; position: absolute; left: calc((var(--cx) + 740) * var(--u)); bottom: var(--foot); height: min(520 * var(--u), 100cqh - var(--foot) - var(--free)); aspect-ratio: 1.236; translate: -50% 0; padding: calc(17 * var(--u)); box-sizing: border-box; border-radius: calc(5 * var(--u));
     background: linear-gradient(148deg, #FFFFFF 0%, #FBF9F5 30%, #ECE6DC 64%, #D3CABC 100%);
     box-shadow: inset 1px 1.5px 0.5px #fff, inset -1px -1.5px 1.5px rgb(96 78 54 / 0.26), 0 0 3px rgb(96 78 54 / 0.24), 0.5px 2px 1.5px rgb(40 28 14 / 0.3), 3px 9px 11px -3px rgb(70 46 26 / 0.34), 9px 28px 34px -12px rgb(70 46 26 / 0.42); }
   .dh-frame--photo { aspect-ratio: 384 / 454; }
-  .dh-frame picture { position: relative; display: block; height: 100%; box-shadow: 0 0 0 4em #C69A4B, 0 0 0 5em rgb(90 64 20 / 0.35); }
+  .dh-frame picture { position: relative; display: block; height: 100%; box-shadow: 0 0 0 calc(4 * var(--u)) #C69A4B, 0 0 0 calc(5 * var(--u)) rgb(90 64 20 / 0.35); }
   .dh-frame picture::after { content: ''; position: absolute; inset: 0; box-shadow: inset 2px 4px 7px -1px rgb(60 42 18 / 0.36);
     background: linear-gradient(124deg, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0.13) 25%, rgb(255 255 255 / 0) 26%, rgb(255 255 255 / 0) 72%, rgb(255 255 255 / 0.12) 73%, rgb(255 255 255 / 0.03) 92%); }
   .dh-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
@@ -280,10 +280,10 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
   .dh-ask-cue :global(svg) { width: 17px; height: 17px; }
   .dh-says, .dh-piece--card, .dh-ask { transition: translate 260ms var(--ease-out), rotate 260ms var(--ease-out), opacity 160ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    .dh-scene:has(.dh-ask:hover) :is(.dh-says, .dh-piece--card, .dh-ask) { translate: 0 -9em; rotate: -0.6deg; }
+    .dh-scene:has(.dh-ask:hover) :is(.dh-says, .dh-piece--card, .dh-ask) { translate: 0 calc(-9 * var(--u)); rotate: -0.6deg; }
     .dh-ask:hover .dh-ask-cue { scale: 1.12; }
   }
-  .dh-scene:has(.dh-ask:active) :is(.dh-says, .dh-piece--card, .dh-ask) { translate: 0 -4em; }
+  .dh-scene:has(.dh-ask:active) :is(.dh-says, .dh-piece--card, .dh-ask) { translate: 0 calc(-4 * var(--u)); }
 
   .dh-in { position: relative; z-index: 2; width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; gap: 20px; }
   .dh-crumb { position: absolute; left: 0; top: calc(-1 * var(--scene-h) + 10px); display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); font-weight: 600; color: var(--ink-soft); }
@@ -343,7 +343,7 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
      never reaches the bar above it. */
   @media (min-width: 1100px) {
     .dh { --col-l: max(48px, calc((100vw - var(--content)) / 2));
-      --u: clamp(0.48px, calc(0.5px + (100vw - 1210px) * 0.000225), var(--u-most));
+      --u: calc(clamp(480px, 500px + (100vw - 1210px) * 0.225, var(--u-most) * 1000) / 1000);   /* in thousandths: Firefox rounds a clamp() of fractions of a pixel by up to 2% */
       --scene-h: clamp(440px, 100svh - 352px, calc(988 * var(--u)));
       --desk-l: min(0px, calc(var(--col-l) - (var(--cx) + 246) * var(--u)));
       display: grid; grid-template-columns: minmax(48px, 1fr) minmax(0, var(--content)) minmax(48px, 1fr); padding-bottom: calc(var(--section-pad) - 26px); }
@@ -369,7 +369,7 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
   @media (min-width: 1100px) and (max-width: 1599px) {
     .dh[data-role="gynaecologist"] { --u: min(0.63px, calc((100vw - 616px) / 929)); }
     .dh-piece--listener { display: none; }
-    .dh[data-role="gynaecologist"] :is(.dh-piece--plate, .dh-plate-name) { margin-left: -200em; }   /* clear of the visiting card */
+    .dh[data-role="gynaecologist"] :is(.dh-piece--plate, .dh-plate-name) { margin-left: calc(-200 * var(--u)); }   /* clear of the visiting card */
     .dh[data-role="gynaecologist"] .dh-light { opacity: 0.85; }
   }
   @media (min-width: 1340px) and (max-height: 799px) { .dh-frame { --free: 14px; } }   /* there it fits beside the page's path */
@@ -394,17 +394,17 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
   :global([data-theme="night"]) .dh-card { box-shadow: var(--sh-overlay); }
   /* the lamp reaches the frame from below */
   :global([data-theme="night"]) .dh-frame { background: linear-gradient(200deg, #6E6472 0%, #8E7C78 60%, #B49A86 100%); box-shadow: 0 0 3px rgb(0 0 0 / 0.4), 3px 9px 11px -3px rgb(0 0 0 / 0.5), 9px 28px 34px -12px rgb(0 0 0 / 0.55); }
-  :global([data-theme="night"]) .dh-frame picture { box-shadow: 0 0 0 4em #7D6130, 0 0 0 5em rgb(30 20 6 / 0.5); }
+  :global([data-theme="night"]) .dh-frame picture { box-shadow: 0 0 0 calc(4 * var(--u)) #7D6130, 0 0 0 calc(5 * var(--u)) rgb(30 20 6 / 0.5); }
   :global([data-theme="night"]) .dh-frame picture::after { background: linear-gradient(200deg, #59577A 0%, #8A7780 55%, #C9A88C 100%); mix-blend-mode: multiply; }
 
   /* ---------- timeline P: plain CSS from the first painted frame, so nothing shows, hides and comes back ---------- */
-  @keyframes dh-set { from { opacity: 0; translate: 0 calc(var(--rise) * 1em); rotate: var(--tilt, 0deg); } 55% { opacity: 1; } }
+  @keyframes dh-set { from { opacity: 0; translate: 0 calc(var(--rise) * var(--u)); rotate: var(--tilt, 0deg); } 55% { opacity: 1; } }
   @keyframes dh-press { from { opacity: 0; translate: 0 -0.16em; } }
   @keyframes dh-hung { from { opacity: 0; translate: -50% -14px; } }
   :global(html[data-motion="full"]) .dh-frame { animation: dh-hung 620ms var(--ease-out) 120ms backwards; }
   :global(html[data-motion="full"]) .dh-ask-cue { animation: dh-cue 420ms var(--ease-out) 1500ms backwards; }
   @keyframes dh-cue { from { opacity: 0; scale: 0.4; } }
-  @keyframes dh-lit { from { opacity: 0; translate: -64em 0; } }
+  @keyframes dh-lit { from { opacity: 0; translate: calc(-64 * var(--u)) 0; } }
   :global(html[data-motion="full"]) .dh-piece { animation: dh-set 620ms var(--ease-out) var(--d) both; }
   :global(html[data-motion="full"]) .dh-pad-mark { animation: dh-press 360ms var(--ease-out) 820ms backwards; }
   :global(html[data-motion="full"]) .dh-plate-name b { animation: dh-press 420ms var(--ease-out) var(--d) backwards; }
@@ -414,8 +414,8 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
   :global(html[data-motion="full"]) .dh-light { animation: dh-lit 900ms var(--ease-out) 200ms backwards; }
 
   /* at rest: the light sways, the chest-piece catches it, the date wheel moves on by a notch and back, the lamp breathes */
-  @keyframes dh-sway { 0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); } 34% { transform: translate3d(14em, 5em, 0) skewX(-1.6deg); } 68% { transform: translate3d(-9em, 2em, 0) skewX(1.2deg); } }
-  @keyframes dh-shine { 0%, 82%, 100% { opacity: 0; transform: translate3d(-22em, 0, 0); } 88% { opacity: 0.9; } 94% { opacity: 0; transform: translate3d(26em, 0, 0); } }
+  @keyframes dh-sway { 0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); } 34% { transform: translate3d(calc(14 * var(--u)), calc(5 * var(--u)), 0) skewX(-1.6deg); } 68% { transform: translate3d(calc(-9 * var(--u)), calc(2 * var(--u)), 0) skewX(1.2deg); } }
+  @keyframes dh-shine { 0%, 82%, 100% { opacity: 0; transform: translate3d(calc(-22 * var(--u)), 0, 0); } 88% { opacity: 0.9; } 94% { opacity: 0; transform: translate3d(calc(26 * var(--u)), 0, 0); } }
   @keyframes dh-notch { 0%, 47.6% { rotate: 0deg; } 50%, 97.6% { rotate: 10deg; } 100% { rotate: 0deg; } }
   @keyframes dh-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.93; } }
   .dh-glint { opacity: 0; mix-blend-mode: soft-light; background: radial-gradient(30% 44% at 50% 40%, #fff, transparent 100%); }
@@ -423,7 +423,7 @@ const framed = photo ? { pic: photo, alt: d.name.full[lang] } : role === 'physic
   .dh-scene:global(.is-live) .dh-glint { animation: dh-shine 9s ease-in-out 2600ms infinite; }
   .dh-scene:global(.is-live) .dh-disc img { animation: dh-notch 18s ease-in-out infinite; }
   /* the card is offered: it rises off the desk for a moment, as if a hand had begun to lift it */
-  @keyframes dh-offer { 0%, 88%, 100% { transform: none; } 92% { transform: translateY(-9em) rotate(-0.7deg); } 95% { transform: translateY(-8em) rotate(-0.5deg); } }
+  @keyframes dh-offer { 0%, 88%, 100% { transform: none; } 92% { transform: translateY(calc(-9 * var(--u))) rotate(-0.7deg); } 95% { transform: translateY(calc(-8 * var(--u))) rotate(-0.5deg); } }
   .dh-scene:global(.is-live):not(:has(.dh-ask:is(:hover, :focus-visible))) :is(.dh-piece--card img, .dh-says, .dh-ask) { animation: dh-offer 12s ease-in-out -8.5s infinite; }
   :global([data-theme="night"]) .dh-scene:global(.is-live) .dh-night { animation: dh-breathe 7s ease-in-out infinite; }
   :global(html[data-tier="lite"]) .dh-scene .dh-light img, :global(html[data-tier="lite"]) .dh-scene .dh-glint, :global(html[data-tier="lite"]) .dh-scene .dh-disc img { animation: none; }

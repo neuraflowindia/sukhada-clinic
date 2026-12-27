@@ -149,7 +149,7 @@ describe('the desks', () => {
       for (const [, px] of d.sizes(1000).matchAll(/ (\d+)px(?:,|$)/g)) expect(Number(px)).toBeLessThanOrEqual(1000);
     }
   });
-  test('a place is measured from the canvas, not from the picture', () =>
-    expect(place({ ...DESKS.physician, canvas: { x: -100, y: 10, w: 1, h: 1 } }, { x: 0, y: 30, w: 5, h: 6 })).toBe('left:100em;top:20em;width:5em;height:6em'));
+  test('a place is measured from what the thing stands in, in source pixels and never in em', () =>
+    expect(place({ x: -100, y: 10 }, { x: 0, y: 30, w: 5, h: 6 })).toBe('left:calc(100 * var(--u));top:calc(20 * var(--u));width:calc(5 * var(--u));height:calc(6 * var(--u))'));
 });
 

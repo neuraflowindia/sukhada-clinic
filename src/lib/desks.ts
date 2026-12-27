@@ -3,8 +3,9 @@
    stands and how it is set down; a component only draws what the record holds.
 
    Every place is in pixels of the picture itself ("source pixels"), measured from the picture's own corner; the
-   canvas starts left of it (canvas.x is negative). A component sets its font size to the size of one source pixel on
-   the screen and writes the places in em (`place()`), so the whole desk scales by one number.
+   canvas starts left of it (canvas.x is negative). A component sets `--u` to the size of one source pixel on the screen
+   and `place()` multiplies by it, so the whole desk scales by one number. Never em: Firefox rounds a font size this small
+   down, and the things drift off the desk.
    Picture keys belong to `pictureSet('desk', key)` (components/art/plates.ts). */
 import type { Role } from './types.ts';
 import his from '../assets/desk/desk-meta.json';
@@ -102,5 +103,6 @@ export const DESKS: Record<Role, Desk> = {
   },
 };
 
-/** A place on the canvas as CSS, where 1em is one source pixel. */
-export const place = (desk: Desk, b: Box): string => `left:${b.x - desk.canvas.x}em;top:${b.y - desk.canvas.y}em;width:${b.w}em;height:${b.h}em`;
+const u = (n: number): string => `calc(${n} * var(--u))`;
+/** A box's place as CSS, measured from the corner of what it stands in (the canvas, or another piece); `--u` is one source pixel. */
+export const place = (within: { x: number; y: number }, b: Box): string => `left:${u(b.x - within.x)};top:${u(b.y - within.y)};width:${u(b.w)};height:${u(b.h)}`;

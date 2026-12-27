@@ -203,7 +203,7 @@ const way = 'M404 898H768L956 856Q972 853 988 853H1022Q1040 853 1040 835V566Q104
   /* ---------- laptops: the model from the left edge, the words beside it ---------- */
   @media (min-width: 1100px) {
     .wi { --side: 48px; --col-r: max(48px, calc((100vw - var(--content)) / 2)); --words: clamp(350px, calc(350px + (100vw - 1210px) * 0.0845), 410px);
-      --u: clamp(0.535px, calc(0.584px + (100vw - 1210px) * 0.00033), 0.825px);
+      --u: calc(clamp(535px, 584px + (100vw - 1210px) * 0.33, 825px) / 1000);   /* in thousandths: Firefox rounds a clamp() of fractions of a pixel by up to 2% */
       padding: 0; min-height: calc(1010 * var(--u)); align-items: center; }
     .wi-scene { grid-row: auto; position: absolute; inset: 0; height: auto; margin: 0; }
     /* on very wide screens the model walks towards the words, and its wall gives way on the left as well */

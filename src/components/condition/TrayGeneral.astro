@@ -66,7 +66,7 @@ const face = { x: meta.gauge.cx - meta.gauge.r, y: meta.gauge.cy - meta.gauge.r,
     .cnh-thing--gauge .cnh-ask::before { left: calc(100% + 1px); top: calc(50% + 4px); width: 9px; height: 2px; background: linear-gradient(180deg, #E9CD92, #A67C36); }
   }
   @media (max-width: 389px) { .cnh-thing--gauge .cnh-ask { right: calc(100% - 10px); } }
-  .cnh-tray .cnh-thing--thermometer .cnh-hit { border-radius: 50em; }
+  .cnh-tray .cnh-thing--thermometer .cnh-hit { border-radius: calc(50 * var(--u)); }
   /* a small picture of a slim thing: the finger gets more room than the eye */
   @media (max-width: 1099px) { .cnh-thing--thermometer .cnh-hit::after { content: ''; position: absolute; inset: -10px 0; } }
 
@@ -82,7 +82,7 @@ const face = { x: meta.gauge.cx - meta.gauge.r, y: meta.gauge.cy - meta.gauge.r,
   .cnh-needle path { fill: #26376A; }
   .cnh-hub { fill: #C9A25A; stroke: #8E6B2C; stroke-width: 1.5; } .cnh-hub-in { fill: #F4E2B4; }
   [data-theme="night"] .cnh-dial { filter: brightness(0.92); }
-  .cnh-screen--meter b { font-size: 84em; } .cnh-screen--thermometer b { font-size: 45em; }
+  .cnh-screen--meter b { font-size: calc(84 * var(--u)); } .cnh-screen--thermometer b { font-size: calc(45 * var(--u)); }
 
   @keyframes cnh-needle { 0% { transform: rotate(-135deg); } 62% { transform: rotate(-38.2deg); } 82% { transform: rotate(-42.6deg); } 100% { transform: rotate(-41.4deg); } }
   html[data-motion="full"] .cnh-needle { animation: cnh-needle 1000ms cubic-bezier(0.3, 0.6, 0.3, 1) 760ms backwards; }

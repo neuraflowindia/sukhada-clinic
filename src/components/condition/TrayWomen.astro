@@ -64,8 +64,8 @@ const dots = meta.dots.y.flatMap((y) => meta.dots.x.map((x) => [Math.round((x - 
   @media (max-width: 720px) { html[data-text-size="large"] .cnh-thing--wheel { --ask-x: 20px; } }
   @media (min-width: 721px) and (max-width: 1099px) { .cnh-thing--calendar { --ask-x: 7px; } .cnh-thing--wheel { --ask-x: 16px; } }
   .cnh-tray .ww-numbers text { font-size: 29px; }
-  .cnh-tray .cnh-thing--wheel .cnh-hit { border-radius: 212em 212em 120em 120em; }
-  .cnh-tray .cnh-thing--calendar .cnh-hit { border-radius: 26em; }
+  .cnh-tray .cnh-thing--wheel .cnh-hit { border-radius: calc(212 * var(--u)) calc(212 * var(--u)) calc(120 * var(--u)) calc(120 * var(--u)); }
+  .cnh-tray .cnh-thing--calendar .cnh-hit { border-radius: calc(26 * var(--u)); }
 
   /* phones and tablets: the five small numbers would be too small to read, so the week stands alone */
   @media (max-width: 1099px) { .cnh-tray .ww-numbers { display: none; } .cnh-tray .ww .ww-small { font-size: 36px; } .cnh-tray .ww .ww-big { font-size: 88px; } }
@@ -74,9 +74,9 @@ const dots = meta.dots.y.flatMap((y) => meta.dots.x.map((x) => [Math.round((x - 
   [data-theme="night"] .cnh-tray :is(.cnh-dial--wheel, .cnh-month) { filter: brightness(0.8); }
   .cnh-month circle { fill: #FFF6DC; opacity: 0; }
   .cnh-month text { font-family: var(--font-text); font-weight: 600; font-size: 36px; text-anchor: middle; fill: #6B2F3C; font-variant-numeric: lining-nums; }
-  .cnh-tray .cnh-screen--monitor { display: flex; align-items: center; justify-content: center; gap: 14em; }
-  .cnh-screen--monitor svg { display: block; width: 30em; height: 28em; fill: #F2A9A4; }
-  .cnh-screen--monitor b { font-size: 43em; line-height: 0.98; text-align: right; }
+  .cnh-tray .cnh-screen--monitor { display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--u)); }
+  .cnh-screen--monitor svg { display: block; width: calc(30 * var(--u)); height: calc(28 * var(--u)); fill: #F2A9A4; }
+  .cnh-screen--monitor b { font-size: calc(43 * var(--u)); line-height: 0.98; text-align: right; }
 
   @keyframes cnh-pearl { 0% { transform: rotate(0deg); } 72% { transform: rotate(75.5deg); } 100% { transform: rotate(72deg); } }
   @keyframes cnh-weeks { 0% { stroke-dashoffset: 280; } 72% { stroke-dashoffset: 221.3; } 100% { stroke-dashoffset: 224; } }

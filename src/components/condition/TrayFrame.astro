@@ -51,7 +51,7 @@ const tray = pictureSet('tray', picture);
   .cnh-tray :is(picture, .cnh-dial, .cnh-screen, .cnh-hit) { position: absolute; display: block; }
   .cnh-tray img { display: block; width: 100%; height: 100%; max-width: none; filter: var(--cnh-lamp, none); }
   [data-theme="night"] .cnh { --cnh-lamp: brightness(0.74) saturate(1.06) sepia(0.10); }
-  .cnh-tray .cnh-hit { pointer-events: auto; border-radius: 60em; -webkit-tap-highlight-color: transparent; }
+  .cnh-tray .cnh-hit { pointer-events: auto; border-radius: calc(60 * var(--u)); -webkit-tap-highlight-color: transparent; }
   .cnh-tray .cnh-hit:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
   /* each thing is its own layer: it moves as one with what is drawn on it */
   .cnh-thing { position: absolute; inset: 0; transition: translate 320ms var(--ease-out); }

@@ -59,7 +59,8 @@ for (const lang of LANGS) {
     const weeks = (await dial.locator('.ww-big').textContent())!;
     expect(Number(weeks)).toBeGreaterThan(8);
     await expect(said.locator('b')).toContainText(weeks);
-    await expect(said).toBeInViewport({ ratio: 1 });
+    /* without a graphics card Safari's engine draws the whole long page again when the answer grows, seconds for one frame */
+    await expect(said).toBeInViewport({ ratio: 1, timeout: 30_000 });
     await expect(dial.locator('[data-at="now"], [data-at="next"]')).not.toHaveCount(0);
     await expect(dial.locator('[data-at="example"]')).toHaveCount(0);
     await noSidewaysScroll(page, 'the weeks dial');

@@ -171,7 +171,8 @@ export function Stamp({ data, flat }: { data: BookingData; /** a cancelled visit
       <circle cx="70" cy="70" r="67" class="sl-ring" />
       <circle cx="70" cy="70" r="46" class="sl-ring sl-ring--in" />
       <path id={ring} d="M70 121.5a51.5 51.5 0 1 1 .1 0" fill="none" />
-      <text class="sl-ringtext" transform={`rotate(${around.turn} 70 70)`}><textPath href={`#${ring}`} textLength="318" lengthAdjust="spacing">{around.text}</textPath></text>
+      {/* the length is said twice: Firefox reads it from the text only, Safari from the path only */}
+      <text class="sl-ringtext" transform={`rotate(${around.turn} 70 70)`} textLength="318" lengthAdjust="spacing"><textPath href={`#${ring}`} textLength="318" lengthAdjust="spacing">{around.text}</textPath></text>
       {!flat && <path d="M58 50l9.5 9.5 18-18.5" class="sl-tick" pathLength={1} />}
       <text x="70" y={flat ? 76 : 88} class={`sl-word${[...word].length > 6 ? ' is-long' : ''}`} text-anchor="middle">{word}</text>
     </svg>
