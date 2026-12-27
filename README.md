@@ -36,6 +36,7 @@ TypeScript 6.0.3 with `@astrojs/check` 0.9.12. No Tailwind. Nothing is deployed 
 | `src/styles/` | `fonts.css`, `tokens.css` (every value of the look, from the direction board), `base.css`, `finish.css` (cards, glass, buttons), `backgrounds.css` (grain, grid, hatching, bands, engravings, the examination room), `motion.css` (entrances, heading reveal, plates), `i18n.css` (three languages) |
 | `src/scripts/` | The engines, wired by `init.ts` through `data-*` attributes (see the top of `init.ts`) |
 | `src/lib/`, `src/data/`, `src/content/`, `src/pages/`, `src/templates/` | Site state, switches, routes, the practice's data and the words in three languages, the one route and the page templates |
+| `vercel.json` | What the hosting sends to the booking system: its `/api` addresses, and `/company/google-repair`, where an account owner gives or renews a Google permission from a private one-time link. The website has no sign-in, admin or dashboard page; every such address is an unknown page (404) |
 | `public/fonts/` | The site's own fonts (subsets, SIL Open Font License 1.1); `fonts-hi.css` is linked only by Hindi pages |
 | `public/textures/` | The paper grain tiles (about 4 KB each) |
 
