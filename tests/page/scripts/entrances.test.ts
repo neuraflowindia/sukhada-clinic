@@ -37,6 +37,19 @@ test('a section further down waits just below the screen, comes in once when it 
   document.removeEventListener('site:enter', told);
 });
 
+test('on paper nothing is still to come: what waits just below the screen is there, a title too', async () => {
+  gap();
+  const el = block(), title = show('<h2 class="va-head-pre">Title</h2>');
+  gap();
+  setupEntrances();
+  await paint();
+  await scrollTo(el.getBoundingClientRect().top - PHONE[1] - 60);
+  expect(el.classList.contains('is-pre')).toBe(true);
+  window.dispatchEvent(new Event('beforeprint'));
+  await finish();
+  expect([shown(el), shown(title)]).toEqual([true, true]);
+});
+
 test('a jump far past a section hides nothing', async () => {
   gap();
   const el = block();

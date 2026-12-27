@@ -66,6 +66,36 @@ test('the lift, the door and the auto stand where the picture of the clinic has 
   }
 });
 
+const SCENES = [['doctor:physician', '.dh-desk'], ['doctor:gynaecologist', '.dh-desk'], ['care:diabetes', '.cnh-tray'], ['care:pregnancy', '.cnh-tray']] as const;
+for (const [key, scene] of SCENES) {
+  test(`every thing on the desk or the tray stands where its picture has it: ${at(key)}`, async ({ page }, { project }) => {
+    for (const width of WIDTHS[sizeOf(project.name)]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, at(key));
+      const things = page.locator(`${scene} [style*="left:calc("]`);
+      expect(await things.count()).toBeGreaterThan(5);
+      /* its place is written in the picture's own pixels; the scene's real width says how large one of them is */
+      const out = await things.evaluateAll((all, scene) => all.map((e) => e as HTMLElement).filter((e) => e.checkVisibility() && e.offsetParent === e.closest(scene)).flatMap((e) => {
+        const box = e.closest<HTMLElement>(scene)!, css = getComputedStyle(box), u = box.getBoundingClientRect().width / Number(css.getPropertyValue('--cw') || css.getPropertyValue('--w'));
+        const [left, top, wide] = ['left', 'top', 'width'].map((side) => Number(new RegExp(`(?:^|;)${side}:\\s*calc\\((-?[\\d.]+)`).exec(e.getAttribute('style')!)![1]) * u);
+        const off = Math.max(Math.abs(e.offsetLeft - parseFloat(getComputedStyle(e).marginLeft) - left!), Math.abs(e.offsetTop - top!), Math.abs(e.offsetWidth - Math.min(wide!, box.offsetWidth)));
+        return off < 2 ? [] : [`${e.className}: ${off.toFixed(1)}px off`];
+      }), scene);
+      expect(out, `${width} wide`).toEqual([]);
+    }
+  });
+}
+
+test('the clinic\'s name goes all the way round its stamp', async ({ page }) => {
+  await open(page, at('myBooking'));
+  /* from the last letter back to the first, in the stamp's own 140 units: Firefox and Safari each read the ring's length elsewhere */
+  const gap = await page.locator('.sl-ringtext').first().evaluate((e) => {
+    const ring = e as SVGTextElement, from = ring.getStartPositionOfChar(0), to = ring.getEndPositionOfChar(ring.getNumberOfChars() - 1);
+    return Math.hypot(from.x - to.x, from.y - to.y);
+  });
+  expect(gap).toBeLessThan(12);
+});
+
 test('after a tap on Menu nothing wears the keyboard\'s ring', async ({ page }) => {
   await open(page, at('home'));
   await press(page.locator('.sf-menu-btn').locator('visible=true').first());

@@ -47,6 +47,9 @@ const armIO = new IntersectionObserver((list) => {
   });
 }, { rootMargin: '0px 0px 15% 0px' });
 
+/* paper waits for nobody: what is still to come in just below the screen, a title too (heading-reveal.ts), is printed as it will stand */
+window.addEventListener('beforeprint', () => $$('.is-pre, .va-head-pre, .va-fade-pre').forEach((el) => el.classList.remove('is-pre', 'va-head-pre', 'va-fade-pre')));
+
 /** Wires every [data-enter] element in scope (safe to call again). */
 export function setupEntrances(scope: ParentNode = document): void {
   $$('[data-enter], [data-enter-load]', scope).forEach((el) => {

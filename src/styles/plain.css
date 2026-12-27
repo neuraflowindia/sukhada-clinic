@@ -5,17 +5,26 @@
 /* On paper a browser leaves backgrounds out and prints white where they were: a soft shadow would cover the letters beside it,
    and light words from a dark band would hardly show. So the drawn layers go, every word is ink, what draws itself is printed
    finished, and the fixed bar, the footer and the switches stay off the sheet. (The emergency sheet keeps its red numbers.)
-   Home's figure and a doctor's desk are drawn in layers a sheet cannot carry: they stay off it too. The questions' subjects are
-   a plain column there, because Firefox leaves the second item of a grid out where a page ends. */
+   Home's figure, a doctor's desk and the phone with its messages are drawn in layers a sheet cannot carry: they stay off it too.
+   What has not come in yet is printed settled (scripts/entrances.ts).
+   Firefox prints the page as it stood on the screen, so the questions' subjects that a laptop keeps out of sight are named there,
+   closed, as on a phone. It also leaves out what a positioned section holds beyond the end of a sheet (the questions' own is a
+   plain one there), and moves a whole grid to the next sheet (a doctor's card and hours simply follow each other). */
 @media print {
   *, ::before, ::after { animation: none !important; transition: none !important; }
   [aria-hidden="true"], [aria-hidden="true"] * { background: none !important; }
   main:not(:has(.em-chart)) :is(*, *::before, *::after) { color: #15222B !important; text-shadow: none !important; }
   .sf-bar, .sf-foot, .sf-head :is(button, .sf-sw) { display: none !important; }
-  .hb-case, .dh-scene, .dh-travel { display: none !important; }
+  .hb-case, .dh-scene, .dh-travel, .dp-walls, .lk-thing { display: none !important; }
   .dh-crumb { position: static !important; }
   .dh-card { margin-top: 0 !important; }
-  .qs { display: block !important; }
+  .dh-in { display: block !important; }
+  .dh { padding-bottom: 0 !important; }
+  .dh-week { margin-top: 3mm !important; }
+  .qd { position: static !important; }
+  .qd::before, .dp-thing--cast::before { content: none !important; }
+  .qs-g[hidden] { content-visibility: visible !important; }
+  .qs-rows .qs-g:not(.is-now, [data-open]) .qs-body { display: none !important; }
   .wk { break-inside: avoid; }
   .va-btn, .pc-call { color: #15222B !important; border: 0.3mm solid #15222B; /* line-ok: a button without its face */ }
 }
