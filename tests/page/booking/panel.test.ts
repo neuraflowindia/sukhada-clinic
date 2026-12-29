@@ -1,7 +1,7 @@
 /* The panel as a thing on the page: how it opens and closes, where the focus goes, what a screen reader hears, what is kept. */
 import { expect, test, vi } from 'vitest';
 import { refuse } from './clinic.ts';
-import { at, atDetails, button, clinic, field, fillIn, heading, leavePage, left, link, page, press, reads, seen, sitePage, soon, spoken, styles, tap, times, userEvent, wordsAnswer } from './helpers.ts';
+import { at, atDetails, button, clinic, field, fillIn, heading, leavePage, left, link, NOTE, page, press, reads, seen, sitePage, soon, spoken, styles, tap, times, userEvent, wordsAnswer } from './helpers.ts';
 
 const dialog = page.getByRole('dialog', { includeHidden: true });
 const open = (): boolean => !!document.querySelector<HTMLDialogElement>('.bk-dialog')?.open;
@@ -117,13 +117,13 @@ test('a visit can be booked with the keyboard alone', async () => {
   for (let i = 0; i < 12 && document.activeElement?.id !== 'bk-name'; i += 1) await userEvent.keyboard('{Tab}');
   /* the keyboard's "Next" goes from field to field; after the last one it confirms */
   await userEvent.keyboard('Ramesh Verma{Enter}58{Enter}9839010047');
-  await userEvent.keyboard('{Tab}{Tab}{Tab}{Enter}');
+  await userEvent.keyboard('{Tab}{Tab}{Enter}');
   await reads('Your visit is booked');
   await expect.element(heading('Your visit is booked')).toHaveFocus();
 });
 
 test('a screen reader hears the panel by its step, the step by its number, each day in words and each time with its half of the day', async () => {
-  await sitePage();
+  await sitePage({ change: NOTE });
   await press('Book Sanjay');
   await expect.element(button('6:20 pm')).toBeVisible();
   expect(await spoken('dialog')).toEqual(['Choose a time']);

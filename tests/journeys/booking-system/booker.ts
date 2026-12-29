@@ -11,8 +11,6 @@ export class Booker {
   say(key: string, values: Record<string, string | number> = {}): string { return word(`booking:${key}`, this.lang, values); }
   async tap(target: Locator): Promise<void> { this.taps += 1; await press(target); }
   async type(id: string, value: string): Promise<void> { this.fields += 1; await this.page.locator(`#bk-${id}`).fill(value); }
-  /** The note's field stands behind "Add a note for Dr. …" until she wants it. */
-  async note(value: string): Promise<void> { await this.tap(this.page.locator('.bk-add')); await this.type('note', value); }
 
   /** "Which doctor?": the button with this doctor's next free time, and "Other times" beside it. */
   first(role: string): Locator { return this.page.locator(`.bk-doc[aria-labelledby="bk-doc-${role}"] .bk-first`); }

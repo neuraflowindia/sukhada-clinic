@@ -13,7 +13,7 @@ groups:
       - { key: payment, label: "Pay online when booking", default: false, off: "Every booking is paid at the clinic; fee lines say so." }
       - { key: payment.atClinic, label: "Let visitors choose “Pay at the clinic”", default: true, off: "The payment step offers only “Pay now”." }
       - { key: booking.forOther, label: "Booking for someone else", default: true, off: "Every booking is for the person booking; under-18 patients book by phone or WhatsApp." }
-      - { key: booking.note, label: "The optional “what is it about” note", default: true, off: "The note field leaves the booking." }
+      - { key: booking.note, label: "The optional “what is it about” note", default: false, off: "The note field leaves the booking." }
       - { key: video, label: "Video visits", default: false, off: "No page speaks of video visits, and the booking offers none. (When on, the booking offers one only once the doctor’s Google calendar and the clinic’s email are connected.)" }
       - { key: video.physician, label: "Video visits with the physician", default: false, off: "His video tag and video fee go." }
       - { key: video.gynaecologist, label: "Video visits with the gynaecologist", default: false, off: "Her video tag and video fee go." }
@@ -95,4 +95,4 @@ settings:
   holidays: []
   # The address the site is online at: canonical links, link previews, structured data, the site map, and the page a visitor
   # sends to the family (/emergency). It must be an address of the clinic's own that opens this site.
-  siteUrl: "https://sukhada-clinic.vercel.app"
+  siteUrl: "https://www.rkmedicalcentre.com"

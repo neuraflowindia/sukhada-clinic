@@ -20,7 +20,7 @@ export default defineConfig({
     : vercel({
         isr: {
           expiration: 60,
-          exclude: [/^\/(?:hinglish\/|hi\/)?(?:book|my-booking)(?:\/|$)/, /^\/api\//],
+          exclude: [/^\/(?:hinglish\/|hi\/)?(?:book|my-booking)(?:\/|$)/, /^\/api\//, /^\/500\/?$/],
         },
       }),
   // Preact (with its React-compatible layer) only for the booking panel, imported on the visitor's first sign of

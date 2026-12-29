@@ -4,7 +4,7 @@ import { inlineJson } from '../../../src/components/parts/booking/data.ts';
 import { siteWords } from './site.ts';
 
 /** the practice has no check-ups with a price; here they are on, to see that they follow the doctor and the note */
-const CHECKUPS = { packages: true, testPrices: true };
+const CHECKUPS = { packages: true, testPrices: true, 'booking.note': true };
 const off = (...names: string[]) => ({ switches: Object.fromEntries(names.map((n) => [n, false])) });
 
 test('both doctors, with their name, field, picture and number', async () => {
@@ -22,7 +22,7 @@ test('both doctors, with their name, field, picture and number', async () => {
   expect([clinic.name.replace(/\u00A0/g, ' '), clinic.city]).toEqual(['R. K. Medical Centre', 'Lucknow']);
   expect(nameplate.src).toBeTruthy();
   expect(emergency).toMatchObject({ number: '112', href: 'tel:112' });
-  expect([forOther, note]).toEqual([true, true]);
+  expect([forOther, note]).toEqual([true, false]);
 });
 
 test('the paths and the language of each edition', async () => {

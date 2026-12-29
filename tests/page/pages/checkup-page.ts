@@ -11,7 +11,7 @@ import { esc, put, stylesOf } from './helpers.ts';
 import type { SiteState } from './site.ts';
 
 /** the four check-ups and their prices are off in the control room: these tests switch them on */
-export const ON = { packages: true, testPrices: true };
+export const ON = { packages: true, testPrices: true, 'booking.note': true };
 
 const OFF_SCREEN = '.va-sr { position: absolute; width: 1px; height: 1px; }';
 

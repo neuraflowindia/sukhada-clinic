@@ -198,7 +198,6 @@ test('a visit for someone else, from the booking page', async ({ page, clinic })
     expect(await clinic.visits()).toBe(0);
   });
   await her.details('Ramesh Kumar', 64, '098390 10048');
-  await her.note('BP 150 ke aas paas rehta hai.');
   await page.locator('.va-check').click();
   await her.confirm();
   const number = await her.booked();
@@ -206,7 +205,6 @@ test('a visit for someone else, from the booking page', async ({ page, clinic })
   const kept = (await clinic.visit(number))!;
   expect(kept).toMatchObject({ full_name: 'Ramesh Kumar', booker_name: 'Aarti Kumar', age_years: 64, phone: '+919839010048' });
   expect(moment(kept.starts_at)).toBe(moment(time));
-  expect(JSON.stringify(kept)).toContain('BP 150 ke aas paas');
 
   await page.reload();
   expect(await her.booked(), 'the slip is there after a reload').toBe(number);

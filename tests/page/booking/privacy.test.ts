@@ -2,7 +2,7 @@
    log, or anything the browser keeps; and what is kept goes when it should. */
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { lostAfter, refuse } from './clinic.ts';
-import { asked, at, atDetails, bookPage, clinic, clockInHand, fetched, field, fillIn, hurry, left, link, myBookingPage, note, reads, robot, tap, userEvent } from './helpers.ts';
+import { asked, at, atDetails, bookPage, clinic, clockInHand, fetched, field, fillIn, hurry, left, link, myBookingPage, NOTE, note, reads, robot, tap, userEvent } from './helpers.ts';
 
 const SECRETS = ['Ramesh', 'Verma', '9839010047', '98390', 'ramesh@example.com', 'headaches'];
 const clean = (text: string): void => { const t = decodeURIComponent(text.replace(/%(?![0-9A-Fa-f]{2})/g, '%25')); for (const s of SECRETS) expect(t).not.toContain(s); };
@@ -31,7 +31,7 @@ afterEach(async () => {
 
 async function everything(): Promise<void> {
   clinic.channels = ['email'];
-  await atDetails();
+  await atDetails({ change: NOTE });
   await fillIn();
   await userEvent.fill(field(/^Email/), 'ramesh@example.com');
   await note('Bad headaches');

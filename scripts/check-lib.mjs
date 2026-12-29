@@ -60,7 +60,7 @@ for (const p of care.pages)
         fail(`switches.yaml has no care.${p.id}`);
 /* off: what the clinic does not do or does not show (video, home visits, ultrasound, packages, prices …), and what the
    booking system itself cannot do yet (it takes no payment online and writes by email only) */
-const OFF = ['deliveries', 'homeCollection', 'homeVisits', 'msg.sms', 'msg.whatsapp', 'packages', 'payment', 'pregnancyCosts', 'sound', 'testPrices', 'ultrasound', 'unplanned', 'video', 'video.gynaecologist', 'video.physician'];
+const OFF = ['booking.note', 'deliveries', 'homeCollection', 'homeVisits', 'msg.sms', 'msg.whatsapp', 'packages', 'payment', 'pregnancyCosts', 'sound', 'testPrices', 'ultrasound', 'unplanned', 'video', 'video.gynaecologist', 'video.physician'];
 const startOff = catalogue.defs.filter((d) => !d.default).map((d) => d.key).sort().join(',');
 if (startOff !== OFF.join(','))
     fail(`switches that start off: "${startOff}", expected "${OFF.join(',')}"`);

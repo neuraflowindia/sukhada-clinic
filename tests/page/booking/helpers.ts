@@ -22,8 +22,10 @@ export const NUMBER = { physician: 'tel:+919415049410', gynaecologist: 'tel:+919
 export const EITHER = { physician: 'Dr. Sanjay 94150 49410', gynaecologist: 'Dr. Parul 98386 55095' } as const;
 /** The switches with video visits on: the practice has none, the booking still knows how. */
 export const VIDEO: DevOverrides = { switches: { video: true, 'video.physician': true, 'video.gynaecologist': true } };
-/** Check-ups with a price each: the practice has none, the booking still knows how to name one. */
-export const CHECKUPS: DevOverrides = { switches: { packages: true, testPrices: true } };
+/** The switch with a note to the doctor on: the practice asks for none, the booking still knows how. */
+export const NOTE: DevOverrides = { switches: { 'booking.note': true } };
+/** Check-ups with a price each, named in the note: the practice has none, the booking still knows how to name one. */
+export const CHECKUPS: DevOverrides = { switches: { packages: true, testPrices: true, 'booking.note': true } };
 /** Tuesday 22 December 2026, a minute past ten in Lucknow: 11:00 is inside the hour's notice the clinic wants, so the first free time is 11:20. */
 export const TUESDAY_TEN = at('2026-12-22', '10:01');
 

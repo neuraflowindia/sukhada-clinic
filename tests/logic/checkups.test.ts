@@ -1,6 +1,6 @@
 /* The page of tests and vaccines: what scripts/check-checkups.mjs leaves out: what it shows as the clinic is, every sum against the
-   file by hand, the way to the booking in each state of the switches, and the page's name and description. The check-ups and the
-   prices are off in the control room (switches.yaml); what they do is proved with both switched on (ON). */
+   file by hand, the way to the booking in each state of the switches, and the page's name and description. The check-ups, the
+   prices and the booking's note are off in the control room (switches.yaml); what they do is proved with them switched on (ON). */
 import { beforeAll, describe, expect, test } from 'vitest';
 import { bookingNotes, bookWay, checkups, counted, kinds, meta, report, sums, testBands, testGroups, testsTray, titleKey, vaccines } from '../../src/lib/checkups.ts';
 import { formatRupees } from '../../src/lib/i18n.ts';
@@ -8,7 +8,7 @@ import type { SiteState } from '../../src/lib/site-state.ts';
 import { lettersOf } from './letters.ts';
 import { inLang, LANGS, off, read, siteAt, siteWith } from './helpers.ts';
 
-const ON = { packages: true, testPrices: true };
+const ON = { packages: true, testPrices: true, 'booking.note': true };
 const on = (switches: Record<string, boolean> = {}, lang?: (typeof LANGS)[number]) => siteWith({ ...ON, ...switches }, lang);
 let site: SiteState;
 beforeAll(async () => { site = await siteAt('/check-ups', { switches: ON }); });

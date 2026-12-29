@@ -46,9 +46,9 @@ describe('what the clinic keeps', () => {
   });
   test('a line follows its own switch', async () => {
     const book = async (switches: Record<string, boolean> = {}) => policyParts(await siteAt('/privacy', { switches }), 'privacy').flatMap((p) => p.blocks.flatMap((b) => (b.kind === 'times' ? b.moments : [])))[0]!.lines.map(said).join(' ');
-    expect(await book()).toMatch(/note to the doctor/);
-    expect(await book({ 'booking.note': false })).not.toMatch(/note to the doctor/);
-    expect(await book({ 'booking.note': false })).toMatch(/Your email/);
+    expect(await book({ 'booking.note': true })).toMatch(/note to the doctor/);
+    expect(await book()).not.toMatch(/note to the doctor/);
+    expect(await book()).toMatch(/Your email/);
     expect(await book()).toMatch(/Who booked/);
     expect(await book({ 'booking.forOther': false })).not.toMatch(/Who booked/);
     expect(await book()).not.toMatch(/online payment/);

@@ -1,6 +1,6 @@
 /* A visit booked the way patients book it: for oneself, for a parent, for a child; and by video or for a check-up, where a practice offers those. */
 import { expect, test, vi } from 'vitest';
-import { announced, asked, at, atDetails, bookPage, button, CHECKUPS, clinic, clockInHand, countTaps, field, fillIn, firstTime, heading, hurry, link, note, page, press, reads, robot, seen, sitePage, soon, tap, times, userEvent, VIDEO } from './helpers.ts';
+import { announced, asked, at, atDetails, bookPage, button, CHECKUPS, clinic, clockInHand, countTaps, field, fillIn, firstTime, heading, hurry, link, NOTE, note, page, press, reads, robot, seen, sitePage, soon, tap, times, userEvent, VIDEO } from './helpers.ts';
 
 const required = (): number => page.getByRole('textbox').elements().filter((e) => (e as HTMLInputElement).required).length;
 
@@ -138,7 +138,7 @@ test('the doctor can be changed from the times, and the new one’s times stand 
 });
 
 test('the time can be changed after typing; everything typed is still there', async () => {
-  await atDetails();
+  await atDetails({ change: NOTE });
   await fillIn();
   await note('Dizzy in the mornings');
   await tap('Change the time');
@@ -389,8 +389,8 @@ test('the check-up’s note belongs to its own doctor: with the other one it is 
   await expect.element(field(/^Anything Dr. Parul should know/)).toHaveValue('');
 });
 
-test('where the practice takes no note, none is asked and no check-up is named', async () => {
-  await atDetails({ change: { switches: { ...CHECKUPS.switches, 'booking.note': false } } });
+test('the practice takes no note: none is asked and no check-up is named', async () => {
+  await atDetails();
   expect(page.getByRole('textbox', { name: /should know/ }).elements()).toHaveLength(0);
   expect(button(/^Add a note/).elements()).toHaveLength(0);
 });

@@ -2,9 +2,9 @@
   "version": 1,
   "installation_id": "0b46a9e8-1d03-4644-b0a4-ae24b28ff5bc",
   "project_id": "sukhada-clinic",
-  "label": "Sukhada Clinic",
+  "label": "R. K. Medical Centre",
   "environment": "production",
-  "origin": "https://sukhada-clinic.vercel.app",
+  "origin": "https://www.rkmedicalcentre.com",
   "aliases": [],
   "database_targets": {
     "web": {
@@ -79,12 +79,20 @@
     }
   },
   "owners": {
-    "client_email": "care@sukhadaclinic.in"
+    "client_email": "drsanjayguptamd@gmail.com"
   },
   "sender": {
-    "name": "Sukhada Clinic",
-    "email": "bookings@mail.sukhadaclinic.in",
-    "reply_to": "care@sukhadaclinic.in"
+    "name": "R. K. Medical Centre",
+    "email": "bookings@notify.neuraflow.co.in",
+    "reply_to": "drsanjayguptamd@gmail.com"
+  },
+  "resource_notifications": {
+    "physician": "BOOKING_PERSON_EMAILS",
+    "gynaecologist": "BOOKING_PERSON_EMAILS"
+  },
+  "resource_calendars": {
+    "physician": "BOOKING_PERSON_EMAILS",
+    "gynaecologist": "BOOKING_PERSON_EMAILS"
   },
   "providers": {
     "payment": "razorpay",
@@ -114,7 +122,7 @@
       "class": "general"
     },
     {
-      "path": "/general-medicine",
+      "path": "/internal-medicine",
       "class": "general"
     },
     {
@@ -242,7 +250,7 @@
       "class": "general"
     },
     {
-      "path": "/hinglish/general-medicine",
+      "path": "/hinglish/internal-medicine",
       "class": "general"
     },
     {
@@ -370,7 +378,7 @@
       "class": "general"
     },
     {
-      "path": "/hi/general-medicine",
+      "path": "/hi/internal-medicine",
       "class": "general"
     },
     {

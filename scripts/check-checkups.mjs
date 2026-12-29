@@ -24,7 +24,7 @@ const read1 = (x) => JSON.stringify(x).replace(/\u2060/g, '').replace(/\u00a0/g,
 const same = (what, got, want) => ok(`${what}: got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`, read1(got) === read1(want));
 
 const practice = toPractice(read('src/data/practice.yaml'));
-const defaults = { ...toSwitchCatalogue(read('src/data/switches.yaml')).defaults, packages: true, testPrices: true };
+const defaults = { ...toSwitchCatalogue(read('src/data/switches.yaml')).defaults, packages: true, testPrices: true, 'booking.note': true };
 const file = checkupsSchema.parse(read('src/data/checkups.yaml'));
 const bundles = { checkups: {}, words: {} };
 for (const lang of ['en', 'hinglish', 'hi']) {
