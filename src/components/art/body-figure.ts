@@ -1,8 +1,8 @@
-/* body-figure.ts — the layered porcelain body (chunk 05 §7.2, §8 timeline H; BodyFigure.astro draws it).
+/* body-figure.ts — the layered porcelain body.
    Two halves, both safe to import on the server (nothing touches the page at import time):
      layoutBand()         the label layout of the tall band (pure: the server draws the 1920 × 1080 defaults with it,
                           the page redraws on resize). Each doctor's block stands at the height of the organs it speaks of
-                          and reads downward: the heading, the problems with an organ, then the others. Dr. Meera's
+                          and reads downward: the heading, the problems with an organ, then the others. The gynaecologist's
                           labels are lifted, so their pointers pass the wrist rather than the hand and the whole block
                           stays above the figure's foot. Labels at least 52 px apart, pointers straight, never steeper
                           than 30° (35° on the lifted side), matched to the slots by the shortest total length (so no
@@ -52,11 +52,11 @@ const TAN30 = Math.tan(Math.PI / 6);
 /** the steepest pointer of a lifted column, and the slope it aims for (a hair less, so no chip has to step out of line) */
 const TAN35 = Math.tan((35 * Math.PI) / 180);
 const TAN_AIM = TAN35 * 0.97;
-/** where the chips end: Dr. Arjun's at 7% of the figure's width (his column runs down past the hand, whose edge is at 10%),
-    Dr. Meera's from 94% (clear of the arm and its fingers, which end at 88%) */
+/** where the chips end: the physician's at 7% of the figure's width (his column runs down past the hand, whose edge is at 10%),
+    the gynaecologist's from 94% (clear of the arm and its fingers, which end at 88%) */
 export const COL_A = 0.07;
 export const COL_M = 0.94;
-/** the farthest out a lifted column may step (Dr. Meera's side), in figure widths */
+/** the farthest out a lifted column may step (the gynaecologist's side), in figure widths */
 const COL_M_MAX = 1.08;
 /** the longest pointer a lifted column may draw, px (the brief: about 220) */
 const MAX_LEN = 224;
@@ -92,7 +92,7 @@ function match(members: Item[], slots: number[], col: number): Item[] {
 
 /**
  * Lays out one side's labels for a figure `H` px tall (its width is H × 2/3).
- * side 'a' = Dr. Arjun, left of the figure (chips end at COL_A of the width); 'm' = Dr. Meera, right (from COL_M).
+ * side 'a' = the physician, left of the figure (chips end at COL_A of the width); 'm' = the gynaecologist, right (from COL_M).
  */
 export function layoutSide(specs: LabelSpec[], side: 'a' | 'm', H: number, opts: SideOpts = {}): SideLayout {
   const { gap = 52, lift = false } = opts;
@@ -184,7 +184,7 @@ export interface BandGroupOut extends SideLayout {
 
 /**
  * The band's whole label layout for a figure `H` px tall. Both sides read alike: the heading straight above the first
- * label, the labels, then the plain chips. Dr. Meera's labels are lifted (layoutSide).
+ * label, the labels, then the plain chips. The gynaecologist's labels are lifted (layoutSide).
  */
 export function layoutBand(groups: BandGroupIn[], H: number): BandGroupOut[] {
   return groups.map((g) => {
@@ -203,9 +203,7 @@ export interface BodyFigureHandle {
   light(organs: string[] | null): void;
   /** Keeps these organs lit while their card is open, whatever the pointer does (null: let go). The others ease to 55%. */
   pin(organs: string[] | null): void;
-  /** The organs answer from now on: their dots appear and call softly (true); a card has been opened, so they only rest (false). */
-  cue(on: boolean): void;
-  /** The organ a finger means: the one whose dot is under the finger; else the nearest organ that opens a card, by its centre,
+  /** The organ a finger means: the one whose point (where its label's pointer ends) is under the finger; else the nearest organ that opens a card, by its centre,
       inside its box or within `reach` px. */
   nearest(clientX: number, clientY: number, reach?: number): HTMLElement | null;
   /** One circulation light now (pointing at the heart), on the full tier. */
@@ -214,8 +212,8 @@ export interface BodyFigureHandle {
   settle(): void;
 }
 
-/** how far from a dot's middle a finger still means that dot, px */
-const DOT_REACH = 22;
+/** how far from an organ's point a finger still means that organ, px */
+const POINT_REACH = 22;
 
 const handles = new WeakMap<HTMLElement, BodyFigureHandle>();
 const doc = (): HTMLElement => document.documentElement;
@@ -283,13 +281,13 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
 
   /* ---- organ lighting ---- */
   const organs = Array.from(root.querySelectorAll<HTMLElement>('.bf-o'));
-  const dots = Array.from(root.querySelectorAll<HTMLElement>('.bf-dot'));
+  const points = Array.from(root.querySelectorAll<HTMLElement>('.bf-at'));
   let pinned: string[] = [];
   const light = (names: string[] | null): void => {
     const set = new Set([...(names ?? []), ...pinned]);
     if (set.size) root.dataset.lit = [...set].join(' '); else delete root.dataset.lit;
     organs.forEach((o) => o.classList.toggle('is-lit', set.has(o.dataset.organ ?? '')));
-    dots.forEach((d) => d.classList.toggle('is-lit', (d.dataset.organs ?? '').split(' ').some((o) => set.has(o))));
+    points.forEach((d) => d.classList.toggle('is-lit', (d.dataset.organs ?? '').split(' ').some((o) => set.has(o))));
   };
   const pin = (names: string[] | null): void => {
     pinned = names ?? [];
@@ -302,10 +300,10 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
   const hitEls = Array.from(root.querySelectorAll<HTMLElement>('.bf-hit[data-problem]'));
   const nearest = (x: number, y: number, reach = 36): HTMLElement | null => {
     let best: HTMLElement | null = null, least = Infinity;
-    for (const d of dots) {
+    for (const d of root.offsetWidth ? points : []) {
       const r = d.getBoundingClientRect();
-      const far = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
-      const own = r.width && far <= DOT_REACH && far < least ? hitEls.find((h) => h.dataset.problem === d.dataset.dot) : undefined;
+      const far = Math.hypot(x - r.left, y - r.top);
+      const own = far <= POINT_REACH && far < least ? hitEls.find((h) => h.dataset.problem === d.dataset.at) : undefined;
       if (own) { least = far; best = own; }
     }
     if (best) return best;
@@ -319,12 +317,6 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
     return best;
   };
 
-  /* ---- the dots ---- */
-  const dotLayer = root.querySelector<HTMLElement>('.bf-dots');
-  const cue = (on: boolean): void => {
-    if (on) dotLayer?.classList.add('is-on');
-    dotLayer?.classList.toggle('is-calling', on);
-  };
   const rings = Array.from(root.querySelectorAll<HTMLElement>('.bf-ring'));
   let flowing = 0;
   const flow = (): void => {
@@ -359,7 +351,7 @@ export function setupBodyFigure(root: HTMLElement): BodyFigureHandle {
     root.dispatchEvent(new CustomEvent('bf:organ', { bubbles: true, detail: { organs: [] } }));
   });
 
-  const handle: BodyFigureHandle = { light, pin, cue, nearest, flow, settle };
+  const handle: BodyFigureHandle = { light, pin, nearest, flow, settle };
   handles.set(root, handle);
   return handle;
 }

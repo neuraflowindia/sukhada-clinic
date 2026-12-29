@@ -16,8 +16,8 @@ const { general, ambulance } = site.practice.emergency;
 ---
 <nav class="em-bar" aria-label={site.t('nav.emergencyPage')} data-em-bar>
   <div class="em-bar-in">
-    <a class="em-b em-b--any" href={telHref(site, general)} aria-label={site.t('actions.callEmergency')}><Icon name="phone" size="sm" /><b>{general}</b></a>
-    <a class="em-b em-b--ambulance" href={telHref(site, ambulance)} aria-label={site.t('actions.callAmbulance')}><Icon name="ambulance" size="sm" /><b>{ambulance}</b></a>
+    <a class="em-b em-b--any" href={telHref(general)} aria-label={site.t('actions.callEmergency')}><Icon name="phone" size="sm" /><b>{general}</b></a>
+    <a class="em-b em-b--ambulance" href={telHref(ambulance)} aria-label={site.t('actions.callAmbulance')}><Icon name="ambulance" size="sm" /><b>{ambulance}</b></a>
     <a class="em-b" href={hospitalHref(site)} target="_blank" rel="noopener" aria-label={site.t('emergency:head.hospital')}><Icon name="map-pin" size="sm" /><span>{site.t('emergency:bar.hospital')}</span></a>
     <a class="em-b em-b--all" href={`#${FIND_ID}`}><Icon name="menu" size="sm" /><span>{site.t('emergency:bar.all')}</span></a>
   </div>

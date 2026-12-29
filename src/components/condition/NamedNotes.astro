@@ -1,7 +1,8 @@
 ---
-/* NamedNotes — four short notes round one picture (chunk 08 plan §4.3, §6 timeline T): what often sets a stomach off;
+/* NamedNotes — four short notes round one picture: what often sets a stomach off;
    what a blood test can show behind tiredness; on her page what PCOS looks like, what helps before a baby, what menopause
-   brings. The picture stands in a pool of light, its notes under it two by two. Laptops: the set stands beside the
+   brings. The picture stands in a pool of light, its notes under it two by two,
+   plain lines on the page: they are read, not pressed. Laptops: the set stands beside the
    problem's own words (ConditionProblem's `cnp--notes`); tablets: the notes lie round the picture. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Section } from '../../lib/condition.ts';
@@ -18,7 +19,7 @@ const { site, section, w } = Astro.props;
 const own = `${w}.problems.${section.key}`;
 const pic = pictureSet('plates', section.picture);
 /* each note's icon, in the notes' order. One rule for a whole page: every set of the page has them, or none has. Hers has
-   none, because no small drawing says "weight" or "leaking urine" */
+   a small bead before each line, because no small drawing says "weight" or "leaking urine" */
 const ICONS: Record<string, readonly IconName[]> = { stomach: ['meal', 'pill', 'tobacco', 'cup'], tiredness: ['drop', 'thyroid', 'cubes', 'pill'] };
 const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.notes.${n}`), icon: ICONS[section.key]?.[i] }));
 ---
@@ -30,7 +31,7 @@ const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.not
       <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 720px) 150px, 260px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
     </picture>
     <ul class="nn-list" role="list" aria-labelledby={`${section.id}-n`}>
-      {notes.map((n) => <li data-enter-item>{n.icon && <span class="nn-disc" aria-hidden="true"><Icon name={n.icon} /></span>}<span>{n.text}</span></li>)}
+      {notes.map((n) => <li data-enter-item>{n.icon ? <span class="nn-disc" aria-hidden="true"><Icon name={n.icon} /></span> : <span class="nn-bead" aria-hidden="true"></span>}<span>{n.text}</span></li>)}
     </ul>
   </div>
   {site.has(`${own}.try`) && <p class="nn-try">{site.t(`${own}.try`)}</p>}
@@ -46,8 +47,8 @@ const notes = ['n1', 'n2', 'n3', 'n4'].map((n, i) => ({ text: site.t(`${own}.not
   .nn-thing { position: relative; justify-self: center; width: 170px; height: 160px; }
   .nn-thing img { width: 100%; height: 100%; object-fit: contain; filter: var(--organ, brightness(1)) var(--plate-filter) drop-shadow(2px 8px 8px rgb(30 43 82 / 0.24)) drop-shadow(5px 22px 24px rgb(30 43 82 / 0.16)); }
   .nn-list { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .nn-list li { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 18px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.28; color: var(--ink); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); text-wrap: balance; }
-  @supports (corner-shape: squircle) { .nn-list li { corner-shape: squircle; border-radius: 30px; } }
+  .nn-list li { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.28; color: var(--ink); text-wrap: balance; }
+  .nn-bead { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--vein); }
   .nn-disc { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--vein); background: var(--vein-tint); }
   [data-theme="night"] .nn-disc { background: #3A476F; }
   .nn-list li:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }

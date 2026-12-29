@@ -74,6 +74,6 @@ test('a booking number stands in two halves that stay together', () => {
 });
 
 test('names are put into a line; one that is not known stays visible instead of vanishing', () => {
-  expect(f.fill('{doctor} is away on {date}.', { doctor: 'Dr. Arjun', date: '24 December' })).toBe('Dr. Arjun is away on 24 December.');
+  expect(f.fill('{doctor} is away on {date}.', { doctor: 'Dr. Sanjay', date: '24 December' })).toBe('Dr. Sanjay is away on 24 December.');
   expect(f.fill('{n} of {total}', { n: 0 })).toBe('0 of {total}');
 });

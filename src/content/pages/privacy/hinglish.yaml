@@ -1,10 +1,10 @@
-# The privacy notice (Hinglish). Words for src/content/pages/privacy/hinglish.yaml. The structure is in the English file.
+# The privacy notice (Hinglish). The structure is in the English file.
 meta:
   title: "{clinic} mein aapki privacy"
-  description: "{clinic} aapki kaunsi details rakhta hai aur kyun, unhe kaun dekh sakta hai, kitne samay tak, aur aap unhe kaise dekh, theek ya delete karwa sakte hain."
+  description: "{clinic} aapki kaunsi details rakhta hai aur kyun, unhe kaun dekh sakta hai, aur aap unhe kaise dekh, theek ya delete karwa sakte hain."
 title: "Aapki *privacy*"
-changed: "Aakhri badlaav: 27 December 2026"
-changedOn: "2026-12-27"
+changed: "Aakhri badlaav: 28 December 2026"
+changedOn: "2026-12-28"
 prevails: "Bhashaon mein farq ho, toh English wali baat maani jaayegi."
 
 contents:
@@ -16,9 +16,7 @@ short:
   s1: "Book karne ke liye bas *naam, mobile number aur umar* chahiye. Baaki sab aapki marzi."
   s1Off: "Yeh website aapse *koi details nahi maangti*. Call karke, likh kar ya clinic aakar jo aap batate hain, hum wahi rakhte hain."
   s2: "Aapke doctor aur hamara staff inhe aapke appointment ke liye dekhte hain. Hum aapki details *na bechte hain*, na advertising ke liye istemaal karte hain."
-  s3: "Appointment ke *12 mahine baad* hum booking se aapka naam aur number hata dete hain."
-  s4: "Jab chahein, apni details *dekhiye, theek karwaiye ya delete karwaiye*. Iske koi paise nahi."
-  s5: "Doctor ke notes clinic mein *kam se kam 3 saal* rehte hain."
+  s3: "Aap humse apni details *dekhne, theek karwane ya delete karwane* ko keh sakte hain. Sirf wahi rehta hai jo kanoon ya medical council ke niyam se rakhna zaroori hai."
 
 times:
   book:
@@ -28,8 +26,7 @@ times:
     extraOff: "Aapka email, agar aap dein"
     booker: "Kisne book kiya aur aapse unka rishta, agar koi aur aapke liye kare"
     contact: "Hamare saath aapke messages, emails aur calls"
-    calendar: "Doctor ke calendar mein time aur booking number, aapka naam kabhi nahi. Video appointment ho, toh aapka email aur call ka link bhi"
-    calendarClinic: "Doctor ke calendar mein time aur booking number, aapka naam kabhi nahi"
+    online: "Online payment ka receipt number. Card number ya UPI PIN kabhi nahi"
     safety: "Technical record: website kab aur kis internet address se kholi gayi"
     why: "Aapka time pakka rakhne, aapko jawab dene aur website ko safe rakhne ke liye."
   write:
@@ -37,23 +34,10 @@ times:
     contact: "Hamare saath aapke messages, emails aur calls"
     safety: "Technical record: website kab aur kis internet address se kholi gayi"
     why: "Aapko jawab dene aur website ko safe rakhne ke liye."
-  year:
-    when: "Appointment ke 12 mahine baad"
-    gone: "*Hum yeh sab delete kar dete hain*: aapka naam aur number, calendar ki entry, hamare messages aur calls ki list."
-    copy: "Aakhri locked copy lagbhag ek mahine baad delete hoti hai."
-    why: "Appointment na hua ho, toh aakhri message ke 12 mahine baad."
-  message:
-    when: "Aakhri message ke 12 mahine baad"
-    gone: "*Hum yeh sab delete kar dete hain*: hamare messages, emails aur calls ki list."
   care:
-    when: "Aakhri appointment ke kam se kam 3 saal baad tak"
+    when: "Doctor ko dikhate samay"
     medical: "*Doctor ke notes, aapke parche aur reports* clinic mein rehte hain, website par kabhi nahi."
     why: "Aapke ilaaj ke liye."
-  tax:
-    when: "Jab tak tax ka kanoon kahe"
-    fee: "*Booking number, doctor, date aur fees*, aapke naam ke bina."
-    online: "Online payment ka receipt number. Card number ya UPI PIN kabhi nahi."
-    why: "Accounts aur tax ke liye."
 
 people:
   doctor: { name: "Aapke doctor" }
@@ -61,23 +45,23 @@ people:
   lab: { name: "Lab ya hospital", note: "sirf tab, jab doctor aapko wahan bhejein" }
   family: { name: "Aapka parivaar", note: "sirf aapki haan ke baad; ek baar kaafi hai" }
 
+asks:
+  see: { name: "Dekhna", note: "jo hum rakhte hain; aapke kaagazon ki copy bhi" }
+  correct: { name: "Theek karwana", note: "naam, number ya koi aur galti" }
+  delete: { name: "Delete karwana", note: "jo kanoon se rakhna zaroori nahi" }
+
 sections:
   keep:
-    title: "Hum kya rakhte hain, aur kab tak"
+    title: "Hum kya rakhte hain"
   see:
     title: "Kaun dekh sakta hai"
-    p1: "*Aapki haan ke bina aur koi nahi*: na insurance company, na office."
+    p1: "*Aapki haan ke bina aur koi nahi.*"
     p2: "Kabhi kanoon ke kehne par batana padta hai, jaise court ko, ya kisi bachche ko nuksaan se bachane ke liye."
-    p3: "Yeh website aur booking chalane wali har company ka naam aur kaam yahan likha hai."
+    p3: "Yeh website aur booking chalane wali har company ka kaam yahan likha hai."
   ask:
-    title: "Aap humse kya karwa sakte hain"
-    l1: "Dekhiye ki hamare paas aapki kya details hain, aur kisko di gayi hain."
-    l2: "Unhe theek ya poora karwaiye."
-    l3: "Delete karwaiye. Sirf wahi bachta hai jo kanoon ke hisaab se rakhna padta hai."
-    l4: "Unka istemaal band karwaiye. Koi appointment book ho, toh woh cancel ho jaata hai."
-    l5: "Kisi ka naam likhwaiye, jo aapke na keh paane par aapki taraf se baat kare."
+    title: "Aap humse kya maang sakte hain"
     p1: "Likhiye ya call kijiye. Hum pehle pakka karte hain ki aap hi hain."
-    p2: "Jawab se khush nahi? Pehle humein batayein. Uske baad aap kanoon ke hisaab se aage shikayat kar sakte hain: May 2027 se, jab kanoon ka yeh hissa shuru hoga, Data Protection Board of India mein."
+    p2: "Hamare jawab se khush nahi? May 2027 se, jab kanoon ka yeh hissa shuru hoga, aap Data Protection Board of India mein shikayat kar sakte hain."
   children:
     title: "18 saal se kam umar"
     p1: "Maata-pita ya guardian book karte hain aur appointment ke liye haan kehte hain. Unhone kab haan kaha, yeh hum booking number ke saath rakhte hain."
@@ -86,24 +70,23 @@ sections:
     title: "Kuch galat ho jaaye ya badal jaaye"
     p1: "Details kabhi kho jaayein ya galat haath lagein, toh hum turant batate hain ki kya hua aur kya karna hai."
     p2: "Yeh page badalta hai, toh upar ki date bhi badalti hai. Aapki details kisi naye kaam mein lagane se pehle hum aapse poochhte hain."
-    p3: "Yeh page India ke Information Technology Act, 2000, uske 2011 ke data rules, aur Digital Personal Data Protection Act, 2023 ke hisaab se hai."
   more:
     title: "Computer, cookie aur Google"
   where:
     title: "Details kahan rehti hain"
-    say: "Lock karke, Singapore ke protected computers par."
+    say: "Booking ki details Singapore mein rehti hain. Medical kaagaz clinic mein hi rehte hain."
     sayOff: "Yeh website sirf technical record rakhti hai."
-    p1: "Aapki details lock karke bheji jaati hain, aur staff login karke hi dekh sakta hai. *Har company sirf apna kaam karti hai*:"
+    p1: "Aapki details lock rehti hain, lock karke hi bheji jaati hain, aur staff login karke hi dekh sakta hai. *Har company sirf apna kaam karti hai*:"
     vercel: "*Vercel*: yeh website"
     cloudflare: "*Cloudflare*: yeh check ki aap robot nahi hain"
     neon: "*Neon*: booking record, Singapore mein"
-    google: "*Google*: doctor ka calendar aur locked copies"
+    google: "*Google*: bookings ki list aur locked copies"
+    github: "*GitHub*: sirf locked copies, jinhe woh khol nahi sakti"
     resend: "*Resend*: aapko hamare emails"
     razorpay: "*Razorpay*: online payment"
     whatsapp: "*WhatsApp*: jo aap humein wahan likhein"
-    system: "*Hamara booking system chalane wali company*: sirf use chalu rakhne ke liye"
-    p2: "Google aur Resend jaisi kuch companies details doosre deshon mein bhi rakh sakti hain. Hum wahi companies chunte hain jo India ke kanoon ke hisaab se inhe safe rakhein."
-    p3: "Din mein ek baar hum booking record ki locked copy clinic ke Google Drive mein banate hain. Sabse nayi 30 copies rehti hain, isliye jo delete hota hai, woh lagbhag ek mahine mein aakhri copy se bhi nikal jaata hai."
+    system: "*Hamara booking system chalane wali company*: use chalu rakhti hai, aur ek doosri copy rakhti hai, taaki clinic ki copy kho jaaye toh bhi details bachi rahein"
+    p2: "Google, GitHub aur Resend jaisi kuch companies details doosre deshon mein bhi rakh sakti hain. Hum aapki details delete kar dein, toh bhi pehle ki locked copies mein woh tab tak rehti hain, jab tak nayi copies unki jagah na le lein."
   device:
     title: "Aapke phone ya computer par"
     say: "Sirf ek cookie, jab aap book karein. Na advertising, na tracking."
@@ -112,23 +95,20 @@ sections:
     p2: "Tab security company Cloudflare check karti hai ki aap robot nahi hain. Use aapka browser aur internet address dikhta hai."
     p3: "Din ya raat ka look aur text ka size aapke apne browser mein hi rehta hai."
     p3Booked: "Abhi book kiya hua appointment usi tab mein 30 minute tak khula rehta hai."
-    p4: "Sugar aur BP ke chart mein aap jo number likhte hain, woh na save hota hai, na kahin jaata hai."
   google:
     title: "Google ka istemaal"
-    say: "Sirf clinic ke apne accounts. Aapko kisi account ki zaroorat nahi."
-    p2: "Hamara booking system clinic ke apne Google accounts ka sirf email address, aur apni banayi calendar entries aur files padhta hai. Inse woh aapka appointment likhta, badalta aur hatata hai, video appointment ka link banata hai, aur locked copies rakhta hai."
-    p2Clinic: "Hamara booking system clinic ke apne Google accounts ka sirf email address, aur apni banayi calendar entries aur files padhta hai. Inse woh aapka appointment likhta, badalta aur hatata hai, aur locked copies rakhta hai."
-    never: "*Yeh jaankari hum na kabhi bechte hain, na advertising ke liye istemaal karte hain*, aur kisi aur ko nahi dete. Har permission locked rehti hai aur kabhi bhi wapas li jaa sakti hai."
+    say: "Bookings ki list aur locked copies ke liye. Aapko Google account nahi chahiye."
+    p2: "Hamara booking system sirf Dr. Sanjay ke Google account aur use chalane wali company ke account se juda hai. Woh sirf unka email address aur apni banayi files padhta hai. Inse woh bookings ki ek list aur booking record ki locked copies rakhta hai."
+    p2Off: "Hamara booking system sirf clinic ke Google account aur use chalane wali company ke account se juda hai. Woh sirf unka email address aur apni banayi files padhta hai. Inse woh bookings ki ek list aur booking record ki locked copies rakhta hai."
+    never: "*Yeh jaankari hum na kabhi bechte hain, na advertising ke liye istemaal karte hain*, aur kisi aur ko nahi dete. Har permission locked rehti hai aur kabhi bhi wapas li ja sakti hai."
     p3: "Google APIs se mili jaankari ka hamara istemaal Google API Services User Data Policy ke hisaab se hai, jismein Limited Use ki sharten bhi hain."
   person:
-    title: "Kisko likhein"
+    title: "Sawaal hai? Humse poochhein"
     p1: "Apni details, booking ya paison ke baare mein koi bhi sawaal, request ya shikayat ho, toh inhe likhein."
 
 person:
-  name: "Ritu Srivastava"
-  role: "Clinic manager aur grievance officer"
-  reply: "2 din mein jawab, ek mahine mein faisla"
-  email: "Email"
+  role: "Aapka sawaal seedhe doctor ke paas jaata hai."
+  email: "{doctor} ko email"
   whatsapp: "WhatsApp"
   call: "Call"
   post: "Post se, ya clinic aakar"

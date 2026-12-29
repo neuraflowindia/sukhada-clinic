@@ -12,7 +12,7 @@ The finished website, walked like a visitor: a laptop (1920 × 1080) and a phone
 | `accessibility.spec.ts` | every page kind against WCAG 2.2 A and AA, day and night, English and Hindi |
 | `patient.spec.ts` | what a patient comes to do: a doctor, a problem, an article, a sugar reading, a question, printing, no JavaScript, less motion |
 | `condition.spec.ts` | internal medicine and women's health: one Book a group with nothing lost, the weeks dial, the doctor's week, the instruments on the tray leading to their tools, a BP at home and at a clinic |
-| `layout.spec.ts` | what one browser or a narrow phone lays out differently: the hours inside their bars, the picture of the clinic, the menu's title |
+| `layout.spec.ts` | what one browser or a narrow phone lays out differently: the hours inside their bars, the cards of the danger signs, the things on the desk and the tray, the clinic's name round its stamp, the menu's title |
 | `booking.spec.ts`, `my-booking.spec.ts` | real bookings on a private copy of the booking system |
 
 **What it needs.** The packages of `npm ci` and Playwright's Chromium. The website is built and started on port 4530; one that already

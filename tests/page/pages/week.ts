@@ -8,14 +8,12 @@ const DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const keep = (...names: string[]): Record<string, string> => Object.fromEntries(names.map((n) => [n, `{${n}}`]));
 
 export function weekInput(site: SiteState, roles: Role[] = shownRoles(site)): WeekInput {
-  const end = bookControl(site, roles.length === 1 ? roles[0] : undefined);
   return {
     lang: site.lang,
     doctors: roles.map((role) => {
       const d = site.practice.doctors.find((x) => x.role === role)!, book = bookControl(site, role);
       return { role, name: d.name.short[site.lang], fullName: d.name.full[site.lang], letter: letterOf(doctorName(site, role, 'first')), sessions: d.sessions, leave: d.leave, book: book && { href: book.href, label: book.label, online: book.kind === 'book' } };
     }),
-    book: end && { href: end.href, label: site.t(end.kind === 'book' ? 'actions.bookShort' : `actions.${end.kind}`), online: end.kind === 'book' },
     holidays: site.settings.holidays,
     live: !!site.switches.openNow,
     words: {

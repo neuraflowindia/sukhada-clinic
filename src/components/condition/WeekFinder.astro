@@ -1,5 +1,5 @@
 ---
-/* WeekFinder — "How many weeks am I, and what comes next?" (chunk 16 plan §6.2, timeline F). The pregnancy wheel of the
+/* WeekFinder — "How many weeks am I, and what comes next?". The pregnancy wheel of the
    head's tray come to life, a date chosen from two short lists, and the six stops of a pregnancy, always printed. Before a
    date is chosen the dial shows one week as an example (EXAMPLE), says that it is one, and its stop is lit. With her date
    the pearl goes to her week, one large sentence says where she is and what is due, and each stop shows her own dates. The lists hold only days that exist and have come, so an impossible date cannot be given.
@@ -9,7 +9,7 @@
    Laptops: everything of hers in one column (question, date, dial, answer), the stops beside it; the column stays in view
    while a longer list goes by. Phones: the same order, the stops last. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { telHref } from '../../lib/switches.ts';
+import { callHref } from '../../lib/switches.ts';
 import { STOPS } from '../../data/women-bands.ts';
 import Icon from '../ui/Icon.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
@@ -74,7 +74,7 @@ const say = live ? {
     </div>
     <div class="wf-answer" data-wf-answer>
       <p class="wf-out" role={live ? 'status' : undefined} data-wf-out data-state="example"><b>{example}</b></p>
-      {live && site.switches.call && <a class="wf-call va-link" href={telHref(site)} hidden data-wf-call><Icon name="phone" size="sm" />{site.t('actions.call')}</a>}
+      {live && site.switches.call && <a class="wf-call va-link" href={callHref(site, 'gynaecologist')} hidden data-wf-call><Icon name="phone" size="sm" />{site.t('actions.call')}</a>}
     </div>
   </div>
 

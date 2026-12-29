@@ -115,7 +115,7 @@ describe('the questions on the library\u2019s page', () => {
   test('what is switched off is not asked', async () => {
     const his = await siteWith(off('show.gynaecologist')), closed = await siteWith(off('library'));
     expect(asksOf(his).map((x) => x.href).join()).not.toMatch(/iron|pregnancy/);
-    expect(asksOf(his)).toHaveLength(2);
+    expect(asksOf(his)).toHaveLength(3);
     expect(asksOf(closed)).toEqual([]);
   });
 });

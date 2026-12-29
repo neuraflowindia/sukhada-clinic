@@ -163,3 +163,12 @@ export class Words {
     return joinList(items, this.lang);
   }
 }
+
+/** A number stays on the line of the word before it: "Sector 18," never breaks between the two. */
+export const keepNumbers = (text: string): string => text.replace(/ (?=\d+(,|$))/g, '\u00A0');
+
+/** The street line of the address as pages show it: its numbers and the area's name ("Indira Nagar") never part at a line's end. */
+export function streetLine(address: { line1: Record<Lang, string>; area: Record<Lang, string> }, lang: Lang): string {
+  const area = address.area[lang].replaceAll('\u00A0', ' ');
+  return keepNumbers(address.line1[lang]).replace(area, area.replaceAll(' ', '\u00A0'));
+}

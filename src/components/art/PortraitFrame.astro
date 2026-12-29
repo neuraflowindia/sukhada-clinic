@@ -1,6 +1,6 @@
 ---
-/* PortraitFrame — the designed frame that holds a doctor's place until the real photograph comes (rule 10.1: never a
-   made-up likeness). The hero's D2 frame (chunk 03 plan §6 outcome), made for the whole site:
+/* PortraitFrame — a doctor's face in a disc or a frame. The disc shows the photograph (src/assets/portraits/<role>-face.jpg); without
+   one, both hold the doctor's place with a designed medallion (never a made-up likeness). The hero's frame, made for the whole site:
      - a porcelain mount: satin white, a bright top edge, a bottom bevel and the sharp three-layer shadow falling
        down-right from the one window at the upper left;
      - inside it, a recessed wall lit by that window: a warm-white wall (fit round 2: the cool grey wall and the grey
@@ -10,7 +10,7 @@
        slight tracking, trimmed to the capitals so they sit in the optical centre), engraved dark into the brass with
        a light lip, a catch-light on its top edge and its own contact shadow (L1/S4; round 2: "a small brass seal");
      - a glass pane over the wall (one diagonal sheen, a bright rim), and a 1 px inset rule;
-     - the caption engraved into the mount's foot, saying plainly whose portrait goes here ("Dr. Arjun’s portrait").
+     - the caption engraved into the mount's foot, saying plainly whose portrait goes here.
    The disc variant is the small round porcelain medallion (Care we share tiles, the answer card's doctor row, the
    doors' bridge, menus; 32–56 px): the two letters side by side, never under 13 px; under 34 px only the first.
    Responses: a gold glint runs once across the wall on hover (900 ms) and on the rack-focus / light entrances
@@ -37,6 +37,7 @@
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { fallbackSrc, pictureSet, srcset } from './plates.ts';
+import { photograph } from '../practice/photos.ts';
 
 interface Props {
   site: SiteState;
@@ -62,13 +63,21 @@ const cap = site.t('doctor.portrait', { doctor: doc.name.short[site.lang] });
 const disc = variant === 'disc';
 const soft = variant === 'soft';
 const photoSet = photo ? pictureSet('portraits', photo) : null;
+const face = disc ? photograph('portraits', `${role}-face`) : null;
 const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
 ---
 {soft ? (
   <span class:list={['va-portrait', 'va-portrait--soft', cls]} data-role={role} style={style} aria-hidden="true" {...rest}></span>
 ) : (
 <figure class:list={['va-portrait', disc ? 'va-portrait--disc' : 'va-portrait--frame', captionAlign !== 'center' && `va-portrait--cap-${captionAlign}`, glint && 'has-glint', photo && 'has-photo', cls]} data-role={role} data-art style={style} {...a11y} {...rest}>
-  {disc ? (
+  {face ? (
+    <span class="va-portrait-rim">
+      <picture class="va-portrait-face">
+        <source type="image/avif" srcset={srcset(face, 'avif')} sizes="88px" />
+        <img src={fallbackSrc(face)} srcset={srcset(face, 'webp')} sizes="88px" width={face.w} height={face.h} alt="" loading="lazy" decoding="async" />
+      </picture>
+    </span>
+  ) : disc ? (
     <span class="va-portrait-rim">
       <span class="va-portrait-medal"><b class="va-portrait-ini">{ini1}<span class="va-portrait-ini2">{ini2}</span></b></span>
     </span>
@@ -218,6 +227,9 @@ const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hid
   /* ---------- the round medallion (tiles, answer cards) ---------- */
   .va-portrait--disc { width: 56px; }
   .va-portrait--disc > .va-portrait-rim { aspect-ratio: 1; border-radius: 50%; overflow: visible; background: none; box-shadow: none; }
+  /* the photograph in the disc: a porcelain rim round it, by night a dark one */
+  .va-portrait-face { position: absolute; inset: 0; display: block; padding: max(2px, 4cqw); border-radius: 50%; background: var(--medal); box-shadow: var(--medal-sh); }
+  .va-portrait-face img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .va-portrait--disc .va-portrait-medal { left: 50%; top: 50%; width: 100%; }
   .va-portrait--disc .va-portrait-medal::before { inset: 9%; }
   .va-portrait--disc .va-portrait-ini { font-size: max(13px, 34cqw); letter-spacing: 0.04em; margin-right: -0.04em; }

@@ -7,6 +7,7 @@ import tokens from '../../../src/styles/tokens.css?raw';
 import { setupWeekFinder } from '../../../src/components/condition/week-finder.ts';
 import { weekFinder } from './condition.ts';
 import { $, $$, clean, LAPTOP, PHONE, put, shown, size, stylesOf, tabHidden, text, traces } from './helpers.ts';
+import { callHref } from '../../../src/lib/switches.ts';
 import { siteAt } from './site.ts';
 
 const css = `${tokens} ${stylesOf(file)}`;
@@ -227,10 +228,10 @@ test('her date is not kept, sent or put into the address, and is gone when she l
   expect([out(), text($('.ww-big'))], 'the example again, nothing of hers').toEqual([EXAMPLE, '8']);
 });
 
-test('late: the call button dials the clinic', async () => {
+test('late: the call button dials Dr. Parul', async () => {
   await start('2026-12-22T10:00:00+05:30');
   await pick('1', 'March');
-  await expect.element(page.elementLocator($('[data-wf-call]'))).toHaveAttribute('href', expect.stringMatching(/^tel:\+?\d+/));
+  await expect.element(page.elementLocator($('[data-wf-call]'))).toHaveAttribute('href', callHref(await siteAt('/womens-health'), 'gynaecologist'));
 });
 
 test('without its words it stays the printed table', async () => {

@@ -1,14 +1,13 @@
 ---
-/* Found — what the box brings (chunk 12 plan §4.4), empty until something is typed; questions.ts fills it with copies of the
+/* Found — what the box brings, empty until something is typed; questions.ts fills it with copies of the
    rows below it. From the top: the warning a word of danger brings (chest and breath have their own line; both call 112), or
-   the free line for someone in despair; the quiet way after a loss (D-073); how many answers, "Close to your question" when
+   the free line for someone in despair; the quiet way after a loss; how many answers, "Close to your question" when
    they hold only some of the typed words, or "Ask us about …" with the message already written; the answers, the best one
-   open; and "Ask us about …" again as a plain link, so that nobody stands before a wall. Who reads a WhatsApp message stands
-   beside each way to send one.
+   open; and "Ask us about …" again as a plain link, so that nobody stands before a wall.
    What hurts (content/problems) is known here too: each problem's row waits in a template, with the words of its own card. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { spareWay, type AskProblem, type FindListsOf } from './book.ts';
-import { telHref, whatsappWith } from '../../lib/switches.ts';
+import { callHref, telHref, whatsappLink } from '../../lib/switches.ts';
 import { withNumbers, type NumberLink } from './numbers.ts';
 import Signed from './Signed.astro';
 import Button from '../ui/Button.astro';
@@ -32,16 +31,16 @@ const readMore = site.t('actions.readMore');
 ---
 <div class="qf" data-ask-found data-one={open('ask:found.one', [])} data-many={open('ask:found.many', ['n'])} data-close={site.t('ask:found.close')} data-about={open('ask:askAbout', ['words'])}
   data-said-one={open('ask:said.one', ['question'])} data-said-many={open('ask:said.many', ['n', 'question'])} data-said-close={open('ask:said.close', ['question'])} data-said-none={open('ask:said.none', ['words'])}
-  data-wa={s.whatsapp ? whatsappWith(site, '') : undefined} data-message={open('ask:message', ['words'])} hidden>
+  data-message={open('ask:message', ['words'])} hidden>
 
   <div class="qf-warn" data-ask-alarm="danger" hidden>
-    <p class="pc-danger qf-danger"><Icon name="alert" /><span data-ask-chest hidden>{site.t('ask:danger.chest')}</span><span data-ask-now>{site.t('ask:danger.line')}</span><a class="pc-call" href={telHref(site, e.general)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency')}</a></p>
-    <p class="qf-poison" data-ask-poison hidden>{withNumbers(site.t('ask:danger.poison'), [{ text: e.poisonLine, href: telHref(site, e.poisonLine.replace(/\D/g, '')), urgent: true }]).map((x) => (typeof x === 'string' ? x : <a class="va-link va-q-n is-urgent" href={x.href}>{x.text}</a>))}</p>
+    <p class="pc-danger qf-danger"><Icon name="alert" /><span data-ask-chest hidden>{site.t('ask:danger.chest')}</span><span data-ask-now>{site.t('ask:danger.line')}</span><a class="pc-call" href={telHref(e.general)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency')}</a></p>
+    <p class="qf-poison" data-ask-poison hidden>{withNumbers(site.t('ask:danger.poison'), [{ text: e.poisonLine, href: telHref(e.poisonLine.replace(/\D/g, '')), urgent: true }]).map((x) => (typeof x === 'string' ? x : <a class="va-link va-q-n is-urgent" href={x.href}>{x.text}</a>))}</p>
   </div>
 
   <div class="qf-low" data-ask-alarm="low" hidden>
     <p>{site.t('ask:danger.low')}</p>
-    <Button href={telHref(site, e.talkLine)} icon="phone" label={site.t('ask:danger.lowCall')} />
+    <Button href={telHref(e.talkLine)} icon="phone" label={site.t('ask:danger.lowCall')} />
     <p class="qf-low-now">{withNumbers(site.t('ask:danger.lowNow'), numbers).map((x) => (typeof x === 'string' ? x : <a class="va-link va-q-n is-urgent" href={x.href}>{x.text}</a>))}</p>
   </div>
 
@@ -49,18 +48,16 @@ const readMore = site.t('actions.readMore');
 
   <h2 class="qf-h" data-ask-count tabindex="-1"></h2>
   <div class="qf-ways" data-ask-ways hidden>
-    {s.whatsapp && <Button href={whatsappWith(site, '')} icon="whatsapp" label={site.t('actions.whatsapp')} target="_blank" rel="noopener" data-ask-wa />}
-    {s.call && <Button href={telHref(site)} kind={s.whatsapp ? 'quiet' : 'primary'} icon="phone" label={site.t('actions.call')} />}
+    {s.whatsapp && <Button {...whatsappLink(site)} icon="whatsapp" label={site.t('actions.whatsapp')} data-ask-wa />}
+    {s.call && <Button href={callHref(site)} kind={s.whatsapp ? 'quiet' : 'primary'} icon="phone" label={site.t('actions.call')} />}
     {spare && <Button href={spare.href} label={spare.label} icon={spare.icon} data-book={spare.kind === 'book' ? '' : undefined} />}
   </div>
-  {s.whatsapp && <p class="qf-reads" data-ask-ways-read hidden>{site.t('ask:reads')}</p>}
   <div class="va-acc" data-ask-rows></div>
   {(s.whatsapp || s.call) && (
     <p class="qf-ask" data-ask-more hidden>
-      <a href={s.whatsapp ? whatsappWith(site, '') : telHref(site)} target={s.whatsapp ? '_blank' : undefined} rel={s.whatsapp ? 'noopener' : undefined} data-ask-wa={s.whatsapp || undefined}>
+      <a {...(s.whatsapp ? whatsappLink(site) : { href: callHref(site) })} data-ask-wa={s.whatsapp || undefined}>
         <Icon name={s.whatsapp ? 'whatsapp' : 'phone'} size="sm" /><span class="va-link" data-ask-about></span>
       </a>
-      {s.whatsapp && <span class="qf-reads">{site.t('ask:reads')}</span>}
     </p>
   )}
 
@@ -97,7 +94,7 @@ const readMore = site.t('actions.readMore');
   .qf-h ~ .va-acc { margin-top: 14px; }
 
   .qf-warn { display: grid; gap: 10px; margin-bottom: 22px; }
-  .qf-warn[hidden], .qf-low[hidden], .qf-loss[hidden], .qf-ways[hidden], .qf-ask[hidden], .qf-poison[hidden], .qf-reads[hidden], .qf-danger > span[hidden] { display: none; }
+  .qf-warn[hidden], .qf-low[hidden], .qf-loss[hidden], .qf-ways[hidden], .qf-ask[hidden], .qf-poison[hidden], .qf-danger > span[hidden] { display: none; }
   .qf-danger { column-gap: 16px; font-size: var(--fs-body); padding: 14px 14px 14px 16px; text-wrap: pretty; }
   /* the book is lamp-lit paper at night too, so the call on it keeps the day's red */
   [data-theme="night"] .qf .pc-call { color: #FFFFFF; background: linear-gradient(180deg, #A8333B 0%, #8A242B 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 1px rgb(80 14 18 / 0.35), 0 5px 9px -4px rgb(80 14 18 / 0.45); }
@@ -118,9 +115,6 @@ const readMore = site.t('actions.readMore');
   .qf-ask { margin: 10px 0 0; }
   .qf-ask a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding-inline: 4px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.35; color: var(--vein); text-decoration: none; overflow-wrap: anywhere; }
   .qf-ask .ico { flex: none; }
-  .qf-reads { display: block; margin: 0; font-size: var(--fs-small); line-height: 1.45; color: var(--ink-soft); }
-  p.qf-reads { margin-top: 12px; padding-inline: 4px; }
-  .qf-ask .qf-reads { padding-left: 34px; }
   .qf .va-q-go { margin-top: 2px; }
   .qf:has(.qf-ask[hidden]) .va-q:last-child { border-bottom-color: transparent; }   /* no line under the last row where nothing follows */
   :is(.qf-low p, .qf-poison, .qf-loss, .qf-ask a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }

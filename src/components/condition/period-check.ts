@@ -1,4 +1,4 @@
-/* period-check.ts — what the period check does when an answer is chosen (chunk 16 plan §6.1): her month is redrawn
+/* period-check.ts — what the period check does when an answer is chosen: her month is redrawn
    (period-month.ts), and the card says the most urgent answer's "do" and why (data/women-bands.ts), right under the row she
    has just pressed; the pressed answer itself does not move on the screen. A second press on a chosen answer takes it back. The words are there at once; a screen reader hears them 200 ms later, so moving through
    the answers with the arrow keys does not start a sentence for each. Emptied when the page is left. */

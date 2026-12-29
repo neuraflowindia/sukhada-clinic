@@ -1,15 +1,14 @@
-# A doctor's page (T2, /doctors/<role>), English: every paragraph by id (chunk 07 plan §5).
+# A doctor's page (T2, /doctors/<role>), English: every paragraph by id.
 # Read with `site.t('doctor:physician.record.title')`: one group per doctor, under the doctor's role id. A doctor
 # without a group here has no page yet (the address shows the not-found page).
 # Names, fees, years, colleges and numbers come from practice.yaml, never typed here. Words both pages share stay in
 # home/en.yaml (role, seal, reviews, questions) and in words/en.yaml.
-# The doctors' own words (`words`, `plan`, `promises`, `ask`, and `head.card`, which only Dr. Meera's desk carries) are
-# invented until each of them approves or replaces them (invented-details list).
+# The doctors' own words: `words`, `plan`, `promises`, `ask`, and `head.card`, which stands on her desk only.
 
 physician:
   meta:
-    title: "{physician.full} · Consultant physician and diabetologist in {area}, {city}"
-    description: "{physician.full} treats diabetes, high BP, thyroid, fever and other everyday illnesses in {area}, {city}. See the week’s timings, qualifications and fees, and book a visit."
+    title: "{physician.full} · Physician and diabetologist in {area}, {city}"
+    description: "{physician.full}, MD (Medicine), treats diabetes, high BP, thyroid, fevers such as dengue and typhoid, and other everyday illnesses in {area}, {city}. See the week’s timings, qualifications and fee, and book a visit."
   head:
     # {years} = this year less inPracticeSince
     years: "{years} years in practice"
@@ -17,8 +16,7 @@ physician:
     degree: "{degree}, {college}"
     # the last fact: the number itself stands in the record
     registered: "Registered, {council}"
-    fee: "{fee} at the clinic"
-    videoFee: "{fee} by video"
+    fee: "{fee} a visit"
     # the picture's description for screen readers
     picture: "A consulting desk by a window, with a nameplate, a stethoscope, a blood-sugar meter, a pad and a pen."
     # the framed chart on his wall, until his photograph hangs there
@@ -40,29 +38,31 @@ physician:
     number: "Registration no. {registration}"
     check: "Check it on the National Medical Commission’s register"
     member: "Member of"
+    # both of his are for life: the heading says it once, each line then holds the name and the year
+    lifeMember: "Life member of"
     # the frames' names on the wall, by the ids in practice.yaml (`degrees`, `training`), and the registration
     wall: "Certificates"
     frames:
       mbbs: "MBBS"
-      md: "MD Medicine"
-      diabetes: "Certificate course: diabetes management"
-      hypertension: "Certificate course: high blood pressure"
+      md: "MD (Medicine)"
+      diabetology: "Course: Clinical Diabetology"
+      cardiac: "Course: Cardiac Care Masterclass"
       registration: "Medical council registration"
     open: "See {name}"
   words:
     # the heading of the section, in the doctor's own voice (the page adds the quotation marks); beside it his plan (`plan`)
     title: "You leave with a *written plan* and a date to come back."
     note: "I listen first, examine you properly and explain what I find in plain words. I ask for a test only when its result will change what we do."
-  # The sheet on the blue band (PlanSheet.astro): what one patient took home. `label` is read by screen readers; the clinic,
+  # The sheet on the blue band (PlanSheet.astro): a written plan for high BP. `label` is read by screen readers; the clinic,
   # the doctor and the dates are printed by the page; the readings are numbers in PlanSheet.astro. The other lines are in his
   # hand, in the letters of scripts/make-hand-fonts.py: run it again when one of them changes. No medicine is named, no strength given.
   # `your…` are the three printed names in the sheet's margin: what stands beside each is what the reader will have too.
   plan:
-    label: "The plan one patient took home"
+    label: "A written plan for high BP"
     yourReadings: "Your readings"
     yourTablets: "What to take, and when"
     yourDay: "The day you return"
-    who: "Ramesh ji, 62 years"
+    what: "High BP"
     readings: "BP at home"
     morning: "Morning"
     evening: "Evening"
@@ -72,8 +72,6 @@ physician:
     chol: "Cholesterol tablet"
     cholWhen: "1 after dinner"
     walk: "Walk 30 minutes a day"
-  reviews:
-    count: "{reviewCount} reviews of {clinic}"
   visit:
     title: "See {physician}"
     find: "How to find us"
@@ -81,7 +79,7 @@ physician:
 gynaecologist:
   meta:
     title: "{gynaecologist.full} · Obstetrician and gynaecologist in {area}, {city}"
-    description: "{gynaecologist.full} sees women and girls, married or not, for periods, pregnancy, PCOS, contraception and menopause in {area}, {city}. See the week’s timings, qualifications and fees, and book a visit."
+    description: "{gynaecologist.full} sees women and girls, married or not, for periods, pregnancy, childbirth, PCOS (PCOD), family planning and menopause in {area}, {city}. See the week’s timings, qualifications and fee, and book a visit."
   head:
     # {years} = this year less inPracticeSince
     years: "{years} years in practice"
@@ -89,17 +87,14 @@ gynaecologist:
     degree: "{degree}, {college}"
     # her page only: what people search for, before her speciality
     lady: "Lady doctor"
-    # her page only: a fact on a line of its own
-    attendant: "A woman attendant in the room"
-    # her page only, while the switch `deliveries` is on; the hospital as in content/questions (`deliveries`)
-    deliveries: "Deliveries at Saanvi Maternity Hospital"
+    # her page only: an honour, always with its year and who gave it (the medical council’s guidelines, 8.1)
+    honour: "Gold medal in physiology, 1985, Physiological Society, King George’s Medical College"
     registered: "Registered, {council}"
-    fee: "{fee} at the clinic"
-    videoFee: "{fee} by video"
+    fee: "{fee} a visit"
     # her page only: the words on the folded card on her desk (her own sentence from Home, its first half); two short lines
     card: "Ask me anything."
     # the picture's description for screen readers; it says the card's words, which are hidden from them on the picture
-    picture: "A consulting desk by a curtained window, with a nameplate, a small vase of white flowers, a pregnancy date wheel, a porcelain model of the womb, a hand-held heartbeat listener, and a folded card that says: Ask me anything."
+    picture: "A consulting desk by a curtained window, with a nameplate, a small vase of white flowers, a pregnancy date wheel, a pen, and a folded card that says: Ask me anything."
     # the week strip's accessible name
     week: "{gynaecologist}’s timings for the next seven days"
     # the strip's own name, on the page
@@ -116,13 +111,16 @@ gynaecologist:
     number: "Registration no. {registration}"
     check: "Check it on the National Medical Commission’s register"
     member: "Member of"
-    # the frames' names on the wall, by the ids in practice.yaml. A course says that it is one; `ficog` has its full name
+    # the frames' names on the wall, by the ids in practice.yaml. A course says that it is one; a fellowship
+    # says it in plain words first, its letters after
     wall: "Certificates"
     frames:
       mbbs: "MBBS"
-      ms: "MS Obs & Gynae"
-      gdm: "Certificate course: diabetes in pregnancy"
-      ficog: "FICOG"
+      dgo: "DGO"
+      ficmch: "Fellow, Indian College of Maternal and Child Health (FICMCH)"
+      high-risk: "Course: high-risk pregnancy"
+      ficog: "Fellow, Indian College of Obstetricians and Gynaecologists (FICOG)"
+      gold-medal: "Gold medal in physiology"
       registration: "Medical council registration"
     open: "See {name}"
   # Her desk, seen from above (AskDesk.astro): the six question cards, her note, and the way to ask one's own. All that is in
@@ -130,34 +128,36 @@ gynaecologist:
   words:
     # the heading of the section, the same words as on the folded card of the first picture, which leads here
     title: "Ask me *anything*."
-    # her note, then the three promises, one line each
+    # her note, then the two promises, one line each
     note: "Start wherever it is easiest. We talk first, and you never have to explain yourself."
-  # The third starts at 18: below that the law gives a parent or guardian a part (content/questions `private`), so it may never
-  # be promised to a child.
   promises:
-    label: "Three promises"
+    label: "Two promises"
     exam: "I examine you only if it is needed, and only after your yes."
     company: "You choose who sits with you."
-    private: "If you are 18 or older, what you say stays with me."
-  # Six questions as a woman would ask them, each on a card; turned over, her answer. Each answer says no more than
+  # Six questions as a woman would ask them, each on a card with the short answer printed under it (s…); turned over, her answer
+  # in full, in her hand (a…). What a parent or guardian has to do with it below 18 stands in the full answer to the second. Each answer says no more than
   # content/questions does (unmarried, private, first-gyn-visit, teenage-daughter).
   ask:
     q1: "I am not married. Will you still see me?"
+    s1: "Yes, of course."
     a1: "Yes. I see women and girls, married or not."
     q2: "Will my family find out?"
+    s2: "18 or older: only if you say yes."
     a2: "At 18 or older, only if you say yes. Under 18, please come with a parent or guardian."
     q3: "Will it hurt?"
+    s3: "Usually not. If it does, I stop."
     a3: "Usually not, though it can feel uncomfortable. If it hurts, say so, and I stop."
     q4: "Can I come during my period?"
+    s4: "Yes, you can."
     a4: "Yes. If a test is better done on another day, I will tell you."
     q5: "Can I say stop?"
+    s5: "Yes, at any moment."
     a5: "Yes, at any moment. You need not give a reason."
     q6: "May my mother wait outside?"
+    s6: "Yes, we can talk alone."
     a6: "Yes. If you want a few minutes alone with me, you have them."
     else: "Something else?"
     whatsapp: "Ask on WhatsApp"
-  reviews:
-    count: "{reviewCount} reviews of {clinic}"
   visit:
     title: "See {gynaecologist}"
     find: "How to find us"

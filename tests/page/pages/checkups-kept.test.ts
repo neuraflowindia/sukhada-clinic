@@ -1,12 +1,12 @@
 /* The check-ups page read on in another language: the choice made there is open here, once. */
 import { beforeAll, expect, test } from 'vitest';
-import { putCheckups } from './checkup-page.ts';
+import { ON, putCheckups } from './checkup-page.ts';
 import { $, $$, LAPTOP, shown, size, text } from './helpers.ts';
 import { siteAt } from './site.ts';
 
 beforeAll(async () => {
   await size(LAPTOP);
-  putCheckups(await siteAt('/hi/check-ups'));
+  putCheckups(await siteAt('/hi/check-ups', { switches: ON }));
   sessionStorage.setItem('site.checkup', 'women');
   await import('../../../src/components/checkups/checkups.ts');
 });

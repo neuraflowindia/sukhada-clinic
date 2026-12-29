@@ -1,5 +1,5 @@
 ---
-/* A doctor's page, section 2 — "What Dr. Arjun treats" (chunk 07 plan §5.2, §6 timeline I).
+/* A doctor's page, section 2 — "What Dr. Sanjay treats" (timeline I).
    Its job: "does this doctor treat what we have?" answered by looking, not by hunting.
    Ground: the page's own (`ground`: his sky, hers blush), with the living light.
 
@@ -15,7 +15,7 @@
 
    The words name this doctor and leave out a medical name that only repeats the title (doctor-words.ts).
    Names, order and switches: lib/problems.ts, ownListOf (a problem whose care page is switched off is left out, as on Home;
-   Dr. Meera's list also holds what stands nowhere else: leaking urine, a breast lump, the Pap test, the HPV vaccine). Words:
+   Dr. Parul's list also holds what stands nowhere else: leaking urine, a breast lump, the Pap test, the HPV vaccine). Words:
    content/problems. The pictures of the problems that are not open load only when a pointer or the focus reaches
    their row.
    The light: [data-dcare-light] is the window's patch of light across the card's upper left; the head section drives
@@ -27,7 +27,7 @@
    Entrance: the card rises 16 px, the rows settle 40 ms apart; the words are readable from the first frame. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { ownListOf } from '../../lib/problems.ts';
+import { listName, ownListOf } from '../../lib/problems.ts';
 import { bookControl } from '../../lib/switches.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -50,7 +50,7 @@ const sun = pictureSet('desk', DESKS[role].sun);
 /** each problem's picture (a key of the plate registry: src/assets/plates/<key>.png) */
 const PICTURE: Record<Role, Record<string, string>> = {
   physician: {
-    sugar: 'glucometer', heart: 'bp-gauge', thyroid: 'thyroid', fever: 'thermometer', lungs: 'lungs', stomach: 'stomach',
+    sugar: 'glucometer-reading', heart: 'bp-gauge', thyroid: 'thyroid', fever: 'thermometer', lungs: 'lungs', stomach: 'stomach',
     kidneys: 'kidneys', tiredness: 'blood-tube', olderParent: 'spectacles',
   },
   /* hers are porcelain in her own rose (scripts/make-care-plates.mjs for the womb, the cover, the cup and the vials) */
@@ -61,7 +61,7 @@ const PICTURE: Record<Role, Record<string, string>> = {
 };
 const list = ownListOf(site, role).map((p) => {
   const picture = PICTURE[role][p.key]!;
-  return { ...p, id: `${role}.${p.key}`, uid: `care-${p.key}`, text: site.t(p.name), picture, pic: pictureSet('plates', picture) };
+  return { ...p, id: `${role}.${p.key}`, uid: `care-${p.key}`, text: listName(site, p), picture, pic: pictureSet('plates', picture) };
 });
 const items: CalloutItem[] = list.map((p) => ({ id: p.id, role, name: p.text, picture: p.picture, organs: [], at: null }));
 const title = site.rich(`${w}.care.title`);

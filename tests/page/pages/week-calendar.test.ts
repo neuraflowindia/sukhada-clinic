@@ -1,10 +1,11 @@
 /* The week board: which day is today, who is in now, what has passed, who is away, and that it stays true while the page is open.
-   Hours (practice.yaml): Dr. Arjun Mon–Sat 9:30–1:30 and 6–9; Dr. Meera Mon–Sat 11–2, and 5:30–8 on Mon, Wed and Fri. */
+   Hours (practice.yaml): every day in the morning, and every evening but Sunday's; Dr. Sanjay 10–1:30 and 6:30–9, Dr. Parul
+   10:30–1 and 6:30–8:30. Where a test needs a doctor on days of her own, or a day without any, it says so (`apart`, `noSunday`). */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import calendar from '../../../src/components/parts/WeekCalendar.astro?raw';
 import hindi from '../../../src/styles/i18n.css?raw';
-import { mountWeekCalendars } from '../../../src/components/parts/week-calendar.ts';
+import { mountWeekCalendars, type WeekInput } from '../../../src/components/parts/week-calendar.ts';
 import { fromIndiaLocal } from '../../../src/lib/clock.ts';
 import { onMinute } from '../../../src/scripts/clock-hook.ts';
 import { $, $$, clean, LAPTOP, looked, PHONE, put, shown, size, stylesOf, tabHidden, text, words } from './helpers.ts';
@@ -19,9 +20,18 @@ const read = (n: number): string => $$('.wk-head .va-sr, .wk-sit .va-sr', day(n)
 const said = (kind: string, n = 0): string[] => $$(`.wk-sit.${kind} .va-sr`, day(n)).map((x) => text(x).replace(/\.$/, ''));
 const over = (n = 0): string[] => said('is-over', n);
 
+/* what practice.yaml does not have now but the board can draw: a doctor on days of her own (11–2, and 5:30–8 on Monday, Wednesday and Friday) … */
+const apart = (input: WeekInput): void => {
+  const hers = input.doctors.find((d) => d.role === 'gynaecologist')!;
+  hers.sessions = [{ days: [1, 2, 3, 4, 5, 6], from: '11:00', to: '14:00' }, { days: [1, 3, 5], from: '17:30', to: '20:00' }];
+};
+/* … and a weekday on which nobody sits */
+const noSunday = (input: WeekInput): void => { for (const d of input.doctors) d.sessions = d.sessions.map((x) => ({ ...x, days: x.days.filter((n) => n !== 0) })); };
+
 /** the page as it was drawn at `drawn`, opened at `opened` */
-async function open(opened: string, { drawn = opened, path = '/', change = {}, roles, layout }: { drawn?: string; path?: string; change?: Parameters<typeof siteAt>[1]; roles?: Parameters<typeof weekInput>[1]; layout?: 'board' | 'strip' } = {}): Promise<HTMLElement> {
+async function open(opened: string, { drawn = opened, path = '/', change = {}, roles, layout, alter }: { drawn?: string; path?: string; change?: Parameters<typeof siteAt>[1]; roles?: Parameters<typeof weekInput>[1]; layout?: 'board' | 'strip'; alter?: (input: WeekInput) => void } = {}): Promise<HTMLElement> {
   const input = weekInput(await siteAt(path, change), roles);
+  alter?.(input);
   document.documentElement.lang = path === '/hi' ? 'hi' : path === '/hinglish' ? 'hi-Latn' : 'en-IN';
   at(opened);
   const board = put(weekHtml(input, fromIndiaLocal(drawn), layout), css);
@@ -40,19 +50,31 @@ describe('the board', () => {
     expect($('.wk-pill').textContent).toBe('Today');
     expect(text($('.wk-dd'))).toBe('Today 22');
     expect($$('.wk-day.is-today')).toEqual([day(0)]);
-    expect(read(0)).toBe('Tuesday 22 | Dr. Arjun, Tuesday 22, 9:30 am–1:30 pm | Dr. Arjun, Tuesday 22, 6:00–9:00 pm | Dr. Meera, Tuesday 22, 11:00 am–2:00 pm');
-    expect(read(1)).toContain('Dr. Meera, Wednesday 23, 5:30–8:00 pm');
+    expect(read(0)).toBe('Tuesday 22 | Dr. Sanjay, Tuesday 22, 10:00 am–1:30 pm | Dr. Sanjay, Tuesday 22, 6:30–9:00 pm | Dr. Parul, Tuesday 22, 10:30 am–1:00 pm | Dr. Parul, Tuesday 22, 6:30–8:30 pm');
+    expect(read(1)).toContain('Dr. Parul, Wednesday 23, 6:30–8:30 pm');
     expect($('.wk-head', day(1)).textContent).toMatch(/^Wed 23/);
+  });
+
+  test('a doctor who sits on days of her own has them there alone', async () => {
+    await open('2026-12-22T08:00', { alter: apart });
+    expect(read(0)).toBe('Tuesday 22 | Dr. Sanjay, Tuesday 22, 10:00 am–1:30 pm | Dr. Sanjay, Tuesday 22, 6:30–9:00 pm | Dr. Parul, Tuesday 22, 11:00 am–2:00 pm');
+    expect(read(1)).toContain('Dr. Parul, Wednesday 23, 5:30–8:00 pm');
   });
 
   test('today is the tallest day, and names the doctors in its bars', async () => {
     await open('2026-12-22T08:00');
     expect(day(0).offsetHeight).toBeGreaterThan(day(1).offsetHeight * 1.4);
-    expect($$('.wk-who', day(0)).map((x) => [text(x), shown(x)])).toEqual([['Dr. Arjun', true], ['Dr. Arjun', true], ['Dr. Meera', true]]);
+    expect($$('.wk-who', day(0)).map((x) => [text(x), shown(x)])).toEqual([['Dr. Sanjay', true], ['Dr. Sanjay', true], ['Dr. Parul', true], ['Dr. Parul', true]]);
   });
 
-  test('Sunday says that the clinic is closed', async () => {
+  test('Sunday has its morning and is not a closed day', async () => {
     await open('2026-12-22T08:00');
+    expect(read(5)).toBe('Sunday 27 | Dr. Sanjay, Sunday 27, 10:00 am–1:30 pm | Dr. Parul, Sunday 27, 10:30 am–1:00 pm');
+    expect($$('.wk-day.is-closed')).toEqual([]);
+  });
+
+  test('a day on which nobody sits says that the clinic is closed', async () => {
+    await open('2026-12-22T08:00', { alter: noSunday });
     expect(words(day(5))).toContain('Closed');
     expect($$('.wk-sit', day(5))).toHaveLength(0);
     expect($$('.wk-day.is-closed')).toEqual([day(5)]);
@@ -60,24 +82,24 @@ describe('the board', () => {
 
   test('a sitting is a way to book with that doctor, and says so', async () => {
     await open('2026-12-22T08:00');
-    const link = page.getByRole('link', { name: /Dr\. Meera, Wednesday 23, 5:30/ });
+    const link = page.getByRole('link', { name: /Dr\. Parul, Wednesday 23, 6:30/ });
     await expect.element(link).toHaveAttribute('href', '/book?doctor=gynaecologist&day=2026-12-23');
     await expect.element(link).toHaveAttribute('data-book-day', '2026-12-23');
-    expect(text(link.element())).toMatch(/Book with Dr\. Meera$/);
+    expect(text(link.element())).toMatch(/Book with Dr\. Parul$/);
   });
 
   test('without booking, calls and WhatsApp the hours stand there, and nothing looks like a button', async () => {
     await open('2026-12-22T08:00', { change: { switches: { booking: false, call: false, whatsapp: false } } });
     expect($$('.wk a')).toHaveLength(0);
-    expect(read(1)).toContain('Dr. Meera, Wednesday 23, 5:30–8:00 pm');
+    expect(read(1)).toContain('Dr. Parul, Wednesday 23, 6:30–8:30 pm');
   });
 
   test.each([
-    ['/', '9:30 am–1:30 pm', '6–9 pm', '11 am–2 pm', '5:30–8 pm', 'Wed 23'],
-    ['/hinglish', '9:30 am–1:30 pm', '6–9 pm', '11 am–2 pm', '5:30–8 pm', 'Budh 23'],
-    ['/hi', 'सुबह 9:30 – दोपहर 1:30', 'शाम 6–9', 'सुबह 11 – दोपहर 2', 'शाम 5:30–8', 'बुध 23'],
+    ['/', '10 am–1:30 pm', '6:30–9 pm', '11 am–2 pm', '5:30–8 pm', 'Wed 23'],
+    ['/hinglish', '10 am–1:30 pm', '6:30–9 pm', '11 am–2 pm', '5:30–8 pm', 'Budh 23'],
+    ['/hi', 'सुबह 10 – दोपहर 1:30', 'शाम 6:30–9', 'सुबह 11 – दोपहर 2', 'शाम 5:30–8', 'बुध 23'],
   ])('%s writes every sitting so that it can be read alone, in its own words', async (path, morning, evening, hers, late, name) => {
-    await open('2026-12-22T08:00', { path });
+    await open('2026-12-22T08:00', { path, alter: apart });
     expect($$('.wk-hours', day(1)).map(text)).toEqual([morning, evening, hers, late]);
     expect(text($('.wk-dd', day(1)))).toBe(name);
   });
@@ -106,8 +128,8 @@ describe('the board', () => {
       const parts = $('.wk-parts', board);
       expect([shown(parts), $$('span', parts).map(text)]).toEqual([true, ['सुबह', 'शाम']]);
       const [morning, evening] = $$('span', parts).map((x) => x.getBoundingClientRect());
-      const bars = $$('.wk-sit', board);
-      expect(bars.length).toBeGreaterThan(roles ? 7 : 18);
+      const bars = $$('.wk-sit', board).filter(shown);
+      expect(bars.length).toBe(screen[0] > 720 ? (roles ? 13 : 26) : roles ? 5 : 10);
       for (const bar of bars) {
         const hours = $$('.wk-hours, .wk-bare', bar).filter(shown), box = bar.getBoundingClientRect(), column = bar.classList.contains('is-late') ? evening! : morning!;
         expect(hours.map(text).join()).toMatch(/^\d{1,2}(:\d\d)?–\d{1,2}(:\d\d)?$/);
@@ -124,7 +146,7 @@ describe('the board', () => {
     const input = weekInput(await siteAt('/hi'), ['gynaecologist']);
     input.doctors[0]!.sessions = [{ days: [1, 2, 3, 4, 5, 6], from: '12:30', to: '14:00' }, { days: [1, 2, 3, 4, 5, 6], from: '17:30', to: '20:00' }] as unknown as typeof input.doctors[0]['sessions'];
     put(weekHtml(input, fromIndiaLocal('2026-12-22T08:00')), css);
-    const [noon, evening] = $$('.wk-sit', day(1)).map((b) => $$('.wk-hours, .wk-bare', b).filter(shown).map(text).join());
+    const [noon, evening] = $$('.wk-sit', $('.wk-group')).map((b) => $$('.wk-hours, .wk-bare', b).filter(shown).map(text).join());
     expect(noon).toContain('दोपहर');
     expect(evening).toBe('5:30–8');
   });
@@ -134,7 +156,7 @@ describe('the board', () => {
     expect($$('.wk-parts, .wk-bare')).toHaveLength(0);
   });
 
-  test.each([['/', ['A', 'M']], ['/hinglish', ['A', 'M']], ['/hi', ['अ', 'मी']]])("%s: a bar carries its doctor's letter, never what reads as \"AM\"", async (path, letters) => {
+  test.each([['/', ['S', 'P']], ['/hinglish', ['S', 'P']], ['/hi', ['सं', 'पा']]])("%s: a bar carries its doctor's letter", async (path, letters) => {
     await open('2026-12-22T08:00', { path });
     expect($$('.wk-legend .wk-disc').map(text)).toEqual(letters);
     expect($$('.wk-sit > .wk-disc', day(1)).map(text)).toEqual([letters[0], letters[0], letters[1], letters[1]]);
@@ -156,21 +178,23 @@ describe('the board', () => {
 
   test('Hindi says the whole range for a screen reader and the part of the day over the rows', async () => {
     await open('2026-12-22T08:00', { path: '/hi' });
-    expect(read(0)).toContain('डॉ. अर्जुन, मंगलवार, 22, सुबह 9:30 से दोपहर 1:30 बजे तक');
+    expect(read(0)).toContain('डॉ. संजय, मंगलवार, 22, सुबह 10:00 से दोपहर 1:30 बजे तक');
     expect(text($('.wk-dd'))).toBe('आज 22');
-    expect($('.wk-tick.is-first').textContent).toBe('सुबह 9');
+    expect($('.wk-tick.is-first').textContent).toBe('सुबह 10');
+    clean();
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    await open('2026-12-22T08:00', { path: '/hi', alter: noSunday });
     expect(words(day(5))).toContain('बंद');
   });
 
   test('one doctor: one lane, only her hours', async () => {
     await open('2026-12-22T08:00', { roles: ['gynaecologist'] });
-    expect(read(0)).toBe('Tuesday 22 | Dr. Meera, Tuesday 22, 11:00 am–2:00 pm');
-    expect($$('.wk-key-name').map(text)).toEqual(['Dr. Meera Mehta']);
+    expect(read(0)).toBe('Tuesday 22 | Dr. Parul, Tuesday 22, 10:30 am–1:00 pm | Dr. Parul, Tuesday 22, 6:30–8:30 pm');
+    expect($$('.wk-key-name').map(text)).toEqual(['Dr. Parul Gupta']);
     expect($$('.wk-lane', day(0))).toHaveLength(1);
-    expect($<HTMLAnchorElement>('.wk-book', day(0)).getAttribute('href')).toBe('/book?doctor=gynaecologist&day=2026-12-22');
   });
 
-  test.each([['a phone', PHONE], ['a laptop', LAPTOP]] as const)('%s shows seven rows as wide as the screen, with nothing to scroll sideways', async (_, screen) => {
+  test.each([['a tablet', [768, 1024]], ['a laptop', LAPTOP]] as const)('%s shows seven rows as wide as the screen, with nothing to scroll sideways', async (_, screen) => {
     await size(screen);
     await open('2026-12-22T08:00');
     const tops = $$('.wk-day').map((d) => d.getBoundingClientRect().top);
@@ -182,8 +206,8 @@ describe('the board', () => {
   test.each([['a phone', PHONE, '/'], ['a laptop', LAPTOP, '/'], ['a narrow phone', [320, 640], '/'], ['a narrow phone', [320, 640], '/hinglish'], ['a narrow phone', [320, 640], '/hi']] as const)('on %s %s no hours break over two lines or run past their bar (%s)', async (_, screen, path) => {
     await size(screen as unknown as readonly [number, number]);
     await open('2026-12-22T08:00', { path });
-    const bars = $$('.wk-sit');
-    expect(bars.length).toBeGreaterThan(15);
+    const bars = $$('.wk-sit').filter(shown);
+    expect(bars.length).toBeGreaterThan(screen === LAPTOP ? 15 : 9);
     for (const bar of bars) {
       const hours = $$('.wk-hours, .wk-bare', bar).find(shown)!, box = bar.getBoundingClientRect(), line = hours.getBoundingClientRect();
       expect(hours.getClientRects()).toHaveLength(1);
@@ -193,42 +217,50 @@ describe('the board', () => {
     }
   });
 
-  test('on a laptop a bar lies at its true hours', async () => {
+  test('on a laptop a bar lies at its true hours, and the empty afternoon is folded to a narrow crease', async () => {
     await open('2026-12-22T08:00');
-    const [morning, evening] = $$('.wk-lane--physician .wk-sit', day(1)).map((b) => b.getBoundingClientRect());
     const track = $('.wk-track', day(1)).getBoundingClientRect();
-    expect(morning!.width / evening!.width).toBeCloseTo(4 / 3, 1);
-    expect((morning!.left - track.left) / track.width).toBeCloseTo(0.5 / 12, 2);
-    expect(evening!.right).toBeCloseTo(track.right, 0);
+    /* he is there from the first minute of both halves to the last, she begins half an hour later in the morning and stops half an hour before */
+    expect($$('.wk-tick').map(text)).toEqual(['10 am', '12 pm', '1:30 pm', '6:30 pm', '9 pm']);
+    const [hisMorning, hisEvening] = $$('.wk-lane--physician .wk-sit', day(1)).map((x) => x.getBoundingClientRect());
+    const [herMorning, herEvening] = $$('.wk-lane--gynaecologist .wk-sit', day(1)).map((x) => x.getBoundingClientRect());
+    const hour = hisMorning!.width / 3.5;
+    expect(hisEvening!.width / hour).toBeCloseTo(2.5, 1);
+    expect(herMorning!.width / hour).toBeCloseTo(2.5, 1);
+    expect(herEvening!.width / hour).toBeCloseTo(2, 1);
+    expect((herMorning!.left - hisMorning!.left) / hour).toBeCloseTo(0.5, 1);
+    expect(herEvening!.left).toBeCloseTo(hisEvening!.left, 0);
+    expect(hisMorning!.left).toBeCloseTo(track.left, 0);
+    expect(hisEvening!.right).toBeCloseTo(track.right, 0);
+    /* five empty hours take a twentieth of the board */
+    expect((hisEvening!.left - hisMorning!.right) / track.width).toBeCloseTo(0.05, 2);
+    /* each half's first and last hour stands over the bars that begin and end there */
+    const [first, , noon, evening, last] = $$('.wk-tick').map((x) => x.getBoundingClientRect());
+    expect(first!.left).toBeCloseTo(hisMorning!.left, 0);
+    expect(noon!.right).toBeCloseTo(hisMorning!.right, 0);
+    expect(evening!.left).toBeCloseTo(hisEvening!.left, 0);
+    expect(last!.right).toBeCloseTo(hisEvening!.right, 0);
+    expect(noon!.right).toBeLessThan(evening!.left);
+  });
+  test('a day without two empty hours in it is not folded', async () => {
+    const all = [0, 1, 2, 3, 4, 5, 6];
+    await open('2026-12-22T08:00', { alter: (input) => { for (const d of input.doctors) d.sessions = [{ days: all, from: '09:00', to: '13:00' }, { days: all, from: '14:30', to: '17:00' }]; } });
+    expect($$('[data-folded]')).toHaveLength(0);
+    expect($$('.wk-tick').map(text)).toEqual(['9 am', '12 pm', '3 pm', '5 pm']);
+    const track = $('.wk-track', day(1)).getBoundingClientRect(), late = $$('.wk-sit', day(1))[1]!.getBoundingClientRect();
+    expect((late.left - track.left) / track.width).toBeCloseTo(5.5 / 8, 2);
   });
 
-  /** where Book can be seen, by its day */
-  const bookAt = (): string[] => $$('.wk-book').filter(shown).map(text);
-  test('Book stands once: at the end of today, and once everybody has left at the next open day', async () => {
-    await open('2026-12-22T08:00');
-    expect(bookAt()).toEqual(['Book, Tuesday 22']);
-    expect($('.wk-book', day(0)).getAttribute('href')).toBe('/book?day=2026-12-22');
-    expect($('.wk-book', day(0)).dataset.bookDay).toBe('2026-12-22');
-    at('2026-12-22T21:00');
-    vi.advanceTimersByTime(60_100);
-    expect(bookAt()).toEqual(['Book, Wednesday 23']);
-    expect($('.wk-book', day(1)).getAttribute('href')).toBe('/book?day=2026-12-23');
-  });
-  test('on Saturday night it stands at Monday, and so it does on Sunday', async () => {
-    await open('2026-12-26T21:30');
-    expect(bookAt()).toEqual(['Book, Monday 28']);
-    clean();
-    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
-    await open('2026-12-27T10:00');
-    expect(bookAt()).toEqual(['Book, Monday 28']);
-  });
-
-  test('while booking is off today ends with Call, every sitting is a call, and none carries a day to book', async () => {
-    await open('2026-12-22T08:00', { change: { switches: { booking: false } } });
-    expect(bookAt()).toEqual(['Call, Tuesday 22']);
+  test.each([['books', true], ['calls', false]] as const)('every control %s one doctor: no button stands there that names none', async (_, booking) => {
+    await open('2026-12-22T08:00', { change: { switches: { booking } } });
     const links = $$<HTMLAnchorElement>('.wk a');
     expect(links.length).toBeGreaterThan(20);
-    expect(links.filter((a) => !a.href.startsWith('tel:') || a.href.includes('day=') || a.hasAttribute('data-book-day'))).toEqual([]);
+    for (const a of links) {
+      const his = a.matches('.wk-sit--physician');
+      expect(text(a)).toMatch(his ? /Dr\. Sanjay$/ : /Dr\. Parul$/);
+      /* a call has no use for a day */
+      if (!booking) expect([a.getAttribute('href'), a.hasAttribute('data-book-day')]).toEqual([his ? 'tel:+919415049410' : 'tel:+919838655095', false]);
+    }
   });
 
   test("on one doctor's page what a sitting does opens under its day and covers none", async () => {
@@ -237,7 +269,7 @@ describe('the board', () => {
     expect(getComputedStyle(tip).opacity).toBe('0');
     await userEvent.hover(bar);
     await expect.element(tip).toHaveStyle({ opacity: '1' });
-    expect(text(tip)).toBe('Book with Dr. Meera');
+    expect(text(tip)).toBe('Book with Dr. Parul');
     const top = tip.getBoundingClientRect().top;
     for (const d of $$('.wk-day')) expect(d.getBoundingClientRect().bottom).toBeLessThanOrEqual(top);
   });
@@ -248,22 +280,16 @@ describe('leave and holidays', () => {
 
   test.each([['/', 'On leave'], ['/hinglish', null], ['/hi', 'छुट्टी पर']])('%s: a doctor on leave is named as away on those days only, and cannot be booked', async (path, line) => {
     await open('2026-12-22T08:00', { path, change: { leave } });
-    const away = $$('.wk-sit.is-leave');
-    expect(away.map((x) => x.closest<HTMLElement>('.wk-day')!.dataset.date)).toEqual(['2026-12-23', '2026-12-23', '2026-12-24']);
+    const away = $$('.wk-day .wk-sit.is-leave');
+    expect(away.map((x) => x.closest<HTMLElement>('.wk-day')!.dataset.date)).toEqual(['2026-12-23', '2026-12-23', '2026-12-24', '2026-12-24']);
     expect(away.every((x) => x.tagName === 'SPAN')).toBe(true);
     const told = line ?? (await siteAt(path)).t('home:timings.onLeave');
     expect(away.every((x) => $('.wk-leave', x).textContent === told && text($('.va-sr', x)).endsWith(told))).toBe(true);
     expect($$('.wk-sit--physician.is-link', day(1))).toHaveLength(2);
   });
 
-  test('Book passes over a day on which nobody can be booked', async () => {
-    await open('2026-12-22T21:30', { roles: ['gynaecologist'], change: { leave } });
-    expect($$('.wk-book', day(1))).toHaveLength(0);
-    expect($$('.wk-book').filter(shown).map(text)).toEqual(['Book, Friday 25']);
-  });
-
-  test('leave on a day off is not leave: Sunday stays closed', async () => {
-    await open('2026-12-22T08:00', { change: { leave: [{ doctor: 'gynaecologist', from: '2026-12-27', to: '2026-12-27' }] } });
+  test('leave on a day off is not leave: a closed Sunday stays closed', async () => {
+    await open('2026-12-22T08:00', { alter: noSunday, change: { leave: [{ doctor: 'gynaecologist', from: '2026-12-27', to: '2026-12-27' }] } });
     expect(day(5).classList).toContain('is-closed');
     expect($$('.wk-sit.is-leave')).toHaveLength(0);
   });
@@ -271,25 +297,78 @@ describe('leave and holidays', () => {
   test('a closed holiday closes the day; a morning-only day keeps only the morning', async () => {
     await open('2026-12-22T08:00', { change: { holidays: [{ date: '2026-12-25', kind: 'closed' }, { date: '2026-12-26', kind: 'morningOnly' }] } });
     expect(words(day(3))).toContain('Closed');
-    expect(read(4)).toBe('Saturday 26 | Dr. Arjun, Saturday 26, 9:30 am–1:30 pm | Dr. Meera, Saturday 26, 11:00 am–2:00 pm');
+    expect(read(4)).toBe('Saturday 26 | Dr. Sanjay, Saturday 26, 10:00 am–1:30 pm | Dr. Parul, Saturday 26, 10:30 am–1:00 pm');
   });
 
   test.each([['/', 'No evening'], ['/hinglish', 'Shaam ko nahi'], ['/hi', 'शाम को नहीं']])('%s: in the strip of one doctor an open day without an evening says so, and only such a day', async (path, line) => {
     const said = (n: number): string => { const lane = $$('.wk-lane', day(n))[0]; return lane ? getComputedStyle(lane, '::after').content : 'none'; };
-    /* Tuesday 22: she sits in the morning only; Wednesday 23: both; Sunday 27: closed */
-    await open('2026-12-22T08:00', { path, roles: ['gynaecologist'], layout: 'strip' });
-    expect(said(0)).toContain(`"${line}"`);
+    /* Sunday 27: she sits in the morning only; Wednesday 23: both; Friday 25: closed for a holiday */
+    const change = { holidays: [{ date: '2026-12-25', kind: 'closed' as const }] };
+    await open('2026-12-22T08:00', { path, change, roles: ['gynaecologist'], layout: 'strip' });
+    expect(said(5)).toContain(`"${line}"`);
     expect(said(1)).not.toContain(line);
-    expect(said(5)).not.toContain(line);
-    /* the board shows the empty evening by itself */
-    clean();
-    await open('2026-12-22T08:00', { path, roles: ['gynaecologist'] });
-    expect(said(0)).not.toContain(line);
+    expect(said(3)).not.toContain(line);
+  });
+  test.each([['/', 'No evening'], ['/hinglish', 'Shaam ko nahi'], ['/hi', 'शाम को नहीं']])('%s: on the board a day with a morning only says so once, where the evenings stand', async (path, line) => {
+    await open('2026-12-22T08:00', { path });
+    expect($$('.wk-none').filter(shown).map((x) => [x.closest<HTMLElement>('.wk-day')!.dataset.date, text(x)])).toEqual([['2026-12-27', line]]);
+    const none = $('.wk-none', day(5)).getBoundingClientRect(), evening = $('.wk-sit.is-late', day(4)).getBoundingClientRect();
+    expect(none.left).toBeCloseTo(evening.left, 0);
+    expect(none.right).toBeCloseTo(evening.right, 0);
+  });
+  test('where one doctor sits in the evening the board does not say "No evening": the bar speaks', async () => {
+    await open('2026-12-22T08:00', { alter: apart });
+    expect($$('.wk-none', day(0))).toHaveLength(0);
   });
 
   test('away on a holiday: closed, not "on leave"', async () => {
     await open('2026-12-22T08:00', { change: { leave, holidays: [{ date: '2026-12-23', kind: 'closed' }] } });
     expect(day(1).classList).toContain('is-closed');
+  });
+});
+
+describe('phones: today, then the days with the same hours together', () => {
+  beforeEach(() => size(PHONE));
+  const groups = (): string[] => $$('.wk-group').filter(shown).map((g) => text($('.wk-group-name', g)));
+  const links = (g: number): Array<string | undefined> => $$<HTMLAnchorElement>('.wk-sit.is-link', $$('.wk-group')[g]!).map((a) => a.dataset.bookDay);
+
+  test.each([['/', ['Mon–Sat', 'Sunday']], ['/hi', ['सोम–शनि', 'रविवार']]])('%s: three rows in place of seven', async (path, names) => {
+    await open('2026-12-23T08:00', { path });
+    expect($$('.wk-day').filter(shown)).toEqual([day(0)]);
+    expect(groups()).toEqual(names);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(PHONE[0]);
+  });
+  test('a bar books its own doctor on the first of those days, and is read out with them', async () => {
+    await open('2026-12-23T08:00');
+    expect(links(0)).toEqual(['2026-12-24', '2026-12-24', '2026-12-24', '2026-12-24']);
+    expect(links(1)).toEqual(['2026-12-27', '2026-12-27']);
+    const hers = $<HTMLAnchorElement>('.wk-sit--gynaecologist', $$('.wk-group')[0]!);
+    expect(hers.getAttribute('href')).toBe('/book?doctor=gynaecologist&day=2026-12-24');
+    expect(text($('.va-sr', hers))).toBe('Dr. Parul, Mon–Sat, 10:30 am–1:00 pm.');
+    expect($$('.wk-none').filter(shown).map((x) => text($('.wk-group-name', x.closest<HTMLElement>('.wk-group')!)))).toEqual(['Sunday']);
+  });
+  test.each([['Sunday', '2026-12-27', ['Mon–Sat']], ['Saturday', '2026-12-26', ['Mon–Sat', 'Sunday']]])('on %s the rows after today are those still to come', async (_, now, names) => {
+    await open(`${now}T08:00`);
+    expect(groups()).toEqual(names);
+  });
+  test('a holiday and leave stand first by their date, and their days leave the row of the week', async () => {
+    await open('2026-12-22T08:00', { change: { holidays: [{ date: '2026-12-25', kind: 'closed' }], leave: [{ doctor: 'gynaecologist', from: '2026-12-23', to: '2026-12-24' }] } });
+    expect(groups()).toEqual(['Wed 23 – Thu 24', 'Fri 25', 'Mon, Tue and Sat', 'Sunday']);
+    const [away, closed] = $$('.wk-group');
+    expect($$('.is-leave', away!).filter(shown)).toHaveLength(2);
+    expect(links(0)).toEqual(['2026-12-23', '2026-12-23']);
+    expect(words(closed!)).toContain('Closed');
+    expect($$('a', closed!)).toHaveLength(0);
+  });
+  test('a doctor on days of her own: each kind of day has its row', async () => {
+    await open('2026-12-22T08:00', { alter: apart });
+    expect(groups()).toEqual(['Mon, Wed and Fri', 'Tue, Thu and Sat', 'Sunday']);
+  });
+  test('midnight passes: the groups are drawn again with the new day', async () => {
+    await open('2026-12-22T23:59');
+    expect(links(0)[0]).toBe('2026-12-23');
+    vi.advanceTimersByTime(60_100);
+    expect(links(0)[0]).toBe('2026-12-24');
   });
 });
 
@@ -303,28 +382,28 @@ describe('the time that passes', () => {
     at('2026-12-22T15:00');
     vi.advanceTimersByTime(60_100);
     expect($('.wk-now').classList).toContain('is-off');
-    expect(over()).toEqual(['Dr. Arjun, Tuesday 22, 9:30 am–1:30 pm', 'Dr. Meera, Tuesday 22, 11:00 am–2:00 pm']);
+    expect(over()).toEqual(['Dr. Sanjay, Tuesday 22, 10:00 am–1:30 pm', 'Dr. Parul, Tuesday 22, 10:30 am–1:00 pm']);
   });
 
   test('whoever is in now is lit, and only for as long', async () => {
-    await open('2026-12-22T10:00');
-    expect(said('is-now')).toEqual(['Dr. Arjun, Tuesday 22, 9:30 am–1:30 pm']);
+    await open('2026-12-22T10:00', { alter: apart });
+    expect(said('is-now')).toEqual(['Dr. Sanjay, Tuesday 22, 10:00 am–1:30 pm']);
     at('2026-12-22T11:00');
     vi.advanceTimersByTime(60_100);
-    expect(said('is-now')).toEqual(['Dr. Arjun, Tuesday 22, 9:30 am–1:30 pm', 'Dr. Meera, Tuesday 22, 11:00 am–2:00 pm']);
+    expect(said('is-now')).toEqual(['Dr. Sanjay, Tuesday 22, 10:00 am–1:30 pm', 'Dr. Parul, Tuesday 22, 11:00 am–2:00 pm']);
     at('2026-12-22T13:30');
     vi.advanceTimersByTime(60_100);
-    expect(said('is-now')).toEqual(['Dr. Meera, Tuesday 22, 11:00 am–2:00 pm']);
+    expect(said('is-now')).toEqual(['Dr. Parul, Tuesday 22, 11:00 am–2:00 pm']);
     at('2026-12-22T15:00');
     vi.advanceTimersByTime(60_100);
     expect(said('is-now')).toEqual([]);
   });
 
   test('a sitting turns quiet at the minute it ends, not before', async () => {
-    await open('2026-12-22T13:29');
+    await open('2026-12-22T13:29', { alter: apart });
     expect(over()).toEqual([]);
     vi.advanceTimersByTime(60_100);
-    expect(over()).toEqual(['Dr. Arjun, Tuesday 22, 9:30 am–1:30 pm']);
+    expect(over()).toEqual(['Dr. Sanjay, Tuesday 22, 10:00 am–1:30 pm']);
     expect(words($('.wk-now-chip'))).toBe('Now 1:30 pm');
   });
 
@@ -348,7 +427,7 @@ describe('the time that passes', () => {
     await open('2026-12-22T23:59', { path });
     if (before) expect(text($('.wk-dd'))).toBe(before);
     expect(day(0).dataset.date).toBe('2026-12-22');
-    expect(over()).toHaveLength(3);
+    expect(over()).toHaveLength(4);
     vi.advanceTimersByTime(60_100);
     expect(day(0).dataset.date).toBe('2026-12-23');
     expect(day(6).dataset.date).toBe('2026-12-29');
@@ -376,8 +455,8 @@ describe('the time that passes', () => {
   });
 
   test('a page kept since the morning is right as soon as it opens', async () => {
-    await open('2026-12-22T18:30', { drawn: '2026-12-22T09:45' });
-    expect(said('is-now')).toEqual(['Dr. Arjun, Tuesday 22, 6:00–9:00 pm']);
+    await open('2026-12-22T18:30', { drawn: '2026-12-22T10:15' });
+    expect(said('is-now')).toEqual(['Dr. Sanjay, Tuesday 22, 6:30–9:00 pm', 'Dr. Parul, Tuesday 22, 6:30–8:30 pm']);
     expect(over()).toHaveLength(2);
   });
 
@@ -386,10 +465,10 @@ describe('the time that passes', () => {
     tabHidden(true);
     vi.advanceTimersByTime(180_000);
     expect(words($('.wk-now-chip'))).toBe('Now 10 am');
-    at('2026-12-23T09:45');
+    at('2026-12-23T10:45');
     tabHidden(false);
     expect(text($('.wk-dd'))).toBe('Today 23');
-    expect(words($('.wk-now-chip'))).toBe('Now 9:45 am');
+    expect(words($('.wk-now-chip'))).toBe('Now 10:45 am');
   });
 
   test('off the screen it rests; scrolled back to, it is right again', async () => {
@@ -412,7 +491,7 @@ describe('the time that passes', () => {
   });
 
   test('on a day the clinic is closed there is no mark', async () => {
-    await open('2026-12-27T11:00');
+    await open('2026-12-27T11:00', { alter: noSunday });
     expect($$('.wk-now')).toHaveLength(0);
     expect(words(day(0))).toContain('Closed');
     vi.advanceTimersByTime(60_100);
@@ -461,7 +540,7 @@ describe('odd boards', () => {
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe($('.wk-sit'));
     await userEvent.keyboard('{Tab}');
-    expect(document.activeElement).toBe($('.wk-book'));
+    expect(document.activeElement).toBe($$('.wk-sit', day(0))[1]);
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement!.closest<HTMLElement>('.wk-day')!.dataset.date).toBe('2026-12-23');
   });

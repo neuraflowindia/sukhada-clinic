@@ -6,7 +6,7 @@ export const LANGS: readonly Lang[] = ['en', 'hinglish', 'hi'];
 export type Role = 'physician' | 'gynaecologist';
 export const ROLES: readonly Role[] = ['physician', 'gynaecologist'];
 
-/** The two doors (D-043: one clinic, two separate services): Internal medicine (Dr. Arjun) and Women's health (Dr. Meera). */
+/** The two doors (D-043: one clinic, two separate services): Internal medicine (the physician) and Women's health (the gynaecologist). */
 export type DoorId = 'general' | 'women';
 export const DOOR_OF_ROLE: Record<Role, DoorId> = { physician: 'general', gynaecologist: 'women' };
 
@@ -31,9 +31,12 @@ export interface Degree {
   /** short and stable: the words `doctor:<role>.record.frames.<id>` name it, `certificates` point to it */
   id: string;
   degree: string;
-  college: Localized;
-  collegeShort: Localized;
-  year: number;
+  /** left out while nobody has given them */
+  /** the short name in full, where patients may not know it (DGO) */
+  title?: Localized;
+  college?: Localized;
+  collegeShort?: Localized;
+  year?: number;
 }
 
 export interface Training {
@@ -42,13 +45,20 @@ export interface Training {
   title: Localized;
   issuer: Localized;
   /** a short form of the issuer, for the paper on the wall where the full name does not fit */
-  issuerShort?: Localized;
+  year: number;
+}
+
+/** An honour, with its date and who gave it (the medical council's guidelines of 6 October 2026, 8.1 (ix)). */
+export interface Honour {
+  id: string;
+  title: Localized;
+  issuer: Localized;
   year: number;
 }
 
 /** A real photograph of one of the doctor's documents: it fills that document's frame on the doctor's page. */
 export interface Certificate {
-  /** a degree's or course's id, or `registration` */
+  /** a degree's, course's or honour's id, or `registration` */
   id: string;
   /** the picture's key (src/assets/certificates/<key>.jpg, made by scripts/make-images.mjs) */
   photo: string;
@@ -72,21 +82,39 @@ export interface Doctor {
   /** the Hindi pages' monogram in Devanagari (the first name's first letter) */
   initialsHi?: string;
   name: { full: Localized; short: Localized; first: Localized; slug: string };
+  /** the doctor's own number, WhatsApp and email: the clinic has no others */
+  phone: { display: string; international: string; tel: string };
+  whatsapp: { display: string; international: string; number: string };
+  email: string;
   degrees: Degree[];
   council: Localized;
   councilFull: Localized;
   registration: string;
   inPracticeSince: number;
+  /** empty while nobody has given them */
   languages: Array<'en' | 'hi'>;
   training: Training[];
   /** where the doctor has worked, newest first; `to` is left out for the present post */
   experience?: Post[];
+  honours: Honour[];
   memberships: Localized[];
   certificates: Certificate[];
   fee: number;
-  videoFee: number;
+  /** only while video visits are offered */
+  videoFee?: number;
   sessions: Session[];
   leave: DateRange[];
+}
+
+/** What the clinic is accredited by; the certificate's number and last day once they are known. */
+export interface Accreditation {
+  id: string;
+  /** the line that says it ("NABH accredited"), the short name on its own, and the body that gives it */
+  name: Localized;
+  short: Localized;
+  body: Localized;
+  number?: string;
+  until?: string;
 }
 
 export interface Facility {
@@ -97,17 +125,13 @@ export interface Facility {
 
 export interface Review {
   id: string;
-  /** chunk 05: the review, its writer's first name and initial, and their Lucknow area, in each language */
-  quote: Localized;
-  name: Localized;
-  place: Localized;
   /** the language the patient wrote in (the other two are translations) */
   writtenIn: Lang;
-  stars: number;
-  /** care-page id */
-  care: string;
-  /** the one doctor the review is about (D-043): the review is hidden when that doctor is switched off */
-  mentions: Array<'physician' | 'gynaecologist'>;
+  /** the one doctor the review speaks of: it is hidden when that doctor is switched off; without it, it speaks of the clinic */
+  about?: Role;
+  /** the writer's first name and initial */
+  name: Localized;
+  quote: Localized;
 }
 
 export interface Practice {
@@ -126,20 +150,15 @@ export interface Practice {
     };
     landmark: Localized;
     pin: { lat: number; lng: number };
-    phone: { display: string; international: string; tel: string };
-    whatsapp: { display: string; international: string; number: string };
-    email: string;
-    pndtRegistration: string;
-    /** the clinic's own registration with the district's Chief Medical Officer */
-    clinicRegistration: string;
-    google: { rating: number; reviewCount: number; url: string };
-    paymentModes: string[];
-    receiptsForInsurance: boolean;
-    parkingSpaces: number;
+    /** the scan law's number; only a clinic that scans has one */
+    pndtRegistration?: string;
+    /** the clinic's own registration; its line is not shown while the number is missing */
+    clinicRegistration?: string;
+    google: { rating?: number; reviewCount?: number; url: string };
+    paymentModes: Array<'upi' | 'cash' | 'card'>;
     arriveEarlyMinutes: number;
-    visitMinutes: string;
-    followUpFreeDays: number;
-    accreditation: unknown[];
+    visitMinutes: number;
+    accreditation: Accreditation[];
     facilities: Facility[];
   };
   emergency: { general: string; ambulance: string; pregnancyTransport: string; poisonLine: string; talkLine: string };
@@ -201,9 +220,7 @@ export interface LeaveEntry extends DateRange {
 }
 
 export interface Settings {
-  minChildAge: number;
   holidays: Holiday[];
-  afterHours: { display: string; tel: string };
   siteUrl: string;
   /** Every doctor's leave, flattened (from practice.yaml, or the dev override). */
   leave: LeaveEntry[];

@@ -30,7 +30,7 @@ export const questionGroupsSchema = z.object({
   poison: z.array(z.string()).default([]),
   /** typed words of someone in despair: the free line for mental health stands first */
   low: z.array(z.string()),
-  /** the whole words for the loss of a pregnancy: one quiet row, nothing else (D-073) */
+  /** the whole words for the loss of a pregnancy: one quiet row, nothing else */
   loss: z.array(z.string()).default([]),
   /** what hurts, by care page (care.yaml): a match shows that problem's row */
   problems: z.record(z.string(), z.string()),

@@ -1,5 +1,5 @@
 ---
-/* T10 A policy page (/privacy, /terms, /cancellations-and-refunds; chunk 15 plan): one template, three pages. The answers first,
+/* T10 A policy page (/privacy, /terms, /cancellations-and-refunds): one template, three pages. The answers first,
    on a sheet of the clinic's letter paper; then the full text on one sheet, with the list of its parts beside it; then the
    person to write to, by name. What stands on a page, and which switch each piece follows: `layout` in the page's English
    words, read by components/policy/policy.ts.
@@ -83,7 +83,7 @@ const description = site.t(`${ns}:meta.description`);
   @media print {
     @page { size: A4; margin: 15mm 18mm 14mm; }
     html, body { background: #fff !important; color: #000 !important; }
-    body > :not(main), .plc, .ph-back, .ph-under, .ph-mark, .ph-act, .pp-disc, .pp-go, .pp-sos, .pp-post .ico, .ph-lock, .ot-pic, .ot-a .ico, .tl-scene, .pw picture, .pt-pic, .pt-act, .pf-i, .pg-disc, .pl-on .ico, .pl-out .ico, main .va-living, main [class*="seam"], main > :not(.ph, .pl-body) { display: none !important; }
+    body > :not(main), .plc, .ph-back, .ph-under, .ph-mark, .ph-act, .pp-disc, .pp-go, .pp-sos, .pp-post .ico, .ph-lock, .ot-pic, .ot-a .ico, .tl-scene, .pw picture, .pt-pic, .pt-in, .pt-act, .pf-i, .pg-disc, .pl-on .ico, .pl-out .ico, main .va-living, main [class*="seam"], main > :not(.ph, .pl-body) { display: none !important; }
     main, main * { color: #000 !important; background: none !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
     main .va-band::before, main .va-band::after, .pp-card::before, .pp-card::after { content: none !important; }
     .va-band, .pl-body .pl-text, .pl-paper { padding: 0 !important; overflow: visible !important; border-radius: 0 !important; }
@@ -122,7 +122,7 @@ const description = site.t(`${ns}:meta.description`);
     .pt > .pf { display: block; width: 100%; margin: 0; } .pf .pf-f { border-radius: 0; margin-top: 3mm; } .pf-f summary { display: block; min-height: 0; padding: 0; } .pf-s h3 { font-size: 12pt; } .pf-s > span { font-size: 11pt; }
     .pf-f::details-content { display: block; content-visibility: visible; } .pf .pf-t { display: block; max-width: none; padding: 1mm 0 0; font-size: 11pt; animation: none; } .pf .pf-t > :is(p, ul) { margin: 0 0 1.6mm; }
     .pt--row { display: block; border: 0; }
-    .pt--row > .pt-h { line-height: 1.2; }
+    .pt--row .pt-h { line-height: 1.2; }
     .pt > :is(.tl, .pw, .pg) + :is(p, ul) { margin-top: 3mm; }
     /* the answers of the cancellations page: each visit, its fee, then a line for each case */
     .ot { display: block; margin: 0; } .ot .ot-r { display: grid; grid-template-columns: 62mm minmax(0, 1fr); gap: 0 6mm; align-items: start; padding: 2.6mm 0; border-radius: 0; break-inside: avoid; /* line-ok: a list on paper needs its rows told apart */ border-top: 0.5pt solid #000; }
@@ -135,7 +135,7 @@ const description = site.t(`${ns}:meta.description`);
     .pp { display: block; }
     .pp-card { rotate: none; max-width: none; padding: 0; }
     .pp-mark { display: none; }
-    .pp-name { font-size: 12pt; } .pp-role, .pp-reply { margin-top: 0 !important; font-size: 11pt; }
+    .pp-name { font-size: 12pt; } .pp-role { margin-top: 0 !important; font-size: 11pt; }
     .pl-regs { display: block; margin-top: 4mm; font-size: 10pt; line-height: 1.5; break-inside: avoid; }
     .pp-for { margin-top: 2mm !important; }
     .pp-ways { margin-top: 2mm; gap: 0; } .pp-ways ul { gap: 0; }

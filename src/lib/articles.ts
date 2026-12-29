@@ -1,4 +1,4 @@
-/* articles.ts — the health library (T8; chunk 13 plan §11): which articles stand on which desk, which one leads, how
+/* articles.ts — the health library (T8): which articles stand on which desk, which one leads, how
    one article is put together, and the few facts around it. The data is src/data/articles.yaml (`site.articles`), the words are
    src/content/articles/<slug>/<lang>.yaml, read as site.t('articles/<slug>:title').
 

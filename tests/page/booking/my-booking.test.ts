@@ -2,10 +2,10 @@
    WhatsApp (the practice's own rule). */
 import { describe, expect, test, vi } from 'vitest';
 import { held, lostBefore, notThere, refuse } from './clinic.ts';
-import { announced, at, button, clinic, clockInHand, field, heading, hurry, leavePage, link, myBookingPage, page, reads, robot, seen, soon, spoken, tap, userEvent } from './helpers.ts';
+import { announced, at, bothNumbers, button, clinic, clockInHand, field, heading, hurry, leavePage, link, myBookingPage, page, reads, robot, seen, soon, spoken, tap, userEvent, VIDEO } from './helpers.ts';
 
 const MINE = '+919839010047';
-const CALL = 'tel:+915224701928';
+const CALL = 'tel:+919415049410';
 const number = field(/^The mobile number you booked with/);
 const code = field(/^6-digit code/);
 const TOKEN = `l1.current.${'A'.repeat(22)}.${'c'.repeat(64)}`;
@@ -25,7 +25,7 @@ describe('by number and code', () => {
     clinic.channels = ['email'];
     await myBookingPage();
     await reads('My booking We send a code to the email you gave while booking. The mobile number you booked with* +91');
-    await reads('Send a code to my email Booked without an email? Call 0522 470 1928 WhatsApp');
+    await reads('Send a code to my email Booked without an email? Dr. Sanjay 94150 49410 Dr. Parul 98386 55095 WhatsApp');
     leavePage();
     clinic.channels = ['sms'];
     await myBookingPage();
@@ -35,7 +35,7 @@ describe('by number and code', () => {
 
   test('where nobody answers on WhatsApp, a visit is changed and cancelled by telephone', async () => {
     clinic.channels = ['email'];
-    clinic.book({ starts: at('2026-12-23', '10:10'), phone: MINE });
+    clinic.book({ starts: at('2026-12-23', '10:20'), phone: MINE });
     await toCode({ change: { switches: { whatsapp: false } } });
     await userEvent.fill(code, '482913');
     await expect.element(link('Change the time')).toHaveAttribute('href', CALL);
@@ -43,18 +43,18 @@ describe('by number and code', () => {
   });
 
   test('two fields and one tap: the next visit stands there, stamped, with the way to change or cancel it', async () => {
-    clinic.book({ starts: at('2026-12-23', '10:10'), phone: MINE });
+    clinic.book({ starts: at('2026-12-23', '10:20'), phone: MINE });
     await toCode();
     await reads('If +91 98390 10047 has a visit, we have emailed you a code.');
     await expect.element(code).toHaveFocus();
     await userEvent.fill(code, '482913');
     await expect.element(heading('Your next visit')).toHaveFocus();
     const slip = seen();
-    for (const line of ['Dr. Arjun Mehta', 'Wednesday 23 December', '10:10 am', 'Booking number 4821 0573', 'Booked', 'Pay at the clinic after you are seen', 'Please come 10 minutes early.', 'Eat, and take your medicines as usual, unless we asked you not to.']) expect(slip).toContain(line);
-    /* changed and cancelled by the clinic itself: its WhatsApp opens with the booking number written out */
+    for (const line of ['Dr. Sanjay Gupta', 'Wednesday 23 December', '10:20 am', 'Booking number 4821 0573', 'Booked', 'Pay at the clinic, by UPI or in cash', 'Please come 10 minutes early.', 'Eat, and take your medicines as usual, unless we asked you not to.']) expect(slip).toContain(line);
+    /* changed and cancelled by the clinic itself: the doctor’s WhatsApp opens with the booking number written out */
     for (const [name, words] of [['Change the time', 'Please change the time of my visit. Booking number 4821 0573.'], ['Cancel the visit', 'Please cancel my visit. Booking number 4821 0573.']] as const) {
       const url = new URL((link(name).element() as HTMLAnchorElement).href);
-      expect([url.origin + url.pathname, url.searchParams.get('text')]).toEqual(['https://wa.me/919415041736', words]);
+      expect([url.origin + url.pathname, url.searchParams.get('text')]).toEqual(['https://wa.me/919415049410', words]);
     }
     for (const name of ['Add to calendar', 'Directions']) await expect.element(link(name)).toBeVisible();
     await expect.element(button('Save slip')).toBeVisible();
@@ -65,17 +65,20 @@ describe('by number and code', () => {
   test('several visits: the next one open, the others by a tap, the earlier ones and the cancelled ones as plain lines', async () => {
     clinic.book({ starts: at('2026-12-28', '18:20'), phone: MINE, service: 'physician-clinic' });
     clinic.book({ starts: at('2026-12-23', '11:20'), phone: MINE, service: 'gynaecologist-clinic' });
-    clinic.book({ starts: at('2026-12-24', '10:10'), phone: MINE, state: 'cancelled' });
+    clinic.book({ starts: at('2026-12-24', '10:20'), phone: MINE, state: 'cancelled' });
     clinic.book({ starts: at('2026-11-03', '18:00'), phone: MINE });
-    clinic.book({ starts: at('2026-12-26', '10:10'), phone: '+919839010099' });
+    clinic.book({ starts: at('2026-12-26', '10:20'), phone: '+919839010099' });
     await toVisits();
     await reads('Your next visit');
     await reads('Wednesday 23 December 11:20 am');
-    await reads('Other visits Monday 28 December, 6:20 pm Dr. Arjun Mehta');
-    await reads('Earlier visits Thursday 24 December, 10:10 am Dr. Arjun Mehta · Cancelled Tuesday 3 November, 6:00 pm Dr. Arjun Mehta');
+    await reads('Other visits Monday 28 December, 6:20 pm Dr. Sanjay Gupta');
+    await reads('Earlier visits Thursday 24 December, 10:20 am Dr. Sanjay Gupta · Cancelled Tuesday 3 November, 6:00 pm Dr. Sanjay Gupta');
     expect(seen()).not.toContain('26 December');
+    /* her visit is changed through her own number, his through his */
+    expect(new URL((link('Change the time').element() as HTMLAnchorElement).href).pathname).toBe('/919838655095');
     await tap(/^Monday 28 December/);
     await reads('4821 0573');
+    await soon(() => (link('Change the time').elements() as HTMLAnchorElement[]).map((a) => new URL(a.href).pathname)).toEqual(['/919838655095', '/919415049410']);
     expect(document.querySelectorAll('.sl')).toHaveLength(2);
   });
 
@@ -109,7 +112,7 @@ describe('by number and code', () => {
     await toVisits();
     await expect.element(heading('You have no coming visits')).toHaveFocus();
     await expect.element(link('Book a visit')).toHaveAttribute('href', '/book');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await bothNumbers();
     await expect.element(link('WhatsApp')).toBeVisible();
     await tap('Find another visit');
     await expect.element(number).toHaveValue('');
@@ -157,14 +160,14 @@ describe('by number and code', () => {
 describe('the code', () => {
   test('did not come: the page says why that can be, and how else to find the visit', async () => {
     await toCode();
-    await reads('No code? Perhaps you booked without an email. Call 0522 470 1928 WhatsApp');
+    await reads('No code? Perhaps you booked without an email. Dr. Sanjay 94150 49410 Dr. Parul 98386 55095 WhatsApp');
     /* the number it went to is named, and can be put right without typing it all again */
     await tap('Change the number');
     await expect.element(number).toHaveValue('98390 10047');
   });
 
   test('is wrong, then too old; a new one can be had after half a minute', async () => {
-    clinic.book({ starts: at('2026-12-23', '10:10'), phone: MINE });
+    clinic.book({ starts: at('2026-12-23', '10:20'), phone: MINE });
     await toCode();
     clockInHand();
     await userEvent.fill(code, '000000');
@@ -193,7 +196,7 @@ describe('the code', () => {
     clinic.next('/api/booking/lookup/start', refuse(what, status));
     await tap('Send a code to my email');
     await soon(announced).toContain(line);
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await bothNumbers();
     await expect.element(number).toHaveValue('98390 10047');
     await tap('Send a code to my email');
     await expect.element(code).toBeVisible();
@@ -209,7 +212,7 @@ describe('the code', () => {
       clinic.next('/api/booking/lookup/resend', refuse(refusal, 429));
       await tap('Send a new code');
       await reads(line);
-      await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+      await bothNumbers();
       leavePage();
     }
   });
@@ -234,7 +237,7 @@ describe('the code', () => {
     clinic.next('/api/booking/lookup/start', refuse('lookup_unavailable', 503));
     await tap('Send a code to my email');
     await reads('Call or WhatsApp us to find, change or cancel a visit.');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await bothNumbers();
   });
 
   test('without a connection: said, and nothing is lost', async () => {
@@ -249,12 +252,12 @@ describe('the code', () => {
   });
 
   test('was right, but the visits did not come: “Try again” brings them, without a new code', async () => {
-    clinic.book({ starts: at('2026-12-23', '10:10'), phone: MINE });
+    clinic.book({ starts: at('2026-12-23', '10:20'), phone: MINE });
     await toCode();
     clinic.next('/api/booking/lookup/list', refuse('temporarily_unavailable', 503));
     await userEvent.fill(code, '482913');
-    await reads('Something went wrong on our side. Please try again, or call us.');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await reads('We cannot show your booking just now. Nothing has been changed.');
+    await bothNumbers();
     await tap('Try again');
     await reads('Your next visit');
     expect(clinic.sent('/api/booking/lookup/check')).toHaveLength(1);
@@ -278,7 +281,7 @@ describe('when no code can be sent', () => {
     set();
     await myBookingPage();
     await reads('Call or WhatsApp us to find, change or cancel a visit.');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await bothNumbers();
     expect(page.getByRole('textbox').elements()).toHaveLength(0);
     expect(robot.scripts).toBe(0);
   });
@@ -287,7 +290,9 @@ describe('when no code can be sent', () => {
     clinic.channels = ['email'];
     clinic.next('/api/booking-policy', notThere);
     await myBookingPage();
-    await reads('Something went wrong on our side. Please try again, or call us.');
+    await reads('We cannot show your booking just now. Nothing has been changed.');
+    await reads('Or call, and give your name and mobile number.');
+    await bothNumbers();
     await tap('Try again');
     await expect.element(number).toBeVisible();
   });
@@ -295,13 +300,13 @@ describe('when no code can be sent', () => {
 
 describe('by the private link', () => {
   test('opens its visit at once; the key leaves the address and the browser’s history', async () => {
-    clinic.book({ starts: at('2026-12-23', '10:10'), secret: TOKEN });
+    clinic.book({ starts: at('2026-12-23', '10:20'), secret: TOKEN });
     const before = history.length;
     await myBookingPage(`#k=${TOKEN}`);
     expect(location.hash).toBe('');
     expect(history.length).toBe(before);
     await expect.element(heading('Your next visit')).toBeVisible();
-    await reads('Wednesday 23 December 10:10 am');
+    await reads('Wednesday 23 December 10:20 am');
     await expect.element(link('Change the time')).toBeVisible();
     await expect.element(link('Cancel the visit')).toBeVisible();
     expect(button('Find another visit').elements()).toHaveLength(0);
@@ -309,7 +314,7 @@ describe('by the private link', () => {
   });
 
   test('of a cancelled visit: stamped “Cancelled”, nothing to take along', async () => {
-    clinic.book({ starts: at('2026-12-23', '10:10'), secret: TOKEN, state: 'cancelled' });
+    clinic.book({ starts: at('2026-12-23', '10:20'), secret: TOKEN, state: 'cancelled' });
     await myBookingPage(`#k=${TOKEN}`);
     await reads('Cancelled');
     expect(link('Add to calendar').elements()).toHaveLength(0);
@@ -317,15 +322,15 @@ describe('by the private link', () => {
   });
 
   test('of a video visit: the way into the call, once there is one', async () => {
-    clinic.book({ service: 'physician-video', starts: at('2026-12-23', '10:10'), secret: TOKEN, meet: 'https://meet.google.com/abc-defg-hij' });
-    await myBookingPage(`#k=${TOKEN}`);
+    clinic.book({ service: 'physician-video', starts: at('2026-12-23', '10:20'), secret: TOKEN, meet: 'https://meet.google.com/abc-defg-hij' });
+    await myBookingPage(`#k=${TOKEN}`, { change: VIDEO });
     await expect.element(link('Open the video visit')).toHaveAttribute('href', 'https://meet.google.com/abc-defg-hij');
     await reads('Pay by UPI, before the call');
     expect(link('Directions').elements()).toHaveLength(0);
   });
 
   test('of a visit that is over: the slip, and nothing for the calendar', async () => {
-    clinic.book({ starts: at('2026-12-21', '10:10'), secret: TOKEN });
+    clinic.book({ starts: at('2026-12-21', '10:20'), secret: TOKEN });
     await myBookingPage(`#k=${TOKEN}`);
     await reads('Monday 21 December');
     expect(link('Add to calendar').elements()).toHaveLength(0);
@@ -349,17 +354,17 @@ describe('by the private link', () => {
   });
 
   test('cannot be asked just now: “Try again” opens it', async () => {
-    clinic.book({ starts: at('2026-12-23', '10:10'), secret: TOKEN });
+    clinic.book({ starts: at('2026-12-23', '10:20'), secret: TOKEN });
     clinic.next('/api/booking/link', refuse('temporarily_unavailable', 503));
     await myBookingPage(`#k=${TOKEN}`);
-    await reads('Something went wrong on our side.');
+    await reads('We cannot show your booking just now. Nothing has been changed.');
     await tap('Try again');
     await reads('Wednesday 23 December');
   });
 });
 
 test('the slip carries no name, and a screen reader hears the visit in order', async () => {
-  clinic.book({ starts: at('2026-12-23', '10:10'), phone: MINE });
+  clinic.book({ starts: at('2026-12-23', '10:20'), phone: MINE });
   await toVisits();
   await reads('Your next visit');
   expect(await spoken('heading')).toContain('Your next visit');
@@ -386,11 +391,11 @@ test('on a phone, the next view starts at its top', async () => {
 });
 
 test('found on a laptop: the slip lies large at the left, once, and the page’s own title says what it is', async () => {
-  clinic.book({ starts: at('2026-12-23', '10:10'), phone: MINE });
+  clinic.book({ starts: at('2026-12-23', '10:20'), phone: MINE });
   await toVisits();
   await soon(() => document.querySelectorAll('.sl').length).toBe(1);
   const slip = document.querySelector<HTMLElement>('[data-my-slip] .sl--paper')!;
-  expect(slip.innerText.replace(/[\s\u00A0]+/g, ' ')).toContain('Dr. Arjun Mehta At the clinic · ₹700');
+  expect(slip.innerText.replace(/[\s\u00A0]+/g, ' ')).toContain('Dr. Sanjay Gupta At the clinic · ₹1,000');
   expect(slip.querySelector('.sl-stamp')).not.toBeNull();
   await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Your next visit');
   await tap('Find another visit');
@@ -401,7 +406,7 @@ test('found on a laptop: the slip lies large at the left, once, and the page’s
 
 test('found on a phone: the slim slip above, and the way to change or cancel within the first screen', async () => {
   await page.viewport(393, 660);
-  clinic.book({ starts: at('2026-12-23', '10:10'), phone: MINE });
+  clinic.book({ starts: at('2026-12-23', '10:20'), phone: MINE });
   await toVisits();
   expect(document.querySelectorAll('[data-my-slip] .sl')).toHaveLength(0);
   expect(document.querySelectorAll('.my-visit .sl')).toHaveLength(1);

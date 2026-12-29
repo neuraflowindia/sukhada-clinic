@@ -1,10 +1,10 @@
-# Home (T1), English: every paragraph by id (chunk 03 plan §7, final for review).
+# Home (T1), English: every paragraph by id.
 # Read with `site.t('home:hero.headline')`. Placeholders and *key word* markers as in words/en.yaml.
 # Names, fees, timings and numbers come from practice.yaml through placeholders, never typed here.
 
 meta:
   title: "{clinic} · Physician, diabetologist and gynaecologist in {area}, {city}"
-  description: "{physician.full}, consultant physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist, in {area}, {city}."
+  description: "{physician.full}, physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist, in {area}, {city}."
   # one doctor shown: {doctor} = the full name, {role} = doctors.role.<role>
   titleOne: "{clinic} · {role} in {area}, {city}"
   descriptionOne: "{doctor}, {role}, in {area}, {city}."
@@ -13,33 +13,28 @@ meta:
   bookOffline: "Appointments {channels}."
 
 hero:
-  # chunk 05 §7.1: the H1 names what the clinic treats and nothing else (D-043). No crimson key word on purpose:
+  # the H1 names what the clinic treats and nothing else. No crimson key word on purpose:
   # marking one service would weigh it above the other.
   headline: "Specialist doctors for diabetes, internal medicine and women’s health."
-  # One doctor hidden (`show.<role>` off): that doctor's care only, no place and no pair wording (chunk 05 §6.7)
+  # One doctor hidden (`show.<role>` off): that doctor's care only, no place and no pair wording
   headlinePhysician: "Specialist care for diabetes and internal medicine."
   headlineGynaecologist: "Specialist care for women’s health and pregnancy."
-  # chunk 04, hero: the place line beside the pin icon; chunk 05 §7.1: the location row under the H1
+  # hero: the place line beside the pin icon; chunk 05 §7.1: the location row under the H1
   place: "{area}, {city}"
-  # chunk 05 §7.1: the role under each doctor's name in the hero's doctor rows (the owner's role words, 15 Dec 2026)
+  # the role under each doctor's name in the hero's doctor rows
   role:
-    physician: "Consultant physician · Diabetologist"
+    physician: "Physician · Diabetologist"
     gynaecologist: "Obstetrician · Gynaecologist"
   # chunk 06 (N7): the line under the role ({degree} = `doctors.degree.<role>`, {year} = inPracticeSince)
   since: "{degree} · since {year}"
 
-# chunk 05 §7.2: "What is troubling you?", the body band. The side means the doctor: Dr. Arjun's problems on the
-# left, Dr. Meera's on the right. `labels` sit at their organs; `chips` have no single organ. Each label and chip
+# "What is troubling you?", the body band. The side means the doctor: {physician}'s problems on the
+# left, {gynaecologist}'s on the right. `labels` sit at their organs; `chips` have no single organ. Each label and chip
 # links to its care page (see 0006-qa/2026-12-16-chunk-05/words-keys.md for the page of each).
 body:
   title: "What is *troubling* you?"
-  # each doctor's heading row: "Dr. Arjun · Internal medicine" ({door} = the door's short name, `menu` in care.yaml)
+  # each doctor's heading row: "Dr. Sanjay · Internal medicine" ({door} = the door's short name, `menu` in care.yaml)
   doorRow: "{doctor} · {door}"
-  # the one fact chip beside each heading row; `physicianAdults` replaces `physician` while `children` is off
-  facts:
-    physician: "Adults and children from {minChildAge}"
-    physicianAdults: "Adults"
-    gynaecologist: "All ages · married or not"
   labels:
     physician:
       thyroid: "Thyroid"
@@ -51,16 +46,21 @@ body:
     gynaecologist:
       periods: "Periods"
       pregnancy: "Pregnancy"
-      pcos: "PCOS"
+      pcos: "PCOS (PCOD)"
       tryingForBaby: "Trying for a baby"
       # these two stand on the Women’s health page only (lib/problems.ts `pageOnly`); their names live here with the others
       pregnancyNumbers: "Sugar or BP in pregnancy"
       screening: "Tests to stay well"
+  # the same problems by the names people look for, in the lists of the doctor's page and of Internal medicine
+  long:
+    physician:
+      fever: "Fever, dengue, typhoid"
+      lungs: "Cough, asthma, TB"
   chips:
     physician:
       fever: "Fever"
       tiredness: "Tiredness"
-      olderParent: "Check-up from 60"
+      olderParent: "Check-up after 60"
     gynaecologist:
       menopause: "Menopause"
       discharge: "White discharge"
@@ -79,39 +79,30 @@ body:
 doctors:
   title: "Our *doctors*"
   titleOne: "Our *doctor*"
-  # chunk 05 §7.3: the fee line ({fee} = "₹700")
-  feeLine: "{fee} · no fee for a follow-up within {followUpDays} days"
-  # chunk 04, doctors: the role line under each name (owner, 15 Dec 2026)
+  # the fee line ({fee} = "₹1,000")
+  feeLine: "{fee} a visit"
+  # doctors: the role line under each name
   role:
-    physician: "Consultant physician and diabetologist"
+    physician: "Physician and diabetologist"
     gynaecologist: "Obstetrician and gynaecologist"
-  # chunk 04, doctors: the quiet line. {degree} from `doctors.degree.<role>`, {college} = the last degree's
-  # collegeShort (practice.yaml), {years} = this year less inPracticeSince, {languages} = the doctor's languages
-  # joined with ", " (words file). Gives "MD Medicine · KGMU · 17 years in practice · English, हिंदी".
-  quietLine: "{degree} · {college} · {years} years in practice · {languages}"
   # what each doctor sees most, in the body band's own words
   sees:
     physician: "Diabetes · BP · Thyroid · Fever"
     gynaecologist: "Pregnancy · PCOS · Periods · Menopause"
-  # the postgraduate degree as the quiet line shows it; follows practice.yaml `degrees` (change both together)
+  # the degree people look for, as the doctors' lines show it; follows practice.yaml `degrees` (change both together)
   degree:
-    physician: "MD Medicine"
-    gynaecologist: "MS Obs & Gynae"
-  # the line under it, what a patient asks next of this doctor: what is tested on the spot; where the deliveries are (the
-  # hospital as in content/questions `deliveries`; that line goes with the `deliveries` switch)
-  here:
-    physician: "ECG and sugar tests here"
-    gynaecologist: "Deliveries at Saanvi Maternity Hospital"
-  # chunk 06 §4.5: one sentence in each doctor’s own voice (the card adds the quotation marks)
+    physician: "MD (Medicine)"
+    gynaecologist: "MBBS, DGO"
+  # one sentence in each doctor’s own voice (the card adds the quotation marks)
   quote:
     physician: "I would rather explain it twice than have you go home guessing."
     gynaecologist: "Ask me anything. There are no silly questions here."
-  # chunk 04, doctors: the registration seal (the one badge); its accessible name is `doctor.registration` (words)
+  # doctors: the registration seal (the one badge); its accessible name is `doctor.registration` (words)
   seal: "UP Medical Council {registration}"
-  # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
+  # doctors: the tag beside Book while video visits are on for that doctor
   video: "Video visit"
 
-# chunk 05 §7.4: Timings, the week calendar (D-047). Shared words used here too: `status.today` ("Today"),
+# Timings, the week calendar. Shared words used here too: `status.today` ("Today"),
 # `status.dayClosed` ("Closed"), `actions.bookWith` ("Book with {doctor}"), `actions.callToBook` ("Call to book").
 timings:
   title: "Timings"
@@ -137,52 +128,50 @@ visit:
   steps:
     book:
       title: "Book"
-      # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
+      # your visit: one line under the title (`lineCall` while `booking` is off)
       line: "Online, {channels}. Or just come: booked patients go in first."
       lineCall: "{contactUs} to book. Or just come: booked patients go in first."
     arrive:
       title: "Arrive"
-      # chunk 04, your visit
+      # your visit
       line: "{arriveEarlyMinutes} min early, with old reports and your medicines"
     doctor:
       title: "With the doctor"
-      # chunk 04, your visit: the line and its badge (chunk 05 §7.5: tightened)
-      line: "{visitMinutes} min"
-      badge: "Woman attendant present"
+      line: "One patient at a time, with the door closed"
     plan:
       title: "Leave with a plan"
-      line: "Medicines, diet and next date, in Hindi or English"
+      line: "Your medicines, what to eat, and when to come back"
   checkUpsLink: "Health check-ups, with prices"
   # while fees are switched off
   checkUpsLinkNoPrices: "Health check-ups"
-  # chunk 04, your visit: the strip under the steps (fees live on the doctor cards)
-  pay: "UPI · card · cash"
 
 reviews:
   title: "What *patients* say"
-  # chunk 06 §4.3: the one line under the moving row ("4.8 ★ · 212 Google reviews · Read them on Google"; the star is
+  # the one line under the moving row ("4.8 ★ · 212 Google reviews · Read them on Google"; the star is
   # drawn between the rating and the count, the last part is the link)
   count: "{reviewCount} Google reviews"
   more: "Read them on Google"
   # the row's name for screen readers, and its two round buttons
+  # on the pages whose language the patients did not write in
+  translated: "Translated"
   region: "Patient reviews"
   previous: "Previous review"
   next: "Next review"
 
 visitUs:
   title: "Visit us"
-  # chunk 06 §4.0: how to find the door (under the address), and the chemist (`pharmacy` switch)
-  find: "Two lanes behind the Patrakarpuram crossing. Look for the blue signboard."
-  chemist: "Chemist at the gate"
-  # chunk 04, visit us: the icon rows (payment methods live in Your visit)
-  parkingShort: "Parking for {parkingSpaces} cars · autos to the gate"
-  receipts: "Receipts for insurance"
-  access: "Ramp at the gate, lift to the 1st floor"
+  # how to find the door (under the address), and the pharmacy (`pharmacy` switch)
+  find: "On Tedhi Pulia Ring Road, about 1 km from Munshi Pulia crossing. Look for the green wall and the blue board."
+  chemist: "Pharmacy inside the clinic"
+  # visit us: the icon rows (payment methods live in Your visit)
+  parkingShort: "Parking in front"
+  receipts: "A receipt for every visit"
+  access: "Ramp at the entrance, everything on the ground floor"
   # the chart map (labels on the map, its description for screen readers, the data credit)
   map:
-    landmark: "Patrakarpuram crossing"
-    door: "Blue\u00A0signboard, 1st\u00A0floor"
-    alt: "Map of the lanes around {clinic}: the way from the Patrakarpuram crossing to the clinic’s gate, with the blue signboard."
+    landmark: "Munshi Pulia crossing"
+    door: "Green\u00A0wall, blue\u00A0board"
+    alt: "Map of the way to {clinic}: from Munshi Pulia crossing, about 1 km along the road towards Tedhi Pulia."
     credit: "Map data © OpenStreetMap contributors"
 
 questions:

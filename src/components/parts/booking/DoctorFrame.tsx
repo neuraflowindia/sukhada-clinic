@@ -1,4 +1,4 @@
-/* DoctorFrame.tsx — a doctor as the booking shows them: a piece of their own desk under the engraved nameplate that carries the
+/* DoctorFrame.tsx — a doctor as the booking shows them: a piece of their own desk, their photograph on it, and the engraved nameplate that carries the
    name; below it, what a patient compares. The server draws the same frames into /book's first paint (templates/Book.astro), so
    nothing moves when the steps arrive. What stands at the foot of a frame (times, a telephone, the week's hours) is the caller's. */
 import type { ComponentChildren } from 'preact';
@@ -29,6 +29,7 @@ export function DoctorFrame({ data, d, fee, off, children }: { data: BookingData
   return (
     <div class={`bk-doc${off ? ' is-off' : ''}`} role="group" aria-labelledby={`bk-doc-${d.role}`}>
       <DeskScene d={d} />
+      {d.face && <picture class="bk-face" aria-hidden="true"><source type="image/avif" srcset={d.face.avif} sizes="164px" /><img src={d.face.src} srcset={d.face.webp} sizes="164px" width={d.face.w} height={d.face.h} alt="" decoding="async" /></picture>}
       <span class={`bk-plate bk-plate--${d.role}${[...d.full].filter((c) => !/\p{M}/u.test(c)).length > 20 ? ' is-long' : ''}`}>
         <picture aria-hidden="true"><source type="image/avif" srcset={nameplate.avif} sizes="300px" /><img src={nameplate.src} width={nameplate.w} height={nameplate.h} alt="" decoding="async" /></picture>
         <span class="sl-name" id={`bk-doc-${d.role}`}>{d.full}</span>

@@ -34,7 +34,7 @@ const outDir = path.resolve(process.argv[3] ?? path.join(site, 'src/assets/body'
 const proofDir = process.env.PROOF_DIR ? path.resolve(process.env.PROOF_DIR) : null;
 
 /* Organ outlines, in source pixels, set by hand at each organ's known place. Polygons are [x, y] lists; ellipses
-   are { cx, cy, rx, ry }. `doctor` says which side its labels sit on (a = Dr. Arjun, left; m = Dr. Meera, right).
+   are { cx, cy, rx, ry }. `doctor` says which side its labels sit on (a = Dr. Sanjay, left; m = Dr. Parul, right).
    Earlier entries win where two outlines overlap (the ovaries before the womb and its tubes). */
 const OUTLINES = {
   /* body v3-a (chosen 16 Dec 2026): adds the lungs, stomach and kidneys. Names keep chunk 05's keys; "-l"/"-r" are

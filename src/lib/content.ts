@@ -1,5 +1,5 @@
 /* content.ts — the structured words, resolved for one page view: the finder's chips and answer cards, the question
-   bank, and the care pages for menus and tiles. Each follows the switches (website plan §5) so components only draw. */
+   bank, and the care pages for menus and tiles. Each follows the switches so components only draw. */
 
 import { bookControl, shownRoles, type Control } from './switches.ts';
 import { evalCondition } from './switches.ts';

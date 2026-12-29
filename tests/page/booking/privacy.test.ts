@@ -52,7 +52,7 @@ test('what the patient sends on or puts into the calendar names the clinic and t
   await reads('Your visit is booked');
   for (const name of ['Send to me or family on WhatsApp', 'Add to calendar', 'Directions']) clean((link(name).element() as HTMLAnchorElement).href);
   /* a calendar is seen by others: no doctor and no reason in it either */
-  expect(decodeURIComponent((link('Add to calendar').element() as HTMLAnchorElement).href)).not.toMatch(/Arjun|physician|diabet/i);
+  expect(decodeURIComponent((link('Add to calendar').element() as HTMLAnchorElement).href)).not.toMatch(/Sanjay|physician|diabet/i);
 });
 
 test('a booking whose answer was lost: the key of the try, and it goes once the outcome is known', async () => {
@@ -99,7 +99,7 @@ test('a form sent with Enter goes to the clinic in the body, never as an address
 
 test('My booking: the number and the code go in the body; nothing is kept, not even in this tab', async () => {
   clinic.channels = ['email'];
-  clinic.book({ starts: at('2026-12-23', '10:10'), phone: '+919839010047' });
+  clinic.book({ starts: at('2026-12-23', '10:20'), phone: '+919839010047' });
   await myBookingPage();
   await userEvent.fill(field(/^The mobile number you booked with/), '98390 10047');
   await tap('Send a code to my email');

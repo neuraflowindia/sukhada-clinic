@@ -1,4 +1,4 @@
-/* book.ts — what stands in the reception's book (chunk 12 plan §4 to §7), worked out once on the server from the bank, the
+/* book.ts — what stands in the reception's book, worked out once on the server from the bank, the
    groups and the switches: the subjects with their questions, the one next step under an answer, the problems the find box
    knows, and the lists it looks in. The page's parts only draw it; scripts/check-find.mjs reads the same rows. */
 import type { SiteState } from '../../lib/site-state.ts';
@@ -7,14 +7,14 @@ import { questions, careVisible, type Question } from '../../lib/content.ts';
 import { doorHasPage, problemHref, problemsOf } from '../../lib/problems.ts';
 import { formatRupees } from '../../lib/i18n.ts';
 import { formatDays, formatRangeShort, toMinutes } from '../../lib/clock.ts';
-import { bookControl, directionsHref, shownRoles } from '../../lib/switches.ts';
+import { bookControl, checkUpsTitle, directionsHref, sharedFee, shownRoles } from '../../lib/switches.ts';
 import type { FindLists, FindRow } from './find.ts';
 
 /** The one next step under an answer. */
 export interface Step { label: string; href: string; icon: 'arrow-right' | 'calendar' | 'phone' | 'whatsapp' | 'directions'; book?: boolean; external?: boolean }
 export interface AskQuestion extends Question { find: string; go: Step | null; /** the fees, or the hours, as a small table, and the rest of the answer beside it; `a` stays the bank's whole answer */ fees?: FeeTable; hours?: HourTable }
-export interface FeeTable { video: boolean; rows: Array<{ doctor: string; clinic: string; video: string }>; rest: string }
-/** Every doctor's week from practice.yaml: one part for each of the doctor's sittings, with the days it is held on. */
+export interface FeeTable { rows: Array<{ doctor: string; fee: string }>; rest: string }
+/** The doctors' week from practice.yaml: one part for each sitting, with the days it is held on. */
 export interface HourTable { parts: number; rows: Array<{ doctor: string; parts: Array<{ time: string; days: string }> }>; rest: string }
 /** A subject's small rendered thing: a picture kind (its folder in src/assets) and its key. */
 export interface Thing { folder: string; key: string }
@@ -30,7 +30,7 @@ const THINGS: Record<string, Thing> = {
   fees: { folder: 'reception', key: 'receipt' },
   coming: { folder: 'reception', key: 'door' },
   doctors: { folder: 'plates', key: 'stethoscope-gold' },
-  women: { folder: 'plates', key: 'uterus-bisque' },
+  women: { folder: 'plates', key: 'womb-pink' },
   pregnancy: { folder: 'plates', key: 'pregnancy-wheel' },
   privacy: { folder: 'reception', key: 'curtain-half' },
   tests: { folder: 'checkup', key: 'tubes' },
@@ -63,7 +63,7 @@ function step(site: SiteState, go: string | undefined): Step | null {
   }
   if (go === 'directions') return { label: site.t('actions.directions'), href: directionsHref(site), icon: 'directions', external: true };
   if (go === 'myBooking') return s.booking && s['msg.email'] ? to('myBooking', site.t('footer.myBooking')) : null;
-  if (go === 'checkUps') return s.checkUpsPage ? to('checkUps', site.t('nav.checkUps')) : null;
+  if (go === 'checkUps') return s.checkUpsPage ? to('checkUps', checkUpsTitle(site)!) : null;
   if (go === 'emergency') return to('emergency', site.t('nav.emergencyPage'));
   if (go.startsWith('visit#')) return to('visit', site.t(`ask:go.${go.slice(6)}`), go.slice(5));
   if (go.startsWith('doctor:')) {
@@ -78,30 +78,29 @@ function step(site: SiteState, go: string | undefined): Step | null {
   throw new Error(`question-groups.yaml: unknown step "${go}"`);
 }
 
-/** "What does a visit cost?" as a table of two doctors: at the clinic, by video. The bank says the same in two sentences (`cost`,
-    parts `fees` and `videoFees`), for the pages that have no table; they are taken out of the answer that stands below it. */
+/** "What does a visit cost?" as a table: a line for each doctor, or one line when both ask the same. The bank says the same in a
+    sentence (`cost`, part `fees`), for the pages that have no table; it is taken out of the answer that stands below it. */
 function feeTable(site: SiteState, answer: string): FeeTable | undefined {
-  const s = site.switches;
-  if (!s.fees) return undefined;
-  const said = ['fees', ...(s.videoAny ? ['videoFees'] : [])].map((part) => site.t(`questions:cost.parts.${part}`));
+  if (!site.switches.fees) return undefined;
+  const same = sharedFee(site);
   return {
-    video: s.videoAny,
-    rows: site.practice.doctors.filter((d) => s[`show.${d.role}`]).map((d) => ({ doctor: d.name.short[site.lang], clinic: formatRupees(d.fee), video: s[`videoFor.${d.role}`] ? formatRupees(d.videoFee) : '–' })),
-    rest: said.reduce((text, one) => text.replace(one, ''), answer).trim(),
+    rows: same !== null ? [{ doctor: site.t('ask:both.fee'), fee: formatRupees(same) }]
+      : site.practice.doctors.filter((d) => site.switches[`show.${d.role}`]).map((d) => ({ doctor: d.name.short[site.lang], fee: formatRupees(d.fee) })),
+    rest: answer.replace(site.t('questions:cost.parts.fees'), '').trim(),
   };
 }
 
-/** "When are the doctors here?" as a table of two doctors: each sitting's hours and its days. The bank says it in sentences
-    (`timings`, one part for each doctor), for the pages that have no table; they are taken out of the answer beside it, and so is
-    the line about the calendar, which the link below names. */
+/** "When are the doctors here?" as a table: each sitting's hours and its days, a line for each doctor, or one line when both sit at
+    the same hours. The line about the calendar is taken out of the answer beside it: the link below names it. */
 function hourTable(site: SiteState, answer: string): HourTable | undefined {
   const doctors = site.practice.doctors.filter((d) => site.switches[`show.${d.role}`] && d.sessions.length > 0);
   if (!doctors.length) return undefined;
-  const said = [...doctors.map((d) => d.role as string), 'calendar'].map((part) => site.t(`questions:timings.parts.${part}`));
+  const rows = doctors.map((d) => ({ doctor: d.name.short[site.lang], parts: d.sessions.map((x) => ({ time: formatRangeShort(toMinutes(x.from), toMinutes(x.to), site.lang), days: formatDays(x.days, site.lang) })) }));
+  const same = rows.length > 1 && rows.every((r) => JSON.stringify(r.parts) === JSON.stringify(rows[0]!.parts));
   return {
     parts: Math.max(...doctors.map((d) => d.sessions.length)),
-    rows: doctors.map((d) => ({ doctor: d.name.short[site.lang], parts: d.sessions.map((x) => ({ time: formatRangeShort(toMinutes(x.from), toMinutes(x.to), site.lang), days: formatDays(x.days, site.lang) })) })),
-    rest: said.reduce((text, one) => text.replace(one, ''), answer).replace(/\s+/g, ' ').trim(),
+    rows: same ? [{ doctor: site.t('ask:both.hours'), parts: rows[0]!.parts }] : rows,
+    rest: answer.replace(site.t('questions:timings.parts.calendar'), '').replace(/\s+/g, ' ').trim(),
   };
 }
 
@@ -114,7 +113,7 @@ export function askGroups(site: SiteState): AskGroup[] {
     const found = questions(site, g.questions.map((q) => q.id));
     return {
       id: g.id,
-      name: site.t(g.id === 'booking' && !site.switches.videoAny ? 'ask:groups.bookingOnly' : `ask:groups.${g.id}`),
+      name: site.t(`ask:groups.${g.id}`),
       thing: THINGS[g.id]!,
       tab: TABS[g.id]!,
       who: WHO[g.id] ?? null,
@@ -140,8 +139,8 @@ export const MOST_THING: Thing = THINGS.most!, MOST_TAB: string = TABS.most!;
 
 /** Which doctor stands by an answer that is medical advice: the name is written under it. A subject that is one doctor's own (WHO)
     has her line under all its answers, so the name shows only where the answer stands alone, in a search. */
-const SIGNED: Record<string, Role> = { 'first-diabetes-visit': 'physician', 'heart-specialist': 'physician', 'checkup-how-often': 'physician', fasting: 'physician',
-  'first-gyn-visit': 'gynaecologist', unplanned: 'gynaecologist', 'first-pregnancy-visit': 'gynaecologist', 'pregnancy-at-night': 'gynaecologist' };
+const SIGNED: Record<string, Role> = { 'first-diabetes-visit': 'physician', 'heart-specialist': 'physician', 'fever-diseases': 'physician', fasting: 'physician',
+  'pcos-pcod': 'gynaecologist', 'first-gyn-visit': 'gynaecologist', unplanned: 'gynaecologist', 'first-pregnancy-visit': 'gynaecologist', 'pregnancy-worry': 'gynaecologist' };
 export const signedBy = (site: SiteState, id: string): Role | null => { const role = SIGNED[id]; return role && shownRoles(site).includes(role) ? role : null; };
 
 /** The problems whose switches are on, each with its everyday words. */
@@ -154,7 +153,7 @@ export function askProblems(site: SiteState): AskProblem[] {
   });
 }
 
-/** After the loss of a pregnancy (D-073): the quiet section's name and address, or null while that page does not stand. */
+/** After the loss of a pregnancy: the quiet section's name and address, or null while that page does not stand. */
 export function lossSection(site: SiteState): { name: string; href: string } | null {
   const page = site.care.pages.find((p) => p.id === 'pregnancy-loss');
   return page && careVisible(site, page) && doorHasPage(site, page.door) ? { name: page.title[site.lang], href: site.routes.path('care:pregnancy-loss', site.lang) } : null;
@@ -163,7 +162,7 @@ export function lossSection(site: SiteState): { name: string; href: string } | n
 export type FindListsOf = FindLists;
 export function findLists(site: SiteState): FindLists {
   const { chest, danger, poison, low, loss } = site.questionGroups;
-  return { chest, danger, poison, low, loss, names: site.practice.doctors.map((d) => d.name.first[site.lang]), urgent: ['emergency', 'closed', 'pregnancy-at-night'] };
+  return { chest, danger, poison, low, loss, names: site.practice.doctors.map((d) => d.name.first[site.lang]), urgent: ['emergency', 'closed', 'pregnancy-worry'] };
 }
 
 /** The finder's rows, in the book's order: what the page writes into its markup and questions.ts reads back from it. */

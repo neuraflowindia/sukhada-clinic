@@ -1,10 +1,10 @@
 ---
-/* LibraryAsk — the end of the health library (chunk 13 plan §6): "Not here? Ask us" and two ways to do it: the clinic's
+/* LibraryAsk — the end of the health library: "Not here? Ask us" and two ways to do it: the clinic's
    WhatsApp, which is the strong one, and the questions people ask (the strong one while `whatsapp` is off). The clinic's phone
    lies beside the words, and on its screen somebody asks and the clinic answers, in the page's language: a flat page of
    360 × 760, laid onto the leaning screen of the picture. Without WhatsApp the phone goes too. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { whatsappHref } from '../../lib/switches.ts';
+import { whatsappLink } from '../../lib/switches.ts';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -46,7 +46,7 @@ const laid = `matrix3d(${[(x1 - x0 + g * x1) / W, (y1 - y0 + g * y1) / W, 0, g /
     <div class="lk-words">
       <h2 class="t-h1 lk-title" id="lk-title">{site.rich('library:list.ask.title').map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
       <div class="lk-ways">
-        {chat && <Button href={whatsappHref(site)} icon="whatsapp" label={site.t('library:list.ask.whatsapp')} target="_blank" rel="noopener" />}
+        {chat && <Button {...whatsappLink(site)} icon="whatsapp" label={site.t('library:list.ask.whatsapp')} />}
         <Button kind={chat ? 'quiet' : 'primary'} href={site.routes.path('questions', site.lang)} label={site.t('nav.questions')} />
       </div>
     </div>

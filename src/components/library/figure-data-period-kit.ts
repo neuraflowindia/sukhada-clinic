@@ -1,4 +1,4 @@
-/* figure-data-period-kit.ts — the seven things of the first-period kit (chunk 13 plan §5.5): their order, their pictures, and
+/* figure-data-period-kit.ts — the seven things of the first-period kit: their order, their pictures, and
    where each one lies once it is in the pouch. Their names and lines are the article's (figure.<id>). */
 
 export interface Thing {

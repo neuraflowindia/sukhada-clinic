@@ -1,4 +1,4 @@
-/* find.ts — what a person types, and the answers that fit it (chunk 12 plan §5). Pure, without packages: the page's own script
+/* find.ts — what a person types, and the answers that fit it. Pure, without packages: the page's own script
    (questions.ts) and the check (scripts/check-find.mjs) use the same functions. Nothing here stores, sends or logs a word.
 
    1. Every word is brought to one spelling, whatever its script: Hindi letters are read out in Latin ("फ़ीस" → "fis"), and the
@@ -229,7 +229,7 @@ export function makeFind(rows: FindRow[], lists: FindLists): (text: string) => F
       hits.sort((a, b) => place(a) - place(b));   // "chest pain and gas": the emergency, then the heart, then the stomach
     }
     const holds = (t: (typeof each)[number], x: { i: number }): boolean => t.fits[x.i]!.n > 0;
-    const close = !red && look.length > 1 && !each.every((t) => t.number || top.some((x) => holds(t, x))) && top.every((x) => each.filter((t) => holds(t, x)).length <= look.length / 2);
+    const close = !alarm && look.length > 1 && !each.every((t) => t.number || top.some((x) => holds(t, x))) && top.every((x) => each.filter((t) => holds(t, x)).length <= look.length / 2);
 
     const marks = (t: string): Array<[number, number]> => words(t).filter((w) => !small.has(w.key) && each.some((x) => fit(x.t, w, x.t === ending) >= Math.max(0.6, x.enough))).map((w) => [w.from, w.to]);
     return { empty: false, hits, weak, close, alarm, loss: lost, marks };

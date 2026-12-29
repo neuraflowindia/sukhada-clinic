@@ -1,5 +1,5 @@
 /* finish.css — the satin and porcelain finish: cards (with the live card's one light), glass in its places, and every
-   button with the owner's hover. The look is the round-2 board's (base.css surfaces, controls.css hover), numbers
+   button with its hover. The look is the round-2 board's (base.css surfaces, controls.css hover), numbers
    unchanged; the mechanics are rebuilt for the weight rules (S3 common brief):
    - only transform and opacity ever animate; each shadow state is drawn once on its own layer and the layers
      cross-fade by opacity; the lift is a transform;
@@ -93,7 +93,7 @@ html[data-tier="lite"] .va-glass--deep { -webkit-backdrop-filter: none; backdrop
      <svg class="ico">…</svg>
      <span class="vb-label" data-text="Book a visit">Book a visit</span>
    </a>
-   The owner's hover (§7c): 0–160 ms the shadow turns sharper and darker and the button rises 1 px;
+   The hover: 0–160 ms the shadow turns sharper and darker and the button rises 1 px;
    160–520 ms it lifts to −5 px and grows to 1.045 while the shadow grows larger and lighter.
    Filled: one streak of window light (46% wide, peak .34) crosses once, the label wearing a soft halo.
    Quiet (outline): a light runs once round the border (2 px, about 100°, #6F8BD8 → pale vein, gold tip, 800 ms),
@@ -301,7 +301,7 @@ html[data-motion="reduce"] .va-btn--quiet:is(:hover, :focus-visible) > .vb-fx::b
 .band--deep .va-btn--quiet > .vb-fx::before { box-shadow: inset 0 0 0 1.5px var(--deep-link); }
 .band--deep .va-btn--quiet > .vb-halo { display: none; }   /* the face is see-through here: the glow would show inside */
 
-/* ---------- Phones (chunk 04 §6.2): smaller buttons and cards ----------
+/* ---------- Phones: smaller buttons and cards ----------
    Primary button 46 px tall, its width the words + 28 px each side (full width only in the phone action bar);
    secondary (quiet) and small buttons 44 px; icon buttons 44 px; cards 20 px padding where they use --card-pad,
    radius 20 px as rendered (the squircle multiplies the token, so the token is set to give 20 px on screen). */
@@ -309,7 +309,7 @@ html[data-motion="reduce"] .va-btn--quiet:is(:hover, :focus-visible) > .vb-fx::b
   .va-btn { min-height: 46px; padding: 0 28px; gap: 8px; }
   .va-btn--quiet, .va-btn--sm, .va-btn--text { min-height: 44px; padding: 0 20px; }
   .va-btn--icon { width: 44px; min-height: 44px; padding: 0; }
-  /* a long label ("Dr. Meera ke saath book karne ke liye call karein") wraps onto a second line inside the button
+  /* a long label ("Dr. Parul ke saath book karne ke liye call karein") wraps onto a second line inside the button
      instead of pushing the page sideways; short labels are unchanged */
   .va-btn:not(.va-btn--icon) { max-width: 100%; white-space: normal; text-align: center; }
   .va-btn:not(.va-btn--icon) .vb-label { line-height: 1.2; min-width: 0; }

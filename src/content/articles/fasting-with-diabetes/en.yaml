@@ -1,7 +1,7 @@
 # Health library: "Fasting with diabetes in Navratri and Ramzan", in {physician}'s voice (step 13, 22 December 2026).
 # hinglish.yaml and hi.yaml hold the same keys. `layout` is structure and stands here only: the sections in order; an
 # inner list is a bullet list; `figure` is where the figure stands. Sources and the points a doctor must decide:
-# 0006-qa/2026-12-22-chunk-13-library/sources-arjun.md.
+# the sources files in 0006-qa/2026-12-22-chunk-13-library.
 
 layout:
   - { id: who, blocks: [p2, { note: p1 }, p3, [l1, l2, l3, l4, l5, l6, l7], p4] }
@@ -25,9 +25,9 @@ short:
 sections:
   who:
     title: "Can you fast this year?"
-    p1: "Whether to fast is your decision. My work is to make it safe, or to tell you plainly when I cannot."
-    p2: "If your sugar has been steady with diet, walking or metformin, you usually can. But a good year behind you does not settle this one. Kidneys, medicines and age all change."
-    p3: "I would ask you not to fast if:"
+    p1: "Whether to fast is your decision. A doctor’s part is to make it safe, or to tell you plainly when it is not."
+    p2: "If your sugar has been steady with diet, walking or metformin, you usually can. Even if last year went well, check again. Kidneys, medicines and age all change."
+    p3: "It is safer not to fast if:"
     l1: "you are pregnant or breastfeeding, or you have type 1 diabetes"
     l2: "in the past three months your sugar fell so low that you needed help, or rose so high that you needed a hospital"
     l3: "you take insulin several times a day, or your sugar has been high for months"
@@ -38,10 +38,10 @@ sections:
     p4: "If this is not your year, your maulana or pandit ji can tell you how else to keep it."
   medicines:
     title: "Your medicines, changed before day one"
-    p1: "The tablet that suits a day with lunch can be too strong for a day without it. That is why I want to see you early."
+    p1: "The tablet that suits a day with lunch can be too strong for a day without it. That is why it helps to come early."
     p2: "Insulin, and tablets such as glimepiride, gliclazide and glibenclamide, can push sugar too low. Their dose and time usually change."
-    p3: "Look at the strip: tablets whose names end in “gliflozin”, such as dapagliflozin or empagliflozin, make you pass more water. If you are older, frail or on a water tablet, I may pause them."
-    p4: "Bring every strip you take, your last HbA1c and your kidney report. You go home with one sheet: each medicine, its dose and its time, for the fasting days and for after."
+    p3: "Look at the strip: tablets whose names end in “gliflozin”, such as dapagliflozin or empagliflozin, make you pass more water. If you are older, frail or on another tablet that makes you pass more water, they may have to be paused."
+    p4: "Bring every strip you take, your last HbA1c and your kidney report. Have it written on one sheet: each medicine, its dose and its time, for the fasting days and for after."
   festivals:
     title: "Two festivals, two different fasts"
     p1: "In a roza nothing is taken from dawn to sunset, not even water. Sugar can run low by late afternoon, then shoot up after a heavy iftar."
@@ -108,7 +108,7 @@ figure:
     ok: { when: "91 to 179", do: "Carry on, and test at the next time." }
     near: { when: "70 to 90", do: "Test again within the hour." }
     low: { when: "Under 70", do: "End the fast and take sugar now." }
-    sugar: { title: "Under 70: take sugar", s1: "3 teaspoons of glucose powder, or 6 of sugar, in water.", s2: "Test again in 15 minutes.", s3: "Still under 70: the same again, and call us on {phone}. If we are closed, call {emergency} or {ambulance}.", s3NoPhone: "Still under 70: the same again, then call {emergency} or {ambulance}.", never: "Drowsy, or cannot swallow: nothing by mouth. Call {emergency} or {ambulance}." }
+    sugar: { title: "Under 70: take sugar", s1: "3 teaspoons of glucose powder, or 6 of sugar, in water.", s2: "Test again in 15 minutes.", s3: "Still under 70: the same again, and call {emergency} or {ambulance}.", never: "Drowsy, or cannot swallow: nothing by mouth. Call {emergency} or {ambulance}." }
     unwell: { title: "Unwell, whatever the number", s1: "Shaking, sweating, very thirsty or sick: end the fast.", s2: "Confused or fainting: call {emergency} or {ambulance}." }
 
 come:

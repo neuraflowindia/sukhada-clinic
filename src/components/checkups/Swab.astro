@@ -1,0 +1,24 @@
+---
+/* Swab — the swab in its tube, for the Pap and HPV tests: on the tray (CheckupTray) and beside their part of the list (TestList). As
+   wide as its box. The tube is clear glass, so it always lies on a tinted ground. */
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  /** the picture's real width on the page */
+  sizes: string;
+  /** on the screen at arrival: loads at once */
+  first?: boolean;
+}
+const { sizes, first = false } = Astro.props;
+const pic = pictureSet('plates', 'swab-tube');
+---
+<picture class="swab">
+  <source type="image/avif" srcset={srcset(pic, 'avif')} sizes={sizes} />
+  <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes={sizes} width={pic.w} height={pic.h} alt="" loading={first ? 'eager' : 'lazy'} decoding="async" />
+</picture>
+
+<style>
+  .swab { display: block; filter: drop-shadow(2px 5px 4px rgb(46 32 30 / 0.3)); }
+  .swab img { display: block; width: 100%; height: auto; }
+  :global([data-theme="night"]) .swab img { filter: sepia(0.10) saturate(1.12) brightness(0.88); }
+</style>

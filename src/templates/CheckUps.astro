@@ -1,8 +1,8 @@
 ---
-/* T6 Check-ups, tests and vaccines (/check-ups; order of the second quality round, 27 December 2026): the four check-ups, the chosen one's
-   price and its tray, which says what is in it → the tests that may not be needed, the strongest reason to trust this clinic →
-   the tests, their prices and when the result comes, samples from home → vaccines by age → questions → the chosen check-up once
-   more, with Book. What stands on the page follows the switches: lib/checkups.ts counts, the parts under components/checkups draw. */
+/* T6 Tests and vaccines (/check-ups): the tray that leads to every kind of test and to the vaccines → for somebody holding the doctor's
+   slip, what to do before each test, who does it, when the result comes and who explains it → the tests that may not be needed →
+   vaccines by age → questions. While `packages` is on, the four check-ups and the chosen one's tray open the page, and its last card carries the chosen one.
+   What stands on the page follows the switches: lib/checkups.ts counts, the parts under components/checkups draw. */
 import SiteFrame from '../components/parts/SiteFrame.astro';
 import Seam from '../components/parts/Seam.astro';
 import QuestionsSection from '../components/parts/QuestionsSection.astro';
@@ -11,7 +11,6 @@ import CheckupHead from '../components/checkups/CheckupHead.astro';
 import CheckupSheet from '../components/checkups/CheckupSheet.astro';
 import LeftOut from '../components/checkups/LeftOut.astro';
 import TestList from '../components/checkups/TestList.astro';
-import HomeSamples from '../components/checkups/HomeSamples.astro';
 import Vaccines from '../components/checkups/Vaccines.astro';
 import CheckupNext from '../components/checkups/CheckupNext.astro';
 import { checkups, meta } from '../lib/checkups.ts';
@@ -25,20 +24,19 @@ const { site } = Astro.props;
 const s = site.switches;
 const list = checkups(site);
 const { title, description } = meta(site);
-const questions = [...(list.length ? ['checkup-how-often'] : []), 'single-test', 'insurance', 'whatsapp-reports', 'home-visit'];
+const questions = ['tests', 'fasting', 'cost', 'whatsapp-reports'];
 ---
 <SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })}>
   <div class="cu">
     <CheckupHead site={site} list={list}>{list.length > 0 && <CheckupSheet site={site} list={list} />}</CheckupHead>
-    <Seam to="deep" shape="arc" />
+    <Seam to="sky" shape="arc" />
+    <TestList site={site} />
+    <Seam to="deep" shape="dip" />
     <LeftOut site={site} />
-    <Seam to="sky" shape="dip" />
-    <TestList site={site}>{s.homeCollection && <HomeSamples site={site} />}</TestList>
     {s.vaccines && <><Seam to="sage" shape="sweep" lift /><Vaccines site={site} /></>}
     <Seam to="porcelain" shape="arc" />
     <QuestionsSection site={site} ids={questions} />
-    <Seam to="blush" shape="sweep-left" lift />
-    <CheckupNext site={site} list={list} />
+    {list.length > 0 && <><Seam to="blush" shape="sweep-left" lift /><CheckupNext site={site} list={list} /></>}
   </div>
   <ClockData site={site} />
 </SiteFrame>

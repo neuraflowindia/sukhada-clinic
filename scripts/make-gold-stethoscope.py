@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make-gold-stethoscope.py: a one-off tool (not part of dev or build).
 
-The stethoscope on Dr. Arjun's desk has a gold chest-piece; the site's own picture (src/assets/plates/stethoscope.png) has a
+The stethoscope on Dr. Sanjay's desk has a gold chest-piece; the site's own picture (src/assets/plates/stethoscope.png) has a
 steel one. This gives the same picture the desk's gold, so the page's last card shows the instrument the page opened with.
 Only the chest-piece is touched: its steel is mapped, light for light, onto the desk's gold, its face onto cream.
 Run from the website folder:  python3 scripts/make-gold-stethoscope.py   (needs Pillow and numpy)

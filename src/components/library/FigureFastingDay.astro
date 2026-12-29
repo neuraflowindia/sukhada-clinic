@@ -1,5 +1,5 @@
 ---
-/* FigureFastingDay — "One fasting day, from dawn to night" (chunk 13 plan §5.1). The board is one sky, read downwards: before
+/* FigureFastingDay — "One fasting day, from dawn to night". The board is one sky, read downwards: before
    dawn at the top, night at the foot, a row for each moment of the day, with what to eat and when to test. The sun crosses it
    as the reader scrolls past. On the paper at its foot stands what a reading means: the sugar scale, which answers the reader's
    own number (SugarScale), and beside it what to do when it is low, and the signs that count more than any number.
@@ -97,7 +97,7 @@ const eat = site.t(`${f}.eat`), test = site.t(`${f}.test`);
     <div class="ff-acts">
       <section class="ff-act" aria-labelledby="ff-sugar">
         <h4 id="ff-sugar">{site.t(`${f}.limits.sugar.title`)}</h4>
-        <ol role="list">{['s1', 's2', site.switches.call ? 's3' : 's3NoPhone'].map((k) => <li><span><Linked site={site} text={site.t(`${f}.limits.sugar.${k}`)} /></span></li>)}</ol>
+        <ol role="list">{['s1', 's2', 's3'].map((k) => <li><span><Linked site={site} text={site.t(`${f}.limits.sugar.${k}`)} /></span></li>)}</ol>
         <p><Linked site={site} text={site.t(`${f}.limits.sugar.never`)} /></p>
       </section>
       <section class="ff-act" aria-labelledby="ff-unwell">

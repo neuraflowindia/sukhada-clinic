@@ -74,7 +74,6 @@
 .sp p, .sp ul { margin: 0; }
 .sp-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px var(--side) 13px; background: color-mix(in oklab, var(--vein-tint) 42%, transparent); }
 .sp-mark { width: 38px; height: 38px; }
-.sp-mark path { /* line-ok: the logo */ stroke: var(--vein); stroke-width: 2; }
 .sp-clinic { font-family: var(--font-display); font-weight: 600; font-size: 1.375rem; line-height: 1.2; font-variation-settings: 'opsz' 24; color: var(--ink); }
 .sp-address { font-size: 0.9375rem; line-height: 1.35; color: var(--ink-soft); }
 .sp-lines { display: grid; padding: 0 var(--side); }
@@ -169,6 +168,11 @@ html[data-motion="reduce"] .bk-desk picture { translate: none !important; }
 .bk-dusk { display: none; position: absolute; inset: 0; z-index: 3; mix-blend-mode: multiply; background: radial-gradient(ellipse 72% 96% at 50% 74%, #FFE2BC 0%, #F2CDA2 26%, #B9A097 50%, #6B6C91 76%, #3A4671 100%); }
 [data-theme="night"] .bk-dusk { display: block; }
 [data-theme="night"] .bk-light { opacity: 0.12; mix-blend-mode: screen; }
+/* the doctor's photograph in a porcelain rim, on the desk over the nameplate */
+.bk-doc > :is(.bk-scene, .bk-face) { grid-area: 1 / 1; }
+.bk-face { position: relative; z-index: 1; align-self: end; margin-bottom: 38px; display: block; width: clamp(96px, 25%, 164px); aspect-ratio: 1; box-sizing: border-box; padding: 4px; border-radius: 50%; background: radial-gradient(80% 80% at 32% 26%, #FFFFFF 0%, #F6F7F7 48%, #E4E9EB 100%); box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgb(60 40 24 / 0.14), 0.5px 2px 2px rgb(60 40 24 / 0.32), 3px 12px 18px -6px rgb(70 48 30 / 0.5); }
+.bk-face img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+[data-theme="night"] .bk-face { background: radial-gradient(80% 80% at 32% 26%, #46557F 0%, #323E62 60%, #28324F 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(8 12 28 / 0.4), 3px 12px 18px -6px rgb(3 6 18 / 0.7); }
 .bk-plate { --w: min(286px, 86%); position: relative; z-index: 2; display: grid; width: var(--w); margin-top: -34px; }
 .bk-plate > * { grid-area: 1 / 1; }
 .bk-plate img { display: block; width: 100%; height: auto; }
@@ -187,6 +191,11 @@ html[data-motion="reduce"] .bk-desk picture { translate: none !important; }
 .bk-doc-do { align-self: end; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; box-sizing: border-box; margin-top: 14px; padding: 0 12px; }
 .bk-doc-do > .va-btn { flex: 1 1 auto; min-height: 52px; padding-inline: 16px; line-height: 1.2; white-space: normal; }
 .bk-doc-do > .bk-first { flex-grow: 2.4; }
+.bk-doc-do > .bk-reach { flex: 1 1 100%; }
+.bk-doc-do > .bk-reach > .va-btn { width: auto; }
+.bk-doc-do .bk-call { display: grid; }
+.bk-doc-do > .bk-reach > :first-child { flex-grow: 1.6; }
+.bk-doc-do > .bk-week { margin-bottom: 6px; }
 .bk-doc-do > p:not(.va-sr) { flex-basis: 100%; margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; text-wrap: balance; }
 .bk-bar--btn { flex: 2.4 1 11ch; width: auto; height: 52px; border-radius: var(--r-md); }
 .bk-doc.is-off { background: color-mix(in oklab, var(--ground-deep) 50%, var(--paper)); box-shadow: inset 0 0 0 1px var(--line); }
@@ -206,7 +215,6 @@ html[data-motion="reduce"] .bk-desk picture { translate: none !important; }
 [data-theme="night"] .bk-week { --lid: linear-gradient(178deg, #B9CAF3, #7E97DC 78%); --week-ink: #D3DEF8; }
 [data-theme="night"] .bk-week--gynaecologist { --lid: linear-gradient(178deg, #F6C6D1, #D98BA0 78%); --week-ink: #F9D9E0; }
 [data-theme="night"] .bk-week > i[class] { background: rgb(0 0 0 / 0.22); box-shadow: inset 0 0 0 1px rgb(157 178 230 / 0.10), inset 0.5px 1px 2px rgb(0 0 0 / 0.5); }
-.bk-hours { display: grid; gap: 10px; min-width: 0; }
 @container step (max-width: 799px) {
   .bk-week { gap: 5px 4px; }
   .bk-week > span > b { display: none; } .bk-week > span > b:last-child { display: inline; }
@@ -217,6 +225,9 @@ html[data-motion="reduce"] .bk-desk picture { translate: none !important; }
   .bk-docs:not(.is-one) .bk-week > i:first-child { display: none; }
   .bk-docs:not(.is-one) .bk-week-h { grid-column: 1 / -1; padding: 3px 0 0; text-align: left; }
 }
+/* the free times of both doctors did not load */
+.bk-fault { padding: 0 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.bk-fault > p { margin: 0; text-wrap: balance; }
 .bk-help { display: grid; }
 .bk-help-b { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 4px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--vein); font: inherit; font-size: var(--fs-ui); font-weight: 600; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bk-help-b svg { transition: rotate var(--dur-2) var(--ease-out); }
@@ -337,15 +348,16 @@ html[data-motion="reduce"] .bk-desk picture { translate: none !important; }
 .bk-after .bk-link { white-space: normal; text-wrap: balance; }
 .bk-state { display: grid; gap: 14px; padding: 8px 0 4px; }
 .bk-state p { margin: 0; line-height: 1.5; text-wrap: balance; }
-.bk-state-t { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; }
+.bk-state-t { margin: 0; text-wrap: balance; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; }
 .bk-state > .va-btn { width: 100%; }
 .bk-wait { color: var(--vein); }
 .bk-wait > i { width: 9px; height: 9px; animation-iteration-count: infinite; }
 .bk-reach { display: flex; flex-wrap: wrap; align-items: start; gap: 10px; }
 .bk-reach > * { flex: 1 1 auto; }
 .bk-reach .va-btn { width: 100%; padding-inline: 14px; }
-.bk-call { display: grid; gap: 7px; }
-.bk-later { margin: 0; font-size: var(--fs-small); line-height: 1.4; text-align: center; color: var(--ink-soft); }
+.bk-call { display: flex; flex-wrap: wrap; gap: 7px 10px; }
+.bk-call > .va-btn { flex: 1 1 auto; width: auto; }
+.bk-later { flex-basis: 100%; margin: 0; font-size: var(--fs-small); line-height: 1.4; text-align: center; color: var(--ink-soft); }
 /* words, then call and WhatsApp as links */
 .bk-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; line-height: 1.5; }
 .bk-line > span { flex-basis: 100%; text-wrap: balance; }

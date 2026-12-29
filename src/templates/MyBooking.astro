@@ -1,6 +1,6 @@
 ---
-/* T9 My booking (/my-booking; chunk 09 plan §4.8): a visit found again with the mobile number and a code, or by the private link in
-   its confirmation. At the left stands the clinic's desk with a stamped calendar; the found visit takes its place. The steps are components/parts/booking/my-booking.tsx. Never listed by search engines. */
+/* T9 My booking (/my-booking): a visit found again with the mobile number and a code, or by the private link in
+   its confirmation. At the left stands the clinic's desk with its calendar; the found visit takes its place. The steps are components/parts/booking/my-booking.tsx. Never listed by search engines. */
 import SiteFrame from '../components/parts/SiteFrame.astro';
 import ClockData from './ClockData.astro';
 import Button from '../components/ui/Button.astro';
@@ -8,7 +8,7 @@ import LivingGround from '../components/parts/LivingGround.astro';
 import BringRow from '../components/parts/booking/BringRow.astro';
 import VisitDesk from '../components/parts/booking/VisitDesk.astro';
 import { bookingData, inlineJson } from '../components/parts/booking/data.ts';
-import { telHref, whatsappHref } from '../lib/switches.ts';
+import { whatsappLink } from '../lib/switches.ts';
 import { seoHead } from '../lib/seo.ts';
 import type { SiteState } from '../lib/site-state.ts';
 import '../styles/fields.css';
@@ -33,12 +33,16 @@ const description = site.t('booking:my.metaDescription');
       <div class="bp-main"><div class="bp-card" data-my-booking>
         <div class="bk-state">
           <p class="bk-state-t">{site.t('booking:my.cannot')}</p>
-          {s.call && <Button label={site.t('actions.callNumber', { phone: site.practice.clinic.phone.display })} icon="phone" href={telHref(site)} />}
-          {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" href={whatsappHref(site)} target="_blank" rel="noopener" />}
+          {(s.call || s.whatsapp) && (
+            <div class="bk-reach">
+              {s.call && <div class="bk-call">{data.doctors.map(({ phone }) => phone && <Button icon="phone" href={phone.href} label={s.bothDoctors ? phone.named : phone.label} />)}</div>}
+              {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" {...whatsappLink(site)} />}
+            </div>
+          )}
         </div>
       </div><BringRow site={site} /></div>
       <div class="bp-slip" data-my-slip></div>
-      <div class="bp-start"><VisitDesk data={data} /></div>
+      <div class="bp-start"><VisitDesk /></div>
     </div>
   </section>
   <ClockData site={site} />

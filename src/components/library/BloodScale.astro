@@ -6,7 +6,7 @@
    The tube is drawn in two parts (the cap with a long glass, and the foot), so it is as tall as the rows are in any language. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { bookControl, telHref } from '../../lib/switches.ts';
+import { bookControl, callHref, doctorName } from '../../lib/switches.ts';
 import { fallbackSrc, pictureSet } from '../art/plates.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -37,7 +37,7 @@ const art = (key: string) => `url(${fallbackSrc(pictureSet('articles', key))})`;
     <div class="bs-answer" slot="answer">
       <div class="bs-says">{answers.map((a) => <p data-for={a.id}>{a.parts[0]}<b data-scale-number>{BLOOD_RANGE.start}</b>{a.parts[1]}</p>)}</div>
       <div class="bs-next">
-        {book && <div data-for="little low veryLow"><Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} />{site.switches.call && book.kind !== 'call' && <a class="bs-call" data-for="veryLow" href={telHref(site)}><Icon name="phone" size="sm" /><span class="va-link">{site.t('actions.callNumber')}</span></a>}</div>}
+        {book && <div data-for="little low veryLow"><Button href={book.href} label={book.label} icon={icons[book.kind]} data-book={book.kind === 'book' ? role : undefined} />{site.switches.call && book.kind !== 'call' && <a class="bs-call" data-for="veryLow" href={callHref(site, role)}><Icon name="phone" size="sm" /><span class="va-link">{site.t('actions.callTo', { doctor: doctorName(site, role) })}</span></a>}</div>}
         <div data-for="normal fine"><a class="bs-other" href="#other"><span class="va-link">{other}</span><Icon name="chevron-down" size="sm" /></a></div>
       </div>
     </div>

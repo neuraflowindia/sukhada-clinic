@@ -1,7 +1,7 @@
 /* make-care-plates.mjs — five plates for the doctors' own lists of problems (DoctorCare.astro), made from pictures the
    site already has, so that no new picture had to be drawn (the second round of 27 December 2026). Run it by hand when
    one of its sources changes; what it writes is kept in git:  node scripts/make-care-plates.mjs
-     womb-pink    the porcelain womb (uterus-bisque) glazed in Dr. Meera's rose instead of the pale blue of the other set
+     womb-pink    the porcelain womb (uterus-bisque) glazed in Dr. Parul's rose instead of the pale blue of the other set
      cover-pink   the folded cloth of the first-period kit, in her rose: what lies over you while she examines you
      spectacles, sample-cup, vaccine-vials   things of the check-ups tray, as plates of their own
    A glaze is a ramp: each pixel's lightness picks its colour between the stops, and its own fine light and shade stays. */

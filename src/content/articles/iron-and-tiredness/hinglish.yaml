@@ -15,7 +15,7 @@ sections:
   feel:
     title: "Iron kam ho toh kaisa lagta hai"
     p1: "Iron ki madad se khoon poore sharir mein oxygen pahunchata hai. Iron kam ho, toh har hisse ko thodi kam oxygen milti hai."
-    p2: "Yeh dheere-dheere hota hai, isliye hum umar, ghar ke kaam ya neend ko wajah maan lete hain. Main yeh cheezein poochhti hoon:"
+    p2: "Yeh dheere-dheere hota hai, isliye hum umar, ghar ke kaam ya neend ko wajah maan lete hain. Iske lakshan yeh hain:"
     l1: "raat bhar sone ke baad bhi thakaan"
     l2: "jo seedhiyan pehle aasaan thi, un par saans phoolna"
     l3: "rang pheeka padna, sar dard ya dil tez dhadakna"
@@ -31,7 +31,7 @@ sections:
       normal: { when: "12 ya zyada", do: "Normal: phir bhi thakaan hai? Mujhse poochhiye", answer: "{n} normal hai. Phir bhi thakaan hai? Wajah kuch aur ho sakti hai." }
       little: { when: "11 se 11.9", do: "Thoda kam: isi hafte aaiye", answer: "{n} thoda kam hai. Isi hafte report lekar aaiye." }
       low: { when: "8 se 10.9", do: "Kam: isi hafte aaiye, ilaaj shuru karna hai", answer: "{n} kam hai. Isi hafte report lekar aaiye." }
-      veryLow: { when: "8 se neeche", do: "Bahut kam: usi din mujhe dikhaiye", answer: "{n} bahut kam hai. Aaj hi aaiye. Hum band hon, toh hospital jaaiye." }
+      veryLow: { when: "8 se neeche", do: "Bahut kam: usi din mujhe dikhaiye", answer: "{n} bahut kam hai. Aaj hi aaiye. Clinic band ho, toh hospital jaaiye." }
       fine: { when: "11 ya zyada", do: "Theek hai: main jab kahoon, tab phir test", answer: "Pregnancy mein {n} theek hai. Phir bhi thakaan hai? Wajah kuch aur ho sakti hai." }
     p2: "Pregnancy mein kam se kam 11 hona chahiye, aur beech ke teen mahinon mein 10.5."
     p3: "Kabhi haemoglobin normal hota hai, phir bhi iron kam hota hai. Lakshan milte hon, toh main ferritin bhi likh sakti hoon. Isse pata chalta hai ki sharir mein kitna iron jama hai."
@@ -91,7 +91,7 @@ figure:
 come:
   c1: "Do hafte ya zyada se thakaan hai, ya periods heavy hain: isi hafte aayein, pichhle kuch periods ki dates ke saath."
   c2: "Haemoglobin 12 se neeche hai, ya pregnancy mein 11 se neeche: isi hafte aayein, report ke saath."
-  c3: "Haemoglobin 8 se neeche hai: aaj hi aayein; hum band hon toh hospital jaayein."
+  c3: "Haemoglobin 8 se neeche hai: aaj hi aayein; clinic band ho toh hospital jaayein."
   c4: "Menopause ke baad iron kam aaya hai: theek lag raha ho, tab bhi isi hafte {physician.who} ko dikhaiye."
 
 now:

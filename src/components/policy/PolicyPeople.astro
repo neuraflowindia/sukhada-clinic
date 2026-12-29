@@ -1,14 +1,15 @@
 ---
-/* PolicyPeople — who can see a patient's details: people first, each with the thing one knows them by, and on what condition.
-   The companies stand further down, under "Where it is kept". */
+/* PolicyPeople — a row of tiles, each with a thing, a name and a few words: who can see a patient's details (each with the thing one
+   knows them by, and on what condition), and what a patient can ask for. The companies stand further down, under "Where it is kept". */
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import type { Person } from './policy.ts';
 
 interface Props { people: Person[] }
 const { people } = Astro.props;
-const PIC: Record<string, ReturnType<typeof pictureSet>> = { doctor: pictureSet('plates', 'stethoscope-gold'), staff: pictureSet('reception', 'telephone'), lab: pictureSet('plates', 'blood-tube'), family: pictureSet('promises', 'chairs') };
+const PIC: Record<string, ReturnType<typeof pictureSet>> = { doctor: pictureSet('plates', 'stethoscope-gold'), staff: pictureSet('reception', 'telephone'), lab: pictureSet('plates', 'blood-tube'), family: pictureSet('promises', 'chairs'),
+  see: pictureSet('bring', 'bring-reports'), correct: pictureSet('reception', 'pad'), delete: pictureSet('tray', 'month-blank') };
 ---
-<ul class="pw" role="list">
+<ul class:list={['pw', people.length === 3 && 'pw--three']} role="list">
   {people.map((p) => {
     const pic = PIC[p.id]!;
     return (
@@ -26,8 +27,8 @@ const PIC: Record<string, ReturnType<typeof pictureSet>> = { doctor: pictureSet(
 <style is:global>
   .pw { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
   .pw-p { --g: #E3EBF8; display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 92px; padding: 10px 16px 10px 14px; border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--g) 70%, #fff) 0%, var(--g) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 0 0 1px rgb(21 34 43 / 0.04); }
-  .pw-p--staff { --g: #F1E6D2; } .pw-p--lab { --g: #F6E7E1; } .pw-p--family { --g: #E2EDE3; }
-  [data-theme="night"] .pw-p { background: var(--g); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07); --g: #25325A; } [data-theme="night"] .pw-p--staff { --g: #2D3148; } [data-theme="night"] .pw-p--lab { --g: #322D4C; } [data-theme="night"] .pw-p--family { --g: #1F3A44; }
+  :is(.pw-p--staff, .pw-p--correct) { --g: #F1E6D2; } .pw-p--lab { --g: #F6E7E1; } :is(.pw-p--family, .pw-p--delete) { --g: #E2EDE3; }
+  [data-theme="night"] .pw-p { background: var(--g); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07); --g: #25325A; } [data-theme="night"] :is(.pw-p--staff, .pw-p--correct) { --g: #2D3148; } [data-theme="night"] .pw-p--lab { --g: #322D4C; } [data-theme="night"] :is(.pw-p--family, .pw-p--delete) { --g: #1F3A44; }
   .pw-p picture { display: grid; place-items: center; height: 72px; }
   .pw-p img { display: block; width: auto; height: auto; max-width: 78px; max-height: 72px; filter: drop-shadow(0 6px 7px rgb(40 34 40 / 0.22)); }
   [data-theme="night"] .pw-p img { filter: drop-shadow(0 7px 8px rgb(0 0 0 / 0.5)); }
@@ -40,6 +41,7 @@ const PIC: Record<string, ReturnType<typeof pictureSet>> = { doctor: pictureSet(
     .pw { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .pw-p { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 14px; padding: 18px 16px 20px 18px; }
     .pw-p picture { place-items: end start; height: 108px; } .pw-p img { max-width: 100%; max-height: 104px; }
+    .pw--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pw-p--family img { max-height: 88px; }
     .pw-p b { font-size: calc(var(--fs-h3) * 0.94); }
     .pw-p p { font-size: 1.0625rem; }

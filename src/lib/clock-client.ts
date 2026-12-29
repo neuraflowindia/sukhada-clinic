@@ -4,7 +4,7 @@
 
    Markup contract (the page renders these; see notes/lib.md):
      <script type="application/json" data-clock-input>…ClockPayload…</script>   (once per page, from site.clockPayload)
-     data-clock="topLine" | "heroLine" | "reply" | "row:<role>" | "when:<role>" (without the name) |
+     data-clock="topLine" | "heroLine" | "row:<role>" | "when:<role>" (without the name) |
                 "line:<role>" (the top line of that doctor's pages) | "weekly:<role>"
        → textContent replaced; an element whose text becomes empty gets `hidden`
      data-clock-open                → set to "true" / "false" on every [data-clock] element and on <html>
@@ -24,7 +24,6 @@ function apply(view: ClockView, root: ParentNode): void {
   const values: Record<string, string | null | undefined> = {
     topLine: view.topLine,
     heroLine: view.heroLine,
-    reply: view.reply,
   };
   for (const [part, texts] of Object.entries({ row: view.rows, when: view.when, line: view.lines, weekly: view.weekly }))
     for (const [role, text] of Object.entries(texts)) values[`${part}:${role}`] = text;

@@ -1,4 +1,4 @@
-/* backgrounds.css — the background system and the bands (chunk 04 §6.4–6.5, D-038). Budget per band: grain plus
+/* backgrounds.css — the background system and the bands. Budget per band: grain plus
    ONE light layer, the drifting pools of parts/LivingGround.astro (the only thing here that moves, by transform, in
    motion.css). The older layers stay available for other pages until they move over:
    1 Paper grain  — a 128 px tile (public/textures/, ~5 KB) in each surface's own background; never a page-wide overlay.
@@ -41,7 +41,7 @@
 .bg-grid--live.is-near > .bg-grid-lens { opacity: 1; }
 html[data-motion="reduce"] .bg-grid-lens, html[data-tier="lite"] .bg-grid-lens { display: none; }
 
-/* ---------- Bands: grounds A "warm porcelain" (chunk 04 §6.5, D-038) ----------
+/* ---------- Bands: grounds A "warm porcelain" ----------
    One section = one band. Markup: <section class="va-section va-band band--porcelain|band--sky|band--blush|
    band--sage|band--deep">. Each band = its ground colour + grain + ONE light layer: the drifting pools of
    <LivingGround /> (parts/LivingGround.astro). The old names stay as aliases of porcelain so nothing breaks while the
@@ -92,7 +92,7 @@ html[data-motion="reduce"] .bg-grid-lens, html[data-tier="lite"] .bg-grid-lens {
 .va-band.band--deep + .va-band.band--deep { padding-top: var(--section-seam); }
 
 /* ---------- The old still pools and the chart grid give way to the living light ----------
-   Budget (D-038): grain plus one light layer per band. A section that holds a <LivingGround /> drops the old still
+   Budget: grain plus one light layer per band. A section that holds a <LivingGround /> drops the old still
    pools (bg-pools, band--pool-left/right), any hatching and the chart grid (bg-grid, bg-grid--live and its lens). */
 :root, [data-theme="day"] { --pool-warm: rgb(255 250 242 / 0.78); --pool-cool: rgb(43 61 112 / 0.06); }
 [data-theme="night"] { --pool-warm: rgb(240 180 142 / 0.075); --pool-cool: rgb(157 178 230 / 0.05); }
@@ -123,7 +123,7 @@ html[data-motion="reduce"] .bg-grid-lens, html[data-tier="lite"] .bg-grid-lens {
           deep #080B1D L 3.4 → #131A32 +6.5, #271525 +6.4, text #0C1024 +1.8
           footer #040613 L 1.8 → #0F1428 +5.0, #0E1429 +5.0, text #090B19 +1.5 (its margin pools a little quieter, so
             the sheet stays the darkest place on the night page)
-   Night rhythm (chunk 04 fix round): neighbouring sections' grounds step by ≥ 5 L*: porcelain 8.7 · sky 16.0 ·
+   Night rhythm: neighbouring sections' grounds step by ≥ 5 L*: porcelain 8.7 · sky 16.0 ·
    porcelain 8.7 · deep 3.4 · blush 15.0 · porcelain 8.7 · sage 15.8 · porcelain 8.7 · footer 1.8. */
 .va-section, .band--porcelain, .band--paper, .band--recessed { --lp-1: rgb(159 185 227 / 0.282); --lp-2: rgb(226 184 170 / 0.341); --lp-t: rgb(43 61 112 / 0.030); }
 .band--sky   { --lp-1: rgb(43 61 112 / 0.105); --lp-2: rgb(255 255 255 / 0.972); --lp-t: rgb(43 61 112 / 0.031); }
@@ -158,4 +158,4 @@ html[data-motion="reduce"] .bg-grid-lens, html[data-tier="lite"] .bg-grid-lens {
 .lg-pool--t { --lg-c: var(--lp-t); width: min(1180px, 96%); height: 74%; left: 50%; top: 13%; margin-left: max(-590px, -48%); }
 .va-living[data-mirror] .lg-pool--1 { left: auto; right: calc(var(--lm) / 2 - 310px); }
 .va-living[data-mirror] .lg-pool--2 { right: auto; left: calc(var(--lm) / 2 - 310px); }
-/* (The margin art plates were retired on 16 Dec 2026, chunk 05 §6.5; the pools above stay.) */
+/* (The margin art plates were retired on 16 Dec 2026; the pools above stay.) */

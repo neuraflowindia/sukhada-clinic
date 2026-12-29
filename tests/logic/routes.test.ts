@@ -69,7 +69,10 @@ describe('shortcuts and what is typed wrongly', () => {
     const { prefix } = LANG_META[lang];
     const ends: Record<string, string> = {
       '/contact': 'visit', '/fees': 'visit', '/timings': 'visit', '/about': 'doctors', '/appointment': 'book', '/appointments': 'book',
-      '/dr-arjun': 'doctor:physician', '/dr-meera': 'doctor:gynaecologist',
+      '/dr-sanjay': 'doctor:physician', '/dr-parul': 'doctor:gynaecologist',
+      /* the pages of the clinic's earlier website */
+      '/dr-sanjay-gupta': 'doctor:physician', '/dr-parul-gupta': 'doctor:gynaecologist', '/treatment': 'doctors', '/about-clinic': 'doctors', '/meet-doctor': 'doctors',
+      '/booking': 'book', '/booking-details': 'myBooking', '/booking-help': 'myBooking',
       '/womens-health/pcos': 'door:women', '/internal-medicine/thyroid': 'door:general',
       /* the other door’s problem still finds its own door */
       '/internal-medicine/pcos': 'door:women',
@@ -126,7 +129,7 @@ describe('what is switched off', () => {
   });
   test('the check-ups page stays while one of its three parts is on', () => {
     const parts = ['packages', 'vaccines', 'homeCollection'];
-    for (const left of parts) expect(at('/check-ups', off(...parts.filter((p) => p !== left))), left).toMatchObject({ kind: 'page' });
+    for (const left of parts) expect(at('/check-ups', { ...off(...parts), [left]: true }), left).toMatchObject({ kind: 'page' });
     expect(at('/check-ups', off(...parts))).toMatchObject({ kind: 'notFound', reason: { kind: 'sectionOff', switchKey: 'packages' } });
   });
   test('a language: every page of it leads to the same page in English, for now; the others stay', () => {

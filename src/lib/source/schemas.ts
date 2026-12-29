@@ -25,40 +25,40 @@ const doctor = z.object({
   initials: z.string().min(1),
   initialsHi: z.string().min(1).optional(),
   name: z.object({ full: localized, short: localized, first: localized, slug: z.string().regex(/^[a-z][a-z-]*$/) }),
-  degrees: z.array(z.object({ id: recordId, degree: z.string(), college: localized, collegeShort: localized, year: z.number().int() })).min(1),
+  phone: z.object({ display: z.string(), international: z.string(), tel: z.string().regex(/^\+\d+$/) }),
+  whatsapp: z.object({ display: z.string(), international: z.string(), number: z.string().regex(/^\d+$/) }),
+  email: z.email(),
+  degrees: z.array(z.object({ id: recordId, degree: z.string(), title: localized.optional(), college: localized.optional(), collegeShort: localized.optional(), year: z.number().int().optional() })).min(1),
   council: localized,
   councilFull: localized,
   registration: z.string().min(1),
   inPracticeSince: z.number().int(),
-  languages: z.array(z.enum(['en', 'hi'])).min(1),
-  training: z.array(z.object({ id: recordId, title: localized, issuer: localized, issuerShort: localized.optional(), year: z.number().int() })),
+  languages: z.array(z.enum(['en', 'hi'])).default([]),
+  training: z.array(z.object({ id: recordId, title: localized, issuer: localized, year: z.number().int() })),
   experience: z.array(z.object({ from: z.number().int(), to: z.number().int().optional(), role: localized, place: localized })).optional(),
+  honours: z.array(z.object({ id: recordId, title: localized, issuer: localized, year: z.number().int() })).default([]),
   memberships: z.array(localized),
   certificates: z.array(z.object({ id: recordId, photo: z.string().regex(/^[a-z0-9-]+$/) })),
   fee: z.number().int().positive(),
-  videoFee: z.number().int().positive(),
+  /** only while video visits are offered */
+  videoFee: z.number().int().positive().optional(),
   sessions: z.array(session).min(1),
   leave: z.array(dateRange),
 }).superRefine((d, ctx) => {
-  const ids = [...d.degrees.map((x) => x.id), ...d.training.map((x) => x.id), 'registration'];
-  if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: `an id is used twice among this doctor's degrees and training (${ids.join(', ')})` });
+  const ids = [...d.degrees.map((x) => x.id), ...d.training.map((x) => x.id), ...d.honours.map((x) => x.id), 'registration'];
+  if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: `an id is used twice among this doctor's degrees, training and honours (${ids.join(', ')})` });
   for (const c of d.certificates) if (!ids.includes(c.id)) ctx.addIssue({ code: 'custom', message: `certificates: "${c.id}" is not one of ${ids.join(', ')}` });
 });
 
-/* A patient's review (chunk 05 §7.6; D-043: each review is about one doctor, named in `mentions`, and never names
-   the other). `quote`, `name` (first name and initial) and `place` (a Lucknow area) are written in each language;
-   `writtenIn` is the language the patient wrote in (the other two are faithful translations). */
-const review = z
-  .object({
-    id: z.string(),
-    quote: localized,
-    writtenIn: z.enum(['en', 'hinglish', 'hi']),
-    name: localized,
-    place: localized,
-    stars: z.number().int().min(1).max(5),
-    care: z.string(),
-    mentions: z.array(role).length(1),
-  });
+/* A patient's review: `quote` and `name` (first name and initial) in each language; `writtenIn` is the language the patient wrote
+   in (the other two are translations). `about`: the one doctor it speaks of; without it, it speaks of the clinic. */
+const review = z.strictObject({
+  id: recordId,
+  writtenIn: z.enum(['en', 'hinglish', 'hi']),
+  about: role.optional(),
+  name: localized,
+  quote: localized,
+});
 
 export const practiceSchema = z.object({
   clinic: z.object({
@@ -76,19 +76,13 @@ export const practiceSchema = z.object({
     }),
     landmark: localized,
     pin: z.object({ lat: z.number(), lng: z.number() }),
-    phone: z.object({ display: z.string(), international: z.string(), tel: z.string() }),
-    whatsapp: z.object({ display: z.string(), international: z.string(), number: z.string().regex(/^\d+$/) }),
-    email: z.email(),
-    pndtRegistration: z.string(),
-    clinicRegistration: z.string(),
-    google: z.object({ rating: z.number(), reviewCount: z.number().int(), url: z.url() }),
-    paymentModes: z.array(z.string()),
-    receiptsForInsurance: z.boolean(),
-    parkingSpaces: z.number().int(),
+    pndtRegistration: z.string().min(1).optional(),
+    clinicRegistration: z.string().min(1).optional(),
+    google: z.object({ rating: z.number().optional(), reviewCount: z.number().int().optional(), url: z.url() }),
+    paymentModes: z.array(z.enum(['upi', 'cash', 'card'])).min(1),
     arriveEarlyMinutes: z.number().int(),
-    visitMinutes: z.string(),
-    followUpFreeDays: z.number().int(),
-    accreditation: z.array(z.unknown()),
+    visitMinutes: z.number().int().positive(),
+    accreditation: z.array(z.object({ id: z.string(), name: localized, short: localized, body: localized, number: z.string().optional(), until: isoDate.optional() })),
     facilities: z.array(z.object({ id: z.string(), switch: z.string().optional(), text: localized })),
   }),
   emergency: z.object({ general: z.string(), ambulance: z.string(), pregnancyTransport: z.string(), poisonLine: z.string(), talkLine: z.string() }),
@@ -104,9 +98,7 @@ export const switchesSchema = z.object({
     }),
   ),
   settings: z.object({
-    minChildAge: z.number().int().min(0),
     holidays: z.array(z.object({ date: isoDate, kind: z.enum(['closed', 'morningOnly']) })),
-    afterHours: z.object({ display: z.string(), tel: z.string() }),
     siteUrl: z.url(),
   }),
 });

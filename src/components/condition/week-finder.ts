@@ -1,4 +1,4 @@
-/* week-finder.ts — what the week finder does with a date (chunk 16 plan §6.2). It fills the two lists with the days that
+/* week-finder.ts — what the week finder does with a date. It fills the two lists with the days that
    exist and have come (lib/week-dates.ts, today in India), and once both are chosen: the pearl goes to her week, the
    answer says in one large sentence where she is and what is due, and every stop shows her dates. The words are there at
    once; only their dates fade in, row after row. Until then, and again when a date is taken away, the dial, the sentence

@@ -1,5 +1,5 @@
 @echo off
-rem open-the-website.cmd - opens Sukhada Clinic's website on this computer.
+rem open-the-website.cmd - opens R. K. Medical Centre's website on this computer.
 rem Double-click this file. A window opens and starts the website inside Ubuntu (WSL) from the folder this file
 rem sits in, so it keeps working if the project folder is moved or renamed. The first time, it installs what the
 rem website needs (a few minutes). Your web browser then opens http://localhost:4321/ by itself.
@@ -15,7 +15,7 @@ if not defined WSLDIR (
   pause
   exit /b 1
 )
-title Sukhada Clinic website
+title R. K. Medical Centre website
 start "" /min cmd /c ""%~f0" :open"
 wsl.exe --cd "%WSLDIR%" -e bash -lc "export NVM_DIR=$HOME/.nvm; [ -s $NVM_DIR/nvm.sh ] && . $NVM_DIR/nvm.sh; if [ ! -d node_modules ]; then echo 'Getting the website ready (first time only, a few minutes)...'; npm ci --no-audit --no-fund || exit 1; fi; npm run dev"
 if errorlevel 1 pause

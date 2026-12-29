@@ -13,7 +13,7 @@ test.each(['emptied', 'stopped'] as const)('its script is %s: said in words, wit
   expect(seen()).not.toContain('Something went wrong');
   await tap('Confirm my visit');
   await reads('Something went wrong on our side. Please try again, or call us.');
-  await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', 'tel:+915224701928');
+  await expect.element(link('Call 94150 49410')).toHaveAttribute('href', 'tel:+919415049410');
   expect(clinic.sent('/api/checkout')).toHaveLength(0);
   if (how === 'emptied') return;
   robot.blocked = false;

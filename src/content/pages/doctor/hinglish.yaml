@@ -1,16 +1,15 @@
 # A doctor's page (T2), Hinglish: the same keys as en.yaml (text only). Placeholders and *key word* markers as in
-# English; written as the doctor would say it, checked by the native reader (chunk 08).
+# English; written as the doctor would say it.
 
 physician:
   meta:
-    title: "{physician.full} · {area}, {city} mein consultant physician aur diabetologist"
-    description: "{physician.full} {area}, {city} mein diabetes, high BP, thyroid, bukhaar aur roz ki doosri bimaariyon ka ilaaj karte hain. Is hafte ki timings, qualifications aur fees dekhein, aur appointment lein."
+    title: "{physician.full} · {area}, {city} mein physician aur diabetologist"
+    description: "{physician.full} {area}, {city} mein diabetes, high BP, thyroid, dengue aur typhoid jaise bukhaar aur roz ki doosri bimaariyon ka ilaaj karte hain. Is hafte ki timings, qualifications aur fees dekhein, aur appointment lein."
   head:
     years: "{years} saal ka experience"
     degree: "{degree}, {college}"
     registered: "{council} mein registered"
-    fee: "Clinic par {fee}"
-    videoFee: "Video par {fee}"
+    fee: "Fees {fee}"
     picture: "Khidki ke paas doctor ki table: uspar nameplate, stethoscope, sugar naapne ki machine, pad aur pen."
     chart: "Deewar par body ka framed chart: dil, phephde, pet, kidney aur khoon ki nasein."
     week: "{physician} ki agle saat din ki timings"
@@ -26,23 +25,24 @@ physician:
     number: "Registration no. {registration}"
     check: "National Medical Commission ke register mein dekhein"
     member: "Member"
+    lifeMember: "Life member"
     wall: "Certificates"
     frames:
       mbbs: "MBBS"
-      md: "MD Medicine"
-      diabetes: "Certificate course: diabetes management"
-      hypertension: "Certificate course: high blood pressure"
+      md: "MD (Medicine)"
+      diabetology: "Course: Clinical Diabetology"
+      cardiac: "Course: Cardiac Care Masterclass"
       registration: "Medical council registration"
     open: "{name} dekhein"
   words:
     title: "Aap *likha hua plan* aur agli baar aane ki date lekar ghar jaate hain."
     note: "Main pehle aapki baat sunta hoon, dhyaan se jaanch karta hoon, aur jo bhi nikle, seedhe shabdon mein samjhata hoon. Test tabhi likhta hoon jab usse ilaaj mein farq pade."
   plan:
-    label: "Ek patient ka plan, jo woh ghar le gaye"
+    label: "High BP ka likha hua plan"
     yourReadings: "Aapki readings"
     yourTablets: "Kya lena hai, aur kab"
     yourDay: "Agli baar kab aana hai"
-    who: "Ramesh ji, 62 saal"
+    what: "High BP"
     readings: "Ghar par BP"
     morning: "Subah"
     evening: "Shaam"
@@ -50,10 +50,8 @@ physician:
     bp: "BP ki ek goli"
     bpWhen: "nashte ke baad"
     chol: "Cholesterol ki ek goli"
-    cholWhen: "raat ke khane ke baad"
+    cholWhen: "raat ke khaane ke baad"
     walk: "Roz 30 minute tehlein"
-  reviews:
-    count: "{clinic} ke {reviewCount} reviews"
   visit:
     title: "{physician} ko dikhayein"
     find: "Clinic ka raasta"
@@ -61,18 +59,16 @@ physician:
 gynaecologist:
   meta:
     title: "{gynaecologist.full} · {area}, {city} mein obstetrician aur gynaecologist"
-    description: "{gynaecologist.full} {area}, {city} mein ladkiyon aur mahilaon ko dekhti hain, shaadishuda hon ya nahi: periods, pregnancy, PCOS, contraception aur menopause ke liye. Is hafte ki timings, qualifications aur fees dekhein, aur appointment lein."
+    description: "{gynaecologist.full} {area}, {city} mein periods, pregnancy, delivery, PCOS (PCOD), family planning aur menopause ke liye ladkiyon aur mahilaon ko dekhti hain, shaadi hui ho ya nahi. Is hafte ki timings, qualifications aur fees dekhein."
   head:
     years: "{years} saal ka experience"
     degree: "{degree}, {college}"
     lady: "Lady doctor"
-    attendant: "Jaanch ke time kamre mein mahila attendant"
-    deliveries: "Delivery: Saanvi Maternity Hospital"
+    honour: "Physiology mein gold medal, 1985, Physiological Society, King George’s Medical College"
     registered: "{council} mein registered"
-    fee: "Clinic par {fee}"
-    videoFee: "Video par {fee}"
+    fee: "Fees {fee}"
     card: "Kuch bhi poochhiye."
-    picture: "Parde wali khidki ke paas doctor ki table: uspar nameplate, safed phoolon ka chhota guldasta, pregnancy ki date dekhne ka wheel, bachchedani ka porcelain model, dhadkan sunne ki machine, aur ek card jispar likha hai: Kuch bhi poochhiye."
+    picture: "Parde wali khidki ke paas doctor ki table: uspar nameplate, safed phoolon ka chhota guldasta, pregnancy ki date dekhne ka wheel, pen, aur ek card jispar likha hai: Kuch bhi poochhiye."
     week: "{gynaecologist} ki agle saat din ki timings"
     hours: "{gynaecologist} ki timings"
   care:
@@ -89,36 +85,41 @@ gynaecologist:
     wall: "Certificates"
     frames:
       mbbs: "MBBS"
-      ms: "MS Obs & Gynae"
-      gdm: "Certificate course: pregnancy mein diabetes"
-      ficog: "FICOG"
+      dgo: "DGO"
+      ficmch: "Fellow, Indian College of Maternal and Child Health (FICMCH)"
+      high-risk: "Course: high-risk pregnancy"
+      ficog: "Fellow, Indian College of Obstetricians and Gynaecologists (FICOG)"
+      gold-medal: "Physiology mein gold medal"
       registration: "Medical council registration"
     open: "{name} dekhein"
   words:
     title: "Kuch bhi *poochhiye*."
     note: "Jahan se kehna aasaan lage, wahin se shuru kijiye. Pehle hum baith kar baat karte hain, aur aapko koi safaai nahi deni padti."
   promises:
-    label: "Teen vaade"
+    label: "Do vaade"
     exam: "Jaanch tabhi, jab zaroorat ho aur aap haan kahein."
     company: "Saath kaun baithega, yeh aap tay karti hain."
-    private: "18 saal ya usse upar hain, toh aapki baat mujh tak hi rehti hai."
   ask:
     q1: "Meri shaadi nahi hui hai. Kya aap mujhe dekhengi?"
+    s1: "Haan, bilkul."
     a1: "Haan. Main sabhi ladkiyon aur mahilaon ko dekhti hoon, shaadi hui ho ya nahi."
     q2: "Kya ghar walon ko pata chalega?"
+    s2: "18 ya usse upar: sirf aapki haan par."
     a2: "18 ya usse upar: sirf aapke haan kehne par. 18 se kam: maata-pita ya guardian ke saath aaiye."
     q3: "Kya dard hoga?"
+    s3: "Aksar nahi. Ho toh main ruk jaungi."
     a3: "Aksar nahi, bas thoda atpata lag sakta hai. Dard ho toh kahiyega, main wahin ruk jaungi."
     q4: "Kya period mein aa sakti hoon?"
+    s4: "Haan, aa sakti hain."
     a4: "Haan. Koi test kisi aur din behtar ho, toh main bata doongi."
     q5: "Kya main beech mein rok sakti hoon?"
+    s5: "Haan, kabhi bhi."
     a5: "Haan, kabhi bhi. Wajah batane ki zaroorat nahi."
     q6: "Kya mummy bahar ruk sakti hain?"
+    s6: "Haan, baat akele mein hogi."
     a6: "Haan. Aap chahein toh mujhse kuch minute akele mein baat kar sakti hain."
     else: "Kuch aur poochhna hai?"
     whatsapp: "WhatsApp par poochhein"
-  reviews:
-    count: "{clinic} ke {reviewCount} reviews"
   visit:
     title: "{gynaecologist} ko dikhayein"
     find: "Clinic ka raasta"

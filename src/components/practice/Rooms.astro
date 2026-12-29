@@ -1,0 +1,114 @@
+---
+/* Our doctors, section 3: "Inside the clinic", the clinic's own photographs on the evening ground.
+   The feeling: you look in from the street in the evening and the lights come on, first where people wait, then in the room behind.
+   Two photographs that the page does not show elsewhere: the waiting area, and a consulting room with its examination couch. (The doctors
+   at their desks stand at the top of the page.) Under each, one promise the clinic keeps there. Under the heading, the clinic's own story.
+
+   Layout
+     laptops, tablets  the heading; under it one line across the page, the year large and the story beside it; then the two photographs, both of
+                       one height: their columns share the width as their shapes ask
+     phones            heading, story, then each photograph with its words
+   Timeline R, once, as the photographs are reached (the words are readable from the first frame): the waiting area's lights come on (900 ms,
+   --ease-out), 320 ms later the consulting room's. The dusk that lies over each photograph fades; nothing moves.
+   Reduced motion: both rooms are lit from the start.
+   Switches: `tour` off → this section is not drawn; one doctor shown → no story, for it speaks of both; `pharmacy` off → no pharmacy. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { shownRoles } from '../../lib/switches.ts';
+import LivingGround from '../parts/LivingGround.astro';
+import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const title = site.rich('practice:rooms.title');
+const story = shownRoles(site).length > 1 ? site.rich('practice:rooms.story.title', { year: String(site.practice.clinic.since) }) : null;
+const rooms = [
+  { id: 'waiting', happens: site.switches.pharmacy ? 'happens' : 'happensNoCounter', sizes: '(max-width: 720px) 92vw, (max-width: 1599px) 60vw, 900px' },
+  { id: 'consulting', happens: 'happens', sizes: '(max-width: 720px) 92vw, (max-width: 1599px) 34vw, 506px' },
+].map((r) => {
+  const pic = pictureSet('rooms', r.id);
+  return { ...r, pic, share: pic.w / pic.h, words: (key: string) => site.t(`practice:rooms.${r.id}.${key}`) };
+});
+---
+<section class="va-section va-band band--deep rm" aria-labelledby="rm-title" style={`--share-1:${rooms[0]!.share.toFixed(4)}fr;--share-2:${rooms[1]!.share.toFixed(4)}fr`}>
+  <LivingGround site={site} />
+  <div class="rm-in">
+    <h2 class="rm-title" id="rm-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    {story && (
+      <div class="rm-story">
+        <h3 class="rm-since">{story.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h3>
+        <p>{site.t('practice:rooms.story.text')}</p>
+      </div>
+    )}
+    <ul class="rm-rooms" role="list" data-enter="rm-rooms">
+      {rooms.map((r) => (
+        <li class="rm-room">
+          <picture class="rm-photo">
+            <source type="image/avif" srcset={srcset(r.pic, 'avif')} sizes={r.sizes} />
+            <img src={fallbackSrc(r.pic)} srcset={srcset(r.pic, 'webp')} sizes={r.sizes} width={r.pic.w} height={r.pic.h} alt={r.words('picture')} loading="lazy" decoding="async" />
+          </picture>
+          <div class="rm-words">
+            <h3 class="rm-name">{r.words('name')}</h3>
+            <p class="rm-promise">{r.words('promise')}</p>
+            <p class="rm-happens">{r.words(r.happens)}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rm { --side: 20px; --photo-r: 20px; --rim: 6px; }
+  .rm-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; display: grid; gap: 24px; }
+  .rm-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h1); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-wrap: balance; }
+  .rm-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; }
+  .rm-story { max-width: 36em; }
+  .rm-since { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.25; font-variation-settings: 'opsz' 36; color: var(--deep-ink); text-wrap: balance; }
+  .rm-story p { margin: 8px 0 0; line-height: 1.55; color: var(--deep-ink-soft); text-wrap: pretty; }
+
+  .rm-rooms { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 38px; }
+  .rm-room { min-width: 0; }
+  /* a photograph in its porcelain frame, on the dark ground; by night the frame is of the night's own porcelain */
+  .rm-photo { position: relative; display: block; padding: var(--rim); border-radius: calc(var(--photo-r) + var(--rim)); corner-shape: squircle; background: linear-gradient(180deg, #FFFFFF, #E9E4DB);
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgb(4 8 26 / 0.4), 1px 3px 4px -1px rgb(4 8 26 / 0.55), 5px 22px 30px -12px rgb(4 8 26 / 0.7), 12px 46px 70px -30px rgb(4 8 26 / 0.8); }
+  .rm-photo img { display: block; width: 100%; height: auto; border-radius: var(--photo-r); corner-shape: squircle; }
+  /* the dusk over the photograph, until the lights come on */
+  .rm-photo::after { content: ''; position: absolute; inset: var(--rim); border-radius: var(--photo-r); corner-shape: squircle; pointer-events: none; opacity: 0; background: linear-gradient(200deg, #1D2B5A, #0D1433); mix-blend-mode: multiply; }
+  .rm-name { margin: 18px 0 0; font-family: var(--font-body); font-size: var(--fs-ui); font-weight: 650; line-height: 1.35; letter-spacing: 0; color: var(--deep-link); }
+  .rm-promise { margin: 5px 0 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h2); line-height: 1.2; font-variation-settings: 'opsz' 40; color: var(--deep-ink); text-wrap: balance; }
+  .rm-happens { margin: 9px 0 0; max-width: 38em; line-height: 1.5; color: var(--deep-ink-soft); text-wrap: pretty; }
+  .rm-in:lang(hi):not(:lang(hi-Latn)) :is(.rm-promise, .rm-since) { line-height: 1.42; }
+  .rm-in:lang(hi):not(:lang(hi-Latn)) :is(.rm-happens, .rm-story p) { line-height: 1.65; }
+
+  @media (min-width: 721px) {
+    .rm { --side: 28px; --photo-r: 22px; --rim: 8px; --gap: 28px; }
+    /* one height for both photographs, and their words level: the widths share the page as the shapes ask, the shared row does the rest */
+    .rm-in { gap: 16px; }
+    .rm-story { max-width: none; display: grid; grid-template-columns: max-content minmax(0, 46em); column-gap: 34px; align-items: baseline; }
+    .rm-story p { margin: 0; }
+    .rm-rooms { grid-template-columns: minmax(0, var(--share-1)) minmax(0, var(--share-2)); column-gap: var(--gap); grid-template-rows: auto auto; row-gap: 0; margin: 18px 0 0; }
+    .rm-room { grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; }
+    .rm-photo img { height: 100%; object-fit: cover; }
+    .rm-promise { font-size: var(--fs-h3); }
+  }
+  @media (min-width: 1100px) {
+    .rm { --side: 48px; --photo-r: 24px; --rim: 9px; --gap: 44px; }
+    .rm-since { font-size: var(--fs-h2); }
+    .rm-story { column-gap: 44px; }
+    .rm-rooms { margin-top: 24px; }
+    .rm-name { margin-top: 24px; }
+    .rm-promise { font-size: var(--fs-h2); }
+  }
+
+  :global([data-theme="night"]) .rm-photo { background: linear-gradient(180deg, #39425F, #232B45); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(0 0 0 / 0.4), 0 2px 3px -1px rgb(0 0 0 / 0.55), 5px 22px 30px -12px rgb(0 0 0 / 0.7); }
+  :global([data-theme="night"]) .rm-photo img { filter: brightness(0.88); }
+
+  /* ---------- timeline R: the lights come on ---------- */
+  .rm-rooms:global([data-enter]):is(:global(.is-pre), :global(.is-in)) { opacity: 1; transition: none; }
+  .rm-rooms:global(.is-pre) .rm-photo::after { opacity: 0.86; }
+  .rm-rooms:global(.is-in) .rm-photo::after { transition: opacity 900ms var(--ease-out) 120ms; }
+  .rm-rooms:global(.is-in) .rm-room + .rm-room .rm-photo::after { transition-delay: 440ms; }
+  :global(html[data-motion="reduce"]) .rm-photo::after { opacity: 0 !important; transition: none !important; }
+</style>

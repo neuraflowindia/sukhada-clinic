@@ -1,5 +1,4 @@
-/* hosted.ts — the copy of the website that is online before the practice's real details are in (chunk 04 plan §14,
-   §0.1 rows 7–8). The deployment sets SITE_HOSTED=1; it is read on every request, never baked into the build, so the
+/* hosted.ts — the copy of the website that is online before the clinic opens it. The deployment sets SITE_HOSTED=1; it is read on every request, never baked into the build, so the
    same build runs on this computer unchanged.
    On the hosted copy:
      - search engines are asked not to list any page (an X-Robots-Tag header from src/middleware.ts and a robots
@@ -7,8 +6,7 @@
      - every link that would phone, text, email or WhatsApp a number or address gets `data-inert` (server) and a
        click on it does nothing (the inline script below, also covering the booking panel's links, which are drawn in
        the browser). The links keep their address and look, so the page looks and reads exactly as it will.
-       The public numbers (DIALABLE below: 112, the ambulances, the poison line, the line for mental health) stay dialable:
-       they are real, never invented.
+       The public numbers (DIALABLE below: 112, the ambulances, the poison line, the lines for mental health and TB) stay dialable.
        A WhatsApp link without a number (wa.me/?text=: the visitor picks who gets their own slip) reaches nobody of the
        practice's and stays live too. */
 
@@ -17,7 +15,7 @@ export function isHosted(): boolean {
 }
 
 /** Public numbers that always stay dialable (practice.yaml `emergency`), without spaces. */
-export const DIALABLE = ['112', '108', '102', '14416', '1800116117'];
+export const DIALABLE = ['112', '108', '102', '14416', '1800116117', '1800116666'];
 
 const CONTACT = /^(?:tel:|sms:|mailto:|https?:\/\/(?:wa\.me|api\.whatsapp\.com|(?:www\.)?whatsapp\.com)\/)/i;
 

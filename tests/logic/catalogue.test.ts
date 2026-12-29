@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { chaptersOf, quietOf, roleOfDoor } from '../../src/lib/condition.ts';
 import { carePagesFor, careVisible, finderDoors, questions } from '../../src/lib/content.ts';
-import { DESKS, place } from '../../src/lib/desks.ts';
+import { DESKS, place, stand } from '../../src/lib/desks.ts';
 import { carePageOf, doorHasPage, ownListOf, problem, problemHref, problemsOf, PROBLEMS } from '../../src/lib/problems.ts';
 import type { SiteState } from '../../src/lib/site-state.ts';
 import { ROLES } from '../../src/lib/types.ts';
@@ -25,7 +25,7 @@ describe('the everyday words', () => {
     expect(chips(await siteWith(off('finder'))).every((c) => c.mode === 'link')).toBe(true);
   });
   test.each(LANGS)('%s: a hidden doctor is named in none of it, and danger lines stay', async (lang) => {
-    for (const [hidden, name] of [['physician', /Arjun|अर्जुन/], ['gynaecologist', /Meera|मीरा/]] as const) {
+    for (const [hidden, name] of [['physician', /Sanjay|संजय/], ['gynaecologist', /Parul|पारुल/]] as const) {
       const s = await siteWith(off(`show.${hidden}`), lang), all = chips(s);
       expect(JSON.stringify(all), hidden).not.toMatch(name);
       expect(all.every((c) => !c.doctors.includes(hidden) && !c.both)).toBe(true);
@@ -56,7 +56,7 @@ describe('questions', () => {
       expect(q.q + q.a).not.toMatch(/[{}*]|undefined/);
     }
   });
-  test.each([['physician', /Arjun|अर्जुन/], ['gynaecologist', /Meera|मीरा/]] as const)('%s hidden: no answer names that doctor', async (role, name) => {
+  test.each([['physician', /Sanjay|संजय/], ['gynaecologist', /Parul|पारुल/]] as const)('%s hidden: no answer names that doctor', async (role, name) => {
     for (const lang of LANGS) {
       const s = await siteWith(off(`show.${role}`), lang);
       expect(questions(s, ids(site)).filter((q) => name.test(q.q + q.a)).map((q) => q.id), lang).toEqual([]);
@@ -147,6 +147,18 @@ describe('the desks', () => {
       expect(d.phone.x >= c.x && d.phone.x + d.phone.w <= c.x + c.w, role).toBe(true);
       expect(new Set(d.pieces.map((p) => p.key)).size, role).toBe(d.pieces.length);
       for (const [, px] of d.sizes(1000).matchAll(/ (\d+)px(?:,|$)/g)) expect(Number(px)).toBeLessThanOrEqual(1000);
+    }
+  });
+  test('her desk holds the flower, the sign with its pen, the wheel and the nameplate, and no model of the body', () =>
+    expect(DESKS.gynaecologist.pieces.map((p) => p.name).sort()).toEqual(['card', 'plate', 'vase', 'wheel']));
+  test('on laptops each thing moves with everything on it; what has no new place stays', () => {
+    for (const role of ROLES) {
+      const d = DESKS[role];
+      for (const [name, to] of Object.entries(d.round)) {
+        const box = d.pieces.find((p) => p.name === name)!.box;
+        expect(stand(d, name, box)).toBe(`;--dx:${Math.round((to.x - box.x) * 100) / 100};--dy:${Math.round((to.y - box.y) * 100) / 100};--k:${to.k}`);
+      }
+      expect(stand(d, 'nothing', { x: 0, y: 0, w: 1, h: 1 })).toBe('');
     }
   });
   test('a place is measured from what the thing stands in, in source pixels and never in em', () =>

@@ -1,14 +1,15 @@
-/* condition-rows.ts — phones: each problem is one closed row, and one opens at a time, in its own place (chunk 17, order 1).
+/* condition-rows.ts — phones: each problem is one closed row, and one opens at a time, in its own place.
    Opened by a tap on its row, by any link to it (the list at the top, the sticky contents, another page's link with #),
    and by the browser's own "find in page" (hidden="until-found"). Laptops, tablets and a page without scripts show every
    problem open; the closed look comes from the stylesheet before anything is painted (ConditionProblem.astro).
+   The quiet section under the chapters is one more row (`after`).
    Which row is open is kept in this visit's history entry only, so Back and a reload find it again; a tap never
    writes a problem's name into the address (phones are shared in families). */
 interface Kept { row: string; y: number }
 
-export function setupRows(body: HTMLElement): void {
+export function setupRows(body: HTMLElement, after?: HTMLElement | null): void {
   const phone = window.matchMedia('(max-width: 720px)');
-  const rows = [...body.querySelectorAll<HTMLElement>('[data-cnp]')];
+  const rows = [...body.querySelectorAll<HTMLElement>('[data-cnp]'), ...(after ? [after] : [])];
   const tapOf = (row: HTMLElement): HTMLElement => row.querySelector<HTMLElement>('[data-cnp-tap]')!;
   /** the problem a link names, or the one that holds what it names (a tool inside it: the instruments in the first screen) */
   const byHash = (hash: string): HTMLElement | undefined => {
@@ -30,7 +31,7 @@ export function setupRows(body: HTMLElement): void {
   };
   const keep = (): void => history.replaceState({ ...(history.state as object | null), cnp: { row: now?.id ?? '', y: window.scrollY } satisfies Kept }, '');
   /** its name comes to rest under the contents bar; going up, the site's own bar returns above that one */
-  const aim = (row: HTMLElement): void => body.style.setProperty('--cnp-land', row.getBoundingClientRect().top < 54 ? '38px' : '-14px');
+  const aim = (row: HTMLElement): void => row.style.setProperty('--cnp-land', row.getBoundingClientRect().top < 54 ? '38px' : '-14px');
 
   rows.forEach((row) => {
     tapOf(row).addEventListener('click', () => {

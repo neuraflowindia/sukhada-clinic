@@ -3,7 +3,7 @@ import { device, finger, finish, inWindow, LAPTOP, middle, mouse, paint, PHONE, 
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { CHIPS, LABELS } from './hero-data';
-import { callout } from './hero-page';
+import { callout, DOCTOR } from './hero-page';
 import { book, books, card, cards, figure, gone, label, lit, name, open, organ, page, settled, state, $, $$, usePage } from './home-page';
 import { setupCallout } from '../../../src/components/home/organ-callout';
 
@@ -150,7 +150,7 @@ describe('by keyboard', () => {
     await settled();
     const visited: string[] = [];
     for (let i = 0; i < 12 && state() === 'open'; i++) { await key('{Tab}'); visited.push(document.activeElement!.textContent!.trim()); }
-    expect(visited.some((v) => v.includes('Dr. Arjun'))).toBe(true);
+    expect(visited.some((v) => v.includes(DOCTOR.physician))).toBe(true);
     expect(visited).toContain('112');
     expect(state()).not.toBe('open');
     expect(card().contains(document.activeElement)).toBe(false);

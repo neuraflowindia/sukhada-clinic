@@ -48,10 +48,10 @@ export function body({ when = 'plain', labelled = false, lit = false, cls = '', 
     const bx = (o.atlas.x / (A.w - o.atlas.w)) * 100, by = (o.atlas.y / (A.h - o.atlas.h)) * 100;
     return `<span class="${cls}" ${cls.startsWith('bf-o') ? `data-organ="${o.name}"` : ''} style="${box(o)}background-size:${(A.w / o.atlas.w) * 100}% ${(A.h / o.atlas.h) * 100}%;background-position:${bx}% ${by}%;transform-origin:${((o.centre.x - o.rect.x) / o.rect.w) * 100}% ${((o.centre.y - o.rect.y) / o.rect.h) * 100}%;--oi:${ORDER.indexOf(family(o.name))}"></span>`;
   };
-  /* one dot for each kind of organ that opens a card, where its label's pointer starts */
-  const dots = Object.values(OPENS).filter((id) => roles.includes(id.split('.')[0] as Role)).map((id, i) => {
+  /* the name of each kind of organ that opens a card, where its label's pointer starts */
+  const names = Object.values(OPENS).filter((id) => roles.includes(id.split('.')[0] as Role)).map((id) => {
     const l = LABELS.find((x) => `${x.role}.${x.key}` === id)!;
-    return `<span class="bf-dot bf-dot--${side[l.role]}${l.ax < 0.62 ? ' bf-dot--left' : ''}" data-dot="${id}" data-organs="${organs.filter((o) => opens(o.name) === id).map((o) => o.name).join(' ')}" style="left:${pct(l.ax)};top:${pct(l.ay)};--di:${i}"><span class="bf-tag"><span class="bf-tag-in">${l.name}</span></span></span>`;
+    return `<span class="bf-at bf-at--${side[l.role]}${l.ax < 0.62 ? ' bf-at--left' : ''}" data-at="${id}" data-organs="${organs.filter((o) => opens(o.name) === id).map((o) => o.name).join(' ')}" style="left:${pct(l.ax)};top:${pct(l.ay)}"><span class="bf-tag"><span class="bf-tag-in">${l.name}</span></span></span>`;
   });
   const [first, bareReady] = inline(bodyAstro);
   return `<div class="bf ${cls}" data-bf data-when="${when}" data-atlas="${atlas ?? largest(atlasPic, 'avif')}" style="${vars}" ${labelled ? 'role="img" aria-label="A porcelain figure of the body"' : 'aria-hidden="true"'}>${first}
@@ -63,12 +63,12 @@ export function body({ when = 'plain', labelled = false, lit = false, cls = '', 
       <div class="bf-flow bf-flow--a" aria-hidden="true"><span class="bf-flow-in"><span class="bf-ring" data-ring="arteries"></span></span></div><div class="bf-flow bf-flow--v" aria-hidden="true"><span class="bf-flow-in"><span class="bf-ring" data-ring="veins"></span></span></div></div></div>
     <div class="bf-hits" aria-hidden="true">
       ${[...organs].sort((a, z) => HIT_ORDER.indexOf(family(a.name)) - HIT_ORDER.indexOf(family(z.name))).map((o) => `<span class="bf-hit" data-organ="${o.name}" data-organs="${group(o.name)}" ${opens(o.name) ? `data-problem="${opens(o.name)}"` : ''} style="${box(o)}"></span>`).join('')}
-      ${dots.length ? `<span class="bf-dots" style="--dn:${dots.length}">${dots.join('')}</span>` : ''}</div></div>`;
+      ${names.join('')}</div></div>`;
 }
 
 /* ---------- the card ---------- */
 const PICTURE: Record<string, string> = { thyroid: 'thyroid', lungs: 'lungs', heart: 'heart', stomach: 'stomach', sugar: 'pancreas', kidneys: 'kidneys', periods: 'uterus', pregnancy: 'pregnancy', pcos: 'ovary', tryingForBaby: 'ovary', fever: 'thermometer', tiredness: 'reports-and-medicines', olderParent: 'bp-cuff', menopause: 'ovary', discharge: 'uterus', familyPlanning: 'prescription-pad' };
-export const DOCTOR: Record<Role, string> = { physician: 'Dr. Arjun', gynaecologist: 'Dr. Meera' };
+export const DOCTOR: Record<Role, string> = { physician: 'Dr. Sanjay', gynaecologist: 'Dr. Parul' };
 /** The words of a problem, from content/problems/en.yaml. */
 export function wordsOf(role: Role, key: string): Record<string, string> {
   const own = problems.split(/^(?=\w+:$)/m).find((s) => s.startsWith(`${role}:`))!.split(/^ {2}(?=\w+:$)/m).find((s) => s.startsWith(`${key}:`))!;
@@ -100,7 +100,7 @@ const HEAD = 64 / 860, HT = meta.headTop.y, KH = (1.52 * (1 - HEAD)) / (1 - HT),
 export function hero(roles: Role[] = ['physician', 'gynaecologist']): string {
   const lay = layoutBand(roles.map((r) => ({ side: side[r], specs: specs(r) })), 800);
   let li = 0;
-  const chip = (x: { key: string; role: Role; name: string; organs: string[] }): string => `<a class="hb-chip${x.organs.length ? '' : ' hb-chip--plain'}" href="/${x.role}#${x.key}" data-organs="${x.organs.join(' ')}" data-problem="${x.role}.${x.key}"><span class="hb-chip-dot" aria-hidden="true"></span><span class="hb-chip-t">${x.name}</span></a>`;
+  const chip = (x: { key: string; role: Role; name: string; organs: string[] }): string => `<a class="hb-chip" href="/${x.role}#${x.key}" data-organs="${x.organs.join(' ')}" data-problem="${x.role}.${x.key}"><span class="hb-chip-dot" aria-hidden="true"></span><span class="hb-chip-t">${x.name}</span></a>`;
   return `<div class="hb" data-hb data-doctors="${roles.length}" style="--hb-kh:${KH};--hb-k:${KB / KH};--hb-ht:${HT};--hb-hoff:${HEAD};--hb-kb:${KB}">${inline(heroAstro)[0]}
   <div class="hb-track"><div class="hb-stage">
     <section class="va-section va-band band--porcelain hb-hero" aria-labelledby="hb-h1"><div class="hb-hero-in">
@@ -111,7 +111,7 @@ export function hero(roles: Role[] = ['physician', 'gynaecologist']): string {
       <div class="hb-plate"><span class="hb-pl-lamp" aria-hidden="true"></span><span class="hb-pl-lift" aria-hidden="true"></span><div class="hb-fig"><div class="hb-crop">${body({ when: 'stage', labelled: true, lit: true, cls: 'hb-bf', roles })}</div></div><span class="hb-pl-glass" aria-hidden="true"></span><span class="hb-pl-rim" aria-hidden="true"></span></div>
       <h2 id="hb-h2" class="hb-h2"><span class="hb-h2-in" data-yield>What brings you to the clinic?</span></h2>
       <div class="hb-frame hb-frame--${roles.length}">${roles.map((r, k) => { const g = lay[k]!; return `<div class="hb-group hb-group--${side[r]} hb-group--${r}" style="--xc:${g.col}px;--hy:${g.hy}px;--my:${g.my}px" role="group" aria-labelledby="hb-g-${r}" data-yield="parts">
-        <div class="hb-head" style="--li:${li++}"><a class="hb-door" href="/${r}" id="hb-g-${r}"><span class="hb-disc" aria-hidden="true">Dr</span><span class="hb-door-t">${DOCTOR[r]}</span></a><span class="hb-fact">In practice since 2015</span></div>
+        <div class="hb-head" style="--li:${li++}"><a class="hb-door" href="/${r}" id="hb-g-${r}"><span class="hb-disc" aria-hidden="true">Dr</span><span class="hb-door-t">${DOCTOR[r]}</span></a><span class="hb-fact">In practice since 1992</span></div>
         <div class="hb-list"><ul class="hb-ls" role="list">${of(LABELS, r).map((l, i) => { const p = g.placed[i]!; return `<li class="hb-l" style="--y:${p.y}px;--x:${p.x}px;--ax:${p.ax}px;--ay:${p.ay}px;--len:${p.len}px;--ang:${p.ang}deg;--li:${li++}" data-ax="${l.ax}" data-ay="${l.ay}" data-key="${l.key}"><span class="hb-dot" aria-hidden="true"></span><span class="hb-ptr" aria-hidden="true"></span>${chip(l)}</li>`; }).join('')}</ul>
           <ul class="hb-more" role="list" style="--li:${li++}">${of(CHIPS, r).map((c) => `<li class="hb-m">${chip(c)}</li>`).join('')}</ul></div></div>`; }).join('')}</div>
       <span class="hb-lamp" aria-hidden="true"></span></section></div></div>${callout(roles)}</div>`;
@@ -125,4 +125,4 @@ export function read(html: string): HTMLElement {
 }
 /** Home, from its header to the doctors below. */
 export const homePage = (roles?: Role[]): HTMLElement => read(`<div class="page"><header class="sf-head" data-sf-head style="position:sticky;z-index:20;top:0;height:64px"></header><main>${hero(roles)}
-  <section style="padding:80px 24px 2200px"><h3 id="dc-physician-name">Dr. Arjun</h3><h3 id="dc-gynaecologist-name" style="margin-top:600px">Dr. Meera</h3></section></main></div>`);
+  <section style="padding:80px 24px 2200px"><h3 id="dc-physician-name">Dr. Sanjay</h3><h3 id="dc-gynaecologist-name" style="margin-top:600px">Dr. Parul</h3></section></main></div>`);

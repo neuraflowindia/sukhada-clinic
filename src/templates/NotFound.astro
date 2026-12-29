@@ -1,5 +1,5 @@
 ---
-/* T11 Page not found (site map §10), in the visitor's language: unknown addresses, pages not built yet and switched-off pages.
+/* T11 Page not found, in the visitor's language: unknown addresses, pages not built yet and switched-off pages.
    One screen: the empty frame (LostWall), three tiles that lie half over it (home, my booking, book a visit), the topics people
    come for, and a line for somebody whose link from a message of ours does not open. A page that is switched off also says what stands in its place. The response status (404) is set by the route.
    The tiles keep to what is on: without booking they are home, calling or WhatsApp to book, and the way to the clinic; with
@@ -10,7 +10,7 @@ import Chip from '../components/ui/Chip.astro';
 import Icon from '../components/ui/Icon.astro';
 import ClockData from './ClockData.astro';
 import { fallbackSrc, pictureSet, srcset } from '../components/art/plates.ts';
-import { bookControl, telHref, whatsappHref } from '../lib/switches.ts';
+import { bookControl, callHref, whatsappLink } from '../lib/switches.ts';
 import { finderDoors } from '../lib/content.ts';
 import type { NotFoundReason } from '../lib/routes.ts';
 import type { SiteState } from '../lib/site-state.ts';
@@ -31,7 +31,8 @@ if (reason.kind === 'doctorOff' && reason.otherDoor) {
 }
 
 const book = bookControl(site);
-const doctors = site.practice.doctors.filter((d) => site.switches[`show.${d.role}`]).length;
+const shown = site.practice.doctors.filter((d) => site.switches[`show.${d.role}`]);
+const doctors = shown.length;
 const BOOK_PICTURE = { book: ['plates', 'month-page'], call: ['reception', 'telephone'], whatsapp: ['plates', 'phone-and-card'] } as const;
 const tiles = [
   { href: to('home'), name: site.t('nav.home'), from: ['reception', 'door'] as const },
@@ -41,19 +42,20 @@ const tiles = [
   { href: to('visit'), name: site.t('nav.visitUs'), from: ['clinic', 'nameplate'] as const },
 ].slice(0, 3).map((x) => ({ book: false, out: false, ...x, set: pictureSet(x.from[0], x.from[1]) }));
 
-/* what an old link most likely led to: the doctors, the address and fees, video visits, the timings; then everyday words (fever,
-   sugar, periods …) that lead to their pages */
-const WANTED = ['fever', 'sugar', 'periods', 'pregnancy'];
+/* four at most, what an old link most likely led to: the doctors, the address and fees, video visits, the timings; then pregnancy */
 const topics = [
   { href: to('doctors'), label: site.t(doctors > 1 ? 'nav.ourDoctors' : 'nav.ourDoctor') },
   { href: to('visit'), label: site.t('lost:address') },
   ...(site.switches.videoAny ? [{ href: `${to('visit')}#vv-title`, label: site.t('lost:video') }] : []),
   { href: `${to('visit')}#timings`, label: site.t('nav.timings') },
-  ...finderDoors(site).flatMap((d) => d.chips).filter((c) => WANTED.includes(c.id)).sort((a, b) => WANTED.indexOf(a.id) - WANTED.indexOf(b.id)),
-];
-/* somebody whose link from one of our messages does not open fears for the booking itself */
+  ...finderDoors(site).flatMap((d) => d.chips).filter((c) => c.id === 'pregnancy'),
+].slice(0, 4);
+/* somebody whose link from one of our messages does not open fears for the booking itself: each doctor's own number
+   stands beside the name (a call, or WhatsApp where calling is off) */
 const safe = site.switches.booking && (site.switches.call || site.switches.whatsapp)
-  ? site.switches.call ? { say: site.t('actions.callNumber', { phone: site.practice.clinic.phone.display }), href: telHref(site) } : { say: site.t('contactUs.whatsapp'), href: whatsappHref(site) }
+  ? shown.map((d) => ({ who: d.name.short[site.lang], ...(site.switches.call
+      ? { icon: 'phone' as const, number: d.phone.display, link: { href: callHref(site, d.role) } }
+      : { icon: 'whatsapp' as const, number: d.whatsapp.display, link: whatsappLink(site, undefined, d.role) }) }))
   : null;
 ---
 <SiteFrame site={site} title={`${site.t('notFound.title')} · ${site.practice.clinic.name[site.lang]}`} main={false}>
@@ -78,13 +80,14 @@ const safe = site.switches.booking && (site.switches.call || site.switches.whats
       <h2 id="nf-topics">{site.t('lost:topics')}</h2>
       <ul role="list">{topics.map((c) => <li><Chip href={c.href} label={c.label} /></li>)}</ul>
     </nav>
-    {safe && <p class="nf-safe">{site.rich('lost:safe').map((x) => (x.key ? <b>{x.text}</b> : x.text))} <a class="va-link" href={safe.href}>{safe.say}</a></p>}
+    {safe && <p class="nf-safe">{site.rich('lost:safe').map((x) => (x.key ? <b>{x.text}</b> : x.text))}</p>}
+    {safe && <ul class="nf-call" role="list">{safe.map((x) => <li><a {...x.link}><Icon name={x.icon} size="sm" /><span>{x.who}</span> <b>{x.number}</b></a></li>)}</ul>}
   </main>
   <ClockData site={site} />
 </SiteFrame>
 
 <style is:global>
-  .nf { --lap-over: 46px; display: block; padding: 6px max(12px, calc((100% - var(--content)) / 2)) 58px; outline: none; }
+  .nf { --lap-over: 46px; display: block; padding: 24px max(12px, calc((100% - var(--content)) / 2)) 58px; outline: none; }
   .nf ul { margin: 0; padding: 0; list-style: none; }
   /* three tiles, half on the wall: an object on each, a little higher than its tile */
   .nf-tiles { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: calc(var(--lap-over) * -1) 8px 0 !important; }
@@ -105,16 +108,21 @@ const safe = site.switches.booking && (site.switches.call || site.switches.whats
   .nf-topics { margin: 16px 8px 0; }
   .nf-topics h2 { margin: 0 0 9px; font-family: var(--font-text); font-size: var(--fs-ui); font-weight: 650; line-height: 1.35; letter-spacing: 0; color: var(--ink-soft); }
   .nf-topics ul { display: flex; flex-wrap: wrap; gap: 8px; }
-  .nf-safe { margin: 18px 8px 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); text-wrap: pretty; } .nf-safe b { font-weight: 650; } .nf-safe a { white-space: nowrap; }
+  .nf-safe { margin: 18px 8px 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); text-wrap: pretty; } .nf-safe b { font-weight: 650; }
+  .nf-call { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 8px 0 !important; }
+  .nf-call a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 18px 6px 15px; border-radius: 24px; font-size: var(--fs-ui); line-height: 1.3; text-decoration: none; white-space: nowrap; color: var(--ink); background: var(--card-face); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--line-strong), 0 6px 12px -8px rgb(13 21 38 / 0.36); transition: transform var(--dur-2) var(--ease-lift); }
+  .nf-call .ico { flex: none; color: var(--vein); } .nf-call b { font-weight: 680; font-variant-numeric: lining-nums tabular-nums; }
+  @media (hover: hover) { .nf-call a:hover { transform: translateY(-2px); } } .nf-call a:active { transform: translateY(1px); } .nf-call a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
   .nf-safe:lang(hi):not(:lang(hi-Latn)) { line-height: 1.7; }
 
+  @media (max-width: 720px) { .nf-call { display: grid; width: max-content; } .nf-call a { width: 100%; } }
   @media (max-width: 389px) { .nf-tile { padding-inline: 3px; } .nf-tile span { font-size: var(--fs-small); } }
   @media (min-width: 721px) {
     .nf-tile span { font-size: var(--fs-h3); font-weight: 600; }
-    .nf { --lap-over: 60px; padding: 4px max(var(--gutter), calc((100% - var(--content)) / 2)) 92px; }
+    .nf { --lap-over: 60px; padding: 24px max(var(--gutter), calc((100% - var(--content)) / 2)) 92px; }
     .nf-tiles { gap: 20px; margin-inline: 5% !important; }
     .nf-tile { min-height: 140px; border-radius: 26px; }
-    .nf-topics, .nf-instead, .nf-safe { margin: 24px 5% 0; }
+    .nf-topics, .nf-instead, .nf-safe { margin: 24px 5% 0; } .nf-call { margin: 10px 5% 0 !important; }
     @supports (corner-shape: squircle) { .nf-tile { border-radius: 46px; } }
   }
   @media (min-width: 1100px) {
@@ -126,7 +134,7 @@ const safe = site.switches.booking && (site.switches.call || site.switches.whats
     .nf-tile > svg { display: block; max-width: none; margin-left: -12px; color: var(--vein); }
     .nf-topics { margin-top: 22px; margin-inline: 0; text-align: center; }
     .nf-topics ul { justify-content: center; gap: 8px; }
-    .nf-safe { margin: 14px 0 0; text-align: center; }
+    .nf-safe { margin: 18px 0 0; text-align: center; } .nf-call { justify-content: center; margin: 10px 0 0 !important; }
     .nf-topics .va-chip--press { padding-inline: 15px; }
     .nf-instead { text-align: center; }
   }

@@ -1,11 +1,12 @@
 ---
-/* PolicyPerson — who to write to, by name (chunk 15 plan §4.4): the clinic manager's own visiting card, and beside it the ways
-   to reach her, each the whole of its row with the number or address it goes to; then the post address. The name, the role
-   and the reply time are written once, in the privacy words, and shown on all three pages.
+/* PolicyPerson — whom to write to, by name: the visiting card of the clinic's two doctors, who own it and
+   answer for it themselves, and beside it the ways to reach them, each the whole of its row with the number or address it goes
+   to; then the post address. The names come from practice.yaml; what stands under them is written once, in the privacy words,
+   and shown on all three pages.
    Under WhatsApp, the way people write at any hour, stands that it is not for emergencies.
    Each way follows its own switch. Nothing here moves by itself. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { mailHref, telHref, whatsappHref } from '../../lib/switches.ts';
+import { callHref, mailHref, reachable, reaches, whatsappLink } from '../../lib/switches.ts';
 import Icon from '../ui/Icon.astro';
 import Mark from '../ui/Mark.astro';
 import PolicyLine from './PolicyLine.astro';
@@ -14,12 +15,12 @@ import { line, postAddress, type Part } from './policy.ts';
 interface Props { site: SiteState; part: Part }
 const { site, part } = Astro.props;
 const s = site.switches;
-const { clinic } = site.practice;
 const p = 'privacy:person';
+const owners = site.practice.doctors.filter((d) => s[`show.${d.role}`]).map((d) => d.name.full[site.lang]);
 const ways = [
-  s.whatsapp && { icon: 'whatsapp' as const, label: site.t(`${p}.whatsapp`), value: clinic.whatsapp.display, href: whatsappHref(site), out: true },
-  s.call && { icon: 'phone' as const, label: site.t(`${p}.call`), value: clinic.phone.display, href: telHref(site), out: false },
-  s.email && { icon: 'mail' as const, label: site.t(`${p}.email`), value: clinic.email, href: mailHref(site), out: false },
+  s.whatsapp && { icon: 'whatsapp' as const, label: site.t(`${p}.whatsapp`), value: reaches(site, 'whatsapp'), link: whatsappLink(site) },
+  s.call && { icon: 'phone' as const, label: site.t(`${p}.call`), value: reaches(site, 'phone'), link: { href: callHref(site) } },
+  ...(s.email ? reachable(site).map((d) => ({ icon: 'mail' as const, label: site.t(`${p}.email`, { doctor: d.name.short[site.lang] }), value: d.email, link: { href: mailHref(site, d.role) } })) : []),
 ].filter((w): w is Exclude<typeof w, false | undefined> => !!w);
 const sos = line(site, 'privacy', 'person', 'sos');
 const text = part.blocks.flatMap((b) => (b.kind === 'text' ? [b.line] : []));
@@ -29,16 +30,15 @@ const text = part.blocks.flatMap((b) => (b.kind === 'text' ? [b.line] : []));
     <h2 class="pt-h" id="pp-title"><span>{part.title}</span></h2>
     <div class="pp-card">
       <span class="pp-mark"><Mark size={30} site={site} wordmark /></span>
-      <p class="pp-name">{site.t(`${p}.name`)}</p>
+      {owners.map((name) => <p class="pp-name">{name}</p>)}
       <p class="pp-role">{site.t(`${p}.role`)}</p>
-      <p class="pp-reply">{site.t(`${p}.reply`)}</p>
     </div>
     {text.map((l) => <p class="pp-for"><PolicyLine line={l} /></p>)}
   </div>
   <div class="pp-ways">
     <ul role="list">
       {ways.map((w, i) => (
-        <li><a class:list={['pp-way', i === 0 && 'pp-way--main']} href={w.href} target={w.out ? '_blank' : undefined} rel={w.out ? 'noopener' : undefined}>
+        <li><a class:list={['pp-way', i === 0 && 'pp-way--main']} {...w.link}>
           <span class="pp-disc" aria-hidden="true"><Icon name={w.icon} /></span>
           <span class="pp-t"><b>{w.label}</b> <span>{w.value}</span></span>
           <Icon name="arrow-right" class="pp-go" />
@@ -57,7 +57,7 @@ const text = part.blocks.flatMap((b) => (b.kind === 'text' ? [b.line] : []));
   .pp .pt-h { margin-bottom: 18px; }
   .pp p { margin: 0; }
   .pp-who { display: grid; align-content: start; justify-items: start; min-width: 0; }
-  /* her visiting card */
+  /* the visiting card */
   .pp-card { position: relative; isolation: isolate; width: 100%; max-width: 440px; padding: 22px 24px 24px; border-radius: 10px; color: #17213C; --ink: #17213C; --vein: #26376A;
     background: linear-gradient(150deg, #FFFEFB 0%, #FCF7ED 55%, #F5ECDC 100%);
     box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(96 74 44 / 0.08), 0 1px 2px rgb(60 44 24 / 0.14), 3px 12px 18px -10px rgb(30 43 82 / 0.32), 8px 32px 48px -28px rgb(30 43 82 / 0.5); rotate: -0.8deg; }
@@ -66,10 +66,8 @@ const text = part.blocks.flatMap((b) => (b.kind === 'text' ? [b.line] : []));
   [data-theme="night"] .pp-card, [data-theme="night"] .pp-card::after { background: linear-gradient(150deg, #EFE5D2 0%, #E6D9C0 58%, #D8C8AA 100%); }
   [data-theme="night"] .pp-card::before { background: linear-gradient(150deg, #B9AA8E, #A39476); }
   .pp-mark { display: block; margin-bottom: 26px; }
-  .pp-card .va-mark-heart { /* line-ok: the logo */ stroke: #26376A; }
   .pp-name { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--fs-h3) * 1.12); line-height: 1.2; }
   .pp-role { margin-top: 4px !important; font-size: var(--fs-ui); line-height: 1.4; }
-  .pp-reply { margin-top: 12px !important; font-size: var(--fs-small); line-height: 1.4; color: #3C4763; text-wrap: balance; }
   .pp-for { margin-top: 24px !important; max-width: 30em; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
 
   .pp-ways { display: grid; align-content: start; gap: 20px; min-width: 0; }
@@ -100,7 +98,7 @@ const text = part.blocks.flatMap((b) => (b.kind === 'text' ? [b.line] : []));
   .pp-post p { display: grid; gap: 2px; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); }
   .pp-post b { font-weight: 650; }
   .pp-post span { font-size: var(--fs-small); color: var(--ink-soft); text-wrap: pretty; }
-  .pp :is(.pp-name, .pp-role, .pp-reply, .pp-for, .pp-sos, .pp-post p, .pp-post span):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  .pp :is(.pp-name, .pp-role, .pp-for, .pp-sos, .pp-post p, .pp-post span):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
 
   .is-here > .pl-col > .pp .pt-h span::before { animation: pt-warm 1400ms var(--ease-inout) 1; }
   .pp .pt-h { position: relative; isolation: isolate; justify-self: start; }

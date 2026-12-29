@@ -44,6 +44,8 @@ for (const lang of LANGS) {
         await expect(page.locator('h1')).toHaveCount(1);
         await expect(page.locator('h1')).toHaveText(/\S/);
         await expect(page.locator('main')).toHaveCount(1);
+        /* the clinic's mark stands beside its name: Safari's engine once gave it no width at all */
+        expect((await page.locator('.sf-brand .va-mark').boundingBox())!.width).toBeGreaterThan(20);
       });
 
       await test.step('the shared styles come before the page\'s own', async () => {
@@ -125,7 +127,7 @@ test.describe('addresses that are not pages', () => {
       await expect(page.locator('.lw-title')).toBeInViewport({ ratio: 1 });
       expect(await page.locator('.nf-tile').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(['home', 'myBooking', 'book'].map((way) => at(way, lang)));
       for (const tile of await page.locator('.nf-tile').all()) await expect(tile, 'the ways on stand in the first screen').toBeInViewport({ ratio: 1 });
-      expect(await page.locator('.nf-topics a').count(), 'topics people look for').toBeGreaterThanOrEqual(6);
+      expect(await page.locator('.nf-topics a').count(), 'topics people look for').toBe(4);
       await noSidewaysScroll(page, address);
     });
   }

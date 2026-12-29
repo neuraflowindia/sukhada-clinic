@@ -1,12 +1,12 @@
-/* screens.tsx — what each step of a booking shows (plan §4 and §13); what it does is in flow.ts. */
+/* screens.tsx — what each step of a booking shows; what it does is in flow.ts. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { formatDate, formatTime, india, monthShort, weekdayShort } from '../../../lib/clock.ts';
-import { dayGrid, type SessionGrid } from '../../../lib/booking/day-grid.ts';
+import { closedParts, dayGrid, type SessionGrid } from '../../../lib/booking/day-grid.ts';
 import { addDays, clockAlone, dayOf, dayTitle, nextFree, showMobile, tenDigits, weekday } from '../../../lib/booking/format.ts';
 import { DeskScene, DoctorFrame } from './DoctorFrame.tsx';
 import type { Flow, Form } from './flow.ts';
 import { Hours } from './Hours.tsx';
-import { Btn, CallUs, Field, Ico, Msg, Notice, Reach, ReachLine, wired } from './pieces.tsx';
+import { Btn, CallUs, Field, Ico, Msg, Notice, Reach, ReachLine, waysTo, wired, type Speaker } from './pieces.tsx';
 import { PaperSlip, Slip } from './Slip.tsx';
 import { bringKey, calendarLink, printSlip, shareLink } from './keep.ts';
 import type { SlipFacts } from './slip-picture.ts';
@@ -23,6 +23,7 @@ export function DoctorStep({ f }: P) {
   return (
     <>
       <Notice f={f} text={f.notice} />
+      {f.failed && <div class="bk-fault"><p class="bk-state-t">{f.w('time.failed')}</p><Btn kind="quiet" label={f.w('frame.retry')} onClick={() => void f.load(true)} /></div>}
       <div class={`bk-docs${data.doctors.length > 1 ? '' : ' is-one'}`}>
         {data.doctors.map((d) => <DoctorCard key={d.role} f={f} d={d} />)}
       </div>
@@ -58,18 +59,31 @@ export function DoctorStep({ f }: P) {
 /** A doctor, and at the foot of the frame the two ways on: the next free time (straight to the details) or the days and times. */
 function DoctorCard({ f, d }: P & { d: BookingDoctor }) {
   const off = f.open(d.role) === false;
+  if (f.failed) return <ByPhone data={f.data} d={d} alone={f.data.doctors.length === 1} />;
   return (
     <DoctorFrame data={f.data} d={d} off={off} fee={off ? undefined : f.fee(f.usual(d.role), d.role) ?? (f.late ? undefined : null)}>
       {off ? d.call && <CallToBook d={d} /> : <Free f={f} d={d} />}
     </DoctorFrame>
   );
 }
+/** A doctor who is reached by telephone or WhatsApp: the week and the number of their own, in the same frame. */
+const ByPhone = ({ data, d, alone }: { data: BookingData; d: BookingDoctor; /** no other doctor stands beside this one */ alone?: boolean }) => (
+  <DoctorFrame data={data} d={d} fee={d.fee ?? undefined}><Hours data={data} role={d.role} /><Reach data={data} role={d.role} whose={alone ? undefined : d.short} /></DoctorFrame>
+);
 const CallToBook = ({ d }: { d: BookingDoctor }) => d.call && <Btn kind="quiet" icon={d.call.kind === 'call' ? 'phone' : 'whatsapp'} label={d.call.label} href={d.call.href} />;
 
 function Free({ f, d }: P & { d: BookingDoctor }) {
   const free = f.firstFree(d.role);
   const times = (label: string, kind: 'primary' | 'quiet') => <Btn kind={kind} label={label} say={`${d.short}. ${label}`} onClick={() => f.chooseDoctor(d.role)} />;
-  if (f.failed || free === 'failed') return <><p>{f.w('time.failed')}</p><Btn kind="quiet" label={f.w('frame.retry')} say={`${d.short}. ${f.w('frame.retry')}`} onClick={() => void f.load(true)} /></>;
+  if (free === 'failed') {
+    return (
+      <>
+        <p>{f.w('time.failed')}</p>
+        <Btn kind="quiet" label={f.w('frame.retry')} say={`${d.short}. ${f.w('frame.retry')}`} onClick={() => void f.load(true)} />
+        {d.phone && <Btn kind="quiet" icon="phone" label={d.phone.label} say={`${d.short}. ${d.phone.label}`} href={d.phone.href} />}
+      </>
+    );
+  }
   if (free === null) {
     const back = returnOf(f, d.role);
     return (
@@ -120,13 +134,13 @@ export function TimeStep({ f }: P) {
   const t = f.timesOf();
   const doctor = f.doctor;
   const shut = f.role && f.open(f.role) === false;
-  if (shut && doctor) return <div class="bk-state"><p>{f.w('state.findTime')}</p><Reach data={data} /><Hours data={data} role={doctor.role} /></div>;
+  if (shut && doctor) return <div class="bk-state"><p>{f.w('state.findTime')}</p><Reach data={data} role={doctor.role} /><Hours data={data} role={doctor.role} /></div>;
   if (f.failed || t === 'failed') {
     return (
       <div class="bk-state">
         <p class="bk-state-t">{f.w('time.failed')}</p>
         <Btn label={f.w('frame.retry')} onClick={() => void f.load(true)} />
-        <Reach data={data} first={false} />
+        <Reach data={data} role={f.role} first={false} />
       </div>
     );
   }
@@ -136,7 +150,7 @@ export function TimeStep({ f }: P) {
     return (
       <div class="bk-state">
         <p>{opens ? f.w('time.opensOn', { date: formatDate(opens, data.lang) }) : f.w('state.findTime')}</p>
-        <Reach data={data} />
+        <Reach data={data} role={f.role} />
       </div>
     );
   }
@@ -146,7 +160,7 @@ export function TimeStep({ f }: P) {
       {f.aside && <Kinds f={f} />}
       <Days f={f} />
       <Times f={f} />
-      {f.slow && !f.policy && <div class="bk-slow"><p>{f.w('frame.still')}</p><Reach data={data} first={false} /></div>}
+      {f.slow && !f.policy && <div class="bk-slow"><p>{f.w('frame.still')}</p><Reach data={data} role={f.role} first={false} /></div>}
     </>
   );
 }
@@ -186,7 +200,7 @@ function Days({ f }: P) {
   );
 }
 
-/** "Dr. Meera is away from Monday 4 to Saturday 9 January." for what falls inside the days shown; once she has left, only until when. */
+/** "Dr. … is away from Monday 4 to Saturday 9 January." for what falls inside the days shown; once the leave has begun, only until when. */
 function away(f: Flow, dates: string[]): string[] {
   const d = f.doctor;
   if (!d) return [];
@@ -234,14 +248,18 @@ function Times({ f }: P) {
     <div class="bk-times" key={day.date}>
       <h3 class="bk-daytitle" id="bk-daytitle">{dayTitle(day.date, f.today, data.lang, data.w)}</h3>
       {sessions.map((s, i) => <Session f={f} s={s} day={day.date} id={`bk-s${i}`} />)}
+      {closedParts(day.date, f.provider(), sessions).map((part) => (
+        <div class="bk-session"><p class="bk-session-h"><PartOf part={part} f={f} /></p><p class="bk-session-n">{f.w('dayClosed')}</p></div>
+      ))}
     </div>
   );
 }
 
+const PartOf = ({ f, part }: P & { part: SessionGrid['part'] }) => <><Ico name={part === 'evening' ? 'moon' : 'sun'} />{f.w(`time.${part}`)}</>;
 function Session({ f, s, day, id }: P & { s: SessionGrid; day: string; id: string }) {
   return (
     <div class="bk-session" role="group" aria-labelledby={`bk-daytitle ${id}`}>
-      <p class="bk-session-h" id={id}><Ico name={s.part === 'evening' ? 'moon' : 'sun'} />{f.w(`time.${s.part}`)}</p>
+      <p class="bk-session-h" id={id}><PartOf part={s.part} f={f} /></p>
       {s.free ? (
         <div class="bk-grid">
           {s.cells.map((c) => c.slot ? (
@@ -292,7 +310,7 @@ export function DetailsStep({ f }: P) {
     onInput: (e: Event) => f.set({ [field]: (e.target as HTMLInputElement).value } as Partial<Form>),
     ...(field === 'note' ? {} : { onBlur: () => f.left(field) }),
   });
-  const minorMe = me && f.minor && !f.tooYoung;
+  const minorMe = me && f.minor;
   /* a check-up's name already stands in the note: then it is open from the start */
   const [noting, setNoting] = useState(form.note.trim() !== '');
   const noteBox = useRef<HTMLDivElement>(null);
@@ -307,7 +325,6 @@ export function DetailsStep({ f }: P) {
           onInput={(e) => f.set({ age: (e.target as HTMLInputElement).value.replace(/\D/g, '') })} {...wired('bk-age', 'age', errors.age)} aria-describedby="bk-age-msg bk-age-line" />
       </Field>
       <div class="bk-ageline" id="bk-age-line" aria-live="polite">
-        {f.tooYoung && <p><Ico name="info" /><span>{f.tooYoung}</span></p>}
         {minorMe && <><p><Ico name="info" /><span>{f.w('details.minorMe', { adult: f.adultFrom })}</span></p>{f.forOther && <Btn kind="quiet" class="va-btn--sm" label={f.w('details.minorMeButton')} onClick={() => f.asGuardian()} />}</>}
       </div>
     </div>
@@ -367,14 +384,12 @@ export function DetailsStep({ f }: P) {
       <p class="bk-quiet">{f.w('details.privacy')} <a class="va-link" href={data.paths.privacy} target="_blank" rel="noopener">{data.w.privacy}</a></p>
       <div class="bk-foot">
         <Notice f={f} text={f.notice} />
-        <p class="bk-pay"><Ico name="rupee" /><span>{f.kind === 'clinic' ? <>{f.w('slip.pay')}{dot(data)}{data.w.followUp && <> <span class="bk-pay-more">{data.w.followUp}</span></>}</> : f.w('details.payVideo')}</span></p>
+        <p class="bk-pay"><Ico name="rupee" /><span>{f.kind === 'clinic' ? f.w('slip.pay') : f.w('details.payVideo')}</span></p>
       </div>
       <div class="bk-go"><Btn type="submit" class="bk-main" busy={f.busy} label={f.w(f.busy ? 'details.confirming' : other ? 'details.confirmOther' : 'details.confirm')} /></div>
     </form>
   );
 }
-/** The end of a line whose words carry no full stop of their own. */
-const dot = (data: BookingData): string => (!data.w.followUp ? '' : data.lang === 'hi' ? '।' : '.');
 /** The keyboard's "Next": the following field, or nothing after the last. */
 function next(from: HTMLElement): boolean {
   const fields = [...(from.closest('form')?.querySelectorAll<HTMLElement>('.va-f-input') ?? [])];
@@ -384,7 +399,7 @@ function next(from: HTMLElement): boolean {
 }
 
 /* ================================================================ the code */
-export function CodeForm(p: { f: { data: Flow['data']; w: Flow['w'] }; sentTo: string | null; code: { resendAt: number; error: string | null; busy: boolean; sendsLeft: number }; onCode(d: string): void; onResend(): void; onChange(): void; changeLabel: string; call?: boolean }) {
+export function CodeForm(p: { f: Speaker & { w: Flow['w'] }; sentTo: string | null; code: { resendAt: number; error: string | null; busy: boolean; sendsLeft: number }; onCode(d: string): void; onResend(): void; onChange(): void; changeLabel: string; call?: boolean }) {
   const { f, code } = p;
   const [digits, setDigits] = useState('');
   const [now, setNow] = useState(Date.now());
@@ -444,7 +459,7 @@ export function BookedStep({ f }: P) {
         {live && !video && <p>{!f.aside && `${f.w(bringKey(doctor.role))} `}{f.w('booked.early')}</p>}
         {live && !video && <p>{f.w('booked.eat')}</p>}
         {live && (f.sentTo ? <p>{f.w('booked.sent', { toEmail: f.sentTo })}</p> : silent && <p>{f.w('booked.noMessage')}</p>)}
-        {mine ? <p class="bk-line"><a class="bk-link" href={data.paths.myBooking}><Ico name="calendar" />{f.w('booked.mine')}</a></p> : <ReachLine data={data} text={f.w('booked.change')} />}
+        {mine ? <p class="bk-line"><a class="bk-link" href={data.paths.myBooking}><Ico name="calendar" />{f.w('booked.mine')}</a></p> : <ReachLine data={data} role={doctor.role} text={f.w('booked.change')} />}
       </div>
     </div>
   );
@@ -469,20 +484,16 @@ export function Keep({ f, receipt, patient, lead = true }: { f: { data: Flow['da
 }
 
 /* ================================================================ closed, checking, unknown */
-/** Booking is closed: how to book all the same, and when each doctor is there. On /book the doctors stand in their own frames. */
+/** Booking is closed: each doctor in the frame of the first step, with the days they are there and the way to call or write. On /book the
+    page's own second title says so (titleOf). */
 export function ClosedStep({ f }: P) {
   const { data } = f;
   const shown = f.page || !f.role ? data.doctors : data.doctors.filter((d) => d.role === f.role);
   return (
     <>
-      <div class="bk-state bk-closed">
-        <div><p class="bk-state-t">{f.w('state.closed')}</p><p>{f.w('state.findTime')}</p></div>
-        <Reach data={data} />
-      </div>
+      {!f.page && <p class="bk-state-t">{f.w('state.findTime')}</p>}
       <div class={`bk-docs${shown.length > 1 ? '' : ' is-one'}`}>
-        {shown.map((d) => f.page
-          ? <DoctorFrame key={d.role} data={data} d={d} fee={f.fee('clinic', d.role) ?? undefined}><Hours data={data} role={d.role} /></DoctorFrame>
-          : <div class="bk-hours"><p class="sl-name">{d.full}</p><Hours data={data} role={d.role} /></div>)}
+        {shown.map((d) => <ByPhone key={d.role} data={data} d={d} alone={shown.length === 1} />)}
       </div>
     </>
   );
@@ -496,7 +507,7 @@ export function UnknownStep({ f }: P) {
       <p class="bk-state-t">{f.w('state.unknown')}</p>
       <p>{f.w('state.unknownText')}</p>
       <Btn label={f.w('state.checkAgain')} onClick={() => f.checkAgain()} />
-      <Reach data={f.data} first={false} />
+      <Reach data={f.data} role={f.role} first={false} />
     </div>
   );
 }
@@ -507,6 +518,7 @@ const TITLE: Record<Flow['step'], string> = { doctor: 'doctor.title', time: 'tim
 const bare = (words: string): string => words.replace(/[.।]$/, '');
 export function titleOf(f: Flow): string {
   if (f.step === 'booked' && f.receipt?.appointment_state !== 'confirmed') return f.w('booked.receipt');
+  if (f.step === 'closed' && f.page) return f.w('state.findTime');
   if (f.step === 'time' && f.doctor) {
     const doctor = f.doctor.short, { lang } = f.data;
     if (f.open(f.doctor.role) === false) return bare(f.w('state.closedDoctor', { doctor }));
@@ -574,7 +586,9 @@ export function Steps({ f }: P) {
 /** At the foot of every step: a person to ask; where the booking starts (or is closed), the emergency number first. The panel covers
     the page's own emergency line; on /book that line stands above the steps. */
 function Ends({ f }: P) {
-  const { emergency, whatsapp } = f.data;
+  const { emergency } = f.data;
+  /* where both doctors stand to choose from, the visitor also picks whom to write to */
+  const { whatsapp } = waysTo(f.data, f.step === 'doctor' ? null : f.role);
   const start = !f.page && (f.depth === 0 || f.step === 'closed');
   /* a doctor who also sees patients by video, where the panel itself cannot book it */
   const video = f.step === 'time' && f.doctor?.video && !f.kinds.includes('video');

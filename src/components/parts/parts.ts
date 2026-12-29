@@ -16,6 +16,7 @@
        positioning, the panel's place is set once when it opens.
      - the menu sheet: opened with showModal() where the browser lacks invoker commands; a press on the dim area closes it
        where the browser lacks closedby="any".
+     - a general Call or WhatsApp button opens the two doctors' numbers where it stands.
      - the notice strip: closed for this visit (sessionStorage). */
 
 import { refreshClock } from '../../lib/clock-client';
@@ -306,6 +307,36 @@ function setupSheet(): void {
   });
 }
 
+/* ---------- which doctor to call or message (ReachSheet.astro) ---------- */
+/* A general Call or WhatsApp button is a link to the numbers on Visit us; here it opens the two doctors' numbers instead.
+   `data-say` on the link: the words of its own that the message begins with. */
+function setupReach(): void {
+  const sheets = new Map([...document.querySelectorAll<HTMLDialogElement>('dialog[data-reach]')].map((d) => [`#${d.dataset.reach!}`, d]));
+  if (!sheets.size) return;
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="/visit#"]') : null;
+    const sheet = a && sheets.get(a.hash);
+    if (!a || !sheet) return;
+    e.preventDefault();
+    if (a.hash === '#whatsapp') {
+      sheet.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach((row) => {
+        row.dataset.plain ??= row.href;
+        row.href = a.dataset.say ? row.dataset.plain.replace(/text=.*$/, `text=${encodeURIComponent(a.dataset.say)}`) : row.dataset.plain;
+      });
+    }
+    sheet.showModal();
+    const byHand = e.detail > 0;   // as the menu: a finger or a mouse gets its button back without the keyboard's ring
+    if (byHand) sheet.addEventListener('close', () => a.focus({ preventScroll: true, focusVisible: false } as FocusOptions), { once: true });
+  });
+  for (const sheet of sheets.values()) {
+    sheet.addEventListener('click', (e) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (e.target === sheet || el?.closest('[data-reach-close], .sf-reach-row')) sheet.close();
+    });
+  }
+}
+
 /* ---------- the notice strip ---------- */
 function setupNotice(): void {
   const strip = document.getElementById('sf-notice');
@@ -325,6 +356,7 @@ function start(): void {
   setupLens();
   setupPopovers();
   setupSheet();
+  setupReach();
   setupNotice();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

@@ -48,17 +48,20 @@ def hers(lang):
 
 
 def shaper(font):
-    """a function that sets one word in this font as a browser does: the letters it draws and how wide each is"""
+    """a function that sets one word in this font as a browser does: the letters it draws, by name, and where each stands"""
+    names = font.getGlyphOrder()
     raw = io.BytesIO()
     font.save(raw)
     face = hb.Font(hb.Face(raw.getvalue()))
 
-    def shape(word):
+    def shape(word, on_step=None):
         buf = hb.Buffer()
         buf.add_str(word)
         buf.guess_segment_properties()
+        if on_step:
+            buf.set_message_func(lambda _: on_step(buf) or True)
         hb.shape(face, buf)
-        return [(g.codepoint, p.x_advance) for g, p in zip(buf.glyph_infos, buf.glyph_positions)]
+        return [(names[g.codepoint], p.x_advance, p.x_offset, p.y_offset) for g, p in zip(buf.glyph_infos, buf.glyph_positions)]
     return shape
 
 
@@ -68,10 +71,12 @@ def cut(source, lines, keep, name):
     text = ''.join(c for c in ' '.join(lines) if keep(c))
     words = sorted(set(re.findall('[\u0900-\u097f\u200c\u200d]+', ' '.join(lines)) if keep is deva else text.split()))
     whole = shaper(font)
-    # the joined letters these lines really use; and the half letters on the way to them: a join such as KYA is made from the half
-    # KA first, and is not made at all when that is missing from the file
-    parts = words + [f'{c}\u094d\u200d' for c in set(text) if '\u0915' <= c <= '\u0939'] + [f'\u0915\u094d{c}' for c in set(text) if '\u0915' <= c <= '\u0939']
-    used = {g for part in parts for g, _ in whole(part)}
+    # the joined letters these lines really use, with every letter a joining step passes through on the way: without those a step
+    # falls out of the cut, and a dot or a hook lands on its neighbour
+    used = set()
+    for word in words:
+        whole(word, lambda buf: used.update(g.codepoint for g in buf.glyph_infos or []))
+    used = {g for g in used if g < len(font.getGlyphOrder())}   # before the first step a buffer holds characters, not letters of the face
     options = subset.Options()
     options.layout_features = ['*']
     options.layout_closure = False
@@ -80,7 +85,7 @@ def cut(source, lines, keep, name):
     s.populate(text=text, gids=used)
     s.subset(font)
     mine = shaper(font)
-    broken = [w for w in words if [a for _, a in whole(w)] != [a for _, a in mine(w)]]
+    broken = [w for w in words if whole(w) != mine(w)]
     if broken:
         raise SystemExit(f'{name}: these words are not set as in the whole font: {" ".join(broken)}')
     font.flavor = 'woff2'

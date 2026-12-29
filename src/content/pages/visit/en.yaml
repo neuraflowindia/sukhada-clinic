@@ -1,4 +1,4 @@
-# Visit us (T6, /visit), English: the page's own words (chunk 11 plan §4).
+# Visit us (T6, /visit), English: the page's own words.
 # Read with site.t('visit:head.toFees'); a *word* is the crimson italic one (site.rich).
 # Not here, because they are written once elsewhere and only read:
 #   the address {address}, the clinic {clinic} ........ data/practice.yaml
@@ -8,64 +8,67 @@
 #   paying online, while `payment` is on ............... words: fees.pay (same condition as feeLine)
 #   "Book with Dr. …" on a receipt .................... words: actions.bookWith (bookControl)
 #   the sentence while fees are off ................... words: fees.shownWhenBooking / fees.askUs
-#   "We reply from 9:30 am" ........................... site.clock.reply
 #   the map's credit .................................. home:visitUs.map.credit
-# The three `driver` steps are for an auto driver: they stay in Hindi letters in every language file. `own1` to `own3` are the same
-# steps in this page's language, for whoever holds the card (not drawn on the Hindi page). Both follow the drawn map corner by
-# corner, under the map's own numbers 1 to 3. When a Hindi step changes, run scripts/make-driver-font.py.
+# The two `driver` steps are for an auto driver: they stay in Hindi letters in every language file. `own1` and `own2` are the same
+# steps in this page's language, for whoever holds the card (not drawn on the Hindi page). Both follow the drawn map, under its own
+# numbers 1 and 2. When a Hindi step changes, run scripts/make-driver-font.py.
+# The distances (map.gate, head.metro, the second step) are the way's own length on the map data, measured by scripts/make-map.mjs.
 
 meta:
   title: "Address, timings and fees · {clinic}, {area}, {city}"
-  description: "How to reach {clinic} in {area}, {city}: the way from the Patrakarpuram crossing, the ramp and lift, timings, fees, what to bring and how to ask us."
+  description: "How to reach {clinic} in {area}, {city}: the way from Munshi Pulia crossing, parking and the ramp, this week’s timings, the fee, what to bring and each doctor’s number."
 
 head:
   title: "Visit us in *{area}*"
+  # under the address
+  metro: "1.4 km from Munshi Pulia metro station"
   # the accessible name of the two live lines
   today: "Our doctors today"
   # beside each doctor's name, here and in the calendar's key
   field:
-    physician: "Physician and diabetes"
+    physician: "Internal medicine and diabetes"
     gynaecologist: "Women’s health"
   toTimings: "This week’s timings"
   toFees: "Fees"
+  # on phones only
+  toDriver: "Show the driver"
 
 map:
-  # places 1, 2 and 3 on the map; 3 stands under the clinic's short name
-  crossing: "Patrakarpuram crossing"
-  turn: "Past two lanes, turn right"
-  gate: "7 minutes on foot from Patrakarpuram crossing"
-  # the names lying on the map itself: where the main road leads, and the park just before the turn
-  road: "To Husariya crossing"
-  park: "Park"
-  alt: "Map of the way to {clinic}: from the Patrakarpuram crossing towards Husariya, left into the third lane, right, then left; past two lanes, right after the park, then left to the gate. 7 minutes on foot."
+  # places 1 and 2 on the map; 2 stands under the clinic's short name (and under its picture)
+  crossing: "Munshi Pulia crossing"
+  gate: "About 1 km from Munshi Pulia crossing"
+  # the names lying on the map itself: where the main road leads past the clinic, and the metro station (its true place)
+  road: "To Tedhi Pulia"
+  metro: "Munshi Pulia metro"
+  alt: "Map of the way to {clinic}: from Munshi Pulia crossing, along the road beside the flyover towards Tedhi Pulia, about 1 km."
 
 driver:
   label: "Show this to the driver"
-  step1: "पत्रकारपुरम चौराहे से हुसड़िया की तरफ़, तीसरी गली में बाएँ। फिर दाएँ, फिर बाएँ।"
-  step2: "दो गलियाँ छोड़कर, पार्क के बाद दाएँ मुड़ें।"
-  step3: "आगे बाएँ, नीला साइनबोर्ड: सुखदा क्लिनिक।"
-  own1: "From Patrakarpuram crossing towards Husariya, the third lane on the left. Then right, then left."
-  own2: "Pass two lanes and the park, then turn right."
-  own3: "Then left, to the blue signboard: Sukhada Clinic."
+  step1: "मुंशी पुलिया चौराहे से, फ़्लाईओवर के बगल वाली सड़क पर, टेढ़ी पुलिया की तरफ़।"
+  step2: "क़रीब एक किलोमीटर आगे, बाएँ हाथ पर: हरी दीवार और नीला बोर्ड।"
+  own1: "From Munshi Pulia crossing, take the road beside the flyover towards Tedhi Pulia."
+  own2: "About 1 km on, on the left: a green wall and a blue board."
   send: "Send the way on WhatsApp"
-  # the message that opens in the visitor's own WhatsApp; under this line the page adds the three Hindi steps and the map link
-  message: "{clinic}, {address}. Phone {phone}."
+  # the message that opens in the visitor's own WhatsApp; under this line the page adds the Hindi steps and the map link
+  message: "{clinic}, {address}. Phone: {phones}."
 
 way:
-  title: "From the *gate* to the blue door"
-  picture: "A porcelain model of the clinic: its name on a blue signboard on the roof, an auto at the gate, the chemist’s counter, a ramp to the lift, and on the first floor the blue door, the reception desk and two chairs."
-  pictureNoChemist: "A porcelain model of the clinic: its name on a blue signboard on the roof, an auto at the gate, a ramp to the lift, and on the first floor the blue door, the reception desk and two chairs."
+  # the way goes on from the map: three photographs of the clinic, in the order you pass them
+  title: "The way *in*"
   gate:
     name: "The gate"
-    text: "Look for the blue signboard. Autos stop here, and there is parking for {parkingSpaces} cars."
-    chemist: "The chemist’s counter is beside the gate."
-  lift:
-    name: "The ramp and the lift"
-    text: "There are no stairs to climb."
-    wheelchair: "A wheelchair is kept at the gate: just ask for it."
-  door:
-    name: "The blue door, first floor"
-    text: "Please come {arriveEarlyMinutes} minutes early and give your name at the desk."
+    text: "Look for the green wall and the blue board with the doctors’ names. You can park in front, and there is a ramp at the entrance."
+    picture: "The clinic from the road: a green wall, a blue board with both doctors’ names over the open gate, and a car parked in front."
+  waiting:
+    name: "The waiting area"
+    text: "A covered place to sit, with drinking water and a pharmacy. There is a toilet for patients."
+    # while the pharmacy is switched off
+    textNoCounter: "A covered place to sit, with drinking water. There is a toilet for patients."
+    picture: "The waiting area: rows of black chairs under a roof, the pharmacy counter and a water dispenser at the far end, and the glass doors on the left."
+  doors:
+    name: "The glass doors"
+    text: "Reception and the doctors’ rooms are inside, all on the ground floor. Please come {arriveEarlyMinutes} minutes early and give your name at the desk."
+    picture: "The wide glass doors into the clinic, with black grilles folded back on both sides."
 
 week:
   # under the calendar; only while booking is on
@@ -76,21 +79,20 @@ week:
 
 fees:
   title: "Fees and *payment*"
+  # beside the fee on a receipt; `atClinic` and `byVideo` while a doctor also sees people by video
+  visit: "Each visit"
   atClinic: "At the clinic"
-  followUp: "Follow-up within {followUpDays} days with the same doctor, at the clinic or by video"
-  # while nobody is seen by video
-  followUpClinic: "Follow-up within {followUpDays} days with the same doctor"
-  noFee: "No fee"
   byVideo: "By video"
-  payName: "How to pay"
-  payClinic: "At the clinic: after you are seen, by cash, UPI or card."
-  payVideo: "By video: by UPI, before the call. We send you the details when you book."
+  # `again` only while fees are shown; `tests` always
+  againName: "Coming back"
+  again: "The same fee, also when you bring your reports."
   testsName: "Tests"
-  tests: "Tests are extra, and we tell you the price before each one."
-  insuranceName: "Insurance"
-  insurance: "You pay here, and we give you a receipt and a prescription to send to your insurer."
-  # only while /check-ups has packages
-  packages: "Check-up packages and prices"
+  tests: "Paid for separately."
+  payName: "How to pay"
+  pay: "At the clinic, by UPI or cash."
+  payVideo: "By video: by UPI, before the call. We send you the details when you book."
+  givenName: "What you get"
+  given: "A receipt and your prescription."
 
 video:
   title: "When a *video* visit may be enough"
@@ -123,19 +125,3 @@ bring:
 
 contact:
   title: "Get in *touch*"
-  email: "Email"
-  replyOpen: "We reply in clinic hours, usually the same day."
-  # over the clinic's WhatsApp number, on the one card that also holds the started messages (`enquiry`): what each one says on the
-  # page, and the words it opens with
-  start: "Ask on WhatsApp"
-  # while the clinic's WhatsApp is off
-  startEmail: "Ask by email"
-  # under the number; only with WhatsApp
-  onlyHere: "Send your reports only to this number."
-  doctor: "Which doctor should I see?"
-  report: "I want to send a report before my visit"
-  after: "I have a question after my visit"
-  doctorText: "Hello. Which doctor should I see? The problem is: "
-  reportText: "Hello. I am sending a report before my visit. My name and age: "
-  afterText: "Hello. I have a question after my visit. My name: "
-  emailSubject: "A question for {clinic}"

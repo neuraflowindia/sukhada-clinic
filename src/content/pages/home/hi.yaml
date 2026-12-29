@@ -1,10 +1,10 @@
 # Home (T1), हिंदी: every paragraph by id, the same keys as en.yaml (text only). Headings and buttons are
-# the test lines of chunk 03 plan §7; chunk 05 (16 Dec 2026) rewrote the hero, the body band and the FAQ heading.
-# Placeholders and *key word* markers as in English; the native reader checks every line (chunk 08).
+# the test lines of chunk 03 plan §7; chunk 05 rewrote the hero, the body band and the FAQ heading.
+# Placeholders and *key word* markers as in English; the native reader checks every line.
 
 meta:
-  title: "{clinic} · {area}, {city} में मेडिसिन और शुगर (डायबिटीज़) के विशेषज्ञ और स्त्री रोग विशेषज्ञ"
-  description: "{physician.full}, मेडिसिन और शुगर (डायबिटीज़) के विशेषज्ञ, और {gynaecologist.full}, स्त्री एवं प्रसूति रोग विशेषज्ञ, {area}, {city} में।"
+  title: "{clinic} · {area}, {city} में फ़िज़िशियन, डायबिटीज़ विशेषज्ञ और स्त्री रोग विशेषज्ञ"
+  description: "{physician.full}, फ़िज़िशियन और डायबिटीज़ विशेषज्ञ, और {gynaecologist.full}, स्त्री एवं प्रसूति रोग विशेषज्ञ, {area}, {city} में।"
   titleOne: "{clinic} · {area}, {city} में {role}"
   descriptionOne: "{doctor}, {role}, {area}, {city} में।"
   book: "ऑनलाइन, {channels} अपॉइंटमेंट बुक करें।"
@@ -15,23 +15,19 @@ hero:
   headline: "शुगर, बीपी और महिलाओं की सेहत के विशेषज्ञ डॉक्टर।"
   headlinePhysician: "शुगर और बीपी के विशेषज्ञ डॉक्टर।"
   headlineGynaecologist: "महिलाओं की सेहत और प्रेगनेंसी की विशेषज्ञ डॉक्टर।"
-  # chunk 04, hero: the place line beside the pin icon
+  # hero: the place line beside the pin icon
   place: "{area}, {city}"
-  # chunk 05 §7.1: the role under each doctor's name in the hero's doctor rows
+  # the role under each doctor's name in the hero's doctor rows
   role:
-    physician: "मेडिसिन और शुगर (डायबिटीज़) के विशेषज्ञ"
+    physician: "फ़िज़िशियन · डायबिटीज़ विशेषज्ञ"
     gynaecologist: "स्त्री एवं प्रसूति रोग विशेषज्ञ"
   # chunk 06 (N7): see en.yaml
   since: "{degree} · {year} से"
 
-# chunk 05 §7.2: the body band (see en.yaml)
+# the body band (see en.yaml)
 body:
   title: "आपको क्या *तकलीफ़* है?"
   doorRow: "{doctor} · {door}"
-  facts:
-    physician: "बड़े और {minChildAge} से ऊपर के बच्चे"
-    physicianAdults: "सिर्फ़ बड़ों के लिए"
-    gynaecologist: "हर उम्र · शादीशुदा हों या नहीं"
   labels:
     physician:
       thyroid: "थायरॉइड"
@@ -43,10 +39,14 @@ body:
     gynaecologist:
       periods: "पीरियड्स"
       pregnancy: "प्रेगनेंसी"
-      pcos: "पीसीओएस"
-      tryingForBaby: "बच्चे की कोशिश"
+      pcos: "पीसीओएस (पीसीओडी)"
+      tryingForBaby: "बच्चे के लिए कोशिश"
       pregnancyNumbers: "प्रेगनेंसी में शुगर या बीपी"
       screening: "सेहत के लिए जाँच"
+  long:
+    physician:
+      fever: "बुख़ार, डेंगू, टाइफ़ॉइड"
+      lungs: "खाँसी, अस्थमा, टीबी"
   chips:
     physician:
       fever: "बुख़ार"
@@ -62,39 +62,33 @@ body:
     when: "कब आएँ:"
     previous: "पिछला:"
     next: "अगला:"
-  figureAlt: "शरीर की चीनी-मिट्टी जैसी आकृति, ख़ून की नसों के साथ, जिसमें थायरॉइड, फेफड़े, दिल, पेट, पैंक्रियास, किडनी, बच्चेदानी और ओवरी दिखाई देते हैं।"
+  figureAlt: "शरीर की चीनी मिट्टी जैसी आकृति, ख़ून की नसों के साथ, जिसमें थायरॉइड, फेफड़े, दिल, पेट, पैंक्रियास, किडनी, बच्चेदानी और ओवरी दिखाई देते हैं।"
 
 doctors:
   title: "हमारे *डॉक्टर*"
   titleOne: "हमारे *डॉक्टर*"
   # chunk 05 §7.3 (see en.yaml)
-  feeLine: "{fee} · {followUpDays} दिन के अंदर दोबारा दिखाने की कोई फ़ीस नहीं"
-  # chunk 04, doctors: the role line under each name
+  feeLine: "फ़ीस {fee}"
+  # doctors: the role line under each name
   role:
-    physician: "मेडिसिन और शुगर (डायबिटीज़) के विशेषज्ञ"
+    physician: "फ़िज़िशियन और डायबिटीज़ विशेषज्ञ"
     gynaecologist: "स्त्री एवं प्रसूति रोग विशेषज्ञ"
-  # chunk 04, doctors: the quiet line (see en.yaml for the values)
-  quietLine: "{degree} · {college} · {years} साल का अनुभव · {languages}"
   sees:
     physician: "डायबिटीज़ · बीपी · थायरॉइड · बुख़ार"
     gynaecologist: "प्रेगनेंसी · पीसीओएस · पीरियड्स · मेनोपॉज़"
-  # † checked first by the native reader
   degree:
-    physician: "एमडी मेडिसिन"
-    gynaecologist: "एमएस (स्त्री एवं प्रसूति रोग)"
-  here:
-    physician: "ईसीजी और शुगर टेस्ट यहीं"
-    gynaecologist: "डिलीवरी सान्वी मैटरनिटी हॉस्पिटल में"
-  # chunk 06 §4.5: one sentence in each doctor’s own voice
+    physician: "एमडी (मेडिसिन)"
+    gynaecologist: "एमबीबीएस, डीजीओ"
+  # one sentence in each doctor’s own voice
   quote:
     physician: "मैं दो बार समझा दूँगा, पर आपको उलझन में घर नहीं जाने दूँगा।"
     gynaecologist: "जो भी मन में हो, पूछ लीजिए। यहाँ कोई सवाल बेकार नहीं होता।"
-  # chunk 04, doctors: the registration seal († checked first)
+  # doctors: the registration seal († checked first)
   seal: "यूपी मेडिकल काउंसिल {registration}"
-  # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
+  # doctors: the tag beside Book while video visits are on for that doctor
   video: "वीडियो अपॉइंटमेंट"
 
-# chunk 05 §7.4: the week calendar (see en.yaml)
+# the week calendar (see en.yaml)
 timings:
   title: "समय"
   choose: "बुक करने के लिए समय चुनें"
@@ -108,53 +102,50 @@ timings:
 visit:
   title: "आपका *अपॉइंटमेंट*, शुरू से आख़िर तक"
   # read by screen readers before each step's title
-  stepLabel: "स्टेप {n}:"
+  stepLabel: "चरण {n}:"
   steps:
     book:
       title: "बुक करें"
-      # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
+      # your visit: one line under the title (`lineCall` while `booking` is off)
       line: "ऑनलाइन, {channels}। या सीधे आ जाएँ; बुकिंग वालों को पहले देखा जाता है।"
       lineCall: "बुक करने के लिए {contactUs}। या सीधे आ जाएँ; बुकिंग वालों को पहले देखा जाता है।"
     arrive:
       title: "पहुँचें"
-      # chunk 04, your visit
+      # your visit
       line: "{arriveEarlyMinutes} मिनट पहले, पुरानी रिपोर्ट और अपनी दवाओं के साथ"
     doctor:
       title: "डॉक्टर के साथ"
-      # chunk 04, your visit: the line and its badge
-      line: "{visitMinutes} मिनट"
-      badge: "महिला सहायक साथ"
+      line: "एक बार में एक ही मरीज़, पूरी प्राइवेसी"
     plan:
       title: "प्लान लेकर जाएँ"
-      # chunk 04, your visit
-      line: "दवाएँ, खान-पान और अगली तारीख़, हिंदी या अंग्रेज़ी में"
+      # your visit
+      line: "कौन सी दवा, क्या खाना है, और दोबारा कब आना है"
   checkUpsLink: "हेल्थ चेक-अप और उनकी क़ीमत"
   checkUpsLinkNoPrices: "हेल्थ चेक-अप"
-  # chunk 04, your visit: the strip under the steps
-  pay: "यूपीआई · कार्ड · कैश"
 
 reviews:
   title: "*मरीज़* क्या कहते हैं"
-  # chunk 06 §4.3: the one line under the moving row, the row's name and its two round buttons
+  # the one line under the moving row, the row's name and its two round buttons
   count: "{reviewCount} गूगल रिव्यू"
   more: "गूगल पर पढ़ें"
+  translated: "अंग्रेज़ी से अनुवाद"
   region: "मरीज़ों के रिव्यू"
   previous: "पिछला रिव्यू"
   next: "अगला रिव्यू"
 
 visitUs:
   title: "क्लिनिक आइए"
-  # chunk 06 §4.0: how to find the door (under the address), and the chemist (`pharmacy` switch)
-  find: "पत्रकारपुरम चौराहे के पीछे, दो गली छोड़कर। नीला\u00A0साइनबोर्ड देखिए।"
-  chemist: "गेट पर ही दवा की दुकान"
-  # chunk 04, visit us: the icon rows
-  parkingShort: "{parkingSpaces} गाड़ियों की पार्किंग · ऑटो गेट तक"
-  receipts: "इंश्योरेंस के लिए रसीद"
-  access: "गेट पर रैंप, पहली मंज़िल तक लिफ़्ट"
+  # how to find the door (under the address), and the pharmacy (`pharmacy` switch)
+  find: "टेढ़ी पुलिया रिंग रोड पर, मुंशी पुलिया चौराहे से क़रीब 1\u00A0किमी। हरी\u00A0दीवार और नीला\u00A0बोर्ड देखिए।"
+  chemist: "क्लिनिक के अंदर ही फ़ार्मेसी"
+  # visit us: the icon rows
+  parkingShort: "गाड़ी सामने खड़ी हो सकती है"
+  receipts: "हर अपॉइंटमेंट की रसीद"
+  access: "अंदर आने के लिए रैंप, सब कुछ ग्राउंड फ़्लोर पर"
   map:
-    landmark: "पत्रकारपुरम चौराहा"
-    door: "नीला\u00A0साइनबोर्ड, पहली\u00A0मंज़िल"
-    alt: "{clinic} के आसपास की गलियों का नक्शा: पत्रकारपुरम चौराहे से क्लिनिक के गेट तक का रास्ता, जहाँ नीला साइनबोर्ड है।"
+    landmark: "मुंशी पुलिया चौराहा"
+    door: "हरी\u00A0दीवार, नीला\u00A0बोर्ड"
+    alt: "{clinic} तक का नक्शा: मुंशी पुलिया चौराहे से, टेढ़ी पुलिया की तरफ़, क़रीब 1 किमी।"
     credit: "नक्शे का डेटा © OpenStreetMap contributors"
 
 questions:

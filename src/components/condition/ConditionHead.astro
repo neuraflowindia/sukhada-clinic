@@ -1,5 +1,5 @@
 ---
-/* A condition page, section 1: the head (chunk 08 plan §4.1, §6 timeline W).
+/* A condition page, section 1: the head.
    The feeling: the doctor's own instruments, standing ready. On the left what this page is, who the doctor is and the one thing to do; on the
    right the three things on their porcelain tray, each with the question it answers; under both, on one sheet of paper, the
    nine problems in three columns, in the way families meet them (his: a number, this week, a while; hers: every month,
@@ -13,7 +13,9 @@ import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { TOOL_ID, type Chapter } from '../../lib/condition.ts';
 import { bookControl } from '../../lib/switches.ts';
+import { listName } from '../../lib/problems.ts';
 import { formatRupees } from '../../lib/i18n.ts';
+import PortraitFrame from '../art/PortraitFrame.astro';
 import DoctorLine from '../parts/DoctorLine.astro';
 import Button from '../ui/Button.astro';
 import EveryVisit from './EveryVisit.astro';
@@ -38,7 +40,7 @@ const book = bookControl(site, role);
 const icons = { book: undefined, call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 const title = site.rich(`${w}.head.title`);
 const fees = s.fees
-  ? [site.t(`${w}.head.fee`, { fee: formatRupees(d.fee) }), ...(s[`videoFor.${role}`] ? [site.t(`${w}.head.videoFee`, { fee: formatRupees(d.videoFee) })] : [])]
+  ? [site.t(`${w}.head.fee`, { fee: formatRupees(d.fee) }), ...(s[`videoFor.${role}`] && d.videoFee ? [site.t(`${w}.head.videoFee`, { fee: formatRupees(d.videoFee) })] : [])]
   : [];
 
 /* her page: three short promises in one line; a line breaks only between two of them */
@@ -56,7 +58,7 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
 
     <div class="cnh-words">
       <h1 class="cnh-title" id="cnh-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h1>
-      <DoctorLine site={site} role={role} class="cnh-who" />
+      <div class="cnh-who"><PortraitFrame site={site} role={role} variant="disc" glint={false} class="cnh-face" /><DoctorLine site={site} role={role} /></div>
       {privately.length > 0 && <p class="cnh-private">{privately.map((x, i) => <>{i > 0 && ' '}<span>{x}</span></>)}</p>}
       {book && (
         <div class="cnh-do">
@@ -74,7 +76,7 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
         <div class="cnh-col">
           <p class="cnh-way" id={`cnh-${c.id}`}>{site.t(`${w}.chapters.${c.id}`)}</p>
           <ul role="list" aria-labelledby={`cnh-${c.id}`}>
-            {c.sections.map((x) => <li><a href={`#${x.id}`}><span>{site.t(x.name)}</span><Icon name="chevron-right" size="sm" /></a></li>)}
+            {c.sections.map((x) => <li><a href={`#${x.id}`}><span>{listName(site, x)}</span><Icon name="chevron-right" size="sm" /></a></li>)}
           </ul>
         </div>
       ))}
@@ -103,7 +105,12 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
   .cnh-words { display: grid; justify-items: start; min-width: 0; }
   .cnh-title { margin: 0; font-family: var(--font-display); font-weight: var(--wght-display); font-size: var(--fs-display); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-variation-settings: 'opsz' 60; text-wrap: balance; }
   .cnh-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.3; letter-spacing: 0; }
-  .cnh :global(.cnh-who) { margin-top: 14px; }
+  .cnh-who { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: 18px; margin-top: 18px; }
+  .cnh :global(.cnh-face) { width: 96px; }
+  /* where years and degree do not fit on one line beside the face they stand one under the other, and no dot is left hanging */
+  @media (max-width: 1099px) { .cnh-who :global(.dl-facts span) { display: block; white-space: normal; } .cnh-who :global(.dl-dot) { display: none; } }
+  @media (min-width: 1100px) and (max-width: 1599px) { .cnh-who:lang(hi):not(:lang(hi-Latn)) :global(.dl-facts span) { display: block; } .cnh-who:lang(hi):not(:lang(hi-Latn)) :global(.dl-dot) { display: none; } }
+  :global(html[data-text-size="large"]) .cnh-who :global(.dl-facts span) { display: block; } :global(html[data-text-size="large"]) .cnh-who :global(.dl-dot) { display: none; }
   .cnh-private { margin: 12px 0 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.42; color: var(--ink); text-wrap: balance; }
   .cnh-private span { white-space: nowrap; }
   .cnh-private:lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
@@ -134,17 +141,17 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
     @media (max-width: 389px) { .cnh { --side: 16px; } }
     .cnh-words { display: contents; }
     .cnh-title { order: 1; }
-    .cnh :global(.cnh-who) { order: 2; margin-top: 8px; }
-    .cnh-private { order: 2; margin-top: 6px; }
-    .cnh :global(.cnh-picture) { order: 3; margin: 22px 0 -14px; }
-    :global(html[data-text-size="large"]) .cnh :global(.cnh-picture) { margin-top: 38px; }
+    .cnh-who { order: 2; grid-template-columns: 84px minmax(0, 1fr); column-gap: 14px; margin-top: 14px; } .cnh :global(.cnh-face) { width: 84px; }
+    .cnh-private { order: 2; margin-top: 12px; }
+    .cnh :global(.cnh-picture) { order: 3; margin: 38px 0 -14px; }
+    :global(html[data-text-size="large"]) .cnh :global(.cnh-picture) { margin-top: 52px; }
     /* the wheel's question stands above it */
     .cnh--rose :global(.cnh-picture) { margin-top: 58px; } :global(html[data-text-size="large"]) .cnh--rose.cnh--rose :global(.cnh-picture) { margin-top: 74px; }
     .cnh-index { order: 4; }
     /* the nine problems stand right below as rows that open, so the sheet that lists them is for a page without scripts */
     :global(html[data-js="on"]) .cnh-index { display: none; }
     :global(html[data-js="on"]) .cnh { padding-bottom: 54px; } :global(html[data-js="on"]) .cnh :global(.cnh-picture) { margin-bottom: 0; }
-    .cnh-fees { order: 2; margin-top: 6px; }
+    .cnh-fees { order: 2; margin-top: 8px; }
     /* the phone's own bar below has Book from the first moment */
     :global(html[data-js="on"]) .cnh :global(.cnh-book) { display: none; }
     .cnh-do { order: 3; margin-top: 10px; gap: 10px; }
@@ -156,6 +163,7 @@ const Tray = role === 'gynaecologist' ? TrayWomen : TrayGeneral;
     .cnh-in { grid-template-columns: minmax(0, 1fr) auto; }
     .cnh-crumb, .cnh-index { grid-column: 1 / -1; }
     .cnh-words { align-self: center; padding-block: 24px 48px; }
+    .cnh-who { grid-template-columns: 80px minmax(0, 1fr); column-gap: 14px; } .cnh :global(.cnh-face) { width: 80px; }
     .cnh-do { margin-top: 24px; } .cnh-do :global(.va-btn) { padding-inline: 16px; }
     .cnh :global(.cnh-picture) { align-self: end; margin-bottom: -26px; }
     .cnh-index { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 36px 14px 14px; }

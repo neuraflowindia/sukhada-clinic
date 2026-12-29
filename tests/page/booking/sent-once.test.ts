@@ -25,7 +25,7 @@ test('pressed twice, and once more with Enter while it is on its way: one reques
 
 test('the time is pressed twice: one step forward, and one Back returns', async () => {
   await sitePage();
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(button('6:20 pm')).toBeVisible();
   const key = button('6:20 pm').element() as HTMLButtonElement;
   key.click();
@@ -114,7 +114,7 @@ async function unknown(): Promise<void> {
 
 test('no answer at all: “we cannot tell yet, do not book again”, with a way to ask again and to call', async () => {
   await unknown();
-  await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', 'tel:+915224701928');
+  await expect.element(link('Call 94150 49410')).toHaveAttribute('href', 'tel:+919415049410');
   await expect.element(link('WhatsApp')).toBeVisible();
   expect(seen()).not.toContain('nothing was booked');
   expect(button('Confirm my visit').elements()).toHaveLength(0);
@@ -131,12 +131,12 @@ test('the page is opened anew while the outcome is open: it is looked up before 
   const slow = held();
   clinic.next('/api/checkout/status', slow.reply);
   await sitePage();
-  await press('Book Meera');
+  await press('Book Parul');
   await reads('Checking whether your visit was booked…');
   expect(button('11:20 am').elements()).toHaveLength(0);
   slow.go();
   await reads('Your visit is booked');
-  await reads('Dr. Arjun Mehta');
+  await reads('Dr. Sanjay Gupta');
   /* the name was never kept, so it is not on the slip; whether an email was given is not known either */
   expect(seen()).not.toContain('Ramesh');
 });
@@ -153,7 +153,7 @@ test('opened anew, and it was never booked: the times stand there, with no key o
   leavePage();
   clinic.clear('/api/checkout/status');
   await sitePage();
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(button('6:20 pm')).toBeVisible();
   expect(Object.keys(sessionStorage).filter((k) => k.startsWith('appointment:'))).toHaveLength(0);
 });

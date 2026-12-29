@@ -29,12 +29,14 @@ list:
     holidays: "For the summer holidays"
   # the time it takes, after the grey line of every article
   minutes: "{n} min"
-  # four real questions people ask, each opening the right part of its article (`asks` in data/articles.yaml)
+  # real questions people ask, each opening the right part of its article (`asks` in data/articles.yaml); four stand on the page,
+  # none of them about the article that leads
   asks:
     fastThisYear: "Can I fast this year?"
-    hb10: "My haemoglobin is 10"
+    hb10: "Is a haemoglobin of 10 low?"
+    after60: "Which vaccines after 60?"
     papaya: "Is papaya safe in pregnancy?"
-    platelets: "What platelet count is dangerous?"
+    platelets: "When are platelets too low?"
   ask:
     title: "Not here? *Ask* us"
     whatsapp: "Ask on WhatsApp"
@@ -63,7 +65,7 @@ article:
   more: "*More* from {doctor}"
   all: "All articles"
 
-# "From Dr. Arjun's desk" on a doctor's page (D-061)
+# "From Dr. Sanjay’s desk" on a doctor’s page
 desk:
   title: "From {doctor}’s *desk*"
 

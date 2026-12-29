@@ -1,18 +1,18 @@
 ---
-/* Visit us, section 4: fees and payment (chunk 11 plan §4.4, §6 timeline C; the anchor #fees is linked from the whole site).
+/* Visit us, section 4: fees and payment (the anchor #fees is linked from the whole site).
    The feeling: "No surprise at the desk." The fee stands on the paper she will really take home: one receipt for each doctor,
    lying side by side with nothing joining them. Cream paper like the driver's card, its lower edge torn in small scallops, the
    clinic's mark pressed into it. Rows are told apart by space and a pale tint, never by rules or leaders. The two receipts lie
    on one level and their rows on one line, so that the prices compare at a glance; each ends with its doctor's own Book button.
-   Beside them how to pay (at the clinic, by video), tests and insurance, and the way to the check-up packages.
-     laptops (from about 1,200 px; with larger text from about 1,330)  receipt, receipt, words
-     tablets                the receipts side by side, the words in three columns under them
+   Beside them what a return visit costs, that tests are extra, how to pay, and what she is given.
+     laptops (from about 1,200 px; with larger text from about 1,330)  receipt, receipt, words, level with the middle of the paper
+     tablets                the receipts side by side, the words in two columns under them
      phones                 one under another
    Timeline C, once, as the receipts come into view: they slide up 20 px, 100 ms apart, 420 ms; every word stands readable.
-   Switches: `fees` off → no receipt: the heading stays (links lead here) with one sentence, then the three paragraphs ·
-   `video` or one doctor's off → no "By video" row, and the follow-up says only the days; no doctor by video → no line on paying
-   for a call · a doctor not shown has no receipt · `payment` on → the site's one line on paying online or here ·
-   `booking` off → the button calls · `packages` off → no link. */
+   Switches: `fees` off → no receipt: the heading stays (links lead here) with one sentence, then the two paragraphs ·
+   a doctor also seen by video → the fee says "At the clinic", with a "By video" row under it and a line on paying for a call ·
+   a doctor not shown has no receipt · `payment` on → the site's one line on paying online or here · `booking` off → the button
+   calls. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { bookControl, channelsPhrase, shownRoles } from '../../lib/switches.ts';
 import { formatRupees } from '../../lib/i18n.ts';
@@ -34,16 +34,17 @@ const receipts = s.fees
       name: d.name.full[lang],
       role: site.t(`home:doctors.role.${d.role}`),
       fee: formatRupees(d.fee),
-      video: s[`videoFor.${d.role}`] ? formatRupees(d.videoFee) : null,
+      video: s[`videoFor.${d.role}`] && d.videoFee ? formatRupees(d.videoFee) : null,
       book: bookControl(site, d.role),
     }))
   : [];
 const channels = channelsPhrase(site);
 const without = s.fees ? null : site.t(s.booking ? 'fees.shownWhenBooking' : 'fees.askUs', { channels });
 const facts = [
-  { name: t('payName'), lines: s.payment ? [site.t('fees.pay')] : s.videoAny ? [t('payClinic'), t('payVideo')] : [t('payClinic')] },
+  ...(s.fees ? [{ name: t('againName'), lines: [t('again')] }] : []),
   { name: t('testsName'), lines: [t('tests')] },
-  { name: t('insuranceName'), lines: [t('insurance')] },
+  { name: t('payName'), lines: s.payment ? [site.t('fees.pay')] : s.videoAny ? [t('pay'), t('payVideo')] : [t('pay')] },
+  { name: t('givenName'), lines: [t('given')] },
 ];
 ---
 <section class="va-section va-band band--blush vf" id="fees" aria-labelledby="vf-title">
@@ -63,9 +64,8 @@ const facts = [
                 <span class="vf-press" aria-hidden="true"><Mark size={52} /></span>
               </header>
               <dl class="vf-rows">
-                <div class="vf-row vf-row--first"><dt>{t('atClinic')}</dt><dd>{r.fee}</dd></div>
+                <div class="vf-row vf-row--first"><dt>{t(r.video ? 'atClinic' : 'visit')}</dt><dd>{r.fee}</dd></div>
                 {r.video && <div class="vf-row"><dt>{t('byVideo')}</dt><dd>{r.video}</dd></div>}
-                <div class="vf-row vf-row--again"><dt>{t(r.video ? 'followUp' : 'followUpClinic')}</dt><dd>{t('noFee')}</dd></div>
               </dl>
               {r.book && <div class="vf-book"><Button href={r.book.href} label={r.book.label} full /></div>}
             </article>
@@ -78,7 +78,6 @@ const facts = [
       <dl class="vf-facts">
         {facts.map((f) => <div><dt>{f.name}</dt>{f.lines.map((x) => <dd>{x}</dd>)}</div>)}
       </dl>
-      {s.packages && <div class="vf-more"><Button href={site.routes.path('checkUps', lang)} kind="quiet" label={t('packages')} iconEnd="arrow-right" /></div>}
     </div>
   </div></div>
 </section>
@@ -111,8 +110,8 @@ const facts = [
   /* the clinic's mark, pressed into the paper without ink */
   .vf-press { display: block; margin-top: -2px; }
   .vf-press :global(.va-mark) { display: block; width: 46px; height: 46px; filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.95)) drop-shadow(0 -0.6px 0 rgb(140 108 58 / 0.5)); }
-  .vf-press :global(.va-mark-heart) { stroke: #E3D3B3; }
-  :global([data-theme="night"]) .vf-press :global(.va-mark-heart) { stroke: #C9B68F; }
+  .vf-press :global(.va-mark) { --mark-a: #E3D3B3; --mark-b: #E3D3B3; }
+  :global([data-theme="night"]) .vf-press :global(.va-mark) { --mark-a: #C9B68F; --mark-b: #C9B68F; }
   :global([data-theme="night"]) .vf-press :global(.va-mark) { filter: drop-shadow(0 1px 0 rgb(255 248 230 / 0.6)) drop-shadow(0 -0.6px 0 rgb(90 66 30 / 0.55)); }
 
   .vf-rows { margin: 14px 0 0; }
@@ -122,7 +121,6 @@ const facts = [
   .vf-row dd { font-variation-settings: 'opsz' 26; margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
   .vf-row--first dt { font-weight: 650; }
   .vf-row--first dd { font-variation-settings: 'opsz' 48; font-size: var(--fs-display); letter-spacing: -0.01em; color: #24386E; }
-  .vf-row--again { padding-block: 12px; }
   .vf-book { padding: 14px 20px 6px; }
   .vf-book :global(.va-btn) { min-height: 52px; }
   /* the paper stays light at night, so its button keeps the day's own ink */
@@ -134,8 +132,6 @@ const facts = [
   .vf-facts dt { font-size: var(--fs-body); font-weight: 700; line-height: 1.4; color: var(--ink); }
   .vf-facts dd + dd { margin-top: 6px; }
   .vf-facts dd { margin: 2px 0 0; max-width: 34em; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); text-wrap: pretty; }
-  .vf-more { margin-top: 4px; }
-  .vf-more :global(.va-btn) { max-width: 100%; min-height: 60px; padding-block: 14px; white-space: normal; text-wrap: balance; line-height: 1.3; }
 
   @media (min-width: 721px) {
     .vf-hold { width: min(100% - 96px, var(--content)); }
@@ -147,26 +143,23 @@ const facts = [
     .vf-press :global(.va-mark) { width: 54px; height: 54px; }
     .vf-rows { margin-top: 20px; }
     .vf-row { padding: 14px 28px; }
-    .vf-row--first { padding-block: 10px 16px; }
-    .vf-row--first dd { font-size: var(--fs-h1); }
-    .vf-row--again { padding-block: 16px; }
+    .vf-row--first { padding-block: 12px 14px; }
+    .vf-row--first dd { font-size: calc(var(--fs-display) * 1.12); line-height: 1.1; }
     .vf-book { padding: 18px 28px 6px; }
     /* side by side the two papers share their rows: head, prices, button (each name and price on one line with the other's) */
     .vf-receipts { row-gap: 0; }
     .vf-lie, .vf-paper { display: grid; grid-template-rows: subgrid; grid-row: span 3; align-content: start; }
-    [data-receipts="2"] .vf-role { min-height: 2lh; }
-    .vf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+    .vf-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
   }
   @container fees (min-width: 52.5em) {
     .vf-wrap { grid-template-columns: minmax(0, 708fr) minmax(0, 350fr); column-gap: clamp(56px, 3.8vw, 72px); row-gap: var(--gap-head); }
     .vf-title { grid-column: 1 / -1; }
-    .vf-receipts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 1.7vw, 32px); align-items: start; }
-    .vf-row--again dd { max-width: 5.4em; white-space: normal; text-align: right; text-wrap: balance; }
+    .vf-receipts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 1.7vw, 32px); align-self: center; }
     [data-receipts="1"].vf-wrap { grid-template-columns: 420px minmax(0, 620px); }
     [data-receipts="0"].vf-wrap { grid-template-columns: minmax(0, 1fr); }
-    .vf-facts { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-    [data-receipts="0"] .vf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
-    .vf-side { gap: 28px; }
+    .vf-facts { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    [data-receipts="0"] .vf-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+    .vf-side { gap: 28px; align-self: center; }
   }
   :is(.vf-name, .vf-role, .vf-row dt):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
 

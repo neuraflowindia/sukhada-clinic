@@ -1,4 +1,4 @@
-# The everyday-word finder (chunk 03 plan §7's chip table). Home's two doors and the booking panel's
+# The everyday-word finder. Home's two doors and the booking panel's
 # "Not sure? Help me choose" both read it.
 #
 # Structure lives in this English file only (the other languages carry text fields only):
@@ -28,7 +28,7 @@ chips:
     care: fever-and-infections
     lights: { plate: thermometer }
     label: "Fever"
-    when: "Come today if the fever has lasted more than a day."
+    when: "Viral, dengue, malaria, typhoid or TB? Come today if the fever has lasted more than a day."
     dangerLine: "Go to hospital now if there is bleeding, a stiff neck, a fit, confusion or severe stomach pain."
   sugar:
     doctors: [physician]
@@ -73,14 +73,14 @@ chips:
     care: cough-and-breathing
     lights: { door: family, strength: low }
     label: "Cough and cold"
-    when: "Come if it lasts more than a week."
+    when: "Come if it lasts more than a week. After two weeks it has to be checked for TB."
     dangerLine: "Go to hospital now if you are breathless at rest or your lips turn blue."
   olderParent:
     doctors: [physician]
     danger: none
     care: older-parents
     lights: { door: family, strength: low }
-    label: "Check-up from 60"
+    label: "Check-up after 60"
     when: "Bring every medicine strip they take; you can sit in with them."
   periods:
     doctors: [gynaecologist]
@@ -105,13 +105,13 @@ chips:
     lights: { plate: uterus, region: uterus }
     label: "Pregnancy"
     when: "Come once your test is positive, ideally between week 6 and week 8. Looked after visit by visit."
-    dangerLine: "Bleeding, severe pain or headache, blurred vision, a swollen face, a fit, fever, leaking water, or the baby moving less: go to hospital now, or call {emergency}."
+    dangerLine: "Bleeding, severe pain or headache, blurred vision, a swollen face, a fit, fever, chest pain, trouble breathing, fainting, leaking water, or the baby moving less: go to hospital now, or call {emergency}."
   pcos:
     doctors: [gynaecologist, physician]
     danger: none
     care: pcos
     lights: { plate: ovary }
-    label: "PCOS"
+    label: "PCOS (PCOD)"
     when: "{gynaecologist} for periods and hormones, {physician} for weight and sugar."
   tryingForBaby:
     doctors: [gynaecologist, physician]

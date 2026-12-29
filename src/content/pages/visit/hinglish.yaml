@@ -1,53 +1,52 @@
 # Visit us (T6, /visit), Hinglish. Same keys as en.yaml, which says what is not here and why.
-# The Hindi `driver` steps are for an auto driver and stay in Hindi letters; `own1` to `own3` are the same in Roman letters.
+# The Hindi `driver` steps are for an auto driver and stay in Hindi letters; `own1` and `own2` are the same in Roman letters.
 
 meta:
   title: "Pata, timings aur fees · {clinic}, {area}, {city}"
-  description: "{area}, {city} mein {clinic} kaise pahunchein: Patrakarpuram chaurahe se raasta, ramp aur lift, timings, fees, kya saath laayein aur humse kaise poochhein."
+  description: "{area}, {city} mein {clinic} kaise pahunchein: Munshi Pulia chaurahe se raasta, parking aur ramp, is hafte ki timings, fees, kya saath laayein aur dono doctors ke number."
 
 head:
   title: "*{area}* aaiye"
+  metro: "Munshi Pulia metro station se 1.4 km"
   today: "Aaj ke doctors"
   field:
-    physician: "Physician aur diabetes"
+    physician: "Internal medicine aur diabetes"
     gynaecologist: "Mahilaon ki sehat"
   toTimings: "Is hafte ki timings"
   toFees: "Fees"
+  toDriver: "Driver ko dikhayein"
 
 map:
-  crossing: "Patrakarpuram chauraha"
-  turn: "Do galiyan baad, daayein"
-  gate: "Patrakarpuram chaurahe se paidal 7 minute"
-  road: "Husariya chaurahe ki taraf"
-  park: "Park"
-  alt: "{clinic} ke raaste ka map: Patrakarpuram chaurahe se Husariya ki taraf, teesri gali mein baayein, phir daayein, phir baayein; do galiyan chhod kar, park ke baad daayein, phir baayein gate tak. Paidal 7 minute."
+  crossing: "Munshi Pulia chauraha"
+  gate: "Munshi Pulia chaurahe se kareeb 1 km"
+  road: "Tedhi Pulia ki taraf"
+  metro: "Munshi Pulia metro"
+  alt: "{clinic} ke raaste ka map: Munshi Pulia chaurahe se, flyover ke bagal wali sadak par, Tedhi Pulia ki taraf, kareeb 1 km."
 
 driver:
   label: "Yeh driver ko dikhayein"
-  step1: "पत्रकारपुरम चौराहे से हुसड़िया की तरफ़, तीसरी गली में बाएँ। फिर दाएँ, फिर बाएँ।"
-  step2: "दो गलियाँ छोड़कर, पार्क के बाद दाएँ मुड़ें।"
-  step3: "आगे बाएँ, नीला साइनबोर्ड: सुखदा क्लिनिक।"
-  own1: "Patrakarpuram se Husariya ki taraf, teesri gali mein baayein. Phir daayein, phir baayein."
-  own2: "Do galiyan chhod kar, park ke baad daayein."
-  own3: "Aage baayein, neela signboard: Sukhada Clinic."
+  step1: "मुंशी पुलिया चौराहे से, फ़्लाईओवर के बगल वाली सड़क पर, टेढ़ी पुलिया की तरफ़।"
+  step2: "क़रीब एक किलोमीटर आगे, बाएँ हाथ पर: हरी दीवार और नीला बोर्ड।"
+  own1: "Munshi Pulia chaurahe se, flyover ke bagal wali sadak par, Tedhi Pulia ki taraf."
+  own2: "Kareeb 1 km aage, baayein haath par: hari deewar aur neela board."
   send: "WhatsApp par raasta bhejein"
-  message: "{clinic}, {address}. Phone {phone}."
+  message: "{clinic}, {address}. Phone: {phones}."
 
 way:
-  title: "*Gate* se neele darwaze tak"
-  picture: "Clinic ka porcelain model: chhat par neele signboard par naam, gate par ek auto, chemist ka counter, lift tak ramp, aur pehli manzil par neela darwaza, reception ki desk aur do kursiyan."
-  pictureNoChemist: "Clinic ka porcelain model: chhat par neele signboard par naam, gate par ek auto, lift tak ramp, aur pehli manzil par neela darwaza, reception ki desk aur do kursiyan."
+  title: "Andar ka *raasta*"
   gate:
     name: "Gate"
-    text: "Neela signboard dekhiye. Auto yahin rukte hain, aur {parkingSpaces} gaadiyon ki parking hai."
-    chemist: "Chemist ka counter gate ke bagal mein hai."
-  lift:
-    name: "Ramp aur lift"
-    text: "Ek bhi seedhi nahi chadhni."
-    wheelchair: "Wheelchair gate par rakhi hai, bas maang lein."
-  door:
-    name: "Pehli manzil, neela darwaza"
-    text: "Please {arriveEarlyMinutes} minute pehle aayein aur desk par apna naam batayein."
+    text: "Hari deewar aur doctors ke naam wala neela board dekhiye. Gaadi saamne khadi kar sakte hain, aur entrance par ramp hai."
+    picture: "Sadak se clinic: hari deewar, khule gate ke upar dono doctors ke naam wala neela board, aur saamne khadi ek gaadi."
+  waiting:
+    name: "Baithne ki jagah"
+    text: "Chhat ke neeche kursiyan, peene ka paani aur pharmacy. Patients ke liye toilet bhi hai."
+    textNoCounter: "Chhat ke neeche kursiyan aur peene ka paani. Patients ke liye toilet bhi hai."
+    picture: "Baithne ki jagah: chhat ke neeche kaali kursiyon ki kataarein, saamne pharmacy ka counter aur paani ki machine, aur baayin taraf kaanch ke darwaze."
+  doors:
+    name: "Kaanch ke darwaze"
+    text: "Reception aur doctors ke kamre andar hain, sab ground floor par. Please {arriveEarlyMinutes} minute pehle aayein aur desk par apna naam batayein."
+    picture: "Clinic ke andar jaane ke bade kaanch ke darwaze, dono taraf khuli kaali jaali."
 
 week:
   come: "Appointment lein, ya doctor ke time par seedhe aa jaayein. Appointment wale pehle andar jaate hain."
@@ -56,19 +55,18 @@ week:
 
 fees:
   title: "Fees aur *payment*"
+  visit: "Ek baar dikhane ki fees"
   atClinic: "Clinic par"
-  followUp: "{followUpDays} din ke andar usi doctor ko dobara dikhana, clinic par ya video par"
-  followUpClinic: "{followUpDays} din ke andar usi doctor ko dobara dikhana"
-  noFee: "Koi fees nahi"
   byVideo: "Video par"
-  payName: "Payment kaise karein"
-  payClinic: "Clinic par: dikhane ke baad, cash, UPI ya card se."
-  payVideo: "Video par: call se pehle, UPI se. Appointment lene par hum poori jaankari bhejte hain."
+  againName: "Phir se aane par"
+  again: "Yahi fees, report dikhane aayein tab bhi."
   testsName: "Test"
-  tests: "Test ke paise alag hain, aur har test se pehle hum daam bata dete hain."
-  insuranceName: "Insurance"
-  insurance: "Payment aap karte hain, aur claim ke liye hum receipt aur parcha dete hain."
-  packages: "Check-up packages aur daam"
+  tests: "Inke paise alag se."
+  payName: "Payment kaise karein"
+  pay: "Clinic par, UPI ya cash se."
+  payVideo: "Video par: call se pehle, UPI se. Appointment lene par hum poori jaankari bhejte hain."
+  givenName: "Aapko kya milega"
+  given: "Receipt aur doctor ka parcha."
 
 video:
   title: "Kab *video* appointment kaafi hai"
@@ -98,15 +96,3 @@ bring:
 
 contact:
   title: "Humse *baat* karein"
-  email: "Email"
-  replyOpen: "Hum clinic ke samay mein jawab dete hain, aksar usi din."
-  start: "WhatsApp par poochhein"
-  startEmail: "Email par poochhein"
-  onlyHere: "Apni reports sirf isi number par bhejein."
-  doctor: "Mujhe kis doctor ko dikhana chahiye?"
-  report: "Dikhane se pehle report bhejni hai"
-  after: "Dikhane ke baad ek sawaal hai"
-  doctorText: "Namaste. Mujhe kis doctor ko dikhana chahiye? Takleef yeh hai: "
-  reportText: "Namaste. Mujhe doctor ko dikhane se pehle apni report bhejni hai. Mera naam aur umar: "
-  afterText: "Namaste. Doctor ko dikhane ke baad mera ek sawaal hai. Mera naam: "
-  emailSubject: "{clinic} ke liye ek sawaal"

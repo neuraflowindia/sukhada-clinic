@@ -113,7 +113,7 @@ test('a file named after no language of the site stops the build', async () => {
 
 describe('a data file', () => {
   test('of the wrong shape stops the build, with its name and the place; while writing it is an error on the screen', async () => {
-    change('data/practice.yaml', /fee: \d+/, 'fee: "seven hundred"');
+    change('data/practice.yaml', /fee: \d+/, 'fee: "one thousand"');
     await expect(data()).rejects.toThrow(/src\/data\/practice\.yaml does not match its shape:[\s\S]*fee/);
     expect((await data({ watcher })).errors.join()).toContain('practice.yaml');
   });

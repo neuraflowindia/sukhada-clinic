@@ -1,9 +1,9 @@
 ---
-/* T4 A condition page (/internal-medicine; chunk 08 plan): one page for everything a doctor looks after, one door at a time.
+/* T4 A condition page (/internal-medicine, /womens-health): one page for everything a doctor looks after, one door at a time.
    The head, which ends with what is true at every visit, said once (EveryVisit); then three chapters in the order families meet a problem (his: a number on a report, this week, a while; hers:
    every month, nine months, through the years), each on its own ground and with one closing block (ChapterClose: what happens at the visit, the articles, Book), with the list of problems standing beside all three
    (ConditionContents); on her page the quiet section after a pregnancy loss, the last line of both lists (LossSection); then "We also see",
-   questions and "See Dr. Arjun" or "See Dr. Meera". What stands in which chapter: lib/condition.ts. Words: content/pages/condition, one group per door; a door
+   questions and the way to the doctor (CareNext). What stands in which chapter: lib/condition.ts. Words: content/pages/condition, one group per door; a door
    without words has no page (lib/open-page.ts).
    A Seam goes between every two grounds, in the colour of the one that follows; no two neighbours share a shape. */
 import SiteFrame from '../components/parts/SiteFrame.astro';
@@ -43,8 +43,8 @@ const LOOK: Record<ChapterId, { ground: 'sky' | 'porcelain' | 'sage' | 'blush'; 
   years: { ground: 'sage', shape: 'sweep-left', lift: true },
 };
 const QUESTIONS: Partial<Record<DoorId, string[]>> = {
-  general: ['fasting', 'tests', 'cost', 'bring', 'video', 'home-visit', 'walk-in'],
-  women: ['unmarried', 'family', 'private', 'teenage-daughter', 'deliveries', 'pregnancy-at-night', 'cost'],
+  general: ['fever-diseases', 'fasting', 'tests', 'cost', 'bring', 'walk-in'],
+  women: ['unmarried', 'family', 'private', 'teenage-daughter', 'pcos-pcod', 'pregnancy-worry', 'cost'],
 };
 const approved = site.care.doors.find((d) => d.id === door)?.approved;
 const approvedOn = approved && new Intl.DateTimeFormat(site.lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${approved}T00:00:00Z`));
@@ -81,7 +81,7 @@ const description = site.t(`${w}.meta.description`);
   <Seam to="deep" shape="arc" lift />
   <AlsoSee site={site} role={role} w={w} />
   <Seam to="blush" shape="slide" />
-  <QuestionsSection site={site} ids={QUESTIONS[door] ?? []} ground="blush" />
+  <QuestionsSection site={site} ids={QUESTIONS[door] ?? []} ground="blush" doctor={role} named />
   <Seam to="sky" shape="sweep-left" lift />
   <CareNext site={site} role={role} />
   <ClockData site={site} />
@@ -90,7 +90,7 @@ const description = site.t(`${w}.meta.description`);
 <script>
   import { setupRows } from '../components/condition/condition-rows';
   const body = document.querySelector<HTMLElement>('[data-cn-body]');
-  if (body) setupRows(body);
+  if (body) setupRows(body, document.querySelector<HTMLElement>('[data-ls]'));
 </script>
 
 <style is:global>

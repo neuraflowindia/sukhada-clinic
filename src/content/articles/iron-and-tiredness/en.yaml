@@ -1,5 +1,5 @@
 # Article "Iron and tiredness in women", by the gynaecologist. English; hinglish.yaml and hi.yaml carry the same keys.
-# The source of every line: 0006-qa/2026-12-22-chunk-13-library/sources-meera.md. Values in braces come from the data.
+# The source of every line: the sources files in 0006-qa/2026-12-22-chunk-13-library. Values in braces come from the data.
 # `layout` is structure and stands in this file only.
 layout:
   - { id: feel, blocks: [p1, p2, [l1, l2, l3, l4, l5], p3] }
@@ -25,7 +25,7 @@ sections:
   feel:
     title: "How low iron feels"
     p1: "Iron helps your blood carry oxygen. When it runs low, every part of you gets a little less."
-    p2: "It happens slowly, so it is easy to blame age, housework or sleep. These are the signs I ask about:"
+    p2: "It happens slowly, so it is easy to blame age, housework or sleep. These are the signs:"
     l1: "tired even after a full night’s sleep"
     l2: "out of breath on stairs that used to be easy"
     l3: "pale skin, headaches or a fast heartbeat"

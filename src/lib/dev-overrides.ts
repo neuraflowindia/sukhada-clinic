@@ -1,6 +1,6 @@
 /* dev-overrides.ts — the review panel's cookie. Under `astro dev` only, getSiteState merges it over the data files:
-   switches, the clock (an India date-time the page then holds), holiday notices, doctors' leave and the youngest age
-   the physician sees. In any other build the cookie is ignored entirely. */
+   switches, the clock (an India date-time the page then holds), holiday notices and doctors' leave.
+   In any other build the cookie is ignored entirely. */
 
 import type { Holiday, LeaveEntry, Role } from './types.ts';
 
@@ -12,7 +12,6 @@ export interface DevOverrides {
   now?: string;
   holidays?: Holiday[];
   leave?: LeaveEntry[];
-  minChildAge?: number;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -45,7 +44,6 @@ export function parseOverrides(value: string | undefined): DevOverrides | null {
       (l): l is LeaveEntry => !!l && typeof l === 'object' && isRole((l as LeaveEntry).doctor) && DATE.test((l as LeaveEntry).from) && DATE.test((l as LeaveEntry).to),
     );
   }
-  if (typeof r.minChildAge === 'number' && r.minChildAge >= 0 && r.minChildAge < 19) out.minChildAge = r.minChildAge;
   return out;
 }
 
@@ -55,7 +53,7 @@ export function serializeOverrides(o: DevOverrides): string {
 
 /**
  * The review panel's form → overrides. Only switches that differ from their defaults are kept, so the cookie stays small.
- * Fields: `sw:<key>` checkboxes (present = on), `now` (or a `nowPreset` button), `holidayDate` + `holidayKind`, `leaveDoctor` + `leaveFrom` + `leaveTo`, `minChildAge`.
+ * Fields: `sw:<key>` checkboxes (present = on), `now` (or a `nowPreset` button), `holidayDate` + `holidayKind`, `leaveDoctor` + `leaveFrom` + `leaveTo`.
  */
 export function overridesFromForm(form: FormData, defaults: Record<string, boolean>): DevOverrides {
   const out: DevOverrides = {};
@@ -87,7 +85,5 @@ export function overridesFromForm(form: FormData, defaults: Record<string, boole
     if (isRole(doctor) && DATE.test(from) && DATE.test(to)) leave.push({ doctor, from, to: to < from ? from : to });
   });
   if (form.has('leaveDoctor')) out.leave = leave;
-  const age = Number(form.get('minChildAge'));
-  if (form.get('minChildAge') !== null && String(form.get('minChildAge')).trim() !== '' && Number.isInteger(age) && age >= 0 && age < 19) out.minChildAge = age;
   return out;
 }

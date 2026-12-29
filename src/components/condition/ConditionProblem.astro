@@ -1,12 +1,12 @@
 ---
-/* ConditionProblem — one problem, always in the same order (chunk 08 plan §4.3): its name; what it is, in its card's own
-   sentence and at most one more; its own tool; the danger line with its 112 button and when to come (the card's line, or this page's own where the chart has already said it).
+/* ConditionProblem — one problem, always in the same order: its name; what it is, in its card's own
+   sentence and at most one more; its own tool; the danger line with its 112 button (under Pregnancy also the danger after a birth) and when to come (the card's line, or this page's own where the chart has already said it).
    What happens at the visit, its article and Book stand once for the whole chapter, at its end (ChapterClose); on phones, where a problem is a
-   closed row, the first two stand inside the row and the phone's own bar has Book. A problem is written once (D-085): its name is Home's, its sentence, "when" and danger lines are
+   closed row, the first two stand inside the row and the phone's own bar has Book. A problem is written once: its name is Home's, its sentence, "when" and danger lines are
    content/problems, and this page's words file adds only what the card does not say.
    Tools: NumberChart (sugar, BP, thyroid; BP in pregnancy, with SugarRows under it) · ThreeSteps (fever, cough, kidney: "when" and danger stand
-   inside it) · NamedNotes (stomach, tiredness; PCOS, trying for a baby, menopause) · ParentChecklist (an older parent) ·
-   PeriodCheck (periods) · WeekFinder (pregnancy) · CompareRows (white discharge, family planning, tests).
+   inside it; fever has the usual fevers side by side under it, CompareRows) · NamedNotes (stomach, tiredness; PCOS, trying for a baby, menopause) · ParentChecklist (an older parent) ·
+   PeriodCheck (periods) · WeekFinder (pregnancy, with the birth and the weeks after it under it, CompareRows) · CompareRows (white discharge, family planning, tests).
    Three problems of hers carry a line or a quiet link of their own (`under`, `quiet` below).
    What is true at every visit is said once, above the first problem (EveryVisit); a problem's own list has two lines at most.
    Phones: a problem is one closed row (name, one short line, its picture, a chevron) and opens in its place, one at a time:
@@ -22,6 +22,7 @@ import ParentChecklist from './ParentChecklist.astro';
 import PeriodCheck from './PeriodCheck.astro';
 import WeekFinder from './WeekFinder.astro';
 import CompareRows from './CompareRows.astro';
+import NumberLinks from './NumberLinks.astro';
 import DangerLine from './DangerLine.astro';
 import ArticleRow from '../library/ArticleRow.astro';
 import SugarRows from './SugarRows.astro';
@@ -44,6 +45,8 @@ const danger = site.has(`${card}.danger`) ? `${card}.danger` : null;
 const strong = ['heart', 'olderParent', 'pregnancy'].includes(section.key);
 /* her periods: the tool's own warning joins the card's, in one box */
 const alsoNow = tool === 'periodCheck' ? site.t(`${own}.check.pregnant`) : undefined;
+/* after a birth there are signs of its own: the same red box, under their own heading */
+const after = site.has(`${own}.after`) ? { title: `${own}.afterTitle`, line: `${own}.after` } : undefined;
 const long = danger ? site.t(danger).length + (alsoNow?.length ?? 0) : 0;
 const visit = visitOf(site, section);
 const toolId = TOOL_ID[section.key];
@@ -55,9 +58,13 @@ const measure = tool === 'bpChart' && !pregnant ? ['m1', 'm2', 'm3'].map((m) => 
 const steps = tool === 'steps';
 const beside = steps || tool === 'checklist' || tool === 'rows';
 const pic = pictureSet('plates', section.picture);
-/* what must be said right under the tool: the law about scans (always, whatever the switches), a method that failed today */
+/* a table of its own under another tool: the fevers under the three steps, the birth under the weeks */
+const rowsUnder = tool !== 'rows' && site.has(`${own}.rows.title`);
+/* what must be said right under the tool: the law about scans (always, whatever the switches), whom to call between check-ups, a method that failed today */
+const { phone } = site.practice.doctors.find((d) => d.role === role)!;
 const under = [
   ...(tool === 'weekFinder' ? [{ icon: 'info' as const, text: site.t('footer.scanLaw') }] : []),
+  ...(site.has(`${own}.worry`) && site.switches.call ? [{ icon: 'phone' as const, text: site.t(`${own}.worry`) }] : []),
   ...(site.has(`${own}.failed`) ? [{ icon: 'clock' as const, text: site.t(`${own}.failed`, { pill: String(FAILED.pill), copper: String(FAILED.copper) }) }] : []),
   ...(site.has(`${own}.unplanned`) && site.switches.unplanned ? [{ icon: 'info' as const, text: site.t(`${own}.unplanned`) }] : []),
 ];
@@ -97,14 +104,15 @@ const chart = ({ sugarChart: 'sugar', bpChart: 'bp', tshRows: 'tsh' } as const)[
     {tool === 'periodCheck' && <PeriodCheck site={site} own={own} id={toolId} />}
     {tool === 'weekFinder' && <WeekFinder site={site} own={own} id={toolId} />}
     {tool === 'rows' && <CompareRows site={site} own={own} id={id} />}
-    {under.length > 0 && <div class="cnp-under">{under.map((x) => <p><Icon name={x.icon} size="sm" /><span>{x.text}</span></p>)}</div>}
+    {under.length > 0 && <div class="cnp-under">{under.map((x) => <p><Icon name={x.icon} size="sm" /><span><NumberLinks text={x.text} numbers={[phone]} /></span></p>)}</div>}
+    {rowsUnder && <CompareRows site={site} own={own} id={id} />}
 
     {pregnant && <SugarRows site={site} w={w} own={own} />}
 
     {!steps && (
       <div class="cnp-foot">
         {danger && (
-          <DangerLine site={site} line={danger} more={alsoNow} strong={strong} class={`cnp-danger${long <= 134 ? ' cnp-danger--short' : ''}`} />
+          <DangerLine site={site} line={danger} more={alsoNow} title={after && `${own}.dangerTitle`} after={after} strong={strong} class={`cnp-danger${long <= 134 ? ' cnp-danger--short' : ''}`} />
         )}
         <p class="cnp-come"><Icon name="clock" size="sm" /><span><b class="va-sr">{site.t(`${w}.when`)}: </b>{site.t(site.has(`${own}.when`) ? `${own}.when` : `${card}.when`)}</span></p>
       </div>
@@ -161,6 +169,7 @@ const chart = ({ sugarChart: 'sugar', bpChart: 'bp', tshRows: 'tsh' } as const)[
   [data-theme="night"] .cnp-under { background: rgb(157 178 230 / 0.08); }
   .cnp-under p { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 0; font-size: var(--fs-body); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
   .cnp-under .ico { margin-top: 0.2em; color: var(--vein); }
+  .cnp-under a { color: inherit; font-weight: 600; white-space: nowrap; text-underline-offset: 3px; }
   .cnp-quiet { display: inline-flex; align-items: center; min-height: 48px; margin-top: 6px; font-size: var(--fs-body); font-weight: 550; }
 
   .cnp-foot { display: grid; gap: 16px; }
@@ -252,7 +261,7 @@ const chart = ({ sugarChart: 'sugar', bpChart: 'bp', tshRows: 'tsh' } as const)[
       .cnp.cnp--weekFinder { grid-template-columns: clamp(280px, 36.4vw, 440px) minmax(0, 1fr); }
       .cnp:is(.cnp--tshRows, .cnp--weekFinder) > .cnp-more:not([hidden]) { display: contents; }
       .cnp:is(.cnp--tshRows, .cnp--weekFinder) > .cnp-top { position: relative; z-index: 1; grid-area: 1 / 1; }
-      .cnp:is(.cnp--tshRows, .cnp--weekFinder) :is(.cnp-under, .cnp-foot) { grid-column: 1 / -1; }
+      .cnp:is(.cnp--tshRows, .cnp--weekFinder) :is(.cnp-under, .cnp-foot), .cnp--weekFinder > .cnp-more > .cr { grid-column: 1 / -1; }
       .cnp > .cnp-more > :is(.nc--tsh, .wf) { grid-area: 1 / 1 / 4 / 3; display: grid; grid-template: subgrid / subgrid; }
       .cnp > .cnp-more > .nc--tsh > .nc-side, .cnp--weekFinder .wf-side { grid-area: 2 / 1; }
       .cnp > .cnp-more > .nc--tsh > .nc-chart, .cnp--weekFinder .wf-main { grid-area: 1 / 2 / 4 / 3; margin-top: 9px; }

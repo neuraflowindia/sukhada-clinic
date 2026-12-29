@@ -1,12 +1,11 @@
 /* make-checkup-prints.mjs — a one-off tool (not part of dev or build): prints on the blank papers of the check-up tray, so that no
    card on the page looks unfinished. Run from the website folder:
-     node scripts/make-checkup-prints.mjs <folder with the blank card.webp, vials.webp and case.webp>
+     node scripts/make-checkup-prints.mjs <folder with the blank card.webp and vials.webp>
    (the blank ones are in git's history of src/assets/checkup, before 27 December 2026).
    Writes src/assets/checkup/:
      risk.webp    the card with a dial of heart risk, its needle on low
      clock.webp   the card with a clock face drawn in pencil, ten past eleven: one of the simple tasks of a memory test
      vials.webp   the tent card behind the vials, with a syringe on it
-     case.webp    the bag for home samples, with the clinic's mark on its label (components/ui/Mark.astro)
    The ink takes the paper's own light and grain (multiply), and what lies over the paper (the pencil) stays above it.
    After it: node scripts/make-checkup-shadows.mjs. */
 import path from 'node:path';
@@ -39,10 +38,8 @@ const clock = `<g transform="translate(318 278) rotate(-8)" fill="none" stroke="
 const syringe = `<g transform="translate(400 108) rotate(2)" fill="none" stroke="${NAVY}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
   <path d="M-116 0H-182M-182 -30V30" /><rect x="-116" y="-33" width="196" height="66" rx="10"/><path d="M-116 -52V52M80 -15H100V15H80M100 0H176"/>
   <rect x="-100" y="-17" width="92" height="34" rx="3" fill="#C5535A" stroke="none"/><path d="M22 -30V-10M50 -30V-10" stroke-width="9"/></g>`;
-const mark = `<g transform="translate(289 762) skewY(10) scale(3.5) translate(-10.2 -15)" fill="none" stroke="${NAVY}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M10.2 22.8C5 19.6 2 16.1 2 12.1 2 9.3 4 7.2 6.6 7.2c1.6 0 2.9.8 3.6 2.1.7-1.3 2-2.1 3.6-2.1 2.6 0 4.6 2.1 4.6 4.9 0 4-3 7.5-8.2 10.7z"/><path d="M10.2 11.9v6.2M7.1 15h6.2"/></g>`;
 
-for (const [from, to, drawing] of [['card', 'risk', risk], ['card', 'clock', clock], ['vials', 'vials', syringe], ['case', 'case', mark]]) {
+for (const [from, to, drawing] of [['card', 'risk', risk], ['card', 'clock', clock], ['vials', 'vials', syringe]]) {
   const base = sharp(path.join(blank, `${from}.webp`));
   const { width, height } = await base.metadata();
   const ink = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${drawing}</svg>`);

@@ -1,11 +1,15 @@
 /* What a patient comes to do, walked on a laptop and on a phone. Making a booking has its own file (booking.spec.ts). */
 import type { Page } from '@playwright/test';
 import { articles, at, LANGS, LANGUAGE_OF, PAGES, practice, word, type Lang } from './site.ts';
+import { TB_LINE } from '../../src/data/number-bands.ts';
 import { expect, noSidewaysScroll, open, press, ready, test } from './visitor.ts';
 
-const PHONE = practice.clinic.phone.tel;
-const WHATSAPP = practice.clinic.whatsapp.number.replace('+', '');
 const doctor = (role: string) => practice.doctors.find((d) => d.role === role)!;
+/* each doctor has a number of their own; the clinic has none */
+const PHONES = practice.doctors.map((d) => d.phone.tel);
+const CHATS = practice.doctors.map((d) => d.whatsapp.number);
+/* the numbers that are not the clinic's: emergencies, and the government's line for tuberculosis */
+const HELPLINES = [...Object.values(practice.emergency), TB_LINE].map((n) => `tel:${n.replace(/\D/g, '')}`);
 const digits = (text: string): string => text.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966)).replace(/\D/g, '');
 const path = (page: Page): string => { const u = new URL(page.url()); return u.pathname + u.search + u.hash; };
 
@@ -40,8 +44,8 @@ for (const [problem, role] of [['physician.thyroid', 'physician'], ['gynaecologi
     const panel = page.locator('.bk-dialog[open]');
     await expect(panel).toBeVisible();
     await expect(panel.locator('.bk-state-t')).toHaveText(word('booking:time.failed'));
-    await expect(panel.locator(`a[href="tel:${PHONE}"]`)).toBeVisible();
-    await expect(panel.locator(`a[href^="https://wa.me/${WHATSAPP}"]`).first()).toBeVisible();
+    await expect(panel.locator(`a[href="tel:${doctor(role).phone.tel}"]`)).toBeVisible();
+    await expect(panel.locator(`a[href^="https://wa.me/${doctor(role).whatsapp.number}"]`).first()).toBeVisible();
 
     await open(page, more);
     await expect(page.locator(`[id="${more.split('#')[1]}"]`)).toBeInViewport();
@@ -61,38 +65,55 @@ test('"Which doctor should I see?": the whole row, pressed on the problem\u2019s
   await expect(page.locator('.bk-dialog[open]')).toBeVisible();
 });
 
-test('at the top of a page the clinic\u2019s number stands once, however wide the screen', async ({ page, isMobile }) => {
+test('at the top of a page the way to call stands once, however wide the screen: both doctors’ numbers or the word that opens them, and on a doctor’s own page that number', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a phone has its bar');
   for (const [width, height] of [[1210, 880], [1920, 1080]] as const) {
     await page.setViewportSize({ width, height });
-    await open(page, at('doctors'));
-    const seen = await page.evaluate((tel) => [...document.querySelectorAll<HTMLElement>(`a[href="tel:${tel}"]`)].filter((a) => {
-      const r = a.getBoundingClientRect();
-      return r.width > 0 && r.top < 130 && r.bottom > 0 && a.checkVisibility({ visibilityProperty: true, opacityProperty: true });
-    }).length, PHONE);
-    expect(seen, `${width} wide`).toBe(1);
+    /* where there is no room for two numbers with their names, "Call" asks which doctor */
+    const both = width < 1920 ? [`${at('visit')}#call`] : PHONES.map((to) => `tel:${to}`);
+    for (const [key, to] of [['doctors', both], ['doctor:gynaecologist', [`tel:${doctor('gynaecologist').phone.tel}`]]] as const) {
+      await open(page, at(key));
+      const seen = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('a:is([href^="tel:"], [href$="#call"])')].filter((a) => {
+        const r = a.getBoundingClientRect();
+        return r.width > 0 && r.top < 130 && r.bottom > 0 && a.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+      }).map((a) => a.getAttribute('href')!)).then((all) => all.filter((href) => !HELPLINES.includes(href)));   // (112 and 108 stand in the line above, on every page)
+      expect(seen, `${key}, ${width} wide`).toEqual(to);
+    }
   }
 });
 
-test('who is in the clinic turns by itself on Our doctors: the lamp, the sign, the strip of days and the phone\u2019s bar', async ({ page, isMobile }) => {
-  await page.clock.install({ time: new Date('2026-12-28T10:58:30+05:30') });
+test('a general Call opens both doctors’ numbers on the spot, each with its name', async ({ page }) => {
+  await open(page, at('home'));
+  await press(page.locator(`main a[href="${at('visit')}#call"], .sf-bar a[href="${at('visit')}#call"], header a[href="${at('visit')}#call"]`).locator('visible=true').first());
+  const rows = page.locator('#sf-reach-call[open] a.sf-reach-row');
+  await expect(rows).toHaveCount(practice.doctors.length);
+  for (const [i, d] of practice.doctors.entries()) {
+    await expect(rows.nth(i)).toHaveAttribute('href', `tel:${d.phone.tel}`);
+    await expect(rows.nth(i)).toContainText(d.phone.display);
+    await expect(rows.nth(i)).toContainText(d.name.full.en);
+  }
+});
+
+test('who is in the clinic turns by itself on Our doctors: the strip of days and the line that says who is here', async ({ page, isMobile }) => {
+  /* a Monday, a minute and a half before half past ten: he has been there since ten, she comes now and stays till one */
+  await page.clock.install({ time: new Date('2026-12-28T10:28:30+05:30') });
   await open(page, at('doctors'));
-  const lamps = () => page.locator('.dp-lamp').evaluateAll((all) => all.map((l) => Number(getComputedStyle(l).opacity) > 0.5));
-  const lit = page.locator('.dp-place--gynaecologist .ws-lid.is-now');
-  await expect(page.locator('.dp-place--physician .ws-lid.is-now')).toHaveCount(1);
-  await expect(lit).toHaveCount(0);
-  await expect.poll(lamps).toEqual([true, false]);
-  if (isMobile) await expect(page.locator('.sf-bar-status')).toHaveText(/^\s*Dr\.\sArjun\s+here till 1:30\spm\s*$/);
+  const lit = (role: string) => page.locator(`.dp-place--${role} .ws-lid.is-now`);
+  const line = page.locator(isMobile ? '.sf-bar-status' : '.sf-top-status');
+  await expect(lit('physician')).toHaveCount(1);
+  await expect(lit('gynaecologist')).toHaveCount(0);
+  await expect(line).toContainText(/Dr\.\sSanjay (?:here )?till 1:30\spm/);
+  await expect(line).not.toContainText(/Parul till/);
   await page.clock.runFor(120_000);
-  await expect(lit).toHaveCount(1);
-  await expect.poll(lamps).toEqual([true, true]);
-  await expect(page.locator('.dp-place--gynaecologist .dp-sign')).toHaveText(/Here till 2\spm/i);
-  if (isMobile) await expect(page.locator('.sf-bar-status')).toHaveText(/Dr\.\sArjun till 1:30\spm\s+Dr\.\sMeera till 2\spm/);
+  for (const { role } of practice.doctors) await expect(lit(role)).toHaveCount(1);
+  await expect(line).toHaveText(/Dr\.\sSanjay till 1:30\spm[\s·]*Dr\.\sParul till 1\spm/);
 });
 
 test('every call, WhatsApp and map link holds the right number and place', async ({ page, request }) => {
-  const helplines = new Set(Object.values(practice.emergency).map(digits));
-  const { lat, lng } = practice.clinic.pin;
+  /* the clinic by its name and address, and its own entry on Google Maps */
+  const ENTRY = 'ChIJj_6O2v9XmTkRd0SEwaOMDPY';
+  const { name, address: a } = practice.clinic;
+  const place = `${name.en}, ${a.line1.en}, ${a.city.en} ${a.postcode}`.replace(/\u00a0/g, ' ');
   const wrong: string[] = [];
   let calls = 0, chats = 0, maps = 0;
   for (const lang of LANGS) {
@@ -106,17 +127,21 @@ test('every call, WhatsApp and map link holds the right number and place', async
         if (l.href.startsWith('tel:')) {
           calls += 1;
           const to = l.href.slice(4), shown = digits(l.text) || digits(l.name);
-          if (to !== PHONE && !helplines.has(to)) say(l);
+          if (!PHONES.includes(to) && !HELPLINES.includes(l.href)) say(l);
           /* a number that is shown is the number that is dialled */
           if (shown.length >= 3 && !digits(to).endsWith(shown.replace(/^0/, ''))) say(l);
+        } else if (l.href.endsWith('#whatsapp')) {
+          /* without a doctor: both numbers, on Visit us */
+          if (l.href !== '#whatsapp' && l.href !== `${at('visit', lang)}#whatsapp`) say(l);
         } else if (/wa\.me|whatsapp/.test(l.href)) {
           chats += 1;
           const u = new URL(l.href), text = u.searchParams.get('text');
           /* without a number: a message the visitor sends to somebody of her own */
-          if (u.host !== 'wa.me' || (u.pathname !== `/${WHATSAPP}` && !(u.pathname === '/' && text)) || (text !== null && /undefined|\{/.test(text))) say(l);
+          if (u.host !== 'wa.me' || (!CHATS.includes(u.pathname.slice(1)) && !(u.pathname === '/' && text)) || (text !== null && /undefined|\{/.test(text))) say(l);
         } else if (/google\.[a-z.]+\/maps\/dir/.test(l.href)) {
           maps += 1;
-          if (new URL(l.href).searchParams.get('destination') !== `${lat},${lng}`) say(l);
+          const q = new URL(l.href).searchParams;
+          if (q.get('destination') !== place || q.get('destination_place_id') !== ENTRY) say(l);
         }
       }
     }
@@ -160,8 +185,8 @@ test('language, day or night, and larger text are kept on the next page', async 
   await expect(page).toHaveURL(at('visit', 'hi'));
   await ready(page);
   await expect(page.locator('h1')).toContainText(/[\u0900-\u097F]/);
-  await press(page.locator(`main a[href="${at('checkUps', 'hi')}"]`).first());
-  await expect(page).toHaveURL(at('checkUps', 'hi'));
+  await press(page.locator(`main a[href="${at('emergency', 'hi')}"]`).first());
+  await expect(page).toHaveURL(at('emergency', 'hi'));
   for (const kept of ['the next page', 'after a reload']) {
     if (kept === 'after a reload') await page.reload();
     await expect(html, kept).toHaveAttribute('lang', 'hi');
@@ -239,37 +264,32 @@ function seenThrough(e: Element): number {
   return o;
 }
 
-/* the limits as every laboratory prints them, first and last number of each row */
+/* the limits as every laboratory prints them: where each row of a test begins or ends */
 const SUGAR: Record<'fasting' | 'after' | 'hba1c', Array<[number: string, band: 'low' | 'inRange' | 'borderline' | 'diabetes' | 'veryHigh']>> = {
-  fasting: [['69', 'low'], ['70', 'inRange'], ['99', 'inRange'], ['100', 'borderline'], ['125', 'borderline'], ['126', 'diabetes'], ['249', 'diabetes'], ['250', 'veryHigh']],
-  after: [['69', 'low'], ['139', 'inRange'], ['140', 'borderline'], ['199', 'borderline'], ['200', 'diabetes'], ['300', 'veryHigh']],
-  hba1c: [['5.6', 'inRange'], ['5.7', 'borderline'], ['6.4', 'borderline'], ['6.5', 'diabetes']],
+  fasting: [['70', 'low'], ['99', 'inRange'], ['125', 'borderline'], ['249', 'diabetes'], ['250', 'veryHigh']],
+  after: [['70', 'low'], ['139', 'inRange'], ['199', 'borderline'], ['299', 'diabetes'], ['300', 'veryHigh']],
+  hba1c: [['5.7', 'inRange'], ['6.4', 'borderline'], ['6.5', 'diabetes']],
 };
-test('a sugar reading finds its row, and a dangerous one the call to make', async ({ page }) => {
+test('a sugar number is found on the scale, and a dangerous range brings the call to make', async ({ page }) => {
   await open(page, at('care:diabetes'));
-  const chart = page.locator('[data-nc="sugar"]');
-  const box = chart.locator('[data-nc-in="sugar"]');
-  const answer = chart.locator('[data-nc-out]');
-  /* very high whichever test it was: said before the test is chosen */
-  await box.fill('320');
-  await expect(answer.locator(`a[href="tel:${practice.emergency.general}"]`)).toBeVisible();
-  for (const [kind, readings] of Object.entries(SUGAR)) {
+  const chart = page.locator('[data-nc="sugar"]'), answer = chart.locator('[data-nc-out]');
+  await expect(chart.locator('input:not([type="radio"])'), 'nothing to type').toHaveCount(0);
+  await expect(answer).toHaveText(/\S/);
+  for (const [kind, ranges] of Object.entries(SUGAR)) {
     await press(chart.locator(`label:has(input[value="${kind}"])`).first());
     await expect(chart.locator(`input[value="${kind}"]`)).toBeChecked();
-    for (const [number, band] of readings) {
-      await box.fill(number);
+    const scale = chart.locator('.nc-seg').locator('visible=true');
+    await expect(scale).toHaveCount(ranges.length);
+    for (const [i, [number, band]] of ranges.entries()) {
+      await expect(scale.nth(i), `${kind} ${band}`).toHaveText(new RegExp(number.replace('.', '\\.')));
+      await press(scale.nth(i));
       await expect(chart.locator('.nc-row[data-on]'), `${kind} ${number}`).toHaveAttribute('data-band', band);
-      await expect(answer).toContainText(number);
       /* in the row itself on a laptop, under the answer on a phone */
       const call = chart.locator(`:is(.nc-row[data-on], [data-nc-form]) a[href="tel:${practice.emergency.general}"]`).locator('visible=true');
       if (band === 'veryHigh' || band === 'low') await expect(call.first()).toBeVisible();
       else await expect(call).toHaveCount(0);
     }
   }
-  await box.fill('1620');
-  await expect(chart.locator('.nc-row[data-on]')).toHaveCount(0);
-  await expect(box).toHaveAttribute('aria-invalid', 'true');
-  await expect(answer).toHaveText(/\S/);
 });
 
 test('a question is looked up in everyday words', async ({ page }) => {
@@ -289,7 +309,12 @@ test('a question is looked up in everyday words', async ({ page }) => {
   await test.step('what is not here goes to the clinic with the words typed', async () => {
     await box.fill('helicopter landing');
     const ask = page.locator('main [data-ask-wa="true"]').locator('visible=true').first();
-    await expect(ask).toHaveAttribute('href', new RegExp(`^https://wa\\.me/${WHATSAPP}\\?text=.*helicopter`));
+    await press(ask);
+    const both = page.locator('#sf-reach-whatsapp[open] a.sf-reach-row');
+    await expect(both).toHaveCount(CHATS.length);
+    for (const [i, number] of CHATS.entries()) await expect(both.nth(i)).toHaveAttribute('href', new RegExp(`^https://wa\\.me/${number}\\?text=.*helicopter`));
+    await page.keyboard.press('Escape');
+    await expect(both).toHaveCount(0);
   });
   await test.step('nothing typed is kept in the address', async () => { expect(path(page)).toBe(at('questions')); });
   await press(page.locator('[data-ask-clear]'));
@@ -325,25 +350,21 @@ test('the driver’s card can be printed', async ({ page }) => {
   const card = page.locator('.dc');
   await expect(card.locator('.dc-name')).toHaveText(practice.clinic.name.hi);
   await expect(card.locator('.dc-addr')).toHaveText(practice.clinic.address.line1.hi);
-  await expect(card.locator('.dc-steps li')).toHaveCount(3);
+  await expect(card.locator('.dc-steps li')).toHaveCount(2);
   for (const line of await card.locator('p, li').all()) if (await line.innerText()) await expect(line).toBeVisible();
   expect(await card.evaluate(covered)).toEqual([]);
 });
 
-for (const [n, id] of ['well', 'diabetes', 'women', 'older-parent'].entries()) {
-  test(`the ${id} check-up list can be printed`, async ({ page }) => {
-    await open(page, at('checkUps'));
-    await press(page.locator(`label:has(#${id})`));
-    const list = page.locator(`.cs-one[data-for="${n + 1}"]`);
-    await expect(list).toBeVisible();
-    await page.emulateMedia({ media: 'print' });
-    await expect(list.locator('.cs-price')).toBeVisible();
-    const lines = await list.locator('.cs-rows > li, .cs-before li').all();
-    expect(lines.length).toBeGreaterThan(6);
-    for (const line of lines) await expect(line).toBeVisible();
-    expect(await list.evaluate(covered)).toEqual([]);
-  });
-}
+test('the list of tests can be printed', async ({ page }) => {
+  await open(page, at('checkUps'));
+  const list = page.locator('.tl-paper');
+  await expect(list).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  const lines = await list.locator('.tl-line').all();
+  expect(lines.length).toBeGreaterThan(10);
+  for (const line of lines) await expect(line).toBeVisible();
+  expect(await list.evaluate(covered)).toEqual([]);
+});
 
 test('the emergency page prints as a sheet for the fridge: one page, and nothing else of the site', async ({ page, browserName }) => {
   await open(page, at('emergency'));
@@ -449,8 +470,7 @@ test.describe('without JavaScript', () => {
     for (const address of [at('book'), at('myBooking')]) {
       if (address !== at('book')) await page.goto(address);
       await expect(page).toHaveURL(address);
-      await expect(page.locator(`main a[href="tel:${PHONE}"]`).first()).toBeVisible();
-      await expect(page.locator(`main a[href^="https://wa.me/${WHATSAPP}"]`).first()).toBeVisible();
+      for (const to of PHONES) await expect(page.locator(`main a[href="tel:${to}"]`).first()).toBeVisible();
       await expect(page.locator('main input')).toHaveCount(0);
     }
   });
@@ -544,7 +564,7 @@ test('a doctor’s row in the hero lands on that doctor’s whole card, picture 
 test('a fast flick down Home passes no section unseen', async ({ page, browserName }) => {
   test.slow(browserName === 'webkit', 'without a graphics card this engine draws a frame of Home slowly');
   await open(page, at('home'));
-  const names = ['hb-h2', 'dc-title', 'tm-title', 'hv-title', 'hr-title', 'hu-title', 'hq-title'];
+  const names = ['hb-h2', 'dc-title', 'tm-title', 'hv-title', 'hu-title', 'hq-title'];
   const { got, pale, ended } = await page.evaluate(async ({ ids, see }) => {
     const seen = new Function(`return ${see}`)() as (e: Element) => number;
     const frame = (): Promise<unknown> => new Promise((done) => requestAnimationFrame(done));

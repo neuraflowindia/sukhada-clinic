@@ -1,5 +1,5 @@
 ---
-/* ArticleShare — sends the article to the family: a message with its title, its doctor and the address the reader is on, in the
+/* ArticleShare — sends the article to the family: a message with its title, its doctor and its address on the clinic's own site, in the
    reader's own WhatsApp, who picks whom it goes to; so the clinic's `whatsapp` switch does not touch it. It stands twice:
    small beside the date, where a son knows at once that his father should read this, and as a button at the end.
    Props: small   the quiet link at the top (ArticleHead); without it the button (ArticleEnd) */
@@ -16,7 +16,7 @@ interface Props {
 }
 const { site, article, small = false } = Astro.props;
 const text = site.t('library:article.shareText', { title: site.t(`${wordsOf(article.slug)}:title`), doctor: doctorName(site, article.author, 'full') });
-const href = shareHref(`${text} ${Astro.url.origin}${articlePath(site, article)}`);
+const href = shareHref(`${text} ${site.settings.siteUrl.replace(/\/$/, '')}${articlePath(site, article)}`);
 ---
 {small ? (
   <a class="as" href={href} target="_blank" rel="noopener"><Icon name="whatsapp" size="sm" /><span class="va-link">{site.t('library:article.shareShort')}</span><span class="va-sr">, {site.t('actions.whatsapp')}</span></a>

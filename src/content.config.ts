@@ -10,7 +10,7 @@
      falls back to English (listed in the review panel, /_review) and only a warning is logged; `astro check`
      also only warns. Every other run (`astro build`, `astro sync`) FAILS on a missing key, so an English
      sentence can never reach a Hinglish or Hindi page online.
-     For a local proof build before the translations exist (chunk 06), WORDS_ENGLISH_FALLBACK=local-proof
+     For a local proof build before the translations exist, WORDS_ENGLISH_FALLBACK=local-proof
      lets the build through with a warning; it is refused on Vercel. */
 
 import { defineCollection } from 'astro:content';

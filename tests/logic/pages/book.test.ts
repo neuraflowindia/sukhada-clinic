@@ -4,10 +4,14 @@ import { describe, expect, test } from 'vitest';
 import { askGroups, askProblems, findLists, lossSection, mostAsked, signedBy, spareWay } from '../../../src/components/questions/book.ts';
 import { CHAT } from '../../../src/components/questions/chat.ts';
 import { numberLinks, withNumbers } from '../../../src/components/questions/numbers.ts';
-import { siteAt } from './site-words.ts';
+import { siteAt, type SiteState } from './site-words.ts';
 import { questionGroupsSchema } from '../../../src/lib/source/question-groups.ts';
 
 const LANGS = ['/questions', '/hinglish/questions', '/hi/questions'];
+/** the second doctor with a fee and hours of her own */
+const apart = (site: SiteState): SiteState => ({ ...site, practice: { ...site.practice, doctors: site.practice.doctors.map((d, i) => (i ? { ...d, fee: 900, sessions: [{ ...d.sessions[0]!, days: [1, 3, 5], from: '11:00', to: '14:00' }] } : d)) } });
+/** both doctors at the first one's hours */
+const together = (site: SiteState): SiteState => ({ ...site, practice: { ...site.practice, doctors: site.practice.doctors.map((d, _, all) => ({ ...d, sessions: all[0]!.sessions })) } });
 const off = (...keys: string[]) => ({ switches: Object.fromEntries(keys.map((k) => [k, false])) });
 const all = (site: Awaited<ReturnType<typeof siteAt>>) => askGroups(site).flatMap((g) => g.questions);
 const one = (site: Awaited<ReturnType<typeof siteAt>>, id: string) => all(site).find((q) => q.id === id);
@@ -27,17 +31,16 @@ test('the next steps lead to pages of the same language', async () => {
 });
 
 describe('the fees', () => {
-  test('a table of both doctors, and the rest of the answer without saying the fees again', async () => {
-    const q = one(await siteAt('/questions'), 'cost')!;
-    expect(q.fees!.rows.map((r) => [r.clinic, r.video])).toEqual([['₹700', '₹500'], [expect.stringMatching(/^₹\d/), expect.stringMatching(/^₹\d/)]]);
-    expect(q.a).toContain('₹700');
-    expect(q.fees!.rest).not.toContain('₹700');
+  test.each(LANGS)('%s: one line while both doctors ask the same, and the rest of the answer without saying it again', async (path) => {
+    const q = one(await siteAt(path), 'cost')!;
+    expect(q.fees!.rows).toEqual([{ doctor: expect.stringMatching(/./), fee: '₹1,000' }]);
+    expect(q.a).toContain('₹1,000');
+    expect(q.fees!.rest).not.toContain('₹');
   });
-  test('without video visits there is no second price; one doctor’s alone is a dash', async () => {
-    const none = one(await siteAt('/questions', off('video')), 'cost')!;
-    expect(none.fees!.video).toBe(false);
-    expect(none.a).not.toMatch(/video/i);
-    expect(one(await siteAt('/questions', off('video.gynaecologist')), 'cost')!.fees!.rows.map((r) => r.video)).toEqual(['₹500', '–']);
+  test('a line for each doctor when the fees differ, or for the one who is shown', async () => {
+    const site = await siteAt('/questions');
+    expect(one(apart(site), 'cost')!.fees!.rows).toEqual([{ doctor: 'Dr.\u00A0Sanjay', fee: '₹1,000' }, { doctor: 'Dr.\u00A0Parul', fee: '₹900' }]);
+    expect(one(await siteAt('/questions', off('show.gynaecologist')), 'cost')!.fees!.rows).toEqual([{ doctor: 'Dr.\u00A0Sanjay', fee: '₹1,000' }]);
   });
   test('switched off, no amount is said', async () => {
     const q = one(await siteAt('/questions', off('fees')), 'cost');
@@ -48,17 +51,20 @@ describe('the fees', () => {
 
 describe('the hours', () => {
   const parts = (site: Awaited<ReturnType<typeof siteAt>>) => one(site, 'timings')!.hours!.rows.map((r) => [r.doctor, ...r.parts.flatMap((p) => [p.time, p.days])].map((x) => x.replace(/\u00A0/g, ' ')));
-  test('each doctor’s own sittings, from the clinic’s data', async () => {
-    expect(parts(await siteAt('/questions'))).toEqual([['Dr. Arjun', '9:30 am–1:30 pm', 'Mon–Sat', '6–9 pm', 'Mon–Sat'], ['Dr. Meera', '11 am–2 pm', 'Mon–Sat', '5:30–8 pm', 'Mon, Wed and Fri']]);
-    expect(parts(await siteAt('/hi/questions'))[1]).toEqual(['डॉ. मीरा', 'सुबह 11 – दोपहर 2', 'सोम–शनि', 'शाम 5:30–8', 'सोम, बुध और शुक्र']);
+  test('the sittings from the clinic’s data: one line while both sit at the same hours, else a line each', async () => {
+    const site = await siteAt('/questions'), his = ['10 am–1:30 pm', 'Mon–Sun', '6:30–9 pm', 'Mon–Sat'];
+    expect(parts(site)).toEqual([['Dr. Sanjay', ...his], ['Dr. Parul', '10:30 am–1 pm', 'Mon–Sun', '6:30–8:30 pm', 'Mon–Sat']]);
+    expect(parts(apart(site))).toEqual([['Dr. Sanjay', ...his], ['Dr. Parul', '11 am–2 pm', 'Mon, Wed and Fri']]);
+    expect(parts(together(site))).toEqual([['Both doctors', ...his]]);
+    expect(parts(together(await siteAt('/hi/questions')))).toEqual([['दोनों डॉक्टर', 'सुबह 10 – दोपहर 1:30', 'सोम–रवि', 'शाम 6:30–9', 'सोम–शनि']]);
   });
   test.each(LANGS)('%s: beside the table stands only what it does not say; the bank’s whole answer stays for the search', async (path) => {
     const q = one(await siteAt(path), 'timings')!, open = (await siteAt(path)).t('questions:timings.parts.open');
     expect(q.hours!.rest).toBe(open);
-    expect(q.a.length).toBeGreaterThan(q.hours!.rest.length + 40);
+    expect(q.a).toContain((await siteAt(path)).t('questions:timings.parts.calendar'));
   });
   test('a doctor switched off has no row', async () => {
-    expect(parts(await siteAt('/questions', off('show.gynaecologist'))).map((r) => r[0])).toEqual(['Dr. Arjun']);
+    expect(parts(await siteAt('/questions', off('show.gynaecologist'))).map((r) => r[0])).toEqual(['Dr. Sanjay']);
   });
 });
 
@@ -80,7 +86,7 @@ describe('"Most asked"', () => {
   test.each(LANGS)('%s: five questions with a short answer each, the fees and the hours first and as tables', async (path) => {
     const list = await most(path);
     expect(list.map((m) => m.id)).toEqual(['cost', 'timings', 'getting-here', 'walk-in', 'for-someone-else']);
-    expect(list[0]!.fees!.rows).toHaveLength(2);
+    expect(list[0]!.fees!.rows).toHaveLength(1);
     expect(list[1]!.hours!.rows).toHaveLength(2);
     expect(list[1]!.a, 'the hours are said by their table alone').toBe('');
     for (const m of list) { expect(m.q + m.a, m.id).not.toMatch(/[{}]|undefined|^\s|\s$/); expect(m.a.length, m.id).toBeLessThan(215); }
@@ -91,7 +97,7 @@ describe('"Most asked"', () => {
   test('it says only what is switched on', async () => {
     const none = await most('/questions', 'fees', 'show.gynaecologist');
     expect(none[0]!.fees).toBeUndefined();
-    expect(none.map((m) => m.a).join(' ')).not.toMatch(/₹|Meera/);
+    expect(none.map((m) => m.a).join(' ')).not.toMatch(/₹|Parul/);
     expect((await most('/questions', 'booking')).find((m) => m.id === 'for-someone-else')!.a).not.toContain('someone else');
   });
 
@@ -112,8 +118,8 @@ describe('what the control room switches off is not promised', () => {
   test('booking off: call instead; calls off too: WhatsApp; nothing left: the way to the door', async () => {
     const step = async (...keys: string[]) => one(await siteAt('/questions', off(...keys)), 'how-to-book')?.go;
     expect(await step()).toMatchObject({ icon: 'calendar', book: true });
-    expect(await step('booking')).toMatchObject({ icon: 'phone', book: false, href: expect.stringMatching(/^tel:/) });
-    expect(await step('booking', 'call')).toMatchObject({ icon: 'whatsapp', external: true, href: expect.stringMatching(/^https:\/\/wa\.me\/919415041736/) });
+    expect(await step('booking')).toMatchObject({ icon: 'phone', book: false, href: expect.stringMatching(/#call$/) });
+    expect(await step('booking', 'call')).toMatchObject({ icon: 'whatsapp', href: expect.stringMatching(/#whatsapp$/) });
     expect((await step('booking', 'call', 'whatsapp')) ?? null).toBeNull();
     const spare = async (...keys: string[]) => spareWay(await siteAt('/questions', off(...keys))).kind;
     expect(await spare()).toBe('book');
@@ -126,7 +132,7 @@ describe('what the control room switches off is not promised', () => {
     expect(askProblems(both).some((p) => p.id === 'periods')).toBe(true);
     expect(askProblems(site).some((p) => p.id === 'periods')).toBe(false);
     expect(all(site).some((q) => q.go?.href.includes('womens-health'))).toBe(false);
-    expect(JSON.stringify(askGroups(site).map((g) => g.questions.map((q) => q.a)))).not.toContain('Meera');
+    expect(JSON.stringify(askGroups(site).map((g) => g.questions.map((q) => q.a)))).not.toContain('Parul');
   });
 
   test('a problem’s page switched off: the step to it goes, the answer stays', async () => {
@@ -136,10 +142,10 @@ describe('what the control room switches off is not promised', () => {
     expect(now?.go ?? null).toBeNull();
   });
 
-  test('reports collected at the clinic: the booking emails stay promised', async () => {
+  test('reports not sent: how they come is not said, and the booking emails stay promised', async () => {
     const site = await siteAt('/questions', off('reports.sent')), tests = all(site).find((q) => q.id === 'tests')!;
-    expect(tests.a).toContain(site.t('questions:tests.parts.reportsCollect'));
-    expect(tests.a).not.toContain('by email');
+    expect(tests.a).toContain(site.t('questions:tests.parts.ready'));
+    expect(tests.a).not.toContain('email');
     expect(all(site).some((q) => q.go?.href.includes('my-booking'))).toBe(true);
   });
 
@@ -149,12 +155,6 @@ describe('what the control room switches off is not promised', () => {
     expect((await hrefs('msg.email')).some((h) => h.includes('my-booking'))).toBe(false);
     expect((await hrefs()).some((h) => h.includes('check-ups'))).toBe(true);
     expect((await hrefs('packages', 'vaccines', 'homeCollection')).some((h) => h.includes('check-ups'))).toBe(false);
-  });
-
-  test('without video visits the first subject is called booking alone', async () => {
-    const name = async (...keys: string[]) => askGroups(await siteAt('/questions', off(...keys))).find((g) => g.id === 'booking')!.name;
-    expect(await name()).toMatch(/video/i);
-    expect(await name('video')).not.toMatch(/video/i);
   });
 });
 
@@ -180,17 +180,18 @@ test('an unknown next step stops the build instead of showing nothing', async ()
 });
 
 test('the find lists name the doctors in the page’s own letters', async () => {
-  expect(findLists(await siteAt('/hi/questions')).names).toEqual(['अर्जुन', 'मीरा']);
+  expect(findLists(await siteAt('/hi/questions')).names).toEqual(['संजय', 'पारुल']);
 });
 
 describe('numbers in an answer', () => {
   test('112 and the ambulance are red calls, the clinic’s own are plain links, and the words stay as they are', async () => {
-    const site = await siteAt('/questions'), text = 'Call 112 or 108. For us: 0522 470 1928, WhatsApp 94150 41736, care@sukhadaclinic.in.';
+    const site = await siteAt('/questions'), v = site.words.values, by = (role: string) => ({ phone: String(v[`phone.${role}`]), email: String(v[`email.${role}`]) }), his = by('physician'), her = by('gynaecologist');
+    const text = `Call 112 or 108. For us: ${his.phone} or ${her.phone}, ${his.email}.`;
     const cut = withNumbers(text, numberLinks(site));
     expect(cut.map((p) => (typeof p === 'string' ? p : p.text)).join('')).toBe(text);
     expect(cut.filter((p) => typeof p !== 'string')).toEqual([
-      { text: '112', href: 'tel:112', urgent: true }, { text: '108', href: 'tel:108', urgent: true }, { text: '0522 470 1928', href: 'tel:+915224701928' },
-      { text: '94150 41736', href: expect.stringMatching(/^https:\/\/wa\.me\/919415041736/), out: true }, { text: 'care@sukhadaclinic.in', href: 'mailto:care@sukhadaclinic.in' }]);
+      { text: '112', href: 'tel:112', urgent: true }, { text: '108', href: 'tel:108', urgent: true }, { text: his.phone, href: expect.stringMatching(/^tel:\+91\d{10}$/) },
+      { text: her.phone, href: expect.stringMatching(/^tel:\+91\d{10}$/) }, { text: his.email, href: `mailto:${his.email}` }]);
   });
 
   test('a number inside another number is no link', async () => {
@@ -199,8 +200,8 @@ describe('numbers in an answer', () => {
   });
 
   test('a switched-off way is no link; the emergency numbers stay', async () => {
-    const links = numberLinks(await siteAt('/questions', off('call', 'whatsapp')));
-    expect(links.map((l) => l.text)).toEqual(['112', '108', '102', 'care@sukhadaclinic.in']);
+    const site = await siteAt('/questions', off('call', 'whatsapp')), links = numberLinks(site);
+    expect(links.map((l) => l.text)).toEqual(['112', '108', '102', ...['physician', 'gynaecologist'].map((r) => site.words.values[`email.${r}`])]);
     expect(withNumbers('Call 112', [])).toEqual(['Call 112']);
   });
 });

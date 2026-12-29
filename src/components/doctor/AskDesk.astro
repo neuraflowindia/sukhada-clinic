@@ -1,18 +1,19 @@
 ---
-/* AskDesk — "Ask me anything": Dr. Meera's desk, seen from above, and on it the questions women do not dare to ask (the last
-   round of 27 December 2026; it takes the place of the blue band and of the card that opened over the page). The feeling: you
-   have sat down across from her, she has dealt six cards in front of you, and what you could not say is already written there.
-   Turn one, and her answer is on its other side, in her own hand.
+/* AskDesk — "Ask me anything": Dr. Parul's desk, seen from above, and on it the questions women do not dare to ask. The feeling: you
+   have sat down across from her, she has dealt six cards in front of you, and what you could not say is already written there,
+   with the short answer printed under it, so all six are answered at a glance. Turn one ("Read more"), and her full answer is on
+   its other side, in her own hand.
 
    The scene: the wood of the desk in the page's first picture (scripts/make-desk-top.py), the morning light of the same window from
    the upper left, so every shadow falls to the lower right; the section before hangs over the desk's far edge as a curve (the join
-   is drawn here, for no ground of the site is wood). On the desk: the six cards, and beside them her note with her three promises,
+   is drawn here, for no ground of the site is wood). On the desk: the six cards, and beside them her note with her two promises,
    signed, a spray of her tuberose laid by the name. At night the lamp stands over the desk.
-   In her hand (scripts/make-hand-fonts.py): the questions, the answers, the note. Printed: the heading, and the question once more,
-   small, over its answer. The words: `words`, `promises`, `ask` in pages/doctor; no answer says more than the questions page does.
+   In her hand (scripts/make-hand-fonts.py): the questions, the answers, the note. Printed: the heading, the short answers, and the question once
+   more, small, over its full answer. The words: `words`, `promises`, `ask` in pages/doctor; no answer says more than the questions page does.
 
    Laptops: heading and note left, the cards two by three at the right, "Something else?" with its button under them; all of it on
-   one screen. Tablets: the cards two by three, then the note. Phones: the cards in a row to swipe, then the button, then the note.
+   one screen. Tablets: the cards two by three, then the note. Phones: the cards in a row to swipe, each with its number
+   of the six, then the button, then the note.
    Motion, once: the cards are dealt from one pile, each to its place (620 ms, 80 ms apart; the words on them are never faded),
    the flower is laid down, then the first card turns by itself (ask-desk.ts). At rest the window's light sways while seen.
    Each card is one button, named by its question (aria-expanded); the answer is said as it comes up; one card at a time; Escape
@@ -21,7 +22,7 @@
    Switches: `whatsapp` off → the button calls; `call` off too → it books; nothing left → no such line. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { bookControl, telHref, whatsappHref } from '../../lib/switches.ts';
+import { bookControl, callHref, whatsappLink } from '../../lib/switches.ts';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -37,12 +38,12 @@ const t = (key: string) => site.t(`${w}.${key}`);
 const name = site.practice.doctors.find((x) => x.role === role)!.name.full[lang];
 /** how each card lies: turned by so many degrees, and that many pixels out of line (no hand lays a grid) */
 const LIES = [[-1.2, 0, 2], [0.9, 5, -4], [0.7, 6, 3], [-0.8, -3, 5], [-0.6, -2, -3], [1.3, 4, 2]] as const;
-const cards = LIES.map(([r, x, y], i) => ({ n: i + 1, q: t(`ask.q${i + 1}`), a: t(`ask.a${i + 1}`), style: `--i:${i};--c:${i % 2};--l:${Math.floor(i / 2)};--r:${r}deg;--x:${x}px;--y:${y}px` }));
-const promises = ['exam', 'company', 'private'].map((key) => t(`promises.${key}`));
+const cards = LIES.map(([r, x, y], i) => ({ n: i + 1, q: t(`ask.q${i + 1}`), s: t(`ask.s${i + 1}`).split(/(?<=[.:।]) /), a: t(`ask.a${i + 1}`), style: `--i:${i};--c:${i % 2};--l:${Math.floor(i / 2)};--r:${r}deg;--x:${x}px;--y:${y}px` }));
+const promises = ['exam', 'company'].map((key) => t(`promises.${key}`));
 const s = site.switches, book = bookControl(site, role);
-const way = s.whatsapp ? { href: whatsappHref(site), label: t('ask.whatsapp'), icon: 'whatsapp' as const, out: { target: '_blank', rel: 'noopener' } }
-  : s.call ? { href: telHref(site), label: site.t('actions.call'), icon: 'phone' as const, out: {} }
-  : book ? { href: book.href, label: book.label, icon: 'calendar' as const, out: {} } : null;
+const way = s.whatsapp ? { link: whatsappLink(site, undefined, role), label: t('ask.whatsapp'), icon: 'whatsapp' as const }
+  : s.call ? { link: { href: callHref(site, role) }, label: site.t('actions.call'), icon: 'phone' as const }
+  : book ? { link: { href: book.href }, label: book.label, icon: 'calendar' as const } : null;
 const wood = pictureSet('desk', 'gynaecologist-top'), woodPhone = pictureSet('desk', 'gynaecologist-top-phone');
 const light = pictureSet('desk', 'gynaecologist-light'), flower = pictureSet('plates', 'tuberose');
 ---
@@ -63,12 +64,12 @@ const light = pictureSet('desk', 'gynaecologist-light'), flower = pictureSet('pl
     <h2 class="dq-title" id="dq-title">{site.rich(`${w}.words.title`).map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
 
     <ul class="dq-cards" role="list" data-enter="dq">
-      {cards.map(({ n, q, a, style }) => (
+      {cards.map(({ n, q, s: short, a, style }) => (
         <li class="dq-card" style={style} data-dq-card>
           <div class="dq-lift">
             <div class="dq-body" data-dq-body>
-              <div class="dq-side dq-side--q" data-dq-side><p class="dq-q" data-dq-q>{q}</p><span class="dq-cue" aria-hidden="true"><Icon name="replay" size="sm" /></span></div>
-              <div class="dq-side dq-side--a" id={`dq-a${n}`} data-dq-side><p class="dq-again" aria-hidden="true">{q}</p><p class="dq-a" data-dq-a>{a}</p><span class="dq-cue" aria-hidden="true"><Icon name="replay" size="sm" /></span></div>
+              <div class="dq-side dq-side--q" data-dq-side><p class="dq-q" data-dq-q>{q}</p><p class="dq-s">{short.map((x, k) => <>{k > 0 && ' '}<span>{x}</span></>)}</p><p class="dq-cue" aria-hidden="true"><span class="dq-of">{n}/{cards.length}</span><span class="dq-more">{site.t('actions.readMore')}</span></p></div>
+              <div class="dq-side dq-side--a" id={`dq-a${n}`} data-dq-side><p class="dq-again" aria-hidden="true">{q}</p><p class="dq-a" data-dq-a>{a}</p><span class="dq-of" aria-hidden="true">{n}/{cards.length}</span><span class="dq-back" aria-hidden="true"><Icon name="close" size="sm" /></span></div>
             </div>
             <button type="button" class="dq-turn" aria-label={q} aria-expanded="false" aria-controls={`dq-a${n}`}></button>
           </div>
@@ -76,7 +77,7 @@ const light = pictureSet('desk', 'gynaecologist-light'), flower = pictureSet('pl
       ))}
     </ul>
 
-    {way && <p class="dq-else"><span>{t('ask.else')}</span><Button href={way.href} label={way.label} icon={way.icon} {...way.out} /></p>}
+    {way && <p class="dq-else"><span>{t('ask.else')}</span><Button {...way.link} label={way.label} icon={way.icon} /></p>}
 
     <div class="dq-note" data-enter="dq">
       <p>{t('words.note')}</p>
@@ -104,7 +105,7 @@ const light = pictureSet('desk', 'gynaecologist-light'), flower = pictureSet('pl
   @font-face { font-family: 'VA Her Hindi'; src: url('/fonts/her-deva.woff2') format('woff2'); font-display: swap; unicode-range: U+0900-097F, U+200C-200D; }
   @font-face { font-family: 'VA Her Hindi'; src: url('/fonts/her-digits.woff2') format('woff2'); font-display: swap; unicode-range: U+0020-007E; }
 
-  .dq { --drop: 28px; --bow: calc(var(--drop) / 0.2546); --side: 20px; --ink-her: #5E2334; --gap: 16px; --fs-q: 1.8125rem; --fs-a: 1.5625rem; --fs-n: 1.5625rem;
+  .dq { --drop: 28px; --bow: calc(var(--drop) / 0.2546); --side: 20px; --ink-her: #5E2334; --ink-said: #96284A; --gap: 16px; --fs-q: 1.8125rem; --fs-a: 1.5625rem; --fs-n: 1.5625rem;
     position: relative; isolation: isolate; margin-top: calc(-1 * var(--drop)); padding: calc(var(--section-pad) * 0.72 + var(--drop)) 0 calc(var(--section-pad) + 20px); background: none; overflow-x: clip; scroll-margin-top: calc(-1 * var(--drop)); }
   .dq:lang(hi):not(:lang(hi-Latn)) { --fs-q: 1.5625rem; --fs-a: 1.375rem; --fs-n: 1.375rem; }
 
@@ -137,16 +138,20 @@ const light = pictureSet('desk', 'gynaecologist-light'), flower = pictureSet('pl
   .dq-q, .dq-a, .dq-note { font-family: 'VA Her Hand', var(--font-text); font-weight: 500; font-synthesis: none; color: var(--ink-her); }
   :is(.dq-q, .dq-a, .dq-note):lang(hi):not(:lang(hi-Latn)) { font-family: 'VA Her Hindi', var(--font-text); }
   .dq-q { font-size: var(--fs-q); line-height: 1.12; text-wrap: balance; }
+  /* the short answer: printed, in a second ink */
+  .dq-side .dq-s { margin-top: 8px; font-family: var(--font-text); font-size: var(--fs-h3); font-weight: 650; line-height: 1.3; color: var(--ink-said); text-wrap: balance; }
+  .dq-s span { display: inline-block; vertical-align: top; }   /* it breaks between its sentences, never inside one that fits */
+  .dq-s:lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
   .dq-a { font-size: var(--fs-a); line-height: 1.14; text-wrap: pretty; }
   .dq-q:lang(hi):not(:lang(hi-Latn)), .dq-a:lang(hi):not(:lang(hi-Latn)) { line-height: 1.38; }
 
-  /* without a script: the question, and the answer under it, on one card */
+  /* without a script: the question, and the full answer under it, on one card */
   :global(html:not([data-js="on"])) .dq-body { align-content: start; padding: 20px 24px; border-radius: 6px; gap: 8px; background: linear-gradient(168deg, #FFFBF6, #F3E3D6); box-shadow: 0 1px 1px rgb(92 40 30 / 0.34), 7px 15px 22px -10px rgb(92 40 30 / 0.46); }
   :global(html:not([data-js="on"])) .dq-side { grid-area: auto; padding: 0; background: none; box-shadow: none; }
-  :global(html:not([data-js="on"])) :is(.dq-turn, .dq-cue, .dq-again) { display: none; }
+  :global(html:not([data-js="on"])) :is(.dq-turn, .dq-s, .dq-cue, .dq-side--a .dq-of, .dq-back, .dq-again) { display: none; }
 
   :global(html[data-js="on"]) .dq-side { display: grid; align-content: center; }
-  :global(html[data-js="on"]) .dq-side--q { padding-right: 60px; }
+  :global(html[data-js="on"]) .dq-side--q { padding-bottom: 46px; }
   /* the other side: rosewood, the question small at its head */
   :global(html[data-js="on"]) .dq-side--a { --paper: linear-gradient(166deg, #93415A 0%, #7A2E46 52%, #61213A 100%); gap: 7px; visibility: hidden; padding: 16px 22px; background: radial-gradient(90% 80% at 8% 0%, rgb(255 214 208 / 0.2), rgb(255 214 208 / 0) 64%), var(--paper);
     box-shadow: inset 0 1px 0 rgb(255 220 214 / 0.42), inset 1px 0 0 rgb(255 220 214 / 0.16), inset -1px -1px 0 rgb(40 8 18 / 0.4), var(--lies); }
@@ -165,14 +170,16 @@ const light = pictureSet('desk', 'gynaecologist-light'), flower = pictureSet('pl
   .dq-card[data-open]:not([data-turning]) .dq-side--a { --lies: 0 1px 1px rgb(92 40 30 / 0.3), 7px 14px 18px -8px rgb(92 40 30 / 0.4), 18px 38px 46px -18px rgb(92 40 30 / 0.5); }
   .dq-side::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; background: linear-gradient(100deg, rgb(74 24 38 / 0.5), rgb(74 24 38 / 0.22)); }
 
-  .dq-cue { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #FFF6F4; background: linear-gradient(160deg, #A04A64 0%, #7A2F42 55%, #5A1E2E 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 2px rgb(60 20 24 / 0.4), 1px 5px 8px -3px rgb(60 20 24 / 0.5); transition: rotate 420ms var(--ease-out); }
-  .dq-side--a .dq-cue { top: 10px; right: 10px; bottom: auto; color: #6A2238; background: linear-gradient(160deg, #FFFDF9, #F0DACC); }
-  .dq-cue :global(svg) { width: 17px; height: 17px; }
+  .dq-side .dq-cue { position: absolute; left: 24px; right: 24px; bottom: 12px; display: flex; align-items: baseline; font-size: var(--fs-small); font-weight: 600; line-height: 1.4; color: var(--ink-her); }
+  .dq-more { margin-left: auto; text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: rgb(150 40 74 / 0.4); text-underline-offset: 4px; transition: text-decoration-color 220ms var(--ease-out); }
+  .dq-of { display: none; font-variant-numeric: lining-nums tabular-nums; }
+  .dq-back { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #6A2238; background: linear-gradient(160deg, #FFFDF9, #F0DACC); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 2px rgb(60 20 24 / 0.4), 1px 5px 8px -3px rgb(60 20 24 / 0.5); }
+  .dq-back :global(svg) { width: 17px; height: 17px; }
   .dq-turn { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .dq-turn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
   @media (hover: hover) and (pointer: fine) {
     .dq-card:not([data-open]):hover .dq-lift { transform: translate3d(0, -5px, 0); }
-    .dq-card:hover .dq-cue { rotate: -50deg; }
+    .dq-card:hover .dq-more { text-decoration-color: currentColor; }
   }
   .dq-card:not([data-open]):active .dq-lift { transform: translate3d(0, -1px, 0) scale(0.992); transition-duration: 120ms; }
 
@@ -202,7 +209,10 @@ const light = pictureSet('desk', 'gynaecologist-light'), flower = pictureSet('pl
     .dq-card { --x: 0px !important; scroll-snap-align: center; min-height: 196px; rotate: calc(var(--r) * 0.7); }
     .dq-card[data-open] .dq-lift { transform: translate3d(0, -4px, 0) scale(1.03); }
     .dq-side { padding: 18px 20px; }
-    :global(html[data-js="on"]) .dq-side--a { padding: 14px 18px; }
+    .dq-side .dq-cue { left: 20px; right: 20px; }
+    .dq-of { display: inline; }
+    .dq-side--a .dq-of { position: absolute; left: 18px; bottom: 12px; font-size: var(--fs-small); font-weight: 600; line-height: 1.4; color: #F6CFCB; }
+    :global(html[data-js="on"]) .dq-side--a { padding: 14px 18px 40px; }
     .dq-else { gap: 10px 14px; margin-bottom: 18px; font-size: calc(var(--fs-h3) * 0.94); }
     .dq-flower img { width: 106px; bottom: -58px; }
     .dq-sun { width: 190%; left: -30%; top: 3%; }
@@ -225,13 +235,22 @@ const light = pictureSet('desk', 'gynaecologist-light'), flower = pictureSet('pl
     .dq-cards { grid-area: 1 / 2 / 3 / 3; }
     .dq-else { grid-area: 3 / 2; padding-top: 8px; }
   }
-  @media (min-width: 1600px) { .dq { --gap: 28px; --fs-q: 2.1875rem; --fs-a: 1.875rem; --fs-n: 1.875rem; } .dq:lang(hi):not(:lang(hi-Latn)) { --fs-q: 1.875rem; --fs-a: 1.625rem; --fs-n: 1.625rem; } .dq-card { min-height: 188px; } .dq-side { padding: 24px 30px; } .dq-note { padding: 36px 40px 32px; gap: 18px; } .dq-flower img { width: 158px; bottom: -92px; } }
+  /* small laptops: six questions, six answers and the button on one screen */
+  @media (min-width: 1100px) and (max-width: 1599px) {
+    .dq-card { min-height: 150px; } .dq-side { padding: 16px 22px; }
+    :global(html[data-js="on"]) .dq-side--q { padding-bottom: 42px; }
+    .dq-side .dq-cue { left: 22px; right: 22px; bottom: 10px; }
+    .dq-side .dq-s { margin-top: 5px; font-size: var(--fs-lead); }
+    .dq-foot { min-height: 76px; }
+  }
+  @media (min-width: 1600px) { .dq-foot { min-height: 104px; } .dq { --gap: 28px; --fs-q: 2.1875rem; --fs-a: 1.875rem; --fs-n: 1.875rem; } .dq:lang(hi):not(:lang(hi-Latn)) { --fs-q: 1.875rem; --fs-a: 1.625rem; --fs-n: 1.625rem; } .dq-card { min-height: 188px; } .dq-side { padding: 24px 30px; } .dq-side .dq-cue { left: 30px; right: 30px; bottom: 14px; } .dq-note { padding: 36px 40px 32px; gap: 18px; } .dq-flower img { width: 158px; bottom: -92px; } }
 
   /* ---------- night: the lamp over the desk ---------- */
   :global([data-theme="night"]) .dq-fall { mix-blend-mode: multiply; background: radial-gradient(ellipse 82% 78% at 46% 44%, #A87B68 0%, #86626A 40%, #565071 74%, #373C63 100%); }
   :global([data-theme="night"]) .dq-sun { mix-blend-mode: screen; opacity: 0.1; filter: hue-rotate(178deg) saturate(1.5); }
   :global([data-theme="night"]) .dq-cast { box-shadow: 0 1px 0 rgb(201 214 245 / 0.09), 0 12px 20px -8px rgb(0 0 0 / 0.6), 0 26px 40px -18px rgb(0 0 0 / 0.5); }
   :global([data-theme="night"]) .dq :is(.dq-title, .dq-else) { color: #FFEDE2; }
+  :global([data-theme="night"]) .dq { --ink-said: #7C1F3B; }
   :global([data-theme="night"]) .dq-title .w-life { color: #FFC4BC; }
   :global([data-theme="night"]) .dq-side--q { --paper: linear-gradient(168deg, #F0DFCF 0%, #E6D0BE 58%, #D3B8A4 100%); background: radial-gradient(100% 90% at 20% 0%, rgb(255 242 222 / 0.75), rgb(255 242 222 / 0) 62%), var(--paper); box-shadow: inset 0 1px 0 rgb(255 248 236 / 0.8), inset -1px -1px 0 rgb(90 50 34 / 0.3), var(--lies); }
   :global([data-theme="night"]) .dq-side { --lies: 0 1px 1px rgb(20 6 16 / 0.5), 2px 4px 6px -2px rgb(20 6 16 / 0.45), 7px 15px 22px -10px rgb(20 6 16 / 0.6); }

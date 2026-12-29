@@ -71,7 +71,7 @@ describe('ten days of dengue', () => {
 describe('a fasting day', () => {
   test('every moment has its time, its food and its test, and nothing is left over', () => {
     spoken('fasting-with-diabetes', FAST_DAYS.flatMap((d) => [`${d.id}.name`, ...d.moments.flatMap((m) => ['time', 'eat', 'test'].map((k) => `${d.id}.${m.key}.${k}`))]));
-    spoken('fasting-with-diabetes', ['title', 'yours', ...SUGAR_ROWS.flatMap((r) => [`${r.id}.when`, `${r.id}.do`]), 'sugar.title', 'sugar.s1', 'sugar.s2', 'sugar.s3', 'sugar.s3NoPhone', 'sugar.never', 'unwell.title', 'unwell.s1', 'unwell.s2'].map((k) => `limits.${k}`));
+    spoken('fasting-with-diabetes', ['title', 'yours', ...SUGAR_ROWS.flatMap((r) => [`${r.id}.when`, `${r.id}.do`]), 'sugar.title', 'sugar.s1', 'sugar.s2', 'sugar.s3', 'sugar.never', 'unwell.title', 'unwell.s1', 'unwell.s2'].map((k) => `limits.${k}`));
     const figure = words('fasting-with-diabetes', 'en').figure!;
     for (const d of FAST_DAYS) expect(Object.keys(figure[d.id]!).filter((k) => k !== 'name')).toEqual(d.moments.map((m) => m.key));
   });
@@ -102,12 +102,11 @@ describe('how often to test', () => {
     expect(f.testDay).toMatch(/, .*\{n\}/);
     for (const k of ['many', 'few']) expect(f.which![k], k).toContain('65');
   });
-  test('where the clinic takes calls the number stands in the line, where it does not the line has none', () => {
+  test('still low after the second try: the ambulance at once, as on the other pages, never the clinic’s own number', () => {
     for (const lang of LANGS) {
       const sugar = words('fasting-with-diabetes', lang).figure!.limits!.sugar!;
-      expect(sugar.s3).toContain('{phone}');
-      for (const k of ['s3', 's3NoPhone']) expect(sugar[k]).toMatch(/\{emergency\}.*\{ambulance\}|112.*108/);
-      expect(sugar.s3NoPhone).not.toContain('{phone}');
+      expect(sugar.s3).toMatch(/\{emergency\}.*\{ambulance\}|112.*108/);
+      expect(sugar.s3).not.toMatch(/\{phone/);
     }
   });
 });

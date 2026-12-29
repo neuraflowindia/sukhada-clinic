@@ -1,19 +1,88 @@
-/* The check-ups page: what scripts/check-checkups.mjs leaves out: every sum against the file by hand, the way to the booking
-   in each state of the switches, home samples, and the page's name and description. */
+/* The page of tests and vaccines: what scripts/check-checkups.mjs leaves out: what it shows as the clinic is, every sum against the
+   file by hand, the way to the booking in each state of the switches, and the page's name and description. The check-ups and the
+   prices are off in the control room (switches.yaml); what they do is proved with both switched on (ON). */
 import { beforeAll, describe, expect, test } from 'vitest';
-import { bookingNotes, bookWay, checkups, counted, homeFacts, meta, report, sums, testBands, testsTray, titleKey, vaccines } from '../../src/lib/checkups.ts';
+import { bookingNotes, bookWay, checkups, counted, kinds, meta, report, sums, testBands, testGroups, testsTray, titleKey, vaccines } from '../../src/lib/checkups.ts';
 import { formatRupees } from '../../src/lib/i18n.ts';
 import type { SiteState } from '../../src/lib/site-state.ts';
 import { lettersOf } from './letters.ts';
 import { inLang, LANGS, off, read, siteAt, siteWith } from './helpers.ts';
 
+const ON = { packages: true, testPrices: true };
+const on = (switches: Record<string, boolean> = {}, lang?: (typeof LANGS)[number]) => siteWith({ ...ON, ...switches }, lang);
 let site: SiteState;
-beforeAll(async () => { site = await siteAt('/check-ups'); });
+beforeAll(async () => { site = await siteAt('/check-ups', { switches: ON }); });
 const one = (s: SiteState, id: string) => checkups(s).find((c) => c.id === id)!;
+
+describe('as the clinic is', () => {
+  test('no check-up, no price and no sample at home, in any language', async () => {
+    for (const lang of LANGS) {
+      const s = await siteWith({}, lang), said = JSON.stringify([testBands(s), kinds(s), vaccines(s), meta(s), s.t(titleKey(s))]);
+      expect(checkups(s), lang).toEqual([]);
+      expect(said, lang).not.toMatch(/₹|\bRs\b|at home|ghar se|घर से|undefined|[{}]\w+[}]/);
+    }
+  });
+  test('every kind of test the partner centres do is there, with what to do or say before it', async () => {
+    const groups = testGroups(await siteWith({}));
+    expect(groups.map((g) => g.id)).toEqual(['blood', 'scan', 'cervix']);
+    expect(groups[1]!.tests.map((t) => t.id)).toEqual(['ecg', 'ultrasound', 'xray', 'ct', 'mri']);
+    for (const g of groups) for (const t of g.tests) expect(t.tag.text, t.id).toBeTruthy();
+    /* a test as it is read on the page: the heading it stands under, what stands beside that, its name and its own line */
+    const parts = testBands(await siteWith({})).flatMap((b) => b.parts);
+    const said = (id: string) => { const p = parts.find((x) => x.tests.some((t) => t.id === id))!, t = p.tests.find((x) => x.id === id)!; return read(`${p.title}. ${p.more ?? ''} ${t.name}: ${t.line ?? ''}`); };
+    expect(said('fastingSugar')).toMatch(/come without eating.*no food for 8–10 hours.*water is fine.*fasting sugar:.*insulin.*ask us first/i);
+    expect(said('afterSugar')).toMatch(/at a set time.*2 hours after a meal.*sugar after food:.*first bite/i);
+    for (const id of ['hba1c', 'bloodCount', 'kidneyBlood', 'kidneyUrine', 'thyroid', 'urine', 'pregnancy', 'ecg']) expect(said(id), id).toMatch(/eat as usual/i);
+    expect(said('cholesterol')).toMatch(/come without eating.*cholesterol: only if the doctor wrote .fasting.*if not, eat as usual/i);
+    expect(said('kidneyBlood')).toMatch(/no meat for 12 hours/i);
+    expect(said('thyroid')).toMatch(/tablet.*after the sample/i);
+    for (const id of ['xray', 'ct']) expect(said(id), id).toMatch(/tell us first.*pregnan/i);
+    expect(said('mri')).toMatch(/tell us first.*pacemaker.*metal/i);
+    for (const id of ['pap', 'hpv']) expect(said(id), id).toMatch(/not during a period/i);
+  });
+  test('the page sorts them by what is given, and inside it by what the patient must do, what asks most first; each test stands once', async () => {
+    for (const lang of LANGS) {
+      const s = await siteWith({}, lang), bands = testBands(s);
+      expect(bands.map((b) => [b.id, b.parts.map((p) => `${p.tag}: ${p.tests.map((t) => t.id).join(' ')}`)]), lang).toEqual([
+        ['blood', ['noFood: fastingSugar cholesterol', 'afterMeal: afterSugar', 'eat: hba1c bloodCount kidneyBlood thyroid']],
+        ['urine', ['eat: urine kidneyUrine pregnancy']],
+        ['scans', ['tellUs: xray ct mri', 'askCentre: ultrasound', 'eat: ecg']],
+        ['cervix', ['noPeriod: pap hpv']],
+      ]);
+      const laid = bands.flatMap((b) => b.parts.flatMap((p) => p.tests.map((t) => t.id)));
+      expect(laid.toSorted(), lang).toEqual(testGroups(s).flatMap((g) => g.tests.map((t) => t.id)).toSorted());
+      expect(bands.flatMap((b) => b.parts.map((p) => p.note)).filter(Boolean), lang).toHaveLength(3);
+      expect(bands.flatMap((b) => b.parts.flatMap((p) => p.tests.filter((t) => t.short).map((t) => t.id))), lang).toEqual(['kidneyBlood', 'thyroid', 'kidneyUrine', 'pregnancy']);
+    }
+  });
+  test('the tray names every part of the page and leads to it; without the vaccines or her tests, those are not on it', async () => {
+    const s = await siteWith({}), ids = (x: SiteState) => kinds(x).map((k) => k.id);
+    expect(ids(s)).toEqual([...testBands(s).map((b) => b.id), 'vaccines']);
+    expect(kinds(s).map((k) => k.name)).toEqual(['Blood', 'Urine', 'ECG and scans', 'Pap test', 'Vaccines']);
+    expect(ids(await siteWith({ vaccines: false }))).toEqual(['blood', 'urine', 'scans', 'cervix']);
+    const his = await siteWith({ 'show.gynaecologist': false });
+    expect(ids(his)).toEqual(['blood', 'urine', 'scans', 'vaccines']);
+    expect(testBands(his).map((b) => b.id)).toEqual(['blood', 'urine', 'scans']);
+  });
+  test('a line never repeats the heading it stands under; the two tests without a line need nothing more than it, the same in every language', async () => {
+    for (const lang of LANGS) {
+      const tests = testGroups(await siteWith({}, lang)).flatMap((g) => g.tests);
+      expect(tests.filter((t) => t.line === null).map((t) => t.id), lang).toEqual(['hba1c', 'bloodCount']);
+      for (const p of testBands(await siteWith({}, lang)).flatMap((b) => b.parts)) for (const t of p.tests) if (t.line) expect(read(t.line).toLowerCase(), `${lang} ${t.id}`).not.toContain(read(p.title).toLowerCase());
+      expect(new Set(tests.map((t) => t.tag.text)).size, lang).toBe(6);
+    }
+  });
+  test('the tests are done at a partner centre and the vaccines given at the clinic, in the page’s first words', async () => {
+    const s = await siteWith({});
+    expect(read(s.t('checkups:head.toTests')).replace(/\*/g, '')).toBe('Before your test at a partner centre');
+    expect(read(s.t('checkups:head.toVaccines')).replace(/\*/g, '')).toBe('Vaccines at the clinic');
+  });
+  test('every test of the file is on the page', () => expect(testGroups(site).flatMap((g) => g.tests.map((t) => t.id))).toEqual(expect.arrayContaining(Object.keys(site.checkups!.tests))));
+});
 
 describe('sums', () => {
   test('a check-up costs what the page says: the visit and the tests it lists, each at the price of the page’s own list', () => {
-    const list = Object.fromEntries(testBands(site).flatMap((b) => b.tests.map((t) => [t.id, Number(t.price!.replace(/\D/g, ''))])));
+    const list = Object.fromEntries(testGroups(site).flatMap((b) => b.tests.map((t) => [t.id, Number((t.price ?? '').replace(/\D/g, ''))])));
     for (const c of site.checkups!.checkups) {
       const fee = site.practice.doctors.find((d) => d.role === c.doctor)!.fee, tests = c.tests.reduce((n, t) => n + list[t]!, 0);
       expect(sums(site, c), c.id).toEqual({ visit: fee, tests, all: fee + tests });
@@ -31,10 +100,10 @@ describe('sums', () => {
     }
   });
   test('the lines of the three reports', () => { const c = counted(site); expect(c.all).toBe(c.groups.reduce((n, g) => n + g.n, 0)); });
-  test('without fees no price is left, in any language', async () => {
+  test.each(['fees', 'testPrices'])('without %s no price is left, in any language', async (key) => {
     for (const lang of LANGS) {
-      const s = await siteWith(off('fees'), lang);
-      expect(JSON.stringify([checkups(s), testBands(s), vaccines(s), homeFacts(s), meta(s)]), lang).not.toMatch(/₹|\bRs\b/);
+      const s = await on(off(key), lang);
+      expect(JSON.stringify([checkups(s), testGroups(s), vaccines(s), bookingNotes(s), meta(s)]), lang).not.toMatch(/₹|\bRs\b/);
     }
   });
 });
@@ -42,7 +111,7 @@ describe('sums', () => {
 describe('the report beside "After the check-up"', () => {
   test('one value is ringed in every report, and it is the one that is not as it should be', async () => {
     for (const lang of LANGS) {
-      const s = await siteWith({}, lang), normal = s.t('checkups:sheet.report.says.normal');
+      const s = await on({}, lang), normal = s.t('checkups:sheet.report.says.normal');
       for (const c of checkups(s)) {
         const { lines, notes } = report(s, c.id), ringed = lines.filter((l) => l.ring);
         expect(ringed, `${lang} ${c.id}`).toHaveLength(1);
@@ -60,7 +129,7 @@ describe('the report beside "After the check-up"', () => {
   test('the pen holds every letter the doctor writes (if not: run scripts/make-report-font.py again)', async () => {
     const latin = lettersOf('report-latin.woff2'), deva = lettersOf('report-deva.woff2');
     for (const lang of LANGS) {
-      const s = await siteWith({}, lang), months = Array.from({ length: 12 }, (_, m) => report({ ...s, now: new Date(Date.UTC(2026, m, 15, 6)) }, 'well').month);
+      const s = await on({}, lang), months = Array.from({ length: 12 }, (_, m) => report({ ...s, now: new Date(Date.UTC(2026, m, 15, 6)) }, 'well').month);
       const written = [...checkups(s).flatMap((c) => report(s, c.id).notes), ...months, '0123456789'].join('');
       expect([...new Set(written)].filter((x) => !/\s|\u2060/.test(x) && !(/[\u0900-\u097f\u200c\u200d]/.test(x) ? deva(x) : latin(x))), lang).toEqual([]);
     }
@@ -68,7 +137,7 @@ describe('the report beside "After the check-up"', () => {
 });
 
 describe('the way to the booking', () => {
-  const way = async (switches: Record<string, boolean>, id = 'diabetes') => { const s = await siteWith(switches); return bookWay(s, one(s, id)); };
+  const way = async (switches: Record<string, boolean>, id = 'diabetes') => { const s = await on(switches); return bookWay(s, one(s, id)); };
 
   test('opens the panel on this check-up, with its doctor; the parents’ one for somebody else', async () => {
     expect(await way({})).toMatchObject({ kind: 'book', href: '/book?doctor=physician&checkup=diabetes', say: null });
@@ -83,12 +152,12 @@ describe('the way to the booking', () => {
   test('nobody books for somebody else while that is off', async () => expect((await way(off('booking.forOther'), 'older-parent'))!.href).not.toContain('for=other'));
   test('booking off: a call, with what to say; calls off too: a message that names the check-up and the doctor; nothing on: no button', async () => {
     const call = (await way(off('booking')))!;
-    expect([call.kind, call.href]).toEqual(['call', `tel:${site.practice.clinic.phone.tel}`]);
+    expect([call.kind, call.href]).toEqual(['call', `tel:${site.practice.doctors.find((d) => d.role === 'physician')!.phone.tel}`]);
     expect(read(call.say)).toContain('Diabetes check-up');
     const message = (await way(off('booking', 'call')))!, text = new URL(message.href).searchParams.get('text')!;
     expect([message.kind, message.say]).toEqual(['whatsapp', null]);
     expect(text).toMatch(/Diabetes check-up/);
-    expect(text.replace(/\u00a0/g, ' ')).toContain('Dr. Arjun');
+    expect(text.replace(/\u00a0/g, ' ')).toContain(read(site.practice.doctors.find((d) => d.role === 'physician')!.name.short.en));
     expect(text).not.toMatch(/\u2060/);
     expect(await way(off('booking', 'call', 'whatsapp'))).toBeNull();
   });
@@ -96,51 +165,35 @@ describe('the way to the booking', () => {
 
 describe('what is off', () => {
   test('no check-ups: none on the page, none in the booking’s note', async () => {
-    const s = await siteWith(off('packages'));
+    const s = await on(off('packages'));
     expect([checkups(s), bookingNotes(s)]).toEqual([[], {}]);
   });
   test('no vaccines: a row that is left speaks of none', async () => {
-    for (const lang of LANGS) expect(JSON.stringify(checkups(await siteWith(off('vaccines'), lang))), lang).not.toMatch(/vaccin|टीक|वैक्सीन/i);
+    for (const lang of LANGS) expect(JSON.stringify(checkups(await on(off('vaccines'), lang))), lang).not.toMatch(/vaccin|टीक|वैक्सीन/i);
   });
-  test('no fees: the note names the check-up only', async () => expect(bookingNotes(await siteWith(off('fees'))).diabetes!.note).toBe('Diabetes check-up'));
-});
-
-describe('a sample at home', () => {
-  test.each([['en', '6 pm'], ['hinglish', '6 pm'], ['hi', 'शाम 6 बजे']] as const)('%s: by when to ask', async (lang, time) => {
-    const facts = homeFacts(await siteWith({}, lang));
-    expect(facts.map((f) => f.id)).toEqual(['where', 'when', 'ask', 'who', 'fee']);
-    expect(read(facts[2]!.line)).toContain(time);
-  });
-  test.each([[9, 'सुबह 9 बजे'], [12, 'दोपहर 12 बजे'], [15, 'दोपहर 3 बजे'], [16, 'शाम 4 बजे']])('in Hindi %d:00 is %s', async (askBy, said) => {
-    const s = await siteWith({}, 'hi');
-    expect(read(homeFacts({ ...s, checkups: { ...s.checkups!, homeSamples: { ...s.checkups!.homeSamples, askBy } } })[2]!.line)).toContain(said);
-  });
-  test('no WhatsApp named while it is off', async () => {
-    for (const lang of LANGS) expect(JSON.stringify(homeFacts(await siteWith(off('whatsapp'), lang))), lang).not.toMatch(/whatsapp|व्हाट्सऐप/i);
-  });
+  test('no prices: the note names the check-up only', async () => expect(bookingNotes(await on(off('testPrices'))).diabetes!.note).toBe('Diabetes check-up'));
 });
 
 describe('the name of the page', () => {
   test.each([[[], /vaccin/i, /check-ups/i], [['packages'], /vaccin/i, null], [['vaccines'], null, /check-ups/i], [['packages', 'vaccines'], null, null]] as [string[], RegExp | null, RegExp | null][])('%o off: its title names what is there, and only that', async (keys, vaccine, checkUp) => {
-    const s = await siteWith(off(...keys)), title = read(s.t(titleKey(s)));
+    const s = await on(off(...keys)), title = read(s.t(titleKey(s)));
     if (vaccine) expect(title).toMatch(vaccine); else expect(title).not.toMatch(/vaccin/i);
     if (checkUp) expect(title).toMatch(checkUp); else expect(title).not.toMatch(/check-up/i);
   });
   test.each(LANGS)('%s: every state has its own true title and description', async (lang) => {
-    const home = 'homeCollection', states = [[], ['fees'], ['packages'], ['vaccines'], [home], ['packages', 'vaccines'], ['fees', 'packages', 'vaccines', home]];
+    const states = [[], ['fees'], ['packages'], ['vaccines'], ['packages', 'vaccines']];
     const said = [];
-    for (const s of states) said.push(meta(await siteAt(inLang('/check-ups', lang), { switches: off(...s) })));
+    for (const s of states) said.push(meta(await siteAt(inLang('/check-ups', lang), { switches: { ...ON, ...off(...s) } })));
     for (const m of said) expect(m.title + m.description).not.toMatch(/[{}*]|undefined|false|\u2060/);
     expect(new Set(said.map((m) => m.description)).size).toBe(states.length);
     if (lang === 'en') {
       expect(said[3]!.title + said[3]!.description).not.toMatch(/vaccin/i);
-      expect(said[4]!.description.toLowerCase()).not.toContain('home');
     }
   });
 });
 
 test('without its data the page stops the build', () => {
   const none = { ...site, checkups: null };
-  for (const part of [testBands, testsTray, vaccines, counted, homeFacts, checkups]) expect(() => part(none)).toThrow('src/data/checkups.yaml is missing');
+  for (const part of [testGroups, testBands, testsTray, kinds, vaccines, counted, checkups]) expect(() => part(none)).toThrow('src/data/checkups.yaml is missing');
 });
-test('a test that costs from a price says so', () => expect(read(testBands(site).flatMap((b) => b.tests).find((t) => t.id === 'scan')!.price)).toBe('from ₹1,000'));
+test('a vaccine that costs from a price says so', () => expect(read(vaccines(site).hpv)).toBe('from ₹2,000'));

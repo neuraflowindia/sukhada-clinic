@@ -1,0 +1,16 @@
+---
+/* NumberLinks — a sentence whose phone numbers can be pressed: each stands in the sentence's own ink, underlined. The caller
+   names the numbers as the words print them (practice.yaml's display form); a number the sentence does not hold changes nothing. */
+import { telHref } from '../../lib/switches.ts';
+
+interface Props {
+  text: string;
+  /** as the words print it; `tel` where the link dials more than is printed (a doctor's own, with +91) */
+  numbers: (string | { display: string; tel: string })[];
+}
+const { text, numbers } = Astro.props;
+const dials = new Map(numbers.map((n) => (typeof n === 'string' ? [n, n] : [n.display, n.tel])));
+const known = [...dials.keys()].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+const pieces = known.length ? text.split(new RegExp(`(?<!\\d)(${known.join('|')})(?!\\d)`)).filter(Boolean) : [text];
+---
+{pieces.map((x) => (dials.has(x) ? <a href={telHref(dials.get(x)!)}>{x}</a> : x))}

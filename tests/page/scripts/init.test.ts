@@ -5,8 +5,8 @@ import { LAPTOP, device, finger, loops, middle, mouse, paint, root, scrollTo, sh
 
 const card = (n: number, live = true): string => `<article class="va-card ${live ? 'va-card--live' : ''}" style="position:absolute;left:${n * 320}px;top:0;width:300px;height:200px">
   <span class="vc-fx" aria-hidden="true"><i class="vc-sheen"></i><span class="vc-edge"><i></i></span></span><p>Card ${n}</p></article>`;
-/** The clinic of a page whose clock is held at a Tuesday, 10 in the morning; Dr. Arjun is in till 1:30 pm. */
-const clock = { fixedAt: '2026-12-22T10:00', input: { lang: 'en', live: true, holidays: [], doctors: [{ role: 'physician', name: 'Dr. Arjun', leave: [], sessions: [{ days: [1, 2, 3, 4, 5, 6], from: '09:30', to: '13:30' }] }],
+/** The clinic of a page whose clock is held at a Tuesday, 10 in the morning; Dr. Sanjay is in till 1:30 pm. */
+const clock = { fixedAt: '2026-12-22T10:00', input: { lang: 'en', live: true, holidays: [], doctors: [{ role: 'physician', name: 'Dr. Sanjay', leave: [], sessions: [{ days: [0, 1, 2, 3, 4, 5, 6], from: '10:00', to: '13:30' }] }],
   templates: { openNow: 'Open now', doctorTill: '{doctor} till {time}', hereTill: 'here till {time}', row: '{doctor} · {when}', line: '{doctor}: {when}', weekly: '{days}, {times}' } } };
 let engines: typeof import('../../../src/scripts/init');
 

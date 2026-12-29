@@ -1,4 +1,4 @@
-/* ask-desk.ts — the question cards on Dr. Meera's desk (AskDesk.astro). A press lifts a card and turns it to her answer; one at a
+/* ask-desk.ts — the question cards on Dr. Parul's desk (AskDesk.astro). A press lifts a card and turns it to her answer; one at a
    time: another card, the same card again or Escape turns it back. As the cards have been dealt, the first one turns by itself,
    once, to show how they work; after any press of the reader's own it never does.
    At rest a card is flat, with only the side that is up (sharp letters, and nothing of the other side for a screen reader);
@@ -40,7 +40,7 @@ export function setupAskDesk(root: HTMLElement): void {
       away.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 1 }], shade),
       up.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], shade),
       /* the sides change places as the card stands on its edge, also where a browser draws nothing in space and would show the
-         answer from behind (Safari's engine without a graphics card, 27 December 2026) */
+         answer from behind (Safari's engine without a graphics card) */
       away.animate([{ visibility: 'visible' }, { visibility: 'hidden', offset: 0.5 }, { visibility: 'hidden' }], TURN),
       up.animate([{ visibility: 'hidden' }, { visibility: 'hidden', offset: 0.5 }, { visibility: 'visible' }], TURN),
     ];

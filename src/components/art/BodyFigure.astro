@@ -1,11 +1,11 @@
 ---
-/* BodyFigure — the layered porcelain body (chunk 05 §7.1–§7.2, §8 timeline H, §10.1). One figure, four pictures cut
+/* BodyFigure — the layered porcelain body. One figure, four pictures cut
    from one painting by scripts/make-body-layers.mjs (src/assets/body/, served by scripts/make-images.mjs as AVIF with
    a WebP fallback): the bare porcelain figure (the page's largest paint), the organ atlas (one piece per organ), the
    arteries and the veins. The brighter copies (the organ a label points at, the circulation light) are the same files
    drawn again with a blend mode, never a new download.
    Bottom to top: night glow (night only) → bare figure → the heart's glow → organs → lit organs → the lit heart (the
-   hero's copy) → arteries → veins → the circulation light (the arteries' and veins' shapes as masks over a ring of light) → hit areas → the dots.
+   hero's copy) → arteries → veins → the circulation light (the arteries' and veins' shapes as masks over a ring of light) → hit areas → the organs' names.
    Every place comes from body-meta.json and body-organs.json (fractions of the figure), so a new body picture with the
    same file names and JSON shapes needs no change here.
 
@@ -20,8 +20,8 @@
               problem (its doctor hidden) still lights but opens nothing
      heart    true draws the heart lit and beating (.bf-heart: the hero's close view). The page decides when it shows:
               on the stage it fades as the figure draws back (HeroBody.astro)
-     dots     where a dot stands on the figure, one for each kind of organ that opens a card: its problem, its organs, its
-              place (fractions of the figure), its doctor's side and its name (shown beside it while the organ is lit)
+     names    the everyday name of each kind of organ that opens a card: its problem, its organs, its place (fractions of the
+              figure, the very point its label's pointer starts from), its doctor's side and the name
      sizes    the bare picture's sizes (both copies must give the same value, so the picture downloads once)
      class    extra classes
 
@@ -29,28 +29,25 @@
    the tab is hidden, which pauses them): the heartbeat (the glow peaks at 0.45, the five-second check: never the brightest thing on screen), the
    circulation light once after the assembly and on every third beat, the breath from the pelvis. Lite tier: the
    heartbeat only. Reduced motion: still.
-   The dots (the last round, 27 Dec 2026, in place of a ring that wandered from organ to organ): a small dot in its doctor's
-   colour lies on each organ that opens a card, at the very point its label's pointer starts from, so the band's own dots
-   take over from them unseen. One after another, about one a second, each sends out one faint ring; that rests while the
-   pointer is on the figure and ends for good once a card has been opened. The page shows them only once the organs answer
-   (body-figure.ts, cue). Reduced motion: still. */
+   Pointing at an organ that opens a card lights it and shows its everyday name beside it; nothing is marked on the figure before
+   that. A finger has no pointing: there the names stand in the list of problems. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { pictureSet, srcset, fallbackSrc, type PictureSet } from './plates.ts';
 import meta from '../../assets/body/body-meta.json';
 import organMap from '../../assets/body/body-organs.json';
 
-export interface FigureDot { problem: string; organs: string[]; x: number; y: number; side: 'a' | 'm'; name: string }
+export interface OrganName { problem: string; organs: string[]; x: number; y: number; side: 'a' | 'm'; name: string }
 interface Props {
   site: SiteState;
   when: 'stage' | 'plain';
   labelled?: boolean;
   heart?: boolean;
   hits?: Record<string, string>;
-  dots?: FigureDot[];
+  names?: OrganName[];
   sizes: string;
   class?: string;
 }
-const { site, when, labelled = false, heart: lit = false, hits, dots = [], sizes, class: cls } = Astro.props;
+const { site, when, labelled = false, heart: lit = false, hits, names = [], sizes, class: cls } = Astro.props;
 
 const pct = (n: number): string => `${+(n * 100).toFixed(3)}%`;
 const fig = meta.figure;
@@ -149,15 +146,11 @@ const atlasUrl = largest(atlasSet, 'avif');
   {hits && (
     <div class="bf-hits" aria-hidden="true">
       {hitList.map((o) => <span class="bf-hit" data-organ={o.name} data-organs={o.group} data-problem={hits[o.name]} style={o.box}></span>)}
-      {dots.length > 0 && (
-        <span class="bf-dots" style={`--dn:${dots.length}`}>
-          {dots.map((d, i) => (
-            <span class={`bf-dot bf-dot--${d.side}${d.x < 0.62 ? ' bf-dot--left' : ''}`} data-dot={d.problem} data-organs={d.organs.join(' ')} style={`left:${pct(d.x)};top:${pct(d.y)};--di:${i}`}>
-              <span class="bf-tag"><span class="bf-tag-in">{d.name}</span></span>
-            </span>
-          ))}
+      {names.map((n) => (
+        <span class={`bf-at bf-at--${n.side}${n.x < 0.62 ? ' bf-at--left' : ''}`} data-at={n.problem} data-organs={n.organs.join(' ')} style={`left:${pct(n.x)};top:${pct(n.y)}`}>
+          <span class="bf-tag"><span class="bf-tag-in">{n.name}</span></span>
         </span>
-      )}
+      ))}
     </div>
   )}
 </div>
@@ -237,30 +230,17 @@ const atlasUrl = largest(atlasSet, 'avif');
   .bf-hits { position: absolute; inset: 0; pointer-events: none; }
   .bf-hit { position: absolute; pointer-events: auto; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
   .bf-hit[data-problem] { cursor: pointer; }
-  /* the dots: a small bead in its doctor's colour with a porcelain rim, on every organ that answers */
-  .bf-dots { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms var(--ease-out); pointer-events: none; }
-  .bf:not([data-asm="pre"], [data-asm="run"]) .bf-dots.is-on { opacity: 1; }
-  .bf-dot { position: absolute; width: max(1.95%, 9px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--dot); transition: opacity 220ms var(--ease-out), scale 220ms var(--ease-out);
-    box-shadow: 0 0 0 2px rgb(255 252 248 / 0.95), 0 0 0 3px rgb(24 28 60 / 0.16), 0 2px 7px rgb(24 14 40 / 0.45); }
-  .bf-dot--a { --dot: #35498A; }
-  .bf-dot--m { --dot: #A83D5B; }
-  .bf-dot::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(255 252 248 / 0.95); opacity: 0; }
-  html[data-motion="full"] .bf.is-alive .bf-dots.is-calling .bf-dot::after { animation: bf-dot calc(var(--dn, 8) * 1100ms) var(--ease-out) calc(var(--di, 0) * 1100ms) infinite; }
-  @keyframes bf-dot { 0% { opacity: 0; transform: scale(1); } 2% { opacity: 0.85; } 17%, 100% { opacity: 0; transform: scale(2.9); } }
-  @media (hover: hover) and (pointer: fine) { .bf:hover .bf-dot::after { visibility: hidden; } }
-  .bf-dot.is-lit { scale: 1.2; }
-  .bf[data-pin] .bf-dot { opacity: 0.4; }
-  .bf[data-pin] .bf-dot.is-lit { opacity: 1; }
-  /* the organ's everyday name beside its dot, while the pointer is on the organ */
+  /* the point of each organ that answers, and beside it the organ's everyday name, shown while the pointer is on the organ */
+  .bf-at { position: absolute; width: 0; height: 0; pointer-events: none; }
   .bf-tag { display: none; }
   @media (hover: hover) and (pointer: fine) {
-    .bf-tag { display: block; position: absolute; left: calc(100% + 10px); top: 50%; translate: 0 -50%; }
-    .bf-dot--left .bf-tag { left: auto; right: calc(100% + 10px); }
+    .bf-tag { display: block; position: absolute; left: 16px; top: 0; translate: 0 -50%; }
+    .bf-at--left .bf-tag { left: auto; right: 16px; }
     .bf-tag-in { display: block; padding: 6px 13px 7px; border-radius: 10px; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; line-height: 1.25; color: #1F2F5E; background: linear-gradient(180deg, #FFFFFF, #F1F3F9);
       box-shadow: 0 0 0 1px rgb(30 43 82 / 0.06), 0 8px 20px -6px rgb(6 10 28 / 0.55); opacity: 0; transform: translateX(-6px); transition: opacity 140ms var(--ease-out), transform 200ms var(--ease-out); }
-    .bf-dot--m .bf-tag-in { color: #7A2F42; background: linear-gradient(180deg, #FFFFFF, #FBF1F3); }
-    .bf-dot--left .bf-tag-in { transform: translateX(6px); }
-    .bf:not([data-pin]) .bf-dot.is-lit .bf-tag-in { opacity: 1; transform: none; }
+    .bf-at--m .bf-tag-in { color: #7A2F42; background: linear-gradient(180deg, #FFFFFF, #FBF1F3); }
+    .bf-at--left .bf-tag-in { transform: translateX(6px); }
+    .bf:not([data-pin]) .bf-at.is-lit .bf-tag-in { opacity: 1; transform: none; }
   }
 
   /* ---------- timeline H: the body builds itself (data-asm: pre → run → done; body-figure.ts) ---------- */

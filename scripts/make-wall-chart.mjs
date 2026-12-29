@@ -1,4 +1,4 @@
-/* make-wall-chart.mjs: a one-off tool (not part of dev or build). The framed chart on the wall behind Dr. Arjun's desk
+/* make-wall-chart.mjs: a one-off tool (not part of dev or build). The framed chart on the wall behind Dr. Sanjay's desk
    (components/doctor/DoctorHead): the porcelain body of Home, as one small picture on the chart's own cream paper. It lays
    the figure's layers (src/assets/body: the bare figure, the organs from their atlas, the arteries, the veins) over each
    other, head to hips with both arms, on a sheet wider than it is tall, as a clinic's chart hangs, and writes

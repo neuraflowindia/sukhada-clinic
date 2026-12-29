@@ -1,7 +1,7 @@
 /* The two condition pages: one Book for each group of problems with every problem's facts still there, the weeks dial with
    its example and her own week, and the doctor's week above the doctor's card. The sugar reading is in patient.spec.ts. */
 import { at, LANGS, practice } from './site.ts';
-import { expect, noSidewaysScroll, open, test } from './visitor.ts';
+import { expect, noSidewaysScroll, open, press, test } from './visitor.ts';
 import DIAL from '../../src/assets/tray/tray-women-meta.json' with { type: 'json' };
 
 const SIDES = [['care:diabetes', 'physician'], ['care:pregnancy', 'gynaecologist']] as const;
@@ -29,7 +29,7 @@ for (const [key, role] of SIDES) {
 
   test(`${at(key)}: the doctor's week stands above the doctor's card`, async ({ page }) => {
     await open(page, at(key));
-    const week = page.locator('.wn-week'), card = page.locator('.wn .dn-card');
+    const week = page.locator('.wn-week'), card = page.locator('.wn-card');
     await week.scrollIntoViewIfNeeded();
     await expect(week).toBeVisible();
     await expect(week).toContainText(practice.doctors.find((d) => d.role === role)!.name.short.en);
@@ -80,23 +80,27 @@ for (const [key, tools] of [['care:diabetes', ['bp-number', 'sugar-number']], ['
   });
 }
 
-test('a BP reading: at home the line is lower, and the place is asked only where it matters', async ({ page }) => {
+test('a BP reading: its range is tapped, nothing is typed, and at home the line is lower', async ({ page }) => {
   await open(page, at('care:diabetes').split('#')[0]!);
   await page.locator('.cnh-hit[href="#bp-number"] .cnh-ask').click();
   const tool = page.locator('[data-nc="bp"]'), answer = tool.locator('[data-nc-out]'), row = tool.locator('.nc-row[data-on]');
-  const read = async (upper: string, lower: string): Promise<void> => { await tool.locator('[data-nc-in="upper"]').fill(upper); await tool.locator('[data-nc-in="lower"]').fill(lower); };
-  await read('137', '82');
+  const range = (band: string) => tool.locator(`.nc-seg:has(input[value="${band}"])`);
+  await expect(tool.locator('input:not([type="radio"])')).toHaveCount(0);
   await expect(answer).toHaveText(/\S/);
   await expect(row).toHaveCount(0);
-  await tool.locator('label:has(input[value="home"])').click();
+  await press(range('high'));
   await expect(row).toHaveAttribute('data-band', 'high');
+  await expect(range('high').locator('visible=true').filter({ hasText: '135' }).first()).toBeVisible();
   await expect(answer.locator('a[data-book]')).toBeVisible();
-  await tool.locator('label:has(input[value="clinic"])').click();
+  await press(tool.locator('label:has(input[value="clinic"])'));
+  await expect(range('high').locator('visible=true').filter({ hasText: '140' }).first()).toBeVisible();
+  await press(range('raised'));
   await expect(row).toHaveAttribute('data-band', 'raised');
   await expect(answer.locator('a[data-book]')).toHaveCount(0);
-  await read('184', '96');
+  await press(range('veryHigh'));
   await expect(row).toHaveAttribute('data-band', 'veryHigh');
   await expect(answer.locator(`a[href="tel:${practice.emergency.general}"]`)).toBeVisible();
+  await expect(answer).toBeInViewport();
 });
 
 test.describe('without JavaScript', () => {
@@ -107,6 +111,18 @@ test.describe('without JavaScript', () => {
     await expect(dial.locator('.wf-out')).toHaveText(/\S/);
     await expect(dial.locator('.wf-form')).toBeHidden();
     await expect(dial.locator('.wf-row')).toHaveCount(6);
+  });
+  test('a number chart is read as printed, and offers nothing to tap', async ({ page }) => {
+    await page.goto(at('care:diabetes'));
+    const chart = page.locator('[data-nc="sugar"]');
+    await expect(chart.locator('.nc-title')).toHaveText(/\S/);
+    await expect(chart.locator('.nc-form')).toBeHidden();
+    /* asked at the row's own place on the screen: Playwright takes everything inside a closed <details> for hidden in Safari's engine */
+    const rows = chart.locator('.nc-row');
+    await expect(rows).toHaveCount(5);
+    for (const row of await rows.all()) {
+      expect(await row.evaluate((e) => { e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), 'the row is printed').toBe(true);
+    }
   });
 });
 

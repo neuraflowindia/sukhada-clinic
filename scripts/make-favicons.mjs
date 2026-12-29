@@ -3,8 +3,7 @@
 // Writes public/favicon.ico (16, 32 and 48 px, PNG inside the icon file), public/apple-touch-icon.png (180 px) and
 // public/assets/mail/mark-96.png (96 px), the mark at the top of every booking email: the booking system always asks
 // for it at that address, so the name and the place stay.
-// The raster icons sit on a chart-white tile, because a browser tab or a phone's home screen may be light or dark
-// and a .ico or .png cannot follow the device's dark setting the way the SVG does.
+// The raster icons sit on a chart-white tile, because a browser tab or a phone's home screen may be light or dark.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,13 +11,12 @@ import sharp from 'sharp';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pub = path.resolve(here, '..', 'public');
-const svg = (await readFile(path.join(pub, 'favicon.svg'), 'utf8'))
-  .replace(/@media \(prefers-color-scheme: dark\)[^}]*\{[^}]*\}[^}]*\}/, ''); // the day colours only
+const svg = await readFile(path.join(pub, 'favicon.svg'), 'utf8');
 
 /** The mark on a chart-white rounded tile; `inset` is the share of the tile left round the mark. */
 async function tile(size, inset, radius) {
   const inner = Math.round(size * (1 - 2 * inset));
-  const mark = await sharp(Buffer.from(svg), { density: Math.max(72, (inner / 28) * 72 * 2) }).resize(inner, inner).png().toBuffer();
+  const mark = await sharp(Buffer.from(svg), { density: 72 }).resize(inner, inner).png().toBuffer();
   const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="#EBEFF0"/></svg>`);
   const off = Math.round((size - inner) / 2);
   return sharp(bg).composite([{ input: mark, left: off, top: off }]).png({ compressionLevel: 9 }).toBuffer();

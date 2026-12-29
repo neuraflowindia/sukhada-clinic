@@ -1,5 +1,5 @@
 /* problems.ts — each doctor's problems, in one place: read by Home's body band (HeroBody.astro, which adds where each
-   one sits on the figure), by a doctor's page ("What Dr. Arjun treats", DoctorCare.astro, which adds what stands on that
+   one sits on the figure), by a doctor's page (the list of what they treat, DoctorCare.astro, which adds what stands on that
    list only) and by the condition page (condition.ts). The words of a problem's card are in content/problems/<lang>.yaml under "<role>.<key>"; its
    everyday name is Home's; its address is problemHref(). */
 import type { SiteState } from './site-state.ts';
@@ -84,6 +84,12 @@ export function problemsOf(site: SiteState, role: Role, { all = false } = {}): P
 /** The list on a doctor's own page: those problems, and what else people come to this doctor for. */
 export function ownListOf(site: SiteState, role: Role): Problem[] {
   return PROBLEMS[role].filter((p) => !p.pageOnly).flatMap((p) => [p, ...LIST_ONLY[role].filter((x) => x.after === p.key)]).filter(switchedOn(site));
+}
+
+/** The name a list shows where somebody hunts for an illness by its name ("Fever, dengue, typhoid"); the short name otherwise. */
+export function listName(site: SiteState, p: Problem): string {
+  const long = `home:body.long.${p.role}.${p.key}`;
+  return site.t(site.has(long) ? long : p.name);
 }
 
 /** A door has a page once that page's words are written (content/pages/condition/<lang>.yaml, one group per door). */

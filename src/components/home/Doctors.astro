@@ -1,8 +1,8 @@
 ---
-/* Home — "Our doctors" (chunk 05 plan §7.3, §8 timeline C; fit-review fixes 16 Dec 2026; D-043, D-045, D-046, D-047).
+/* Home — "Our doctors".
    Its job: the two doctors introduced plainly, each on a card of their own, with what a patient needs to choose and
    book: who, what they treat, their qualification and registration, the fee, and Book. Nothing joins the two cards
-   (D-043: no connector, no shared line, no "both doctors"); nothing sits under the heading (D-046). Their hours are
+   (D-043: no connector, no shared line, no "both doctors"); nothing sits under the heading. Their hours are
    said once, by the week calendar right below (D-047; the cards no longer carry a "Today …" line).
 
    Layout. Porcelain ground (the living light, no margin art). The H2, then 48 px under it the cards:
@@ -11,7 +11,7 @@
        card, centred;
      - tablets (721–1,099 px): the cards one above the other, 760 px at most, centred, the same inner layout;
      - phones: stacked, full width minus 20 px margins.
-   Each card (porcelain, radius 28 px, a soft deep shadow; no coloured edge and no stroke, D-045), the same at every
+   Each card (porcelain, radius 28 px, a soft deep shadow; no coloured edge and no stroke), the same at every
    width:
      scene  across the top, a still life of the doctor's own things in one window light (DoctorScene.astro; decorative:
             the words say it); the doctor's photograph joins it there when it exists;
@@ -35,7 +35,7 @@ import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { bookControl, homeKeys, shownRoles, videoTagShown } from '../../lib/switches.ts';
 import { formatRupees, stripKey } from '../../lib/i18n.ts';
-import { india } from '../../lib/clock.ts';
+import { degreeOf, honourOf, yearsInPractice } from '../../lib/doctors.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import Link from '../ui/Link.astro';
@@ -54,38 +54,21 @@ const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', direction
 /* the fee line keeps the fee itself larger: the words around {fee} come from the word list, in any order */
 const [feeBefore = '', feeAfter = ''] = site.t('home:doctors.feeLine', { fee: '{fee}' }).split('{fee}');
 
-/* "degree · college · years · languages" in two level parts (training, then practice), each a list of facts, so no line
-   breaks inside a fact; on a phone the second part's facts take a line each and lose the dot between them */
-function twoLines(line: string): string[][] {
-  const facts = line.split(/\s·\s/);
-  return [facts.slice(0, 2), facts.slice(2)].filter((part) => part.length);
-}
-
-const thisYear = india(site.now).wall.getUTCFullYear();
-
 function doctor(role: Role) {
   const d = site.practice.doctors.find((x) => x.role === role)!;
-  const pg = d.degrees[d.degrees.length - 1]!;
   return {
     role,
     name: d.name.full[site.lang],
     href: site.routes.path(`doctor:${role}`, site.lang),
     roleLine: site.t(`home:doctors.role.${role}`),
-    quiet: twoLines(site.t('home:doctors.quietLine', {
-      degree: site.t(`home:doctors.degree.${role}`),
-      college: pg.collegeShort[site.lang],
-      years: String(thisYear - d.inPracticeSince),
-      /* each language in its own script; the Hindi page keeps to one script */
-      languages: d.languages.map((l) => site.t(site.lang === 'hi' ? `languageNames.${l}` : `languageNames.own.${l}`)).join(', '),
-    })),
+    quiet: [[...Object.values(degreeOf(site, role)), honourOf(site, role)].filter((x): x is string => !!x), [site.t(`doctor:${role}.head.years`, { years: String(yearsInPractice(site, role)) })]],
     sees: site.t(`home:doctors.sees.${role}`),
     /* each sentence is its own unit, so a line breaks between two sentences before it breaks inside one */
     quote: `“${site.t(`home:doctors.quote.${role}`)}”`.split(/(?<=[.।]) /),
     seal: site.t('home:doctors.seal', { registration: d.registration }),
     registration: site.t('doctor.registration', { council: d.council[site.lang], registration: d.registration }),
-    here: role === 'physician' || site.switches.deliveries ? site.t(`home:doctors.here.${role}`) : null,
     fee: site.switches.fees ? formatRupees(d.fee) : null,
-    video: videoTagShown(site, role) ? { label: site.t('home:doctors.video'), fee: site.switches.fees ? formatRupees(d.videoFee) : null } : null,
+    video: videoTagShown(site, role) ? { label: site.t('home:doctors.video'), fee: site.switches.fees && d.videoFee !== undefined ? formatRupees(d.videoFee) : null } : null,
     book: bookControl(site, role),
   };
 }
@@ -108,7 +91,7 @@ const docs = roles.map(doctor);
               {f.quiet.map((part, n) => <span class="dc-quiet-t">{n > 0 && <span class="va-sr">, </span>}{part.map((fact, i) => <>{i > 0 && <span class="dc-dot">{' · '}</span>}<span class="dc-fact">{fact}</span></>)}</span>)}
             </p>
           </div>
-          <div class="dc-work"><p class="dc-sees">{f.sees}</p>{f.here && <p class="dc-here">{f.here}</p>}</div>
+          <div class="dc-work"><p class="dc-sees">{f.sees}</p></div>
           <blockquote class="dc-quote"><p>{f.quote.map((sentence, n) => <>{n > 0 && ' '}<span class="dc-say">{sentence}</span></>)}</p></blockquote>
           {f.fee && (
             <p class="dc-fee">{feeBefore}<b class="dc-fee-n">{f.fee}</b>{feeAfter}</p>
@@ -251,7 +234,7 @@ const docs = roles.map(doctor);
   html[data-motion="reduce"] .dc-cards .dc-card { transform: none !important; transition: none !important; }
   html[data-motion="reduce"] .dc-cards.is-in .dc-card::before { transition: opacity 200ms linear !important; }
 
-  /* ---------- narrower laptops, the owner's 1,210 px view included ---------- */
+  /* ---------- narrower laptops, 1,210 px included ---------- */
   @media (min-width: 1100px) and (max-width: 1439px) {
     .dc { --dc-pad: 28px; --dc-sh: 184px; }
     .dc-work { margin-top: 14px; }

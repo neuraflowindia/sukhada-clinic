@@ -1,4 +1,4 @@
-/* figure-data-fasting-day.ts — what the fasting-day figure draws beside its words (chunk 13 plan §5.1), in one place, so that
+/* figure-data-fasting-day.ts — what the fasting-day figure draws beside its words, in one place, so that
    a doctor can check it. The words of every moment are the article's (figure.ramzan.m1 …).
      tone    the sky behind the moment
      plate   'food' something is eaten · 'water' only water (or a little tea) · 'empty' nothing at all, not even water

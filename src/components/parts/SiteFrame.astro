@@ -1,9 +1,10 @@
 ---
 /* SiteFrame — the page shell every template renders inside: Base (head, styles, the before-first-paint settings, the
-   engines) plus the parts on every page (website plan §3.1; chunk 03 §4), in this order:
+   engines) plus the parts on every page, in this order:
      skip link → top line → header → notice strip (only while a notice or leave is set) →
      <main id="main"> (the page's own content: the default slot) → footer → phone action bar →
-     phone/tablet menu sheet → the booking panel's mount (the ≤ 3 KB loader; only while booking is on).
+     phone/tablet menu sheet → the booking panel's mount (the ≤ 3 KB loader; only while booking is on) → the two small
+     dialogs that ask which doctor to call or message (ReachSheet).
    The practice's visitor-control switches are applied before first paint: `night` off forces the day look (Base's theme
    prop); `textSize` off keeps the standard size and `sound` off keeps sound off, even if a visitor chose otherwise before.
    Props:
@@ -15,7 +16,8 @@
                   <main id="main"> (NotFound)
      booking      true (default): the booking panel may open here; false on /book, which holds the same steps itself
      doctor       the doctor whose page this is ('physician' | 'gynaecologist'): the top line and the phone's bar say when that
-                  doctor is here ("Dr. Meera: tomorrow from 11:00 am"), not when the clinic opens. Without it the address
+                  doctor is here ("Dr. Parul: tomorrow from 10 am"), not when the clinic opens, and Call and WhatsApp reach
+                  that doctor. Without it the address
                   decides (page-doctor.ts: the doctor's page, their page of problems, an article they wrote); null for no doctor
      urgent       a page for someone in danger: the header has no clinic number and "Call 112" in place of "Book a visit", and
                   the top line has no emergency line (the page says it itself). Without it: true on /emergency, else false
@@ -28,6 +30,7 @@ import NoticeStrip from './NoticeStrip.astro';
 import SiteFooter from './SiteFooter.astro';
 import ActionBar from './ActionBar.astro';
 import MenuSheet from './MenuSheet.astro';
+import ReachSheet from './ReachSheet.astro';
 import BookingMount from './booking/BookingMount.astro';
 import { pageDoctor } from './page-doctor.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -67,13 +70,14 @@ const keepScript = keep.length ? `(function(){var d=document.documentElement;${k
   <a class="va-skip" href="#main">{site.t('nav.skip')}</a>
   <span class="sf-sentinel" aria-hidden="true" data-sf-sentinel></span>
   <TopLine site={site} doctor={doctor} urgent={urgent} />
-  <SiteHeader site={site} current={current} urgent={urgent} />
+  <SiteHeader site={site} current={current} doctor={doctor} urgent={urgent} />
   <NoticeStrip site={site} />
   {main ? <main id="main" class="sf-main" tabindex="-1"><slot /></main> : <slot />}
   <SiteFooter site={site} />
   {bar && <ActionBar site={site} doctor={doctor} />}
   <MenuSheet site={site} current={current} doctor={doctor} />
   {booking && <BookingMount site={site} />}
+  <ReachSheet site={site} />
 </Base>
 
 <script>

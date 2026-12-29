@@ -1,7 +1,7 @@
 ---
-/* DisplaySettings — the text size (A | A+) and, only while the practice has switched `sound` on, the sound row
-   (website plan §3.1, §5 Visitor controls; D-067). A+ = root 112.5%, set before first paint.
-   Sound starts off until the visitor turns it on (decision D-011). Never anything about motion (rule 10.9).
+/* DisplaySettings — the text size (A | A+) and, only while the practice has switched `sound` on, the sound row.
+   A+ = root 112.5%, set before first paint.
+   Sound starts off until the visitor turns it on. Never anything about motion (rule 10.9).
    Each control exists only while its switch is on (`textSize`, `sound`): drawn by the server, never hidden with CSS.
    The controls work through theme.ts's data attributes (data-text-size-set, data-sound-toggle), which keep
    aria-pressed / aria-checked in step with the page; the folded A+ button (data-text-size-toggle) is parts.ts's. They

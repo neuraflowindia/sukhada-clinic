@@ -15,7 +15,7 @@ short:
 sections:
   said:
     title: "Ghar mein log kya kehte hain"
-    p1: "Yeh salaah pyaar se di jaati hai, aur ismein se kuch sahi bhi hai. Maine har baat ko aaj ki jaankari se milakar dekha hai."
+    p1: "Yeh salaah pyaar se di jaati hai, aur ismein se kuch sahi bhi hai. Yahan har baat ko aaj ki jaankari se milakar dekha gaya hai."
     p2: "Koi cheez theek hai par khaane ka mann nahi, toh rehne dein. Keh dijiye, doctor ne kaha hai ki na khaane mein koi harz nahi."
   day:
     title: "Din bhar mein kya khaayein"
@@ -32,7 +32,7 @@ sections:
     p3: "Diabetes hai ya mirgi (daure) ki dawai leti hain, toh mujhe abhi bataiye, ya maa banne ki koshish shuru karne se pehle. Aapko folic acid ki zyada dose lag sakti hai."
   clean:
     title: "Taaseer se zyada zaroori hai safaai"
-    p1: "Pregnancy mein khaane ke germs aapko kahin zyada bimaar kar sakte hain, aur kuch baby tak pahunch sakte hain. Isliye main ‘garam’ aur ‘thandi’ cheezon se zyada yeh poochhti hoon ki khaana bana kaise."
+    p1: "Pregnancy mein khaane ke germs aapko kahin zyada bimaar kar sakte hain, aur kuch baby tak pahunch sakte hain. Isliye ‘garam’ ya ‘thandi’ se zyada zaroori yeh hai ki khaana bana kaise."
     l1: "Paneer aur dahi: uble doodh ka, ya sealed packet ka."
     l2: "Phal aur salad: achhi tarah dhoyein, aur khaane se theek pehle kaatein."
     l3: "Bahar ka khaana: sirf wahi jo aapke saamne garam bane. Batashe (golgappe) ka paani, kachchi chutney aur kate phal rehne dein."
@@ -46,7 +46,7 @@ sections:
   leave:
     title: "Kya bilkul chhod dein"
     p1: "Sharaab, zara bhi nahi. Tambaku, kisi bhi roop mein nahi: cigarette, bidi, khaini, gutkha ya zarda."
-    p2: "Pata chalne se pehle le liya ho, toh mujhe bataiye. Main daantungi nahi. Aaj chhod dene se bhi baby ko faayda hota hai."
+    p2: "Pata chalne se pehle le liya ho, toh mujhe bataiye. Aaj chhod dene se bhi baby ko faayda hota hai."
     p3: "Koi desi churan, jadi-booti ya kaadha lene se pehle uska packet mujhe dikha dein."
 
 figure:
@@ -70,10 +70,10 @@ come:
   c4: "Jo khaati hain, zyadatar ulti mein nikal jaata hai, ya wazan ghat raha hai: aaj hi aayein."
 
 now:
-  n1: "Bleeding, tez dard ya sar dard ho, paani gire, ya baby kam hile."
+  n1: "Bleeding, tez dard ya sar dard, dhundhla dikhna, chehre par soojan, daura, seene mein dard, saans lene mein takleef ya behoshi ho, paani gire, ya baby kam hile."
   n2: "Din bhar paani bhi na tike, ya aath ghante se peshaab na hua ho."
-  n3: "Aankhein peeli hon, ya bukhaar ke saath ulti ya dast hon."
-  n4: "Din ho ya raat, aise hospital jaayein jahan delivery hoti ho, chahe hum band hon. {emergency} ya {ambulance} par call karein; {pregnancyTransport} par pregnant mahilaon ke liye free ambulance milti hai."
+  n3: "Aankhein peeli hon, ya bukhaar ho."
+  n4: "Din ho ya raat, aise hospital jaayein jahan delivery hoti ho, chahe clinic band ho. {emergency} ya {ambulance} par call karein; {pregnancyTransport} par pregnant mahilaon ke liye free ambulance milti hai."
 
 sources:
   s1: { name: "Dietary Guidelines for Indians", by: "ICMR, National Institute of Nutrition, 2024" }

@@ -4,16 +4,17 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import problemFile from '../../../src/components/condition/ConditionProblem.astro?raw';
+import lossFile from '../../../src/components/condition/LossSection.astro?raw';
 import contentsFile from '../../../src/components/condition/ConditionContents.astro?raw';
 import tokens from '../../../src/styles/tokens.css?raw';
 import { setupContents } from '../../../src/components/condition/condition-contents.ts';
 import { setupRows } from '../../../src/components/condition/condition-rows.ts';
 import { chaptersOf } from '../../../src/lib/condition.ts';
-import { conditionBody } from './condition.ts';
+import { conditionBody, lossSection } from './condition.ts';
 import { $, $$, clean, frames, LAPTOP, looked, PHONE, put, shown, size, stylesOf, text, track, words } from './helpers.ts';
 import { siteAt } from './site.ts';
 
-const css = `${tokens} ${stylesOf(problemFile, contentsFile)} .filler { height: 900px; margin: 0; }`;
+const css = `${tokens} ${stylesOf(problemFile, contentsFile, lossFile)} .filler { height: 900px; margin: 0; }`;
 const row = (id: string): HTMLElement => $(`#${id}`);
 const tap = (id: string): Promise<void> => userEvent.click($('[data-cnp-tap]', row(id)));
 const openRows = (): string[] => $$('[data-cnp][data-open]').map((r) => r.id);
@@ -30,10 +31,10 @@ async function start({ path = '/internal-medicine', hash = '', state = null as u
   track();
   const site = await siteAt(path), women = path.includes('womens');
   const chapters = chaptersOf(site, women ? 'women' : 'general');
-  const box = put(`<div><p style="height:${lead}px">.</p>${conditionBody(site, `condition:${women ? 'women' : 'general'}`, chapters, (id) => `<p class="filler">Inside ${id} <span id="${id}-deep">deep</span></p>`)}<a href="/hi/internal-medicine" hreflang="hi">हिन्दी</a><p style="height:900px">.</p></div>`, css);
+  const box = put(`<div><p style="height:${lead}px">.</p>${conditionBody(site, `condition:${women ? 'women' : 'general'}`, chapters, (id) => `<p class="filler">Inside ${id} <span id="${id}-deep">deep</span></p>`)}${women ? lossSection(site) : ''}<a href="/hi/internal-medicine" hreflang="hi">हिन्दी</a><p style="height:900px">.</p></div>`, css);
   if (title) { $('h2', box).classList.add('cn-title'); $('[data-cnc]', box).dataset.rest = ''; }
   setupContents($('[data-cnc]', box));
-  setupRows($('[data-cn-body]', box));
+  setupRows($('[data-cn-body]', box), box.querySelector<HTMLElement>('[data-ls]'));
   await looked();
   return chapters.flatMap((c) => c.sections.map((s) => s.id));
 }
@@ -60,6 +61,23 @@ describe('on a phone', () => {
     expect(readable()).toEqual([b]);
     await tap(b);
     expect(openRows()).toEqual([]);
+  });
+
+  test('the section after a pregnancy loss is one more closed row, opened by a tap, a link or its address', async () => {
+    const [a] = await start({ path: '/womens-health' }) as [string];
+    const loss = row('pregnancy-loss');
+    expect(loss.hasAttribute('data-open')).toBe(false);
+    expect($('[data-cnp-part]', loss).getAttribute('hidden')).toBe('until-found');
+    expect(words($('.ls-top', loss))).toBe('After a pregnancy loss');
+    await tap(a);
+    await tap('pregnancy-loss');
+    expect(openRows()).toEqual(['pregnancy-loss']);
+    expect(words(loss)).toContain('We are sorry.');
+    await tap('pregnancy-loss');
+    expect(openRows()).toEqual([]);
+    clean();
+    await start({ path: '/womens-health', hash: '#pregnancy-loss' });
+    expect(openRows()).toEqual(['pregnancy-loss']);
   });
 
   test('the keyboard opens and closes a row, and focus stays on it', async () => {
@@ -115,7 +133,7 @@ describe('on a phone', () => {
 
   test('a link to a tool inside a problem opens that problem and lands on the tool; its address does too', async () => {
     const [, b] = await start() as [string, string];
-    const link = Object.assign(document.createElement('a'), { href: `#${b}-deep`, textContent: 'What does my number mean?' });
+    const link = Object.assign(document.createElement('a'), { href: `#${b}-deep`, textContent: 'What does my sugar mean?' });
     document.body.prepend(link);
     link.click();
     await vi.waitFor(() => expect(openRows()).toEqual([b]));
@@ -281,7 +299,7 @@ describe('the slim bar and its list', () => {
 describe('on a laptop', () => {
   test('every problem is open and the list marks the one being read', async () => {
     const ids = await start({ screen: LAPTOP, path: '/womens-health' });
-    expect(readable()).toEqual(ids);
+    expect(readable()).toEqual([...ids, 'pregnancy-loss']);
     expect(marked()).toEqual([ids[0]]);
     row(ids[2]!).scrollIntoView({ block: 'start', behavior: 'instant' });
     await looked();

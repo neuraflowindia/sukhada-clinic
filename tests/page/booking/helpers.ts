@@ -17,7 +17,14 @@ import { at, Clinic } from './clinic.ts';
 import { siteWords } from './site.ts';
 
 export { page, userEvent, at };
-/** Tuesday 22 December 2026, a minute past ten in Lucknow: 11:00 is inside the hour's notice the clinic wants. */
+/** Each doctor's own number, as a link's address; and as it stands under the name while no doctor is chosen. */
+export const NUMBER = { physician: 'tel:+919415049410', gynaecologist: 'tel:+919838655095' } as const;
+export const EITHER = { physician: 'Dr. Sanjay 94150 49410', gynaecologist: 'Dr. Parul 98386 55095' } as const;
+/** The switches with video visits on: the practice has none, the booking still knows how. */
+export const VIDEO: DevOverrides = { switches: { video: true, 'video.physician': true, 'video.gynaecologist': true } };
+/** Check-ups with a price each: the practice has none, the booking still knows how to name one. */
+export const CHECKUPS: DevOverrides = { switches: { packages: true, testPrices: true } };
+/** Tuesday 22 December 2026, a minute past ten in Lucknow: 11:00 is inside the hour's notice the clinic wants, so the first free time is 11:20. */
 export const TUESDAY_TEN = at('2026-12-22', '10:01');
 
 /* ---------- Cloudflare's check ---------- */
@@ -140,8 +147,8 @@ export async function sitePage({ lang = 'en', change }: Visit = {}): Promise<Boo
   document.body.innerHTML = `
     <main>
       <a href="${d.paths.book}">Book</a>
-      <a href="${d.paths.book}?doctor=physician" data-book="physician">Book Arjun</a>
-      <a href="${d.paths.book}?doctor=gynaecologist">Book Meera</a>
+      <a href="${d.paths.book}?doctor=physician" data-book="physician">Book Sanjay</a>
+      <a href="${d.paths.book}?doctor=gynaecologist">Book Parul</a>
       <a href="${d.paths.book}?doctor=physician&for=other" data-book="physician" data-book-for="other">Book for your parent</a>
       <a href="${d.paths.book}?doctor=physician&checkup=diabetes">Book the check-up</a>
       <a href="#visit">Visit us</a>
@@ -152,7 +159,7 @@ export async function sitePage({ lang = 'en', change }: Visit = {}): Promise<Boo
   return d;
 }
 /** Presses a Book button and waits for the panel. */
-export async function press(name: 'Book' | 'Book Arjun' | 'Book Meera' | 'Book for your parent' | 'Book the check-up'): Promise<void> {
+export async function press(name: 'Book' | 'Book Sanjay' | 'Book Parul' | 'Book for your parent' | 'Book the check-up'): Promise<void> {
   await userEvent.click(link(name));
   await expect.element(page.getByRole('dialog')).toBeVisible();
 }
@@ -167,6 +174,8 @@ export const button = (name: string | RegExp) => page.getByRole('button', { name
 export const link = (name: string | RegExp) => page.getByRole('link', { name: named(name) });
 export const field = (name: string | RegExp) => page.getByRole('textbox', { name });
 export const heading = (name: string | RegExp) => page.getByRole('heading', { name: named(name) });
+/** No doctor is chosen: the number of each stands there, under the name. */
+export async function bothNumbers(): Promise<void> { for (const role of ['physician', 'gynaecologist'] as const) await expect.element(link(EITHER[role])).toHaveAttribute('href', NUMBER[role]); }
 /** Everything a person can read on the page now. */
 export const seen = (): string => (document.querySelector<HTMLElement>('.bk-dialog[open]') ?? document.body).innerText.replace(/[\u2060]/g, '').replace(/[\s\u00A0]+/g, ' ');
 
@@ -176,7 +185,7 @@ export async function bookPage(query = '', { lang = 'en', change }: Visit = {}, 
   history.replaceState(null, '', (confirmed ? d.paths.confirmed : d.paths.book) + query);
   document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
   document.body.innerHTML = `
-    <header><a href="${d.paths.book}">Book a visit now</a> <a href="${d.paths.book}?doctor=gynaecologist">Book Meera</a> <a href="/hi/book" hreflang="hi">हिन्दी</a> <a href="${d.paths.home}">Home</a></header>
+    <header><a href="${d.paths.book}">Book a visit now</a> <a href="${d.paths.book}?doctor=gynaecologist">Book Parul</a> <a href="/hi/book" hreflang="hi">हिन्दी</a> <a href="${d.paths.home}">Home</a></header>
     <section class="bp"><div class="bp-in"><h1 class="bp-title" data-book-title>${confirmed ? 'Your booking' : 'Book a visit'}</h1>
       <div class="bp-main"><div class="bp-card" data-book-steps>${confirmed ? '<div class="bk-state"><p>This page no longer holds your booking.</p></div>' : '<div class="bp-wait" aria-hidden="true"></div>'}</div></div>
       <div class="bp-slip" data-book-slip></div></div></section>
@@ -200,10 +209,10 @@ export async function fillIn(o: { name?: string; age?: string; mobile?: string }
   await userEvent.fill(field(/^Age/), o.age ?? '58');
   await userEvent.fill(field(/^Mobile number/), o.mobile ?? '98390 10047');
 }
-/** The panel open on the details of a visit with Dr. Arjun today at 6:20 pm. */
+/** The panel open on the details of a visit with Dr. Sanjay today at 6:20 pm. */
 export async function atDetails(o: Visit = {}): Promise<BookingData> {
   const d = await sitePage(o);
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await userEvent.click(button('6:20 pm'));
   await expect.element(heading('Your details')).toBeVisible();
   return d;
@@ -232,11 +241,11 @@ export function countTaps(): () => number {
   return () => n;
 }
 /** The note stands behind its button until it is wanted. */
-export async function note(words: string, doctor = 'Dr. Arjun'): Promise<void> { await tap(`Add a note for ${doctor}`); await userEvent.fill(field(new RegExp(`^Anything ${doctor} should know`)), words); }
+export async function note(words: string, doctor = 'Dr. Sanjay'): Promise<void> { await tap(`Add a note for ${doctor}`); await userEvent.fill(field(new RegExp(`^Anything ${doctor} should know`)), words); }
 export const tap = async (name: string | RegExp): Promise<void> => { await userEvent.click(button(name)); };
 /** "Which doctor?": the days and times of this doctor, or their next free time (straight to the details). */
-export const times = (doctor: 'Dr. Arjun' | 'Dr. Meera'): Promise<void> => tap(new RegExp(`^${doctor}\\. Other times`));
-export const firstTime = (doctor: 'Dr. Arjun' | 'Dr. Meera'): Promise<void> => tap(new RegExp(`^${doctor}\\. Next free: `));
+export const times = (doctor: 'Dr. Sanjay' | 'Dr. Parul'): Promise<void> => tap(new RegExp(`^${doctor}\\. Other times`));
+export const firstTime = (doctor: 'Dr. Sanjay' | 'Dr. Parul'): Promise<void> => tap(new RegExp(`^${doctor}\\. Next free: `));
 /** The names and roles the browser itself hands a screen reader, in reading order. */
 export async function spoken(...roles: string[]): Promise<string[]> {
   interface Node { ignored: boolean; role?: { value: string }; name?: { value: string } }

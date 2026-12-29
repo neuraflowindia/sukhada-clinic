@@ -1,4 +1,4 @@
-/* daylight.ts — where the sun stands over the clinic, for Timings' one light layer (chunk 06 plan §5, "Light"). Shared by
+/* daylight.ts — where the sun stands over the clinic, for Timings' one light layer. Shared by
    the server (the first drawing) and the browser (once a minute, through scripts/clock-hook.ts).
    Sunrise and sunset are worked out for the clinic's latitude and the day of the year (within a few minutes, which a
    soft band of light never shows), so a December evening session is already in moonlight and a June one is not.

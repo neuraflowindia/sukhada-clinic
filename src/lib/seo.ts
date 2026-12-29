@@ -27,6 +27,7 @@ const SPECIALTY: Record<Role, string[]> = {
 };
 
 const LANGUAGE_NAMES: Record<string, string> = { en: 'English', hi: 'Hindi' };
+const PAY_NAMES = { upi: 'UPI', cash: 'cash', card: 'card' } as const;
 
 function absolute(site: SiteState, path: string): string {
   return `${site.settings.siteUrl.replace(/\/$/, '')}${path}`;
@@ -44,10 +45,12 @@ export function buildJsonLd(site: SiteState): Record<string, unknown> {
     name: d.name.full[lang].replace(/ /g, ' '),
     url: absolute(site, site.routes.path(`doctor:${d.role}`, lang)),
     medicalSpecialty: SPECIALTY[d.role],
-    knowsLanguage: d.languages.map((l) => LANGUAGE_NAMES[l]),
-    alumniOf: [...new Set(d.degrees.map((g) => g.college.en))].map((name) => ({ '@type': 'CollegeOrUniversity', name })),
-    hasCredential: d.degrees.map((g) => ({ '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: g.degree })),
-    memberOf: d.memberships.map((m) => ({ '@type': 'Organization', name: m.en })),
+    ...(site.switches.call && { telephone: d.phone.international }),
+    ...(site.switches.email && { email: d.email }),
+    ...(d.languages.length > 0 && { knowsLanguage: d.languages.map((l) => LANGUAGE_NAMES[l]) }),
+    alumniOf: [...new Set(d.degrees.flatMap((g) => (g.college ? [g.college.en] : [])))].map((name) => ({ '@type': 'CollegeOrUniversity', name })),
+    hasCredential: d.degrees.map((g) => ({ '@type': 'EducationalOccupationalCredential', credentialCategory: g.id === 'dgo' ? 'diploma' : 'degree', name: g.degree })),
+    ...(d.memberships.length > 0 && { memberOf: d.memberships.map((m) => ({ '@type': 'Organization', name: m.en })) }),
     identifier: { '@type': 'PropertyValue', propertyID: d.councilFull.en, value: d.registration },
     openingHoursSpecification: hours([d]),
     worksFor: { '@id': clinicId },
@@ -59,7 +62,6 @@ export function buildJsonLd(site: SiteState): Record<string, unknown> {
     name: clinic.name[lang],
     url: absolute(site, site.routes.path('home', lang)),
     image: absolute(site, `/og/home-${lang}.png`),
-    foundingDate: String(clinic.since),
     address: {
       '@type': 'PostalAddress',
       streetAddress: clinic.address.line1[lang],
@@ -69,15 +71,16 @@ export function buildJsonLd(site: SiteState): Record<string, unknown> {
       addressCountry: clinic.address.country,
     },
     geo: { '@type': 'GeoCoordinates', latitude: clinic.pin.lat, longitude: clinic.pin.lng },
-    hasMap: `https://www.google.com/maps/search/?api=1&query=${clinic.pin.lat},${clinic.pin.lng}`,
+    hasMap: clinic.google.url,
     medicalSpecialty: [...new Set(doctors.flatMap((d) => SPECIALTY[d.role]))],
     openingHoursSpecification: hours(doctors),
-    paymentAccepted: 'UPI, card, cash',
+    paymentAccepted: clinic.paymentModes.map((m) => PAY_NAMES[m]).join(', '),
     currenciesAccepted: 'INR',
     employee: physicians,
   };
-  if (site.switches.call) data.telephone = clinic.phone.international;
-  if (site.switches.email) data.email = clinic.email;
+  /* the clinic answers on its doctors' own numbers and addresses */
+  if (site.switches.call) data.telephone = doctors.map((d) => d.phone.international);
+  if (site.switches.email) data.email = doctors.map((d) => d.email);
   return data;
 }
 
@@ -88,7 +91,7 @@ export interface ArticleSeo {
   published: string;
 }
 
-/** The clinic and one article of its library, in one graph. No review is claimed: that word waits for the doctor's own reading. */
+/** The clinic and one article of its library, in one graph. */
 function articleGraph(site: SiteState, opts: { title: string; description: string; image?: string; article: ArticleSeo }): Record<string, unknown> {
   const { '@context': context, ...clinic } = buildJsonLd(site);
   const lang = site.lang;

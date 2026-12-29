@@ -1,4 +1,4 @@
-/* questions.ts — the open book's behaviour (chunk 12 plan §4.4, §5, §6): the two ways to an answer, choosing a subject and
+/* questions.ts — the open book's behaviour: the two ways to an answer, choosing a subject and
    saying what you want to know, and the ways in and back. The finding itself is find.ts. What is typed stays in the box: it is
    never sent, stored or put into the address; it leaves only inside the WhatsApp message a person sends. The address never
    changes by itself either (phones are shared in families): the chosen subject and the opened answers are remembered in
@@ -136,10 +136,10 @@ export function setupAsk(desk: HTMLElement): void {
   };
 
   /* ---------- what you want to know ---------- */
-  const count = $('count')!, rowsAt = $('rows')!, ways = $('ways')!, more = $('more'), loss = $('loss'), said = $('said')!, poison = $('poison')!, chest = $('chest')!, now = $('now')!, reads = $('ways-read');
-  const text = found.dataset as Record<'one' | 'many' | 'close' | 'about' | 'message' | 'saidOne' | 'saidMany' | 'saidClose' | 'saidNone' | 'wa', string>;
+  const count = $('count')!, rowsAt = $('rows')!, ways = $('ways')!, more = $('more'), loss = $('loss'), said = $('said')!, poison = $('poison')!, chest = $('chest')!, now = $('now')!;
+  const text = found.dataset as Record<'one' | 'many' | 'close' | 'about' | 'message' | 'saidOne' | 'saidMany' | 'saidClose' | 'saidNone', string>;
   const problems = new Map(all<HTMLTemplateElement>('problem').map((t) => [t.dataset.askProblem!, t]));
-  const messages = [...document.querySelectorAll<HTMLAnchorElement>('[data-ask-wa]')].map((a) => ({ a, own: a.href }));
+  const messages = [...document.querySelectorAll<HTMLAnchorElement>('[data-ask-wa]')].map((a) => ({ a, own: a.href, say: a.dataset.say }));
   const fill = (line: string, v: Record<string, string>): string => line.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
   const short = (t: string): string => (t.length <= 40 ? t : `${t.slice(0, 41).replace(/\s+\S*$/, '').slice(0, 40)}…`);
 
@@ -149,10 +149,11 @@ export function setupAsk(desk: HTMLElement): void {
     ...[...problems].map(([id, t]): FindRow => ({ id, kind: 'problem', words: t.dataset.find!, title: t.content.querySelector('h3')!.textContent!, text: t.content.querySelector('p')!.textContent! })),
   ], JSON.parse($('lists')!.textContent!)));
 
-  /** under every closed answer the line that brought it: the first sentence that holds a typed word, else the answer's first */
+  /** under every closed answer the line that brought it: the first sentence that holds a typed word, else the answer's first (a bare
+      "No." with the sentence after it) */
   const lines = (f: Found): void => rowsAt.querySelectorAll('details').forEach((d) => {
     const said = [...d.querySelectorAll('.va-q-a > p:not(.qy)')].flatMap((p) => p.textContent!.trim().split(/(?<=[.?!।])\s+/)).filter(Boolean);
-    d.querySelector('.qf-line')!.textContent = said.find((x) => f.marks(x).length > 0) ?? said[0] ?? '';
+    d.querySelector('.qf-line')!.textContent = said.find((x) => f.marks(x).length > 0) ?? said.slice(0, (said[0]?.length ?? 0) > 5 ? 1 : 2).join(' ');
   });
   /** the typed words, marked in the rows that stand there */
   const mark = (f: Found): void => {
@@ -193,14 +194,16 @@ export function setupAsk(desk: HTMLElement): void {
     shown = '';
     window.clearTimeout(later);
     said.textContent = '';
-    messages.forEach(({ a, own }) => { a.href = own; });
+    messages.forEach(({ a, own, say }) => { if (say === undefined) a.href = own; else a.dataset.say = say; });
   }
   function ask(): void {
     const typed = box.value.trim();
     clear.hidden = !box.value;
     if (!typed) { empty(); return; }
     const f = finder()(typed);
-    messages.forEach(({ a }) => { a.href = text.wa + encodeURIComponent(fill(text.message, { words: typed })); });
+    /* the message carries what was typed: in the link itself, or for the dialog that asks which doctor gets it (parts.ts) */
+    const message = fill(text.message, { words: typed });
+    messages.forEach(({ a, own, say }) => { if (say === undefined) a.href = own.replace(/text=.*$/, `text=${encodeURIComponent(message)}`); else a.dataset.say = message; });
     if (f.empty) { if (!shown) return; }
     const quiet = f.loss && !!loss, low = f.alarm === 'low', danger = !!f.alarm && !low;
     const hits = low ? [] : f.hits;
@@ -218,7 +221,6 @@ export function setupAsk(desk: HTMLElement): void {
       now.hidden = !chest.hidden;
       if (loss) loss.hidden = !quiet;
       ways.hidden = !us;
-      if (reads) reads.hidden = !us;
       if (more) more.hidden = us || quiet || !!f.alarm;
       count.hidden = !us && !hits.length;
       found.hidden = false;

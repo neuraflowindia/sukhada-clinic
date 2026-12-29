@@ -1,5 +1,5 @@
 ---
-/* Seam — the join between two sections (chunk 04 §6.6; chunk 05 §6.5, D-045; chunk 05 fit-review fixes): the next
+/* Seam — the join between two sections: the next
    section's ground meets the one before as a sheet with a soft shadow along its edge; by night most of the shadow gives
    way to a faint rim light, the sheet's own edge catching the light. Nothing is drawn on it (no decorative line art,
    D-045). Placed between sections in templates/Home.astro, which chooses a shape per join so no two neighbours repeat;
@@ -70,7 +70,7 @@ const lifts = lift && (shape === 'arc' || shape === 'sweep' || shape === 'sweep-
     --seam-cast: 0 12px 20px -10px rgb(0 0 0 / 0.55), 0 1px 0 rgb(201 214 245 / 0.09);
     --seam-depth: inset 0 14px 18px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(201 214 245 / 0.08); }
   /* night footer: the deepest sheet on the page, its edge catching a clearer rim light with a faint cool bloom, so it
-     stands apart from the section above (fit review, objection 7) */
+     stands apart from the section above */
   [data-theme="night"] .va-seam--footer { --seam-shadow: 0 -10px 26px -8px rgb(0 0 0 / 0.70), 0 -1px 0 rgb(201 214 245 / 0.20), 0 -4px 18px -6px rgb(157 178 230 / 0.12); }
 
   /* the sheet: clipped to the seam's box; below the drop the next section's own ground takes over */

@@ -1,12 +1,13 @@
 ---
-/* Visit us, section 6: what to bring (chunk 11 plan §4.6, §6 timeline D; the owner's review of 22 December 2026).
+/* Visit us, section 6: what to bring.
    The feeling: the evening before, everything put ready in one place. Four things stand on one thin curved line of brass, with
    nothing under it but its shadow; each has its words under it, all four on one straight line. Loose reports lie fanned out, as they come home.
    The line is crisp and has no thickness to see: no plank, no slab, no table edge.
-     tablets, laptops       one line, the four things on it; under their words the three notes, alike and evenly spaced
+     tablets, laptops       one line, the four things on it; under their words the three notes, each under a thing: the longest under the
+                            first two, on one line
      phones                 two lines, two things on each
-   The pictures: medicines, diary and pregnancy file are cut by scripts/make-entrance-layers.mjs, the reports drawn by
-   scripts/make-report-papers.py; bring-meta.json holds their sizes and how much of each shadow lies below the thing's foot.
+   The pictures: the diary and the pregnancy file are cut by scripts/make-entrance-layers.mjs, the reports drawn by
+   scripts/make-report-papers.py; the bottle stands before its strips, its foot on the line like the others'. bring-meta.json holds their sizes and how much of each shadow lies below the thing's foot.
    `--s` is the size of one of their pixels on the screen, `--bow` the line's rise in the middle.
    Timeline D, once: the line is drawn from the left (700 ms) while the things are set down on it, 90 ms apart. At rest the
    leaves' light sways on the wall behind; by night a lamp hangs over the line.
@@ -28,7 +29,8 @@ const names = (['reports', 'medicines', 'diary', 'pregnancy'] as const).filter((
 const k = names.length;
 /* how far below the line's crown a thing stands, 0 in the middle, 1 at the ends (the line is a parabola) */
 const fall = (i: number, of: number) => (((2 * (i + 0.5)) / of - 1) ** 2).toFixed(4);
-const things = names.map((n, i) => ({ n, words: t(n), set: pictureSet('bring', `bring-${n}`), box: meta.pieces[n],
+const PIC = { reports: 'reports', medicines: 'bottle', diary: 'diary', pregnancy: 'pregnancy' } as const;
+const things = names.map((n, i) => ({ n, words: t(n), set: pictureSet('bring', `bring-${PIC[n]}`), box: meta.pieces[PIC[n]],
   place: `--c:${i + 1};--y:${fall(i, k)};--c2:${(i % 2) + 1};--r2:${Math.floor(i / 2) * 2 + 1}` }));
 const light = pictureSet('desk', 'desk-light');
 const arc = 'M0 1Q500 -1 1000 1';
@@ -59,7 +61,7 @@ const arc = 'M0 1Q500 -1 1000 1';
         ))}
       </ul>
     </div>
-    <div class="vb-with"><p>{t('eat')}</p><p>{t('family')}</p><p>{t('under18')}</p></div>
+    <div class="vb-with" style={`--k:${k}`}><p>{t('eat')}</p><p>{t('family')}</p><p>{t('under18')}</p></div>
   </div>
 </section>
 
@@ -80,7 +82,7 @@ const arc = 'M0 1Q500 -1 1000 1';
   :global([data-theme="night"]) .vb-leaves { display: none; }
 
   /* the things and their words share the rows, so every word starts at the same height, whatever the line does above it */
-  .vb-things { --s: calc((100vw - 60px) / 800); --row: calc(284 * var(--s)); position: relative; z-index: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: var(--row) auto var(--row) auto; column-gap: 20px; }
+  .vb-things { --s: calc((100vw - 60px) / 800); --row: calc(236 * var(--s)); position: relative; z-index: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: var(--row) auto var(--row) auto; column-gap: 20px; }
   .vb-item { grid-column: var(--c2); grid-row: var(--r2) / span 2; min-width: 0; display: grid; grid-template-rows: subgrid; justify-items: center; translate: 0 calc(var(--bow) * 0.25); }
   .vb-thing { align-self: end; display: block; width: min(calc(var(--w) * var(--s)), 100%); margin-bottom: calc((-1 * var(--foot) - 1) * var(--s)); }
   .vb-item--reports .vb-thing { --s2: 0.92; width: calc(var(--w) * var(--s) * 0.92); }
@@ -108,15 +110,16 @@ const arc = 'M0 1Q500 -1 1000 1';
     .vb-item { grid-column: var(--c); grid-row: 1 / span 2; translate: 0 calc(var(--bow) * var(--y)); }
     .vb-line--2 { display: none; }
     .vb-words { max-width: 15em; padding: 26px 14px 0; font-size: var(--fs-lead); translate: 0 calc(var(--bow) * (1 - var(--y))); }
-    .vb-with { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: calc(var(--bow) + 40px); }
-    .vb-with p { text-align: center; }
+    .vb-with { grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 0; margin-top: calc(var(--bow) + 36px); }
+    .vb-with p { padding-inline: 18px; text-align: center; }
+    .vb-with[style*="4"] p:first-child { grid-column: span 2; }
   }
   @media (min-width: 1100px) {
     .vb-set { margin-top: 24px; }
     .vb { --bow: 20px; }
-    .vb-things { --s: calc(clamp(700px, 700px + (100vw - 1210px) * 0.36, 900px) / 1000); --row: calc(290 * var(--s)); }   /* in thousandths: Firefox rounds a clamp() of fractions of a pixel by up to 2% */
+    .vb-things { --s: calc(clamp(700px, 700px + (100vw - 1210px) * 0.36, 900px) / 1000); --row: calc(240 * var(--s)); }   /* in thousandths: Firefox rounds a clamp() of fractions of a pixel by up to 2% */
     .vb-words { padding-top: 30px; }
-    .vb-with { gap: 56px; margin-top: calc(var(--bow) + 44px); }
+    .vb-with { margin-top: calc(var(--bow) + 38px); }
   }
 
   :global([data-theme="night"]) .vb-thing img { filter: brightness(0.9); }

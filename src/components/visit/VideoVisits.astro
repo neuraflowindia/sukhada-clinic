@@ -1,5 +1,5 @@
 ---
-/* Visit us, section 5: when a video visit may be enough (chunk 11 plan §4.5; reworked 22 Dec 2026): the page's one deep band, an
+/* Visit us, section 5: when a video visit may be enough: the page's one deep band, an
    evening at home. The answer comes first: two panes, what a video visit is enough for on a lit one, what the doctor has to see
    at the clinic on a dark one. Then the call itself, how it works in one sentence, what must never wait for it, and the button.
    The phone is drawn here, standing upright: a porcelain case with a brass edge, and on its screen a call in full use: the
@@ -80,7 +80,7 @@ const danger = site.t('visit:video.danger', { emergency: '{emergency}', ambulanc
       </div>
     </div>
     <p class="vv-how">{t('how')}{only && <> {only}</>}</p>
-    <p class="pc-danger vv-danger"><Icon name="alert" /><span>{danger.map((x) => ('text' in x ? x.text : <><a class="pc-call vv-tel" href={telHref(site, x.n)}>{x.n}</a>{x.end}</>))}</span></p>
+    <p class="pc-danger vv-danger"><Icon name="alert" /><span>{danger.map((x) => ('text' in x ? x.text : <><a class="pc-call vv-tel" href={telHref(x.n)}>{x.n}</a>{x.end}</>))}</span></p>
     {book && (
       <div class="vv-act">
         <Button href={book.href} label={book.label} icon={icon[book.kind]} data-book={book.kind === 'book' ? book.doctor ?? '' : undefined} data-book-visit={book.kind === 'book' ? 'video' : undefined} target={book.kind === 'whatsapp' ? '_blank' : undefined} rel={book.kind === 'whatsapp' ? 'noopener' : undefined} />

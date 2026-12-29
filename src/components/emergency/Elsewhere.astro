@@ -1,7 +1,7 @@
 ---
 /* Elsewhere — the last card, for whoever did not find their sign: the other reasons to go now, and beside them the answer for
    whoever still cannot tell. One of four answers stands there:
-     open    the clinic is open and takes calls: call us, we tell you where to go
+     open    the clinic is open and takes calls: call us (each doctor's own number), we tell you where to go
      closed  do not wait for us: a hospital, or 112 or 108
      both    the practice keeps its open-now line off: both answers in one, both buttons
      noCall  the clinic takes no calls: a hospital, or 112 or 108
@@ -11,7 +11,7 @@ import Button from '../ui/Button.astro';
 import StatusCapsule from '../ui/StatusCapsule.astro';
 import Say from './Say.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
-import { telHref } from '../../lib/switches.ts';
+import { callHref, reachable, telHref } from '../../lib/switches.ts';
 import { DESPAIR_ID, hospitalHref, OTHER_ID, OTHER_LINES } from './signs.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
@@ -24,7 +24,7 @@ const s = site.switches;
 const live = s.openNow !== false && site.clock.live;
 const states = !s.call ? ['noCall'] : live ? ['open', 'closed'] : ['both'];
 const now = !s.call ? 'noCall' : live ? (site.clock.open ? 'open' : 'closed') : 'both';
-const phone = site.practice.clinic.phone;
+const doctors = reachable(site);
 const other = site.rich('emergency:other.title');
 const despair = site.rich('emergency:despair.title');
 const telephone = pictureSet('reception', 'telephone');
@@ -46,8 +46,7 @@ const telephone = pictureSet('reception', 'telephone');
           <p><Say site={site} k={`other.${state}`} asked /></p>
           {(state === 'open' || state === 'both') && (
             <div class="em-clinic">
-              <Button href={telHref(site)} icon="phone" label={site.t('actions.callClinic')} aria-label={`${site.t('actions.callClinic')}, ${phone.display}`} />
-              <span class="em-phone" aria-hidden="true">{phone.display}</span>
+              {doctors.map((d) => <Button href={callHref(site, d.role)} icon="phone"><span>{doctors.length > 1 && `${d.name.short[site.lang]}\u2002`}<span class="t-num">{d.phone.display}</span></span></Button>)}
               {state === 'open' && <StatusCapsule site={site} variant="inline" />}
               <p class="em-no"><Say site={site} k="other.noAnswer" /></p>
             </div>
@@ -63,7 +62,7 @@ const telephone = pictureSet('reception', 'telephone');
       </div>
       <div>
         <p>{site.t('emergency:despair.talk')}</p>
-        <a class="em-line" href={telHref(site, talkLine)}>{talkLine}</a>
+        <a class="em-line" href={telHref(talkLine)}>{talkLine}</a>
       </div>
       <p class="em-near">{site.t('emergency:despair.someone')}</p>
     </div>

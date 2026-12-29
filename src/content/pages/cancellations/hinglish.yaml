@@ -1,10 +1,10 @@
-# Cancellations and refunds (Hinglish). Words for src/content/pages/cancellations/hinglish.yaml. The structure is in the English file.
+# Cancellations and refunds (Hinglish). The structure is in the English file.
 meta:
   title: "Cancellation aur refund, {clinic}"
   description: "{clinic} mein appointment kaise badlein ya cancel karein, appointment chhoot jaaye toh kya hota hai, aur paise kaise wapas milte hain."
 title: "Cancellation aur *refund*"
-changed: "Aakhri badlaav: 27 December 2026"
-changedOn: "2026-12-27"
+changed: "Aakhri badlaav: 28 December 2026"
+changedOn: "2026-12-28"
 prevails: "Bhashaon mein farq ho, toh English wali baat maani jaayegi."
 
 contents:
@@ -14,8 +14,7 @@ contents:
 short:
   title: "Kya dena hai, kya wapas milega"
   ask: "Badalne ya cancel karne ke liye *{contactUs}*."
-  back: "Paise *7 working days* mein usi tarah wapas."
-  backOnline: "Paise usi tarah wapas aate hain jaise aapne diye the, aam taur par *7 working days* ke andar."
+  backOnline: "Paise usi tarah wapas aate hain jaise aapne diye the."
   change: "Appointment badlein ya cancel karein"
 
 pay:
@@ -23,8 +22,6 @@ pay:
     any: "Cancel hua ya chhoot gaya"
     before: "Aap apne time se pehle cancel karein"
     missVisit: "Appointment chhoot jaaye"
-    beforeCall: "Aap call se pehle cancel karein"
-    missCall: "Call chhoot jaaye"
     us: "Hum cancel karein"
   answers:
     free: "Kuch dena nahi"
@@ -32,31 +29,26 @@ pay:
     kept: "Fees wapas nahi"
     extra: "Zyada liye paise wapas"
   also:
-    kept: "7 din ke andar batayein, toh ek naya time free."
-    extra: "Humein receipt dikha dein."
+    extra: "Humein bata dein, hum wapas kar denge."
   rows:
-    clinic: { name: "Clinic par", note: "Doctor ko dikhane ke baad payment" }
+    clinic: { name: "Clinic par", note: "Payment clinic par" }
     clinicOnline: { name: "Clinic par", note: "Online payment ho chuka" }
     clinicLater: { name: "Clinic par", note: "Payment clinic par baaki" }
-    video: { name: "Video par", note: "Call se pehle payment" }
-    mistake: { name: "Galti se kate paise", note: "Do baar, zyada, ya aise test ke jo hua hi nahi" }
+    mistake: { name: "Galti se kate paise", note: "Do baar, ya zyada" }
 
 sections:
   change:
     title: "Badalna ya cancel karna ho"
     free: "Appointment ke time se pehle kabhi bhi, *bina kisi paise ke*."
-    byPhone: "*Bina email ke book kiya tha, ya maa ya papa ke liye?* {contactUs}. Booking number kaafi hai."
-    late: "*Der ho rahi hai?* Humein bata dein. 20 minute se zyada der ho, toh doctor pehle se baithe patients ke baad aapko dekhte hain."
+    link: "*Is website par book kiya tha?* Booking ke email mein diya link kholein. Link nahi mil raha? “Meri booking” usi email par code bhejta hai."
+    call: "*Bina email ke book kiya tha?* Apne doctor ko call karein: {phones}."
+    late: "*Der ho rahi hai?* Phir bhi aa jaayein. 20 minute se zyada der ho, toh pehle se baithe patients ke baad aapko dekha jaata hai."
     away: "*Doctor ko kahin jaana pada?* Pata chalte hi hum aapko batate hain aur agla khaali time dete hain."
   paid:
     title: "Aapka payment"
-    failed: "*Hamari taraf se call nahi ho paayi?* Poore paise wapas."
-    details: "*Video par dikhane ka payment?* UPI se. Iski details sirf hamare apne WhatsApp number {whatsapp} se aati hain."
-    detailsPhone: "*Video par dikhane ka payment?* UPI se. Iski details sirf hamare apne number {phone} se aati hain."
     how: "*Online payment kiya tha?* Hum 2 working days ke andar paise wapas bhejte hain, usi UPI, card ya bank account mein, cash mein kabhi nahi. Aam taur par 7 working days ke andar aa jaate hain, kuch banks mein 12 tak lagte hain."
     noNumber: "*Paise kat gaye, par booking number nahi aaya?* Aam taur par bank ek hafte mein khud lauta deta hai. Na aayein, toh humein date, time aur amount bhejein."
-    videoOff: "*Video par dikhana kaafi nahi raha?* Clinic aane par video ki fees clinic ki fees mein se kam ho jaati hai."
     seen: "*Doctor ko dikha chuke hain?* Woh fees wapas nahi hoti. Kisi baat se khush na hon, toh humein batayein."
   person:
-    title: "Kisko likhein"
+    title: "Sawaal hai? Humse poochhein"
     p1: "Appointment ya payment ke baare mein koi sawaal ya shikayat ho, toh inhe likhein."

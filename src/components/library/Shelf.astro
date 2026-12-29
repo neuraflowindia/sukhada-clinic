@@ -103,7 +103,7 @@ let n = 0;
   @media (min-width: 721px) {
     .shelf { --box: 236px; --stand: 192px; --ledge: 14px; }
     .shelf-row { grid-template-columns: repeat(var(--per), minmax(0, 1fr)); column-gap: clamp(24px, 3vw, 44px); }
-    .shelf-row::before { left: -14px; right: -14px; top: calc(var(--stand) - 3px); }
+    /* it ends on the page's right edge */ .shelf-row::before { left: -14px; right: 0; top: calc(var(--stand) - 3px); }
     .shelf-thing::before { content: none; }
     .shelf-card { display: grid; grid-template-rows: var(--stand) auto; row-gap: 34px; }
     .shelf-thing { display: grid; justify-items: center; align-items: end; }

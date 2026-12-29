@@ -3,12 +3,12 @@
    sheet ("Save image"), everything else downloads it. */
 import { bookingNumber, clock, dayOf, dayTitle } from '../../../lib/booking/format.ts';
 import type { Receipt } from '../../../lib/booking/engine.ts';
+import { MARK_A, MARK_B, MARK_GREEN, MARK_TEAL } from '../../../lib/clinic-mark.ts';
 import { bringList, ringText } from './Slip.tsx';
 import type { BookingData } from './types.ts';
 
 const WIDE = 432, SIDE = 32, SHARP = 2.5;
 const INK = '#15222B', SOFT = '#3D4C55', VEIN = '#2B3D70', RULE = '#D5DBE6', PAPER = '#FFFFFF', BAND = '#EEF2FA', GROUND = '#E4EDF8';
-const HEART = 'M10.2 22.8C5 19.6 2 16.1 2 12.1 2 9.3 4 7.2 6.6 7.2c1.6 0 2.9.8 3.6 2.1.7-1.3 2-2.1 3.6-2.1 2.6 0 4.6 2.1 4.6 4.9 0 4-3 7.5-8.2 10.7zM10.2 11.9v6.2M7.1 15h6.2';
 
 /** invisible marks of the page's own typesetting do not belong in a picture */
 const plain = (s: string): string => s.replace(/\u2060/g, '').replace(/\u00A0/g, ' ');
@@ -38,7 +38,7 @@ function said({ data, receipt, patient }: SlipFacts): { rows: Said[]; pay: strin
     pay: w[video ? 'slip.payVideo' : 'slip.pay']!,
     foot: video ? '' : w['bring.title']!,
     list: video ? [] : bringList(data, doctor?.role),
-    after: [w[video ? 'booked.videoReady' : 'booked.early']!, data.phone?.label ?? data.whatsapp?.label ?? ''].filter(Boolean),
+    after: [w[video ? 'booked.videoReady' : 'booked.early']!, doctor?.phone?.label ?? doctor?.whatsapp?.label ?? ''].filter(Boolean),
   };
 }
 
@@ -81,8 +81,8 @@ export function drawSlip(facts: SlipFacts): HTMLCanvasElement {
     write(data.clinic.name, 'clinic', SIDE + 50, INK, room - 50, 28);
     write(data.clinic.address, 'body', SIDE + 50, SOFT, room - 50, 23);
     if (drawing) {
-      c.save(); c.translate(SIDE, top + 4); c.scale(1.8, 1.8); c.translate(-1, -6);
-      c.strokeStyle = VEIN; c.lineWidth = 2; c.lineCap = c.lineJoin = 'round'; c.stroke(new Path2D(HEART)); c.restore();
+      c.save(); c.translate(SIDE, top + 2); c.scale(38 / 1014, 38 / 1014);
+      c.fillStyle = MARK_GREEN; c.fill(new Path2D(MARK_A)); c.fillStyle = MARK_TEAL; c.fill(new Path2D(MARK_B)); c.restore();
     }
     y += 18;
     if (drawing) { c.fillStyle = PAPER; c.fillRect(0, y, WIDE, 2000); }

@@ -1,4 +1,4 @@
-# Sukhada Clinic — the website's code
+# R. K. Medical Centre — the website's code
 
 This folder is the real website. The project folder is the folder that holds `0005-website/`; every location below is
 inside this folder (`0005-website/00000-source-code/`) unless it says otherwise.
@@ -26,7 +26,7 @@ The launcher works out where it is from its own folder, so it keeps working if t
 
 Node 22.23.4 · Astro 7.4.13 in server mode · `@astrojs/vercel` 11.0.22 (every page cached 60 seconds; booking
 addresses never cached) · `@astrojs/preact` 6.1.6 with Preact 11.2.0, for the booking panel only (decision D-033) · `yaml` 2.9.1 ·
-TypeScript 6.0.3 with `@astrojs/check` 0.9.12. No Tailwind. Nothing is deployed from here yet.
+TypeScript 6.0.3 with `@astrojs/check` 0.9.12. No Tailwind.
 
 ## Where things are
 

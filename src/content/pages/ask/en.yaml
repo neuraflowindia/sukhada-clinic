@@ -18,8 +18,7 @@ box:
 groups:
   # the list's name for screen readers
   label: "Questions by subject"
-  booking: "Booking and video visits"
-  bookingOnly: "Booking a visit"   # while video visits are off
+  booking: "Booking a visit"
   fees: "Fees and payment"
   coming: "Timings and location"
   doctors: "Seeing a doctor"
@@ -42,19 +41,18 @@ found:
   # what was found holds only some of the typed words
   close: "Close to your question"
 
-# The table under "What does a visit cost?", and the line under "Fever" (content/problems) that stands on this page only.
-fees:
-  clinic: "At the clinic"
-  video: "By video"
+# The one line of the fee table and of the hour table while both doctors share them, and the line under "Fever"
+# (content/problems) that stands on this page only.
+both:
+  fee: "With either doctor"
+  hours: "Both doctors"
 soon:
-  fever-and-infections: "Pregnant, over 65 or with diabetes: come the same day."
+  fever-and-infections: "Over 65 or with diabetes: come the same day. Pregnant: go to hospital now."
 
 # One line for two moments: the heading when nothing fits, and the last row under the answers.
 askAbout: "Ask us about “{words}”"
 # The WhatsApp message, already written.
 message: "Hello, I have a question: {words}"
-# under every "Ask us about …"
-reads: "The front desk reads this."
 
 # For screen readers only, said once after the typing stops.
 said:

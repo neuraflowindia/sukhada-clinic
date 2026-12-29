@@ -1,4 +1,4 @@
-/* doctor-care.ts — the index and its card on a doctor's page (DoctorCare.astro draws them; chunk 07 plan §5.2, §6 I).
+/* doctor-care.ts — the index and its card on a doctor's page (DoctorCare.astro draws them).
    Laptops: the rows become a vertical tab list and the panels its tab panels; choosing only moves attributes
    (data-open, data-out, data-wait) and the number --n of the open row, and CSS transitions carry the rest, so any choice
    can interrupt the last. Phones and tablets: the rows open Home's sheet (home/organ-callout.ts, fetched only there).

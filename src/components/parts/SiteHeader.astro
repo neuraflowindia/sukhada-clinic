@@ -1,16 +1,16 @@
 ---
-/* SiteHeader — the sticky bar on every page (site map §4–§5; chunk 05 plan §6.2, §6.6; chunk 06 plan §4.0, §4.1, D-067).
+/* SiteHeader — the sticky bar on every page.
    One bar, one copy of each switch, at every scroll position:
      mark and name · navigation · phone · [EN | Hinglish | हिं] · [sun | moon] · [A | A+] · Book a visit · Menu
    What shows at which width is set in one block of the styles below ("what shows where"): a few --sf-* display values
    on <html>, measured for each language (table: 0006-qa/2026-12-21-chunk-06/notes/header.md).
-     Wide (from 1500 px in English, 1536 in Hindi, 1660 in Hinglish; standard text size): five items (Internal medicine ▾ ·
+     Wide (from 1536 px in English and Hindi, 1660 in Hinglish; standard text size): five items (Internal medicine ▾ ·
        Women's health ▾ · Our doctors · Timings · Visit us), the number as an icon, Menu as an icon. Check-ups and
        Questions are in Menu, which is always there.
      Below that, and in A+: no items; the number in full where it fits, the three switches, Book, Menu.
-     Tablets: the number as an icon; sun | moon and A | A+ fold to one button each below 1024 px; the mark alone where
-       the name no longer fits.
-     Phones (≤ 720 px): 52 px, the mark and name, the language (one button with its small sheet, LanguageSwitch.astro 'one'),
+     Below 1200 px: the name in two lines beside the mark, so that it stands whole at every width.
+     Tablets: the number as an icon; sun | moon and A | A+ fold to one button each below 1024 px.
+     Phones (≤ 720 px): 52 px, the mark and name (two lines), the language (one button with its small sheet, LanguageSwitch.astro 'one'),
        one day / night button, Menu (an icon below 390 px, in A+ below 446). The text size is the first row of the menu. The bar goes away as the reader scrolls down and returns as they scroll up, on a
        plate (parts.ts, data-phone); without the script it scrolls away with the page.
    "Our doctors" goes to the page of both doctors (/doctors). "Timings" goes to the week's calendar: on Home and on Visit us
@@ -21,8 +21,9 @@
    A paper "lens" slides to the item under the pointer (260 ms).
    Switches: `booking` off → the button calls and shows the number (or opens WhatsApp); `call` off → the number goes; a hidden doctor's door goes; with one
    doctor "Our doctors" reads "Our doctor"; `night` off → no sun | moon; `textSize` off → no A | A+.
+   The number is the page's doctor's own; on a page of both it is the word "Call", which asks whom (ReachSheet.astro).
    On the booking page itself there is no Book button: it would lead to the page the visitor is on.
-   Props: site; current (the page key whose item carries aria-current, e.g. 'visit'); urgent (the emergency page: no clinic
+   Props: site; current (the page key whose item carries aria-current, e.g. 'visit'); doctor (the page's doctor); urgent (the emergency page: no clinic
    number, and in place of Book the red "Call 112"; SiteFrame.astro). */
 import Mark from '../ui/Mark.astro';
 import Button from '../ui/Button.astro';
@@ -31,16 +32,17 @@ import DoorMenu from './DoorMenu.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 import DisplaySettings from './DisplaySettings.astro';
-import { bookControl, shownRoles, telHref } from '../../lib/switches.ts';
-import { DOOR_OF_ROLE, type DoorId } from '../../lib/types.ts';
+import { bookControl, callHref, picksDoctor, reachable, shownRoles, telHref } from '../../lib/switches.ts';
+import { DOOR_OF_ROLE, type DoorId, type Role } from '../../lib/types.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 interface Props {
   site: SiteState;
   current?: string;
+  doctor?: Role | null;
   urgent?: boolean;
 }
-const { site, current, urgent = false } = Astro.props;
+const { site, current, doctor = null, urgent = false } = Astro.props;
 const s = site.switches;
 const t = site.t;
 const lang = site.lang;
@@ -59,11 +61,14 @@ const isCurrent = (key: string) => (current === key ? 'page' : undefined);
 const doorCurrent = (door: string) => current === `door:${door}` || site.care.pages.some((p) => p.door === door && current === `care:${p.id}`);
 const bookIcon = book?.kind === 'call' ? 'phone' : book?.kind === 'whatsapp' ? 'whatsapp' : undefined;
 const name = site.practice.clinic.name[lang];
-const phone = site.practice.clinic.phone.display;
+/* below 1200 px the name stands in two lines beside the mark, its last word under the rest */
+const stacked = name.replace(/ (?=.* )/g, '\u00A0');
+/* the number the bar shows: this page's doctor's, or the only doctor's; with both, the word "Call", which asks whom (ReachSheet) */
+const phone = picksDoctor(site, doctor) ? null : (reachable(site).find((d) => d.role === doctor) ?? reachable(site)[0])!.phone.display;
 /* booking off: the one button is the call itself, so it shows the number (as long as "Book a visit" in every language)
    and the separate number goes; or, with `call` off too, WhatsApp */
-const bookLabel = book?.kind === 'call' ? phone : book?.kind === 'whatsapp' ? t('actions.whatsapp') : book?.label;
-const bookName = book?.kind === 'call' ? t('actions.callNumber', { phone }) : book?.kind === 'whatsapp' ? book.label : undefined;
+const bookLabel = book?.kind === 'call' ? phone ?? book.label : book?.kind === 'whatsapp' ? t('actions.whatsapp') : book?.label;
+const bookName = book?.kind === 'call' ? (phone ? t('actions.callNumber', { phone }) : undefined) : book?.kind === 'whatsapp' ? book.label : undefined;
 /* arriving at a place on the page (an address with a #id, or a change of language half-way down): draw every section
    from the start and open there at once (parts.ts, setupJumps and setupLanguagePlace); runs before the page's content */
 const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.langPlace')}catch(e){}if(p||location.hash.length>1)document.documentElement.classList.add('sf-jump','sf-arrive')})();";
@@ -76,7 +81,7 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
     <div class="sf-head-in">
       <a class="va-brand va-brand--word sf-brand" href={home} aria-label={name}>
         <Mark />
-        <span class="va-brand-name"><span class="va-brand-n">{name}</span></span>
+        <span class="va-brand-name"><span class="va-brand-n">{stacked}</span></span>
       </a>
 
       <nav class="sf-nav" aria-label={t('nav.main')} data-sf-nav>
@@ -98,8 +103,8 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
 
       <div class="sf-head-end">
         {s.call && !urgent && book?.kind !== 'call' && (
-          <a class="sf-phone" href={telHref(site)} aria-label={t('actions.callNumber', { phone })}>
-            <Icon name="phone" size="sm" /><span class="t-num">{phone}</span>
+          <a class="sf-phone" href={callHref(site, doctor)} aria-label={phone ? t('actions.callNumber', { phone }) : t('actions.call')}>
+            <Icon name="phone" size="sm" /><span class="t-num">{phone ?? t('actions.call')}</span>
           </a>
         )}
         <div class="sf-switches">
@@ -108,7 +113,7 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
           <ThemeSwitch site={site} fold />
           <DisplaySettings site={site} fold />
         </div>
-        {urgent && <Button class="sf-head-book" href={telHref(site, site.practice.emergency.general)} size="sm" kind="urgent" icon="phone" label={t('actions.callEmergency')} />}
+        {urgent && <Button class="sf-head-book" href={telHref(site.practice.emergency.general)} size="sm" kind="urgent" icon="phone" label={t('actions.callEmergency')} />}
         {book && (
           <Button class="sf-head-book" href={book.href} size="sm" kind={book.kind === 'book' && !onMine ? 'primary' : 'quiet'} icon={bookIcon} label={bookLabel} aria-label={bookName} data-book={book.kind === 'book' ? '' : undefined} />
         )}
@@ -129,7 +134,7 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
   :root { --sf-nav: none; --sf-num: inline; --sf-top-num: none; --sf-pill: inline-flex; --sf-one: none; --sf-bar: calc(var(--content) + 40px); }
   @media (max-width: 1199px) { :root { --sf-num: none; } }   /* the icon alone: the open-now line needs the room above */
   @media (max-width: 1023px) { :root { --sf-pill: none; --sf-one: grid; } }
-  @media (min-width: 1500px) { html[lang="en-IN"]:not([data-text-size="large"]) { --sf-nav: block; --sf-nav-from: 1500px; --sf-nav-pad: 10px; --sf-num: none; --sf-top-num: inline-flex; --sf-tel-rest: 0; --sf-tel-rest-seen: hidden; --sf-bar: 1560px; --sf-end-gap: 10px; } }
+  @media (min-width: 1536px) { html[lang="en-IN"]:not([data-text-size="large"]) { --sf-nav: block; --sf-nav-from: 1536px; --sf-nav-pad: 10px; --sf-num: none; --sf-top-num: inline-flex; --sf-tel-rest: 0; --sf-tel-rest-seen: hidden; --sf-bar: 1560px; --sf-end-gap: 10px; } }
   @media (min-width: 1536px) { html[lang="hi"]:not([data-text-size="large"]) { --sf-nav: block; --sf-nav-from: 1536px; --sf-nav-pad: 9px; --sf-num: none; --sf-top-num: inline-flex; --sf-tel-rest: 0; --sf-tel-rest-seen: hidden; --sf-bar: 1560px; --sf-end-gap: 10px; } }
   @media (min-width: 1660px) { html[lang="hi-Latn"]:not([data-text-size="large"]) { --sf-nav: block; --sf-nav-from: 1660px; --sf-nav-pad: 8px; --sf-num: none; --sf-top-num: inline-flex; --sf-tel-rest: 0; --sf-tel-rest-seen: hidden; --sf-bar: 1600px; --sf-end-gap: 10px; } }
 
@@ -148,7 +153,7 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
   .sf-head-plate { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: max(calc(var(--gutter) - 20px), 8px); right: max(calc(var(--gutter) - 20px), 8px);
     border-radius: var(--r-lg); opacity: 0; pointer-events: none; transition: opacity 320ms var(--ease-out), visibility 0s linear 320ms; visibility: hidden; }
   @supports (corner-shape: squircle) { .sf-head-plate { corner-shape: squircle; border-radius: 40px; } }
-  /* fit-review fix (16 Dec): both plates are near-opaque, so the words of a section passing under the
+  /* fit-review fix: both plates are near-opaque, so the words of a section passing under the
      bar never read through it, by day or night; above the plate a soft veil blurs whatever passes the 6 px gap */
   .sf-head-plate--paper { background: color-mix(in oklab, var(--paper) 97%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--divider), var(--sh-contact), 2px 8px 22px -12px rgb(30 43 82 / 0.22); }
   [data-theme="night"] .sf-head-plate--paper { box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px var(--divider), var(--sh-contact), 2px 8px 22px -12px rgb(0 0 0 / 0.6); }
@@ -176,6 +181,14 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
 
   .sf-brand { flex: none; min-height: 44px; padding: 4px 6px 4px 0; white-space: nowrap; }
   .sf-brand .va-brand-n { font-size: 1.375rem; }
+  @media (max-width: 1199px) {
+    /* on the mark's whole link too: Safari otherwise keeps the room of the name on one line, and pushes Menu off a phone */
+    .sf-brand { width: min-content; }
+    .sf-brand .va-mark { max-width: none; }   /* a share of a width that is still being counted is nothing in Safari: the mark would be gone */
+    .sf-brand .va-brand-n { width: min-content; white-space: normal; font-size: 1.1875rem; line-height: 1.02; }
+    .sf-brand .va-brand-n:lang(hi):not(:lang(hi-Latn)) { line-height: 1.16; }
+    .sf-brand .va-mark { width: 34px; height: 34px; }
+  }
 
   /* ---------- the main navigation and its lens ---------- */
   .sf-nav { position: relative; display: var(--sf-nav); flex: none; margin-inline: auto; isolation: isolate; }
@@ -256,7 +269,7 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
     .sf-head-end > .sf-menu-btn { width: 44px; padding: 0; border-radius: 50%; }
     .sf-head-end > .sf-menu-btn > .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
-  @media (min-width: 1500px) {
+  @media (min-width: 1536px) {
     html[lang="en-IN"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn { width: 44px; padding: 0; border-radius: 50%; }
     html[lang="en-IN"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn > .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
@@ -269,12 +282,11 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
     html[lang="hi-Latn"]:not([data-text-size="large"]) .sf-head-end > .sf-menu-btn > .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
 
-  /* ---------- tablets: closer together; the mark stands without the name only where the name no longer fits ---------- */
+  /* ---------- tablets: closer together ---------- */
   @media (max-width: 899px) { .sf-head-end { gap: 8px; } }
-  @media (min-width: 721px) and (max-width: 767px) { .sf-brand > .va-brand-name { display: none; } }
-  @media (min-width: 721px) and (max-width: 839px) { html:is([lang="hi-Latn"], [data-text-size="large"]) .sf-brand > .va-brand-name { display: none; } }
-  /* Hinglish in A+: the longest words of the three; the name from 900, Menu in words from 1024, the two-part switches from 1080 */
-  @media (min-width: 721px) and (max-width: 899px) { html[lang="hi-Latn"][data-text-size="large"] .sf-brand > .va-brand-name { display: none; } }
+  /* the smallest tablets: the number is in the menu's foot and the text size its first row, as on phones */
+  @media (min-width: 721px) and (max-width: 819px) { .sf-head-end > .sf-phone, .sf-head .sf-switches > .sf-one--size { display: none; } }
+  /* Hinglish in A+: the longest words of the three; Menu in words from 1024, the two-part switches from 1080 */
   @media (min-width: 900px) and (max-width: 1023px) {
     html[lang="hi-Latn"][data-text-size="large"] .sf-head-end > .sf-menu-btn { width: 44px; padding: 0; border-radius: 50%; }
     html[lang="hi-Latn"][data-text-size="large"] .sf-head-end > .sf-menu-btn > .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -283,14 +295,14 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
 
   /* ---------- phones ---------- */
   @media (max-width: 720px) {
-    /* chunk 04 §6.2: 52 px, the mark 26 px high, Menu 40 px to see (44 px to tap) */
+    /* 52 px, the mark 32 px high, Menu 40 px to see (44 px to tap) */
     .sf-head { position: relative; height: var(--header-h, 52px); }
     .sf-head-bar { padding: 0; }
     .sf-head-in { gap: 10px; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); }
     .sf-head-end > :is(.sf-phone, .sf-head-book), .sf-head .sf-switches > :is(.sf-lang, .sf-tsz, .sf-one--size) { display: none; }
-    .sf-brand .va-brand-n { font-size: 1.25rem; }
-    .sf-brand .va-brand-n:lang(hi):not(:lang(hi-Latn)) { font-size: 1.1875rem; line-height: 1.2; }
-    .sf-brand .va-mark { width: 26px; height: 26px; }
+    .sf-brand { gap: 8px; }
+    .sf-brand .va-brand-n { font-size: 1.0625rem; }
+    .sf-brand .va-mark { width: 32px; height: 32px; }
     .sf-head-end { gap: 6px; }
     .sf-switches { gap: 4px; }
     .sf-head-end > .sf-menu-btn { min-height: 40px; height: 40px; padding: 0 12px 0 10px; gap: 6px; }
@@ -317,14 +329,14 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
     /* a heading reached by a link stands clear of the bar while it can return (the page's own padding is set in SiteFrame) */
     html[data-js="on"]:has(.sf-head) { scroll-padding-top: 68px; }
   }
-  /* up to 411 px: a touch smaller name and closer spacing, so the name, the language, day / night and the worded Menu fit */
+  /* up to 411 px: closer spacing, so the name, the language, day / night and the worded Menu fit */
   @media (max-width: 411px) {
     .sf-head-in { gap: 8px; padding: 0 12px 0 14px; }
     .sf-brand { padding-right: 2px; }
-    .sf-brand .va-brand-n { font-size: 1.125rem; }
     .sf-head-end > .sf-menu-btn { padding: 0 10px 0 8px; gap: 5px; }
   }
   @media (max-width: 392px) { html[lang="hi-Latn"] .sf-head-in { gap: 6px; padding: 0 10px 0 12px; } html[lang="hi-Latn"] .sf-head-end { gap: 4px; } }
+  @media (max-width: 411px) { html[lang="hi-Latn"][data-text-size="large"] .sf-head-in { gap: 4px; padding: 0 8px 0 10px; } html[lang="hi-Latn"][data-text-size="large"] .sf-head-end { gap: 4px; } }
   /* Hinglish: the language stands whole on its button ("Hinglish"), so Menu is the icon on every phone */
   @media (max-width: 479px) {
     html[lang="hi-Latn"] .sf-head-end > .sf-menu-btn { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; border-radius: 50%; }
@@ -333,17 +345,11 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
   }
   @media (max-width: 389px) { html[lang="hi-Latn"] .sf-lang-one { font-size: 16px; } }
   /* the narrowest phones, and a page zoomed to 400% */
-  @media (max-width: 359px) { .sf-head-in { gap: 4px; padding: 0 6px 0 8px; } .sf-brand { gap: 6px; padding-right: 0; } .sf-head-end { gap: 4px; } .sf-brand .va-brand-n { font-size: 1.0625rem; } }
+  @media (max-width: 359px) { .sf-head-in { gap: 4px; padding: 0 6px 0 8px; } .sf-brand { gap: 6px; padding-right: 0; } .sf-head-end { gap: 4px; } .sf-brand .va-brand-n { font-size: 1rem; } }
   /* A+ on phones up to 445 px: the larger name takes the room of the word "Menu", which stays its accessible name */
   @media (max-width: 374px) {
     html[data-text-size="large"] .sf-head-in { gap: 4px; padding: 0 8px; } html[data-text-size="large"] .sf-brand { gap: 6px; padding-right: 0; } html[data-text-size="large"] .sf-head-end { gap: 4px; }
-    html[data-text-size="large"] .sf-brand .va-brand-n { font-size: 17.5px; }
   }
-  @media (max-width: 374px) { html[lang="hi-Latn"] .sf-brand .va-brand-n { font-size: 1.0625rem; } }
-  @media (max-width: 429px) { html[lang="hi-Latn"][data-text-size="large"] .sf-brand .va-brand-n { font-size: 17.5px; } }
-  @media (max-width: 359px) { html[lang="hi-Latn"] .sf-brand .va-brand-n { font-size: 15.5px; } }
-  @media (max-width: 339px) { html[lang="hi-Latn"] .sf-brand > .va-brand-name { display: none; } }
-  @media (max-width: 359px) { html[lang="hi-Latn"][data-text-size="large"] .sf-brand > .va-brand-name { display: none; } }
   @media (max-width: 445px) {
     html[data-text-size="large"] .sf-head-end > .sf-menu-btn { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; border-radius: 50%; }
     html[data-text-size="large"] .sf-head-end > .sf-menu-btn .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -353,5 +359,9 @@ const arriveScript = "(function(){var p=null;try{p=sessionStorage.getItem('site.
   @media (max-width: 389px) {
     .sf-head-end > .sf-menu-btn { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; border-radius: 50%; }
     .sf-head-end > .sf-menu-btn .vb-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  @media (max-width: 339px) {
+    .sf-brand .va-mark { width: 24px; height: 24px; }
+    html[lang="hi-Latn"] .sf-brand { gap: 5px; } html[lang="hi-Latn"] .sf-brand .va-brand-n { font-size: 14px; } html[lang="hi-Latn"] .sf-head-end { gap: 2px; }
   }
 </style>

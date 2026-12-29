@@ -1,44 +1,37 @@
-# Cancellations and refunds (English). Words for src/content/pages/cancellations/en.yaml.
-# `layout` is structure and stands in this file only; how to read it is written at the top of privacy.en.yaml.
+# Cancellations and refunds (English). hinglish.yaml and hi.yaml hold the same keys.
+# `layout` is structure and stands in this file only; how to read it is written at the top of ../privacy/en.yaml.
 # The parts about online payment show only while the switch `payment` is on.
-#   outcomes  the answers under `pay`, first on the page: one row for each kind of visit (`pay.rows`), with its fee from
-#             practice.yaml (`fee: fee` or `videoFee`; only while `fees` is on) and either three answers or one that holds in every
+#   outcomes  the answers under `pay`, first on the page: one row for each case (`pay.rows`), with the fee from practice.yaml
+#             (`fee: true`; only while `fees` is on) and either three answers or one that holds in every
 #             case. Each names its case (`pay.cases`) and what it means for the money (`pay.answers`, `pay.also`)
-#   actions   the buttons: My booking (`short.change`, first on the page only, while people can book here), Call and WhatsApp
+#   actions   the buttons: My booking (`short.change`, while people can book here), Call and WhatsApp
+#   page      that page's own name in the sentence is the link to it
 #   pic       the picture beside a part's name on laptops (PolicyText.astro)
-# The person to write to comes from the privacy words (`privacy:person.*`): written once, shown on all three pages.
+# The two doctors, whom one writes to, come from the privacy words (`privacy:person.*`): written once, shown on all three pages.
 layout:
   - id: short
     blocks:
       - outcomes: pay
         rows:
-          - { id: clinic, when: "!payment", fee: fee, cells: [{ case: any, is: free }] }
-          - { id: clinicOnline, when: "payment", fee: fee, cells: [{ case: before, is: back }, { case: missVisit, is: kept }, { case: us, is: back }] }
+          - { id: clinic, when: "!payment", fee: true, cells: [{ case: any, is: free }] }
+          - { id: clinicOnline, when: "payment", fee: true, cells: [{ case: before, is: back }, { case: missVisit, is: kept }, { case: us, is: back }] }
           - { id: clinicLater, when: "payment & payment.atClinic", cells: [{ case: any, is: free }] }
-          - { id: video, when: "videoAny", fee: videoFee, cells: [{ case: beforeCall, is: back }, { case: missCall, is: kept }, { case: us, is: back }] }
           - { id: mistake, cells: [{ is: extra }] }
       - { b: ask, when: "!booking" }
-      - { b: back, when: "!payment" }
       - { b: backOnline, when: "payment" }
       - actions
   - id: change
     pic: telephone
     blocks:
       - free
-      - { b: byPhone, when: "booking" }
+      - { b: link, when: "booking & msg.email", page: myBooking }
+      - { b: call, when: "booking & call" }
       - late
       - away
-      - actions
   - id: paid
+    when: "payment"
     pic: phone-and-card
-    blocks:
-      - { b: failed, when: "videoAny" }
-      - { b: details, when: "!payment & videoAny & whatsapp" }
-      - { b: detailsPhone, when: "!payment & videoAny & !whatsapp & call" }
-      - { b: how, when: "payment" }
-      - { b: noNumber, when: "payment" }
-      - { b: videoOff, when: "payment & videoAny" }
-      - seen
+    blocks: [how, noNumber, seen]
   - id: person
     blocks: [contacts, p1]
 
@@ -46,8 +39,8 @@ meta:
   title: "Cancellations and refunds, {clinic}"
   description: "How to change or cancel a visit at {clinic}, what happens if you miss it, and how money is returned."
 title: "Cancellations and *refunds*"
-changed: "Last changed on 27 December 2026"
-changedOn: "2026-12-27"
+changed: "Last changed on 28 December 2026"
+changedOn: "2026-12-28"
 prevails: "If the languages differ, the English text applies."
 
 contents:
@@ -57,8 +50,7 @@ contents:
 short:
   title: "What you pay, and what comes back"
   ask: "*{contactUs}* to change or cancel."
-  back: "Money comes back within *7 working days*, the way you paid."
-  backOnline: "Money comes back the way you paid, usually within *7 working days*."
+  backOnline: "Money comes back the way you paid."
   change: "Change or cancel my visit"
 
 pay:
@@ -66,8 +58,6 @@ pay:
     any: "Cancelled or missed"
     before: "You cancel before your time"
     missVisit: "You miss your visit"
-    beforeCall: "You cancel before the call"
-    missCall: "You miss the call"
     us: "We cancel"
   answers:
     free: "Nothing to pay"
@@ -75,31 +65,26 @@ pay:
     kept: "Fee not returned"
     extra: "The extra comes back"
   also:
-    kept: "Tell us within 7 days for one new time, free."
-    extra: "Show us the receipt."
+    extra: "Tell us, and we give it back."
   rows:
-    clinic: { name: "Clinic visit", note: "You pay after you are seen" }
+    clinic: { name: "Clinic visit", note: "You pay at the clinic" }
     clinicOnline: { name: "Clinic visit", note: "Paid online" }
     clinicLater: { name: "Clinic visit", note: "To be paid at the clinic" }
-    video: { name: "Video visit", note: "You pay before the call" }
-    mistake: { name: "Charged by mistake", note: "Twice, too much, or for a test that was not done" }
+    mistake: { name: "Charged by mistake", note: "Twice, or too much" }
 
 sections:
   change:
     title: "To change or cancel"
     free: "*It is free*, any time before your visit."
-    byPhone: "*Booked without an email, or for your mother or father?* {contactUs}. The booking number is enough."
-    late: "*Running late?* Tell us. After 20 minutes, the doctor sees you after the patients already waiting."
+    link: "*Booked on this website?* Open the link in your booking email. Link lost? “My booking” sends a code to the same email."
+    call: "*Booked without an email?* Call your doctor: {phones}."
+    late: "*Running late?* Come anyway. After more than 20 minutes, you are seen after the patients who are already waiting."
     away: "*Doctor called away?* We tell you as soon as we know and offer the next free time."
   paid:
     title: "About your payment"
-    failed: "*Call failed on our side?* All of it comes back."
-    details: "*Paying for a video visit?* By UPI. The details come only from our own WhatsApp number, {whatsapp}."
-    detailsPhone: "*Paying for a video visit?* By UPI. The details come only from our own number, {phone}."
     how: "*Paid online?* We send the money back within 2 working days, to the same UPI, card or bank account, never in cash. It usually arrives within 7 working days; some banks take up to 12."
     noNumber: "*Money taken, but no booking number?* Banks usually return it by themselves within a week. If not, send us the date, time and amount."
-    videoOff: "*Video visit not enough?* If you come to the clinic, the video fee is taken off the clinic fee."
     seen: "*Already been seen?* The fee for that visit is not returned. Not happy with it? Tell us."
   person:
-    title: "The person to write to"
+    title: "Questions? Ask us"
     p1: "For any question or complaint about a visit or a payment."

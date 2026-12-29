@@ -27,20 +27,20 @@ test('a doctor who is switched off is named on no page', async () => {
 });
 
 describe('when that doctor is next here', () => {
-  /* Dr. Meera: Mon to Sat 11 to 2, and Mon, Wed, Fri 5:30 to 8. 22 December 2026 is a Tuesday. */
+  /* Dr. Parul: every day 10:30 to 1, and Monday to Saturday 6:30 to 8:30. 22 December 2026 is a Tuesday. */
   test.each([
-    ['2026-12-22T09:00', /from 11 am/, 'before she comes'],
-    ['2026-12-22T15:00', /^Dr\. Meera: tomorrow from 11 am/, 'after her last sitting'],
-    ['2026-12-23T15:00', /5:30 pm/, 'between her two sittings on a Wednesday'],
-    ['2026-12-26T15:00', /Monday/, 'on Saturday afternoon: not on Sunday'],
+    ['2026-12-22T09:00', /^Dr\. Parul: today from 10:30 am/, 'before she comes'],
+    ['2026-12-22T15:00', /today from 6:30 pm/, 'between her two sittings'],
+    ['2026-12-22T21:00', /tomorrow from 10:30 am/, 'after her last sitting'],
+    ['2026-12-27T15:00', /tomorrow from 10:30 am/, 'on Sunday afternoon: there is no evening on a Sunday'],
   ])('%s', async (now, says) => {
     const site = await siteAt('/womens-health', { now });
     expect(plain(site.clock.lines[pageDoctor(site)!])).toMatch(says);
   });
 
   test('on leave: the first day back', async () => {
-    const site = await siteAt('/womens-health', { now: '2026-12-22T15:00', leave: [{ doctor: 'gynaecologist', from: '2026-12-23', to: '2026-12-26' }] });
-    expect(plain(site.clock.lines[pageDoctor(site)!])).toMatch(/Monday|28 December/);
+    const site = await siteAt('/womens-health', { now: '2026-12-22T21:00', leave: [{ doctor: 'gynaecologist', from: '2026-12-23', to: '2026-12-26' }] });
+    expect(plain(site.clock.lines[pageDoctor(site)!])).toMatch(/Sunday from 10:30 am/);
   });
 
   test('a holiday is stepped over', async () => {
@@ -48,8 +48,8 @@ describe('when that doctor is next here', () => {
     expect(plain(site.clock.lines[pageDoctor(site)!])).toMatch(/Saturday/);
   });
 
-  test.each([['/hinglish/womens-health', /Dr\. Meera.*kal.*11/i], ['/hi/womens-health', /डॉ\. मीरा.*कल.*11/]])('%s', async (path, says) => {
-    const site = await siteAt(path, { now: '2026-12-22T15:00' });
+  test.each([['/hinglish/womens-health', /Dr\. Parul.*kal.*10/i], ['/hi/womens-health', /डॉ\. पारुल.*कल.*10/]])('%s', async (path, says) => {
+    const site = await siteAt(path, { now: '2026-12-22T21:00' });
     expect(plain(site.clock.lines[pageDoctor(site)!])).toMatch(says);
   });
 });

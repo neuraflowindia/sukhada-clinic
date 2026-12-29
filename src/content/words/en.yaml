@@ -1,15 +1,14 @@
 # The shared word list (English, the default language): every string used by more than one page,
-# and every sentence that changes with a switch (website plan §5). Keys are the same in all three files.
+# and every sentence that changes with a switch. Keys are the same in all three files.
 #
 # Placeholders in {braces} are filled by src/lib/i18n.ts from practice.yaml and the switches,
 # never typed here: {physician}, {gynaecologist} (short names), {physician.full}, {fee.physician},
-# {emergency}, {ambulance}, {phone}, {clinic}, {area}, {city} … and per-call values such as {doctor} or {time}.
+# {emergency}, {ambulance}, {phones} (each doctor's number, with whose it is), {phone.physician}, {clinic}, {area}, {city} … and per-call values such as {doctor} or {time}.
 # *Asterisks* mark the one crimson key word of a heading (see src/lib/i18n.ts `rich`).
 # Apostrophes are ’ and quotation marks “ ”.
 
 nav:
   ourDoctors: "Our doctors"
-  checkUps: "Check-ups"
   visitUs: "Visit us"
   questions: "Frequently asked questions"
   healthLibrary: "Health library"
@@ -42,18 +41,20 @@ actions:
   readMore: "Read more"
   readMoreAbout: "Read more about {problem}"
   directions: "Directions"
-  orCall: "or call {phone}"
   continue: "Continue"
   close: "Close"
   callEmergency: "Call {emergency}"
   callAmbulance: "Call the ambulance, {ambulance}"
   callClinic: "Call the clinic"
   callNumber: "Call {phone}"
+  callTo: "Call {doctor}"
   back: "Back"
 
 status:
   openNow: "Open now"
   closedNow: "Closed now"
+  # both doctors are in till the same time: "Open now · till 1:30 pm"
+  bothTill: "till {time}"
   doctorTill: "{doctor} till {time}"
   doctorFrom: "{doctor} from {time}"
   doctorAway: "{doctor} is away today"
@@ -61,7 +62,7 @@ status:
   opensTomorrow: "opens {time} tomorrow"
   opensOn: "opens {time} {day}"
   # When a doctor is here. The clinic opens; a doctor never does: a doctor is here "from" and "till". `row` joins the name
-  # and these words on cards and in menus, `line` in the top line of that doctor's pages ("Dr. Meera: tomorrow from 11:00 am").
+  # and these words on cards and in menus, `line` in the top line of that doctor's pages ("Dr. Parul: tomorrow from 11:00 am").
   hereTill: "here till {time}"
   hereToday: "today from {time}"
   hereTomorrow: "tomorrow from {time}"
@@ -75,15 +76,15 @@ status:
   dayClosed: "Closed"
   today: "Today"
   now: "Now"
-  replyFrom: "We reply from {time}"
-  replyOn: "We reply on {day} from {time}"
 
 # The phone action bar's status. `open`, `opensToday`, `opensOn`: the clinic's, one short line beside the dot. The `here…`
-# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Meera" / "tomorrow 11 am"). {time} is compact (":00"
+# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Parul" / "tomorrow 11 am"). {time} is compact (":00"
 # dropped): English "9 pm", "5:30 pm"; Hindi "शाम 6 बजे" and Hinglish "shaam 6 baje" for a start, "9 बजे" / "9 baje" for an
 # end. In `opensOn`, {time} is the bare "9:30" and {day} is `days.short.*`; in `hereOn`, {day} is the short name too.
 # Each fits about 135 px at 15 px on a 360 px phone.
 bar:
+  openNow: "Open now"
+  bothTill: "till {time}"
   doctorTill: "{doctor} till {time}"
   opensToday: "Opens {time}"
   opensOn: "Opens {day} {time}"
@@ -110,7 +111,7 @@ display:
   textNormal: "Standard text"
   textLarge: "Larger text"
 
-# chunk 05, the Day / Night switch in the header (D-044): the group's name and its two halves
+# the Day / Night switch in the header: the group's name and its two halves
 theme:
   label: "Day or night"
   day: "Day"
@@ -127,6 +128,15 @@ notice:
 whatsappMessage:
   question: "Hello, I have a question."
   bookWith: "Hello, I would like to book a visit with {doctor}."
+
+# The clinic has no number of its own; each doctor has one, for calls and WhatsApp. `call` and `whatsapp` head the small sheet
+# where a visitor picks; `who` stands under a general "Call"; `number` and `or` make {phones} in a sentence.
+reach:
+  call: "Which doctor would you like to call?"
+  whatsapp: "Which doctor would you like to message?"
+  who: "{physician} or {gynaecologist}"
+  number: "{phone} ({doctor})"
+  or: "or"
 
 # Sentences that name the ways to reach us; they follow the `whatsapp` and `call` switches.
 contactUs:
@@ -151,45 +161,36 @@ messageChannels:
 # The fee sentences of the combination table (`fees` × `booking`; `payment`)
 fees:
   perVisit: "{fee} a visit"
-  followUp: "no fee for a follow-up within {followUpDays} days"
   withDoctor: "{fee} with {doctor}"
-  followUpSentence: "No fee for a follow-up within {followUpDays} days."
-  pay: "Pay by UPI, card or cash."
-  payAtClinic: "Pay after you are seen: cash, UPI or card."
+  withEither: "{fee} with either doctor"
+  pay: "Pay by UPI or in cash."
+  payAtClinic: "Pay at the clinic, by UPI or in cash."
   shownWhenBooking: "Your fee is shown when you book, and you can ask us {channels}."
   askUs: "Please ask us about fees {channels}."
-  receipts: "We give receipts for insurance claims."
 
 video:
   tag: "Video visits"
-  fees: "Video visits are {list}."
 
 doctor:
   registration: "{council} reg. no. {registration}"
-  degrees: "{degrees} · {college}"
-  speaks: "Speaks {languages}"
-  inPracticeSince: "in practice since {year}"
   portrait: "{doctor}’s portrait"
   specialty:
-    physician: "Consultant physician and diabetologist"
+    physician: "Physician and diabetologist"
     gynaecologist: "Obstetrician and gynaecologist"
   # `{physician.who}` in an article while that doctor is hidden; it begins a sentence
   anyone:
     physician: "A physician"
     gynaecologist: "A gynaecologist"
 
-# Names of languages as written inside a sentence (“Speaks English and Hindi”)
+# Each language in its own script; the same in every file
 languageNames:
-  en: "English"
-  hi: "Hindi"
-  # chunk 04: each language in its own script (the doctors' quiet line: "English, हिंदी"); the same in every file
   own:
     en: "English"
     hi: "हिंदी"
 
-# chunk 04: weekday names (the week strips, the bar's `opensOn`). `short` for text; `narrow` where a
+# weekday names (the week strips, the bar's `opensOn`). `short` for text; `narrow` where a
 # column is under about 40 px. Home's doctor cards dropped their week strip in the chunk 04 fix round; `narrow` waits
-# for the doctor pages' week strip (chunk 05, parts/WeekStrip.astro), so it is kept.
+# for the doctor pages' week strip, so it is kept.
 days:
   short:
     mon: "Mon"
@@ -226,17 +227,17 @@ rating:
 footer:
   care: "Care"
   practice: "The clinic"
-  contact: "Get in touch"
+  contact: "Booking"
   visitAndFees: "Address and fees"
   myBooking: "My booking"
   reviewsOnGoogle: "Our reviews on Google"
   registration: "{doctor}, {council} registration {registration}"
   scanLaw: "We do not find out or tell the sex of the baby. It is against the law in India."
   scanRegistration: "Registered under the PC&PNDT Act: {pndt}"
-  since: "{clinic}, {area} · since {since}"
+  since: "{clinic}, {area} · since {since}"
   copyright: "© {year} {clinic}"
   # the mark the National Medical Commission asks for (guidelines of 6 October 2026, 7.2)
-  pictures: "Illustrations made with AI"
+  pictures: "Illustrations are made with\u00A0AI. Photographs are real, cleaned up with\u00A0AI."
   privacy: "Privacy"
   terms: "Terms of use"
   cancellations: "Cancellations and refunds"

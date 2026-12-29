@@ -1,10 +1,11 @@
 /* The drawn pages as a search engine reads them: every page in every language, first as the site will open, then as the copy
    that is online before that. */
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, type Range } from '../../../src/data/number-bands.ts';
+import { BP, BP_BANDS, SUGAR, SUGAR_BANDS, TB_LINE, type Range } from '../../../src/data/number-bands.ts';
 import { isContactHref } from '../../../src/lib/hosted.ts';
 import { LANG_META } from '../../../src/lib/i18n.ts';
 import { allPages } from '../../../src/lib/routes.ts';
+import { telHref } from '../../../src/lib/switches.ts';
 import type { SiteState } from '../../../src/lib/site-state.ts';
 import { inLang, LANGS, siteAt } from '../helpers.ts';
 import { decode, get, links, start, words, type Page } from './site.ts';
@@ -62,13 +63,14 @@ describe('the site as it opens', () => {
       for (const b of blocks) {
         expect(() => JSON.parse(b), p.path).not.toThrow();
         expect(b, p.path).not.toMatch(/undefined|aggregateRating|"Review"|reviewedBy|\{[a-z]+\}/);
-        expect(b).not.toContain(site.settings.afterHours.tel);
+        const numbers = site.practice.doctors.map((d) => d.phone.international);
+        for (const [, n] of b.matchAll(/"(\+91[^"]*)"/g)) expect(numbers, p.path).toContain(n);
       }
     }
   });
-  test('the after-hours number stands on the emergency page only', () => {
-    const { display, tel } = site.settings.afterHours;
-    expect(drawn.filter((p) => p.html.includes(display) || p.html.includes(tel)).map((p) => p.path).filter((p) => !/\/emergency$/.test(p))).toEqual([]);
+  test('every number that can be called is a doctor’s own or a public one', () => {
+    const e = site.practice.emergency, known = [...site.practice.doctors.map((d) => d.phone.tel), ...[e.general, e.ambulance, e.pregnancyTransport, e.poisonLine, e.talkLine, TB_LINE].map((n) => telHref(n).slice(4))];
+    for (const p of drawn) expect([...new Set(links(p.html).filter((l) => l.startsWith('tel:')).map((l) => l.slice(4)))].filter((n) => !known.includes(n)), p.path).toEqual([]);
   });
   test('only the pages of a person’s own visit ask not to be listed; contact links work', () => {
     for (const p of drawn) {
@@ -104,7 +106,7 @@ describe('the copy that is online before the site opens', () => {
       if (p.html.startsWith('<')) expect(all(p.html, ROBOTS).join(), p.path).toContain('noindex, nofollow');
     }
   });
-  test('no link reaches the clinic’s invented numbers; the public ones stay', () => {
+  test('no link reaches a doctor’s number; the public ones stay', () => {
     let inert = 0, live = 0;
     for (const p of drawn) {
       for (const [tag, href] of [...p.html.matchAll(/<a\b[^>]*?\shref="([^"]*)"[^>]*>/g)].map((m) => [m[0], m[1]!] as const)) {

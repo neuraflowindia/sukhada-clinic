@@ -7,13 +7,13 @@
                 the organ stands large in the card's lit corner and rises over its upper edge, the name beside it; the
                 card says how large (`--pc-o`, by its own width) and whether it may rise (`data-rise`: only while
                 nothing in it has to scroll). On a card that shows everything the danger line stands last
-     standing   the open card of "What Dr. Arjun looks after" on laptops (doctor/DoctorCare.astro): the picture stands
+     standing   the open card of a doctor's own list on laptops (doctor/DoctorCare.astro): the picture stands
                 large on a pool of light in its doctor's quiet colour, past the card's upper right corner
    "Read more" ends the overview and leads to the problem's section of its door's page; while that door has no page, or for
    a problem without a section, it is not there (lib/problems.ts, problemHref). The overview's last word stays with it on
    one line, so it never stands on a line alone.
-   The two doctors' quiet colours come from an ancestor with the class `pc-tint` (Dr. Arjun's sky; data-role
-   "gynaecologist" turns it to Dr. Meera's blush).
+   The two doctors' quiet colours come from an ancestor with the class `pc-tint` (the physician's sky; data-role
+   "gynaecologist" turns it to her blush).
    Props:
      problem   the word key inside content/problems: "physician.heart"
      name      the everyday name, as its label says it
@@ -82,7 +82,7 @@ const sizes = standing ? `(min-width: 1600px) ${Math.round(350 * narrow)}px, ${M
   </div>
   <p class="pc-about">{site.t(`${key}.about`)}{more && <>{'\u00A0'}<a class="va-link pc-more" href={more}>{moreBefore && <span class="va-sr">{moreBefore}</span>}{moreWord}{moreAfter && <span class="va-sr">{moreAfter}</span>}</a></>}</p>
   {danger && (
-    <p class="pc-danger"><Icon name="alert" size="sm" /><span>{danger.map((part, n) => <>{n > 0 && <b>{num}</b>}{n < danger.length - 1 ? part.replace(/ $/, '\u00A0') : part}</>)}</span><a class="pc-call" href={telHref(site, num)} aria-label={site.t('actions.callEmergency', { emergency: num })}><Icon name="phone" size="sm" />{standing ? site.t('actions.callEmergency', { emergency: num }) : num}</a></p>
+    <p class="pc-danger"><Icon name="alert" size="sm" /><span>{danger.map((part, n) => <>{n > 0 && <b>{num}</b>}{n < danger.length - 1 ? part.replace(/ $/, '\u00A0') : part}</>)}</span><a class="pc-call" href={telHref(num)} aria-label={site.t('actions.callEmergency', { emergency: num })}><Icon name="phone" size="sm" />{standing ? site.t('actions.callEmergency', { emergency: num }) : num}</a></p>
   )}
   <div class="pc-probs">
     <p id={`${uid}-p`}>{site.t(site.has(`${key}.list`) ? `${key}.list` : 'home:body.callout.problems')}</p>

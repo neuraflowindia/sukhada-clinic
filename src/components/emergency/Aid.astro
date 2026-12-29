@@ -41,10 +41,13 @@ const PLACES: Record<string, Place> = {
   meter: { w: 44, h: 80, x: 22, y: 9, on: [6, 98], sizes: half, beside: { from: ['bring', 'bring-medicines'], w: 40, h: 72, x: 84, y: 8, sizes: '230px' } },
   thermometer: { w: 84, h: 74, x: 50, y: 20, on: [4, 96], sizes: wide },
 };
+/* how wide a close look is drawn, larger than its round glass (emergency.css, .em-lens--…): on a laptop, on a phone */
+const LENS: Record<string, [number, number]> = { hands: [420, 230], thrust: [370, 230], 'stroke-face': [210, 130], swollen: [220, 160] };
 const { picture, alt } = Astro.props;
 const place = PLACES[picture];
 if (!place) throw new Error(`Aid: "${picture}" has no place on the cloth (PLACES)`);
 const lens = place.lens ? pictureSet('aid', place.lens) : null;
+const lensSizes = place.lens ? `(min-width: 721px) ${LENS[place.lens]![0]}px, ${LENS[place.lens]![1]}px` : undefined;
 const figures = [place, ...(place.beside ? [place.beside] : [])].map((p) => {
   const set = pictureSet(...(p.from ?? ['aid', picture]) as [string, string]);
   return { p, set, style: `--w:${p.w};--h:${p.h};--x:${p.x};--ar:${(set.w / set.h).toFixed(4)};${p.top === undefined ? `bottom:${p.y}%` : `top:${p.top}%`}${p.on ? `;--on:0 ${100 - p.on[1]}% 0 ${p.on[0]}%` : ''}` };
@@ -58,7 +61,7 @@ const figures = [place, ...(place.beside ? [place.beside] : [])].map((p) => {
     </picture>
   ))}
   {lens && <span class:list={['em-lens', `em-lens--${place.lens}`]} aria-hidden="true"><picture>
-    <source type="image/avif" srcset={srcset(lens, 'avif')} sizes="140px" />
-    <img src={fallbackSrc(lens)} srcset={srcset(lens, 'webp')} sizes="140px" width={lens.w} height={lens.h} alt="" loading="lazy" decoding="async" />
+    <source type="image/avif" srcset={srcset(lens, 'avif')} sizes={lensSizes} />
+    <img src={fallbackSrc(lens)} srcset={srcset(lens, 'webp')} sizes={lensSizes} width={lens.w} height={lens.h} alt="" loading="lazy" decoding="async" />
   </picture></span>}
 </div>

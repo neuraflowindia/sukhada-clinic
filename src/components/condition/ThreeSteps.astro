@@ -1,7 +1,7 @@
 ---
-/* ThreeSteps — "At home · Come to the clinic · Go to hospital" (chunk 08 plan §4.5, §6 timeline T, D-084): for something
-   that started suddenly, how far to go and when. Three papers side by side, each a little higher than the one before, as
-   the need rises; each has its icon and its heading, so colour is never the only sign. The card's own "when" and danger
+/* ThreeSteps — "At home · Come to the clinic · Go to hospital": for something
+   that started suddenly, how far to go and when. Three flat papers side by side, each as high as its own words (they are read,
+   not pressed); each has its icon and its heading, so colour is never the only sign. The card's own "when" and danger
    lines are the second and the third; nothing is said twice, and 112 inside its sentence is the call (DangerWords). Phones: one under the other, joined by a line. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Section } from '../../lib/condition.ts';
@@ -37,8 +37,7 @@ const steps = [
   .t3 { --t3-home: #E3F0E7; --t3-clinic: #DCE7F6; --t3-hospital: #F7DDDA; display: grid; gap: 12px; }
   [data-theme="night"] .t3 { --t3-home: #233C38; --t3-clinic: #26365E; --t3-hospital: #4A2935; }
   .t3-step { position: relative; display: grid; align-content: start; gap: 9px; padding: 16px 18px 18px; border-radius: 24px; color: var(--ink);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--t3) 74%, var(--paper)) 0%, var(--t3) 100%); box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent), 0.25px 1px 1px rgb(13 21 38 / 0.14), 2px 9px 14px -8px rgb(30 43 82 / 0.26), 5px 22px 30px -18px rgb(30 43 82 / 0.24); }
-  [data-theme="night"] .t3-step { --top-light: rgb(255 255 255 / 0.10); }
+    background: linear-gradient(180deg, color-mix(in srgb, var(--t3) 74%, var(--paper)) 0%, var(--t3) 100%); }
   @supports (corner-shape: squircle) { .t3-step { corner-shape: squircle; border-radius: 42px; } }
   .t3-step--home { --t3: var(--t3-home); --t3-ink: var(--lymph-text); } .t3-step--clinic { --t3: var(--t3-clinic); --t3-ink: var(--vein); } .t3-step--hospital { --t3: var(--t3-hospital); --t3-ink: var(--artery-text); }
   .t3-h.t3-h { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; font-size: var(--fs-lead); font-weight: 650; line-height: 1.2; color: var(--ink); text-wrap: balance; }
@@ -47,9 +46,8 @@ const steps = [
   .t3-step p:lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
 
   @media (min-width: 960px) {
-    .t3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.5vw, 22px); align-items: end; }
-    .t3-step { padding: 20px 20px 22px; min-height: 100%; }
-    .t3-step--home { margin-top: 28px; min-height: calc(100% - 28px); } .t3-step--clinic { margin-top: 14px; min-height: calc(100% - 14px); }
+    .t3 { grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(14px, 1.5vw, 22px); align-items: start; }
+    .t3-step { padding: 20px 20px 22px; }
     .t3-h.t3-h { min-height: 48px; }
     .t3-step p { font-size: var(--fs-small); }
   }

@@ -85,8 +85,8 @@ export class Clinic {
     if (!r.ok) throw new Error(`clinic ${action}: ${JSON.stringify(said)}`);
     return said;
   }
-  /** An empty book, open; with email, video visits and a code to the patient's phone only when a journey asks for them. */
-  begin(wanted: { email?: boolean; video?: boolean; phoneCode?: boolean } = {}): Promise<unknown> { return this.do('begin', wanted); }
+  /** An empty book, open; with email and a code to the patient's phone only when a journey asks for them. */
+  begin(wanted: { email?: boolean; phoneCode?: boolean } = {}): Promise<unknown> { return this.do('begin', wanted); }
   /** Online booking on or off. */
   open(open: boolean): Promise<unknown> { return this.do('open', { open }); }
   /** A doctor away from today + `from` to today + `to`, both days included. */

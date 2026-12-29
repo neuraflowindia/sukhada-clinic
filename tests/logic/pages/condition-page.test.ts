@@ -84,3 +84,78 @@ describe('112', () => {
     }
   });
 });
+
+describe('the usual fevers side by side', () => {
+  test.each(LANGS)('%s: five fevers, each with how it starts, what else is felt and the test; the free TB line can be pressed', async (l) => {
+    const m = inside(await state()(his(l)), 'fever-and-infections'), rows = [...m.matchAll(/<tr role="row"><th role="rowheader"[^>]*>([\s\S]*?)<\/tr>/g)].map(([r]) => r);
+    expect(rows).toHaveLength(5);
+    for (const r of rows) {
+      const cells = [...r.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map(([, x]) => plain(x!));
+      expect(cells).toHaveLength(4);
+      for (const c of cells) expect(c).toMatch(/[\p{L}\p{M}]{2}/u);
+    }
+    expect(rows.filter((r) => r.includes('href="tel:1800116666"'))).toEqual([rows[4]]);
+  });
+});
+
+describe('a worry in pregnancy', () => {
+  const HER = 'href="tel:+919838655095"';
+  test.each(LANGS)('%s: the line under Pregnancy rings her own number; the free ambulance stands in the table; the red box names the danger in pregnancy and after a birth, each with 112', async (l) => {
+    const m = inside(await state()(hers(l)), 'pregnancy');
+    expect(m.split(HER).length - 1).toBeGreaterThan(0);
+    const table = /<table class="cr-paper"[\s\S]*?<\/table>/.exec(m)![0];
+    expect(table).toContain('href="tel:102"');
+    expect(table).not.toContain('href="tel:112"');
+    const box = /<div class="dg dg--parts dg--strong[\s\S]*?<\/div><\/div>/.exec(m)![0], parts = [...box.matchAll(/<h4[^>]*>([\s\S]*?)<\/h4><p[^>]*>([\s\S]*?)<\/p>/g)];
+    expect(parts).toHaveLength(2);
+    expect(new Set(parts.map(([, title]) => plain(title!))).size).toBe(2);
+    for (const [, , says] of parts) expect(says!.split('href="tel:112"')).toHaveLength(2);
+  });
+  test('gone when the clinic takes no calls', async () => {
+    expect(inside(await state({ switches: { call: false } })(hers('')), 'pregnancy')).not.toContain(HER);
+  });
+});
+
+test.each(LANGS)('%s: no problem says a test is done here, names a price for one or leads to a list of them', async (l) => {
+  const open = state();
+  for (const path of [his(l), hers(l)]) {
+    const m = markup((await open(path)).html), body = m.slice(m.indexOf('<section class="va-section band--porcelain cnh'), m.indexOf(' id="questions"'));
+    expect(body.length, path).toBeGreaterThan(10_000);
+    expect(words(body), path).not.toMatch(/attendant|sample at home|ECG here|test here|₹(?!1,000)\d|अटेंडेंट|सहायिका/i);
+    expect(links(body).filter((h) => h.includes('check-ups')), path).toEqual([]);
+  }
+});
+
+describe('one doctor, by face and by name', () => {
+  test.each(LANGS)('%s: the face stands at the top and at the end, and every way to ask reaches that doctor', async (l) => {
+    const open = state();
+    for (const [path, name, other] of [[his(l), /Sanjay|संजय/, '919838655095'], [hers(l), /Parul|पारुल/, '919415049410']] as const) {
+      const m = markup((await open(path)).html), face = (from: string): string => { const a = m.indexOf(from); return m.slice(a, m.indexOf('</figure>', a)); };
+      expect(face('class="cnh-who"'), path).toContain('<img');
+      expect(face('class="wn-card"'), path).toContain('<img');
+      const q = m.slice(m.indexOf(' id="questions"'), m.indexOf('</aside>', m.indexOf(' id="questions"'))), ways = [...q.matchAll(/<a\b[^>]*class="hq-way [^>]*>([\s\S]*?)<\/a>/g)];
+      expect(ways).toHaveLength(2);
+      for (const [a, says] of ways) { expect(plain(says!)).toMatch(name); expect(a).not.toContain(other); expect(a).toMatch(/href="(tel:|https:\/\/wa\.me\/)/); }
+    }
+  });
+  test('Home asks which doctor, as before', async () => {
+    const m = markup((await state()('/')).html), q = m.slice(m.indexOf(' id="questions"'), m.indexOf('</aside>', m.indexOf(' id="questions"')));
+    expect(q).toContain('/visit#call');
+    expect(q).not.toContain('hq-way-two');
+  });
+});
+
+describe('the table of ranges', () => {
+  test.each(LANGS)('%s: folded under one line where there is a tool, with the low-sugar steps printed beside it; open without the tool', async (l) => {
+    const page = await state()(his(l)), off = await state({ switches: { numberCheck: false } })(his(l));
+    for (const id of ['sugar-number', 'bp-number']) {
+      expect(inside(page, id), id).toMatch(/<details class="nc-all"[^>]*><summary[^>]*>/);
+      expect(inside(page, id)).not.toMatch(/<details[^>]*\sopen/);
+      expect(inside(off, id), id).not.toContain('nc-all');
+    }
+    expect(inside(page, 'sugar-number')).toMatch(/class="cnp-measure nc-low"[\s\S]*?href="tel:112"/);
+    expect(inside(off, 'sugar-number')).not.toContain('nc-low');
+    expect(inside(page, 'thyroid')).not.toContain('nc-all');
+    expect(inside(await state()(hers(l)), 'bp-in-pregnancy')).toContain('nc-all');
+  });
+});

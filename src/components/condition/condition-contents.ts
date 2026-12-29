@@ -1,4 +1,4 @@
-/* condition-contents.ts — which problem is being read (chunk 08 plan §4.2, §6 timelines C and L). The one whose top has
+/* condition-contents.ts — which problem is being read. The one whose top has
    passed a line a little above the middle of the screen; an IntersectionObserver on a strip there says when that changes, so
    nothing is measured while a problem is being read. The face goes to its row in 220 ms; during a fast flick it simply jumps on, since
    each change starts from where it is. On phones the same change writes the name on the slim bar; on a page of closed rows

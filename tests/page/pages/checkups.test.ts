@@ -3,7 +3,7 @@
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { checkups } from '../../../src/lib/checkups.ts';
-import { putCheckups } from './checkup-page.ts';
+import { ON, putCheckups } from './checkup-page.ts';
 import { $, $$, frames, LAPTOP, looked, PHONE, put, shown, size, tabHidden, text } from './helpers.ts';
 import { siteAt } from './site.ts';
 
@@ -16,7 +16,7 @@ const first = 'well';
 beforeAll(async () => {
   await size(LAPTOP);
   document.documentElement.dataset.motion = 'reduce';
-  putCheckups(await siteAt('/check-ups'));
+  putCheckups(await siteAt('/check-ups', { switches: ON }));
   window.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) e.preventDefault(); });
   await import('../../../src/components/checkups/checkups.ts');
 });
@@ -27,7 +27,7 @@ test('the first one is chosen, and only its sheet can be read', () => {
 });
 
 test('each choice: its own sheet, the same price on the choice and on the sheet, and that price is visit and tests together', async () => {
-  for (const c of checkups(await siteAt('/check-ups'))) {
+  for (const c of checkups(await siteAt('/check-ups', { switches: ON }))) {
     await choose(c.id);
     expect(sheets()).toEqual([c.id]);
     const sheet = $(`.cs-one[aria-labelledby="cs-${c.id}"]`), [all] = rupees(text($('.cs-price b', sheet))), parts = rupees(text($('.cs-price span', sheet)));
@@ -67,7 +67,7 @@ const lies = (): HTMLElement[] => $$('.cs-rows > li').filter(shown);
 const box = (css: string, li: Element): DOMRect => $(css, li).getBoundingClientRect();
 
 test('the tray is the list of what is in it: every thing over its own name and one line, in the file’s order, nothing cut off', async () => {
-  for (const c of checkups(await siteAt('/check-ups'))) {
+  for (const c of checkups(await siteAt('/check-ups', { switches: ON }))) {
     await choose(c.id);
     expect(lies().map((li) => [li.dataset.thing, text($('b', li)), text($('.ct-line', li))])).toEqual(c.rows.map((r) => [r.thing, plainly(r.name), plainly(r.line.map((x) => x.text).join(''))]));
     const tray = lies()[0]!.closest('.ct')!.getBoundingClientRect();
@@ -82,7 +82,7 @@ test('the tray is the list of what is in it: every thing over its own name and o
 
 describe('what two check-ups share', () => {
   const shared = async (): Promise<string[]> => {
-    const list = checkups(await siteAt('/check-ups')), of = (id: string): string[] => list.find((c) => c.id === id)!.rows.map((r) => r.thing);
+    const list = checkups(await siteAt('/check-ups', { switches: ON })), of = (id: string): string[] => list.find((c) => c.id === id)!.rows.map((r) => r.thing);
     return of('diabetes').filter((t) => of(first).includes(t)).sort();
   };
   const kept = (): string[] => lies().filter((li) => li.classList.contains('is-kept')).map((li) => li.dataset.thing!).sort();

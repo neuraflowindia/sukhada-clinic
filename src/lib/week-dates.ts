@@ -1,4 +1,4 @@
-/* week-dates.ts — the week finder's arithmetic (chunk 16 plan §6.2). A day is one whole number (days since 1 January 1970,
+/* week-dates.ts — the week finder's arithmetic. A day is one whole number (days since 1 January 1970,
    counted at noon UTC), so no clock change, month end or leap year can shift it; "today" is the day in India.
    Limits: data/women-bands.ts. Proved by scripts/check-weeks.mjs. No words here: lib/clock.ts names the months. */
 import { PREGNANCY, STOPS } from '../data/women-bands.ts';

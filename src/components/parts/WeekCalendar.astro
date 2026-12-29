@@ -1,16 +1,17 @@
 ---
-/* WeekCalendar — the doctors' hours as a week board (chunk 05 plan §7.4, D-047; second round, 27 Dec 2026).
-   The next seven days from today (India time), so no past day is offered. One row for each day, one lane in it for each
-   shown doctor (Dr. Arjun's above, Dr. Meera's below); every sitting is a bar in that doctor's tint with her letter and its
-   whole hours ("9:30 am–1:30 pm"), one line, never broken. Each bar is a way to book with that doctor and looks like one.
-   Laptops (1,100 px up): the hours run across, 9 am to 9 pm, and each bar lies at its true start and length. Today is the
-   first row, lifted and about twice as tall, with the doctors' names in its bars; the one who is in now is lit. The "now"
-   chip has a line of its own over the bars, and its ink line runs behind them, so it never goes through a word (a
-   functional, neutral line, D-045; drawn only while a doctor is sitting, moved once a minute by the shared minute clock
-   while the board is on the screen). "Book" stands once, at the end of today (of the next open day once today is over); every bar
-   books its own sitting. The whole week stands on one laptop screen.
-   Phones and tablets: the same rows, each doctor's morning beside her evening, bars 44 px to the finger; nothing scrolls sideways.
-   In Hindi "सुबह" and "शाम" stand once over the two columns there and the bars hold the figures, so no bar needs a second line.
+/* WeekCalendar — the doctors' hours as a week board.
+   The next seven days from today (India time), so no past day is offered. One lane for each shown doctor (Dr. Sanjay's above,
+   Dr. Parul's below); every sitting is a bar in that doctor's tint with the letter and its whole hours ("9:30 am–1:30 pm"), one
+   line, never broken. Each bar is a way to book with that doctor and looks like one. A day with a morning only says "No evening" once.
+   Laptops (1,100 px up): one row for each day; the hours run across, from the clinic's first to its last, and the afternoon, when
+   nobody ever sits, is folded away: a crease runs through all rows between morning and evening, and each side has its own hours over
+   it. Every bar lies at its true start and length. Today is the first row, lifted and about twice as tall, with the doctors' names
+   in its bars; the one who is in now is lit. The "now" chip has a line of its own over the bars, and its ink line runs behind them,
+   so it never goes through a word (a functional, neutral line; drawn only while a doctor is sitting, moved once a minute by
+   the shared minute clock while the board is on the screen). The whole week stands on one laptop screen.
+   Phones: today as a card of its own, then the days that have the same hours together ("Mon–Sat", "Sunday"), so that no two rows say
+   the same; a holiday or leave stands before them by its date. Tablets: seven rows, each doctor's morning beside her evening. Bars are
+   44 px to the finger; nothing scrolls sideways. In Hindi "सुबह" and "शाम" stand once over the two columns there and the bars hold the figures.
    Sunday and closed holidays say "Closed"; a doctor on leave keeps her place with "On leave".
    Reusable: `roles` defaults to the doctors shown on the site; a doctor's page passes one role (one lane).
    Switches: show.<role> (lanes), booking / call / whatsapp through bookControl (a bar does what that doctor's Book does;
@@ -18,9 +19,9 @@
    Markup and model: ./week-calendar.ts (the same function draws the board on the server and, when the day differs,
    in the browser). Entrance: timeline K (data-enter="week"); reduced motion: settled at once.
 
-   Layout `strip` (chunk 07 §5.1, D-058), for one doctor's page: on laptops seven small day columns, morning above evening,
-   the hours in words; what a sitting does ("Book with Dr. Meera") opens under its day and covers none. Phones and tablets: the
-   rows above, without the letter. The same markup, model and script; only the look differs.
+   Layout `strip`, for one doctor's page: on laptops seven small day columns, morning above evening,
+   the hours in words; what a sitting does ("Book with Dr. Parul") opens under its day and covers none. Phones and tablets: as
+   above, without the letter. The same markup, model and script; only the look differs.
 
    Usage: <WeekCalendar site={site} />  ·  <WeekCalendar site={site} roles={['physician']} layout="strip" label="…" /> */
 import type { SiteState } from '../../lib/site-state.ts';
@@ -33,7 +34,7 @@ interface Props {
   /** which doctors (default: every doctor shown on the site, in order) */
   roles?: Role[];
   layout?: 'board' | 'strip';
-  /** the strip's own name, on the page ("Dr. Arjun's hours") */
+  /** the strip's own name, on the page ("Dr. Sanjay's hours") */
   title?: string;
   /** the region's name for screen readers (default: Home's) */
   label?: string;
@@ -48,8 +49,6 @@ const t = site.t;
 /** per-call placeholders stay in the template (week-calendar.ts fills them per day, block and minute) */
 const keep = (...names: string[]) => Object.fromEntries(names.map((n) => [n, `{${n}}`]));
 const DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
-/* the day's end: what Book does there, in one word */
-const end = layout === 'board' ? bookControl(site, roles.length === 1 ? roles[0] : undefined) : null;
 
 const input: WeekInput = {
   lang: site.lang,
@@ -66,7 +65,6 @@ const input: WeekInput = {
       book: book ? { href: book.href, label: book.label, online: book.kind === 'book' } : null,
     };
   }),
-  book: end && { href: end.href, label: t(end.kind === 'book' ? 'actions.bookShort' : `actions.${end.kind}`), online: end.kind === 'book' },
   holidays: site.settings.holidays,
   live: !!site.switches.openNow,
   words: {
@@ -101,7 +99,7 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
 </script>
 
 <style is:global>
-  /* ---------- the doctors' colours (plan §4): equal weight, dark words on a tint, never the only cue: each bar carries its
+  /* ---------- the doctors' colours: equal weight, dark words on a tint, never the only cue: each bar carries its
      doctor's letter. `lit` is the same hue at full depth, for the one who is in now. ---------- */
   .wk {
     --wk-a-ink: #1F2F5E; --wk-a-fill: #D3DDF4; --wk-a-lit: #2B3D70; --wk-a-disc: #2B3D70;
@@ -137,11 +135,10 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
   .wk-key:lang(hi):not(:lang(hi-Latn)), .wk-disc:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
   .wk-disc:lang(hi):not(:lang(hi-Latn)) { font-size: 0.8125rem; }
 
-  /* ---------- a day: its name, its lanes, its end ---------- */
-  .wk-axis, .wk-now, .wk-book { display: none; }
+  /* ---------- a day: its name, its lanes ---------- */
+  .wk-axis, .wk-now, .wk-groups { display: none; }
   /* Hindi, phones and tablets: the parts of the day, each over its column (the same columns as the bars) */
-  .wk-parts { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); column-gap: 5px; margin: 0 6px 4px calc(6px + var(--wk-label, 46px) + 8px); text-align: center; font-size: var(--wk-fs); font-weight: 650; line-height: 1.4; color: var(--ink-soft); }
-  .wk--board .wk-parts { margin-left: calc(6px + var(--wk-label, 46px) + 8px + 29px); }
+  .wk-parts { display: grid; grid-template-columns: minmax(0, var(--wk-am)) minmax(0, var(--wk-pm)); column-gap: var(--wk-cg); margin: 0 6px 4px calc(6px + var(--wk-label, 46px) + 8px); text-align: center; font-size: var(--wk-fs); font-weight: 650; line-height: 1.4; color: var(--ink-soft); }
   .wk-days { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .wk-day { position: relative; display: grid; grid-template-columns: var(--wk-label, 46px) minmax(0, 1fr); align-items: center; column-gap: 8px; min-height: 48px; padding: 6px; border-radius: 16px; background: var(--wk-col); }
   .wk-day.is-today { z-index: 1; background: var(--paper); box-shadow: var(--sh-2); }
@@ -154,7 +151,6 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
   .wk-dt { font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; line-height: 1.12; font-variation-settings: 'opsz' 24; }
   .wk-dt:last-child { grid-column: 1 / -1; }
   .wk-dm { font-size: var(--wk-fs); font-weight: 600; line-height: 1; }
-  @media (max-width: 720px) { :is(.wk-dt, .wk-dm):lang(hi):not(:lang(hi-Latn)) { grid-column: 1 / -1; } }   /* "1 जनवरी": the month under its day */
   .wk-pill { padding: 3px 7px 4px; border-radius: var(--r-pill); color: var(--on-vein); background: var(--vein); font-weight: 700; letter-spacing: -0.01em; }
   :is(.wk-dn, .wk-pill, .wk-dm):lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
   .wk-dt:lang(hi):not(:lang(hi-Latn)) { line-height: 1.2; }
@@ -165,9 +161,17 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
   .wk-closed:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); line-height: 1.5; }
 
   /* phones and tablets: a doctor's letter, her morning, her evening */
-  .wk-lane { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: 5px; align-items: center; min-width: 0; }
-  .wk--board .wk-lane { grid-template-columns: 24px minmax(0, 58fr) minmax(0, 42fr); }
-  .wk-disc--lane { width: 24px; height: 24px; font-size: 0.875rem; }
+  .wk { --wk-disc: 24px; --wk-cg: 5px; --wk-am: 58fr; --wk-pm: 42fr; }
+  .wk-lane { display: grid; grid-template-columns: minmax(0, var(--wk-am)) minmax(0, var(--wk-pm)); gap: var(--wk-cg); align-items: center; min-width: 0; }
+  .wk--board .wk-lane { grid-template-columns: var(--wk-disc) minmax(0, var(--wk-am)) minmax(0, var(--wk-pm)); }
+  .wk-disc--lane { width: var(--wk-disc); height: var(--wk-disc); font-size: 0.875rem; }
+  /* the evening nobody sits: one quiet place across the lanes, in the evenings' column */
+  .wk-none { grid-column: 1; grid-row: 1 / span 2; justify-self: end; align-self: stretch; width: calc((100% - var(--wk-disc) - 2 * var(--wk-cg)) * var(--wk-late, 0.42)); margin: 0; display: grid; place-items: center; border-radius: 11px; font-size: var(--wk-fs); font-weight: 600; line-height: 1.2; text-align: center; color: var(--ink-soft);
+    background: color-mix(in srgb, var(--wk-quiet) 62%, transparent); }
+  .wk-none:lang(hi):not(:lang(hi-Latn)) { line-height: 1.35; }
+  .is-one .wk-none { grid-row: 1; }
+  .wk--strip .wk-none { display: none; }
+  .wk--board .wk-lane { grid-area: 1 / 1; } .wk--board .wk-lane ~ .wk-lane { grid-row: 2; }
   .wk-sit.is-late { grid-column: -2; }
 
   /* ---------- a sitting: a bar with its hours ---------- */
@@ -207,28 +211,32 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
   .wk-sit.is-link:active { transform: scale(0.98); }
   .wk-sit:focus-visible { z-index: 2; outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-  /* ---------- phones: today is a card of its own, its name over full-width bars ---------- */
+  /* ---------- phones: today is a card of its own, its name over full-width bars; under it the days with the same hours together ---------- */
   @media (max-width: 720px) {
-    .wk--board .wk-day.is-today:not(.is-closed) { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 8px 8px 10px; }
-    .wk--board .wk-day.is-today .wk-dd { display: flex; align-items: center; justify-content: flex-start; gap: 7px; padding-left: 1px; }
-    .wk--board .wk-day.is-today .wk-pill { padding: 4px 11px 5px; font-size: var(--fs-label); }
-    .wk--board .wk-day.is-today .wk-sit { min-height: 46px; }
-    .wk--board .wk-day.is-today .wk-say { font-size: calc(var(--wk-fs) * 1.07); }
+    .wk-day:not(.is-today) { display: none; }
+    .wk-day.is-today:not(.is-closed) { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 8px 8px 10px; }
+    .wk-day.is-today .wk-dd { display: flex; align-items: center; justify-content: flex-start; gap: 7px; padding-left: 1px; }
+    .wk-day.is-today .wk-pill { padding: 4px 11px 5px; font-size: var(--fs-label); }
+    .wk-day.is-today .wk-sit { min-height: 46px; }
+    .wk-day.is-today .wk-say { font-size: calc(var(--wk-fs) * 1.07); }
+    .wk-groups { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+    .wk-group { display: grid; gap: 7px; padding: 10px 8px; border-radius: 16px; background: var(--wk-col); }
+    .wk-group.is-closed { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 12px; padding-block: 13px; background: var(--wk-quiet); }
+    .wk-group-name { margin: 0; padding-left: 3px; font-size: var(--fs-ui); font-weight: 650; line-height: 1.25; color: var(--ink); }
+    .wk-group-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+    .wk-group .wk-sit { min-height: 42px; }
+    .wk-parts { margin: 0 8px 4px; } .wk--board .wk-parts { margin-left: calc(8px + var(--wk-disc) + var(--wk-cg)); }
   }
   /* the narrowest phones, larger text: the hours stay on their bar */
-  @media (max-width: 400px) { html[data-text-size="large"] .wk { --wk-fs: 15.5px; } }
-  @media (max-width: 379px) { .wk { --wk-label: 42px; --wk-fs: min(var(--fs-float), 14.5px); padding-inline: 8px; } .wk--board .wk-lane { grid-template-columns: 22px minmax(0, 59fr) minmax(0, 41fr); gap: 4px; } .wk-disc--lane { width: 22px; height: 22px; } .wk-say { letter-spacing: -0.025em; } }
-  @media (max-width: 379px) { html[data-text-size="large"] .wk { --wk-fs: 14.5px; } }
-  /* 320 px wide: the days' names stand closer, so that "9:30 am–1:30 pm" still has its bar */
-  @media (max-width: 345px) { .wk { --wk-label: 34px; padding-inline: 4px; } .wk--board .wk-lane { grid-template-columns: 20px minmax(0, 61fr) minmax(0, 39fr); gap: 3px; } .wk-disc--lane { width: 20px; height: 20px; } :is(.wk-dt, .wk-dm) { grid-column: 1 / -1; } }
+  @media (max-width: 379px) { .wk { --wk-disc: 22px; --wk-cg: 4px; --wk-am: 59fr; --wk-pm: 41fr; --wk-late: 0.41; --wk-fs: min(var(--fs-float), 15px); padding-inline: 8px; } .wk-say { letter-spacing: -0.02em; } }
+  @media (max-width: 345px) { .wk { --wk-disc: 20px; --wk-cg: 3px; --wk-am: 57fr; --wk-pm: 43fr; --wk-late: 0.43; padding-inline: 5px; } .wk-say.wk-say { font-size: 14.5px; letter-spacing: -0.03em; } }
   /* tablets: the same with more air */
   @media (min-width: 721px) {
     .wk { --wk-label: 74px; padding: 28px; border-radius: var(--r-xl); }
     .wk-legend { gap: 10px 28px; margin-bottom: 18px; padding: 0; }
     .wk-day { column-gap: 14px; padding: 8px 14px 8px 8px; }
-    .wk--board .wk-lane { grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-    .wk-disc--lane { width: 28px; height: 28px; }
-    .wk-parts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; margin: 0 14px 6px calc(8px + var(--wk-label) + 14px); }
+    .wk { --wk-disc: 28px; --wk-cg: 10px; --wk-late: 0.5; } .wk--board { --wk-am: 1fr; --wk-pm: 1fr; }
+    .wk-parts { margin: 0 14px 6px calc(8px + var(--wk-label) + 14px); }
     .wk--board .wk-parts { margin-left: calc(8px + var(--wk-label) + 14px + 38px); }
     .wk--board .wk-day.is-today .wk-sit { min-height: 48px; }
     .wk-pill { padding: 4px 11px 5px; }
@@ -237,16 +245,15 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
   /* ---------- laptops: the hours run across, every bar at its true start and length ---------- */
   @media (min-width: 1100px) {
     .wk-parts { display: none; }
-    .wk--board { --wk-label: 80px; --wk-end: 96px; --wk-lane: 38px; --wk-lane-now: 56px; --wk-chip: 34px; padding: 20px 22px 22px; }
+    .wk--board { --wk-label: 80px; --wk-lane: 38px; --wk-lane-now: 56px; --wk-chip: 34px; padding: 20px 22px 22px; }
     .wk--board .wk-legend { position: relative; z-index: 1; margin: 0 0 6px; padding-left: calc(8px + var(--wk-label) + 14px); gap: 10px 34px; }
     .wk--board .wk-legend .wk-disc { width: 30px; height: 30px; font-size: 1rem; }
-    .wk--board .wk-axis { position: relative; display: block; height: 30px; margin: 0 calc(8px + var(--wk-end) + 14px) 0 calc(8px + var(--wk-label) + 14px); }
+    .wk--board .wk-axis { position: relative; display: block; height: 30px; margin: 0 14px 0 calc(8px + var(--wk-label) + 14px); }
     .wk-tick { position: absolute; top: 50%; left: calc(var(--at) * 100%); transform: translate(-50%, -50%); font-size: var(--wk-fs); font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--ink-muted); }
     .wk-tick.is-first { transform: translate(0, -50%); }
     .wk-tick.is-last { transform: translate(-100%, -50%); }
     .wk--board .wk-days { gap: 5px; }
-    .wk--board .wk-day:not(.is-closed) { grid-template-columns: var(--wk-label) minmax(0, 1fr) var(--wk-end); }
-    .wk--board .wk-day { column-gap: 14px; min-height: 46px; padding: 5px 8px; border-radius: 18px; }
+    .wk--board .wk-day { column-gap: 14px; min-height: 46px; padding: 5px 14px 5px 8px; border-radius: 18px; }
     .wk--board .wk-track { gap: 3px;
       background-image: linear-gradient(var(--wk-rule), var(--wk-rule)), linear-gradient(var(--wk-rule), var(--wk-rule)), linear-gradient(var(--wk-rule), var(--wk-rule)), linear-gradient(var(--wk-rule), var(--wk-rule));
       background-size: 1px 100%; background-repeat: no-repeat; background-position: var(--r1, -9px) 0, var(--r2, -9px) 0, var(--r3, -9px) 0, var(--r4, -9px) 0; }
@@ -254,6 +261,12 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
     .wk--board .wk-dd { justify-content: start; justify-items: start; padding-left: 12px; }
     .wk--board .wk-lane { position: relative; display: block; height: var(--wk-lane); }
     .wk--board .wk-disc--lane { display: none; }
+    /* the fold: a crease through the whole height of every row, where the afternoon is folded away */
+    .wk--board [data-folded] .wk-day:not(.is-closed) .wk-track::after { content: ''; position: absolute; left: calc(var(--fold) - 13px); width: 26px; inset-block: calc(-1 * var(--wk-pad)); pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--wk-crease) 50%, var(--wk-ridge) 50%, transparent); }
+    .wk--board { --wk-pad: 5px; --wk-crease: rgb(21 34 43 / 0.15); --wk-ridge: rgb(255 255 255 / 0.9); }
+    [data-theme="night"] .wk--board { --wk-crease: rgb(0 0 0 / 0.5); --wk-ridge: rgb(201 214 245 / 0.13); }
+    .wk--board .wk-none { position: absolute; left: calc(var(--a) * 100%); right: 0; inset-block: 0; justify-self: stretch; width: auto; border-radius: 12px; }
     .wk--board .wk-sit { position: absolute; inset-block: 0; left: calc(var(--a) * 100%); width: calc(var(--b) * 100%); min-height: 0; justify-content: flex-start; gap: 10px; padding: 0 12px 0 7px; border-radius: 12px; }
     .wk--board .wk-sit > .wk-disc { display: inline-grid; }
     .wk--board .wk-sit.is-leave { padding-left: 14px; }
@@ -261,12 +274,12 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
     .wk--board .wk-sit.is-link:not(.is-over)::before { content: ''; order: 9; position: relative; z-index: 1; flex: none; width: 9px; height: 9px; margin: 0 2px 0 auto; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; opacity: 0.5; transition: translate var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
     .wk--board .wk-sit.is-link:not(.is-over):is(:hover, :focus-visible)::before { translate: 3px 0; opacity: 1; }
     /* today: about twice as tall, each bar with its doctor's name over the hours */
-    .wk--board .wk-day.is-today:not(.is-closed) { --wk-lane: var(--wk-lane-now); padding-block: 10px; margin-bottom: 4px; box-shadow: var(--sh-card-lift); }
+    .wk--board .wk-day.is-today:not(.is-closed) { --wk-lane: var(--wk-lane-now); --wk-pad: 10px; padding-block: 10px; margin-bottom: 4px; box-shadow: var(--sh-card-lift); }
     .wk--board .wk-day.is-today .wk-track { gap: 5px; }
     .wk--board .wk-day.is-today.is-live .wk-track { padding-top: var(--wk-chip); background-size: 1px calc(100% - var(--wk-chip)); background-position: var(--r1, -9px) var(--wk-chip), var(--r2, -9px) var(--wk-chip), var(--r3, -9px) var(--wk-chip), var(--r4, -9px) var(--wk-chip); }
     .wk--board .wk-day.is-today .wk-sit { gap: 12px; padding-left: 10px; border-radius: 15px; }
     .wk--board .wk-day.is-today .wk-sit > .wk-disc { width: 36px; height: 36px; font-size: 1.125rem; }
-    .wk--board .wk-day.is-today .wk-hours.is-noon { text-align: left; white-space: nowrap; }
+    .wk--board .wk-hours.is-noon { text-align: left; white-space: nowrap; }
     .wk--board .wk-day.is-today .wk-sit:lang(hi):not(:lang(hi-Latn)) { gap: 9px; padding-left: 8px; }
     .wk--board .wk-day.is-today .wk-sit:lang(hi):not(:lang(hi-Latn)) > .wk-disc { width: 30px; height: 30px; font-size: 0.9375rem; }
     .wk--board .wk-day.is-today .wk-who { display: block; font-size: var(--wk-fs); font-weight: 700; }
@@ -284,43 +297,23 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
       font-size: var(--wk-fs); font-weight: 700; line-height: 1.2; color: var(--paper); background: var(--ink); box-shadow: var(--sh-contact); }
     [data-theme="night"] .wk-now-chip { color: #0C1322; }
     .wk-now-chip:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
-
-    /* the day's end */
-    .wk--board .wk-book { justify-self: end; display: grid; place-items: center; min-width: 88px; min-height: 44px; padding: 0 16px; border-radius: 13px; font-size: var(--fs-ui); font-weight: 650; line-height: 1.2; white-space: nowrap; text-decoration: none; color: var(--on-vein); background: var(--vein);
-      box-shadow: var(--sh-btn); transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
-    .wk--board .wk-book:lang(hi):not(:lang(hi-Latn)) { padding-inline: 10px; line-height: 1.4; }
-    .wk--board .is-today .wk-book { min-height: 52px; }
-    /* today's last sitting is over, or it is Sunday: the button stands at the next open day */
-    .wk--board .is-done .wk-book, .wk--board .wk-book--next { display: none; }
-    .wk--board .wk-day:is(.is-done, .is-closed).is-today ~ .wk-day .wk-book--next { display: grid; }
-    .wk--board .wk-book:hover { transform: translateY(-2px); box-shadow: var(--sh-btn-lift); }
-    .wk--board .wk-book:active { transform: scale(0.97); }
-    .wk--board .wk-book:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   }
-  @media (min-width: 1100px) and (max-width: 1279px) { .wk--board { --wk-label: 72px; --wk-end: 88px; padding: 18px 16px 18px; }
-    /* larger text: the hours take the arrow's place */
-    html[data-text-size="large"] .wk--board .wk-sit:has(.is-noon)::before { display: none; }
-    html[data-text-size="large"] .wk--board .wk-hours.is-noon { white-space: nowrap; } }
+  @media (min-width: 1100px) and (max-width: 1279px) { .wk--board { --wk-label: 72px; padding: 18px 16px 18px; } }
   /* the whole week on one screen, under its heading: slimmer bars where the screen is not tall (a finger keeps the full ones) */
   @media (min-width: 1100px) and (max-height: 979px) and (hover: hover) {
     .wk--board { --wk-lane: 32px; --wk-lane-now: 48px; --wk-chip: 31px; padding-block: 14px 16px; }
     html[data-text-size="large"] .wk--board { --wk-lane-now: 55px; }
     .wk--board .wk-legend { margin-bottom: 2px; }
     .wk--board .wk-axis { height: 26px; }
+    .wk--board { --wk-pad: 4px; }
     .wk--board .wk-day { min-height: 40px; padding-block: 4px; }
-    .wk--board .wk-day.is-today:not(.is-closed) { padding-block: 9px; margin-bottom: 3px; }
+    .wk--board .wk-day.is-today:not(.is-closed) { --wk-pad: 9px; padding-block: 9px; margin-bottom: 3px; }
     .wk--board .wk-sit { border-radius: 11px; }
     .wk--board .wk-day.is-today .wk-sit { border-radius: 14px; }
     .wk--board .wk-day.is-today .wk-say { line-height: 1.16; }
     .wk--board .wk-day.is-today .wk-say:lang(hi):not(:lang(hi-Latn)) { top: 1px; }
     .wk--board .wk-day.is-today .wk-say > span:lang(hi):not(:lang(hi-Latn)) { line-height: 1.22; }
     .wk-now-line { top: 24px; }
-  }
-  /* the narrowest laptops: hours over noon keep to one line, and no bar of that board has an arrow */
-  @media (min-width: 1100px) and (max-width: 1209px) {
-    .wk--board .wk-hours.is-noon { white-space: nowrap; }
-    .wk--board:has(.is-noon) .wk-sit.wk-sit::before { display: none; }
-    html[data-text-size="large"] .wk--board .wk-sit:has(.is-noon) { gap: 6px; padding: 0 5px 0 5px; }
   }
 
   /* ---------- the strip (one doctor's page): no letter, no hours across, only her days ---------- */
@@ -375,7 +368,7 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
   }
   @media (min-width: 1100px) and (max-width: 1279px) { .wk--strip { padding-inline: 12px; } .wk--strip .wk-days { gap: 6px; } .wk--strip .wk-day { padding-inline: 4px; } .wk--strip .wk-say { letter-spacing: -0.02em; } }
 
-  /* ---------- timeline K: the week fills in, day by day (plan §8). Words are visible from the first frame. ---------- */
+  /* ---------- timeline K: the week fills in, day by day. Words are visible from the first frame. ---------- */
   .wk-fill { transform-origin: 0 50%; }
   html:not([data-motion="reduce"]) .wk.is-pre .wk-day, html[data-motion="full"] .wk[data-enter-load]:not(.is-pre):not(.is-in) .wk-day { translate: 0 14px; }
   html:not([data-motion="reduce"]) .wk.is-pre .wk-sit:not(.is-now) .wk-fill, html[data-motion="full"] .wk[data-enter-load]:not(.is-pre):not(.is-in) .wk-sit:not(.is-now) .wk-fill { transform: scaleX(0.06); opacity: 0; }
@@ -383,7 +376,7 @@ const json = JSON.stringify(input).replace(/</g, '\\u003c');
   html:not([data-motion="reduce"]) .wk.is-in .wk-fill { transform: none; opacity: 1; transition: transform 440ms var(--ease-out) calc(60ms + min(var(--k, 0), 24) * 16ms), opacity 160ms linear calc(60ms + min(var(--k, 0), 24) * 16ms), box-shadow var(--dur-2) var(--ease-out); }
   html:not([data-motion="reduce"]) .wk.is-pre .wk-now-line { transform: scaleY(0); }
   html:not([data-motion="reduce"]) .wk.is-in .wk-now-line { transform: none; transition: transform 320ms var(--ease-out) 520ms; }
-  html[data-motion="reduce"] .wk :is(.wk-sit, .wk-fill, .wk-tip, .wk-book) { transition: none; }
+  html[data-motion="reduce"] .wk :is(.wk-sit, .wk-fill, .wk-tip) { transition: none; }
 
-  @media (forced-colors: active) { .wk-sit.is-link, .wk-book { border: 1px solid; /* line-ok: high contrast */ } }
+  @media (forced-colors: active) { .wk-sit.is-link { border: 1px solid; /* line-ok: high contrast */ } }
 </style>

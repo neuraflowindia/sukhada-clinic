@@ -138,7 +138,7 @@ class Clinic:
         return self.db.value(statement)
 
     def begin(self, wanted):
-        """An empty book: no visits, no days off, no counted tries; booking on; email and video as this journey needs them."""
+        """An empty book: no visits, no days off, no counted tries; booking on; email as this journey needs it."""
         self.db.sql('TRUNCATE appointment_system.checkout_contexts,appointment_system.request_limits,appointment_system.resource_closure_actions,'
                     'appointment_system.staff_calendar_actions,appointment_system.phone_code_challenges,appointment_system.phone_code_grants,'
                     'appointment_system.phone_code_actions,appointment_system.message_jobs,appointment_system.google_resources,'
@@ -151,9 +151,7 @@ class Clinic:
         fixture.db = self.db
         for doctor in DOCTORS:
             fixture.fill(doctor, PROFILES[doctor])
-            if wanted.get('video'):
-                fixture.calendar(doctor)
-        if wanted.get('email') or wanted.get('video'):
+        if wanted.get('email'):
             mail = {'account_id': 'journeys', 'active_key_id': 'k1', 'retained_keys': ['k1'], 'legacy_identities': []}
             self.db.scalar('SELECT appointment_system.configure_mail_connection(' + literal(mail) + '::jsonb,100,1000);')
         if wanted.get('phoneCode'):

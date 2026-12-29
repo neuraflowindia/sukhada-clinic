@@ -5,7 +5,7 @@ import { userEvent } from 'vitest/browser';
 import { setupAsk } from '../../../src/components/questions/questions.ts';
 import { DESK_CSS, deskHtml } from './desk.ts';
 import { $, $$, clean, frames, looked, PHONE, put, shown, size, tabHidden, text, traces, track, words } from './helpers.ts';
-import { siteAt } from './site.ts';
+import { siteAt, type SiteState } from './site.ts';
 
 const root = document.documentElement;
 const bare = location.pathname + location.search;
@@ -19,11 +19,12 @@ const nowMarked = (): string[] => $$('[data-ask-to][aria-current]').map((a) => a
 /** what stands on the page: "most" is "Most asked", the entry a laptop opens with */
 const subjectsShown = (): string[] => $$('[data-ask-group]').filter((g) => shown($('summary, .qm-a', g))).map((g) => g.dataset.askGroup!);
 
-async function start({ path = '/questions', screen = [1440, 900] as readonly [number, number], hash = '', state = null as unknown, change = {}, typed = '' } = {}): Promise<void> {
+async function start({ path = '/questions', screen = [1440, 900] as readonly [number, number], hash = '', state = null as unknown, change = {}, typed = '', alter = (site: SiteState): SiteState => site } = {}): Promise<void> {
   await size(screen);
+  root.lang = path.startsWith('/hi/') ? 'hi' : path.startsWith('/hinglish/') ? 'hi-Latn' : 'en';     // as the page itself says it: some measures differ
   history.replaceState(state, '', bare + hash);
   track();
-  const el = put(deskHtml(await siteAt(path, change)), DESK_CSS);
+  const el = put(deskHtml(alter(await siteAt(path, change))), DESK_CSS);
   put('<div style="height:900px">.</div>');
   if (typed) box().value = typed;
   setupAsk(el);
@@ -32,7 +33,7 @@ async function start({ path = '/questions', screen = [1440, 900] as readonly [nu
 const type = async (words: string): Promise<void> => { await userEvent.clear(box()); await userEvent.type(box(), words); };
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); root.dataset.motion = 'reduce'; });
-afterEach(() => { clean(); history.replaceState(null, '', bare); delete root.dataset.motion; });
+afterEach(() => { clean(); history.replaceState(null, '', bare); delete root.dataset.motion; root.removeAttribute('lang'); });
 
 describe('asking', () => {
   test.each(['fees', 'फीस', 'kharcha'])('"%s" on the English page: the answer about the cost, open, first', async (typed) => {
@@ -172,7 +173,7 @@ describe('nothing found', () => {
     expect(text($('[data-ask-count]'))).toMatch(/Ask us about .*tattoo removal/);
     const wa = $<HTMLAnchorElement>('[data-ask-ways] [data-ask-wa]');
     expect(shown(wa)).toBe(true);
-    expect(decodeURIComponent(wa.href)).toContain('tattoo removal');
+    expect(wa.dataset.say, 'handed to the dialog that asks which doctor gets it').toContain('tattoo removal');
     vi.advanceTimersByTime(750);
     expect(said()).toContain('tattoo removal');
     await userEvent.keyboard('{Enter}');
@@ -185,13 +186,24 @@ describe('nothing found', () => {
     await userEvent.fill(box(), long);
     expect(text($('[data-ask-count]'))).toContain('…');
     expect(text($('[data-ask-count]')).length).toBeLessThan(70);
-    expect(decodeURIComponent($<HTMLAnchorElement>('[data-ask-ways] [data-ask-wa]').href)).toContain(long);
+    expect($('[data-ask-ways] [data-ask-wa]').dataset.say).toContain(long);
+  });
+
+  test('one doctor alone: the message stands in the link itself', async () => {
+    await start({ change: { switches: { 'show.physician': false } } });
+    const wa = $<HTMLAnchorElement>('[data-ask-ways] [data-ask-wa]');
+    await type('tattoo removal');
+    expect(wa.dataset.say).toBeUndefined();
+    expect(wa.href).toMatch(/^https:\/\/wa\.me\//);
+    expect(decodeURIComponent(wa.href)).toContain('tattoo removal');
+    await userEvent.clear(box());
+    expect(decodeURIComponent(wa.href)).not.toContain('tattoo');
   });
 
   test('without WhatsApp the call remains', async () => {
     await start({ change: { switches: { whatsapp: false } } });
     await type('tattoo');
-    expect($$('[data-ask-ways] a').filter(shown).map((a) => a.getAttribute('href'))).toEqual(['tel:+915224701928']);
+    expect($$('[data-ask-ways] a').filter(shown).map((a) => a.getAttribute('href'))).toEqual(['/visit#call']);
   });
 });
 
@@ -207,16 +219,16 @@ describe('emptying the box', () => {
   test.each(['Escape', 'the cross'])('%s: the subject is back, and the next message is empty', async (how) => {
     await start();
     await userEvent.click($('[data-ask-to="fees"]'));
-    const wa = $<HTMLAnchorElement>('[data-ask-more] [data-ask-wa]'), plain = wa.href;
+    const wa = $<HTMLAnchorElement>('[data-ask-more] [data-ask-wa]'), plain = wa.dataset.say;
     await type('parking');
-    expect(wa.href).not.toBe(plain);
+    expect(wa.dataset.say).not.toBe(plain);
     if (how === 'Escape') await userEvent.keyboard('{Escape}'); else await userEvent.click($('[data-ask-clear]'));
     expect(box().value).toBe('');
     expect(shown(found())).toBe(false);
     expect(shown($('[data-ask-clear]'))).toBe(false);
     expect(subjectsShown()).toEqual(['fees']);
     expect(nowMarked()).toEqual(['fees']);
-    expect(wa.href).toBe(plain);
+    expect(wa.dataset.say).toBe(plain);
     expect(document.activeElement).toBe(box());
     vi.advanceTimersByTime(1000);
     expect(said()).toBe('');
@@ -298,13 +310,29 @@ describe('the subjects on a laptop', () => {
     await vi.waitFor(() => expect($$('[data-ask-to]').filter((a) => getComputedStyle(a).color === 'rgb(255, 255, 255)').map((a) => a.dataset.askTo)).toEqual(['fees']));
   });
 
-  test('the hours of both doctors stand in two rows, every time on one line', async () => {
+  test('the five answers asked most are alike: each on its own slip, none across another', async () => {
+    await start();
+    const slips = $$('[data-most]');
+    const look = (el: HTMLElement): string => { const c = getComputedStyle(el); return [c.backgroundImage, c.boxShadow, c.borderRadius].join(); };
+    expect(slips).toHaveLength(5);
+    expect(new Set(slips.map(look)).size).toBe(1);
+    expect(getComputedStyle(slips[0]!).backgroundImage).toContain('gradient');
+    const boxes = slips.map((x) => x.getBoundingClientRect());
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)));
+    expect(boxes[0]!.top).toBe(boxes[1]!.top);                 // the fee and the hours side by side
+  });
+
+  /** the second doctor sits at hours of her own */
+  const apart = (site: SiteState): SiteState => ({ ...site, practice: { ...site.practice, doctors: site.practice.doctors.map((d, i) => (i ? { ...d, sessions: d.sessions.map((x) => ({ ...x, days: [1, 3, 5], from: x.from.startsWith('1') && x.from < '14' ? '11:00' : '17:30' })) } : d)) } });
+  /** both doctors sit at the first one's hours */
+  const together = (site: SiteState): SiteState => ({ ...site, practice: { ...site.practice, doctors: site.practice.doctors.map((d, _, all) => ({ ...d, sessions: all[0]!.sessions })) } });
+  test.each([['at the same hours: one row', together, 1], ['at the clinic’s own hours: a row each', undefined, 2], ['on days of their own: a row each', apart, 2]] as const)('the doctors sit %s, every time on one line', async (_, alter, count) => {
     for (const path of ['/questions', '/hinglish/questions', '/hi/questions']) for (const screen of [[1210, 880], PHONE] as const) {
-      await start({ path, screen });
+      await start({ path, screen, alter });
       if (screen === PHONE) await userEvent.click($('[data-ask-more-of="timings"]'));
       const table = $('[data-most="timings"] .qh'), times = $$('b', table);
-      expect($$('tr', table), path).toHaveLength(2);
-      expect(times).toHaveLength(4);
+      expect($$('tr', table), path).toHaveLength(count);
+      expect(times).toHaveLength(count * 2);
       for (const b of times) { expect(b.getClientRects().length).toBe(1); expect(b.scrollWidth, text(b)).toBeLessThanOrEqual(b.clientWidth + 1); }
       expect(table.scrollWidth).toBeLessThanOrEqual(table.parentElement!.clientWidth + 1);
       clean();
@@ -315,9 +343,9 @@ describe('the subjects on a laptop', () => {
 describe('arriving', () => {
   test('an address with a question opens it, on any page size', async () => {
     for (const screen of [[1440, 900], PHONE] as const) {
-      await start({ hash: '#insurance', screen });
+      await start({ hash: '#how-to-pay', screen });
       expect(subjectsShown().filter((id) => screen !== PHONE || id !== 'most')).toEqual(['fees']);   // on a phone "Most asked" stays above the subjects
-      const q = $<HTMLDetailsElement>('#q-insurance');
+      const q = $<HTMLDetailsElement>('#q-how-to-pay');
       expect(q.open).toBe(true);
       const r = $('summary', q).getBoundingClientRect();
       expect(r.top).toBeGreaterThanOrEqual(0);
@@ -347,10 +375,10 @@ describe('arriving', () => {
   test('coming back from another page finds the subject and the opened answers', async () => {
     await start();
     await userEvent.click($('[data-ask-to="fees"]'));
-    await userEvent.click($('#q-insurance summary'));
+    await userEvent.click($('#q-how-to-pay summary'));
     await frames();
     const state = history.state as unknown, open = $$('details[open]', group('fees')).map((d) => d.id);
-    expect(open).toContain('q-insurance');
+    expect(open).toContain('q-how-to-pay');
     clean();
     await start({ state });
     expect(subjectsShown()).toEqual(['fees']);

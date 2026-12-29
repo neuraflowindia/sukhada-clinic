@@ -1,4 +1,4 @@
-/* Slip.tsx — the visit slip: the one object of a booking (plan §4, §13). It fills itself in as the visitor chooses, carries the
+/* Slip.tsx — the visit slip: the one object of a booking. It fills itself in as the visitor chooses, carries the
    booking number once booked, and is stamped. Two sizes of the same paper:
      Slip       the slim one on top of the steps (the panel, phones): its top part is there from the first step and never moves,
                 the day and time stand in the part that opens
@@ -9,6 +9,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { bookingNumber, clock, dayOf, dayTitle } from '../../../lib/booking/format.ts';
 import type { Receipt } from '../../../lib/booking/engine.ts';
+import { MARK_A, MARK_B, MARK_BOX, MARK_GREEN, MARK_TEAL } from '../../../lib/clinic-mark.ts';
 import { Ico } from './pieces.tsx';
 import type { BookingData, BookingDoctor } from './types.ts';
 
@@ -17,7 +18,7 @@ const isVideo = (r: Receipt | null | undefined): boolean => !!r && r.meeting_mod
 interface Common {
   data: BookingData;
   today: string;
-  /** "At the clinic · ₹700" */
+  /** "At the clinic · ₹1,000" */
   place?: ComponentChildren;
   /** at the end of the doctor's line: "Change" */
   action?: ComponentChildren;
@@ -110,9 +111,7 @@ export function PaperSlip(p: Common & { doctor?: BookingDoctor; /** a video visi
     <section class={`sl sl--paper${state(p, when)}`} data-role={doctor?.role} data-video={video ? '1' : undefined} aria-label={w['booked.receipt']}>
       <div class="sp">
         <header class="sp-head">
-          <svg class="sp-mark" viewBox="0.2 5 20 20" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M10.2 22.8C5 19.6 2 16.1 2 12.1 2 9.3 4 7.2 6.6 7.2c1.6 0 2.9.8 3.6 2.1.7-1.3 2-2.1 3.6-2.1 2.6 0 4.6 2.1 4.6 4.9 0 4-3 7.5-8.2 10.7z" /><path d="M10.2 11.9v6.2M7.1 15h6.2" />
-          </svg>
+          <svg class="sp-mark" viewBox={MARK_BOX} aria-hidden="true" focusable="false"><path fill={MARK_GREEN} d={MARK_A} /><path fill={MARK_TEAL} d={MARK_B} /></svg>
           <div><p class="sp-clinic">{data.clinic.name}</p><p class="sp-address">{video ? w['slip.byVideo'] : data.clinic.address}</p></div>
         </header>
         <div class="sp-lines">

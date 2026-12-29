@@ -29,11 +29,16 @@ const dateOf = (ms: number): string => iso(ms + 330 * 60_000).slice(0, 10);
 const hours = (days: number[], start: string, end: string): Array<{ weekday: number; start: string; end: string }> => days.map((weekday) => ({ weekday, start, end }));
 
 type Role = 'physician' | 'gynaecologist';
-const PEOPLE: Record<Role, { name: string; hours: ReturnType<typeof hours> }> = {
-  physician: { name: 'Dr. Arjun Mehta', hours: [...hours([0, 1, 2, 3, 4, 5], '09:30', '13:30'), ...hours([0, 1, 2, 3, 4, 5], '18:00', '21:00')] },
-  gynaecologist: { name: 'Dr. Meera Mehta', hours: [...hours([0, 1, 2, 3, 4, 5], '11:00', '14:00'), ...hours([0, 2, 4], '17:30', '20:00')] },
+/* the test clinic's own hours, the same for both (0 = Monday), so that these tests do not move with the doctors' real ones;
+   the real ones (appointment-settings/provider-profiles.json) are booked in tests/journeys. `end` is when the last visit is over, not when it starts */
+const WEEK = [...hours([0, 1, 2, 3, 4, 5, 6], '10:00', '13:50'), ...hours([0, 1, 2, 3, 4, 5], '18:00', '20:50')];
+/** each sitting's last start lies between the steps of twenty minutes (the settings' `extra_starts`) */
+const LAST_STARTS = ['13:30', '20:30'];
+const PEOPLE: Record<Role, { name: string; phone: string; email: string }> = {
+  physician: { name: 'Dr. Sanjay Gupta', phone: '+919415049410', email: 'drsanjayguptamd@gmail.com' },
+  gynaecologist: { name: 'Dr. Parul Gupta', phone: '+919838655095', email: 'dr.parulgupta23@gmail.com' },
 };
-const PLACE = { name: 'Sukhada Clinic', address: 'B-1/27 Vipul Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010', maps_url: 'https://www.google.com/maps/search/?api=1&query=Sukhada+Clinic+Gomti+Nagar+Lucknow' };
+const PLACE = { name: 'R. K. Medical Centre', address: '18/469/1, Tedhi Pulia Ring Road, Sector 18, Indira Nagar, Lucknow, Uttar Pradesh 226016', maps_url: 'https://maps.app.goo.gl/dcU6nhMtEiZTQdBo9' };
 const HEX = (seed: string): string => [...seed].reduce((s, c) => s + c.charCodeAt(0).toString(16), '').padEnd(64, '0').slice(0, 64);
 
 export class Clinic {
@@ -41,7 +46,8 @@ export class Clinic {
   browsing = true;
   booking = true;
   offered: Record<Role, boolean> = { physician: true, gynaecologist: true };
-  fees: Record<string, number> = { 'physician-clinic': 70_000, 'physician-video': 50_000, 'gynaecologist-clinic': 90_000, 'gynaecologist-video': 60_000 };
+  /** the practice has no video visits: the two fees for one are this test clinic's own, for the tests that switch them on */
+  fees: Record<string, number> = { 'physician-clinic': 100_000, 'physician-video': 50_000, 'gynaecologist-clinic': 100_000, 'gynaecologist-video': 60_000 };
   video = false;
   /** visits at the clinic cannot be booked just now */
   clinicOff = false;
@@ -52,8 +58,6 @@ export class Clinic {
   notice = 60;
   horizon = 14;
   away: Partial<Record<Role, Array<{ starts_at: string; ends_at: string }>>> = {};
-  /** other hours for one doctor, in the settings' own form */
-  hours: Partial<Record<Role, ReturnType<typeof hours>>> = {};
   /** times booked by others, and whole days without any */
   taken = new Set<string>();
   off = new Set<string>();
@@ -101,13 +105,13 @@ export class Clinic {
 
   private policy(): Response {
     const provider = (id: Role): unknown => ({
-      id, hours: this.hours[id] ?? PEOPLE[id].hours, names: { en: PEOPLE[id].name }, offers: [], timing: { horizon_days: this.horizon, notice_minutes: this.notice }, booking: this.offered[id],
-      contact: { map: null, email: null, phone: '+915224701928', phone_2: null, whatsapp: null }, payment: this.offered[id] ? 'direct' : null, away: this.away[id] ?? [],
+      id, hours: WEEK, names: { en: PEOPLE[id].name }, offers: [], timing: { horizon_days: this.horizon, notice_minutes: this.notice }, booking: this.offered[id],
+      contact: { map: null, email: null, phone: PEOPLE[id].phone, phone_2: null, whatsapp: null }, payment: this.offered[id] ? 'direct' : null, away: this.away[id] ?? [],
       services: ['clinic', 'video'].map((kind) => ({
         id: `${id}-${kind}`, names: { en: 'Visit' }, pricing: { kind: 'fixed', amount_paise: this.fees[`${id}-${kind}`], maximum_questions: 1 }, promise: this.promise(`${id}-${kind}`),
         meetings: [kind === 'clinic' ? { kind: 'in_person', bookable: !this.clinicOff } : { kind: 'google_meet', bookable: this.video }], preparation: [], duration_minutes: 20,
       })),
-      direct_note: { en: 'At the clinic after you are seen' }, cancellation: { rule: 'talk', hours: null }, contact_hours: [], answering_phone: true,
+      direct_note: { en: 'At the clinic, by UPI or in cash' }, cancellation: { rule: 'talk', hours: null }, contact_hours: [], answering_phone: true,
     });
     return json({
       settings_version: 3, server_now: iso(Date.now()), schedule_browsing_open: this.browsing, booking_verification_policy_hash: HEX('policy'), required_contacts: ['phone'],
@@ -129,14 +133,16 @@ export class Clinic {
     const role = service.split('-')[0] as Role;
     const soonest = Date.now() + this.notice * 60_000;
     const weekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
-    const mine = (this.hours[role] ?? PEOPLE[role].hours).filter((h) => h.weekday === weekday);
+    const mine = WEEK.filter((h) => h.weekday === weekday);
     if (this.off.has(date) || (!mine.length && !this.extra.some((e) => dateOf(Date.parse(e)) === date))) return { slots: [], taken: [], day: 'off' };
     const all: number[] = [];
     for (const h of mine) for (let t = Date.parse(at(date, h.start)); t + 1_200_000 <= Date.parse(at(date, h.end)); t += 1_200_000) all.push(t);
+    for (const last of LAST_STARTS) if (mine.some((h) => last > h.start && last < h.end)) all.push(Date.parse(at(date, last)));
     for (const e of this.extra) if (dateOf(Date.parse(e)) === date) all.push(Date.parse(e));
     const away = this.away[role] ?? [];
     const ahead = all.sort((a, b) => a - b).filter((t) => t >= soonest && !away.some((a) => t >= Date.parse(a.starts_at) && t < Date.parse(a.ends_at)));
-    const busy = new Set([...[...this.taken].map((t) => Date.parse(t)), ...(this.full.has(date) ? ahead : [])]);
+    /* a booked visit also takes the starts its twenty minutes run into */
+    const busy = new Set(ahead.filter((t) => this.full.has(date) || [...this.taken].some((x) => Math.abs(Date.parse(x) - t) < 1_200_000)));
     const slots = ahead.filter((t) => !busy.has(t)).map((t) => ({ starts_at: iso(t), ends_at: iso(t + 1_200_000) }));
     return { slots, taken: ahead.filter((t) => busy.has(t)).map(iso), day: slots.length ? 'open' : ahead.length ? 'full' : 'passed' };
   }
@@ -163,8 +169,8 @@ export class Clinic {
       acknowledgement_state: 'not_queued', meeting_email_state: 'not_queued', booking_revision: 1, meeting_mode: kind === 'video' ? 'google_meet' : 'in_person', facts_version: 2,
       resource_id: role, resource_name: PEOPLE[role].name, payment_method: 'direct', amount_due_paise: state === 'cancelled' ? 0 : this.fees[service], location: kind === 'video' ? null : PLACE,
       display_duration: true, booking_number: String(48_210_573 + this.bookings.size), receipt_number: null,
-      seller: { legal_name: { en: PEOPLE[role].name }, address: null, phone: '+915224701928', email: 'care@sukhadaclinic.in', gstin: null, receipt_prefix: 'SC' },
-      service_id: service, paid_at: null, payment_reference: null, cancelled_at: state === 'cancelled' ? iso(Date.now()) : null, direct_note: { en: 'At the clinic after you are seen' },
+      seller: { legal_name: { en: PLACE.name }, address: null, phone: PEOPLE.physician.phone, email: PEOPLE.physician.email, gstin: null, receipt_prefix: 'RK' },
+      service_id: service, paid_at: null, payment_reference: null, cancelled_at: state === 'cancelled' ? iso(Date.now()) : null, direct_note: { en: 'At the clinic, by UPI or in cash' },
     };
     this.bookings.set(id, { secret: o.secret ?? '', receipt, phone: o.phone ?? '', email: o.email ?? null });
     this.taken.add(o.starts);

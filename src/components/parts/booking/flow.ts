@@ -1,5 +1,5 @@
 /* flow.ts — one booking, from the first tap to the stamped slip, without a word of HTML: which screen, what is chosen, what
-   is typed, what the booking system said (plan §4 and §13). The panel (island.tsx) and /book (book-page.tsx) both draw it.
+   is typed, what the booking system said. The panel (island.tsx) and /book (book-page.tsx) both draw it.
    Screens: doctor → time → details (→ code, only while the booking system asks for one) → booked; closed, checking and
    unknown stand in their place when they must.
    Rules kept here:
@@ -122,9 +122,9 @@ export class Flow {
     if (!this.policy) return null;
     return this.policy.open && !!this.provider(role)?.booking && (['clinic', 'video'] as const).some((k) => this.can(k, role));
   }
-  /** A video visit needs the clinic's email too: it carries the link. */
+  /** A video visit only where the practice offers one with this doctor; it needs the clinic's email too, which carries the link. */
   can(kind: Kind, role: Role | null = this.role): boolean {
-    if (kind === 'video' && !this.emails) return false;
+    if (kind === 'video' && !(this.emails && this.data.doctors.find((d) => d.role === role)?.video)) return false;
     const s = this.service(kind, role);
     return !!s && (s.meetings ? s.meetings.some((m) => m.bookable) : true);
   }
@@ -154,13 +154,6 @@ export class Flow {
   get emails(): boolean { return !!this.policy?.site.channels.booking_confirmation.includes('email'); }
   get age(): number | null { return /^\d{1,3}$/.test(this.form.age) ? Number(this.form.age) : null; }
   get minor(): boolean { return this.age !== null && this.age < this.adultFrom; }
-  /** this doctor does not see patients this young: the line that says so */
-  get tooYoung(): string | null {
-    if (this.role !== 'physician' || this.age === null || !this.doctor) return null;
-    const from = this.data.physicianFrom;
-    if (from === null) return this.minor ? this.w('details.adultsOnly', { doctor: this.doctor.short }) : null;
-    return this.age < from ? this.w('details.younger', { doctor: this.doctor.short }) : null;
-  }
   get dirty(): boolean {
     if (this.step === 'booked' || this.step === 'closed') return false;
     const f = this.form;
@@ -205,7 +198,7 @@ export class Flow {
     this.draw();
   }
 
-  /** The check-up's name and price stand ready in the note of its own doctor's visit; what the visitor wrote there stays. */
+  /** The check-up's name stands ready in the note of its own doctor's visit; what the visitor wrote there stays. */
   private writeNote(): void {
     if (this.form.note !== this.given) return;
     this.given = this.checkup && this.checkup.doctor === this.role ? this.checkup.note : '';
@@ -443,7 +436,6 @@ export class Flow {
       this.errors[field] = this.w(word);
       first ??= field;
     }
-    if (!first && this.tooYoung) first = 'age';
     if (!first && this.form.who === 'me' && this.minor) first = 'age';
     this.draw();
     if (first) document.querySelector<HTMLElement>(`[data-bk-field="${first}"]`)?.focus();

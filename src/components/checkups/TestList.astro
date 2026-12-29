@@ -1,18 +1,20 @@
 ---
-/* TestList — "Tests, and when you get the result" (chunk 16 plan §5.5), #tests: every test of the clinic with its price, sorted by
-   what people really want to know: before you leave, the next day, in some days. How to prepare stands under a test only where
-   there is something to do. Beside each time lies the thing that belongs to it.
-   While scans are done here, the law's line stands under them, in the footer's own words; otherwise where they are done.
-   Under the paper: the price of any other test, asked for on WhatsApp with the message begun (or by a call); then giving the
-   sample at home (HomeSamples, in the slot).
-   Switches: `fees` (no price), `ultrasound`, `show.*` (a doctor's own tests), `homeCollection`, `whatsapp` → `call` → plain words. */
+/* TestList — "Before your test", #tests: for somebody who holds the doctor's slip. One paper, in four parts by what is given or looked
+   at: blood, urine, ECG and scans, the cervix; each has an address of its own (#blood, #urine, #scans, #cervix), where the tray at the
+   page's top leads, and is headed by the same thing as there. Inside a part the tests stand under what the patient must do, said
+   once: amber: come without eating; blue: a time to keep, or the centre to ask; green: eat as usual; rose: tell us first, or not
+   during a period. The words and an icon say the same as the colour. A test's own line says only what its heading does not, on a
+   chip where a few words are enough. At the paper's foot, the way of a test from the slip to the answer in four facts.
+   Partner centres do every test here; they have no names on the site. Under the paper: ask either doctor by name, on WhatsApp with the
+   message begun (or a call).
+   Switches: `testPrices` and `fees` (a price beside a test only while both are on), `show.gynaecologist` (her own tests), `reports.sent` (how the
+   result comes), `whatsapp` → `call` → no question under the paper. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { plain } from '../../lib/i18n.ts';
-import { telHref, whatsappWith } from '../../lib/switches.ts';
+import { doctorsToAsk } from './ask.ts';
 import { testBands } from '../../lib/checkups.ts';
 import LivingGround from '../parts/LivingGround.astro';
-import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import Icon from '../ui/Icon.astro';
+import Swab from './Swab.astro';
 import Thing from './Thing.astro';
 
 interface Props {
@@ -22,12 +24,11 @@ const { site } = Astro.props;
 const s = site.switches;
 const title = site.rich('checkups:tests.title');
 const bands = testBands(site);
-const swab = pictureSet('plates', 'swab-tube');
-const thing = { now: s['show.physician'] ? 'ecg' : 'cup', day: 'tubes' } as const;
-/* what is said about scans, under the tests done at once */
-const other = site.rich(s.fees ? 'checkups:tests.other' : 'checkups:tests.noPrices');
-const ask = s.whatsapp ? { href: whatsappWith(site, plain(site.t('checkups:booking.whatsappTest'))), out: true } : s.call ? { href: telHref(site), out: false } : null;
-const scans = !s['show.gynaecologist'] ? null : s.ultrasound ? site.t('footer.scanLaw') : site.t('checkups:tests.scanAway');
+const ICON = { noFood: 'meal', afterMeal: 'clock', eat: 'meal', askCentre: 'info', noPeriod: 'calendar', tellUs: 'hand' } as const;
+const THING = { blood: 'tubes', urine: 'cup', scans: 'ecg' } as const;
+const way = ([['written', 'prescription'], ['done', 'drop'], [s['reports.sent'] ? 'result' : 'resultReady', 'report'], ['explained', 'stethoscope']] as const)
+  .map(([id, icon]) => ({ icon, name: site.t(`checkups:tests.way.${id}.t`), line: site.t(`checkups:tests.way.${id}.d`) }));
+const ask = doctorsToAsk(site, 'checkups:booking.whatsappTest');
 ---
 <section class="va-section va-band band--sky tl" id="tests" aria-labelledby="tl-title">
   <LivingGround site={site} />
@@ -35,37 +36,37 @@ const scans = !s['show.gynaecologist'] ? null : s.ultrasound ? site.t('footer.sc
     <h2 class="t-h1 tl-title" id="tl-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
     <div class="tl-paper">
       {bands.map((b) => (
-        <div class={`tl-band tl-band--${b.id}`}>
-          <div class="tl-when">
+        <div class={`tl-band tl-band--${b.id}`} id={b.id}>
+          <div class="tl-head">
             <h3>{b.title}</h3>
             <span class={`tl-thing tl-thing--${b.id}`} aria-hidden="true">
-              {b.id === 'days'
-                ? (
-                  <picture>
-                    <source type="image/avif" srcset={srcset(swab, 'avif')} sizes="96px" />
-                    <img src={fallbackSrc(swab)} srcset={srcset(swab, 'webp')} sizes="96px" width={swab.w} height={swab.h} alt="" loading="lazy" decoding="async" />
-                  </picture>
-                )
-                : <Thing name={thing[b.id]} sizes="(max-width: 720px) 80px, 160px" />}
+              {b.id === 'cervix' ? <Swab sizes="96px" /> : <Thing name={THING[b.id]} sizes="(max-width: 720px) 80px, 160px" />}
             </span>
           </div>
-          <div class="tl-tests">
-            <ul role="list">
-              {b.tests.map((t) => (
-                <li>
-                  <b>{t.name}</b>
-                  {t.price && <span class="tl-price">{t.price}</span>}
-                  {t.line && <span class="tl-line">{t.line}</span>}
-                </li>
-              ))}
-            </ul>
-            {b.id === 'now' && scans && <p class="tl-scans"><Icon name="info" size="sm" /><span>{scans}</span></p>}
+          <div class="tl-parts">
+            {b.parts.map((p) => (
+              <div class={`tl-part tl-part--${p.tag}`} style={`--tests:${p.tests.length}`}>
+                <h4><i aria-hidden="true"><Icon name={ICON[p.tag]} /></i><span>{p.title}</span></h4>
+                {p.more && <p class="tl-more">{p.more}</p>}
+                <ul role="list">
+                  {p.tests.map((t) => (
+                    <li>
+                      <span class="tl-name"><b>{t.name}</b>{t.price && <span class="tl-price">{t.price}</span>}</span>
+                      {t.line && <span class={t.short ? 'tl-chip' : 'tl-line'}>{t.line}</span>}
+                    </li>
+                  ))}
+                </ul>
+                {p.note && <p class="tl-note">{p.note}</p>}
+              </div>
+            ))}
           </div>
         </div>
       ))}
+      <ol class="tl-way" role="list">
+        {way.map((x) => <li><Icon name={x.icon} /><b>{x.name}</b><span>{x.line}</span></li>)}
+      </ol>
     </div>
-    <p class="tl-other">{other.map((x) => (x.key && ask ? <a class="va-link" href={ask.href} target={ask.out ? '_blank' : undefined} rel={ask.out ? 'noopener' : undefined}><Icon name={ask.out ? 'whatsapp' : 'phone'} size="sm" />{x.text}</a> : x.text))}</p>
-    <slot />
+    {ask.length > 0 && <p class="tl-other"><span>{site.t('checkups:tests.ask')}</span> {ask.map((x) => <a class="va-link" {...x.link}><Icon name={x.icon} size="sm" />{x.label}</a>)}</p>}
   </div>
 </section>
 
@@ -75,52 +76,88 @@ const scans = !s['show.gynaecologist'] ? null : s.ultrasound ? site.t('footer.sc
   .tl-title { margin: 0; }
   .tl-paper { margin-top: 26px; border-radius: var(--r-xl); color: var(--ink); background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); overflow: clip; }
   @supports (corner-shape: squircle) { .tl-paper { corner-shape: squircle; border-radius: 46px; } }
-  .tl-band { padding: 20px 18px 22px; }
-  .tl-band:nth-child(2) { background: color-mix(in srgb, var(--vein-tint) 55%, var(--paper)); }
-  .tl-when { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 62px; }
-  .tl-when h3 { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h3) * 1.1); line-height: 1.2; text-wrap: balance; }
-  .tl-thing { display: block; width: 76px; }
-  .tl-thing--day { width: 58px; }
-  .tl-thing--days { width: 46px; margin-right: 8px; filter: drop-shadow(2px 5px 4px rgb(46 32 30 / 0.28)); }
-  .tl-thing img { display: block; width: 100%; height: auto; }
-  :global([data-theme="night"]) .tl-thing--days img { filter: var(--plate-filter-alone); }
-  .tl-tests ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 15px; align-content: start; }
-  .tl-tests li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: baseline; align-content: start; }
-  .tl-tests b { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; }
-  .tl-price { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-  .tl-line { grid-column: 1 / -1; max-width: 25em; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
-  .tl-scans { margin: 18px 0 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
-  .tl-scans :global(.ico) { margin-top: 0.16em; color: var(--ink-soft); }
-  .tl-other { margin: 18px 0 0; font-size: var(--fs-ui); line-height: 1.5; text-align: center; text-wrap: balance; }
-  .tl-other a { position: relative; font-weight: 600; white-space: nowrap; }
-  .tl-other a::after { content: ''; position: absolute; inset: -12px -8px; /* a finger's width */ }
-  .tl-other a :global(.ico) { display: inline-block; margin-right: 5px; vertical-align: -0.2em; }
-  :is(.tl-line, .tl-scans, .tl-other):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
-  :is(.tl-tests b, .tl-when h3):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
 
+  /* ---------- what is given or looked at ---------- */
+  .tl-band { padding: 18px 10px 0; scroll-margin-top: 4px; }
+  .tl-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 62px; padding: 0 10px 10px; }
+  .tl-head h3 { margin: 0; font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h3) * 1.2); line-height: 1.2; text-wrap: balance; }
+  .tl-thing { display: block; width: 72px; }
+  .tl-thing--blood { width: 60px; }
+  .tl-thing--urine { width: 48px; margin-right: 6px; }
+  .tl-thing--cervix { width: 48px; margin-right: 6px; }
+
+  /* ---------- what the patient must do ---------- */
+  .tl-parts { display: grid; gap: 10px; }
+  .tl-part { --tag: var(--vein); --tint: color-mix(in srgb, var(--vein-tint) 82%, var(--paper)); min-width: 0; padding: 14px 14px 16px; border-radius: 20px; background: var(--tint); }
+  @supports (corner-shape: squircle) { .tl-part { corner-shape: squircle; border-radius: 34px; } }
+  :global([data-theme="night"]) .tl-part { --tint: color-mix(in srgb, var(--vein) 17%, var(--paper)); }
+  .tl-part.tl-part--eat { --tag: var(--lymph-text); --tint: color-mix(in srgb, var(--lymph-tint) 74%, var(--paper)); }
+  .tl-part.tl-part--noFood { --tag: var(--nerve-text); --tint: var(--nerve-tint); }
+  .tl-part:is(.tl-part--tellUs, .tl-part--noPeriod) { --tag: var(--artery-text); --tint: var(--rose-tint); }
+  .tl-part h4 { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 9px; font-size: calc(var(--fs-lead) * 1.06); font-weight: 680; line-height: 1.22; color: var(--tag); }
+  .tl-part h4 i { position: relative; display: grid; }
+  .tl-part h4 :global(.ico) { width: 23px; height: 23px; }
+  /* no food: the bowl struck through */
+  .tl-part--noFood i::after { content: ''; position: absolute; left: calc(50% - 1px); top: -8%; width: 2px; height: 116%; border-radius: 1px; rotate: 45deg; background: currentColor; box-shadow: 0 0 0 1.5px var(--tint); }
+  .tl-more { margin: 3px 0 0 32px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; color: var(--tag); text-wrap: pretty; }
+  .tl-part ul { margin: 11px 0 0; padding: 0; list-style: none; display: grid; gap: 11px; }
+  .tl-part li { display: grid; justify-items: start; align-content: start; gap: 2px; }
+  .tl-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  .tl-part b { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; text-wrap: balance; }
+  .tl-price { font-size: var(--fs-ui); font-weight: 500; line-height: 1.28; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; color: var(--ink-soft); }
+  .tl-line { font-size: var(--fs-ui); line-height: 1.42; color: var(--ink-soft); text-wrap: pretty; }
+  .tl-chip { margin-top: 3px; padding: 3px 11px 4px; border-radius: 13px; font-size: var(--fs-label); font-weight: 600; line-height: 1.25; color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tag) 26%, transparent); }
+  .tl-note { margin: 13px 0 0; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+
+  /* ---------- from the slip to the answer ---------- */
+  .tl-way { margin: 26px 0 0; padding: 20px 20px 22px; list-style: none; display: grid; gap: 13px; background: color-mix(in srgb, var(--vein-tint) 55%, var(--paper)); }
+  .tl-way li { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 14px; align-content: start; }
+  .tl-way :global(.ico) { grid-row: 1 / 3; margin-top: 0.05em; color: var(--vein); }
+  .tl-way b { font-size: var(--fs-lead); font-weight: 650; line-height: 1.28; text-wrap: balance; }
+  .tl-way span { margin-top: 1px; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+
+  .tl-other { margin: 18px 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 26px; font-size: var(--fs-ui); line-height: 1.5; text-align: center; }
+  .tl-other a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 600; }
+  :is(.tl-line, .tl-more, .tl-note, .tl-other, .tl-way span):lang(hi):not(:lang(hi-Latn)) { line-height: 1.52; }
+  :is(.tl-part b, .tl-part h4, .tl-head h3, .tl-way b, .tl-chip):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
+
+  /* tablets: the names at the left of what must be done */
   @media (min-width: 721px) {
     .tl { --side: 48px; }
     .tl-paper { margin-top: 38px; }
-    .tl-band { padding: 28px 34px 30px; display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 36px; }
-    .tl-when { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 16px; }
-    .tl-when h3 { font-size: var(--fs-h3); }
+    .tl-band { padding: 34px 34px 0; display: grid; grid-template-columns: 148px minmax(0, 1fr); column-gap: 26px; }
+    .tl-head { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 16px; padding: 14px 0 0; }
+    .tl-head h3 { font-size: var(--fs-h3); }
     .tl-thing { width: 124px; }
-    .tl-thing--day { width: 108px; }
-    .tl-thing--days { width: 84px; }
-    .tl-tests ul { margin: 0; gap: 20px 40px; }
-    .tl-scans { margin-top: 20px; }
+    .tl-thing--blood { width: 112px; }
+    .tl-thing--urine { width: 82px; margin: 0; }
+    .tl-thing--cervix { width: 78px; margin: 0; }
+    .tl-parts { gap: 14px; }
+    .tl-part { padding: 20px 24px 22px; border-radius: 24px; }
+    .tl-part h4 { font-size: calc(var(--fs-lead) * 1.1); gap: 12px; }
+    .tl-part h4 :global(.ico) { width: 27px; height: 27px; }
+    .tl-more { margin: 4px 0 0 39px; }
+    .tl-part ul { margin-top: 14px; gap: 14px; }
+    .tl-chip { margin-top: 4px; padding: 4px 13px 5px; }
+    .tl-note { margin-top: 16px; }
+    .tl-way { margin-top: 36px; padding: 30px 34px 30px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; }
     .tl-other { margin-top: 24px; font-size: var(--fs-body); }
+    /* several short tests under one heading stand beside each other */
+    :is(.tl-part--eat, .tl-part--noPeriod) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+    .tl-band--scans .tl-part--eat ul { grid-template-columns: minmax(0, 1fr); }
   }
   @media (min-width: 1000px) {
-    .tl-band { grid-template-columns: 230px minmax(0, 1fr); column-gap: 40px; }
-    .tl-tests ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 48px; }
-    .tl-tests li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .tl-way { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tl-way li { grid-template-columns: minmax(0, 1fr); }
+    .tl-way :global(.ico) { grid-row: auto; margin: 0 0 10px; }
+    /* what asks something of the patient stands beside each other; what asks nothing runs under it */
+    .tl-band--blood .tl-parts { grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); }
+    .tl-band--blood .tl-part--eat { grid-column: 1 / -1; }
+    .tl-band--scans .tl-parts { grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); }
+    .tl-band--scans .tl-part--tellUs { grid-row: span 2; }
+    .tl-part--eat ul { grid-template-columns: repeat(min(var(--tests), 4), minmax(0, auto)); justify-content: space-between; }
+    .tl-band--urine .tl-part--eat ul { grid-template-columns: repeat(var(--tests), minmax(0, 1fr)); }
   }
-  /* two tests only: the thing lies beside the words, and the band is as low as they are */
-  @media (min-width: 721px) {
-    .tl-band--days { padding-block: 20px 22px; align-items: center; }
-    .tl-band--days .tl-when { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 0; gap: 10px; }
-    .tl-thing.tl-thing--days { width: 46px; margin-right: 0; }
-  }
-  @media (min-width: 1500px) { .tl-tests ul { column-gap: 72px; } .tl-thing { width: 150px; } .tl-thing--day { width: 128px; }}
+  @media (min-width: 1160px) { .tl-band { grid-template-columns: 11.4rem minmax(0, 1fr); column-gap: 24px; } }
+  @media (min-width: 1500px) { .tl-band { grid-template-columns: 13.25rem minmax(0, 1fr); column-gap: 32px; } .tl-thing { width: 150px; } .tl-thing--blood { width: 132px; } .tl-thing--urine { width: 94px; } .tl-thing--cervix { width: 88px; } }
 </style>

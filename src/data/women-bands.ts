@@ -1,4 +1,4 @@
-/* women-bands.ts — every medical limit on the page "Women's health" (chunk 16 plan §6), in one place for a doctor to read:
+/* women-bands.ts — every medical limit on the page "Women's health", in one place for a doctor to read:
    the page prints these numbers, and the same numbers decide what its three tools answer.
    A CHANGE HERE IS A MEDICAL DECISION: the doctor's, never the website's.
    The sentences that go with them are content/pages/condition/{en,hinglish,hi}.yaml, group `women`.

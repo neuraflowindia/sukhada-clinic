@@ -1,6 +1,6 @@
 ---
-/* DoorMenu — the panel under "Internal medicine ▾" and "Women's health ▾" (site map §4; chunk 03 §4; chunk 05 §6.2):
-   two columns, the same for both doors so neither specialty looks smaller. Each door is one doctor's (D-043).
+/* DoorMenu — the panel under "Internal medicine ▾" and "Women's health ▾":
+   two columns, the same for both doors so neither specialty looks smaller. Each door is one doctor's.
      1  the door's care pages (care.yaml, in order; switched-off pages are simply not drawn), then
         "Everything Dr. … looks after" (the door page); a small plate at the column head
      2  the doctor's small card: round frame, name and specialty, today's line (the one clock keeps it current),
@@ -29,7 +29,7 @@ const lang = site.lang;
 const t = site.t;
 const doorDef = site.care.doors.find((d) => d.id === door)!;
 /* the door's colour front plate (D-036, care.yaml plates[0]): the thermometer with the pulse oximeter for general
-   medicine, the uterus and ovaries for women's health; the heart never heads the general menu (it made Dr. Arjun
+   medicine, the uterus and ovaries for women's health; the heart never heads the general menu (it made Dr. Sanjay
    read as a heart doctor) */
 const plate = doorDef.plates[0];
 const role = doorDef.lead as Role;

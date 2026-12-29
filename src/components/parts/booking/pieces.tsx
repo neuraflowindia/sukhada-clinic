@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import spriteUrl from '../../../assets/icons/sprite.svg?url';
 import { phonesOpen } from './phones.ts';
-import type { BookingData } from './types.ts';
+import type { BookingData, Role } from './types.ts';
 
 /** A new step starts at its own top: brought back when its start has left the screen, or stands behind the page's header. */
 export function toTop(card: HTMLElement): void {
@@ -68,33 +68,41 @@ export const wired = (id: string, field: string, error?: string, hint?: boolean)
 export function Notice({ f, text }: { f: Speaker; text: string | null }) {
   return <div class="bk-live" role="status">{text && <p class="bk-notice"><Ico name="alert" /><span>{text} <CallUs f={f} text={text} /></span></p>}</div>;
 }
-type Speaker = { data: BookingData; w(key: string): string };
+/** `role`: the doctor chosen so far */
+export type Speaker = { data: BookingData; role?: Role | null; w(key: string): string };
+
+export interface Ways { calls: Array<{ href: string; label: string }>; whatsapp: { href: string; label: string } | null }
+/** How to reach the clinic. Each doctor has a number of their own: the chosen doctor's (or the only one's), else both, each under its name. */
+export function waysTo(data: BookingData, role?: Role | null): Ways {
+  const d = data.doctors.find((x) => x.role === role) ?? (data.doctors.length === 1 ? data.doctors[0] : undefined);
+  if (d) return { calls: d.phone ? [{ href: d.phone.href, label: d.phone.label }] : [], whatsapp: d.whatsapp };
+  return { calls: data.doctors.flatMap(({ phone }) => (phone ? [{ href: phone.href, label: phone.named }] : [])), whatsapp: data.whatsapp };
+}
 /** these words tell the visitor to call: the number stands right behind them */
-export const saysCall = (f: Speaker, text?: string | null): boolean => !!f.data.phone && ['errors.many', 'errors.ours', 'errors.other', 'code.unavailable', 'code.limit'].some((key) => f.w(key) === text);
+export const saysCall = (f: Speaker, text?: string | null): boolean => waysTo(f.data, f.role).calls.length > 0 && ['errors.many', 'errors.ours', 'errors.other', 'code.unavailable', 'code.limit'].some((key) => f.w(key) === text);
 export function CallUs({ f, text }: { f: Speaker; text?: string | null }) {
-  const { phone } = f.data;
-  if (!phone || !saysCall(f, text)) return null;
-  return <a class="bk-link" href={phone.href}>{phone.label}</a>;
+  if (!saysCall(f, text)) return null;
+  return <>{waysTo(f.data, f.role).calls.map((c, i) => <>{i > 0 && ' '}<a class="bk-link" href={c.href}>{c.label}</a></>)}</>;
 }
 
 /** Call and WhatsApp: the way on whenever the booking itself cannot. The one that is answered now leads: the telephone in clinic
     hours, WhatsApp while the clinic is closed; the telephone then says when it is answered again. */
-export function Reach({ data, first = true }: { data: BookingData; first?: boolean }) {
-  const { phone, whatsapp } = data;
-  const later = phone ? phonesOpen(data) : null;
-  const chat = whatsapp && <Btn kind={first && (!phone || later) ? 'primary' : 'quiet'} icon="whatsapp" label={whatsapp.label} href={whatsapp.href} newTab />;
-  const call = phone && (
+export function Reach({ data, role, first = true, whose }: { data: BookingData; role?: Role | null; first?: boolean; /** whose number this is, for who hears the page, where two stand side by side */ whose?: string }) {
+  const { calls, whatsapp } = waysTo(data, role);
+  const later = calls.length ? phonesOpen(data, role) : null;
+  const chat = whatsapp && <Btn kind={first && (!calls.length || later) ? 'primary' : 'quiet'} icon="whatsapp" label={whatsapp.label} say={whose && `${whose}. ${whatsapp.label}`} href={whatsapp.href} newTab />;
+  const call = calls.length > 0 && (
     <div class="bk-call">
-      <Btn kind={first && !(later && whatsapp) ? 'primary' : 'quiet'} icon="phone" label={phone.label} href={phone.href} />
+      {calls.map((c) => <Btn kind={first && !(later && whatsapp) ? 'primary' : 'quiet'} icon="phone" label={c.label} say={whose && `${whose}. ${c.label}`} href={c.href} />)}
       {later && <p class="bk-later">{later}</p>}
     </div>
   );
   return <div class="bk-reach">{later ? <>{chat}{call}</> : <>{call}{chat}</>}</div>;
 }
-/** The same two in one line, after the words that say what for; the one that is answered now first. */
-export function ReachLine({ data, text }: { data: BookingData; text: string }) {
-  const { phone, whatsapp } = data;
-  const call = phone && <a class="bk-link" href={phone.href}><Ico name="phone" />{phone.label}</a>;
+/** The same in one line, after the words that say what for; the one that is answered now first. */
+export function ReachLine({ data, role, text }: { data: BookingData; role?: Role | null; text: string }) {
+  const { calls, whatsapp } = waysTo(data, role);
+  const call = calls.map((c) => <a class="bk-link" href={c.href}><Ico name="phone" />{c.label}</a>);
   const chat = whatsapp && <a class="bk-link" href={whatsapp.href} target="_blank" rel="noopener"><Ico name="whatsapp" />{whatsapp.label}</a>;
-  return <p class="bk-line"><span>{text}</span>{phonesOpen(data) ? <>{chat}{call}</> : <>{call}{chat}</>}</p>;
+  return <p class="bk-line"><span>{text}</span>{phonesOpen(data, role) ? <>{chat}{call}</> : <>{call}{chat}</>}</p>;
 }

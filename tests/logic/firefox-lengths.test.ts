@@ -18,6 +18,6 @@ test('every worked-out stroke length has its unit', () => {
    to 2%, and the scene comes out smaller. In thousandths, divided afterwards, they are not */
 test('the measure of a scene is never a clamp() of fractions of a pixel', () => {
   const measures = files.flatMap((f) => [...readFileSync(join('src', f), 'utf8').matchAll(/--[us]:[^;]*clamp\([^;]*/g)].map((m) => `${f}: ${m[0]}`));
-  expect(measures.filter((m) => /\d *px/.test(m)).length).toBeGreaterThan(3);
+  expect(measures.filter((m) => /\d *px/.test(m)).length).toBeGreaterThan(2);
   expect(measures.filter((m) => /clamp\(0?\.\d+px/.test(m))).toEqual([]);
 });

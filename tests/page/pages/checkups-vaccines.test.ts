@@ -25,9 +25,9 @@ test.each(['/check-ups', '/hinglish/check-ups', '/hi/check-ups'])('%s: a button 
   expect($$('.vx-all tr').filter(shown)).toHaveLength(rows.length);
 });
 
-test('who is pregnant is shown flu and whooping cough only, and shingles stands from 50', async () => {
+test('who is pregnant is shown flu, tetanus with diphtheria, and whooping cough only, and shingles stands from 50', async () => {
   const { due: ages } = vaccines(await siteAt('/check-ups')), ids = (age: string): string[] => ages.find((a) => a.id === age)!.rows.map((v) => v.id);
-  expect(ids('pregnant').sort()).toEqual(['flu', 'tdap']);
+  expect(ids('pregnant').sort()).toEqual(['flu', 'td', 'tdap']);
   expect(ids('older')).toContain('shingles');
   expect(ids('adult')).not.toContain('shingles');
   expect(ages.flatMap((a) => a.rows.map((v) => v.id))).not.toContain('hepatitisA');      // only by illness or journey: in the full list

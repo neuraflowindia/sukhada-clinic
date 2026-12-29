@@ -1,19 +1,19 @@
 ---
 /* Vaccines — "Vaccines for adults", #vaccines. It opens with three buttons, 18 to 49, 50 and over, Pregnant, and shows only what is due
-   there, each with one line and its price; the full list, with who needs it and how often, is folded away under "All vaccines and
-   prices". Beside that: HPV on a card of its own, whose first words send a girl of 14 to the government's free dose, and what to know
-   before coming for one.
+   there, one line each: the name at the left, when at the right; the full list, with who needs it and how often, is folded away under
+   "All vaccines". Below: HPV on a card of its own, whose first words send a girl of 14 to the government's free dose, and what to know
+   before a vaccine.
    The buttons are ordinary radio buttons; the rules under `.vx:has(…)` show the list that belongs to the chosen one. All of it
    works without the script; where a browser does not know :has(), the three lists stand under each other with their names.
-   Under a price stands what the whole course costs, where it takes more than one dose.
+   While prices are shown, each stands beside its vaccine, with what the whole course costs under it.
    Beside the heading three vials wait, their foot on the paper's edge. Motion: they are set down as the section is reached,
    their shadow last; a list that is chosen comes in with a short fade.
-   Switches: `vaccines` (the caller), `fees` (no prices), `show.gynaecologist` (the HPV card keeps only the free dose),
-   `whatsapp` → `call` → `booking` (the one button). */
+   Switches: `vaccines` (the caller), `testPrices` and `fees` (no price unless both are on), `show.gynaecologist` (the HPV card keeps only the free dose),
+   `whatsapp` → `call` (a button for each doctor, by name) → `booking` (one button). */
 import type { SiteState } from '../../lib/site-state.ts';
 import { vaccines } from '../../lib/checkups.ts';
-import { plain } from '../../lib/i18n.ts';
-import { bookControl, telHref, whatsappWith } from '../../lib/switches.ts';
+import { bookControl } from '../../lib/switches.ts';
+import { doctorsToAsk } from './ask.ts';
 import LivingGround from '../parts/LivingGround.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -26,20 +26,17 @@ const { site } = Astro.props;
 const s = site.switches;
 const T = (key: string, vars = {}) => site.t(`checkups:vaccines.${key}`, vars);
 const title = site.rich('checkups:vaccines.title');
-const { rows, due, hpv } = vaccines(site);
+const { rows, due, hpv } = vaccines(site), priced = hpv !== null;
 const ages = ['free', ...(s['show.gynaecologist'] ? ['girls', 'older'] : [])].map((id) => ({ id, name: T(`hpv.${id}.t`), line: T(`hpv.${id}.d`) }));
 const before = [
-  { icon: s.fees ? 'rupee' as const : 'stethoscope' as const, text: T(s.fees ? 'before.includes' : 'before.suits') },
+  { icon: priced ? 'rupee' as const : 'stethoscope' as const, text: T(priced ? 'before.includes' : 'before.suits') },
   { icon: 'calendar' as const, text: T('before.ready') },
   { icon: 'clock' as const, text: T('before.wait') },
   { icon: 'home' as const, text: T('before.fever') },
   { icon: 'info' as const, text: T('before.tell') },
 ];
-const visit = bookControl(site);
-const ask = s.whatsapp
-  ? { icon: 'whatsapp' as const, href: whatsappWith(site, plain(T('whatsapp'))), out: true, label: T('ask') }
-  : s.call ? { icon: 'phone' as const, href: telHref(site), out: false, label: T('ask') }
-    : visit ? { icon: 'calendar' as const, href: visit.href, out: false, label: visit.label } : null;
+const ask = doctorsToAsk(site, 'checkups:vaccines.whatsapp');
+const visit = ask.length ? null : bookControl(site);
 ---
 <section class="va-section va-band band--sage vx" id="vaccines" aria-labelledby="vx-title">
   <LivingGround site={site} mirror />
@@ -75,8 +72,8 @@ const ask = s.whatsapp
       ))}
       <details class="vx-all">
         <summary>{T('all')}<Icon name="chevron-down" size="sm" /></summary>
-        <div class:list={['vx-table', !s.fees && 'vx-table--plain']}>
-          <p class="vx-cols" aria-hidden="true"><span></span><span>{T('who')}</span><span>{T('often')}</span>{s.fees && <span>{T('price')}</span>}</p>
+        <div class:list={['vx-table', !priced && 'vx-table--plain']}>
+          <p class="vx-cols" aria-hidden="true"><span></span><span>{T('who')}</span><span>{T('often')}</span>{priced && <span>{T('price')}</span>}</p>
           <ul role="list">
             {rows.map((v) => (
               <li>
@@ -87,7 +84,6 @@ const ask = s.whatsapp
               </li>
             ))}
           </ul>
-          <p class="vx-yellow">{T('yellow')}</p>
         </div>
       </details>
     </div>
@@ -98,13 +94,18 @@ const ask = s.whatsapp
         <ul role="list">
           {ages.map((a) => <li><b>{a.name}</b><span>{a.line}</span></li>)}
         </ul>
-        {hpv && ages.length > 1 && <p>{T('hpv.price', { price: hpv[0]!.toUpperCase() + hpv.slice(1) })}</p>}
+        {ages.length > 1 && <p>{hpv ? T('hpv.price', { price: hpv[0]!.toUpperCase() + hpv.slice(1) }) : T('hpv.doses')}</p>}
         <p>{T('hpv.pap')}</p>
       </div>
       <div class="vx-before">
         <h3>{T('before.title')}</h3>
         <ul role="list">{before.map((b) => <li><Icon name={b.icon} size="sm" /><span>{b.text}</span></li>)}</ul>
-        {ask && <Button href={ask.href} label={ask.label} icon={ask.icon} class="vx-ask" target={ask.out ? '_blank' : undefined} rel={ask.out ? 'noopener' : undefined} data-book={ask.icon === 'calendar' && visit?.kind === 'book' ? '' : undefined} />}
+        {(ask.length > 0 || visit) && (
+          <div class="vx-ask">
+            {ask.map((x, i) => <Button {...x.link} label={x.label} icon={x.icon} kind={i ? 'quiet' : 'primary'} />)}
+            {visit && <Button href={visit.href} label={visit.label} icon="calendar" data-book={visit.kind === 'book' ? '' : undefined} />}
+          </div>
+        )}
       </div>
     </div>
   </div>
@@ -138,10 +139,12 @@ const ask = s.whatsapp
   .vx-due-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @supports not selector(:has(*)) { .vx-due-name { position: static; width: auto; height: auto; clip-path: none; margin: 0 0 12px; font-size: var(--fs-h3); } }
   .vx-paper ul { margin: 0; padding: 0; list-style: none; display: grid; }
-  .vx-due ul { gap: 18px; }
-  .vx-due li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: start; column-gap: 16px; }
+  .vx-due li { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); align-items: baseline; column-gap: 14px; padding-block: 11px; }
+  .vx-due li + li { border-top: 1px solid var(--divider); /* line-ok: the rows of a table */ }
+  .vx-due li:has(.vx-price) { grid-template-columns: minmax(0, 1fr) auto; }
+  .vx-due li:has(.vx-price) .vx-line { grid-row: 2; }
   .vx-due li > b, .vx-table h4 { margin: 0; font-size: var(--fs-lead); font-weight: 650; line-height: 1.28; text-wrap: balance; }
-  .vx-line { grid-column: 1; margin-top: 2px; font-size: var(--fs-ui); line-height: 1.42; color: var(--ink-soft); text-wrap: pretty; }
+  .vx-line { font-size: var(--fs-ui); line-height: 1.42; color: var(--ink-soft); text-wrap: pretty; }
   .vx-price { grid-column: 2; grid-row: 1 / 3; display: grid; justify-items: end; gap: 2px; text-align: right; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
   .vx-price b { font-size: var(--fs-lead); font-weight: 650; line-height: 1.28; }
   .vx-price > span:not(.vx-dose) { font-size: var(--fs-small); font-weight: 500; line-height: 1.42; color: var(--ink-soft); }
@@ -167,9 +170,8 @@ const ask = s.whatsapp
   .vx-who { grid-column: 1 / -1; text-wrap: pretty; }
   .vx-table li .vx-who { margin-top: 2px; }
   .vx-often { grid-column: 1 / -1; font-weight: 500; color: var(--ink-soft); }
-  .vx-yellow { margin: 18px 0 0; font-size: var(--fs-ui); line-height: 1.45; text-wrap: pretty; }
 
-  /* ---------- HPV, and before you come for one ---------- */
+  /* ---------- HPV, and before a vaccine ---------- */
   .vx-two { margin-top: 18px; display: grid; gap: 18px; }
   .vx-hpv, .vx-before { padding: 22px 18px 22px; border-radius: var(--r-xl); color: var(--ink); box-shadow: var(--sh-card); }
   @supports (corner-shape: squircle) { .vx-hpv, .vx-before { corner-shape: squircle; border-radius: 46px; } }
@@ -184,8 +186,8 @@ const ask = s.whatsapp
   .vx-hpv p + p { margin-top: 6px; }
   .vx-before li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; }
   .vx-before li :global(.ico) { margin-top: 0.16em; color: var(--ink-soft); }
-  .vx-before :global(.vx-ask) { margin-top: 20px; }
-  :is(.vx-line, .vx-who, .vx-often, .vx-yellow, .vx-note, .vx-hpv li span, .vx-hpv p, .vx-before li):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  .vx-ask { margin-top: 20px; display: grid; gap: 12px; }
+  :is(.vx-line, .vx-who, .vx-often, .vx-note, .vx-hpv li span, .vx-hpv p, .vx-before li):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
   :is(.vx-due li > b, .vx-table h4, .vx-two h3, .vx-hpv li b, .vx-key):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
 
   @media (min-width: 721px) {
@@ -196,16 +198,22 @@ const ask = s.whatsapp
     .vx-paper { padding: 34px 34px 10px; }
     .vx-keys { gap: 12px; }
     .vx-key { min-height: 60px; font-size: var(--fs-lead); }
-    .vx-due { margin-top: 26px; }
-    .vx-due ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 56px; }
+    .vx-due { margin-top: 18px; }
+    .vx-due li { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); column-gap: 32px; padding-block: 13px; }
+    .vx-due li:has(.vx-price) { grid-template-columns: minmax(0, 40fr) minmax(0, 46fr) minmax(0, 14fr); }
+    .vx-due li:has(.vx-price) .vx-line { grid-row: 1; }
+    .vx-due li .vx-price { grid-column: 3; grid-row: 1; }
+    .vx-line { font-size: var(--fs-body); color: var(--ink); }
     .vx-note { margin-top: 22px; }
     .vx-two { margin-top: 26px; gap: 26px; }
     .vx-hpv, .vx-before { padding: 28px 34px 30px; }
     .vx-two h3 { font-size: var(--fs-h3); }
-    .vx-before :global(.vx-ask) { justify-self: start; }
+    .vx-hpv ul { gap: 18px; }
+    .vx-hpv p { margin-top: 20px; }
+    .vx-ask { grid-template-columns: repeat(auto-fit, minmax(270px, max-content)); align-self: end; }
+    .vx-before { grid-template-rows: auto auto 1fr; align-content: stretch; }
   }
   @media (min-width: 1000px) {
-    .vx-keys { max-width: 760px; }
     .vx-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* the table: name, who, how often, price */
     .vx-table { --cols: minmax(0, 0.86fr) minmax(0, 1.72fr) minmax(0, 0.92fr) minmax(136px, 0.42fr); }

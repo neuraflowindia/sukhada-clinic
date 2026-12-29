@@ -1,17 +1,17 @@
 ---
-/* SiteFooter — the deep closing sheet of every page (chunk 04 §6.8 and §8 row 9; site map §6; chunk 05 §6.6).
+/* SiteFooter — the deep closing sheet of every page.
    A sheet of the footer colour (#161C2C; by night the darkest place on the night page, its curved top edge catching a
    faint cool rim light) rises over the page with a curved top edge (parts/Seam.astro, to="footer"); nothing is drawn
-   along it (no decorative line art, D-045). The page ends with the sheet's last row: 48 px under it on laptops, 32 px and
-   the phone action bar's room on phones, and nothing below (chunk 06, N9).
+   along it (no decorative line art). The page ends with the sheet's last row: 48 px under it on laptops, 32 px and
+   the phone action bar's room on phones, and nothing below.
    Light text at 7:1 or more on the sheet (the deep field's values: ink 15.5:1, soft 11.3:1, links 10.9:1).
-   Top: the mark and "Sukhada Clinic" with the area under it; the emergency sentence (its one place on the site), its
+   Top: the mark and the clinic's name with the area under it; the emergency sentence (its one place on the site), its
    numbers the call links.
    Four short columns on laptops, two on phones:
-     Visit us         the address in two lines; Directions, phone, WhatsApp, email
+     Visit us         the address in two lines; Directions, each doctor's phone, WhatsApp (which asks whom), each doctor's email
      Care             Internal medicine and diabetes, Women's health, Pregnancy care, Diabetes care, Check-ups
      The clinic       Our doctors · each doctor · Address and fees · Questions · Health library · In an emergency
-     Get in touch     Book a visit · My booking · Our reviews on Google
+     Booking          Book a visit · My booking · Our reviews on Google
    (the language switch sits in the bottom row, beside the legal links, so it fits the two phone columns)
    Small print: each doctor's registration; the scan-law line with the PC&PNDT registration (only while scans are
    done at the clinic, `ultrasound`); the legal links; "© 2026 …", and that the pictures are made with AI (the National Medical Commission's guidelines of 6 October 2026,
@@ -25,8 +25,9 @@ import LanguageSwitch from './LanguageSwitch.astro';
 import Seam from './Seam.astro';
 import LivingGround from './LivingGround.astro';
 import { india } from '../../lib/clock.ts';
+import { streetLine } from '../../lib/i18n.ts';
 import { careVisible } from '../../lib/content.ts';
-import { bookControl, checkUpsTitle, directionsHref, doctorName, shownRoles, telHref, whatsappHref } from '../../lib/switches.ts';
+import { bookControl, callHref, checkUpsTitle, directionsHref, doctorName, googleRating, mailHref, shownRoles, whatsappLink } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 import { DOOR_OF_ROLE } from '../../lib/types.ts';
 
@@ -61,15 +62,15 @@ const practice: Array<{ href: string; label: string }> = [
   { href: p('emergency'), label: t('nav.emergencyPage') },
 ];
 const book = bookControl(site);
-/* the area's name ("Gomti Nagar") never breaks over two lines */
-const street = c.address.line1[lang].replace(c.address.area[lang], c.address.area[lang].replaceAll(' ', '\u00A0'));
+const street = streetLine(c.address, lang);
 const doctors = site.practice.doctors.filter((d) => roles.includes(d.role));
 const em = site.practice.emergency;
 const scanLaw = s.ultrasound && s['show.gynaecologist'];
-/* one line, the name once: "© 2026 Sukhada Clinic, Gomti Nagar · since 2014" (craft review) */
+/* one line, the name once: "© 2026 R. K. Medical Centre, Indira Nagar · since 1992" (craft review) */
 const year = india(site.now).wall.getUTCFullYear();
 /* the emergency sentence, with its numbers as the call links themselves (no second, repeated line) */
-/* "Our reviews on Google" with its external-link icon kept to the last word, so the icon never floats away when the
+const stars = googleRating(site);
+/* "Our reviews on Google" (once the clinic's rating there is known) with its external-link icon kept to the last word, so the icon never floats away when the
    words wrap on a phone */
 const google = (() => {
   const words = t('footer.reviewsOnGoogle');
@@ -110,9 +111,9 @@ const sos: Array<{ text: string; tel?: string }> = [];
         </address>
         <ul class="sf-foot-links sf-foot-contact" role="list">
           <li><a href={directionsHref(site)} target="_blank" rel="noopener"><Icon name="directions" size="sm" /><span>{t('actions.directions')}</span></a></li>
-          {s.call && <li><a href={telHref(site)}><Icon name="phone" size="sm" /><span class="t-num">{c.phone.display}</span></a></li>}
-          {s.whatsapp && <li><a href={whatsappHref(site)} target="_blank" rel="noopener"><Icon name="whatsapp" size="sm" /><span class="t-num">{c.whatsapp.display}</span></a></li>}
-          {s.email && <li><a href={`mailto:${c.email}`}><Icon name="mail" size="sm" /><span class="sf-foot-mail">{c.email}</span></a></li>}
+          {s.call && doctors.map((d) => <li><a href={callHref(site, d.role)}><Icon name="phone" size="sm" /><span>{doctors.length > 1 && <span class="sf-foot-of">{d.name.short[lang]} </span>}<span class="t-num">{d.phone.display}</span></span></a></li>)}
+          {s.whatsapp && <li><a {...whatsappLink(site)}><Icon name="whatsapp" size="sm" /><span>{t('actions.whatsapp')}</span></a></li>}
+          {s.email && doctors.map((d) => <li><a href={mailHref(site, d.role)}><Icon name="mail" size="sm" /><span class="sf-foot-mail">{d.email}</span></a></li>)}
         </ul>
       </section>
 
@@ -131,7 +132,7 @@ const sos: Array<{ text: string; tel?: string }> = [];
         <ul class="sf-foot-links" role="list">
           {book && <li><a href={book.href} data-book={book.kind === 'book' ? '' : undefined}>{book.label}</a></li>}
           {s.booking && <li><a href={p('myBooking')}>{t('footer.myBooking')}</a></li>}
-          {s.reviews && <li><a href={c.google.url} target="_blank" rel="noopener" class="sf-foot-out"><span>{google.head}<span class="sf-foot-tail">{google.tail}<Icon name="external" size="sm" class="sf-foot-ext" /></span></span></a></li>}
+          {stars && <li><a href={stars.url} target="_blank" rel="noopener" class="sf-foot-out"><span>{google.head}<span class="sf-foot-tail">{google.tail}<Icon name="external" size="sm" class="sf-foot-ext" /></span></span></a></li>}
         </ul>
       </section>
     </div>
@@ -199,7 +200,7 @@ const sos: Array<{ text: string; tel?: string }> = [];
   .sf-foot-out > span { display: block; }
   .sf-foot-tail { white-space: nowrap; }
   .sf-foot-ext { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -0.125em; color: var(--ink-soft); }
-  /* night: the footer is clearly its own, deeper sheet below the last section (fit review, objection 7): its living
+  /* night: the footer is clearly its own, deeper sheet below the last section: its living
      light is quieter, so the ground stays near its #040613, and its curved edge carries the clearer rim light
      (parts/Seam.astro, to="footer") */
   [data-theme="night"] .sf-foot.va-footer-sheet { --lp-1: rgb(111 139 216 / 0.060); --lp-2: rgb(62 85 150 / 0.090); --lp-t: rgb(157 178 230 / 0.020); }
@@ -238,9 +239,9 @@ const sos: Array<{ text: string; tel?: string }> = [];
     .sf-foot-links a, .sf-foot-addr { font-size: var(--fs-small); }
     .sf-foot-end { flex-direction: column; align-items: flex-start; }
     .sf-foot-lang { margin-left: 0; }
-    /* the legal links: one even column, each a full-height tap target (fit review, objection 8) */
+    /* the legal links: one even column, each a full-height tap target */
     .sf-foot-legal { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
-    /* the address and "Get in touch" take the full width: the email stays on one line, and no half row stays empty */
+    /* the address and "Booking" take the full width: the email stays on one line, and no half row stays empty */
     .sf-foot-cols > .sf-foot-col:is(:first-child, :last-child) { grid-column: 1 / -1; }
     .sf-foot-col:last-child .sf-foot-links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
     .sf-foot-col:last-child .sf-foot-links li:has(.sf-foot-out) { grid-column: 1 / -1; }

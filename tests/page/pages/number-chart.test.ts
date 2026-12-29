@@ -1,6 +1,7 @@
-/* "What does your number mean?": every edge of every row, numbers that cannot be right, what is urgent, and that nothing
-   typed leaves the box. The limits asked for here are written out by hand from the doctors' sources, not read from the code. */
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+/* "What does your number mean?": a tap on a range answers with its printed row. Every range of every test, what is urgent, that
+   there is nothing to type and nothing leaves the page. The ranges asked for here are written out by hand from the doctors'
+   sources, not read from the code. */
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import file from '../../../src/components/condition/NumberChart.astro?raw';
 import danger from '../../../src/styles/danger.css?raw';
@@ -9,137 +10,118 @@ import { setupNumberChart } from '../../../src/components/condition/number-chart
 import { BP_PREGNANCY } from '../../../src/data/women-bands.ts';
 import { numberChart } from './condition.ts';
 import { $, $$, clean, LAPTOP, lessMotion, looked, PHONE, put, shown, size, stylesOf, text, traces, words } from './helpers.ts';
+import { callHref } from '../../../src/lib/switches.ts';
 import { siteAt, type SiteState } from './site.ts';
 
 const css = `${tokens} ${danger} ${stylesOf(file)}`;
 const GENERAL = 'condition:general';
 const out = (): string => words($('[data-nc-out]')).replace(/\u2060/g, '');
 /** the large sentence alone */
-const line = (): string => { const b = $$('[data-nc-out] .nc-line b')[0]; return b ? text(b) : ''; };
-const input = (name: string): HTMLInputElement => $(`[data-nc-in="${name}"]`);
+const line = (): string => text($('[data-nc-out] .nc-line b'));
 const raised = (): string[] => $$('.nc-row[data-on]').map((r) => r.dataset.band!);
-/** the one button the answer offers: "Book a visit", "Call the clinic" or none */
+/** the one button the answer offers: "Book a visit", "Call" with the doctor’s name, or none */
 const act = (): string => { const a = $$('[data-nc-out] .nc-act')[0]; return a ? text(a) : ''; };
 /** "Call 112" inside the answer */
 const callButton = (): HTMLElement | null => $$('[data-nc-out] a[href="tel:112"]')[0] ?? null;
+/** the ranges a reader sees on the scale, top to bottom, and the one that is chosen */
+const scale = (): string[] => $$('.nc-seg').filter(shown).map((l) => words($$('[data-col]', l).find(shown)!));
+const picked = (): string => $<HTMLInputElement>('.nc-seg input:checked').value;
+/** what the instrument shows */
+const meter = (): string => $$('[data-nc-figure]').map(text).join('/');
 
 function chart(site: SiteState, kind: 'sugar' | 'bp', pregnant = false): HTMLElement {
   const root = put(pregnant ? numberChart(site, 'bp', 'condition:women', 'pregnancyNumbers', BP_PREGNANCY) : numberChart(site, kind, GENERAL, kind === 'sugar' ? 'sugar' : 'heart'), css);
   setupNumberChart(root);
   return root;
 }
-/** types as a person does, and waits until the page answers */
-async function type(name: string, value: string): Promise<void> {
-  await userEvent.clear(input(name));
-  await userEvent.type(input(name), value);
-  vi.advanceTimersByTime(950);                    // a low number waits longest: 32 may become 320
-}
 const choose = (value: string): Promise<void> => userEvent.click($(`[data-nc-tests] input[value="${value}"]`), { force: true });
+/** taps a range as it is printed on the scale */
+const tap = (range: string): Promise<void> => userEvent.click($$('.nc-seg').find((l) => shown(l) && words($$('[data-col]', l).find(shown)!) === range)!);
 
-beforeEach(async () => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); await size(LAPTOP); });
-afterEach(async () => { clean(); await lessMotion(false); });
+/** presses the line over the table */
+const openAll = async (): Promise<void> => { await userEvent.click($('.nc-all > summary')); await looked(); };
+
+beforeEach(async () => { await size(LAPTOP); });
+afterEach(async () => { document.documentElement.dataset.js = 'on'; clean(); await lessMotion(false); });
+
+test.each(['sugar', 'bp'] as const)('%s: there is nothing to type, and nothing to press but the choices', async (kind) => {
+  const root = chart(await siteAt('/internal-medicine'), kind);
+  expect([...root.querySelectorAll<HTMLInputElement>('input, textarea, select, [contenteditable]')].map((x) => x.type).filter((x) => x !== 'radio')).toEqual([]);
+  expect(root.querySelector('.nc-form button')).toBeNull();
+});
 
 describe('sugar', () => {
-  /* [test, the lowest and the highest number of each row] */
+  /* [test, each range with its row and the reading the instrument shows for it] */
   test.each([
-    ['fasting', 'Fasting', [['20', '69', 'Low'], ['70', '99', 'In range'], ['100', '125', 'Borderline'], ['126', '249', 'Diabetes range'], ['250', '900', 'Very high']]],
-    ['after', '2 hours after food', [['20', '69', 'Low'], ['70', '139', 'In range'], ['140', '199', 'Borderline'], ['200', '299', 'Diabetes range'], ['300', '900', 'Very high']]],
-    ['hba1c', 'HbA1c', [['3', '5.6', 'In range'], ['5.7', '6.4', 'Borderline'], ['6.5', '20', 'Diabetes range']]],
-  ].flatMap(([kind, name, edges]) => (edges as string[][]).map(([from, to, row]) => ({ kind: kind as string, name, from: from!, to: to!, row: row! }))))('$kind: "$row" is from $from to $to', async ({ kind, name, from, to, row }) => {
+    ['fasting', [['under 70', 'Low'], ['70 to 99', 'In range'], ['100 to 125', 'Borderline'], ['126 to 249', 'Diabetes range'], ['250 or more', 'Very high']]],
+    ['after', [['under 70', 'Low'], ['70 to 139', 'In range'], ['140 to 199', 'Borderline'], ['200 to 299', 'Diabetes range'], ['300 or more', 'Very high']]],
+    ['hba1c', [['under 5.7%', 'In range'], ['5.7 to 6.4%', 'Borderline'], ['6.5% or more', 'Diabetes range']]],
+  ] as Array<[string, Array<[string, string]>]>)('%s: each range answers with its own row', async (kind, ranges) => {
     chart(await siteAt('/internal-medicine'), 'sugar');
     await choose(kind);
-    for (const n of [from, to]) {
-      await type('sugar', n);
-      expect(line().startsWith(`${name} ${n}${kind === 'hba1c' ? '%' : ''}: ${row.toLowerCase()}. `), line()).toBe(true);
-      expect($$('.nc-row[data-on] .nc-name b').map(text), n).toEqual([row]);
-      expect(text($('[data-nc-bead]')), 'the marker on the scale shows the number').toBe(n);
+    expect(scale()).toEqual(ranges.map(([range]) => range));
+    for (const [range, row] of ranges) {
+      await tap(range);
+      expect(line().startsWith(row), `${range}: ${line()}`).toBe(true);
+      expect($$('.nc-row[data-on] .nc-name b').map(text), range).toEqual([row]);
+      expect(text($('[data-nc-bead]')), 'the marker beside the chart shows what the instrument shows').toBe(meter());
+      const n = Number(meter()), [a, b] = range.match(/[\d.]+/g)!.map(Number);
+      expect(/under/.test(range) ? n < a! : n >= a! && (b === undefined || n <= b), `${range}: the instrument shows ${n}`).toBe(true);
     }
   });
 
-  test('nothing is chosen for the reader: where the test makes a difference, the number waits for it', async () => {
+  test('it opens on fasting and the usual range, already answered; the chart is untouched until the first tap', async () => {
     const root = chart(await siteAt('/internal-medicine'), 'sugar');
-    expect($$<HTMLInputElement>('[data-nc-tests] input').filter((x) => x.checked)).toEqual([]);
-    await type('sugar', '162');
-    expect(out()).toBe('Which test is it?');
-    expect(root.hasAttribute('data-ask'), 'the three tests ask to be chosen').toBe(true);
+    expect($<HTMLInputElement>('[data-nc-tests] input:checked').value).toBe('fasting');
+    expect(picked()).toBe('inRange');
+    expect(out()).toBe('In range Test again in a year.');
+    expect(meter()).toBe('96');
     expect(raised()).toEqual([]);
-    await choose('fasting');
-    expect(root.hasAttribute('data-ask')).toBe(false);
-    expect(out()).toBe('Fasting 162: diabetes range. Come this week. Bring the report. We repeat the test before we call it diabetes. Book a visit');
+    expect(root.dataset.band).toBeUndefined();
+    await tap('126 to 249');
+    expect(root.dataset.band).toBe('diabetes');
+    expect(out()).toBe('Diabetes range Come this week. Bring the report. The test is repeated before it is called diabetes. Book a visit');
+  });
+
+  test('another test keeps the row and brings its own ranges, unit and reading', async () => {
+    chart(await siteAt('/internal-medicine'), 'sugar');
+    await tap('126 to 249');
+    expect(text($('[data-nc-unit]'))).toBe('mg/dL');
     await choose('after');
-    expect(out()).toMatch(/^2 hours after food 162: borderline\. Come within a month\./);
-  });
-
-  test.each([['69', 'low. If this is now, take sugar.', 'low'], ['21', 'low. If this is now, take sugar.', 'low'], ['300', 'very high. Come today.', 'veryHigh'], ['900', 'very high. Come today.', 'veryHigh']])(
-    '%s says the same whichever test it was: the answer and the call are there before one is chosen', async (n, says, band) => {
-      chart(await siteAt('/internal-medicine'), 'sugar');
-      await type('sugar', n);
-      expect(line()).toBe(`Blood sugar ${n}: ${says}`);
-      expect(raised()).toEqual([band]);
-      expect(shown(callButton()!)).toBe(true);
-      await choose('fasting');
-      expect(line()).toBe(`Fasting ${n}: ${says}`);
-    });
-
-  test('where the tests differ, or the number may be a HbA1c, it still asks; where no test can be right, it says so', async () => {
-    chart(await siteAt('/internal-medicine'), 'sugar');
-    for (const n of ['70', '299', '6.8', '20']) { await type('sugar', n); expect(out(), n).toBe('Which test is it?'); }
-    await type('sugar', '901');
-    expect(out()).toBe('Please check the number.');
-  });
-
-  test('a small number waits: on the way to 320 nobody is told to take sugar', async () => {
-    chart(await siteAt('/internal-medicine'), 'sugar');
-    const said: string[] = [];
-    new MutationObserver(() => said.push(out())).observe($('[data-nc-out]'), { childList: true });
-    await userEvent.type(input('sugar'), '32');
-    vi.advanceTimersByTime(800);
-    expect(out()).toBe('');
-    await userEvent.type(input('sugar'), '0');
-    vi.advanceTimersByTime(250);
-    await looked();
-    expect(line()).toBe('Blood sugar 320: very high. Come today.');
-    expect(said).toHaveLength(1);
-  });
-
-  test('a blood sugar typed as HbA1c is asked about, not called impossible', async () => {
-    chart(await siteAt('/internal-medicine'), 'sugar');
+    expect([picked(), meter(), line()]).toEqual(['diabetes', '236', 'Diabetes range Come this week.']);
     await choose('hba1c');
-    await type('sugar', '162');
-    expect(out()).toBe('HbA1c is a % number, like 6.8. Was it another test?');
-    expect(input('sugar').getAttribute('aria-invalid')).toBe('true');
+    expect([picked(), meter(), text($('[data-nc-unit]'))]).toEqual(['diabetes', '7.8', '%']);
+  });
+
+  test('HbA1c has no "low" and no "very high": the nearest row takes over', async () => {
+    chart(await siteAt('/internal-medicine'), 'sugar');
+    await tap('under 70');
+    await choose('hba1c');
+    expect([picked(), ...raised()]).toEqual(['inRange', 'inRange']);
     await choose('fasting');
-    expect(line()).toBe('Fasting 162: diabetes range. Come this week.');
-    expect(input('sugar').hasAttribute('aria-invalid')).toBe(false);
+    await tap('250 or more');
+    await choose('hba1c');
+    expect([picked(), ...raised()]).toEqual(['diabetes', 'diabetes']);
+    expect(callButton()).toBeNull();
   });
 
   test('one way to act, only where the row asks for one', async () => {
     chart(await siteAt('/internal-medicine'), 'sugar');
-    await choose('fasting');
-    for (const [n, says] of [['54', ''], ['90', ''], ['110', 'Book a visit'], ['162', 'Book a visit'], ['320', 'Call the clinic']] as const) { await type('sugar', n); expect(act(), n).toBe(says); }
-  });
-
-  test('the unit follows the test', async () => {
-    chart(await siteAt('/internal-medicine'), 'sugar');
-    await choose('hba1c');
-    expect(text($('[data-nc-unit]'))).toBe('%');
-    await choose('after');
-    expect(text($('[data-nc-unit]'))).toBe('mg/dL');
+    for (const [range, says] of [['under 70', ''], ['70 to 99', ''], ['100 to 125', 'Book a visit'], ['126 to 249', 'Book a visit'], ['250 or more', 'Call Dr. Sanjay']] as const) { await tap(range); expect(act(), range).toBe(says); }
   });
 
   test('low: three numbered steps, and the number to call on a line of its own', async () => {
     await size(PHONE);
     chart(await siteAt('/internal-medicine'), 'sugar');
-    await choose('fasting');
     expect(callButton()).toBeNull();
-    await type('sugar', '54');
-    expect(line()).toBe('Fasting 54: low. If this is now, take sugar.');
+    await tap('under 70');
+    expect(line()).toBe('Low If this is now, take sugar.');
     expect($$('[data-nc-out] details'), 'the steps are open in the answer').toEqual([]);
     expect($$('[data-nc-out] .nc-steps li').map(text)).toEqual(['3 teaspoons of glucose powder, or 6 of sugar, in water.', 'Check again in 15 minutes. Still low: once more, and call 112.', 'Better: eat something.']);
     expect(out()).toMatch(/Too drowsy to swallow\? Nothing by mouth\. Call 112$/);
     expect(shown(callButton()!)).toBe(true);
     await expect.element(page.elementLocator(callButton()!)).toHaveAttribute('href', 'tel:112');
-    await type('sugar', '90');
+    await tap('70 to 99');
     expect(callButton()).toBeNull();
   });
 
@@ -147,221 +129,182 @@ describe('sugar', () => {
     await size(PHONE);
     chart(await siteAt('/internal-medicine'), 'sugar');
     await choose('after');
-    await type('sugar', '412');
-    expect(line()).toBe('2 hours after food 412: very high. Come today.');
-    expect(out()).toMatch(/Vomiting, drowsiness or fast breathing\? Call 112 If we are closed, go to a hospital\. Call the clinic$/);
+    await tap('300 or more');
+    expect(line()).toBe('Very high Come today.');
+    expect(out()).toMatch(/Vomiting, drowsiness or fast breathing\? Call 112 If we are closed, go to a hospital\. Call Dr\. Sanjay$/);
     expect(shown(callButton()!)).toBe(true);
-  });
-
-  test('a number that cannot be right is never judged: too high says so at once, too low when it is finished', async () => {
-    chart(await siteAt('/internal-medicine'), 'sugar');
-    await choose('fasting');
-    await type('sugar', '901');
-    expect(out()).toBe('Please check the number.');
-    expect(input('sugar').getAttribute('aria-invalid')).toBe('true');
-    expect(raised()).toEqual([]);
-    await type('sugar', '19');
-    expect(out()).toBe('');                       // may still become 190
-    expect(input('sugar').hasAttribute('aria-invalid')).toBe(false);
-    await userEvent.tab();
-    expect(out()).toBe('Please check the number.');
-    await choose('hba1c');
-    await type('sugar', '1000');
-    expect(out()).toBe('Please check the number.');
-    await type('sugar', '6.1.2');
-    expect(out()).toBe('Please check the number.');
-  });
-
-  test.each([['१६२', '162'], ['१२६ ', '126'], ['162mg', '162']])('"%s" is read as %s', async (typed, n) => {
-    chart(await siteAt('/hi/internal-medicine'), 'sugar');
-    await choose('fasting');
-    await type('sugar', typed);
-    expect(out()).toContain(` ${n}: `);
-    expect(raised()).toEqual(['diabetes']);
-  });
-
-  test('a comma is a decimal point', async () => {
-    chart(await siteAt('/internal-medicine'), 'sugar');
-    await choose('hba1c');
-    await type('sugar', '6,1');
-    expect(out()).toMatch(/^HbA1c 6\.1%: borderline\./);
-  });
-
-  test('before a number it shows an example, on the instrument too; taken away again, that is back and no row is raised', async () => {
-    const root = chart(await siteAt('/internal-medicine'), 'sugar');
-    const rest = (): void => {
-      expect(root.hasAttribute('data-rest')).toBe(true);
-      expect(text($('.nc-rest'))).toBe('For example, fasting 96: in range. Test again in a year.');
-      expect(shown($('.nc-rest'))).toBe(true);
-      expect(text($('[data-nc-figure="sugar"]'))).toBe('96');
-      expect(out()).toBe('');
-      expect(raised()).toEqual([]);
-      expect(root.dataset.band).toBeUndefined();
-    };
-    rest();
-    await choose('fasting');
-    await type('sugar', '162');
-    expect(root.dataset.band).toBe('diabetes');
-    expect(root.hasAttribute('data-rest')).toBe(false);
-    expect(shown($('.nc-rest'))).toBe(false);
-    expect(text($('[data-nc-figure="sugar"]'))).toBe('162');
-    await userEvent.clear(input('sugar'));
-    vi.advanceTimersByTime(250);
-    rest();
   });
 
   test.each(['/internal-medicine', '/hinglish/internal-medicine', '/hi/internal-medicine'])('%s: low and very high name the number to call', async (path) => {
     chart(await siteAt(path), 'sugar');
-    await choose('fasting');
-    for (const [n, urgent] of [['50', true], ['85', false], ['110', false], ['180', false], ['400', true]] as const) {
-      await type('sugar', n);
-      expect(out().includes('112'), n).toBe(urgent);
-      expect(callButton() !== null, n).toBe(urgent);
+    for (const [band, urgent] of [['low', true], ['inRange', false], ['borderline', false], ['diabetes', false], ['veryHigh', true]] as const) {
+      await userEvent.click($(`.nc-seg input[value="${band}"]`), { force: true });
+      expect(raised()).toEqual([band]);
+      expect(out().includes('112'), band).toBe(urgent);
+      expect(callButton() !== null, band).toBe(urgent);
     }
   });
 });
 
 describe('BP', () => {
-  const reading = async (upper: string, lower: string): Promise<string> => { await type('upper', upper); await type('lower', lower); return out(); };
-
-  /* each edge of each row at a clinic, and the worse of the two numbers decides */
+  const ROWS = ['Low', 'In range', 'A little high', 'High', 'Very high'];
   test.each([
-    ['89', '60', 'Low'], ['90', '60', 'In range'], ['119', '79', 'In range'], ['120', '79', 'A little high'], ['119', '80', 'A little high'], ['139', '89', 'A little high'],
-    ['140', '80', 'High'], ['130', '90', 'High'], ['179', '109', 'High'], ['180', '90', 'Very high'], ['150', '110', 'Very high'], ['280', '180', 'Very high'],
-  ] as Array<[string, string, string]>)('at a clinic %s/%s is "%s"', async (upper, lower, row) => {
+    ['home', ['Upper under 90', 'Upper 90 to 119 and lower under 80', 'Upper 120 to 134 or lower 80 to 84', 'Upper 135 to 179 or lower 85 to 109', 'Upper 180 or more or lower 110 or more']],
+    ['clinic', ['Upper under 90', 'Upper 90 to 119 and lower under 80', 'Upper 120 to 139 or lower 80 to 89', 'Upper 140 to 179 or lower 90 to 109', 'Upper 180 or more or lower 110 or more']],
+  ])('at %s: each range answers with its own row, and at home the line is lower', async (place, ranges) => {
     chart(await siteAt('/internal-medicine'), 'bp');
-    await choose('clinic');
-    expect(await reading(upper, lower)).toContain(`At a clinic ${upper}/${lower}: ${row.toLowerCase()}.`);
-    expect($$('.nc-row[data-on] .nc-name b').map(text)).toEqual([row]);
+    await choose(place);
+    expect(scale()).toEqual(ranges);
+    for (const [i, range] of ranges.entries()) {
+      await tap(range);
+      expect(line().startsWith(ROWS[i]!), `${range}: ${line()}`).toBe(true);
+      expect($$('.nc-row[data-on] .nc-name b').map(text)).toEqual([ROWS[i]]);
+      expect(meter()).toMatch(/^\d{2,3}\/\d{2,3}$/);
+    }
   });
 
-  test.each([
-    ['89', '60', 'Low'], ['119', '79', 'In range'], ['120', '79', 'A little high'], ['134', '84', 'A little high'], ['135', '80', 'High'], ['130', '85', 'High'], ['179', '109', 'High'], ['180', '90', 'Very high'], ['150', '110', 'Very high'],
-  ] as Array<[string, string, string]>)('at home the line is lower: %s/%s is "%s"', async (upper, lower, row) => {
+  test('it opens on "At home", the lower line, and says which row counts when two fit', async () => {
     chart(await siteAt('/internal-medicine'), 'bp');
-    await choose('home');
-    expect(await reading(upper, lower)).toContain(`At home ${upper}/${lower}: ${row.toLowerCase()}.`);
-  });
-
-  test('where it was measured is asked only when that changes the answer', async () => {
-    const root = chart(await siteAt('/internal-medicine'), 'bp');
-    for (const [u, l] of [['137', '82'], ['128', '87'], ['135', '85']] as const) { expect(await reading(u, l), `${u}/${l}`).toBe('Where was it measured?'); expect(raised()).toEqual([]); }
-    expect(root.hasAttribute('data-ask')).toBe(true);
-    await choose('home');
-    expect(line()).toBe('At home 135/85: high. Come this week.');
-    await choose('clinic');
-    expect(line()).toBe('At a clinic 135/85: a little high. Measure again in a month.');
+    expect($<HTMLInputElement>('[data-nc-tests] input:checked').value).toBe('home');
+    expect(text($('.nc-two'))).toBe('Two rows fit? Take the one for higher BP.');
+    expect(meter()).toBe('118/76');
+    expect(line()).toBe('In range Measure again in a year.');
   });
 
   test('one way to act: book for "high", call for "low"; "very high" has its own number to call', async () => {
     chart(await siteAt('/internal-medicine'), 'bp');
-    for (const [u, l, says] of [['84', '55', 'Call the clinic'], ['118', '76', ''], ['150', '95', 'Book a visit'], ['192', '104', '']] as const) { await reading(u, l); expect(act(), `${u}/${l}`).toBe(says); }
-  });
-
-  test('one number alone is not judged', async () => {
-    chart(await siteAt('/internal-medicine'), 'bp');
-    await type('upper', '190');
-    expect(out()).toBe('');
-    await userEvent.tab();                        // on to the second box: not finished
-    expect(document.activeElement).toBe(input('lower'));
-    expect(out()).toBe('');
-  });
-
-  test.each([['281', '90'], ['120', '181']])('%s/%s cannot be right', async (upper, lower) => {
-    chart(await siteAt('/internal-medicine'), 'bp');
-    expect(await reading(upper, lower)).toBe('Please check the number.');
-    expect(raised()).toEqual([]);
-  });
-
-  test.each([['80', '120'], ['120', '120'], ['49', '30'], ['120', '24']])('%s/%s is asked again once it is finished', async (upper, lower) => {
-    chart(await siteAt('/internal-medicine'), 'bp');
-    expect(await reading(upper, lower)).toBe('');
-    await userEvent.tab();
-    expect(out()).toBe('Please check the number.');
-    expect(callButton()).toBeNull();
+    for (const [band, says] of [['low', 'Call Dr. Sanjay'], ['inRange', ''], ['high', 'Book a visit'], ['veryHigh', '']] as const) { await userEvent.click($(`.nc-seg input[value="${band}"]`), { force: true }); expect(act(), band).toBe(says); }
   });
 
   test('very high names what cannot wait and the number to call', async () => {
     chart(await siteAt('/internal-medicine'), 'bp');
-    expect(await reading('192', '104')).toMatch(/^192\/104: very high\. Sit quietly for five minutes, then measure again\. Chest pain, breathlessness.*\? Call 112 Still this high: come today/);
+    await tap('Upper 180 or more or lower 110 or more');
+    expect(out()).toMatch(/^Very high Sit quietly for five minutes, then measure again\. Chest pain, breathlessness.*\? Call 112 Still this high: come today/);
     expect(callButton()).not.toBeNull();
   });
 
   test('low, when dizzy: lie down and call us', async () => {
     chart(await siteAt('/internal-medicine'), 'bp');
-    expect(await reading('84', '55')).toMatch(/^84\/55: low\. Dizzy or faint\? Lie down and call us now\. If we are closed, go to a hospital\..* Call the clinic$/);
+    await tap('Upper under 90');
+    expect(out()).toMatch(/^Low Dizzy or faint\? Lie down and call us now\. If we are closed, go to a hospital\..* Call Dr\. Sanjay$/);
   });
 
   test('in pregnancy the limits are lower, wherever it was measured: 160 or 110 is hospital now', async () => {
     chart(await siteAt('/womens-health'), 'bp', true);
     expect($$('[data-nc-tests]')).toEqual([]);
-    expect(await reading('139', '89')).toMatch(/^139\/89: usual\./);
-    expect(await reading('140', '80')).toMatch(/^140\/80: high in pregnancy\. Call us the same day.* Call the clinic$/);
-    expect(await reading('138', '90')).toMatch(/high in pregnancy/);
-    expect(await reading('159', '109')).toMatch(/high in pregnancy/);
+    expect(scale()).toEqual(['Upper under 140 and lower under 90', 'Upper 140 to 159 or lower 90 to 109', 'Upper 160 or more or lower 110 or more']);
+    expect(out()).toMatch(/^Usual /);
+    await tap('Upper 140 to 159 or lower 90 to 109');
+    expect(out()).toMatch(/^High in pregnancy Call us the same day.* Call Dr\. Parul$/);
+    expect($('[data-nc-out] .nc-act').getAttribute('href'), 'her number, not his').toBe(callHref(await siteAt('/womens-health'), 'gynaecologist'));
     expect(callButton()).toBeNull();
-    for (const [u, l] of [['160', '90'], ['150', '110']]) expect(await reading(u!, l!)).toMatch(/very high\. Go to hospital now\. Even if you feel well\. Call 112$/);
+    await tap('Upper 160 or more or lower 110 or more');
+    expect(out()).toMatch(/^Very high Go to hospital now\. Even if you feel well\. Call 112$/);
     expect(callButton()).not.toBeNull();
-    expect(await reading('85', '55')).toMatch(/^85\/55: usual\./);      // pregnancy has no "low" row
   });
 });
 
-describe('the box', () => {
-  test('nothing typed is kept, sent or put into the address', async () => {
+describe('the table under it', () => {
+  test('one line, closed; a press opens it, and the chosen row is raised there', async () => {
+    chart(await siteAt('/internal-medicine'), 'sugar');
+    expect($$('.nc-row').filter(shown)).toEqual([]);
+    expect(text($('.nc-all > summary'))).toBe('See all ranges');
+    expect($('.nc-all > summary').getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    await tap('250 or more');
+    await openAll();
+    expect($$('.nc-row').filter(shown)).toHaveLength(5);
+    expect(raised()).toEqual(['veryHigh']);
+    expect(parseFloat($('[data-nc-face]').style.getPropertyValue('--h'))).toBeCloseTo($<HTMLElement>('.nc-row[data-on]').offsetHeight, 0);
+  });
+
+  test('the steps for low sugar are printed, once at a time: beside the notes, in the answer or in the open table', async () => {
+    chart(await siteAt('/internal-medicine'), 'sugar');
+    const seen = (): number => $$('.nc-steps').filter(shown).length;
+    expect(words($('.nc-low'))).toMatch(/^Under 70 right now\? Take sugar\. 3 teaspoons of glucose powder.*Nothing by mouth\. Call 112$/);
+    expect(seen()).toBe(1);
+    await openAll();
+    expect(shown($('.nc-low'))).toBe(false);
+    expect(seen()).toBe(1);
+    await openAll();
+    expect(shown($('.nc-low'))).toBe(true);
+    await tap('under 70');
+    expect(shown($('.nc-low'))).toBe(false);
+    expect(seen()).toBe(1);
+  });
+
+  test.each(['', '/hinglish', '/hi'])('%s: the answer gives the whole of every row, its call and "if we are closed" too', async (l) => {
+    for (const [path, kind, pregnant] of [['/internal-medicine', 'sugar', false], ['/internal-medicine', 'bp', false], ['/womens-health', 'bp', true]] as const) {
+      const root = chart(await siteAt(l + path), kind, pregnant);
+      for (const r of $$('.nc-row', root)) {
+        await userEvent.click($(`.nc-seg input[value="${r.dataset.band}"]`, root), { force: true });
+        const said = text($('[data-nc-out]', root));
+        for (const part of $$('.nc-name b, .nc-soon, .nc-steps li, .nc-urgent, .nc-more', r)) expect(said, `${l}${path} ${kind} ${r.dataset.band}`).toContain(text(part));
+      }
+      root.remove();
+    }
+  });
+
+  test('without scripts it stands open and the tool is away', async () => {
+    put(numberChart(await siteAt('/internal-medicine'), 'sugar', GENERAL, 'sugar'), css);
+    document.documentElement.dataset.js = 'off';
+    expect($$('.nc-row').filter(shown)).toHaveLength(5);
+    expect([shown($('.nc-all > summary')), shown($('.nc-form')), shown($('.nc-low'))]).toEqual([false, false, false]);
+  });
+});
+
+describe('the scale', () => {
+  test('a choice is not kept, sent or put into the address', async () => {
     chart(await siteAt('/internal-medicine'), 'sugar');
     expect(await traces(async () => {
-      await choose('fasting');
-      await type('sugar', '412');
+      await choose('after');
+      await tap('300 or more');
       await userEvent.keyboard('{Enter}');
-      vi.advanceTimersByTime(500);
     })).toEqual([]);
     expect($<HTMLFormElement>('[data-nc-form]').autocomplete).toBe('off');
   });
 
-  test('typing in a hurry: only the last number is answered', async () => {
+  test('the arrow keys walk along it', async () => {
     chart(await siteAt('/internal-medicine'), 'sugar');
-    await choose('fasting');
-    const said: string[] = [];
-    new MutationObserver(() => said.push(out())).observe($('[data-nc-out]'), { childList: true });
-    await userEvent.type(input('sugar'), '126');
-    expect(out()).toBe('');
-    vi.advanceTimersByTime(250);
-    await looked();
-    expect(said).toHaveLength(1);
-    expect(said[0]).toMatch(/^Fasting 126: diabetes range/);
+    await tap('100 to 125');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(raised()).toEqual(['diabetes']);
+    expect(document.activeElement).toBe($('.nc-seg input:checked'));
   });
 
-  test('Enter goes to the second number, then ends; the answer comes into view on a phone', async () => {
+  test('on a small phone the answer comes into view', async () => {
     await size([390, 420]);
     chart(await siteAt('/internal-medicine'), 'bp');
     await lessMotion(true);
     document.documentElement.dataset.motion = 'reduce';
-    await userEvent.type(input('upper'), '182{Enter}');
-    expect(document.activeElement).toBe(input('lower'));
-    await userEvent.type(input('lower'), '95{Enter}');
-    expect(document.activeElement).not.toBe(input('lower'));
-    vi.advanceTimersByTime(200);
+    await tap('Upper 180 or more or lower 110 or more');
     expect(raised()).toEqual(['veryHigh']);
-    await vi.waitFor(() => { const r = $('[data-nc-out] .nc-line').getBoundingClientRect(); expect(r.top).toBeLessThan(window.innerHeight); expect(r.bottom).toBeGreaterThan(0); });
+    await expect.poll(() => { const r = $('[data-nc-out] .nc-line').getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }).toBe(true);
     delete document.documentElement.dataset.motion;
   });
 
-  test('the first sentence is the largest line, and a new number replaces the answer', async () => {
+  test('the first sentence is the largest line, and a new choice replaces the answer', async () => {
     chart(await siteAt('/internal-medicine'), 'sugar');
-    await choose('fasting');
-    await type('sugar', '168');
-    expect(line()).toBe('Fasting 168: diabetes range. Come this week.');
+    await tap('126 to 249');
     const px = (el: Element): number => parseFloat(getComputedStyle(el).fontSize);
     expect(px($('[data-nc-out] .nc-line b'))).toBeGreaterThan(px($('[data-nc-out]')) * 1.2);
-    await type('sugar', '110');
+    await tap('100 to 125');
     expect($$('[data-nc-out] .nc-line')).toHaveLength(1);
     expect($$('[data-nc-out] .nc-more').map(text)).toEqual(['Food and walking matter most now.']);
   });
 
-  test('the raised face and the bead stand on the reader’s own row, also after the page changes its width', async () => {
+  test('every range is large enough for a thumb, and the chosen one is marked by more than its colour', async () => {
+    await size(PHONE);
     chart(await siteAt('/internal-medicine'), 'sugar');
-    await choose('fasting');
-    await type('sugar', '250');
+    for (const l of $$('.nc-seg').filter(shown)) expect(l.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    await tap('100 to 125');
+    const [on, off] = [$('.nc-seg:has(input:checked)'), $('.nc-seg:not(:has(input:checked))')].map((l) => getComputedStyle(l).fontWeight);
+    expect(Number(on)).toBeGreaterThan(Number(off));
+  });
+
+  test('the raised face and the bead stand on the chosen row, also after the page changes its width', async () => {
+    chart(await siteAt('/internal-medicine'), 'sugar');
+    await tap('250 or more');
+    await openAll();
     const inside = (): void => {
       const row = $('.nc-row[data-on]').getBoundingClientRect(), paper = $('[data-nc-paper]').getBoundingClientRect().top;
       expect(parseFloat($('[data-nc-face]').style.getPropertyValue('--y'))).toBeCloseTo(row.top - paper, 0);
@@ -375,25 +318,19 @@ describe('the box', () => {
     inside();
   });
 
-  test('a number the browser kept is answered when the page comes back', async () => {
-    const root = put(numberChart(await siteAt('/internal-medicine'), 'bp', GENERAL, 'heart'), css);
-    input('upper').value = '150';
-    input('lower').value = '95';
-    setupNumberChart(root);
-    expect(out()).toMatch(/^150\/95: high\./);
-    clean();
-    const again = put(numberChart(await siteAt('/internal-medicine'), 'sugar', GENERAL, 'sugar'), css);
+  test('a choice the browser kept is answered when the page comes back', async () => {
+    const root = put(numberChart(await siteAt('/internal-medicine'), 'sugar', GENERAL, 'sugar'), css);
     $<HTMLInputElement>('[data-nc-tests] input[value="hba1c"]').checked = true;
-    setupNumberChart(again);
-    expect(text($('[data-nc-unit]')), 'a test the browser kept has its unit').toBe('%');
+    $<HTMLInputElement>('.nc-seg input[value="borderline"]').checked = true;
+    setupNumberChart(root);
+    expect([raised(), text($('[data-nc-unit]')), meter()]).toEqual([['borderline'], '%', '6.1']);
   });
 
-  test('a chart without its words, or without a field, stays a printed chart', async () => {
+  test('a chart without its readings stays a printed chart', async () => {
     const root = put(numberChart(await siteAt('/internal-medicine'), 'sugar', GENERAL, 'sugar'), css);
-    delete root.dataset.say;
+    delete root.dataset.shows;
     setupNumberChart(root);
-    await choose('fasting');
-    await type('sugar', '400');
-    expect(out()).toBe('');
+    await tap('250 or more');
+    expect(raised()).toEqual([]);
   });
 });

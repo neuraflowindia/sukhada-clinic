@@ -1,5 +1,5 @@
-/* organ-callout.ts — opens, places, swaps and closes the organ card (OrganCallout.astro draws it; chunk 06 plan §4.0,
-   §5 timeline O). HeroBody.astro's script calls setupCallout() once and hands it the figure copies. A doctor's page
+/* organ-callout.ts — opens, places, swaps and closes the organ card (OrganCallout.astro draws it).
+   HeroBody.astro's script calls setupCallout() once and hands it the figure copies. A doctor's page
    (doctor/doctor-care.ts) calls it without a figure: the card is then always the sheet, and nothing is lit.
 
    Opening (timeline O): the organ lights and the others step back (0 ms) → the leader draws from the organ (40 ms, 240 ms) →
@@ -307,7 +307,7 @@ export function setupCallout(host: CalloutHost): Callout | null {
     if (!p) return false;
     const was = oc.dataset.state;
     if (was === 'open' && openId === id) return true;      // a second click on the same organ keeps its card
-    figures.forEach((f) => { f.handle.cue(false); if (f !== figure) f.handle.pin(null); });
+    figures.forEach((f) => { if (f !== figure) f.handle.pin(null); });
     const next = figures.find((f) => f.el === fig) ?? figures.find((f) => f.band) ?? null;
     if (figure && figure !== next) figure.handle.pin(null);
     figure = next;

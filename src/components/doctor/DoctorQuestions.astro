@@ -1,5 +1,5 @@
 ---
-/* A doctor's page, section 6 — "Frequently asked questions" (chunk 07 plan §5.6): the questions people ask about this
+/* A doctor's page, section 6 — "Frequently asked questions": the questions people ask about this
    doctor, in the shared section (parts/QuestionsSection.astro). */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
@@ -14,9 +14,9 @@ interface Props {
 const { site, role, ground = 'sage' } = Astro.props;
 /** in order, the first one open; what her card on the desk answers (married or not, does it hurt …) is not asked again */
 const IDS: Record<Role, string[]> = {
-  physician: ['first-diabetes-visit', 'home-visit', 'tests', 'heart-specialist', 'medical-certificate', 'walk-in'],
-  gynaecologist: ['first-gyn-visit', 'private', 'first-pregnancy-visit', 'teenage-daughter', 'deliveries', 'sex-of-baby'],
+  physician: ['first-diabetes-visit', 'fever-diseases', 'tests', 'heart-specialist', 'second-opinion', 'walk-in'],
+  gynaecologist: ['first-gyn-visit', 'private', 'first-pregnancy-visit', 'teenage-daughter', 'pcos-pcod', 'sex-of-baby'],
 };
 const ids = IDS[role];
 ---
-{ids.length > 0 && <QuestionsSection site={site} ids={ids} ground={ground} />}
+{ids.length > 0 && <QuestionsSection site={site} ids={ids} ground={ground} doctor={role} />}

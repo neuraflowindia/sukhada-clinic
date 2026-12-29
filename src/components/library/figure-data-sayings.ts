@@ -1,4 +1,4 @@
-/* figure-data-sayings.ts — how the sayings of the pregnancy article are sorted (chunk 13 plan §5.6). The verdict of each saying
+/* figure-data-sayings.ts — how the sayings of the pregnancy article are sorted. The verdict of each saying
    stands in the article itself (figure.<id>.verdict in en.yaml: right | partly | wrong). A saying that a doctor adds there goes
    into its tray by itself, after the ones named here. */
 

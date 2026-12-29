@@ -25,7 +25,7 @@ export const LABELS: Label[] = [
 export const CHIPS: Chip[] = [
   { key: 'fever', role: 'physician', name: 'Fever', organs: [], show: [] },
   { key: 'tiredness', role: 'physician', name: 'Tiredness', organs: [], show: [] },
-  { key: 'olderParent', role: 'physician', name: 'Check-up from 60', organs: [], show: [] },
+  { key: 'olderParent', role: 'physician', name: 'Check-up after 60', organs: [], show: [] },
   { key: 'menopause', role: 'gynaecologist', name: 'Menopause', organs: [], show: ['ovary-l', 'ovary-r'] },
   { key: 'discharge', role: 'gynaecologist', name: 'White discharge', organs: [], show: ['womb'] },
   { key: 'familyPlanning', role: 'gynaecologist', name: 'Family planning', organs: [], show: [] },

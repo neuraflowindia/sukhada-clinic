@@ -2,8 +2,8 @@
 /* OutcomeTable — "What you pay, and what comes back", the first thing on the cancellations page: a row for each kind of visit
    with its picture, its fee and when it is paid; then what happens in each case, the answer large, in the colour of what it
    means: nothing to pay (blue), all of it or the extra comes back (green), the fee is kept (red). The case where a patient
-   loses money is said as plainly as the good ones, with what is offered instead. Where one answer holds in every case it
-   takes the whole width.
+   loses money is said as plainly as the good ones, with what is offered instead. Where one answer holds in every case,
+   the picture and the words are larger and share the row with it.
    Laptops: a row each. Phones: a sheet each, its answers under each other.
    Motion: none of its own; it settles with the sheet it stands on. */
 import Icon from '../ui/Icon.astro';
@@ -15,23 +15,23 @@ interface Props { rows: OutcomeRow[] }
 const { rows } = Astro.props;
 const ICON: Record<Answer['is'], IconName> = { free: 'check', back: 'rupee', kept: 'close', extra: 'rupee' };
 const door = pictureSet('reception', 'door');
-const PIC = { clinic: door, clinicOnline: door, clinicLater: door, video: pictureSet('reception', 'phone'), mistake: pictureSet('reception', 'receipt') };
+const PIC = { clinic: door, clinicOnline: door, clinicLater: door, mistake: pictureSet('reception', 'receipt') };
 ---
 <ul class="ot" role="list">
   {rows.map((r) => {
     const pic = PIC[r.id as keyof typeof PIC];
     return (
-      <li class={`ot-r ot-r--${r.id}`}>
+      <li class:list={['ot-r', `ot-r--${r.id}`, r.cells.length === 1 && 'ot-r--one']}>
         <picture class="ot-pic" aria-hidden="true">
-          <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="130px" />
-          <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="130px" width={pic.w} height={pic.h} alt="" decoding="async" />
+          <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(min-width: 1100px) 170px, 130px" />
+          <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(min-width: 1100px) 170px, 130px" width={pic.w} height={pic.h} alt="" decoding="async" />
         </picture>
         <div class="ot-what">
           <h3>{r.name}</h3>
           {r.fees.length > 0 && <p class="ot-fees">{r.fees.map((f) => <span>{f.who} <b>{f.fee}</b></span>)}</p>}
           <p>{r.note}</p>
         </div>
-        <dl class:list={['ot-cells', r.cells.length === 1 && 'ot-cells--one']}>
+        <dl class="ot-cells">
           {r.cells.map((a) => (
             <div class={`ot-c ot-c--${a.is}`}>
               {a.case && <dt>{a.case}</dt>}
@@ -48,7 +48,7 @@ const PIC = { clinic: door, clinicOnline: door, clinicLater: door, video: pictur
   .ot { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
   .ot :is(h3, p, dl, dd) { margin: 0; }
   .ot-r { --g: #F6E7E1; display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px; border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--g) 74%, #fff) 0%, var(--g) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 0 0 1px rgb(21 34 43 / 0.04); }
-  .ot-r--video { --g: #DFE8F6; } .ot-r--mistake { --g: #F1E6D2; } .ot-r--clinicLater { --g: #DFEBE1; }
+  .ot-r--mistake { --g: #F1E6D2; } .ot-r--clinicLater { --g: #DFEBE1; }
   .ot-pic { display: grid; place-items: center; }
   .ot-pic img { display: block; width: 100%; height: auto; max-height: 92px; object-fit: contain; filter: drop-shadow(0 7px 8px rgb(60 44 24 / 0.24)); }
   .ot-what h3 { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--fs-h3) * 1.06); line-height: 1.16; color: var(--ink); text-wrap: balance; }
@@ -67,18 +67,22 @@ const PIC = { clinic: door, clinicOnline: door, clinicLater: door, video: pictur
   .ot :is(h3, .ot-a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.36; } .ot :is(p, dt, .ot-also):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
 
   /* after dark the sheet keeps the cream of the clinic's paper, so the day's own colours stand on it, a little deeper */
-  [data-theme="night"] .ot-r { --g: #E3CBBB; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45); } [data-theme="night"] .ot-r--video { --g: #C9D0DE; } [data-theme="night"] .ot-r--mistake { --g: #DCC9A4; } [data-theme="night"] .ot-r--clinicLater { --g: #C5D2BF; }
+  [data-theme="night"] .ot-r { --g: #E3CBBB; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45); } [data-theme="night"] .ot-r--mistake { --g: #DCC9A4; } [data-theme="night"] .ot-r--clinicLater { --g: #C5D2BF; }
   [data-theme="night"] .ot-r { background: linear-gradient(180deg, color-mix(in srgb, var(--g) 82%, #fff) 0%, var(--g) 100%); }
   [data-theme="night"] .ot-c { background: linear-gradient(180deg, #FAF4E8 0%, #F4EBDA 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(60 44 24 / 0.24), 0 8px 14px -9px rgb(60 44 24 / 0.4); }
   [data-theme="night"] .ot-c--kept { --a: #8E1F2A; }
 
-  @media (min-width: 620px) and (max-width: 1099px) { .ot-r { grid-template-columns: 104px minmax(0, 1fr); padding: 18px; gap: 18px; } .ot-pic img { max-height: 108px; } .ot-cells:not(.ot-cells--one) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ot-cells:not(.ot-cells--one) .ot-c { padding-inline: 13px 9px; } .ot-cells:not(.ot-cells--one) .ot-a { gap: 5px; font-size: calc(var(--fs-h3) * 0.84); } }
+  @media (min-width: 620px) and (max-width: 1099px) { .ot-r { grid-template-columns: 104px minmax(0, 1fr); padding: 18px; gap: 18px; } .ot-pic img { max-height: 108px; } .ot-r:not(.ot-r--one) .ot-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ot-r:not(.ot-r--one) .ot-cells .ot-c { padding-inline: 13px 9px; } .ot-r:not(.ot-r--one) .ot-cells .ot-a { gap: 5px; font-size: calc(var(--fs-h3) * 0.84); } }
   @media (min-width: 1100px) {
     .ot { gap: 10px; }
     .ot-r { grid-template-columns: 104px minmax(0, 1fr) minmax(0, 2.42fr); gap: 20px; padding: 12px 14px 12px 16px; }
     .ot-pic { height: 104px; } .ot-pic img { max-height: 104px; }
-    .ot-cells { grid-column: auto; align-self: stretch; /* the case that costs money has the most to say */ grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 0.96fr); gap: 10px; } .ot-cells:not(.ot-cells--one) .ot-c { padding-inline: 14px 10px; } .ot-cells:not(.ot-cells--one) .ot-a { gap: 6px; font-size: calc(var(--fs-h3) * 0.88); } .ot-cells--one { grid-template-columns: minmax(0, 1fr); }
-    .ot-cells--one .ot-c { padding-inline: 22px; } .ot-cells--one .ot-a { font-size: calc(var(--fs-h2) * 0.84); }
+    .ot-cells { grid-column: auto; align-self: stretch; /* the case that costs money has the most to say */ grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 0.96fr); gap: 10px; } .ot-r:not(.ot-r--one) .ot-cells .ot-c { padding-inline: 14px 10px; } .ot-r:not(.ot-r--one) .ot-cells .ot-a { gap: 6px; font-size: calc(var(--fs-h3) * 0.88); }
+    .ot-r--one { grid-template-columns: 148px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 14px 14px 14px 20px; }
+    .ot-r--one .ot-pic { height: 136px; } .ot-r--one .ot-pic img { max-height: 136px; }
+    .ot-r--one .ot-what h3 { font-size: calc(var(--fs-h2) * 0.84); } .ot-r--one .ot-what p { margin-top: 6px; font-size: var(--fs-ui); }
+    .ot-r--one .ot-cells { grid-template-columns: minmax(0, 1fr); }
+    .ot-r--one .ot-c { gap: 6px; padding-inline: 24px 18px; } .ot-r--one :is(dt, .ot-also) { font-size: var(--fs-ui); } .ot-r--one .ot-a { font-size: calc(var(--fs-h2) * 0.9); }
   }
-  @media (min-width: 1600px) { .ot { gap: 14px; } .ot-r { grid-template-columns: 132px minmax(0, 1fr) minmax(0, 2.2fr); gap: 28px; padding: 18px 20px 18px 28px; } .ot-pic { height: 124px; } .ot-pic img { max-height: 124px; } .ot-cells { gap: 12px; } .ot-cells:not(.ot-cells--one) .ot-c { padding-inline: 20px 14px; } .ot-cells:not(.ot-cells--one) .ot-a { font-size: calc(var(--fs-h3) * 0.94); } }
+  @media (min-width: 1600px) { .ot { gap: 14px; } .ot-r { grid-template-columns: 132px minmax(0, 1fr) minmax(0, 2.2fr); gap: 28px; padding: 18px 20px 18px 28px; } .ot-r--one { grid-template-columns: 176px minmax(0, 1fr) minmax(0, 1fr); gap: 36px; padding: 18px 18px 18px 32px; } .ot-r:not(.ot-r--one) .ot-pic { height: 124px; } .ot-r:not(.ot-r--one) .ot-pic img { max-height: 124px; } .ot-r--one .ot-pic { height: 152px; } .ot-r--one .ot-pic img { max-height: 152px; } .ot-cells { gap: 12px; } .ot-r:not(.ot-r--one) .ot-cells .ot-c { padding-inline: 20px 14px; } .ot-r:not(.ot-r--one) .ot-cells .ot-a { font-size: calc(var(--fs-h3) * 0.94); } }
 </style>

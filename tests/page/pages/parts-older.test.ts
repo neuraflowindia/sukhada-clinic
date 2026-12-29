@@ -12,7 +12,7 @@ const lost: Array<[object, string, PropertyDescriptor]> = [];
 const without = (o: object, key: string): void => { const d = Object.getOwnPropertyDescriptor(o, key); if (d) { lost.push([o, key, d]); Reflect.deleteProperty(o, key); } };
 
 beforeAll(async () => {
-  await size([1500, 900]);
+  await size([1600, 900]);
   document.documentElement.lang = 'en-IN';
   without(HTMLButtonElement.prototype, 'command');
   without(HTMLDialogElement.prototype, 'closedBy');
@@ -85,7 +85,7 @@ test('the other language still opens, without the place', async () => {
 
 test('the notice is read, closed, and the focus goes on to the page', async () => {
   const strip = $('#sf-notice');
-  expect(text(strip)).toContain('Dr. Meera');
+  expect(text(strip)).toContain('Dr. Parul');
   await userEvent.click($('[data-notice-close]'));
   expect(document.getElementById('sf-notice')).toBeNull();
   expect(document.activeElement).toBe($('#main'));

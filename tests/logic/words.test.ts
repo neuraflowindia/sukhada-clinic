@@ -93,10 +93,10 @@ describe('the real files, language beside language', () => {
     expect(pairs(lang).filter((p) => [...braces(p.other)].some((b) => !own.has(b) && !braces(p.en).has(b))).map((p) => p.key)).toEqual([]);
   });
   test.each(['hinglish', 'hi'] as const)('%s: no value that English gives is lost', (lang) => {
-    /* "Call us" at the start of a sentence is "tell us by phone" in the other two; the Hindi degree is written out */
+    /* "Call us" at the start of a sentence is "tell us by phone" in the other two */
     const same: Record<string, string> = { contactUs: 'channels' };
     const lost = pairs(lang).filter((p) => [...braces(p.en)].some((b) => !braces(p.other).has(b) && !braces(p.other).has(same[b] ?? '')));
-    expect(lost.map((p) => p.key)).toEqual(lang === 'hi' ? ['doctor:gynaecologist.head.degree'] : []);
+    expect(lost.map((p) => p.key)).toEqual([]);
   });
   test.each(['hinglish', 'hi'] as const)('%s: a heading has its key word where English has one; digits are 0 to 9', (lang) => {
     const stars = (t: string) => (t.match(/\*[^*]+\*/g) ?? []).length;

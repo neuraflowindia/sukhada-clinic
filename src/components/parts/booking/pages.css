@@ -14,8 +14,9 @@
 .bp-card > :is(.bk-state, .bk-form) { padding-bottom: 32px; }
 /* the doctors stand on the page itself: their frames are the cards */
 .bp-card:has(> .bk-steps:is(.is-doctor, .is-closed)) { padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.bp .bk-steps.is-closed { gap: 24px; }
 .bp-main { min-width: 0; }
+/* on this page the phone's bar needs no way to it */
+body:has(.bp) .sf-bar-b--book { display: none; }
 .bp-slip:empty { display: none; }
 .bp-desk { display: grid; justify-items: center; }
 .bp-desk > .bk-scene { --round: 26px; }
@@ -32,17 +33,18 @@ html[data-motion="reduce"] .bp-desk > .sl { animation: none; }
   .bp-in:has(.bp-slip > *), .bp--my .bp-in { grid-template-columns: 440px minmax(0, 740px); justify-content: space-between; column-gap: 40px; row-gap: 18px; grid-template-rows: auto 1fr; }
   .bp-in:has(.bp-slip > *) .bp-main, .bp--my .bp-main { grid-column: 2; grid-row: 1 / span 2; }
   .bp-in:has(.bp-slip > *) .bp-card { animation: bk-fade 280ms var(--ease-out); }
-  .bp--my .bp-in:not(:has(.bp-slip > *)) { grid-template-columns: minmax(0, 1fr) minmax(0, 580px); }
+  .bp--my .bp-in:not(:has(.bp-slip > *)) { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); }
+  .bp .bk-fault { padding: 0; }
+  /* until a visit is found the card is as tall as the desk beside it */
+  .bp--my .bp-in:not(:has(.bp-slip > *)) .bp-main { grid-row: 2; align-self: stretch; }
+  .bp--my .bp-start { grid-column: 1; grid-row: 2; }
+  .bp--my .bp-in:not(:has(.bp-slip > *)) .bp-card { display: grid; align-content: center; box-sizing: border-box; height: 100%; }
   .bp-main:has(.bk-booked .bk-keep, .my-visit .my-do) > .bp-things { display: block; padding: 34px 12px 0; }
   .bp-things li { flex: 0 1 184px; align-content: end; animation: bp-set 480ms var(--ease-out) calc(700ms + var(--n) * 110ms) backwards; }
   .bp-things li > span { min-height: 4.05em; }
   /* a video visit: nothing is brought; the gynaecologist asks for the pregnancy file instead of the readings */
   .bp-in:has(.sl.is-booked[data-video]) .bp-things { display: none !important; }
   .bp-in:has(.sl.is-booked[data-role="gynaecologist"]) .bp-things .is-physician, .bp-in:not(:has(.sl.is-booked[data-role="gynaecologist"])) .bp-things .is-gynaecologist { display: none; }
-  /* closed: what to do now in one band, the doctors and their hours under it */
-  .bp .bk-closed { grid-template-columns: minmax(0, 1fr) 540px; align-items: center; column-gap: 24px; padding: 22px 32px; border-radius: 32px; background: var(--bk-ground); box-shadow: var(--sh-card); }
-  .bp .bk-closed > div:first-child { display: grid; gap: 4px; }
-  .bp .bk-closed .bk-reach { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); }
   /* the first step: help with the choice and a person to ask, at the two ends of one line under the doctors */
   .bp .is-doctor .bk-help:not(.is-open) .bk-help-b { width: max-content; border-top: 0; }
   .bp .bk-picked > .va-btn { width: auto; min-width: 320px; }
@@ -68,6 +70,7 @@ html[data-motion="reduce"] .bp-things li { animation: none; }
 .bp-card .bk-x:active { transform: scale(0.95); }
 
 /* the visits */
+.bp--my .bk-call > .va-btn { padding-inline: 10px; }
 .my-need { margin: 0; font-size: var(--fs-body); line-height: 1.5; text-wrap: pretty; }
 .my-visit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .my-do { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -90,9 +93,8 @@ button.my-row:active { transform: scale(0.99); }
   .bp-card { padding: 14px 16px 0; scroll-margin-top: calc(var(--header-h) + 10px); }
   .bp-card > :is(.bk-state, .bk-form) { padding-bottom: 22px; }
   .bp-card .bk-head { padding-bottom: 8px; }
-  .bp-card:has(> .is-doctor) .bk-head { min-height: 40px; padding: 0 4px 8px; }
+  .bp-card:has(> .bk-steps:is(.is-doctor, .is-closed)) .bk-head { min-height: 40px; padding: 0 4px 8px; }
   .bp-card .bk-x { width: 44px; height: 44px; background: none; box-shadow: none; }
-  .bp .bk-closed { padding: 16px; border-radius: 26px; background: var(--bk-ground); box-shadow: var(--sh-card); }
   .bp-slip { display: none; }
   .my-do > .va-btn { flex-basis: auto; padding-inline: 12px; }
   .my-do > .bk-main { flex-basis: 100%; }

@@ -1,7 +1,7 @@
 /* "Save slip": the booked slip as a picture, drawn in the browser itself, in the page's language, on white paper whatever the screen shows. */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Lang } from '../../../src/components/parts/booking/types.ts';
-import { atDetails, button, clockInHand, fillIn, heading, hurry, reads, seen, sitePage, soon, tap, userEvent, press, clinic, field, page } from './helpers.ts';
+import { atDetails, button, clockInHand, fillIn, heading, hurry, reads, seen, sitePage, soon, tap, userEvent, press, clinic, field, page, VIDEO } from './helpers.ts';
 import { siteWords } from './site.ts';
 
 let files: Blob[] = [];
@@ -38,12 +38,12 @@ test('one tap saves the slip as a picture: who, when, for whom, the number, the 
   await soon(() => saved).toEqual([{ name: 'clinic-visit.png', href: `blob:${location.origin}/slip-1` }]);
   expect(files[0]!.type).toBe('image/png');
   const all = words.join(' ');
-  for (const line of ['Sukhada Clinic', 'Doctor', 'Dr. Arjun Mehta', 'At the clinic', 'Tuesday 22 December', '6:20 pm', 'Ramesh Verma', '4821 0573', 'Booked', 'What to bring', 'Old reports and prescriptions', 'Call 0522 470 1928']) expect(all).toContain(line);
+  for (const line of ['R. K. Medical Centre', 'Doctor', 'Dr. Sanjay Gupta', 'At the clinic', 'Tuesday 22 December', '6:20 pm', 'Ramesh Verma', '4821 0573', 'Booked', 'What to bring', 'Old reports and prescriptions', 'Call 94150 49410']) expect(all).toContain(line);
   /* the day stands once, on its own line: the stamp carries none */
   expect(all).not.toContain('22 Dec 2026');
   /* the postcode is not torn from its town */
-  expect(words.some((l) => l.endsWith('Lucknow 226010') || l === 'Lucknow 226010')).toBe(true);
-  expect(words.filter((l) => l.length === 1).join('')).toContain('SUKHADACLINIC·LUCKNOW·'.slice(0, 7));
+  expect(words.some((l) => l.endsWith('Lucknow 226016') || l === 'Lucknow 226016')).toBe(true);
+  expect(words.filter((l) => l.length === 1).join('')).toContain('R. K. MEDICAL CENTRE');
   const pic = await look(files[0]!);
   /* sharp on a phone, and light enough to send on */
   expect(pic.w).toBeGreaterThanOrEqual(1080);
@@ -64,7 +64,7 @@ test.each<[Lang, string, string]>([['hi', 'मेरा अपॉइंटमे
   const { w } = await siteWords(lang);
   const words = drawn();
   await sitePage({ lang });
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await userEvent.click(page.getByRole('button', { name: /6:20/ }));
   const fields = page.getByRole('textbox');
   await userEvent.fill(fields.nth(0), lang === 'hi' ? 'रमेश वर्मा' : 'Ramesh Verma');
@@ -81,8 +81,8 @@ test.each<[Lang, string, string]>([['hi', 'मेरा अपॉइंटमे
 test('a video visit’s picture asks for nothing to be brought anywhere', async () => {
   Object.assign(clinic, { video: true, channels: ['email'] });
   const words = drawn();
-  await sitePage();
-  await press('Book Arjun');
+  await sitePage({ change: VIDEO });
+  await press('Book Sanjay');
   await userEvent.click(button(/^Video visit/));
   await tap('6:20 pm');
   await fillIn();

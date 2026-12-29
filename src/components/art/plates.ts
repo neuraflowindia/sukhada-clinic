@@ -39,7 +39,7 @@ interface ImageManifest {
   portraits: Record<string, PictureSet>;
   /** photographs of the doctors' certificates (practice.yaml `certificates`) */
   certificates: Record<string, PictureSet>;
-  /** the body figure's layers and organ atlas (chunk 05 §10.1; scripts/make-body-layers.mjs) */
+  /** the body figure's layers and organ atlas */
   body: Record<string, PictureSet>;
   /** every other folder of src/assets under its own name: `desk`, `tray` … (scripts/make-images.mjs) */
   [folder: string]: Record<string, PictureSet | string>;

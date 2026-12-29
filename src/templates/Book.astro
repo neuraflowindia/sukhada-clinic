@@ -1,8 +1,8 @@
 ---
-/* T9 Booking on a page of its own: /book, and /book/confirmed, where it ends (chunk 09 plan §4.8). The steps are the panel's
+/* T9 Booking on a page of its own: /book, and /book/confirmed, where it ends. The steps are the panel's
    own (components/parts/booking/book-page.tsx). The two doctors stand first, over the whole width; the address that names a doctor
    (?doctor=) opens on their times, with the clinic's own slip at the left on laptops. The server draws that first screen itself, so
-   nothing moves when the free times arrive. Without scripts the page says how to book by phone. The phone's bottom bar is not here: its Book button would lead to this
+   nothing moves when the free times arrive. Without scripts the page says how to book by phone. The phone's bottom bar has no Book button here (pages.css): it would lead to this
    page. Booking off, the address is a "not found" (lib/routes.ts). */
 import SiteFrame from '../components/parts/SiteFrame.astro';
 import ClockData from './ClockData.astro';
@@ -12,7 +12,7 @@ import { DeskScene, DoctorFrame } from '../components/parts/booking/DoctorFrame.
 import { PaperSlip } from '../components/parts/booking/Slip.tsx';
 import BringRow from '../components/parts/booking/BringRow.astro';
 import { bookingData, inlineJson } from '../components/parts/booking/data.ts';
-import { telHref, whatsappHref } from '../lib/switches.ts';
+import { whatsappLink } from '../lib/switches.ts';
 import { seoHead } from '../lib/seo.ts';
 import type { SiteState } from '../lib/site-state.ts';
 import '../styles/fields.css';
@@ -33,7 +33,7 @@ const data = bookingData(site);
 const asked = Astro.url.searchParams.get('doctor');
 const named = data.doctors.find((d) => d.bookable && (d.role === asked || data.doctors.length === 1));
 ---
-<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} booking={false} bar={false}>
+<SiteFrame site={site} title={title} description={description} seo={seoHead(site, { title, description, imageSlug: 'home' })} booking={false}>
   {confirmed && <meta slot="head" name="robots" content="noindex" />}
   <section class="va-section va-band band--sky bp" aria-labelledby="bp-title">
     <LivingGround site={site} />
@@ -64,8 +64,8 @@ const named = data.doctors.find((d) => d.bookable && (d.role === asked || data.d
             </noscript>
             {(s.call || s.whatsapp) && (
               <div class="bk-reach bp-late">
-                {s.call && <Button label={site.t('actions.callNumber', { phone: site.practice.clinic.phone.display })} icon="phone" href={telHref(site)} />}
-                {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" href={whatsappHref(site)} target="_blank" rel="noopener" />}
+                {data.doctors.map(({ phone }) => phone && <Button icon="phone" href={phone.href} label={s.bothDoctors ? phone.named : phone.label} />)}
+                {s.whatsapp && <Button kind="quiet" label={site.t('actions.whatsapp')} icon="whatsapp" {...whatsappLink(site)} />}
               </div>
             )}
           </>

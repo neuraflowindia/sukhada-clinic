@@ -5,8 +5,8 @@
    Its name and price stand in the choice (CheckupHead); with one check-up only there is no choice, and they stand here.
    One sheet per check-up lies in the page; the choice shows one (data-for, CheckupHead).
    Under the paper: the way for somebody who is not well, and beside it the call for an emergency.
-   Switches: `fees` (no price: "we tell you before any test"), `booking` and `booking.note` (bookWay in lib/checkups.ts),
-   `vaccines`, `homeCollection`, the message channels (the report is sent, or collected). */
+   Switches: `testPrices` and `fees` (no price: nothing in its place), `booking` and `booking.note` (bookWay in lib/checkups.ts),
+   `vaccines`, the message channels (how the report comes). */
 import type { SiteState } from '../../lib/site-state.ts';
 import { bookControl, doctorName, messageChannelsPhrase, telHref } from '../../lib/switches.ts';
 import { bookWay, type Checkup } from '../../lib/checkups.ts';
@@ -21,12 +21,10 @@ interface Props {
   list: Checkup[];
 }
 const { site, list } = Astro.props;
-const s = site.switches;
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
-const PREPARE = { minutes: 'clock', eat: 'meal', clothes: 'drop', bring: 'report', days: 'calendar', before: 'info', never: 'info', attendant: 'users', come: 'users', hpv: 'rupee', repeat: 'replay' } as const;
+const PREPARE = { minutes: 'clock', eat: 'meal', clothes: 'drop', bring: 'report', days: 'calendar', before: 'info', never: 'info', come: 'users', hpv: 'rupee', repeat: 'replay' } as const;
 const reported = messageChannelsPhrase(site) ? 'report' : 'reportCollect';
 const step = (id: string, vars = {}) => ({ name: site.t(`checkups:sheet.steps.${id}.t`), line: site.t(`checkups:sheet.steps.${id}.d`, vars) });
-const atHome = s.homeCollection ? site.rich('checkups:sheet.atHome') : null;
 const visit = bookControl(site);
 const e = site.practice.emergency;
 const unwell = visit ? site.rich(`checkups:sheet.${{ book: 'unwell', call: 'unwellCall', whatsapp: 'unwellWhatsapp' }[visit.kind as 'book']}`) : null;
@@ -43,7 +41,7 @@ const doctor = (role: Checkup['doctor']) => ({ name: site.practice.doctors.find(
             <p class="cs-doctor"><a class="va-link" href={by.href}>{by.name}</a><span>{by.what}</span></p>
           </div>
           <div class="cs-cost">
-            {c.price ? <p class="cs-price">{list.length === 1 && <b>{c.price}</b>}<span>{c.split}</span></p> : <p class="cs-noprice">{site.t('checkups:sheet.noPrice')}</p>}
+            {c.price ? <p class="cs-price">{list.length === 1 && <b>{c.price}</b>}<span>{c.split}</span></p> : null}
             {way && <Button href={way.href} label={way.label} icon={icons[way.kind]} class="cs-book" target={way.kind === 'whatsapp' ? '_blank' : undefined} rel={way.kind === 'whatsapp' ? 'noopener' : undefined}
               data-book={way.kind === 'book' ? c.doctor : undefined} data-book-for={way.kind === 'book' && c.forOther ? 'other' : undefined} data-book-checkup={way.kind === 'book' ? c.id : undefined} />}
             {way?.say && <p class="cs-say">{way.say}</p>}
@@ -64,11 +62,10 @@ const doctor = (role: Checkup['doctor']) => ({ name: site.practice.doctors.find(
       {[step(reported)].map((x) => <li><b>{x.name}</b><span>{x.line}</span></li>)}
       <li>
         <b>{site.t('checkups:sheet.steps.explained.t')}</b>
-        {list.map((c, i) => <span data-for={i + 1}>{step(s.fees ? 'explained' : 'explainedNoFee', { doctor: doctorName(site, c.doctor) }).line}</span>)}
+        {list.map((c, i) => <span data-for={i + 1}>{step('explained', { doctor: doctorName(site, c.doctor) }).line}</span>)}
       </li>
       {[step('plan')].map((x) => <li><b>{x.name}</b><span>{x.line}</span></li>)}
     </ol>
-    {atHome && <p class="cs-home">{atHome.map((x) => (x.key ? <a class="va-link" href="#home-samples">{x.text}</a> : x.text))}</p>}
   </div>
 </div>
 <div class="cs-else">
@@ -76,8 +73,8 @@ const doctor = (role: Checkup['doctor']) => ({ name: site.practice.doctors.find(
   <p class="pc-danger cs-now">
     <Icon name="alert" size="sm" /><span>{site.t('checkups:sheet.now')}</span>
     <span class="cs-calls">
-      <a class="pc-call" href={telHref(site, e.general)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency')}</a>
-      <span>{site.rich('checkups:sheet.nowOr').map((x) => (x.key ? <a class="cs-108" href={telHref(site, e.ambulance)} aria-label={site.t('actions.callAmbulance')}>{x.text}</a> : x.text))}</span>
+      <a class="pc-call" href={telHref(e.general)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency')}</a>
+      <span>{site.rich('checkups:sheet.nowOr').map((x) => (x.key ? <a class="cs-108" href={telHref(e.ambulance)} aria-label={site.t('actions.callAmbulance')}>{x.text}</a> : x.text))}</span>
     </span>
   </p>
 </div>
@@ -94,7 +91,6 @@ const doctor = (role: Checkup['doctor']) => ({ name: site.practice.doctors.find(
   .cs-price { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
   .cs-price b { font-family: var(--font-display); font-weight: var(--wght-head); font-size: calc(var(--fs-h1) * 1.1); line-height: 1.08; letter-spacing: var(--tracking-head); font-variant-numeric: lining-nums; }
   .cs-price span { font-size: var(--fs-small); font-weight: 500; line-height: 1.35; color: var(--ink-soft); }
-  .cs-noprice { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; text-wrap: balance; }
   .cs-say { margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
   .cs-one > .ct { margin-top: 16px; }
 
@@ -113,16 +109,15 @@ const doctor = (role: Checkup['doctor']) => ({ name: site.practice.doctors.find(
   .cs-after ol li { display: grid; gap: 1px; align-content: start; }
   .cs-after ol li b { font-size: var(--fs-lead); font-weight: 600; line-height: 1.28; }
   .cs-after ol li span { font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
-  .cs-home { margin: 16px 0 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
   .cs-else { margin-top: 22px; display: grid; gap: 16px; }
   .cs-unwell { margin: 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
   .cs-now { column-gap: 12px; }
   .cs-calls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .cs-calls > * { white-space: nowrap; }
   .cs-108 { position: relative; color: var(--artery-text); font-weight: 750; font-variant-numeric: tabular-nums lining-nums; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
-  :is(.cs-home, .cs-unwell) a { position: relative; white-space: nowrap; }
-  :is(.cs-home, .cs-unwell) a::after, .cs-108::after { content: ''; position: absolute; inset: -12px -6px; /* a finger's width */ }
-  :is(.cs-before li, .cs-after ol li span, .cs-home, .cs-unwell, .cs-doctor):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
+  .cs-unwell a { position: relative; white-space: nowrap; }
+  .cs-unwell a::after, .cs-108::after { content: ''; position: absolute; inset: -12px -6px; /* a finger's width */ }
+  :is(.cs-before li, .cs-after ol li span, .cs-unwell, .cs-doctor):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
   :is(.cs-after ol li b, .cs-name):lang(hi):not(:lang(hi-Latn)) { line-height: 1.42; }
 
   @media (max-width: 720px) {
@@ -131,11 +126,10 @@ const doctor = (role: Checkup['doctor']) => ({ name: site.practice.doctors.find(
     .cs-head { grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: baseline; }
     .cs-title, .cs-cost { display: contents; }
     .cs-book { grid-column: 1 / -1; grid-row: 2; }
-    .cs-price, .cs-noprice { grid-column: 1; grid-row: 3; margin-top: 9px; }
+    .cs-price { grid-column: 1; grid-row: 3; margin-top: 9px; }
     .cs-doctor { grid-column: 2; grid-row: 3; margin-top: 9px; justify-content: flex-end; font-size: var(--fs-small); text-align: right; }
     .cs-doctor > span { display: none; /* the doctor's own page says it */ }
-    .cs-noprice { grid-column: 1 / -1; }
-    .cs-noprice ~ .cs-doctor, .cs-head:has(.cs-noprice) .cs-doctor { grid-column: 1 / -1; grid-row: 4; justify-content: flex-start; margin-top: 4px; }
+    .cs-head:not(:has(.cs-price)) .cs-doctor { grid-column: 1 / -1; grid-row: 4; justify-content: flex-start; margin-top: 4px; }
     .cs-say { grid-column: 1 / -1; margin-top: 4px; }
     /* one check-up only: its name and price stand over Book */
     .cs--one .cs-name { grid-column: 1 / -1; grid-row: 1; margin-bottom: 9px; }
@@ -152,7 +146,7 @@ const doctor = (role: Checkup['doctor']) => ({ name: site.practice.doctors.find(
     .cs-price { display: grid; justify-items: end; gap: 1px; text-align: right; }
     .cs-price span { font-size: var(--fs-ui); }
     .cs-price b { font-size: calc(var(--fs-h2) * 1.1); }
-    .cs-noprice, .cs-say { max-width: 17em; }
+    .cs-say { max-width: 17em; }
     .cs-one > .ct { margin-top: 20px; }
     .cs--one { margin-top: 20px; }
     /* the row stands on the tray's own porcelain, over what lies on it: both share the two upper rows of one grid */
@@ -170,10 +164,8 @@ const doctor = (role: Checkup['doctor']) => ({ name: site.practice.doctors.find(
     .cs-after > :not(.cs-report) { grid-column: 1; }
     .cs-after h3 { grid-row: 2; }
     .cs-after ol { grid-row: 3; }
-    .cs-after .cs-home { grid-row: 4; }
     .cs-report { grid-column: 2; grid-row: 1 / -1; margin: 0; align-self: center; }
     .cs-after ol { margin-top: 18px; gap: 18px; }
-    .cs-home { margin-top: 20px; }
     .cs-else { margin-top: 32px; }
     .cs-now { padding: 10px 14px 10px 18px; }
   }

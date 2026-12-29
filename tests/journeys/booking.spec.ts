@@ -2,14 +2,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Booker, moment } from './booking-system/booker.ts';
 import { expect, test } from './booking-system/index.ts';
-import { at, practice } from './site.ts';
+import { at, practice, word } from './site.ts';
 import { noSidewaysScroll, open } from './visitor.ts';
 
 /* one booking system serves this whole file */
 test.describe.configure({ mode: 'default' });
 
 const doctor = (role: string) => practice.doctors.find((d) => d.role === role)!;
-const PHONE = `a[href="tel:${practice.clinic.phone.tel}"]`;
+const phone = (role: string): string => `a[href="tel:${doctor(role).phone.tel}"]`;
 
 test('a clinic visit from a doctor’s own Book button takes 3 taps and 3 fields', async ({ page, clinic }) => {
   await open(page, at('doctor:physician'));
@@ -119,6 +119,14 @@ test('on the booking page the large slip comes in with the doctor, fills itself 
   await her.confirm();
   await her.booked();
   await expect(slip.locator('.sl-stamp')).toBeVisible();
+  await test.step('the clinic\'s name goes all the way round its stamp', async () => {
+    /* from the last letter back to the first, in the stamp's own 140 units: Firefox and Safari each read the ring's length elsewhere */
+    const gap = await slip.locator('.sl-ringtext').evaluate((e) => {
+      const ring = e as SVGTextElement, from = ring.getStartPositionOfChar(0), to = ring.getEndPositionOfChar(ring.getNumberOfChars() - 1);
+      return Math.hypot(from.x - to.x, from.y - to.y);
+    });
+    expect(gap).toBeLessThan(12);
+  });
   await expect(page.locator('h1')).toHaveText(her.say('booked.title'));
   await expect(page.locator('.sl')).toHaveCount(1);
   await expect(slip).toBeInViewport({ ratio: 0.99 });
@@ -146,7 +154,7 @@ test('a new step never starts behind the header', async ({ page, clinic }) => {
 
 for (const theme of ['day', 'night'] as const) {
   test(`by ${theme} every step can be used by everybody (WCAG 2.2, A and AA)`, async ({ page, clinic }) => {
-    await clinic.begin({ email: true, video: true });
+    await clinic.begin({ email: true });
     await page.addInitScript((t) => localStorage.setItem('site.theme', t), theme);
     const her = new Booker(page);
     const clean = async (step: string): Promise<void> => {
@@ -204,7 +212,7 @@ test('a visit for someone else, from the booking page', async ({ page, clinic })
   expect(await her.booked(), 'the slip is there after a reload').toBe(number);
 });
 
-test('a child is booked by a parent, and only from the age the doctor sees', async ({ page, clinic }) => {
+test('a patient under 18 is booked by a parent, with the parent’s agreement', async ({ page, clinic }) => {
   await open(page, `${at('book')}?doctor=physician`);
   const she = new Booker(page);
   await she.time(await she.day(1));
@@ -213,63 +221,96 @@ test('a child is booked by a parent, and only from the age the doctor sees', asy
   await expect(page.locator('#bk-name')).toHaveValue('Imran Khan');
   await expect(page.locator('.va-check')).toContainText(she.say('details.guardian'));
   await she.type('you', 'Farah Khan');
-  await page.locator('.va-check').click();
 
-  await test.step('too young for this doctor', async () => {
-    await she.type('age', '0');
-    await expect(page.locator('.bk-ageline')).toContainText('paediatrician');
+  await test.step('not without it', async () => {
     await she.confirm();
+    await expect(page.locator('.va-check input')).toBeFocused();
     await expect(page.locator('.bk-booked')).toHaveCount(0);
     expect(await clinic.visits()).toBe(0);
   });
-  await she.type('age', '15');
+  await page.locator('.va-check').click();
   await she.confirm();
   expect((await clinic.visit(await she.booked()))!).toMatchObject({ full_name: 'Imran Khan', booker_name: 'Farah Khan', age_years: 15 });
 });
 
-test('a video visit, with the email it needs', async ({ page, clinic }) => {
-  await clinic.begin({ email: true, video: true });
+test('an email may be given: it is checked, and the slip says where the confirmation goes', async ({ page, clinic }) => {
+  await clinic.begin({ email: true });
   await open(page, `${at('book')}?doctor=physician`);
   const she = new Booker(page);
-  await expect(she.times.first()).toBeVisible();
-  await she.tap(page.locator('.bk-kind .va-seg-i').nth(1));
-  await expect(page.locator('.bk-kind .va-seg-i').nth(1)).toHaveAttribute('aria-pressed', 'true');
   await she.time(await she.day(3));
   await she.details('Zoya Ali', 28, '9839010033');
-  await she.confirm();
-  await expect(page.locator('#bk-email-msg')).toHaveText(she.say('errors.emailVideo'));
   await she.type('email', 'zoya@');
   await page.locator('#bk-email').blur();
   await expect(page.locator('#bk-email-msg')).toHaveText(she.say('errors.email'));
+  await she.confirm();
+  await expect(page.locator('.bk-booked')).toHaveCount(0);
   expect(await clinic.visits()).toBe(0);
   await she.type('email', 'zoya.ali@example.com');
   await she.confirm();
   const kept = (await clinic.visit(await she.booked()))!;
-  expect(kept).toMatchObject({ resource_id: 'physician', full_name: 'Zoya Ali', email: 'zoya.ali@example.com', service_id: 'physician-video' });
-  await expect(she.slip).toContainText(she.say('slip.payVideo'));
+  expect(kept).toMatchObject({ resource_id: 'physician', full_name: 'Zoya Ali', email: 'zoya.ali@example.com', service_id: 'physician-clinic' });
+  await expect(she.slip).toContainText(she.say('slip.pay'));
   await expect(page.locator('.bk-after')).toContainText('zoya.ali@example.com');
 });
 
-test('the button under "When a video visit may be enough" opens on a video visit, and the times shown are the video visit’s', async ({ page, clinic }) => {
-  await clinic.begin({ email: true, video: true });
-  await open(page, at('visit'));
+test('every visit is one at the clinic: no step asks which kind, not even from an address that names another', async ({ page, clinic }) => {
+  await clinic.begin({ email: true });
+  await open(page, `${at('book')}?doctor=gynaecologist&visit=video`);
   const she = new Booker(page);
-  await she.tap(page.locator('main a[data-book-visit="video"]'));
-  await she.tap(she.others('gynaecologist'));
-  await expect(page.locator('.bk-kind .va-seg-i').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(she.times.first()).toBeVisible();
+  await expect(page.locator('.bk-kind')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/video/i);
   await she.time();
+  await expect(page.locator('main')).not.toContainText(/video/i);
   await she.details('Rukhsar Ali', 31, '9839010035');
-  await she.type('email', 'rukhsar.ali@example.com');
   await she.confirm();
-  expect((await clinic.visit(await she.booked()))!).toMatchObject({ service_id: 'gynaecologist-video' });
+  expect((await clinic.visit(await she.booked()))!).toMatchObject({ service_id: 'gynaecologist-clinic' });
+  await expect(page.locator('main')).not.toContainText(/video/i);
 });
 
-test('a day of the week’s calendar opens the booking on that very day', async ({ page, clinic }) => {
+test('the last visit of a morning starts at 1:30 pm and can be booked; on a Sunday the evening is closed', async ({ page, clinic }) => {
+  await clinic.begin();
+  await open(page, `${at('book')}?doctor=physician`);
+  const she = new Booker(page);
+  await expect(she.times.first()).toBeVisible();
+  /* the first Sunday after today: that whole day is still free */
+  const today = new Date(Date.now() + 330 * 60_000), sunday = new Date(today.getTime() + (7 - today.getUTCDay()) * 86_400_000).toISOString().slice(0, 10);
+  const day = page.locator('.bk-day', { has: page.locator('.t-num', { hasText: new RegExp(`^${Number(sunday.slice(8))}$`) }) }).first();
+  await she.tap(day);
+  await expect(day).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => moment((await she.times.last().getAttribute('data-at'))!)).toBe(Date.parse(`${sunday}T13:30:00+05:30`));
+  await expect(page.locator('.bk-session').last()).toContainText(word('status.dayClosed'));
+  const time = await she.time((await she.times.last().getAttribute('data-at'))!);
+  await she.details('Farah Khan', 45, '9839010071');
+  await she.confirm();
+  const kept = (await clinic.visit(await she.booked()))!;
+  expect(moment(kept.starts_at)).toBe(moment(time));
+});
+
+test('each doctor can be booked at that doctor’s own hours, from the first start to the last', async ({ page, clinic }) => {
+  await clinic.begin();
+  /* the first Monday after today: that whole day is still free */
+  const today = new Date(Date.now() + 330 * 60_000), monday = new Date(today.getTime() + ((8 - today.getUTCDay()) % 7 || 7) * 86_400_000).toISOString().slice(0, 10);
+  for (const [role, morning, evening] of [['physician', ['10:00', '13:30'], ['18:30', '21:00']], ['gynaecologist', ['10:30', '13:00'], ['18:30', '20:30']]] as const) {
+    await open(page, `${at('book')}?doctor=${role}`);
+    const she = new Booker(page);
+    await expect(she.times.first()).toBeVisible();
+    await she.tap(page.locator('.bk-day', { has: page.locator('.t-num', { hasText: new RegExp(`^${Number(monday.slice(8))}$`) }) }).first());
+    const starts = async (): Promise<string[]> => (await she.times.evaluateAll((all) => all.map((x) => x.getAttribute('data-at')!))).map((x) => new Date(moment(x) + 330 * 60_000).toISOString());
+    await expect.poll(async () => (await starts())[0]?.slice(0, 16), { message: role }).toBe(`${monday}T${morning[0]}`);
+    const times = (await starts()).map((x) => x.slice(11, 16)), before = times.filter((t) => t < '15:00'), after = times.filter((t) => t >= '15:00');
+    expect([before[0], before.at(-1), after[0], after.at(-1)], role).toEqual([...morning, ...evening]);
+  }
+});
+
+test('a day of the week’s calendar opens the booking on that very day', async ({ page, clinic }, { project }) => {
   await clinic.begin();
   await open(page, at('doctor:physician'));
   const she = new Booker(page);
-  /* the third day from now with a sitting: the first free days come before it */
-  const bar = page.locator('.wk-day:not(.is-today):not(.is-closed)').nth(2).locator('.wk-sit--physician.is-link').first();
+  /* the third day from now with a sitting: the first free days come before it. On a phone the days with the same hours stand together,
+     and the last row opens the booking on its own first day */
+  const row = project.name.endsWith('phone') ? page.locator('.wk-group:not(.is-closed)').last() : page.locator('.wk-day:not(.is-today):not(.is-closed)').nth(2);
+  const bar = row.locator('.wk-sit--physician.is-link').first();
   const wanted = (await bar.getAttribute('data-book-day'))!;
   await she.tap(bar);
   await expect(page.locator('.bk-day[aria-pressed="true"] .t-num')).toHaveText(String(Number(wanted.slice(8))));
@@ -376,15 +417,17 @@ test('booking is closed: the panel and the page say so and how to reach us', asy
   await open(page, at('home'));
   const she = new Booker(page);
   await she.tap(page.locator(`a[data-book=""][href="${at('book')}"]`).locator('visible=true').first());
-  await expect(page.locator('.bk-dialog .bk-state-t')).toHaveText(she.say('state.closed'));
-  await expect(page.locator(`.bk-dialog ${PHONE}`)).toBeVisible();
+  await expect(page.locator('.bk-dialog .bk-state-t')).toHaveText(she.say('state.findTime', { contactUs: word('contactUs.both') }));
+  await test.step('no doctor is chosen: the number of each', async () => {
+    for (const role of ['physician', 'gynaecologist']) await expect(page.locator(`.bk-dialog ${phone(role)}`)).toBeVisible();
+  });
   await open(page, `${at('book')}?doctor=physician`);
-  await expect(page.locator('main .bk-state-t')).toHaveText(she.say('state.closed'));
+  await expect(page.locator('main .bk-title')).toHaveText(she.say('state.findTime', { contactUs: word('contactUs.both') }));
   await test.step('both doctors stand there with the hours of their week', async () => {
     await expect(page.locator('main .bk-doc .bk-week')).toHaveCount(2);
     await expect(page.locator('.sl')).toHaveCount(0);
   });
-  await expect(page.locator(`main .bk-state ${PHONE}`)).toBeVisible();
+  await expect(page.locator(`main .bk-doc ${phone('physician')}`)).toBeVisible();
   await expect(she.times).toHaveCount(0);
 });
 

@@ -1,71 +1,54 @@
 # The practice's facts: the one place names, numbers, fees, timings and registrations live.
-# Every value here is invented until the real practice gives its own (listed in
-# the practice's invented-details list). Words files never repeat these values;
-# they use placeholders such as {physician}, {fee.physician} or {emergency} (see src/lib/i18n.ts).
+# The clinic is R. K. Medical Centre, Lucknow, and its two doctors. An optional field may be left out: the pages then say nothing
+# about it.
+# Words files never repeat these values; they use placeholders such as {physician}, {fee.physician}, {phone.physician} or
+# {emergency} (see src/lib/i18n.ts).
 #
 # Text that differs by language is written as { en, hinglish, hi }.
 # "Dr." is followed by a no-break space ( ) so a name never breaks across lines.
 # Times are 24-hour "HH:MM" in India time. Weekdays: 0 = Sunday … 6 = Saturday.
 
 clinic:
-  name: { en: "Sukhada Clinic", hinglish: "Sukhada Clinic", hi: "सुखदा क्लिनिक" }
-  short: { en: "Sukhada", hinglish: "Sukhada", hi: "सुखदा" }
-  since: 2014
+  name: { en: "R. K. Medical Centre", hinglish: "R. K. Medical Centre", hi: "आर. के. मेडिकल सेन्टर" }
+  short: { en: "R. K. Medical Centre", hinglish: "R. K. Medical Centre", hi: "आर. के. मेडिकल सेन्टर" }
+  since: 1992
   address:
-    line1: { en: "B-1/27 Vipul Khand, Gomti Nagar", hinglish: "B-1/27 Vipul Khand, Gomti Nagar", hi: "बी-1/27 विपुल\u00A0खंड, गोमती\u00A0नगर" }
+    line1: { en: "18/469/1, Tedhi Pulia Ring Road, Sector 18, Indira Nagar", hinglish: "18/469/1, Tedhi Pulia Ring Road, Sector 18, Indira Nagar", hi: "18/469/1, टेढ़ी पुलिया रिंग रोड, सेक्टर 18, इंदिरा नगर" }
     city: { en: "Lucknow", hinglish: "Lucknow", hi: "लखनऊ" }
-    area: { en: "Gomti Nagar", hinglish: "Gomti Nagar", hi: "गोमती\u00A0नगर" }
-    postcode: "226010"
+    area: { en: "Indira Nagar", hinglish: "Indira Nagar", hi: "इंदिरा नगर" }
+    postcode: "226016"
     state: { en: "Uttar Pradesh", hinglish: "Uttar Pradesh", hi: "उत्तर प्रदेश" }
     stateCode: "UP"
     country: "IN"
   landmark:
-    en: "Two lanes behind the Patrakarpuram crossing. Look for the blue signboard; we are on the first floor, with a lift and a ramp."
-    hinglish: "Patrakarpuram chaurahe se do gali peeche. Neela signboard dekhiye; clinic pehli manzil par hai, lift aur ramp ke saath."
-    hi: "पत्रकारपुरम चौराहे के पीछे, दो गली छोड़कर। नीला साइनबोर्ड देखिए; क्लिनिक पहली मंज़िल पर है, लिफ़्ट और रैंप हैं।"
-  # The map pin (approximate, invented). A new pin redraws the chart map (src/data/map/).
-  pin: { lat: 26.8549, lng: 81.0035 }
-  phone: { display: "0522 470 1928", international: "+91 522 470 1928", tel: "+915224701928" }
-  whatsapp: { display: "94150 41736", international: "+91 94150 41736", number: "919415041736" }
-  email: "care@sukhadaclinic.in"
-  # Registration under the PC&PNDT Act (the scan law); shown in the footer while the `ultrasound` switch is on.
-  pndtRegistration: "LKO/PNDT/2019/0412"
-  # Registration of the clinic itself with the district's Chief Medical Officer (Our doctors).
-  clinicRegistration: "RMEE2214386"
+    en: "On Tedhi Pulia Ring Road, between the Tedhi Pulia and Munshi Pulia crossings. Look for the green wall and the blue board with the doctors’ names."
+    hinglish: "Tedhi Pulia Ring Road par, Tedhi Pulia aur Munshi Pulia chaurahon ke beech. Hari deewar aur doctors ke naam wala neela board dekhiye."
+    hi: "टेढ़ी पुलिया रिंग रोड पर, टेढ़ी पुलिया और मुंशी पुलिया चौराहों के बीच। हरी दीवार और डॉक्टरों के नाम वाला नीला बोर्ड देखिए।"
+  # The pin of the clinic's own entry on Google Maps. A new pin redraws the chart map (src/data/map/).
+  pin: { lat: 26.8857572, lng: 80.9851729 }
+  # The clinic's own registration (Clinical Establishments Act): without a number the line is not shown.
+  # clinicRegistration: ""
   google:
-    rating: 4.8
-    reviewCount: 212
-    url: "https://www.google.com/maps/search/?api=1&query=Sukhada+Clinic+Gomti+Nagar+Lucknow"
-  paymentModes: [upi, card, cash]
-  receiptsForInsurance: true
-  parkingSpaces: 12
+    url: "https://maps.app.goo.gl/dcU6nhMtEiZTQdBo9"
+  paymentModes: [upi, cash]
   arriveEarlyMinutes: 10
-  visitMinutes: "15–20"
-  followUpFreeDays: 7
-  # Shown only when real; never invented.
-  accreditation: []
+  visitMinutes: 20
+  # What the clinic is accredited by. `number` and `until` go in when the certificate is seen.
+  accreditation:
+    - id: nabh
+      name: { en: "NABH accredited", hinglish: "NABH accredited", hi: "एनएबीएच से मान्यता प्राप्त" }
+      short: { en: "NABH", hinglish: "NABH", hi: "एनएबीएच" }
+      body: { en: "National Accreditation Board for Hospitals & Healthcare Providers", hinglish: "National Accreditation Board for Hospitals & Healthcare Providers", hi: "नेशनल एक्रेडिटेशन बोर्ड फ़ॉर हॉस्पिटल्स एंड हेल्थकेयर प्रोवाइडर्स" }
   facilities:
     - id: access
-      text:
-        en: "A ramp at the gate, and a lift to the first floor"
-        hinglish: "Gate par ramp, pehli manzil tak lift"
-        hi: "गेट पर रैंप, पहली मंज़िल तक लिफ़्ट"
+      text: { en: "A ramp at the entrance", hinglish: "Entrance par ramp", hi: "अंदर आने के लिए रैंप" }
     - id: parking
-      text:
-        en: "Parking for 12 cars in front; autos stop at the gate"
-        hinglish: "Saamne 12 gaadiyon ki parking; auto gate par rukte hain"
-        hi: "सामने 12 गाड़ियों की पार्किंग; ऑटो गेट पर रुकते हैं"
+      text: { en: "Parking in front of the clinic", hinglish: "Clinic ke saamne parking", hi: "क्लिनिक के सामने पार्किंग" }
+    - id: toilet
+      text: { en: "A toilet for patients", hinglish: "Patients ke liye toilet", hi: "मरीज़ों के लिए टॉयलेट" }
     - id: pharmacy
       switch: pharmacy
-      text:
-        en: "A chemist counter at the clinic’s gate"
-        hinglish: "Clinic ke gate par chemist counter"
-        hi: "क्लिनिक के गेट पर दवा की दुकान"
-    - id: attendant
-      text:
-        en: "A woman attendant for every examination"
-        hinglish: "Har jaanch mein ek mahila attendant"
-        hi: "हर जाँच में एक महिला सहायक"
+      text: { en: "A pharmacy inside the clinic", hinglish: "Clinic ke andar hi pharmacy", hi: "क्लिनिक के अंदर ही फ़ार्मेसी" }
 
 # The state's emergency numbers (settings, website plan §5): real for Uttar Pradesh. `poisonLine` (National Poisons Information
 # Centre, AIIMS) and `talkLine` (Tele-MANAS, the government's free line for mental health) are real for all of India, day and night.
@@ -76,449 +59,310 @@ emergency:
   poisonLine: "1800 116 117"
   talkLine: "14416"
 
-# The two doctors, under their role ids. Keys never use names.
+# The two doctors, under their role ids. Keys never use names. Each has a phone of their own, which is also their WhatsApp, and an
+# email of their own; the clinic has no number or address besides these.
 doctors:
   physician:
     order: 1
     gender: male
     door: general
-    initials: "A"
+    initials: "S"
     # the Hindi pages' monogram (the first name's first letter in Devanagari)
-    initialsHi: "अ"
+    initialsHi: "सं"
     name:
-      full: { en: "Dr. Arjun Mehta", hinglish: "Dr. Arjun Mehta", hi: "डॉ. अर्जुन मेहता" }
-      short: { en: "Dr. Arjun", hinglish: "Dr. Arjun", hi: "डॉ. अर्जुन" }
-      first: { en: "Arjun", hinglish: "Arjun", hi: "अर्जुन" }
-      # Used for the shortcut address /dr-<slug> (site map §11).
-      slug: "arjun"
-    # Degree names as the owner gave them (15 Dec 2026); colleges and years invented. `collegeShort` is the
-    # abbreviation the doctors' quiet line shows ("MD Medicine · KGMU · 17 years in practice"); Home's
-    # `doctors.degree.<role>` words follow the last degree here (change both together).
-    # Each degree and course has a short, stable `id`: the doctor's page names it with the words
+      full: { en: "Dr. Sanjay Gupta", hinglish: "Dr. Sanjay Gupta", hi: "डॉ. संजय गुप्ता" }
+      short: { en: "Dr. Sanjay", hinglish: "Dr. Sanjay", hi: "डॉ. संजय" }
+      first: { en: "Sanjay", hinglish: "Sanjay", hi: "संजय" }
+      # Used for the shortcut address /dr-<slug>.
+      slug: "sanjay"
+    phone: { display: "94150 49410", international: "+91 94150 49410", tel: "+919415049410" }
+    whatsapp: { display: "94150 49410", international: "+91 94150 49410", number: "919415049410" }
+    email: "drsanjayguptamd@gmail.com"
+    # `collegeShort` is the abbreviation the doctors' quiet line shows ("MD (Medicine) · KGMU · 34 years in practice"); Home's
+    # `doctors.degree.<role>` words follow the last degree here (change both together). College and year are left out while nobody
+    # has given them. Each degree and course has a short, stable `id`: the doctor's page names it with the words
     # `doctor:<role>.record.frames.<id>`, and a certificate's photograph is tied to it.
     degrees:
       - id: mbbs
         degree: "MBBS"
-        college: { en: "King George’s Medical University (KGMU), Lucknow", hinglish: "King George’s Medical University (KGMU), Lucknow", hi: "किंग जॉर्ज मेडिकल यूनिवर्सिटी (केजीएमयू), लखनऊ" }
+        college: { en: "King George’s Medical College (now KGMU), Lucknow University", hinglish: "King George’s Medical College (ab KGMU), Lucknow University", hi: "किंग जॉर्ज मेडिकल कॉलेज (अब केजीएमयू), लखनऊ विश्वविद्यालय" }
         collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }
-        year: 2004
+        year: 1988
       - id: md
-        degree: "MD Medicine"
-        college: { en: "King George’s Medical University (KGMU), Lucknow", hinglish: "King George’s Medical University (KGMU), Lucknow", hi: "किंग जॉर्ज मेडिकल यूनिवर्सिटी (केजीएमयू), लखनऊ" }
+        degree: "MD (Medicine)"
+        college: { en: "King George’s Medical College (now KGMU), Lucknow University", hinglish: "King George’s Medical College (ab KGMU), Lucknow University", hi: "किंग जॉर्ज मेडिकल कॉलेज (अब केजीएमयू), लखनऊ विश्वविद्यालय" }
         collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }
-        year: 2008
+        year: 1992
     council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
     councilFull: { en: "Uttar Pradesh Medical Council", hinglish: "Uttar Pradesh Medical Council", hi: "उत्तर प्रदेश मेडिकल काउंसिल" }
-    registration: "261842"
-    inPracticeSince: 2009
-    languages: [en, hi]
+    registration: "33147"
+    inPracticeSince: 1992
+    # Courses, never degrees: each is shown as a course, with its year and who gave it. The page names it with its frame's words; `title`
+    # and `issuer` say only what that name does not.
     training:
-      - id: diabetes
-        title: { en: "Certificate Course in Evidence-Based Diabetes Management (CCEBDM)", hinglish: "Certificate Course in Evidence-Based Diabetes Management (CCEBDM)", hi: "सर्टिफ़िकेट कोर्स इन एविडेंस-बेस्ड डायबिटीज़ मैनेजमेंट (सीसीईबीडीएम)" }
-        issuer: { en: "Public Health Foundation of India", hinglish: "Public Health Foundation of India", hi: "पब्लिक हेल्थ फ़ाउंडेशन ऑफ़ इंडिया" }
-        issuerShort: { en: "PHFI", hinglish: "PHFI", hi: "पीएचएफ़आई" }
-        year: 2015
-      - id: hypertension
-        title: { en: "Certificate Course in Management of Hypertension (CCMH)", hinglish: "Certificate Course in Management of Hypertension (CCMH)", hi: "सर्टिफ़िकेट कोर्स इन मैनेजमेंट ऑफ़ हाइपरटेंशन (सीसीएमएच)" }
-        issuer: { en: "Public Health Foundation of India", hinglish: "Public Health Foundation of India", hi: "पब्लिक हेल्थ फ़ाउंडेशन ऑफ़ इंडिया" }
-        issuerShort: { en: "PHFI", hinglish: "PHFI", hi: "पीएचएफ़आई" }
-        year: 2017
-    # Where he has worked, newest first; the present post has no `to`. The doctor's page shows it beside the certificates.
-    experience:
-      - from: 2014
-        role: { en: "Consultant physician and diabetologist", hinglish: "Consultant physician aur diabetologist", hi: "मेडिसिन और शुगर (डायबिटीज़) के विशेषज्ञ" }
-        place: { en: "Sukhada Clinic, Gomti Nagar", hinglish: "Sukhada Clinic, Gomti Nagar", hi: "सुखदा क्लिनिक, गोमती\u00A0नगर" }
-      - from: 2012
-        to: 2014
-        role: { en: "Consultant physician", hinglish: "Consultant physician", hi: "कंसल्टेंट फ़िज़िशियन" }
-        place: { en: "Riverbank Hospital, Lucknow: medical wards and diabetes clinic", hinglish: "Riverbank Hospital, Lucknow: medical wards aur diabetes clinic", hi: "रिवरबैंक हॉस्पिटल, लखनऊ: मेडिकल वार्ड और डायबिटीज़ क्लिनिक" }
-      - from: 2009
-        to: 2012
-        role: { en: "Senior resident, Medicine", hinglish: "Senior resident, Medicine", hi: "सीनियर रेज़िडेंट, मेडिसिन" }
-        place: { en: "KGMU, Lucknow: medical wards, emergency and intensive care", hinglish: "KGMU, Lucknow: medical wards, emergency aur ICU", hi: "केजीएमयू, लखनऊ: मेडिकल वार्ड, इमरजेंसी और आईसीयू" }
+      - id: diabetology
+        title: { en: "Advanced Certification, Harvard Medical School", hinglish: "Advanced Certification, Harvard Medical School", hi: "एडवांस्ड सर्टिफ़िकेशन, हार्वर्ड मेडिकल स्कूल" }
+        issuer: { en: "Harvard Medical School", hinglish: "Harvard Medical School", hi: "हार्वर्ड मेडिकल स्कूल" }
+        year: 2016
+      - id: cardiac
+        title: { en: "Endorsed by the European Society of Cardiology", hinglish: "European Society of Cardiology se endorsed", hi: "यूरोपियन सोसाइटी ऑफ़ कार्डियोलॉजी से अनुमोदित" }
+        issuer: { en: "Cardiac Care Masterclass", hinglish: "Cardiac Care Masterclass", hi: "कार्डियक केयर मास्टरक्लास" }
+        year: 2025
     memberships:
-      - { en: "Association of Physicians of India", hinglish: "Association of Physicians of India", hi: "एसोसिएशन ऑफ़ फ़िज़िशियंस ऑफ़ इंडिया" }
-      - { en: "Research Society for the Study of Diabetes in India", hinglish: "Research Society for the Study of Diabetes in India", hi: "रिसर्च सोसाइटी फ़ॉर द स्टडी ऑफ़ डायबिटीज़ इन इंडिया" }
+      - { en: "Association of Physicians of India, Lucknow (life member, 2015)", hinglish: "Association of Physicians of India, Lucknow (life member, 2015)", hi: "एसोसिएशन ऑफ़ फ़िज़िशियंस ऑफ़ इंडिया, लखनऊ (आजीवन सदस्य, 2015)" }
+      - { en: "Uttar Pradesh Diabetes Association (life member, 2007)", hinglish: "Uttar Pradesh Diabetes Association (life member, 2007)", hi: "उत्तर प्रदेश डायबिटीज़ एसोसिएशन (आजीवन सदस्य, 2007)" }
     # Real photographs only. One entry fills one frame on the doctor's page, and that frame then opens large:
-    #   - { id: md, photo: arjun-md-2008 }
+    #   - { id: md, photo: sanjay-md-1992 }
     # `id` is a degree's or course's id above, or `registration`; `photo` is the picture's key: the file name,
     # without its ending, in src/assets/certificates/ (scripts/make-images.mjs makes the sizes the page serves).
-    certificates: []
-    fee: 700
-    videoFee: 500
+    certificates:
+      - { id: md, photo: sanjay-md-1992 }
+      - { id: diabetology, photo: sanjay-diabetology-2016 }
+      - { id: cardiac, photo: sanjay-cardiac-2025 }
+    fee: 1000
+    # `to` is the last starting time: a visit takes 20 minutes, so the last patient leaves about 1:50 pm and 9:20 pm.
+    # Both doctors' hours are those of the blue board at the gate.
     sessions:
-      - { days: [1, 2, 3, 4, 5, 6], from: "09:30", to: "13:30" }
-      - { days: [1, 2, 3, 4, 5, 6], from: "18:00", to: "21:00" }
+      - { days: [0, 1, 2, 3, 4, 5, 6], from: "10:00", to: "13:30" }
+      - { days: [1, 2, 3, 4, 5, 6], from: "18:30", to: "21:00" }
     # Leave: inclusive date ranges in India time, e.g. { from: "2026-12-15", to: "2026-12-20" }.
     leave: []
   gynaecologist:
     order: 2
     gender: female
     door: women
-    initials: "M"
-    initialsHi: "मी"
+    initials: "P"
+    initialsHi: "पा"
     name:
-      full: { en: "Dr. Meera Mehta", hinglish: "Dr. Meera Mehta", hi: "डॉ. मीरा मेहता" }
-      short: { en: "Dr. Meera", hinglish: "Dr. Meera", hi: "डॉ. मीरा" }
-      first: { en: "Meera", hinglish: "Meera", hi: "मीरा" }
-      slug: "meera"
+      full: { en: "Dr. Parul Gupta", hinglish: "Dr. Parul Gupta", hi: "डॉ. पारुल गुप्ता" }
+      short: { en: "Dr. Parul", hinglish: "Dr. Parul", hi: "डॉ. पारुल" }
+      first: { en: "Parul", hinglish: "Parul", hi: "पारुल" }
+      slug: "parul"
+    phone: { display: "98386 55095", international: "+91 98386 55095", tel: "+919838655095" }
+    whatsapp: { display: "98386 55095", international: "+91 98386 55095", number: "919838655095" }
+    email: "dr.parulgupta23@gmail.com"
     degrees:
       - id: mbbs
         degree: "MBBS"
-        college: { en: "Institute of Medical Sciences, Banaras Hindu University, Varanasi", hinglish: "Institute of Medical Sciences, Banaras Hindu University, Varanasi", hi: "इंस्टीट्यूट ऑफ़ मेडिकल साइंसेज़, बनारस हिंदू यूनिवर्सिटी, वाराणसी" }
-        collegeShort: { en: "IMS-BHU", hinglish: "IMS-BHU", hi: "आईएमएस-बीएचयू" }
-        year: 2006
-      - id: ms
-        degree: "MS Obstetrics and Gynaecology"
-        college: { en: "King George’s Medical University (KGMU), Lucknow", hinglish: "King George’s Medical University (KGMU), Lucknow", hi: "किंग जॉर्ज मेडिकल यूनिवर्सिटी (केजीएमयू), लखनऊ" }
+        college: { en: "King George’s Medical College (now KGMU), Lucknow University", hinglish: "King George’s Medical College (ab KGMU), Lucknow University", hi: "किंग जॉर्ज मेडिकल कॉलेज (अब केजीएमयू), लखनऊ विश्वविद्यालय" }
         collegeShort: { en: "KGMU", hinglish: "KGMU", hi: "केजीएमयू" }
-        year: 2010
+        year: 1988
+      # college and year are optional; `title` is the short name in full
+      - id: dgo
+        degree: "DGO"
+        title: { en: "Diploma in Gynaecology and Obstetrics", hinglish: "Diploma in Gynaecology and Obstetrics", hi: "डिप्लोमा इन गायनेकोलॉजी एंड ऑब्स्टेट्रिक्स" }
     council: { en: "UP Medical Council", hinglish: "UP Medical Council", hi: "यूपी मेडिकल काउंसिल" }
     councilFull: { en: "Uttar Pradesh Medical Council", hinglish: "Uttar Pradesh Medical Council", hi: "उत्तर प्रदेश मेडिकल काउंसिल" }
-    registration: "273519"
-    inPracticeSince: 2011
-    languages: [en, hi]
+    registration: "33146"
+    inPracticeSince: 1992
     training:
-      # The certificate's own title: "Certificate Course in Gestational Diabetes Mellitus". `issuerShort` (new, optional)
-      # is what the paper on the wall shows on phones and in Hindi, where the full name would push the seal out of the frame.
-      - id: gdm
-        title: { en: "Certificate Course in Gestational Diabetes Mellitus (CCGDM)", hinglish: "Certificate Course in Gestational Diabetes Mellitus (CCGDM)", hi: "सर्टिफ़िकेट कोर्स इन जेस्टेशनल डायबिटीज़ मेलिटस (सीसीजीडीएम)" }
-        issuer: { en: "Public Health Foundation of India", hinglish: "Public Health Foundation of India", hi: "पब्लिक हेल्थ फ़ाउंडेशन ऑफ़ इंडिया" }
-        issuerShort: { en: "PHFI", hinglish: "PHFI", hi: "पीएचएफ़आई" }
-        year: 2016
-      - id: ficog
-        title: { en: "Fellowship of the Indian College of Obstetricians and Gynaecologists (FICOG)", hinglish: "Fellowship of the Indian College of Obstetricians and Gynaecologists (FICOG)", hi: "फ़ेलोशिप ऑफ़ द इंडियन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स (एफ़आईसीओजी)" }
-        issuer: { en: "Indian College of Obstetricians and Gynaecologists", hinglish: "Indian College of Obstetricians and Gynaecologists", hi: "इंडियन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स" }
-        issuerShort: { en: "Indian College of Obs and Gynae", hinglish: "Indian College of Obs and Gynae", hi: "इंडियन कॉलेज ऑफ़ ऑब्स-गायनी" }
-        # the college asks for ten years after the postgraduate degree (hers is 2010)
+      - id: ficmch
+        title: { en: "Fellowship of the Indian College of Maternal and Child Health", hinglish: "Fellowship of the Indian College of Maternal and Child Health", hi: "फ़ेलोशिप ऑफ़ द इंडियन कॉलेज ऑफ़ मैटरनल एंड चाइल्ड हेल्थ" }
+        issuer: { en: "Indian College of Maternal and Child Health", hinglish: "Indian College of Maternal and Child Health", hi: "इंडियन कॉलेज ऑफ़ मैटरनल एंड चाइल्ड हेल्थ" }
+        year: 2018
+      - id: high-risk
+        title: { en: "Current Approaches towards High Risk Pregnancy Management, a self-assessment course", hinglish: "Current Approaches towards High Risk Pregnancy Management, ek self-assessment course", hi: "करंट अप्रोचेज़ टुवर्ड्स हाई रिस्क प्रेगनेंसी मैनेजमेंट, एक सेल्फ़-असेसमेंट कोर्स" }
+        issuer: { en: "American College of Obstetricians and Gynecologists", hinglish: "American College of Obstetricians and Gynecologists", hi: "अमेरिकन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स" }
         year: 2021
-    # Where she has worked, newest first; the present post has no `to`. The doctor's page shows it beside the certificates.
-    experience:
-      - from: 2014
-        role: { en: "Consultant obstetrician and gynaecologist", hinglish: "Consultant obstetrician aur gynaecologist", hi: "कंसल्टेंट स्त्री एवं प्रसूति रोग विशेषज्ञ" }
-        place: { en: "Sukhada Clinic, Gomti Nagar", hinglish: "Sukhada Clinic, Gomti Nagar", hi: "सुखदा क्लिनिक, गोमती नगर" }
-      - from: 2013
-        to: 2014
-        role: { en: "Consultant obstetrician", hinglish: "Consultant obstetrician", hi: "कंसल्टेंट प्रसूति रोग विशेषज्ञ" }
-        place: { en: "Harsingar Women’s Hospital, Lucknow: pregnancy clinic, labour ward and operations", hinglish: "Harsingar Women’s Hospital, Lucknow: pregnancy clinic, labour ward aur operations", hi: "हरसिंगार विमेंस हॉस्पिटल, लखनऊ: प्रेगनेंसी क्लिनिक, लेबर वार्ड और ऑपरेशन" }
-      - from: 2011
-        to: 2013
-        role: { en: "Senior resident, Obs and Gynae", hinglish: "Senior resident, Obs and Gynae", hi: "सीनियर रेज़िडेंट, स्त्री एवं प्रसूति रोग" }
-        place: { en: "KGMU, Lucknow: labour room, high-risk pregnancy and gynaecology wards", hinglish: "KGMU, Lucknow: labour room, high-risk pregnancy aur gynaecology wards", hi: "केजीएमयू, लखनऊ: लेबर रूम, हाई-रिस्क प्रेगनेंसी और स्त्री रोग वार्ड" }
-    memberships:
-      - { en: "Federation of Obstetric and Gynaecological Societies of India (FOGSI)", hinglish: "Federation of Obstetric and Gynaecological Societies of India (FOGSI)", hi: "फ़ेडरेशन ऑफ़ ऑब्स्टेट्रिक एंड गायनेकोलॉजिकल सोसाइटीज़ ऑफ़ इंडिया (फ़ॉग्सी)" }
-      - { en: "Lucknow Obstetric and Gynaecological Society", hinglish: "Lucknow Obstetric and Gynaecological Society", hi: "लखनऊ ऑब्स्टेट्रिक एंड गायनेकोलॉजिकल सोसाइटी" }
-    certificates: []
-    fee: 900
-    videoFee: 600
+      - id: ficog
+        title: { en: "Fellowship of the Indian College of Obstetricians and Gynaecologists", hinglish: "Fellowship of the Indian College of Obstetricians and Gynaecologists", hi: "फ़ेलोशिप ऑफ़ द इंडियन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स" }
+        issuer: { en: "Indian College of Obstetricians and Gynaecologists", hinglish: "Indian College of Obstetricians and Gynaecologists", hi: "इंडियन कॉलेज ऑफ़ ऑब्स्टेट्रिशियंस एंड गायनेकोलॉजिस्ट्स" }
+        year: 2022
+    # An honour, with its date and who gave it (the medical council's guidelines of 6 October 2026, 8.1 (ix)).
+    honours:
+      - id: gold-medal
+        title: { en: "Gold medal in physiology", hinglish: "Physiology mein gold medal", hi: "फ़िज़ियोलॉजी में गोल्ड मेडल" }
+        issuer: { en: "Physiological Society, King George’s Medical College", hinglish: "Physiological Society, King George’s Medical College", hi: "फ़िज़ियोलॉजिकल सोसाइटी, किंग जॉर्ज मेडिकल कॉलेज" }
+        year: 1985
+    memberships: []
+    certificates:
+      - { id: ficmch, photo: parul-ficmch-2018 }
+      - { id: high-risk, photo: parul-high-risk-2021 }
+      - { id: ficog, photo: parul-ficog-2022 }
+    fee: 1000
     sessions:
-      - { days: [1, 2, 3, 4, 5, 6], from: "11:00", to: "14:00" }
-      - { days: [1, 3, 5], from: "17:30", to: "20:00" }
+      - { days: [0, 1, 2, 3, 4, 5, 6], from: "10:30", to: "13:00" }
+      - { days: [1, 2, 3, 4, 5, 6], from: "18:30", to: "20:30" }
     leave: []
 
-# Patients' reviews (chunk 06 §4.3, Home's moving row, in this order: neighbours differ in doctor, topic and length;
-# 13 about the physician, 14 about the gynaecologist). Invented for the designs; real reviews need
-# each reviewer's consent (website plan §6) and speak about the visit, never about results (India's
-# medical-conduct rules). D-043: each review is about ONE doctor (`mentions`) and never names the other.
-#   quote      the review in each language; `writtenIn` is the language the patient wrote in, the other two
-#              are faithful translations
-#   name       first name and initial; `place` a Lucknow area
-#   care       the topic: a care-page id from care.yaml (its lead is the same doctor as `mentions`)
+# Patients' reviews: `en` is the patient's own words, the other two languages are translations, and the row says so. First name and
+# initial only.
+# `about`: the doctor it speaks of; without it, it speaks of the clinic and stands on Home alone.
 reviews:
-  - id: sunita
-    writtenIn: hi
-    quote:
-      en: "Dr. Meera explained every scan in Hindi and never rushed us."
-      hinglish: "Dr. Meera ne har scan Hindi mein samjhaya aur kabhi jaldbaazi nahi ki."
-      hi: "डॉ. मीरा ने हर स्कैन हिंदी में समझाया और कभी जल्दबाज़ी नहीं की।"
-    name: { en: "Sunita K.", hinglish: "Sunita K.", hi: "सुनीता के." }
-    place: { en: "Indira Nagar", hinglish: "Indira Nagar", hi: "इंदिरा नगर" }
-    stars: 5
-    care: pregnancy
-    mentions: [gynaecologist]
-  - id: rahul
+  - id: rajesh
     writtenIn: en
+    about: physician
+    name: { en: "Rajesh M.", hinglish: "Rajesh M.", hi: "राजेश एम." }
     quote:
-      en: "I booked at 10 at night on my phone and was seen at 9:40 the next morning. Dr. Arjun wrote my BP plan in plain words."
-      hinglish: "Raat 10 baje phone se book kiya aur agli subah 9:40 par number aa gaya. Dr. Arjun ne mera BP plan seedhe shabdon mein likha."
-      hi: "रात 10 बजे फ़ोन से बुक किया और अगली सुबह 9:40 पर नंबर आ गया। डॉ. अर्जुन ने मेरा बीपी प्लान आसान शब्दों में लिखा।"
-    name: { en: "Rahul D.", hinglish: "Rahul D.", hi: "राहुल डी." }
-    place: { en: "Mahanagar", hinglish: "Mahanagar", hi: "महानगर" }
-    stars: 5
-    care: heart-and-blood-pressure
-    mentions: [physician]
-  - id: rekha
-    writtenIn: hi
-    quote:
-      en: "What I could not say even at home, I could say here. A woman attendant was with me throughout."
-      hinglish: "Jo baat ghar mein bhi nahi keh paayi, woh yahan aaram se keh di. Mahila attendant poore samay saath thin."
-      hi: "जो बात घर में भी नहीं कह पाई, वह यहाँ आराम से कह दी। महिला सहायक पूरे समय साथ थीं।"
-    name: { en: "Rekha C.", hinglish: "Rekha C.", hi: "रेखा सी." }
-    place: { en: "Daliganj", hinglish: "Daliganj", hi: "डालीगंज" }
-    stars: 5
-    care: infections-and-discharge
-    mentions: [gynaecologist]
-  - id: dinesh
-    writtenIn: hi
-    quote:
-      en: "The prescription was so clear, my mother read it herself."
-      hinglish: "Parcha itna saaf likha tha ki maa ne khud padh liya."
-      hi: "पर्चा इतना साफ़ लिखा था कि माँ ने ख़ुद पढ़ लिया।"
-    name: { en: "Dinesh Y.", hinglish: "Dinesh Y.", hi: "दिनेश वाई." }
-    place: { en: "Chinhat", hinglish: "Chinhat", hi: "चिनहट" }
-    stars: 5
-    care: diabetes
-    mentions: [physician]
-  - id: amit
-    writtenIn: hinglish
-    quote:
-      en: "We both panicked when my wife’s sugar went up in pregnancy. Dr. Meera put it all on one page: what to eat, when to test, when to call."
-      hinglish: "Pregnancy mein wife ki sugar badhi toh hum dono ghabra gaye. Dr. Meera ne sab ek page par likh diya: kya khaana hai, kab test, kab call."
-      hi: "प्रेगनेंसी में पत्नी की शुगर बढ़ी तो हम दोनों घबरा गए थे। डॉ. मीरा ने एक ही पन्ने पर लिख दिया: क्या खाना है, कब टेस्ट करना है, कब फ़ोन करना है।"
-    name: { en: "Amit R.", hinglish: "Amit R.", hi: "अमित आर." }
-    place: { en: "Gomti Nagar Extension", hinglish: "Gomti Nagar Extension", hi: "गोमती नगर एक्सटेंशन" }
-    stars: 5
-    care: pregnancy-with-diabetes-or-bp
-    mentions: [gynaecologist]
-  - id: tanvi
-    writtenIn: en
-    quote:
-      en: "Fever on a Saturday evening. Booked on my phone at 6, sat with the doctor at 7:15."
-      hinglish: "Saturday shaam ko bukhaar. 6 baje phone par book kiya, 7:15 par doctor ke saamne thi."
-      hi: "शनिवार शाम को बुख़ार। 6 बजे फ़ोन पर बुक किया, 7:15 पर डॉक्टर के सामने थी।"
-    name: { en: "Tanvi G.", hinglish: "Tanvi G.", hi: "तन्वी जी." }
-    place: { en: "Gomti Nagar Extension", hinglish: "Gomti Nagar Extension", hi: "गोमती नगर एक्सटेंशन" }
-    stars: 5
-    care: fever-and-infections
-    mentions: [physician]
+      en: "Dr. Sanjay Gupta’s thorough clinical evaluation and personalized diabetes management stabilized my blood sugar levels after years of struggling. Truly an expert physician from KGMU."
+      hinglish: "Saalon ki pareshaani ke baad, Dr. Sanjay Gupta ki poori jaanch aur mere hisaab se kiye gaye diabetes ke ilaaj ne meri sugar sthir kar di. Sach mein KGMU ke expert physician."
+      hi: "सालों की परेशानी के बाद, डॉ. संजय गुप्ता की पूरी जाँच और मेरे हिसाब से किए गए डायबिटीज़ के इलाज ने मेरी शुगर स्थिर कर दी। सच में केजीएमयू के एक्सपर्ट फ़िज़िशियन।"
   - id: ananya
     writtenIn: en
+    about: gynaecologist
+    name: { en: "Ananya S.", hinglish: "Ananya S.", hi: "अनन्या एस." }
     quote:
-      en: "I was nervous about my first visit for my periods. Nobody judged me, and the attendant stayed in the room the whole time."
-      hinglish: "Periods ke liye main pehli baar aayi thi aur ghabra rahi thi. Kisi ne judge nahi kiya, aur attendant poore samay kamre mein rahin."
-      hi: "पीरियड्स के लिए मैं पहली बार आई थी और घबरा रही थी। किसी ने जज नहीं किया, और सहायक पूरे समय कमरे में रहीं।"
-    name: { en: "Ananya P.", hinglish: "Ananya P.", hi: "अनन्या पी." }
-    place: { en: "Gomti Nagar", hinglish: "Gomti Nagar", hi: "गोमती नगर" }
-    stars: 5
-    care: periods
-    mentions: [gynaecologist]
-  - id: gurpreet
-    writtenIn: en
-    quote:
-      en: "Straight talk, no scary words. He wrote my BP numbers on a sheet and it is still on our fridge."
-      hinglish: "Seedhi baat, koi daraane waale shabd nahi. BP ke number kaagaz par likh kar diye, aaj bhi fridge par lage hain."
-      hi: "सीधी बात, कोई डराने वाले शब्द नहीं। बीपी के नंबर काग़ज़ पर लिखकर दिए, आज भी फ़्रिज पर लगे हैं।"
-    name: { en: "Gurpreet S.", hinglish: "Gurpreet S.", hi: "गुरप्रीत एस." }
-    place: { en: "Telibagh", hinglish: "Telibagh", hi: "तेलीबाग" }
-    stars: 5
-    care: heart-and-blood-pressure
-    mentions: [physician]
-  - id: nidhi
-    writtenIn: hinglish
-    quote:
-      en: "Months of Googling, and it finally made sense here."
-      hinglish: "Google par mahinon padha, samajh yahan aakar aaya."
-      hi: "गूगल पर महीनों पढ़ा, समझ यहाँ आकर आया।"
-    name: { en: "Nidhi S.", hinglish: "Nidhi S.", hi: "निधि एस." }
-    place: { en: "Jankipuram", hinglish: "Jankipuram", hi: "जानकीपुरम" }
-    stars: 5
-    care: pcos
-    mentions: [gynaecologist]
-  - id: ramesh
-    writtenIn: hi
-    quote:
-      en: "My mother is 78. The ramp and lift made it easy, and Dr. Arjun answered every one of her questions patiently."
-      hinglish: "Meri maa 78 saal ki hain. Ramp aur lift se aana aasaan raha, aur Dr. Arjun ne unke har sawaal ka aaram se jawab diya."
-      hi: "मेरी माँ 78 साल की हैं। रैंप और लिफ़्ट से आना आसान रहा, और डॉ. अर्जुन ने उनके हर सवाल का आराम से जवाब दिया।"
-    name: { en: "Ramesh T.", hinglish: "Ramesh T.", hi: "रमेश टी." }
-    place: { en: "Aashiana", hinglish: "Aashiana", hi: "आशियाना" }
-    stars: 5
-    care: older-parents
-    mentions: [physician]
-  - id: preeti
-    writtenIn: hinglish
-    quote:
-      en: "Even the name Pap test scared me. She explained it first, then asked if I was ready."
-      hinglish: "Pap test ka naam sunkar hi darr lagta tha. Pehle samjhaya, phir poochha ki main ready hoon ya nahi."
-      hi: "पैप टेस्ट का नाम सुनकर ही डर लगता था। पहले समझाया, फिर पूछा कि मैं तैयार हूँ या नहीं।"
-    name: { en: "Preeti A.", hinglish: "Preeti A.", hi: "प्रीति ए." }
-    place: { en: "Vikas Nagar", hinglish: "Vikas Nagar", hi: "विकास नगर" }
-    stars: 5
-    care: screening
-    mentions: [gynaecologist]
-  - id: farhan
-    writtenIn: hinglish
-    quote:
-      en: "Dr. Arjun went through my father’s sugar diary page by page, then wrote his diet chart in Hindi for him."
-      hinglish: "Dr. Arjun ne abbu ki sugar diary ka har page dekha, phir unke liye diet chart Hindi mein likh diya."
-      hi: "डॉ. अर्जुन ने अब्बू की शुगर डायरी का हर पन्ना देखा, फिर उनके लिए डाइट चार्ट हिंदी में लिख दिया।"
-    name: { en: "Farhan A.", hinglish: "Farhan A.", hi: "फ़रहान ए." }
-    place: { en: "Aliganj", hinglish: "Aliganj", hi: "अलीगंज" }
-    stars: 5
-    care: diabetes
-    mentions: [physician]
-  - id: harleen
-    writtenIn: en
-    quote:
-      en: "No pressure, no lectures. Just a calm talk with both of us."
-      hinglish: "Na koi pressure, na lecture. Hum dono se bas aaram se baat ki."
-      hi: "न कोई दबाव, न लेक्चर। हम दोनों से बस आराम से बात की।"
-    name: { en: "Harleen K.", hinglish: "Harleen K.", hi: "हरलीन के." }
-    place: { en: "Alambagh", hinglish: "Alambagh", hi: "आलमबाग" }
-    stars: 5
-    care: trying-for-a-baby
-    mentions: [gynaecologist]
-  - id: joseph
-    writtenIn: en
-    quote:
-      en: "He told me which tests I needed, and which I didn’t. Parking was full when I reached, so come early or take an auto."
-      hinglish: "Saaf bataya ki kaunse test zaroori hain aur kaunse nahi. Parking bhari hui thi, toh thoda pehle aaiye ya auto le lijiye."
-      hi: "साफ़ बताया कि कौन से टेस्ट ज़रूरी हैं और कौन से नहीं। पार्किंग भरी हुई थी, तो थोड़ा पहले आइए या ऑटो ले लीजिए।"
-    name: { en: "Joseph D.", hinglish: "Joseph D.", hi: "जोसफ़ डी." }
-    place: { en: "Vikas Nagar", hinglish: "Vikas Nagar", hi: "विकास नगर" }
-    stars: 4
-    care: thyroid
-    mentions: [physician]
-  - id: kavita
-    writtenIn: hi
-    quote:
-      en: "At 51 I felt nobody took my hot flushes seriously. Dr. Meera listened as long as I needed and explained every option."
-      hinglish: "51 ki umar mein achaanak garmi lagti thi aur koi seriously nahi leta tha. Dr. Meera ne poori baat suni, aur har option samjhaya."
-      hi: "51 की उम्र में लगता था कि अचानक गर्मी लगने की मेरी बात कोई सुन ही नहीं रहा। डॉ. मीरा ने जितनी देर चाहा उतना सुना, और हर ऑप्शन अच्छे से समझाया।"
-    name: { en: "Kavita M.", hinglish: "Kavita M.", hi: "कविता एम." }
-    place: { en: "Alambagh", hinglish: "Alambagh", hi: "आलमबाग" }
-    stars: 5
-    care: menopause
-    mentions: [gynaecologist]
-  - id: imran
-    writtenIn: hinglish
-    quote:
-      en: "The first time anyone put my sugar report in front of me and explained it. He gave us a full 20 minutes."
-      hinglish: "Pehli baar kisi ne sugar ki report saamne rakh kar samjhayi. Poore 20 minute diye."
-      hi: "पहली बार किसी ने शुगर की रिपोर्ट सामने रखकर समझाई। पूरे 20 मिनट दिए।"
-    name: { en: "Imran Q.", hinglish: "Imran Q.", hi: "इमरान क्यू." }
-    place: { en: "Chowk", hinglish: "Chowk", hi: "चौक" }
-    stars: 5
-    care: diabetes
-    mentions: [physician]
-  - id: sneha
-    writtenIn: hi
-    quote:
-      en: "My time was 11:30 and I went in at 11:50. After that, nobody hurried me."
-      hinglish: "Mera time 11:30 ka tha, 11:50 par andar gayi. Uske baad kisi ne jaldi nahi ki."
-      hi: "मेरा समय 11:30 का था, 11:50 पर अंदर गई। उसके बाद किसी ने जल्दी नहीं की।"
-    name: { en: "Sneha J.", hinglish: "Sneha J.", hi: "स्नेहा जे." }
-    place: { en: "Mahanagar", hinglish: "Mahanagar", hi: "महानगर" }
-    stars: 4
-    care: pregnancy
-    mentions: [gynaecologist]
-  - id: pooja
-    writtenIn: hi
-    quote:
-      en: "Three days of fever, and I was frightened. Dr. Arjun was patient, and told me clearly what to watch for at night."
-      hinglish: "Teen din se bukhaar tha aur main ghabrayi hui thi. Dr. Arjun ne aaram se suna aur saaf bataya ki raat mein kis baat ka dhyaan rakhna hai."
-      hi: "तीन दिन से बुख़ार था और मैं घबराई हुई थी। डॉ. अर्जुन ने आराम से सुना और साफ़ बताया कि रात में किन बातों का ध्यान रखना है।"
-    name: { en: "Pooja V.", hinglish: "Pooja V.", hi: "पूजा वी." }
-    place: { en: "Jankipuram", hinglish: "Jankipuram", hi: "जानकीपुरम" }
-    stars: 5
-    care: fever-and-infections
-    mentions: [physician]
-  - id: sudeshna
-    writtenIn: en
-    quote:
-      en: "She made an awkward topic feel like an ordinary conversation."
-      hinglish: "Jis baat mein jhijhak hoti hai, woh bhi aam baatcheet jaisi lagi."
-      hi: "जिस बात में झिझक होती है, वह भी आम बातचीत जैसी लगी।"
-    name: { en: "Sudeshna B.", hinglish: "Sudeshna B.", hi: "सुदेष्णा बी." }
-    place: { en: "Aliganj", hinglish: "Aliganj", hi: "अलीगंज" }
-    stars: 5
-    care: contraception
-    mentions: [gynaecologist]
-  - id: lakshmi
-    writtenIn: en
-    quote:
-      en: "A reminder on WhatsApp the evening before, a short wait, an unhurried talk. At 63, that is all I ask of a clinic."
-      hinglish: "Ek shaam pehle WhatsApp par reminder, thoda sa intezaar, aur aaram se baat. 63 ki umar mein clinic se bas itna hi chahiye."
-      hi: "एक शाम पहले व्हाट्सऐप पर रिमाइंडर, थोड़ा सा इंतज़ार, और आराम से बात। 63 की उम्र में क्लिनिक से बस इतना ही चाहिए।"
-    name: { en: "Lakshmi N.", hinglish: "Lakshmi N.", hi: "लक्ष्मी एन." }
-    place: { en: "Kaiserbagh", hinglish: "Kaiserbagh", hi: "कैसरबाग" }
-    stars: 5
-    care: heart-and-blood-pressure
-    mentions: [physician]
-  - id: zoya
-    writtenIn: hinglish
-    quote:
-      en: "A reminder comes before every visit, and Dr. Meera remembers what we talked about last time."
-      hinglish: "Har appointment se pehle reminder aa jaata hai, aur Dr. Meera ko pichhli baar ki baat yaad rehti hai."
-      hi: "हर अपॉइंटमेंट से पहले रिमाइंडर आ जाता है, और डॉ. मीरा को पिछली बार की बात याद रहती है।"
-    name: { en: "Zoya H.", hinglish: "Zoya H.", hi: "ज़ोया एच." }
-    place: { en: "Thakurganj", hinglish: "Thakurganj", hi: "ठाकुरगंज" }
-    stars: 5
-    care: pregnancy
-    mentions: [gynaecologist]
-  - id: mohan
-    writtenIn: hi
-    quote:
-      en: "We had to wait a little. But Dr. Arjun spoke to Papa slowly and loudly, so he heard every word."
-      hinglish: "Thoda intezaar karna pada. Par Dr. Arjun ne Papa se aaram se, oonchi awaaz mein baat ki, taaki unhe har baat sunai de."
-      hi: "थोड़ा इंतज़ार करना पड़ा। पर डॉ. अर्जुन ने पापा से आराम से, ऊँची आवाज़ में बात की, ताकि उन्हें हर बात सुनाई दे।"
-    name: { en: "Mohan L.", hinglish: "Mohan L.", hi: "मोहन एल." }
-    place: { en: "Rajajipuram", hinglish: "Rajajipuram", hi: "राजाजीपुरम" }
-    stars: 4
-    care: older-parents
-    mentions: [physician]
-  - id: aisha
-    writtenIn: en
-    quote:
-      en: "I am 19 and came with my mother for PCOS. Dr. Meera spoke to me, not over me, and kept everything simple."
-      hinglish: "Main 19 saal ki hoon aur PCOS ke liye maa ke saath aayi thi. Dr. Meera ne mujhse seedhe baat ki, aur sab kuch aasaan rakha."
-      hi: "मैं 19 साल की हूँ और पीसीओएस के लिए माँ के साथ आई थी। डॉ. मीरा ने मुझसे सीधे बात की, और सब कुछ आसान रखा।"
-    name: { en: "Aisha R.", hinglish: "Aisha R.", hi: "आयशा आर." }
-    place: { en: "Nishatganj", hinglish: "Nishatganj", hi: "निशातगंज" }
-    stars: 5
-    care: pcos
-    mentions: [gynaecologist]
+      en: "Dr. Parul Gupta has been our gynaecologist throughout our pregnancy journey. Her gentle guidance, KGMU gold medalist expertise, and calming reassurance made all the difference."
+      hinglish: "Poori pregnancy mein Dr. Parul Gupta hi hamari gynaecologist rahin. Unki narm guidance, KGMU gold medalist wali maharat aur tasalli dene ke andaaz se hi saara fark pada."
+      hi: "पूरी प्रेगनेंसी में डॉ. पारुल गुप्ता ही हमारी गायनेकोलॉजिस्ट रहीं। उनके नरम मार्गदर्शन, केजीएमयू गोल्ड मेडलिस्ट वाली महारत और तसल्ली देने के अंदाज़ से ही सारा फ़र्क़ पड़ा।"
   - id: neha
     writtenIn: en
+    name: { en: "Neha A.", hinglish: "Neha A.", hi: "नेहा ए." }
     quote:
-      en: "Dr. Arjun explained my thyroid report line by line and told me exactly when and how to take the tablet."
-      hinglish: "Dr. Arjun ne meri thyroid report line by line samjhayi, aur bataya ki goli kab aur kaise leni hai."
-      hi: "डॉ. अर्जुन ने मेरी थायरॉइड रिपोर्ट एक-एक लाइन समझाई, और बताया कि गोली कब और कैसे लेनी है।"
-    name: { en: "Neha S.", hinglish: "Neha S.", hi: "नेहा एस." }
-    place: { en: "Hazratganj", hinglish: "Hazratganj", hi: "हज़रतगंज" }
-    stars: 4
-    care: thyroid
-    mentions: [physician]
-  - id: fatima
-    writtenIn: hinglish
+      en: "The diagnostic precision and compassionate approach at R. K. Medical Centre are exceptional. Truly one of the finest clinics in Indira Nagar Lucknow."
+      hinglish: "R. K. Medical Centre mein bimaari ki sahi pehchaan aur apnapan, dono kamaal ke hain. Sach mein Indira Nagar, Lucknow ke sabse achhe clinics mein se ek."
+      hi: "आर. के. मेडिकल सेंटर में बीमारी की सही पहचान और अपनापन, दोनों कमाल के हैं। सच में इंदिरा नगर, लखनऊ के सबसे अच्छे क्लिनिकों में से एक।"
+  - id: vikram
+    writtenIn: en
+    about: physician
+    name: { en: "Vikram S.", hinglish: "Vikram S.", hi: "विक्रम एस." }
     quote:
-      en: "Ammi was with me, but Dr. Meera also asked me on my own if I was all right. That felt good."
-      hinglish: "Ammi saath thin, phir bhi Dr. Meera ne mujhse akele mein poochha ki main theek hoon na. Achha laga."
-      hi: "अम्मी साथ थीं, फिर भी डॉ. मीरा ने मुझसे अकेले में पूछा कि मैं ठीक हूँ न। अच्छा लगा।"
-    name: { en: "Fatima Z.", hinglish: "Fatima Z.", hi: "फ़ातिमा ज़ेड." }
-    place: { en: "Aminabad", hinglish: "Aminabad", hi: "अमीनाबाद" }
-    stars: 5
-    care: periods
-    mentions: [gynaecologist]
-  - id: shabana
-    writtenIn: hinglish
+      en: "His clinical acumen is outstanding. He reviewed all my blood work patiently, explained HbA1c and cholesterol findings simply, and tailored a practical medication regimen."
+      hinglish: "Unki medical samajh kamaal ki hai. Unhone meri saari blood reports dhairya se dekhin, HbA1c aur cholesterol aasaan shabdon mein samjhaya, aur dawaiyon ka aisa plan banaya jo nibh sake."
+      hi: "उनकी मेडिकल समझ कमाल की है। उन्होंने मेरी सारी ब्लड रिपोर्ट धैर्य से देखीं, HbA1c और कोलेस्ट्रॉल आसान शब्दों में समझाया, और दवाओं का ऐसा प्लान बनाया जो निभ सके।"
+  - id: divya
+    writtenIn: en
+    about: gynaecologist
+    name: { en: "Divya M.", hinglish: "Divya M.", hi: "दिव्या एम." }
     quote:
-      en: "Three days of fever, and I was sure it was dengue. He showed me on the report why it was not, and what to watch for."
-      hinglish: "Teen din se bukhaar tha, main samjhi dengue hai. Unhone report par dikhaya ki dengue nahi hai, aur kin baaton ka dhyaan rakhna hai."
-      hi: "तीन दिन से बुख़ार था, मैं समझी डेंगू है। उन्होंने रिपोर्ट पर दिखाया कि डेंगू नहीं है, और किन बातों का ध्यान रखना है।"
-    name: { en: "Shabana N.", hinglish: "Shabana N.", hi: "शबाना एन." }
-    place: { en: "Khurram Nagar", hinglish: "Khurram Nagar", hi: "ख़ुर्रम नगर" }
-    stars: 5
-    care: fever-and-infections
-    mentions: [physician]
-  - id: usha
-    writtenIn: hi
+      en: "Friendly, dignified, and exceptionally knowledgeable. Dr. Parul Gupta is one of Lucknow’s finest gynaecologists and obstetricians."
+      hinglish: "Milansaar, garimamayi aur bahut hi jaankaar. Dr. Parul Gupta Lucknow ki sabse achhi gynaecologists aur obstetricians mein se ek hain."
+      hi: "मिलनसार, गरिमामयी और बहुत ही जानकार। डॉ. पारुल गुप्ता लखनऊ की सबसे अच्छी स्त्री और प्रसूति रोग विशेषज्ञों में से एक हैं।"
+  - id: suresh
+    writtenIn: en
+    name: { en: "Suresh K.", hinglish: "Suresh K.", hi: "सुरेश के." }
     quote:
-      en: "There is a lift, so my knees were happy. We talked openly too. I only wish she sat on more evenings."
-      hinglish: "Lift hai, toh ghutnon ko aaram raha. Baat bhi khul kar hui. Bas shaam ke din thode aur hote toh achha tha."
-      hi: "लिफ़्ट है, तो घुटनों को आराम रहा। बात भी खुलकर हुई। बस शाम के दिन थोड़े और होते तो अच्छा था।"
-    name: { en: "Usha T.", hinglish: "Usha T.", hi: "ऊषा टी." }
-    place: { en: "Rajajipuram", hinglish: "Rajajipuram", hi: "राजाजीपुरम" }
-    stars: 4
-    care: menopause
-    mentions: [gynaecologist]
+      en: "Top-tier bedside manner and comprehensive medical insights from KGMU alumni. You immediately feel confident that you are in the safest hands possible."
+      hinglish: "Mareez se baat karne ka behtareen tareeka, aur KGMU se padhe doctors ki poori medical samajh. Turant bharosa ho jaata hai ki aap sabse surakshit haathon mein hain."
+      hi: "मरीज़ से बात करने का बेहतरीन तरीक़ा, और केजीएमयू से पढ़े डॉक्टरों की पूरी मेडिकल समझ। तुरंत भरोसा हो जाता है कि आप सबसे सुरक्षित हाथों में हैं।"
+  - id: anita
+    writtenIn: en
+    about: physician
+    name: { en: "Anita D.", hinglish: "Anita D.", hi: "अनीता डी." }
+    quote:
+      en: "Warm, attentive, and incredibly knowledgeable. Dr. Sanjay took time to understand all my symptoms and made me feel completely comfortable and well cared for."
+      hinglish: "Milansaar, dhyaan se sunne wale, aur bahut jaankaar. Dr. Sanjay ne samay lekar meri saari takleefein samjhin, aur mujhe poori tasalli rahi ki mera achha khayal rakha ja raha hai."
+      hi: "मिलनसार, ध्यान से सुनने वाले, और बहुत जानकार। डॉ. संजय ने समय लेकर मेरी सारी तकलीफ़ें समझीं, और मुझे पूरी तसल्ली रही कि मेरा अच्छा ख़याल रखा जा रहा है।"
+  - id: pooja
+    writtenIn: en
+    about: gynaecologist
+    name: { en: "Pooja I.", hinglish: "Pooja I.", hi: "पूजा आई." }
+    quote:
+      en: "Dr. Parul Gupta diagnosed my high-risk pregnancy complications early and guided me safely through each trimester. Her clinical acumen and empathetic approach are truly unmatched."
+      hinglish: "Dr. Parul Gupta ne meri high-risk pregnancy ki dikkatein jaldi pakad lin aur har trimester mein mujhe surakshit raasta dikhaya. Unki medical samajh aur apnepan ka koi muqabla nahi."
+      hi: "डॉ. पारुल गुप्ता ने मेरी हाई-रिस्क प्रेगनेंसी की दिक़्क़तें जल्दी पकड़ लीं और हर तिमाही में मुझे सुरक्षित रास्ता दिखाया। उनकी मेडिकल समझ और अपनेपन का कोई मुक़ाबला नहीं।"
+  - id: karan
+    writtenIn: en
+    name: { en: "Karan V.", hinglish: "Karan V.", hi: "करण वी." }
+    quote:
+      en: "Outstanding healthcare experience! The consultation was detailed, thorough, and every test result was explained with utmost clarity. Highly recommended."
+      hinglish: "Bahut hi shaandaar anubhav! Doctor ne detail mein, achhi tarah dekha aur har test ka result bilkul saaf samjhaya. Zaroor dikhayein."
+      hi: "बहुत ही शानदार अनुभव! डॉक्टर ने विस्तार से, अच्छी तरह देखा और हर टेस्ट का नतीजा बिल्कुल साफ़ समझाया। ज़रूर दिखाएँ।"
+  - id: meera
+    writtenIn: en
+    about: physician
+    name: { en: "Meera R.", hinglish: "Meera R.", hi: "मीरा आर." }
+    quote:
+      en: "Extremely reassuring doctor with over three decades of medical experience. The treatment plan for my father’s diabetes and general wellness worked wonders."
+      hinglish: "Bahut tasalli dene wale doctor, teen dashak se zyada ka anubhav. Mere papa ki diabetes aur poori sehat ke liye unka ilaaj kamaal kar gaya."
+      hi: "बहुत तसल्ली देने वाले डॉक्टर, तीन दशक से ज़्यादा का अनुभव। मेरे पापा की डायबिटीज़ और पूरी सेहत के लिए उनका इलाज कमाल कर गया।"
+  - id: kavita
+    writtenIn: en
+    about: gynaecologist
+    name: { en: "Kavita N.", hinglish: "Kavita N.", hi: "कविता एन." }
+    quote:
+      en: "Dr. Parul Gupta provided exceptional care and warmth during my pregnancy. Truly professional, thorough, and deeply empathetic gold medalist doctor from KGMU."
+      hinglish: "Pregnancy mein Dr. Parul Gupta ne bahut achhi dekhbhaal aur apnapan diya. Sach mein professional, har baat gaur se dekhne wali aur behad samvedansheel, KGMU ki gold medalist doctor."
+      hi: "प्रेगनेंसी में डॉ. पारुल गुप्ता ने बहुत अच्छी देखभाल और अपनापन दिया। सच में प्रोफ़ेशनल, हर बात ग़ौर से देखने वाली और बेहद संवेदनशील, केजीएमयू की गोल्ड मेडलिस्ट डॉक्टर।"
+  - id: abhishek
+    writtenIn: en
+    name: { en: "Abhishek J.", hinglish: "Abhishek J.", hi: "अभिषेक जे." }
+    quote:
+      en: "Prompt attention, state-of-the-art facility, and genuine care from the entire medical team. Truly grateful for the excellent consultation and guidance."
+      hinglish: "Turant dhyaan, aadhunik suvidhaayein, aur poori medical team ne dil se khayal rakha. Itni achhi salah aur guidance ke liye sach mein aabhaari hoon."
+      hi: "तुरंत ध्यान, आधुनिक सुविधाएँ, और पूरी मेडिकल टीम ने दिल से ख़याल रखा। इतनी अच्छी सलाह और मार्गदर्शन के लिए सच में आभारी हूँ।"
+  - id: deepak
+    writtenIn: en
+    about: physician
+    name: { en: "Deepak S.", hinglish: "Deepak S.", hi: "दीपक एस." }
+    quote:
+      en: "Dr. Sanjay Gupta’s clear guidance and prompt diagnosis brought my diabetes under perfect control. Highly recommended for family health consultations in Lucknow."
+      hinglish: "Dr. Sanjay Gupta ki saaf guidance aur bimaari ki turant pehchaan se meri diabetes poori tarah control mein aa gayi. Lucknow mein parivaar ki sehat ke liye zaroor dikhayein."
+      hi: "डॉ. संजय गुप्ता के साफ़ मार्गदर्शन और बीमारी की तुरंत पहचान से मेरी डायबिटीज़ पूरी तरह कंट्रोल में आ गई। लखनऊ में परिवार की सेहत के लिए ज़रूर दिखाएँ।"
+  - id: manoj
+    writtenIn: en
+    about: gynaecologist
+    name: { en: "Manoj N.", hinglish: "Manoj N.", hi: "मनोज एन." }
+    quote:
+      en: "A veteran doctor with remarkable diagnostic depth. She listens patiently to every concern and provides prompt, evidence-based care."
+      hinglish: "Bahut anubhavi doctor, bimaari ki gehri pehchaan. Har pareshaani dhairya se sunti hain aur turant, pramaan par aadhaarit ilaaj deti hain."
+      hi: "बहुत अनुभवी डॉक्टर, बीमारी की गहरी पहचान। हर परेशानी धैर्य से सुनती हैं और तुरंत, प्रमाण पर आधारित इलाज देती हैं।"
+  - id: tanvi
+    writtenIn: en
+    name: { en: "Tanvi B.", hinglish: "Tanvi B.", hi: "तन्वी बी." }
+    quote:
+      en: "The online slot booking made the whole process effortless. The doctor is compassionate, attentive, and provided a clear, personalized recovery plan."
+      hinglish: "Online slot booking se sab kuch bahut aasaan ho gaya. Doctor dayalu hain, dhyaan se sunte hain, aur unhone mere hisaab se theek hone ka saaf plan diya."
+      hi: "ऑनलाइन स्लॉट बुकिंग से सब कुछ बहुत आसान हो गया। डॉक्टर दयालु हैं, ध्यान से सुनते हैं, और उन्होंने मेरे हिसाब से ठीक होने का साफ़ प्लान दिया।"
+  - id: sunita
+    writtenIn: en
+    about: physician
+    name: { en: "Sunita R.", hinglish: "Sunita R.", hi: "सुनीता आर." }
+    quote:
+      en: "Dr. Gupta’s preventive lifestyle and medical advice helped me control my glucose levels effectively. His decades of experience in Lucknow are truly evident."
+      hinglish: "Dr. Gupta ki rehan-sehan aur ilaaj ki salah se meri sugar achhi tarah control mein rahi. Lucknow mein unka dashakon ka anubhav saaf dikhta hai."
+      hi: "डॉ. गुप्ता की रहन-सहन और इलाज की सलाह से मेरी शुगर अच्छी तरह कंट्रोल में रही। लखनऊ में उनका दशकों का अनुभव साफ़ दिखता है।"
+  - id: sneha
+    writtenIn: en
+    about: gynaecologist
+    name: { en: "Sneha K.", hinglish: "Sneha K.", hi: "स्नेहा के." }
+    quote:
+      en: "As a patient dealing with PCOS, Dr. Parul provided a clear, actionable medical plan and holistic lifestyle guidance that resolved my issues within months."
+      hinglish: "Mujhe PCOS hai. Dr. Parul ne ilaaj ka saaf plan aur poore rehan-sehan ki salah di, jisse kuch hi mahinon mein meri dikkatein theek ho gayin."
+      hi: "मुझे पीसीओएस है। डॉ. पारुल ने इलाज का साफ़ प्लान और पूरे रहन-सहन की सलाह दी, जिससे कुछ ही महीनों में मेरी दिक़्क़तें ठीक हो गईं।"
+  - id: arjun
+    writtenIn: en
+    name: { en: "Arjun S.", hinglish: "Arjun S.", hi: "अर्जुन एस." }
+    quote:
+      en: "Seamless digital reservation system and zero wait time. Modern equipment, spotlessly clean clinic, and genuinely caring doctors."
+      hinglish: "Online booking bina kisi jhanjhat ke, aur bilkul intezaar nahi. Modern equipment, ekdum saaf clinic, aur dil se khayal rakhne wale doctors."
+      hi: "ऑनलाइन बुकिंग बिना किसी झंझट के, और बिल्कुल इंतज़ार नहीं। आधुनिक उपकरण, एकदम साफ़ क्लिनिक, और दिल से ख़याल रखने वाले डॉक्टर।"
+  - id: aditi
+    writtenIn: en
+    about: physician
+    name: { en: "Aditi S.", hinglish: "Aditi S.", hi: "अदिति एस." }
+    quote:
+      en: "Dr. Sanjay Gupta’s diagnosis was extremely accurate and comforting. The clinic staff was polite, and the digital appointment booking saved me so much waiting time."
+      hinglish: "Dr. Sanjay Gupta ne bimaari ekdum sahi pehchaani, aur unse milkar tasalli mili. Clinic ka staff vinamra tha, aur online booking se mera intezaar ka bahut samay bacha."
+      hi: "डॉ. संजय गुप्ता ने बीमारी एकदम सही पहचानी, और उनसे मिलकर तसल्ली मिली। क्लिनिक का स्टाफ़ विनम्र था, और ऑनलाइन बुकिंग से मेरा इंतज़ार का बहुत समय बचा।"
+  - id: shweta
+    writtenIn: en
+    about: gynaecologist
+    name: { en: "Shweta M.", hinglish: "Shweta M.", hi: "श्वेता एम." }
+    quote:
+      en: "Dr. Parul Gupta’s empathetic maternal care and guidance made our pregnancy journey joyful and secure. We received clear answers to every question."
+      hinglish: "Dr. Parul Gupta ki apnepan bhari dekhbhaal aur guidance se hamari pregnancy ka safar khushi aur suraksha bhara raha. Humein har sawaal ka saaf jawab mila."
+      hi: "डॉ. पारुल गुप्ता की अपनेपन भरी देखभाल और मार्गदर्शन से हमारी प्रेगनेंसी का सफ़र ख़ुशी और सुरक्षा भरा रहा। हमें हर सवाल का साफ़ जवाब मिला।"
+  - id: amitav
+    writtenIn: en
+    name: { en: "Amitav B.", hinglish: "Amitav B.", hi: "अमिताव बी." }
+    quote:
+      en: "Very patient, answered all questions thoroughly. Modern clinic facilities, direct digital prescription, and seamless follow-up care since 1992."
+      hinglish: "Bahut dhairya se har sawaal ka poora jawab diya. Modern clinic, seedhe digital prescription, aur 1992 se bina rukawat follow-up."
+      hi: "बहुत धैर्य से हर सवाल का पूरा जवाब दिया। आधुनिक क्लिनिक, सीधे डिजिटल पर्चा, और 1992 से बिना रुकावट फ़ॉलो-अप।"
+  - id: nikhil
+    writtenIn: en
+    about: physician
+    name: { en: "Nikhil S.", hinglish: "Nikhil S.", hi: "निखिल एस." }
+    quote:
+      en: "The physician consultation for my diabetes management was truly transformative. Actionable medical advice and very attentive staff."
+      hinglish: "Meri diabetes ke liye physician ki salah ne sach mein bahut kuch badal diya. Aisi salah jis par amal ho sake, aur bahut dhyaan dene wala staff."
+      hi: "मेरी डायबिटीज़ के लिए फ़िज़िशियन की सलाह ने सच में बहुत कुछ बदल दिया। ऐसी सलाह जिस पर अमल हो सके, और बहुत ध्यान देने वाला स्टाफ़।"
+  - id: harshvardhan
+    writtenIn: en
+    about: physician
+    name: { en: "Harshvardhan J.", hinglish: "Harshvardhan J.", hi: "हर्षवर्धन जे." }
+    quote:
+      en: "Top-notch diagnostic precision and very friendly demeanor. The clinic’s digital reports and instant scheduling made the entire visit completely seamless."
+      hinglish: "Bimaari ki bilkul sahi pehchaan aur bahut dostana vyavahaar. Clinic ki digital reports aur turant mile appointment se poori visit bina jhanjhat ke ho gayi."
+      hi: "बीमारी की बिल्कुल सही पहचान और बहुत दोस्ताना व्यवहार। क्लिनिक की डिजिटल रिपोर्ट और तुरंत मिले अपॉइंटमेंट से पूरा विज़िट बिना झंझट के हो गया।"

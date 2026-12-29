@@ -1,29 +1,27 @@
-# Every control-room switch of the website plan §5, with its default, and the settings.
-# Every switch starts ON, except four: `sound`; and `payment`, `msg.whatsapp` and `msg.sms`, because the booking system takes no
-# payment online and writes by email only: each goes ON with the system's own part for it. Keys use role ids, never names.
+# Every control-room switch, with its default, and the settings. A part that is off is never spoken of: no page says that something
+# is not offered. Keys use role ids, never names.
 # `label` is the control-room label; `off` says, in one line, what visitors see when it is OFF.
 # During design review the dev-only review panel (/_review under `astro dev`) flips these through
-# the `dev-overrides` cookie; chunk 06 moves them to the website's settings, chunk 07 to the booking system.
+# the `dev-overrides` cookie.
 
 groups:
   - label: "Booking and payment"
     switches:
       - { key: booking, label: "Online booking", default: true, off: "Every “Book a visit” and every calendar block reads “Call to book” (or “WhatsApp to book” when calls are off); the booking pages show the not-found page." }
-      - { key: booking.physician, label: "Online booking with the physician", default: true, off: "His Book buttons read “Call to book with Dr. Arjun”." }
-      - { key: booking.gynaecologist, label: "Online booking with the gynaecologist", default: true, off: "Her Book buttons read “Call to book with Dr. Meera”." }
+      - { key: booking.physician, label: "Online booking with the physician", default: true, off: "His Book buttons read “Call to book with Dr. Sanjay”." }
+      - { key: booking.gynaecologist, label: "Online booking with the gynaecologist", default: true, off: "Her Book buttons read “Call to book with Dr. Parul”." }
       - { key: payment, label: "Pay online when booking", default: false, off: "Every booking is paid at the clinic; fee lines say so." }
       - { key: payment.atClinic, label: "Let visitors choose “Pay at the clinic”", default: true, off: "The payment step offers only “Pay now”." }
       - { key: booking.forOther, label: "Booking for someone else", default: true, off: "Every booking is for the person booking; under-18 patients book by phone or WhatsApp." }
       - { key: booking.note, label: "The optional “what is it about” note", default: true, off: "The note field leaves the booking." }
-      - { key: video, label: "Video visits", default: true, off: "(When on, the booking itself offers a video visit only once the doctor’s Google calendar and the clinic’s email are connected.) Video tags, the video fee and Home’s video line go; questions answer “All visits are at the clinic.”" }
-      - { key: video.physician, label: "Video visits with the physician", default: true, off: "His video tag and video fee go." }
-      - { key: video.gynaecologist, label: "Video visits with the gynaecologist", default: true, off: "Her video tag and video fee go." }
+      - { key: video, label: "Video visits", default: false, off: "No page speaks of video visits, and the booking offers none. (When on, the booking offers one only once the doctor’s Google calendar and the clinic’s email are connected.)" }
+      - { key: video.physician, label: "Video visits with the physician", default: false, off: "His video tag and video fee go." }
+      - { key: video.gynaecologist, label: "Video visits with the gynaecologist", default: false, off: "Her video tag and video fee go." }
   - label: "Ways to reach us"
     switches:
       - { key: whatsapp, label: "WhatsApp", default: true, off: "WhatsApp buttons leave the action bar, header, footer and Visit us." }
       - { key: call, label: "Phone calls", default: true, off: "Call buttons and the number go; the emergency numbers stay." }
       - { key: email, label: "Email", default: true, off: "The email address leaves the footer and Visit us." }
-      - { key: enquiry, label: "Ready-made questions on Visit us (WhatsApp or email)", default: true, off: "The ready-made questions leave Visit us; Call, WhatsApp and email stay." }
   - label: "Booking messages"
     switches:
       - { key: msg.whatsapp, label: "Messages by WhatsApp", default: false, off: "WhatsApp is never used for booking messages (phone codes are still sent)." }
@@ -35,8 +33,7 @@ groups:
     switches:
       - { key: show.physician, label: "Show the physician", default: true, off: "A one-doctor site: his page, Internal medicine shows the not-found page; his card, calendar lane, labels and reviews go." }
       - { key: show.gynaecologist, label: "Show the gynaecologist", default: true, off: "A one-doctor site: her page, Women’s health and its care pages show the not-found page; her card, calendar lane, labels and reviews go." }
-      - { key: children, label: "Children seen by the physician", default: true, off: "“Adults and children from 12 years” reads “Adults”; “Do you see children?” answers “Dr. Arjun sees adults.”" }
-      - { key: homeVisits, label: "Home visits for older patients", default: true, off: "The home-visits lines go." }
+      - { key: homeVisits, label: "Home visits for older patients", default: false, off: "No page speaks of home visits." }
       - { key: certificates, label: "Doctors’ certificates", default: true, off: "The wall of framed certificates leaves the doctors’ pages; the qualifications stay, in words." }
   - label: "Care pages"
     switches:
@@ -59,17 +56,18 @@ groups:
       - { key: care.pcos, label: "PCOS", default: true, off: "As for every care page." }
       - { key: care.trying-for-a-baby, label: "Trying for a baby", default: true, off: "As for every care page." }
       - { key: care.menopause, label: "Menopause and midlife health", default: true, off: "As for every care page." }
-      - { key: numberCheck, label: "Type your number", default: true, off: "The charts stay complete; only the field where a visitor types a number goes." }
+      - { key: numberCheck, label: "Tap to find what a reading means", default: true, off: "The charts stay complete; only the part where a visitor taps a range goes." }
   - label: "Services"
     switches:
-      - { key: deliveries, label: "Deliveries at the partner hospital", default: true, off: "“Where your baby is born” becomes “Choosing where to deliver”." }
-      - { key: pregnancyCosts, label: "Pregnancy costs on the site", default: true, off: "The pregnancy page’s “What it costs” section goes." }
-      - { key: ultrasound, label: "Scans at the clinic", default: true, off: "Scans are at a nearby scan centre; the clinic’s scan-law registration line goes." }
-      - { key: unplanned, label: "Advice on an unplanned pregnancy", default: true, off: "The confidential-advice section and its question go." }
-      - { key: packages, label: "Check-up packages", default: true, off: "Packages leave the check-ups page (“Tests and vaccines”)." }
-      - { key: homeCollection, label: "Home sample collection", default: true, off: "Those lines go." }
+      - { key: deliveries, label: "Deliveries at a named hospital", default: false, off: "“Where your baby is born” becomes “Choosing where to deliver”." }
+      - { key: pregnancyCosts, label: "Pregnancy costs on the site", default: false, off: "The pregnancy page’s “What it costs” section goes." }
+      - { key: ultrasound, label: "Scans at the clinic", default: false, off: "Scans are done at a partner centre; no scan-law registration line." }
+      - { key: unplanned, label: "Advice on an unplanned pregnancy", default: false, off: "The confidential-advice section and its question go." }
+      - { key: packages, label: "Check-up packages", default: false, off: "Packages leave the check-ups page (“Tests and vaccines”)." }
+      - { key: testPrices, label: "A price beside each test", default: false, off: "The list says which tests can be done, without prices." }
+      - { key: homeCollection, label: "Home sample collection", default: false, off: "No page speaks of samples taken at home." }
       - { key: vaccines, label: "Vaccines", default: true, off: "The vaccines section and the HPV-vaccine lines go." }
-      - { key: pharmacy, label: "Chemist counter at the clinic", default: true, off: "The chemist counter leaves the facilities lists." }
+      - { key: pharmacy, label: "Pharmacy inside the clinic", default: true, off: "The pharmacy leaves the facilities lists." }
   - label: "Sections and extras"
     switches:
       - { key: reviews, label: "Patient reviews", default: true, off: "Home’s row of reviews, the doctors’ review blocks and the footer’s Google link go." }
@@ -89,17 +87,12 @@ groups:
       - { key: lang.hinglish, label: "Hinglish", default: true, off: "Hinglish leaves the language switch; its addresses forward to the English page." }
       - { key: lang.hindi, label: "Hindi", default: true, off: "Hindi leaves the language switch; its addresses forward to the English page." }
 
-# Settings, not switches (website plan §5). Doctors' timings, fees and leave live in practice.yaml;
+# Settings, not switches. Doctors' timings, fees and leave live in practice.yaml;
 # the state's emergency numbers there too.
 settings:
-  # The youngest age (in years) the physician sees, when `children` is on; the pages say it and the booking screens keep to it
-  # (the booking system itself only knows "under 18": it asks for a parent or guardian).
-  minChildAge: 12
   # Holiday notices: the clinic's closed days, as India-time dates.
   #   { date: "2026-12-25", kind: closed }   or   { date: "…", kind: morningOnly }
   holidays: []
-  # The after-hours line (Dr. Meera's pregnancy patients only); used by the emergency page later.
-  afterHours: { display: "94150 41737", tel: "+919415041737" }
   # The address the site is online at: canonical links, link previews, structured data, the site map, and the page a visitor
   # sends to the family (/emergency). It must be an address of the clinic's own that opens this site.
   siteUrl: "https://sukhada-clinic.vercel.app"

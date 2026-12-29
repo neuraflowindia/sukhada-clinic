@@ -2,11 +2,10 @@
 # say them (डॉक्टर, रिपोर्ट, बुक, कॉल, व्हाट्सऐप, बीपी, शुगर, चेक-अप), nukta forms (फ़, ज़, क़), always आप.
 # Keys are those of en.yaml; translations carry text only. Placeholders and *key word* markers as in English.
 # Times arrive already written as "सुबह 9:30 बजे", "शाम 6 बजे" (src/lib/clock.ts). The test lines of chunk 03 plan §7
-# are kept as written there; the native reader checks every line before launch (chunk 08).
+# are kept as written there; the native reader checks every line before launch.
 
 nav:
   ourDoctors: "हमारे डॉक्टर"
-  checkUps: "चेक-अप"
   visitUs: "क्लिनिक आइए"
   questions: "अक्सर पूछे जाने वाले सवाल"
   healthLibrary: "सेहत की जानकारी"
@@ -37,18 +36,19 @@ actions:
   readMore: "और पढ़ें"
   readMoreAbout: "{problem} के बारे में और पढ़ें"
   directions: "रास्ता देखें"
-  orCall: "या {phone} पर कॉल करें"
   continue: "आगे बढ़ें"
   close: "बंद करें"
   callEmergency: "{emergency} पर कॉल करें"
   callAmbulance: "एम्बुलेंस को कॉल करें, {ambulance}"
   callClinic: "क्लिनिक को कॉल करें"
   callNumber: "{phone} पर कॉल करें"
+  callTo: "{doctor} को कॉल करें"
   back: "पीछे"
 
 status:
   openNow: "अभी खुला है"
   closedNow: "अभी बंद है"
+  bothTill: "{time} तक"
   doctorTill: "{doctor} {time} तक"
   doctorFrom: "{doctor} {time} से"
   doctorAway: "{doctor} आज छुट्टी पर हैं"
@@ -67,15 +67,15 @@ status:
   dayClosed: "बंद"
   today: "आज"
   now: "अभी"
-  replyFrom: "हम {time} से जवाब देंगे"
-  replyOn: "हम {day} को {time} से जवाब देंगे"
 
 # The phone action bar's status. `open`, `opensToday`, `opensOn`: the clinic's, one short line beside the dot. The `here…`
-# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Meera" / "tomorrow 11 am"). {time} is compact (":00"
+# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Parul" / "tomorrow 11 am"). {time} is compact (":00"
 # dropped): English "9 pm", "5:30 pm"; Hindi "शाम 6 बजे" and Hinglish "shaam 6 baje" for a start, "9 बजे" / "9 baje" for an
 # end. In `opensOn`, {time} is the bare "9:30" and {day} is `days.short.*`; in `hereOn`, {day} is the short name too.
 # Each fits about 135 px at 15 px on a 360 px phone.
 bar:
+  openNow: "अभी खुला है"
+  bothTill: "{time} तक"
   doctorTill: "{doctor} {time} तक"
   opensToday: "{time} खुलेगा"
   opensOn: "{day} {time} से"
@@ -107,10 +107,10 @@ theme:
 
 notice:
   closedOn: "{date} को क्लिनिक बंद रहेगा।"
-  morningOnly: "{date}: सिर्फ़ सुबह का क्लिनिक।"
+  morningOnly: "{date}: क्लिनिक सिर्फ़ सुबह खुलेगा।"
   away: "{doctor} {from} से {to} तक छुट्टी पर हैं।"
   awayDay: "{doctor} {date} को छुट्टी पर हैं।"
-  otherAsUsual: "{doctor} हमेशा की तरह क्लिनिक में हैं।"
+  otherAsUsual: "{doctor} हमेशा की तरह क्लिनिक पर हैं।"
   close: "यह सूचना बंद करें"
 
 whatsappMessage:
@@ -118,6 +118,13 @@ whatsappMessage:
   bookWith: "नमस्ते, मुझे {doctor} से अपॉइंटमेंट लेना है।"
 
 # `{contactUs}` in Home's visit step 1 (booking off) and Home's `share.familyCall` (at the end, before "।").
+reach:
+  call: "किस डॉक्टर को कॉल करना है?"
+  whatsapp: "किस डॉक्टर को मैसेज करना है?"
+  who: "{physician} या {gynaecologist}"
+  number: "{phone} ({doctor})"
+  or: "या"
+
 contactUs:
   both: "कॉल या व्हाट्सऐप करें"
   whatsapp: "व्हाट्सऐप करें"
@@ -138,43 +145,34 @@ messageChannels:
 
 fees:
   perVisit: "अपॉइंटमेंट की फ़ीस {fee}"
-  followUp: "{followUpDays} दिन के अंदर दोबारा दिखाने की कोई फ़ीस नहीं"
   withDoctor: "{doctor} के यहाँ {fee}"
-  followUpSentence: "{followUpDays} दिन के अंदर दोबारा दिखाने की कोई फ़ीस नहीं।"
-  pay: "यूपीआई, कार्ड या कैश से पेमेंट करें।"
-  payAtClinic: "दिखाने के बाद पेमेंट करें: कैश, यूपीआई या कार्ड।"
+  withEither: "किसी भी डॉक्टर की फ़ीस {fee}"
+  pay: "पेमेंट यूपीआई या कैश से करें।"
+  payAtClinic: "पेमेंट क्लिनिक पर करें, यूपीआई या कैश से।"
   shownWhenBooking: "बुक करते समय आपकी फ़ीस दिख जाती है, और आप हमसे {channels} पूछ सकते हैं।"
   askUs: "फ़ीस के बारे में हमसे {channels} पूछें।"
-  receipts: "इंश्योरेंस क्लेम के लिए हम रसीद देते हैं।"
 
 video:
   tag: "वीडियो अपॉइंटमेंट"
-  fees: "वीडियो अपॉइंटमेंट की फ़ीस {list} है।"
 
 doctor:
   registration: "{council} रजि. नं. {registration}"
-  degrees: "{degrees} · {college}"
-  speaks: "भाषा: {languages}"
-  inPracticeSince: "{year} से प्रैक्टिस में"
   portrait: "{doctor} की तस्वीर"
   specialty:
-    physician: "मेडिसिन और शुगर (डायबिटीज़) के विशेषज्ञ"
+    physician: "फ़िज़िशियन और डायबिटीज़ विशेषज्ञ"
     gynaecologist: "स्त्री एवं प्रसूति रोग विशेषज्ञ"
   anyone:
     physician: "फ़िज़िशियन"
     gynaecologist: "स्त्री रोग विशेषज्ञ"
 
 languageNames:
-  en: "अंग्रेज़ी"
-  hi: "हिंदी"
-  # chunk 04: each language in its own script (the same in every file)
   own:
     en: "English"
     hi: "हिंदी"
 
-# chunk 04: weekday names (the week strips, the bar's `opensOn`). `short` for text; `narrow` where a
+# weekday names (the week strips, the bar's `opensOn`). `short` for text; `narrow` where a
 # column is under about 40 px. Home's doctor cards dropped their week strip in the chunk 04 fix round; `narrow` waits
-# for the doctor pages' week strip (chunk 05, parts/WeekStrip.astro), so it is kept.
+# for the doctor pages' week strip, so it is kept.
 days:
   short:
     mon: "सोम"
@@ -211,16 +209,16 @@ rating:
 footer:
   care: "इलाज"
   practice: "हमारा क्लिनिक"
-  contact: "संपर्क करें"
+  contact: "बुकिंग"
   visitAndFees: "क्लिनिक का पता और फ़ीस"
   myBooking: "मेरी बुकिंग"
   reviewsOnGoogle: "गूगल पर हमारे रिव्यू"
   registration: "{doctor}, {council} रजिस्ट्रेशन {registration}"
   scanLaw: "हम गर्भ में बच्चे का लिंग न जाँचते हैं, न बताते हैं। भारत में यह क़ानून के ख़िलाफ़ है।"
   scanRegistration: "पीसी-पीएनडीटी एक्ट में रजिस्टर्ड: {pndt}"
-  since: "{clinic}, {area} · {since} से"
+  since: "{clinic}, {area} · {since} से"
   copyright: "© {year} {clinic}"
-  pictures: "चित्र एआई (AI) से बने हैं"
+  pictures: "चित्र एआई (AI) से बने हैं। तस्वीरें असली हैं, एआई से साफ़ की गई\u00A0हैं।"
   privacy: "प्राइवेसी"
   terms: "इस्तेमाल की शर्तें"
   cancellations: "कैंसिलेशन और रिफ़ंड"

@@ -1,16 +1,16 @@
 ---
-/* Desk — the page's first section: the reception's book, open on the doctor's desk (chunk 12 plan §4.1 to §4.4, §8; second and last
-   round). The heading stands on the left; the one thing beside it is a stethoscope, hung over the book's upper edge. The book is a
-   real one: a navy cloth cover that shows all round, cream pages that swell from the fold and fall to the edge, more leaves under
-   them, and a coloured tab for every subject on the outer edge (SubjectList.astro).
+/* Desk — the page's first section: the reception's book, open on the doctor's desk. The heading stands on the left; the one thing
+   beside it is a stethoscope, hung over the book's upper edge. The book is a real one: a navy cloth cover that shows all round,
+   cream pages that swell from the fold and fall to the edge, more leaves under them, and a coloured tab for every subject on the
+   outer edge (SubjectList.astro, Subjects.astro).
    On the book's left page you say what you want to know, or choose a subject; on its right page the answer stands. The fold is
    light only, never a line.
-   Laptops: the two pages side by side, "Most asked" open. Phones and tablets: the box on its own sheet, with the stethoscope over
-   its upper edge; below it either the answers, or "Most asked" and the nine subjects, closed. Going down the page the box stays at
-   the top of the screen, without its label, as wide as the sheets under it.
+   Laptops: the two pages side by side, "Most asked" open. Phones and tablets: the same book held upright, the fold across it. On
+   the upper page the box, with the stethoscope over the cover's edge, and under it the answers, or "Most asked"; on the lower page
+   the nine subjects, closed. Going down the page the box stays at the top of the screen, without its label, as wide as the book.
 
-   Timeline A, on arrival, once (every word is readable from the first frame): the stethoscope is hung over the edge (140 ms, 620, a
-   small swing that settles) → the shade in the fold eases, as a book falls open (120 ms, 700) → one glint over the chest piece
+   Motion, on arrival, once (every word is readable from the first frame): the stethoscope is hung over the edge (140 ms, 620, a
+   small swing that settles); the shade in the fold eases, as a book falls open (120 ms, 700); one glint over the chest piece
    (900 ms, 700). At rest the window's light passes over the chest piece every 12 s, only on the screen (is-live). Lite tier: no rest
    movement. Reduced motion: everything in its place at once. Pictures: src/assets/reception/.
    At night the pages are lamp-lit paper, as the receipts on Visit us are: the book keeps the day's ink. */
@@ -72,9 +72,9 @@ const scopeSizes = '(max-width: 720px) 128px, (max-width: 1599px) 190px, 236px';
 </script>
 
 <style>
-  .qd { --side: 20px; --scope: 128px; --left: 412px; position: relative; padding: 0 0 calc(var(--section-pad) * 0.78 + 14px); overflow: clip; }   /* with the card's own (AskUs.astro) about 120 px from the book to the card */
+  .qd { --side: 20px; --scope: 128px; --left: 396px; --cover: 8px; position: relative; padding: 0 0 calc(var(--section-pad) * 0.78 + 14px); overflow: clip; }   /* with the card's own (AskUs.astro) about 120 px from the book to the card */
   @media (max-width: 389px) { .qd { --side: 16px; } }
-  @media (min-width: 721px) { .qd { --side: 48px; --scope: 190px; } }
+  @media (min-width: 721px) { .qd { --side: 48px; --scope: 190px; --cover: 12px; } }
   @media (min-width: 1600px) { .qd { --scope: 236px; } }
   /* the window's light on the counter, behind the things; no small words lie on it */
   .qd::before { content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -119,17 +119,20 @@ const scopeSizes = '(max-width: 720px) 128px, (max-width: 1599px) 190px, 236px';
   .qd-top { position: absolute; top: var(--slip, 0px); left: 0; width: 1px; height: 1px; pointer-events: none; }
   @media (max-width: 1099px) {
     .qd-counter { z-index: 19; }   /* its ends hang over the sheet with the box */
-    .qd-book { position: relative; display: flex; flex-direction: column; gap: 12px; }
-    .qd-left, .qd-right :global(.qf) { border-radius: var(--r-xl); background-color: var(--page); background-image: var(--page-face); box-shadow: var(--page-sh); }
-    @supports (corner-shape: squircle) { .qd-left, .qd-right :global(.qf) { corner-shape: squircle; border-radius: 44px; } }
+    /* the cover is the book's border; its padding is one sheet of paper from the box down to the last subject, with the edges of the
+       leaves under it */
+    .qd-book { position: relative; display: flex; flex-direction: column; border: var(--cover) solid transparent; border-bottom-width: calc(var(--cover) + 1px); border-radius: 22px;
+      background: var(--page-face) padding-box, radial-gradient(120% 60% at 12% 0%, rgb(140 160 220 / 0.34) 0%, rgb(140 160 220 / 0) 60%) border-box, linear-gradient(180deg, #35498A 0%, #26376C 46%, #1D2B57 100%) border-box;
+      box-shadow: inset -1px -1px 0 var(--leaf-a), inset -2px -2px 0 var(--leaf-b), inset -3px -3px 0 var(--leaf-a), inset 0 0 14px rgb(112 82 38 / 0.16), 0 1px 1px rgb(13 21 38 / 0.42), 1px 4px 5px -1px rgb(13 21 38 / 0.30), 4px 26px 36px -20px rgb(13 21 38 / 0.55); }
+    :global([data-theme="night"]) .qd-book { background: radial-gradient(90% 60% at 60% 0%, rgb(255 246 226 / 0.62), rgb(255 246 226 / 0) 70%) padding-box, linear-gradient(180deg, #EFE4CE 0%, #E2D5BA 100%) padding-box, linear-gradient(180deg, #35498A 0%, #26376C 46%, #1D2B57 100%) border-box;
+      box-shadow: inset -1px -1px 0 var(--leaf-a), inset -2px -2px 0 var(--leaf-b), inset -3px -3px 0 var(--leaf-a), inset 0 0 14px rgb(84 58 24 / 0.24), 0 0 0 1px rgb(206 218 252 / 0.2), 0 1px 1px rgb(0 0 0 / 0.6), 4px 28px 40px -18px rgb(0 0 0 / 0.8); }
     .qd-right { min-width: 0; }
-    .qd-right :global(.qf) { padding: 20px 20px 14px; }
-    /* the box stays within reach: its label slips off the top (--slip, questions.ts) and the sheet's lower part stays, as wide as
-       the sheets that pass under it */
-    .qd-left { --stop: 0px; --stop-at: 0; position: sticky; z-index: 18; top: calc(var(--stop) - var(--slip, 0px)); padding: 20px; isolation: isolate; }
+    .qd-right :global(.qf) { padding: 6px 16px 16px; }
+    /* the box stays within reach: its label slips off the top (--slip, questions.ts) and the box stays on a bar of its own, as wide
+       as the book that passes under it */
+    .qd-left { --stop: 0px; --stop-at: 0; position: sticky; z-index: 18; top: calc(var(--stop) - var(--slip, 0px)); padding: 20px 16px; isolation: isolate; }
     :global(html:not([data-js="on"])) .qd-left { display: none; }
-    .qd-left::before { content: ''; position: absolute; z-index: -1; inset: 0 0 8px; border-radius: 0 0 26px 26px; background: var(--page); opacity: 0; filter: drop-shadow(0 1px 1px rgb(13 21 38 / 0.22)) drop-shadow(1px 6px 9px rgb(13 21 38 / 0.24)); }
-    .qd-left[data-stuck], :global(html:has(.sf-head[data-phone="back"])) .qd-left[data-near] { background: none; box-shadow: none; }
+    .qd-left::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--cover)) 8px; border-radius: 0 0 22px 22px; background: var(--page); opacity: 0; filter: drop-shadow(0 1px 1px rgb(13 21 38 / 0.22)) drop-shadow(1px 6px 9px rgb(13 21 38 / 0.24)); }
     .qd-left[data-stuck]::before, :global(html:has(.sf-head[data-phone="back"])) .qd-left[data-near]::before { opacity: 1; }
     :global(html[data-motion="full"]) .qd-left { transition: top 220ms var(--ease-out); }
     /* only answers while something is typed */
@@ -140,7 +143,7 @@ const scopeSizes = '(max-width: 720px) 128px, (max-width: 1599px) 190px, 236px';
     .qd-title { padding: 0 0 30px; font-size: var(--fs-display); }
     .qd-scope { margin: 0 16px -40px 0; }
   }
-  @media (min-width: 721px) and (max-width: 1099px) { .qd-left { --stop: calc(var(--header-h) - 14px); --stop-at: 58; padding: 28px 32px 24px; } .qd-right :global(.qf) { padding: 28px 32px 20px; } }
+  @media (min-width: 721px) and (max-width: 1099px) { .qd-left { --stop: calc(var(--header-h) - 14px); --stop-at: 58; padding: 28px 28px 20px; } .qd-right :global(.qf) { padding: 10px 28px 20px; } }
   @media (max-width: 720px) { :global(html:has(.sf-head[data-phone="back"])) .qd-left { --stop: var(--header-h); } }
 
   @media (min-width: 1100px) {
@@ -159,7 +162,7 @@ const scopeSizes = '(max-width: 720px) 128px, (max-width: 1599px) 190px, 236px';
     .qd-left { --edge: 28px; --out: calc(var(--cover) + 18px); padding: 34px 32px 34px var(--edge); border-radius: 10px 120px 120px 10px / 10px 9px 9px 10px;
       background-image: linear-gradient(90deg, rgb(112 82 38 / 0.15) 0%, rgb(112 82 38 / 0.03) 5%, rgb(255 253 246 / 0) 14%, rgb(255 253 246 / 0.9) 58%, rgb(255 253 246 / 0.4) 78%, rgb(112 82 38 / 0.08) 100%), var(--page-face);
       box-shadow: -1px 1px 0 var(--leaf-a), -2px 2px 0 var(--leaf-b), -3px 3px 0 var(--leaf-a), -4px 4px 0 var(--leaf-b), -5px 5px 0 var(--leaf-a), -6px 7px 5px rgb(6 10 26 / 0.45); }
-    .qd-right { min-width: 0; padding: 42px 46px 36px 54px; overflow: clip; border-radius: 120px 10px 10px 120px / 9px 10px 10px 9px;
+    .qd-right { min-width: 0; padding: 30px 36px 28px 48px; overflow: clip; border-radius: 120px 10px 10px 120px / 9px 10px 10px 9px;
       background-image: linear-gradient(90deg, rgb(112 82 38 / 0.08) 0%, rgb(255 253 246 / 0.3) 9%, rgb(255 253 246 / 0.95) 22%, rgb(255 253 246 / 0) 74%, rgb(112 82 38 / 0.04) 94%, rgb(112 82 38 / 0.17) 100%), var(--page-face);
       box-shadow: 1px 1px 0 var(--leaf-a), 2px 2px 0 var(--leaf-b), 3px 3px 0 var(--leaf-a), 4px 4px 0 var(--leaf-b), 5px 5px 0 var(--leaf-a), 6px 7px 5px rgb(6 10 26 / 0.45); }
     :global([data-theme="night"]) .qd-left { background-image: linear-gradient(90deg, rgb(84 58 24 / 0.24) 0%, rgb(84 58 24 / 0.05) 5%, rgb(255 248 230 / 0) 14%, rgb(255 248 230 / 0.42) 58%, rgb(255 248 230 / 0.16) 78%, rgb(84 58 24 / 0.12) 100%), var(--page-face); }
@@ -177,20 +180,21 @@ const scopeSizes = '(max-width: 720px) 128px, (max-width: 1599px) 190px, 236px';
     .qd-left::after { right: 0; border-radius: 0 120px 120px 0 / 0 9px 9px 0; background: linear-gradient(90deg, rgb(96 68 30 / 0) 0%, rgb(96 68 30 / 0.05) 40%, rgb(88 60 26 / 0.14) 72%, rgb(74 48 20 / 0.32) 93%, rgb(52 32 12 / 0.52) 100%); }
     .qd-right::before { left: 0; background: linear-gradient(90deg, rgb(52 32 12 / 0.46) 0%, rgb(74 48 20 / 0.24) 6%, rgb(88 60 26 / 0.09) 24%, rgb(96 68 30 / 0.03) 52%, rgb(96 68 30 / 0) 100%); }
   }
-  @media (min-width: 1200px) { :global(html[data-text-size="large"]) .qd { --left: 440px; } }
+  @media (max-width: 1199px) { .qd { --left: 360px; } }
+  @media (min-width: 1200px) { :global(html[data-text-size="large"]) .qd { --left: 420px; } }
   @media (min-width: 1600px) {
-    .qd, :global(html[data-text-size="large"]) .qd { --left: 460px; --cover: 16px; }
+    .qd, :global(html[data-text-size="large"]) .qd { --left: 416px; --cover: 16px; }
     .qd-book { min-height: 660px; }
     .qd-counter { min-height: 122px; }
     .qd-title { padding-bottom: 28px; }
     .qd-scope { right: 64px; bottom: -58px; }
-    .qd-left { --edge: 36px; padding-block: 48px 42px; padding-right: 40px; }
-    .qd-right { padding: 56px 70px 46px 72px; }
+    .qd-left { --edge: 36px; padding-block: 38px 32px; padding-right: 36px; }
+    .qd-right { padding: 34px 48px 32px 62px; }
     .qd-crumb { margin-bottom: -4px; }
   }
-  @media (min-width: 1100px) and (max-height: 760px) { .qd { --scope: 168px; } .qd-counter { min-height: 78px; } .qd-title { padding-bottom: 14px; } .qd-scope { bottom: -42px; } .qd-left { padding-top: 26px; } .qd-right { padding-top: 36px; } .qd-index { margin-top: 14px; } }
+  @media (min-width: 1100px) and (max-height: 760px) { .qd { --scope: 168px; } .qd-counter { min-height: 78px; } .qd-title { padding-bottom: 14px; } .qd-scope { bottom: -42px; } .qd-left { padding-top: 26px; } .qd-right { padding-top: 30px; } .qd-index { margin-top: 14px; } }
 
-  /* ---------- timeline A: plain CSS from the first painted frame ---------- */
+  /* ---------- the arrival: plain CSS from the first painted frame ---------- */
   @keyframes qd-set { from { opacity: 0; translate: 0 -30px; rotate: var(--tilt, 0deg); } 50% { opacity: 1; } 78% { rotate: calc(var(--tilt, 0deg) * -0.3); } }
   @keyframes qd-fold { from { opacity: 0.15; transform: scaleX(1.7); } }
   @keyframes qd-glint { 0% { opacity: 0; transform: translateX(-62%); } 25%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateX(62%); } }

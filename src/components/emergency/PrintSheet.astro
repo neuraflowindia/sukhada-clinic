@@ -6,6 +6,7 @@ import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import Mark from '../ui/Mark.astro';
 import Stamp from './Stamp.astro';
 import { SHEET_ACTS } from './signs.ts';
+import { reachable } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 interface Props {
@@ -28,6 +29,6 @@ const magnet = pictureSet('reception', 'lamp');
     <p class="em-p"><b>{pregnancyTransport}</b><span>{t('sheet.labour')}</span></p>
     <ul class="em-acts-p">{SHEET_ACTS.map((k) => <li><Stamp name={k} /><span>{t(`sheet.${k}`)}</span></li>)}</ul>
     {['address', 'hospital', 'medicines'].map((k) => <p class="em-fill">{t(`sheet.${k}`)}</p>)}
-    <p class="em-from"><Mark size={20} /><b>{clinic.name[site.lang]}</b>{site.switches.call && <span>{clinic.phone.display}</span>}</p>
+    <p class="em-from"><Mark size={20} /><b>{clinic.name[site.lang]}</b>{site.switches.call && <span>{reachable(site).map((d) => <span>{d.name.short[site.lang]} {d.phone.display}</span>)}</span>}</p>
   </div>
 </div>

@@ -16,27 +16,27 @@ const steep = (p: Placed): number => { const a = Math.abs(p.ang); return Math.mi
 const both = [{ side: 'a' as const, specs: specs('physician') }, { side: 'm' as const, specs: specs('gynaecologist') }];
 
 describe.each([520, 560, 640, 720, 800, 960])('a figure %i px high', (H) => {
-  const [arjun, meera] = layoutBand(both, H) as [ReturnType<typeof layoutBand>[number], ReturnType<typeof layoutBand>[number]];
+  const [sanjay, parul] = layoutBand(both, H) as [ReturnType<typeof layoutBand>[number], ReturnType<typeof layoutBand>[number]];
   test('every label has its place, a finger’s width from the next', () => {
-    expect([arjun, meera].map((g) => g.placed.map((p) => p.key))).toEqual([specs('physician'), specs('gynaecologist')].map((l) => l.map((s) => s.key)));
-    for (const g of [arjun, meera]) for (const [a, b] of pairs(g.placed)) expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(51.8);
+    expect([sanjay, parul].map((g) => g.placed.map((p) => p.key))).toEqual([specs('physician'), specs('gynaecologist')].map((l) => l.map((s) => s.key)));
+    for (const g of [sanjay, parul]) for (const [a, b] of pairs(g.placed)) expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(51.8);
   });
   test('no two pointers cross and none is steeper than 30°, or 35° where the labels are lifted', () => {
-    for (const [g, limit] of [[arjun, 30.1], [meera, 35.1]] as const) {
+    for (const [g, limit] of [[sanjay, 30.1], [parul, 35.1]] as const) {
       for (const [a, b] of pairs(g.placed)) expect(cross(a, b), `${a.key} and ${b.key}`).toBe(false);
       for (const p of g.placed) expect(steep(p), p.key).toBeLessThanOrEqual(limit);
     }
   });
-  test('Dr. Arjun stands left, Dr. Meera right, each name straight above its own labels', () => {
-    for (const g of [arjun, meera]) expect(Math.min(...g.placed.map((p) => p.y - 22)) - g.hy).toBeCloseTo(12, 0);
-    for (const p of arjun.placed) expect(p.x).toBeLessThan(p.ax);
-    for (const p of meera.placed) expect(p.x).toBeGreaterThan(p.ax);
-    for (const g of [arjun, meera]) for (const p of g.placed) expect(p.y - 22).toBeGreaterThanOrEqual(g.hy);
+  test('Dr. Sanjay stands left, Dr. Parul right, each name straight above its own labels', () => {
+    for (const g of [sanjay, parul]) expect(Math.min(...g.placed.map((p) => p.y - 22)) - g.hy).toBeCloseTo(12, 0);
+    for (const p of sanjay.placed) expect(p.x).toBeLessThan(p.ax);
+    for (const p of parul.placed) expect(p.x).toBeGreaterThan(p.ax);
+    for (const g of [sanjay, parul]) for (const p of g.placed) expect(p.y - 22).toBeGreaterThanOrEqual(g.hy);
   });
   test('on both sides the problems with an organ come first and the others under them, two rows of them above the screen’s foot', () => {
-    for (const g of [arjun, meera]) expect(g.my).toBeGreaterThanOrEqual(Math.max(...g.placed.map((p) => p.y + 22)));
+    for (const g of [sanjay, parul]) expect(g.my).toBeGreaterThanOrEqual(Math.max(...g.placed.map((p) => p.y + 22)));
     /* the figure starts 220 px from the screen's top, and the screen is 200 px taller than the case (H / 0.93) */
-    expect(220 + meera.my + 96).toBeLessThan(H / 0.93 + 200);
+    expect(220 + parul.my + 96).toBeLessThan(H / 0.93 + 200);
   });
 });
 

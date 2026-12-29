@@ -1,6 +1,6 @@
 /* A day's visits as the clinic keeps them: a time always stands in the same place. */
 import { describe, expect, test } from 'vitest';
-import { COLUMNS, dayGrid, nearest, type SessionGrid } from '../../../src/lib/booking/day-grid.ts';
+import { closedParts, COLUMNS, dayGrid, nearest, type SessionGrid } from '../../../src/lib/booking/day-grid.ts';
 import type { Day, Provider } from '../../../src/lib/booking/engine.ts';
 
 const TUESDAY = '2026-12-22';
@@ -46,6 +46,33 @@ describe('a time’s place', () => {
 
   test('a session with nothing free says so', () => {
     expect(dayGrid(day([], ['09:00', '09:20', '09:40']), doctor(['09:00', '10:00']), 20, TOMORROW)[0]!.free).toBe(false);
+  });
+});
+
+describe('the last start of a session, ten minutes after the step before it', () => {
+  const hours = doctor(['12:40', '13:50'], ['18:00', '18:40']);
+  test('stands last in its own session, free or taken', () => {
+    expect(dayGrid(day(['12:40', '13:20', '13:30']), hours, 20, TOMORROW).map(read)).toEqual([['12:40', '(13:00)', '13:20', '13:30'], ['(18:00)', '(18:20)']]);
+    expect(dayGrid(day(['12:40'], ['13:20', '13:30']), hours, 20, TOMORROW).map(read)[0]).toEqual(['12:40', '(13:00)', '(13:20)', '(13:30)']);
+  });
+  test('a start a visit could not end in time from is no part of the session: the day stands as it was given', () => {
+    expect(dayGrid(day(['12:40', '13:40']), hours, 20, TOMORROW).map(read)).toEqual([['12:40', '13:40']]);
+  });
+});
+
+describe('a part of the day in which the doctor does not sit', () => {
+  /* Tuesday: mornings only; Wednesday: morning and evening */
+  const hours = doctor(['10:00', '13:50', 1], ['10:00', '13:50', 2], ['18:00', '20:50', 2]);
+  const parts = (d: Day): string[] => closedParts(d.date, hours, dayGrid(d, hours, 20, TOMORROW));
+  test('is named where other days have it', () => {
+    expect(parts(day(['10:00']))).toEqual(['evening']);
+    expect(parts({ ...day([]), date: '2026-12-23' })).toEqual([]);
+  });
+  test('is not named closed when that one day has times of its own there', () => {
+    expect(parts(day(['10:00', '18:00']))).toEqual([]);
+  });
+  test('nothing is known of a doctor without hours', () => {
+    expect(closedParts(TUESDAY, undefined, [])).toEqual([]);
   });
 });
 

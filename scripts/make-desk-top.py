@@ -1,4 +1,4 @@
-"""make-desk-top.py: a one-off tool (not part of dev or build). Dr. Meera's desk seen from above, the ground her question cards
+"""make-desk-top.py: a one-off tool (not part of dev or build). Dr. Parul's desk seen from above, the ground her question cards
 lie on (components/doctor/AskDesk.astro). It is the wood of the desk in the first picture of her page, not a new one: the strip of
 desk between its back and its front edge is taken from src/assets/desk/gynaecologist-room.webp, its light and shade are taken out
 (the page lays its own light on it), the grain is drawn a little wider, as it looks from above, and three lengths of it are laid

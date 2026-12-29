@@ -1,20 +1,21 @@
 ---
-/* QuestionsSection — "Frequently asked questions" (chunk 05 plan §7.8; D-045, D-046). One part, two callers: Home
-   (home/Questions.astro) and a doctor's page (doctor/DoctorQuestions.astro).
+/* QuestionsSection — "Frequently asked questions". One part for Home, a doctor's page, a condition page and
+   the check-ups.
    Props:
      ids      the questions, by their id in content/questions, in order; the first one shown stands open
      ground   the band the section stands on: 'porcelain' (default), 'sage' or 'blush'
      mirror   the living light's sides swapped
+     doctor   on a page that belongs to one doctor: the ways to ask reach that doctor
+     named    with `doctor`, where the page is not the doctor's own: their name stands before the number
    Job: the last doubts before booking, answered in place, and a way to ask the rest.
    Ground: the living light (parts/LivingGround); no margin art and nothing decorative at the
-   screen's edge (§6.5).
+   screen's edge.
    Laptop (≥ 1,024 px): two columns in the 1,360 px content column (at 1,920: x 280–760 and x 840–1,640):
      left   sticky inside the section (top = the header's height + 40 px; it stops at the section's end): the H2
-            "Frequently asked questions" (no sub-line, D-046) and under it the help card "Still have a question?"
-            (fit-review fix, 16 Dec 2026: a fuller, finished card, so the column is not left empty) — the heading, then
-            the two ways to ask as large porcelain tiles, each the whole of its target: a glazed disc with the icon, the
-            way (WhatsApp, Call) and the number it reaches, and an arrow; WhatsApp is the primary (vein face), Call the
-            quiet one (no stroke, D-045). Tiles lift 2 px on hover and focus, the arrow nudges 3 px. "All questions →"
+            "Frequently asked questions" and under it the help card "Still have a question?"
+            — the heading, then the two ways to ask as large porcelain tiles, each the whole of its target: a glazed disc with the icon, the
+            way (WhatsApp, Call) and whom it reaches, and an arrow; WhatsApp is the primary (vein face), Call the
+            quiet one (no stroke). Tiles lift 2 px on hover and focus, the arrow nudges 3 px. "All questions →"
             closes the card (the help column holds every way on: ask, call, or read them all), so the two columns end
             level at 1,920 instead of leaving the left one half empty;
      right  the questions in the caller's order, the first one open (ui/Accordion: native <details>; here the
@@ -25,11 +26,11 @@
    stands still (the Accordion's drawn-rules entrance is not used here: its rules sit inside each closed <details>
    body, which the browser does not render, so only the open question would get its rule). Reduced motion: settled
    at once; answers fade only.
-   Switches: every answer is built from the parts whose switches hold (content.ts questions(): deliveries and the
-   message channels shape the answers; "Where are deliveries done?" shows only while Dr. Meera is shown); the help
+   Switches: every answer is built from the parts whose switches hold (content.ts questions()); the help
    card's tiles follow `whatsapp` and `call` (both off → no card; the heading stands alone). */
 import type { SiteState } from '../../lib/site-state.ts';
-import { telHref, whatsappHref } from '../../lib/switches.ts';
+import type { Role } from '../../lib/types.ts';
+import { callHref, doctorName, reaches, whatsappLink } from '../../lib/switches.ts';
 import { questions } from '../../lib/content.ts';
 import Accordion from '../ui/Accordion.astro';
 import Button from '../ui/Button.astro';
@@ -42,19 +43,21 @@ interface Props {
   ids: string[];
   ground?: 'porcelain' | 'sage' | 'blush';
   mirror?: boolean;
+  doctor?: Role;
+  named?: boolean;
 }
-const { site, ids, ground = 'porcelain', mirror = false } = Astro.props;
+const { site, ids, ground = 'porcelain', mirror = false, doctor, named = false } = Astro.props;
 const s = site.switches;
 const items = questions(site, ids);
 const firstOpen = items[0] ? [items[0].id] : [];
 const title = site.rich('home:questions.title');
 const askActions = !!(s.whatsapp || s.call);
 const allHref = site.routes.path('questions', site.lang);
-const clinic = site.practice.clinic;
+const who = named && doctor ? doctorName(site, doctor) : null;
 /* the help card's ways to ask, in order: WhatsApp (the primary), then Call */
 const ways = [
-  s.whatsapp && { id: 'wa', href: whatsappHref(site), icon: 'whatsapp' as const, label: site.t('actions.whatsapp'), number: clinic.whatsapp.display, external: true },
-  s.call && { id: 'call', href: telHref(site), icon: 'phone' as const, label: site.t('actions.call'), number: clinic.phone.display, external: false },
+  s.whatsapp && { icon: 'whatsapp' as const, link: whatsappLink(site, undefined, doctor), label: site.t('actions.whatsapp'), to: reaches(site, 'whatsapp', doctor) },
+  s.call && { icon: 'phone' as const, link: { href: callHref(site, doctor) }, label: site.t('actions.call'), to: reaches(site, 'phone', doctor) },
 ].filter((w): w is Exclude<typeof w, false> => !!w);
 ---
 <section class={`va-section va-band band--${ground} hq`} id="questions" aria-labelledby="hq-title">
@@ -71,9 +74,9 @@ const ways = [
             <ul class="hq-ways">
               {ways.map((w, i) => (
                 <li>
-                  <a class:list={['hq-way', i === 0 ? 'hq-way--main' : 'hq-way--quiet']} href={w.href} target={w.external ? '_blank' : undefined} rel={w.external ? 'noopener' : undefined}>
+                  <a class:list={['hq-way', i === 0 ? 'hq-way--main' : 'hq-way--quiet']} {...w.link}>
                     <span class="hq-way-disc" aria-hidden="true"><Icon name={w.icon} /></span>
-                    <span class="hq-way-t"><b>{w.label}</b> <span class="hq-way-n">{w.number}</span></span>
+                    <span class="hq-way-t"><b>{w.label}</b> <span class="hq-way-n">{who ? <span class="hq-way-two"><span>{who}</span> <span>{w.to}</span></span> : <span>{w.to}</span>}</span></span>
                     <Icon name="arrow-right" class="hq-way-go" />
                   </a>
                 </li>
@@ -147,7 +150,10 @@ const ways = [
   .hq-way-disc :global(.ico) { width: 24px; height: 24px; }
   .hq-way-t { display: grid; gap: 2px; min-width: 0; }
   .hq-way-t b { font-size: var(--fs-body); font-weight: 650; line-height: 1.3; }
-  .hq-way-n { font-size: var(--fs-small); line-height: 1.35; color: var(--way-soft); font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0.01em; white-space: nowrap; }
+  .hq-way-n { font-size: var(--fs-small); line-height: 1.35; color: var(--way-soft); font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0.01em; } .hq-way-n > span:not(.hq-way-two), .hq-way-two > span { white-space: nowrap; }
+  /* the name and the number on one line with a dot between them, or one under the other without it: a line's first dot lies outside the edge */
+  .hq-way-n:has(.hq-way-two) { overflow-x: clip; }
+  .hq-way-two { display: flex; flex-wrap: wrap; margin-left: -0.9em; } .hq-way-two > span { position: relative; padding-left: 0.9em; } .hq-way-two > span::before { content: '·' / ''; position: absolute; left: 0; width: 0.9em; text-align: center; }
   .hq-way :global(.hq-way-go) { width: 20px; height: 20px; color: var(--way-soft); transition: transform var(--dur-lift) var(--ease-lift); }
   @media (hover: hover) {
     .hq-way:hover { transform: translate3d(0, -2px, 0); box-shadow: var(--way-sh-up); }

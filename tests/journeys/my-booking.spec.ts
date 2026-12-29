@@ -57,6 +57,7 @@ test('a visit is found with the mobile number and the code', async ({ page, clin
     await expect(page.locator('main .sl')).toHaveCount(1);
     for (const key of ['time.changeTime', 'my.cancel']) {
       const href = await page.locator('.my-do .va-btn', { hasText: said(key) }).getAttribute('href');
+      expect(new URL(href!).pathname, 'the visit’s own doctor').toBe(`/${practice.doctors.find((d) => d.role === 'gynaecologist')!.whatsapp.number}`);
       expect(new URL(href!).searchParams.get('text')!.replace(/\D/g, ''), key).toBe(visit.number);
     }
   });
@@ -136,5 +137,5 @@ test('while the clinic sends no messages, My booking says to call or WhatsApp', 
   await clinic.begin();
   await open(page, at('myBooking'));
   await expect(page.locator('[data-my-booking] .bk-state-t')).toHaveText(said('my.cannot', { contactUs: word('contactUs.both') }));
-  await expect(page.locator(`[data-my-booking] a[href="tel:${practice.clinic.phone.tel}"]`)).toBeVisible();
+  for (const { phone } of practice.doctors) await expect(page.locator(`[data-my-booking] a[href="tel:${phone.tel}"]`)).toBeVisible();
 });

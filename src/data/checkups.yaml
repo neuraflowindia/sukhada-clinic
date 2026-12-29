@@ -1,27 +1,23 @@
-# The check-ups page (/check-ups): what each check-up holds, and what every test and vaccine costs. The page's words are in
+# The page of tests and vaccines (/check-ups): the tests, the vaccines and what each check-up holds. The page's words are in
 # src/content/pages/checkups; the fees of the doctors in practice.yaml. The page adds every sum itself (src/lib/checkups.ts).
-# Every price is in rupees. All of them are listed in the project's invented details until the clinic's own list replaces them.
+# A price shows only while `testPrices` is on (switches.yaml). The report values below belong to the check-ups, which show only while `packages` is on.
 
-# when: the result comes before the visitor leaves (now), the next day (day) or in about `days` days (days)
-# needs: the switches without which the test is not offered here
-days: 5
+# needs: the switches without which the test is not listed.
 tests:
-  fingerSugar: { price: 50, when: now }
-  ecg: { price: 300, when: now, needs: show.physician }
-  pregnancy: { price: 100, when: now, needs: show.gynaecologist }
-  scan: { price: 1000, from: true, when: now, needs: ultrasound & show.gynaecologist }
-  hba1c: { price: 400, when: day }
-  fastingSugar: { price: 60, when: day }
-  cholesterol: { price: 450, when: day }
-  bloodCount: { price: 300, when: day }
-  kidneyBlood: { price: 200, when: day }
-  kidneyUrine: { price: 500, when: day }
-  thyroid: { price: 300, when: day }
-  urine: { price: 150, when: day }
-  pap: { price: 900, when: days, needs: show.gynaecologist }
-  hpv: { price: 2200, when: days, needs: show.gynaecologist }
+  hba1c: { price: 400 }
+  fastingSugar: { price: 60 }
+  cholesterol: { price: 450 }
+  bloodCount: { price: 300 }
+  kidneyBlood: { price: 200 }
+  kidneyUrine: { price: 500 }
+  thyroid: { price: 300 }
+  urine: { price: 150 }
+  pregnancy: { price: 100, needs: show.gynaecologist }
+  ecg: { price: 300 }
+  pap: { price: 900, needs: show.gynaecologist }
+  hpv: { price: 2200, needs: show.gynaecologist }
 
-# the lines of three common reports, which some price lists count as tests
+# the lines of three common reports, which some price lists count as tests (shown with the check-ups only)
 counted: { blood: 24, urine: 24, cholesterol: 10 }
 
 # id: the check-up's address (/check-ups#women) and its name in the booking (?checkup=women); words: its key in the words
@@ -54,7 +50,7 @@ checkups:
     words: diabetes
     doctor: physician
     minutes: 60
-    tests: [hba1c, fingerSugar, cholesterol, kidneyBlood, kidneyUrine, ecg]
+    tests: [hba1c, cholesterol, kidneyBlood, kidneyUrine, ecg]
     prepare: [eat, bring, clothes]
     report:
       lines: [{ id: sugar, value: 7.4%, says: high, ring: true }, { id: bp, value: 126/78, says: normal }, { id: kidneys, says: normal }, { id: feet, says: normal }]
@@ -76,7 +72,7 @@ checkups:
     from: 30
     minutes: 40
     tests: [bloodCount, hba1c, cholesterol, pap]
-    prepare: [days, before, eat, never, attendant]
+    prepare: [days, before, eat, never]
     report:
       lines: [{ id: blood, value: 11.2, says: under, ring: true }, { id: bp, value: 114/74, says: normal }, { id: sugar, value: 5.4%, says: normal }, { id: breasts, says: normal }]
       next: { months: 1, as: visit }
@@ -114,28 +110,18 @@ checkups:
 # `packages` off: the things on the tray, for what the tests and vaccines need
 testsTray:
   - { thing: tubes }
-  - { thing: ecg, needs: show.physician }
+  - { thing: ecg }
   - { thing: vials, needs: vaccines }
   - { thing: cup }
   - { thing: month, needs: show.gynaecologist }
   - { thing: pot, needs: show.gynaecologist }
-
-# from, till, askBy: hours of the day (24-hour clock); price: one visit, whoever gives a sample at that address
-homeSamples:
-  from: 7
-  till: 10
-  askBy: 18
-  price: 150
-  areas:
-    en: [Gomti Nagar, Gomti Nagar Extension, Nishatganj, Chinhat]
-    hinglish: [Gomti Nagar, Gomti Nagar Extension, Nishatganj, Chinhat]
-    hi: [गोमती नगर, गोमती नगर एक्सटेंशन, निशातगंज, चिनहट]
 
 # price: one dose, the injection included; doses: where more than one is needed (the page adds them up)
 # due: under which of the three buttons it stands: adult (18 to 49), older (50 and over), pregnant; without it, only in the full list
 vaccines:
   flu: { price: 1800, due: [adult, older, pregnant] }
   pneumonia: { price: 5700, due: [adult, older] }
+  td: { price: 100, due: [pregnant] }
   tdap: { price: 1700, booster: 150, due: [adult, older, pregnant] }
   hepatitisB: { price: 300, doses: 3, due: [adult, older] }
   shingles: { price: 10500, doses: 2, due: [older] }

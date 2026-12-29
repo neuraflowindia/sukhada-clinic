@@ -1,16 +1,18 @@
 ---
-/* AskUs — "Still have a question?" (chunk 12 plan §4.5): one wide card on the sky ground. The clinic's phone lies on
-   it, a short chat on its screen (chat.ts: bubbles without words); the two ways to ask are large tiles with the number each one
-   reaches. If the box still holds what was typed, the WhatsApp message carries it (questions.ts).
-   Phones: no Book, since the bar below holds it. Switches: a way that is off goes; with both off the card
-   offers the booking control.
-   Motion, timeline G: the phone is laid down as the card is reached (640 ms); then the chat fills, one bubble after
-   the other (from 760 ms, 200 ms apart). */
+/* AskUs — "Still have a question?": one wide card on the sky ground. The clinic's phone lies on it, a short chat on its screen
+   (chat.ts: bubbles without words). Each doctor has a card of their own: the name, what they treat, and the two ways to ask them,
+   WhatsApp and a call. If the box still holds what was typed, the WhatsApp message carries it (questions.ts).
+   Phones: no Book, since the bar below holds it. Switches: a doctor who is not shown has no card; a way that is off goes; with
+   both off the card offers the booking control.
+   Motion: the phone is laid down as the card is reached (640 ms); then the chat fills, one bubble after the other (from 760 ms,
+   200 ms apart). */
 import type { SiteState } from '../../lib/site-state.ts';
 import { spareWay } from './book.ts';
 import { CHAT } from './chat.ts';
-import { bookControl, telHref, whatsappHref } from '../../lib/switches.ts';
+import { bookControl, callHref, reachable, whatsappLink } from '../../lib/switches.ts';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
+import PortraitFrame from '../art/PortraitFrame.astro';
+import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import Link from '../ui/Link.astro';
 import LivingGround from '../parts/LivingGround.astro';
@@ -19,15 +21,12 @@ interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
-const s = site.switches, c = site.practice.clinic;
+const s = site.switches;
 const book = bookControl(site);
 const pic = pictureSet('reception', 'phone');
 const sizes = '(max-width: 720px) 132px, (max-width: 1599px) 250px, 310px';
-const ways = [
-  ...(s.whatsapp ? [{ icon: 'whatsapp' as const, href: whatsappHref(site), label: site.t('actions.whatsapp'), number: c.whatsapp.display, out: true }] : []),
-  ...(s.call ? [{ icon: 'phone' as const, href: telHref(site), label: site.t('actions.call'), number: c.phone.display, out: false }] : []),
-];
-const spare = ways.length === 0 ? spareWay(site) : null;   // both ways off: booking is the card's one tile, or the way to the door
+const doctors = s.whatsapp || s.call ? reachable(site) : [];
+const spare = doctors.length === 0 ? spareWay(site) : null;   // both ways off: booking is the card's one tile, or the way to the door
 const title = site.rich('ask:end.title');
 ---
 <section class="va-section va-band band--sky qu" aria-labelledby="qu-title">
@@ -54,28 +53,27 @@ const title = site.rich('ask:end.title');
     </div>
     <div class="qu-words">
       <h2 class="t-h1 qu-title" id="qu-title"><span>{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</span></h2>
-      {ways.length > 0 && book?.kind === 'book' && <Link solo href={book.href} label={book.label} icon="calendar" data-book="" class="qu-book" />}
+      {doctors.length > 0 && book?.kind === 'book' && <Link solo href={book.href} label={book.label} icon="calendar" data-book="" class="qu-book" />}
     </div>
-    <ul class="qu-ways" role="list">
-      {ways.map((w, i) => (
-        <li>
-          <a class:list={['qu-way', i === 0 && 'qu-way--main']} href={w.href} target={w.out ? '_blank' : undefined} rel={w.out ? 'noopener' : undefined} data-ask-wa={w.out || undefined}>
-            <span class="qu-disc" aria-hidden="true"><Icon name={w.icon} /></span>
-            <span class="qu-way-t"><b>{w.label}</b> <span>{w.number}</span></span>
-            <Icon name="arrow-right" class="qu-go" />
-          </a>
-        </li>
-      ))}
-      {spare && (
-        <li>
-          <a class="qu-way qu-way--main" href={spare.href} data-book={spare.kind === 'book' ? '' : undefined}>
-            <span class="qu-disc" aria-hidden="true"><Icon name={spare.icon} /></span>
-            <span class="qu-way-t"><b>{spare.label}</b></span>
-            <Icon name="arrow-right" class="qu-go" />
-          </a>
-        </li>
-      )}
-    </ul>
+    {doctors.length > 0 && (
+      <ul class="qu-docs" role="list" style={`--k:${doctors.length}`}>
+        {doctors.map((d) => {
+          const name = d.name.short[site.lang];
+          return (
+            <li class={`qu-doc qu-doc--${d.role}`}>
+              <PortraitFrame site={site} role={d.role} variant="disc" glint={false} class="qu-disc" />
+              <h3 class="qu-name">{d.name.full[site.lang]}</h3>
+              <p class="qu-what">{site.t(`doctor.specialty.${d.role}`)}</p>
+              <div class="qu-ways">
+                {s.whatsapp && <Button {...whatsappLink(site, undefined, d.role)} icon="whatsapp" label={site.t('actions.whatsapp')} aria-label={`${site.t('actions.whatsapp')}, ${name}`} data-ask-wa />}
+                {s.call && <Button href={callHref(site, d.role)} kind={s.whatsapp ? 'quiet' : 'primary'} icon="phone" label={site.t('actions.call')} aria-label={site.t('actions.callTo', { doctor: name })} />}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+    {spare && <Button href={spare.href} icon={spare.icon} label={spare.label} data-book={spare.kind === 'book' ? '' : undefined} class="qu-spare" />}
   </div>
 </section>
 
@@ -98,23 +96,21 @@ const title = site.rich('ask:end.title');
   .qu-c-dot { fill: #6E7FA8; }
   .qu-c-shade { fill: rgb(74 58 40 / 0.16); }
 
-  .qu-ways { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-  .qu-way { --face: linear-gradient(180deg, #FFFFFF 0%, #F6F3EE 100%); --w-ink: var(--ink); --w-soft: var(--ink-soft); --disc: linear-gradient(180deg, #F3F6FC, #DFE7F5); --disc-ink: var(--vein);
-    --sh: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(21 34 43 / 0.05), 0 0.5px 1px rgb(13 21 38 / 0.14), 0 4px 10px -4px rgb(30 43 82 / 0.18), 0 14px 26px -16px rgb(30 43 82 / 0.24);
-    position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 80px; padding: 14px 20px 14px 16px; border-radius: 22px; color: var(--w-ink); text-decoration: none; background: var(--face); box-shadow: var(--sh); -webkit-tap-highlight-color: transparent; transition: transform 240ms var(--ease-out); }
-  @supports (corner-shape: squircle) { .qu-way { corner-shape: squircle; border-radius: 34px; } }
-  .qu-way--main { --face: linear-gradient(180deg, var(--vein-hover) 0%, var(--vein) 100%); --w-ink: #FFFFFF; --w-soft: #E4EAF8; --disc: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.10)); --disc-ink: #FFFFFF;
-    --sh: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 1px rgb(13 21 38 / 0.25), 0 6px 14px -6px rgb(30 43 82 / 0.45), 0 18px 30px -18px rgb(30 43 82 / 0.5); }
-  :global([data-theme="night"]) .qu-way { --face: linear-gradient(180deg, #252F4B 0%, #1E2740 100%); --disc: linear-gradient(180deg, rgb(157 178 230 / 0.22), rgb(157 178 230 / 0.12)); --sh: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 1px rgb(0 0 0 / 0.4), 0 6px 14px -6px rgb(0 0 0 / 0.45); }
-  :global([data-theme="night"]) .qu-way--main { --face: linear-gradient(180deg, #B7C8F0 0%, #9DB2E6 100%); --w-ink: #10131F; --w-soft: #1B2138; --disc: linear-gradient(180deg, rgb(16 19 31 / 0.14), rgb(16 19 31 / 0.06)); --disc-ink: #10131F; }
-  .qu-disc { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--disc-ink); background: var(--disc); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
-  .qu-way-t { display: grid; gap: 1px; min-width: 0; }
-  .qu-way-t b { font-size: var(--fs-body); font-weight: 650; line-height: 1.3; }
-  .qu-way-t span { font-size: var(--fs-ui); line-height: 1.35; color: var(--w-soft); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-  .qu-way :global(.qu-go) { width: 20px; height: 20px; color: var(--w-soft); transition: transform 240ms var(--ease-out); }
-  @media (hover: hover) and (pointer: fine) { .qu-way:hover { transform: translateY(-2px); } .qu-way:hover :global(.qu-go) { transform: translateX(3px); } }
-  .qu-way:active { transform: translateY(1px); transition-duration: 90ms; }
-  .qu-way:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+  /* ---------- a doctor's card ---------- */
+  .qu-docs { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; min-width: 0; }
+  .qu-doc { --doc: #2B3D70; min-width: 0; display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 18px; border-radius: 24px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F6F3EE 100%); box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgb(21 34 43 / 0.05), 0 0.5px 1px rgb(13 21 38 / 0.14), 0 4px 10px -4px rgb(30 43 82 / 0.18), 0 14px 26px -16px rgb(30 43 82 / 0.24); }
+  @supports (corner-shape: squircle) { .qu-doc { corner-shape: squircle; border-radius: 38px; } }
+  .qu-doc--gynaecologist { --doc: #8A3349; }
+  :global([data-theme="night"]) .qu-doc { --doc: #B9CAF3; background: linear-gradient(180deg, #252F4B 0%, #1E2740 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 1px rgb(0 0 0 / 0.4), 0 6px 14px -6px rgb(0 0 0 / 0.45); }
+  :global([data-theme="night"]) .qu-doc--gynaecologist { --doc: #F3BCC8; }
+  .qu-doc :global(.qu-disc) { grid-row: 1 / 3; width: 52px; }
+  .qu-name { align-self: end; margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.2; color: var(--doc); }
+  .qu-what { align-self: start; margin: 2px 0 0; font-size: var(--fs-ui); line-height: 1.35; color: var(--ink-soft); text-wrap: balance; }
+  :is(.qu-name, .qu-what):lang(hi):not(:lang(hi-Latn)) { line-height: 1.45; }
+  /* the two ways share the width; in the large text they stand one under the other */
+  .qu-ways { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .qu-ways :global(.va-btn) { flex: 1 1 auto; padding-inline: 14px; white-space: nowrap; }
 
   @media (max-width: 720px) {
     .qu-thing { right: 16px; top: 16px; width: 124px; }
@@ -124,13 +120,21 @@ const title = site.rich('ask:end.title');
   @media (min-width: 721px) {
     .qu-card { width: min(100% - 96px, 1180px); margin-top: 12px; padding: 36px 36px 36px 290px; grid-template-columns: minmax(0, 1fr); align-items: center; }
     .qu-thing { left: 34px; top: 50%; width: 220px; margin-top: -89px; }
+    .qu :global(.qu-spare) { justify-self: start; }
   }
   @media (min-width: 1100px) {
-    .qu-card { grid-template-columns: minmax(0, 1fr) minmax(0, 348px); gap: 28px; padding: 44px 44px 44px 330px; }
-    .qu-thing { left: 44px; width: 246px; margin-top: -100px; }
-    .qu-way { min-height: 88px; }
+    .qu-card { gap: 24px; padding: 36px 36px 36px 310px; }
+    .qu-words { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+    .qu-docs { grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 18px; }
+    .qu-thing { left: 36px; width: 240px; margin-top: -97px; }
   }
-  @media (min-width: 1600px) { .qu-card { padding: 56px 56px 56px 420px; width: 1280px; grid-template-columns: minmax(0, 1fr) minmax(0, 372px); gap: 48px; } .qu-thing { left: 60px; width: 306px; margin-top: -124px; } }
+  @media (min-width: 1600px) {
+    .qu-card { gap: 28px; padding: 48px 48px 48px 420px; width: 1280px; }
+    .qu-doc { grid-template-columns: 60px minmax(0, 1fr); padding: 24px; }
+    .qu-doc :global(.qu-disc) { width: 60px; }
+    .qu-docs { gap: 22px; }
+    .qu-thing { left: 54px; width: 316px; margin-top: -128px; }
+  }
 
   .qu-card:global([data-enter].is-pre), .qu-card:global([data-enter].is-in) { opacity: 1; }
   :global(html:not([data-motion="reduce"])) .qu-card:global(.is-pre) .qu-thing { opacity: 0; translate: 14px -34px; }

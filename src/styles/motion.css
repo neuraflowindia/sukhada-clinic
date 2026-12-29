@@ -178,7 +178,7 @@ html[data-motion="reduce"] .va-plate :is(.va-plate-colour, .va-plate-form, .va-p
 html[data-tier="lite"] .va-plate-light { opacity: 0.6; transition: none; }
 html[data-tier="lite"] .va-plate.is-examined .va-plate-stage { transform: none; }
 
-/* ---------- The living light (chunk 04 §6.4; parts/LivingGround.astro, scripts/living-light.ts) ----------
+/* ---------- The living light ----------
    Two or three large soft pools drift slowly (transform only), each on its own cycle of 28–40 s, alternate, so the
    band is never still and never busy. They move ±4–8% of the band (container units of the layer). living-light.ts
    sets data-live="on" only while the band is on screen and the tab is visible; otherwise the cycle is paused where

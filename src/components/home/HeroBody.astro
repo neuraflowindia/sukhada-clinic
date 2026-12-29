@@ -1,7 +1,7 @@
 ---
-/* Home sections 1 and 2 as one piece (chunk 05 §7.0–§7.2, §8 timelines H, T, B and D): the hero (who and what, a lit
+/* Home sections 1 and 2 as one piece: the hero (who and what, a lit
    arched case with the porcelain body building itself inside it) and the body band "What is troubling you?" (which
-   doctor for my problem: Dr. Arjun's problems on the left, Dr. Meera's on the right, each label on its organ).
+   doctor for my problem: the physician's problems on the left, the gynaecologist's on the right, each label on its organ).
 
    One figure, one journey: the hero stands close to it (head and chest, the heart lit and beating); scrolling draws the
    same figure back to its full height, the heart's light quietens, and the problems take their places at the organs.
@@ -26,25 +26,26 @@
    nothing downloads twice). Words and buttons are never held back (readable from the first frame).
 
    A click on an organ (in the hero or in the band), a label or a chip opens that problem's card beside the figure, or
-   as a sheet from the bottom under 1,100 px (OrganCallout.astro, organ-callout.ts; chunk 06 §4). Without scripts, and for
+   as a sheet from the bottom under 1,100 px (OrganCallout.astro, organ-callout.ts). Without scripts, and for
    a click that asks for a new tab, the labels are links to the care page, or to the doctor's page where a problem has
    no care page of its own.
 
    Switches (§6.7), all drawn here by the server: one doctor hidden → one hero row and one side of the band; a care page
-   off → its label goes (its organ stays, without a dot); `children` off → "Adults"; booking off → Book reads
-   "Call to book" (bookControl); reviews off → no rating line. */
+   off → its label goes (its organ stays, without a name); booking off → Book reads
+   "Call to book" (bookControl); no rating yet, or reviews off → no rating line. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { bookControl, homeKeys, reviewsMode, shownRoles } from '../../lib/switches.ts';
+import { bookControl, homeKeys, googleRating, shownRoles } from '../../lib/switches.ts';
 import { careVisible } from '../../lib/content.ts';
 import { carePageOf, problem } from '../../lib/problems.ts';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import LivingGround from '../parts/LivingGround.astro';
 import Seam from '../parts/Seam.astro';
-import BodyFigure, { type FigureDot } from '../art/BodyFigure.astro';
+import BodyFigure, { type OrganName } from '../art/BodyFigure.astro';
 import { layoutBand, type LabelSpec } from '../art/body-figure.ts';
 import { pictureSet, srcset } from '../art/plates.ts';
+import PortraitFrame from '../art/PortraitFrame.astro';
 import { organPoint } from './organ-points.ts';
 import OrganCallout, { type CalloutItem } from './OrganCallout.astro';
 import meta from '../../assets/body/body-meta.json';
@@ -60,8 +61,8 @@ const book = bookControl(site);
 const headline = site.rich(k.heroHeadline);
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
 const doctorOf = (role: Role) => site.practice.doctors.find((d) => d.role === role)!;
-/* the proof line (N7): the Google rating, to the reviews further down; it goes with the reviews */
-const google = reviewsMode(site) !== 'off' ? site.practice.clinic.google : null;
+/* the proof line (N7): the Google rating, to the reviews further down; it waits until the rating is known */
+const google = googleRating(site);
 /* the third line of a doctor's row: the degree and the year, from the same places the doctor cards read them */
 const sinceOf = (role: Role) => site.t('home:hero.since', { degree: site.t(`home:doctors.degree.${role}`), year: String(doctorOf(role).inPracticeSince) });
 
@@ -85,7 +86,7 @@ interface Def { key: string; organs: string[]; pic: string; show?: string[] }
 const GROUPS: Record<Role, { side: Side; door: 'general' | 'women'; labels: Def[]; chips: Def[] }> = {
   physician: {
     side: 'a', door: 'general',
-    /* sugar leads (D-122): first on phones and tablets, by keyboard and in the card's own list. On a tall laptop each label
+    /* sugar leads: first on phones and tablets, by keyboard and in the card's own list. On a tall laptop each label
        stands at the height its pointer needs, so there sugar is only the strongest of them */
     labels: [
       { key: 'sugar', organs: ['pancreas'], pic: 'pancreas' },
@@ -129,7 +130,7 @@ const pre = roles.map((role) => {
   const withLinks = (list: Def[]) => list.map((d) => ({ d, href: hrefOf(role, d, g.door) })).filter((x) => x.href !== null) as { d: Def; href: string }[];
   const all = withLinks(g.labels).map((x) => ({ ...x, a: organPoint(x.d.key) }));
   const onFigure = all.filter((x) => x.a);
-  /* labels whose organ the picture does not show become chips beside the others (plan §10.1) */
+  /* labels whose organ the picture does not show become chips beside the others */
   const chips = [...all.filter((x) => !x.a).map((x) => ({ d: x.d, href: x.href, organs: x.d.organs.filter((o) => !!organMeta(o)) })),
     ...withLinks(g.chips).map((x) => ({ ...x, organs: [] as string[] }))];
   const specs: LabelSpec[] = onFigure.map((x) => ({ key: x.d.key, ax: x.a!.x, ay: x.a!.y }));
@@ -146,9 +147,6 @@ const groups = pre.map(({ role, g, onFigure, chips }, gi) => {
     role, side: g.side, short, initials: doc.initials,
     head: site.t('home:body.doorRow', { doctor: short, door: site.care.doors.find((x) => x.id === g.door)!.menu[site.lang] }),
     doorHref: doorHref(g.door),
-    fact: role === 'physician'
-      ? site.t(site.switches.children === false ? 'home:body.facts.physicianAdults' : 'home:body.facts.physician')
-      : site.t('home:body.facts.gynaecologist'),
     items: [...onFigure, ...chips].map(({ d }): CalloutItem => {
       const lit = (d.organs.length ? d.organs : d.show ?? []).filter((o) => !!organMeta(o));
       return { id: `${role}.${d.key}`, role, name: site.t(labelKey(d)), picture: d.pic, organs: lit, at: organPoint(d.key) ?? (lit[0] ? organMeta(lit[0])!.centre : null) };
@@ -165,7 +163,7 @@ const groups = pre.map(({ role, g, onFigure, chips }, gi) => {
     groupStyle: `--xc:${lay.col}px;--hy:${lay.hy}px;--my:${lay.my}px`,
   };
 });
-/* the labels' reveal order on the stage (§8 T stage 5), top to bottom on each side, Dr. Arjun's side first: the heading,
+/* the labels' reveal order on the stage (§8 T stage 5), top to bottom on each side, Dr. Sanjay's side first: the heading,
    the labels, the other problems */
 let li = 0;
 const order = groups.map((g) => {
@@ -181,8 +179,8 @@ for (const o of organMap.organs) {
   const it = items.find((i) => i.id.split('.')[1] === ORGAN_OPENS[o.name.replace(/-(l|r)$/, '')]);
   if (it) hits[o.name] = it.id;
 }
-/* a dot on each kind of organ, where its label's pointer starts */
-const dots = Object.values(ORGAN_OPENS).flatMap((key): FigureDot[] => {
+/* each kind of organ's name, at the point its label's pointer starts from */
+const names = Object.values(ORGAN_OPENS).flatMap((key): OrganName[] => {
   const g = groups.find((x) => x.items.some((i) => i.id === `${x.role}.${key}`));
   const it = g?.items.find((i) => i.id === `${g.role}.${key}`);
   const organs = Object.keys(hits).filter((o) => hits[o] === it?.id);
@@ -205,7 +203,7 @@ const title = site.rich('home:body.title');
             {google && (
               <a class="hb-proof" href="#reviews">
                 <Icon name="star" size="sm" />
-                <span><b aria-hidden="true">{google.rating.toFixed(1)}</b><span class="va-sr">{site.t('rating.stars', { n: google.rating.toFixed(1) })}</span> · <span class="hb-proof-t">{site.t('home:reviews.count')}</span></span>
+                <span><b aria-hidden="true">{google.rating}</b><span class="va-sr">{site.t('rating.stars', { n: google.rating })}</span> · <span class="hb-proof-t">{site.t('home:reviews.count')}</span></span>
               </a>
             )}
             <ul class="hb-docs" role="list">
@@ -214,7 +212,7 @@ const title = site.rich('home:body.title');
                 return (
                   <li>
                     <a class={`hb-doc hb-doc--${role}`} href={`#dc-${role}-name`} data-doc={`dc-${role}-name`}>
-                      <span class="hb-med" aria-hidden="true">{d.initials}</span>
+                      <PortraitFrame site={site} role={role} variant="disc" glint={false} class="hb-med" />
                       <span class="hb-doc-t">
                         <span class="hb-doc-n">{d.name.full[site.lang]}</span>
                         <span class="hb-doc-r">{site.t(`home:hero.role.${role}`)}</span>
@@ -238,7 +236,7 @@ const title = site.rich('home:body.title');
             <div class="hb-case-in">
               <span class="hb-case-lamp" aria-hidden="true"></span>
               <span class="hb-case-lift" aria-hidden="true"></span>
-              <div class="hb-case-fig"><BodyFigure site={site} when="plain" heart hits={hits} dots={dots} sizes={SIZES} /></div>
+              <div class="hb-case-fig"><BodyFigure site={site} when="plain" heart hits={hits} names={names} sizes={SIZES} /></div>
               <span class="hb-case-glass" aria-hidden="true"></span>
             </div>
             <span class="hb-case-rim" aria-hidden="true"></span>
@@ -253,7 +251,7 @@ const title = site.rich('home:body.title');
           <span class="hb-pl-lamp" aria-hidden="true"></span>
           <span class="hb-pl-lift" aria-hidden="true"></span>
           <div class="hb-fig">
-            <div class="hb-crop"><BodyFigure site={site} when="stage" labelled heart hits={hits} dots={dots} sizes={SIZES} class="hb-bf" /></div>
+            <div class="hb-crop"><BodyFigure site={site} when="stage" labelled heart hits={hits} names={names} sizes={SIZES} class="hb-bf" /></div>
           </div>
           <span class="hb-pl-glass" aria-hidden="true"></span>
           <span class="hb-pl-rim" aria-hidden="true"></span>
@@ -268,7 +266,6 @@ const title = site.rich('home:body.title');
                   <span class="hb-door-t">{g.head}</span>
                   <Icon name="arrow-right" size="sm" class="hb-door-go" />
                 </a>
-                <span class="hb-fact">{g.fact}</span>
               </div>
               <div class="hb-list">
                 <ul class="hb-ls" role="list">
@@ -277,7 +274,6 @@ const title = site.rich('home:body.title');
                       <span class="hb-dot" aria-hidden="true"></span>
                       <span class="hb-ptr" aria-hidden="true"></span>
                       <a class="hb-chip" href={l.href} data-organs={l.organs.join(' ')} data-problem={`${g.role}.${l.key}`}>
-                        <span class="hb-chip-dot" aria-hidden="true"></span>
                         <span class="hb-chip-t">{l.text}</span>
                       </a>
                     </li>
@@ -286,8 +282,7 @@ const title = site.rich('home:body.title');
                 <ul class="hb-more" role="list" style={`--li:${order[gi]!.more}`}>
                   {g.chips.map((c) => (
                     <li class="hb-m">
-                      <a class={`hb-chip${c.organs.length ? '' : ' hb-chip--plain'}`} href={c.href} data-organs={c.organs.join(' ')} data-problem={`${g.role}.${c.key}`}>
-                        <span class="hb-chip-dot" aria-hidden="true"></span>
+                      <a class="hb-chip" href={c.href} data-organs={c.organs.join(' ')} data-problem={`${g.role}.${c.key}`}>
                         <span class="hb-chip-t">{c.text}</span>
                       </a>
                     </li>
@@ -384,7 +379,6 @@ const title = site.rich('home:body.title');
       pinnedStage: () => stageNow,
     });
     if (callout) {
-      figs.forEach((f) => f.cue(true));
       let byTouch = false;
       root.addEventListener('pointerdown', (e) => {
         byTouch = e.pointerType === 'touch';
@@ -496,9 +490,9 @@ const title = site.rich('home:body.title');
 
 <style is:global>
   /* ======================================================================================================
-     Shared values. The doctors' colours: Dr. Arjun indigo, Dr. Meera rose (tint, text, and the deep-field dot).
+     Shared values. The doctors' colours: Dr. Sanjay indigo, Dr. Parul rose (tint, text, and the deep-field dot).
      ====================================================================================================== */
-  .hb { --hb-a-tint: #DCE4F5; --hb-a-ink: #1F2F5E; --hb-a-deep: #9DB2E6; --hb-m-tint: #F6DDE3; --hb-m-ink: #7A2F42; --hb-m-deep: #F0A9B8;
+  .hb { --hb-a-tint: #DCE4F5; --hb-a-ink: #1F2F5E; --hb-m-tint: #F6DDE3; --hb-m-ink: #7A2F42;
     --hb-side: var(--gutter); position: relative; }
   .hb-track, .hb-stage { position: relative; }
   .hb-track { isolation: isolate; }   /* the band lies over the hero, never over the curve of the section after it */
@@ -535,18 +529,11 @@ const title = site.rich('home:body.title');
   .hb-proof b { font-weight: 700; color: var(--ink); }
   .hb-proof-t { text-decoration: underline 1px; text-decoration-color: color-mix(in oklab, var(--ink) 32%, transparent); text-underline-offset: 0.24em; transition: text-decoration-color 200ms var(--ease-out); }
   @media (hover: hover) { .hb-proof:hover .hb-proof-t { text-decoration-color: currentColor; } }
-  /* the doctor rows: a porcelain initials medallion, the name, the role; each a link to that doctor's card below */
+  /* the doctor rows: the doctor's face in a disc, the name, the role; each a link to that doctor's card below */
   .hb-docs { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
   .hb-doc { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 2px 10px 2px 2px; margin-left: -2px; border-radius: var(--r-pill);
     color: var(--ink); text-decoration: none; transition: background-color 200ms var(--ease-out); }
-  .hb-med { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-family: var(--font-display);
-    font-size: 15px; font-weight: 600; letter-spacing: 0.02em; background: linear-gradient(180deg, #FFFFFF, #F3EEE6);
-    box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgb(21 34 43 / 0.10), 0 0 0 1px rgb(21 34 43 / 0.08), var(--sh-contact); }
-  .hb-doc--physician .hb-med { color: var(--hb-a-ink); }
-  .hb-doc--gynaecologist .hb-med { color: var(--hb-m-ink); }
-  [data-theme="night"] .hb-med { background: linear-gradient(180deg, #2A3350, #222A42); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(157 178 230 / 0.16), var(--sh-contact); }
-  [data-theme="night"] .hb-doc--physician .hb-med { color: var(--hb-a-deep); }
-  [data-theme="night"] .hb-doc--gynaecologist .hb-med { color: var(--hb-m-deep); }
+  .hb .hb-med { flex: none; width: 48px; }
   .hb-doc-t { display: grid; gap: 1px; }
   .hb-doc-n { font-size: var(--fs-body); font-weight: var(--wght-name); line-height: 1.25; }
   .hb-doc-r { font-size: var(--fs-small); line-height: 1.3; color: var(--ink); }
@@ -607,25 +594,17 @@ const title = site.rich('home:body.title');
   .hb-disc { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-family: var(--font-display); font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em; }
   .hb-group--a .hb-disc { background: var(--hb-a-tint); color: var(--hb-a-ink); }
   .hb-group--m .hb-disc { background: var(--hb-m-tint); color: var(--hb-m-ink); }
-  .hb-fact { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: var(--r-pill); font-size: var(--fs-small); line-height: 1.25;
-    color: var(--deep-ink-soft); background: rgb(255 255 255 / 0.09); }
-  .hb-fact:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-label-hi); }
   .hb-list { display: flex; flex-wrap: wrap; gap: 8px; }
   .hb-ls, .hb-more { display: contents; list-style: none; margin: 0; padding: 0; }
   .hb-l, .hb-m { display: block; }
   .hb-dot, .hb-ptr { display: none; }
-  /* a glass chip: the doctor's dot, the words; a press opens the organ card (without scripts, a link to its page) */
-  .hb-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border-radius: 12px;
+  /* a glass chip with the problem's name; a press opens the organ card (without scripts, a link to its page) */
+  .hb-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 12px;
     color: var(--deep-ink); text-decoration: none; font-size: var(--fs-chip); font-weight: 500; line-height: 1.2; letter-spacing: var(--tracking-label);
     background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.10);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out); }
   .hb-chip:lang(hi):not(:lang(hi-Latn)) { font-size: var(--fs-chip-hi); }
-  .hb-chip-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
-  .hb-group--a .hb-chip-dot { background: var(--hb-a-deep); }
-  .hb-group--m .hb-chip-dot { background: var(--hb-m-deep); }
-  .hb-chip--plain { padding-left: 14px; }
-  .hb-chip--plain .hb-chip-dot { display: none; }   /* no organ of its own: no dot */
   /* sugar leads: the same glass, a step brighter */
   .hb .hb-l[data-key="sugar"] > .hb-chip:not(.is-on) { font-weight: 680; background: rgb(255 255 255 / 0.25); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.2); }
   .hb .hb-l[data-key="sugar"] > .hb-chip:not(.is-on):is(:hover, :focus-visible, .is-near, .is-press) { background: rgb(255 255 255 / 0.34); }
@@ -636,9 +615,7 @@ const title = site.rich('home:body.title');
   /* its card is open: the label turns to porcelain, like the card */
   .hb-group .hb-chip.is-on, [data-theme="night"] .hb-group .hb-chip.is-on { color: #1F2F5E; background: linear-gradient(180deg, #FFFFFF, #F1F3F9); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px -6px rgb(6 10 28 / 0.55); }
   .hb-group--m .hb-chip.is-on, [data-theme="night"] .hb-group--m .hb-chip.is-on { color: var(--hb-m-ink); background: linear-gradient(180deg, #FFFFFF, #FBF1F3); }
-  .hb-group--a .hb-chip.is-on .hb-chip-dot { background: #3E5596; }
-  .hb-group--m .hb-chip.is-on .hb-chip-dot { background: #B4526A; }
-  /* the names beside the dots belong to the hero; in the band the labels say them */
+  /* the names beside the organs belong to the hero; in the band the labels say them */
   .hb-plate .bf-tag { display: none; }
 
   /* timeline B: the band arrives on its own (the figure settles, the chips fade up in reading order). The band's own box
@@ -670,7 +647,7 @@ const title = site.rich('home:body.title');
     .hb-doc-n { font-size: var(--fs-lead); }
     .hb-doc-r, .hb-doc-s { font-size: var(--fs-small); }
     .hb-docs { margin: 36px -26px 0 0; gap: 12px; }   /* a doctor's role may reach into the gap before the case */
-    .hb-med { width: 48px; height: 48px; font-size: 17px; }
+    .hb .hb-med { width: 52px; }
     .hb-acts { display: flex; }
   }
 
@@ -679,7 +656,7 @@ const title = site.rich('home:body.title');
     .hb .hb-place { margin-top: 14px; }
     .hb .hb-proof { margin-top: 4px; }
     .hb .hb-docs { margin-top: 20px; gap: 8px; }
-    .hb .hb-med { width: 52px; height: 52px; font-size: 18px; }
+    .hb .hb-med { width: 56px; }
     .hb .hb-acts { margin-top: 20px; }
     .hb .hb-words:lang(hi):not(:lang(hi-Latn)) :is(.hb-place, .hb-docs, .hb-acts) { margin-top: 12px; }   /* taller letters: Book stays above the fold */
     .hb .hb-docs:lang(hi):not(:lang(hi-Latn)) { gap: 4px; }
@@ -726,7 +703,7 @@ const title = site.rich('home:body.title');
     .hb-place { margin-top: clamp(24px, 3svh, 36px); }
     .hb-docs { margin-top: clamp(32px, 4.6svh, 60px); gap: clamp(12px, 1.9svh, 22px); }
     .hb-doc { gap: 18px; }
-    .hb-med { width: 64px; height: 64px; font-size: 21px; }
+    .hb .hb-med { width: 72px; }
     .hb-doc-r { font-size: var(--fs-ui); }
     .hb-acts { margin-top: clamp(32px, 4.6svh, 60px); }
     /* the band: H2 at 132 px, the figure from 220 px, labels at both sides (the side means the doctor) */
@@ -754,12 +731,12 @@ const title = site.rich('home:body.title');
     .hb-ls { display: block; }
     .hb-l { position: absolute; left: 0; top: 0; width: 0; height: 0; }
     .hb-l:has(.hb-chip:is(:hover, :focus-visible)) { z-index: 4; }
-    /* the same bead as the figure's own (BodyFigure.astro, .bf-dot), over which it comes to lie */
+    /* the pointer's end: a bead in the doctor's colour, on the organ */
     .hb-dot { --d: max(9px, calc(var(--hb-Fb) * 0.013)); display: block; position: absolute; left: var(--ax); top: var(--ay); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%;
       box-shadow: 0 0 0 2px rgb(255 252 248 / 0.95), 0 0 0 3px rgb(24 28 60 / 0.16), 0 1px 4px rgb(24 14 40 / 0.45); }
     .hb-group--a .hb-dot { background: #35498A; }
     .hb-group--m .hb-dot { background: #A83D5B; }
-    /* the pointer: straight and neutral, from the organ's dot to its chip (the one functional line here; D-045) */
+    /* the pointer: straight and neutral, from the organ's dot to its chip (the one functional line here) */
     .hb-ptr { display: block; position: absolute; left: var(--ax); top: var(--ay); width: var(--len); height: 1.5px; margin-top: -0.75px; transform-origin: 0 50%;
       transform: rotate(var(--ang)); background: rgb(255 255 255 / 0.88); box-shadow: 0 0 0 0.5px rgb(12 18 40 / 0.3); } /* line-ok: label pointer */
     .hb-l > .hb-chip { position: absolute; top: var(--y); translate: 0 -50%; white-space: nowrap; }

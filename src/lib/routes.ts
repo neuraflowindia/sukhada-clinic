@@ -1,11 +1,11 @@
-/* routes.ts — every address of the site (site map §2, §7, §10, §11), for 24 pages × 3 languages.
+/* routes.ts — every address of the site, for 24 pages × 3 languages.
    Every page route (src/pages, through src/lib/open-page.ts) asks `resolve()` which page and language an address is;
    everything else asks `path()` for an address (links to pages not built yet already carry their final addresses)
    and `alternates()` for the language switch and, later, hreflang. Pure: no Astro imports.
 
    Page keys: home · doctors · doctor:<role> · door:<general|women> · checkUps · visit · emergency ·
    questions · library · article:<slug> · book · bookConfirmed · myBooking · privacy · terms · cancellations
-   `care:<id>` is not a page (D-064): `path()` answers with that problem's section of its door's page. */
+   `care:<id>` is not a page: `path()` answers with that problem's section of its door's page. */
 
 import { LANG_META } from './i18n.ts';
 import { DOOR_OF_ROLE, LANGS, ROLES, type Care, type DoorId, type Lang, type Practice, type Role, type Switches } from './types.ts';
@@ -109,7 +109,7 @@ function normalize(pathname: string): string {
   return p || '/';
 }
 
-/** Shortcut and forwarding addresses (site map §11), English rest → English target (may carry a #section). */
+/** Shortcut and forwarding addresses, English rest → English target (may carry a #section). */
 function shortcut(rest: string, ctx: RouteContext): string | null {
   const fixed: Record<string, string> = {
     '/contact': '/visit#contact',
@@ -118,11 +118,19 @@ function shortcut(rest: string, ctx: RouteContext): string | null {
     '/about': '/doctors',
     '/appointment': '/book',
     '/appointments': '/book',
+    /* the pages of the clinic's earlier website at the same address (saved links, Google) */
+    '/treatment': '/doctors',
+    '/about-clinic': '/doctors',
+    '/meet-doctor': '/doctors',
+    '/booking': '/book',
+    '/booking-details': '/my-booking',
+    '/booking-help': '/my-booking',
   };
   if (fixed[rest]) return fixed[rest];
+  /* /dr-sanjay, and with the surname as the earlier website had it: /dr-sanjay-gupta */
   const dr = /^\/dr-([a-z-]+)$/.exec(rest);
   if (dr) {
-    const doc = ctx.practice.doctors.find((d) => d.name.slug === dr[1]);
+    const doc = ctx.practice.doctors.find((d) => dr[1] === d.name.slug || dr[1] === d.name.full.en.replace(/^Dr\.\s*/, '').trim().toLowerCase().replace(/\s+/g, '-'));
     return doc ? `/doctors/${doc.role}` : null;
   }
   /* a problem typed as an address of its own: /womens-health/pcos → /womens-health#pcos (under either door) */

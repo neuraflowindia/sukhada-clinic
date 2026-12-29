@@ -1,5 +1,5 @@
 ---
-/* PolicyHead — the first screen of a policy page (chunk 15 plan §4.1): the way back, the page's name with the day it last
+/* PolicyHead — the first screen of a policy page: the way back, the page's name with the day it last
    changed, and the answers people come for, on one sheet of the clinic's own letter paper (its mark at the head, a second
    sheet a little askew under it).
    Terms: "In short", in two columns on laptops, read down the left one first.
@@ -8,7 +8,7 @@
    while people can book here, then Call and WhatsApp.
    Motion: the sheet settles once as the page opens (10 px, 720 ms); its words are there from the first frame. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { telHref, whatsappHref } from '../../lib/switches.ts';
+import { callHref, whatsappLink } from '../../lib/switches.ts';
 import Icon from '../ui/Icon.astro';
 import Mark from '../ui/Mark.astro';
 import Button from '../ui/Button.astro';
@@ -54,8 +54,8 @@ const actions = short.blocks.some((b) => b.kind === 'actions') && (s.booking || 
         {actions && (
           <div class="ph-act">
             {s.booking && <Button href={site.routes.path('myBooking', site.lang)} icon="calendar" label={site.t(`${ns}:short.change`)} class="ph-do" />}
-            {s.call && <Button href={telHref(site)} kind="quiet" icon="phone" label={site.t('actions.call')} class="ph-way" />}
-            {s.whatsapp && <Button href={whatsappHref(site)} kind="quiet" icon="whatsapp" label={site.t('actions.whatsapp')} target="_blank" rel="noopener" class="ph-way" />}
+            {s.call && <Button href={callHref(site)} kind="quiet" icon="phone" label={site.t('actions.call')} class="ph-way" />}
+            {s.whatsapp && <Button {...whatsappLink(site)} kind="quiet" icon="whatsapp" label={site.t('actions.whatsapp')} class="ph-way" />}
           </div>
         )}
         </div>
@@ -96,7 +96,6 @@ const actions = short.blocks.some((b) => b.kind === 'actions') && (s.booking || 
     --btn-face: linear-gradient(180deg, #34497F 0%, #2B3D70 52%, #273868 100%); --btn-face-press: linear-gradient(180deg, #22335F 0%, #22335F 100%); --btn-bevel: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 0 rgb(0 0 0 / 0.20); --on-vein: #FFFFFF; --vb-halo-ink: #14213F;
     background: linear-gradient(168deg, #EFE5D2 0%, #E8DCC5 58%, #DCCDB0 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 1px 2px rgb(0 0 0 / 0.4), 4px 28px 48px -28px rgb(0 0 0 / 0.8); }
   [data-theme="night"] .ph-under { background: linear-gradient(168deg, #B9AA8E 0%, #A39476 100%); box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.8); }
-  [data-theme="night"] .ph-mark .va-mark-heart { /* line-ok: the logo */ stroke: #26376A; }
 
   .ph-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; margin-bottom: 16px; /* line-ok: the letterhead's own rule, as on the doctors' paper */ border-bottom: 1px solid rgb(38 55 106 / 0.16); }
   .ph-head h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; }

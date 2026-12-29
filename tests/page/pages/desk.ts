@@ -13,7 +13,7 @@ import fields from '../../../src/styles/fields.css?raw';
 import tokens from '../../../src/styles/tokens.css?raw';
 import { askGroups, askProblems, findLists, lossSection, mostAsked, type HourTable } from '../../../src/components/questions/book.ts';
 import { numberLinks, withNumbers } from '../../../src/components/questions/numbers.ts';
-import { telHref, whatsappWith } from '../../../src/lib/switches.ts';
+import { callHref, telHref, whatsappLink } from '../../../src/lib/switches.ts';
 import { esc, stylesOf } from './helpers.ts';
 import type { SiteState } from './site.ts';
 
@@ -26,8 +26,9 @@ export function deskHtml(site: SiteState): string {
   const open = (key: string, names: string[] = []): string => esc(t(key, Object.fromEntries(names.map((n) => [n, `{${n}}`]))));
   const numbered = (text: string, links = numbers): string => withNumbers(text, links).map((x) => (typeof x === 'string' ? esc(x) : `<a class="va-link va-q-n${x.urgent ? ' is-urgent' : ''}" href="${esc(x.href)}">${x.text}</a>`)).join('');
   const index = [{ id: 'most', name: t('ask:most.title') }, ...groups];
-  const wa = s.whatsapp ? esc(whatsappWith(site, '')) : '';
-  const poison = numbered(t('ask:danger.poison'), [{ text: e.poisonLine, href: telHref(site, e.poisonLine.replace(/\D/g, '')), urgent: true }]);
+  const link = whatsappLink(site), say = link['data-say'];
+  const wa = s.whatsapp ? `href="${esc(link.href)}"${say === undefined ? '' : ` data-say="${esc(say)}"`} data-ask-wa` : '';
+  const poison = numbered(t('ask:danger.poison'), [{ text: e.poisonLine, href: telHref(e.poisonLine.replace(/\D/g, '')), urgent: true }]);
   return `<section class="va-section qd" aria-labelledby="qd-title" data-ask><div class="qd-in">
   <div class="qd-counter" data-ask-counter><h1 class="qd-title" id="qd-title">${esc(site.rich('home:questions.title').map((x) => x.text).join(''))}</h1></div>
   <div class="qd-book" data-ask-book><span class="qd-top" data-ask-top aria-hidden="true"></span>
@@ -35,15 +36,14 @@ export function deskHtml(site: SiteState): string {
       <form class="qa" role="search" data-ask-form><div class="va-f qa-f"><label for="ask-box">${open('ask:box.label')}</label><div class="va-f-box"><input class="va-f-input" id="ask-box" data-ask-box type="search" autocomplete="off" maxlength="240" placeholder="${open('ask:box.example')}"><button type="button" class="qa-clear" data-ask-clear aria-label="${open('ask:box.clear')}" hidden>x</button></div></div></form>
       <nav class="qd-index" aria-label="${open('ask:groups.label')}"><ul class="ql" role="list" data-ask-list><li class="ql-face" aria-hidden="true"></li>${index.map((g, i) => `<li><a href="#g-${g.id}" data-ask-to="${g.id}"${i ? '' : ' aria-current="true"'}><span>${esc(g.name)}</span></a></li>`).join('')}</ul></nav></div></div>
     <div class="qd-right" data-ask-right>
-      <div class="qf" data-ask-found data-one="${open('ask:found.one')}" data-many="${open('ask:found.many', ['n'])}" data-close="${open('ask:found.close')}" data-about="${open('ask:askAbout', ['words'])}" data-said-one="${open('ask:said.one', ['question'])}" data-said-many="${open('ask:said.many', ['n', 'question'])}" data-said-close="${open('ask:said.close', ['question'])}" data-said-none="${open('ask:said.none', ['words'])}" ${wa && `data-wa="${wa}"`} data-message="${open('ask:message', ['words'])}" hidden>
-        <div class="qf-warn" data-ask-alarm="danger" hidden><p class="pc-danger qf-danger"><span data-ask-chest hidden>${open('ask:danger.chest')}</span><span data-ask-now>${open('ask:danger.line')}</span><a class="pc-call" href="${telHref(site, e.general)}">${open('actions.callEmergency')}</a></p><p class="qf-poison" data-ask-poison hidden>${poison}</p></div>
-        <div class="qf-low" data-ask-alarm="low" hidden><p>${open('ask:danger.low')}</p><a class="va-btn" href="${telHref(site, e.talkLine)}">${open('ask:danger.lowCall')}</a><p class="qf-low-now">${numbered(t('ask:danger.lowNow'))}</p></div>
+      <div class="qf" data-ask-found data-one="${open('ask:found.one')}" data-many="${open('ask:found.many', ['n'])}" data-close="${open('ask:found.close')}" data-about="${open('ask:askAbout', ['words'])}" data-said-one="${open('ask:said.one', ['question'])}" data-said-many="${open('ask:said.many', ['n', 'question'])}" data-said-close="${open('ask:said.close', ['question'])}" data-said-none="${open('ask:said.none', ['words'])}" data-message="${open('ask:message', ['words'])}" hidden>
+        <div class="qf-warn" data-ask-alarm="danger" hidden><p class="pc-danger qf-danger"><span data-ask-chest hidden>${open('ask:danger.chest')}</span><span data-ask-now>${open('ask:danger.line')}</span><a class="pc-call" href="${telHref(e.general)}">${open('actions.callEmergency')}</a></p><p class="qf-poison" data-ask-poison hidden>${poison}</p></div>
+        <div class="qf-low" data-ask-alarm="low" hidden><p>${open('ask:danger.low')}</p><a class="va-btn" href="${telHref(e.talkLine)}">${open('ask:danger.lowCall')}</a><p class="qf-low-now">${numbered(t('ask:danger.lowNow'))}</p></div>
         ${loss ? `<a class="qf-loss" href="${loss.href}" data-ask-loss hidden><span>${esc(loss.name)}</span></a>` : ''}
         <h2 class="qf-h" data-ask-count tabindex="-1"></h2>
-        <div class="qf-ways" data-ask-ways hidden>${wa && `<a class="va-btn" href="${wa}" data-ask-wa>${open('actions.whatsapp')}</a>`}${s.call ? `<a class="va-btn" href="${telHref(site)}">${open('actions.call')}</a>` : ''}</div>
-        ${wa && `<p class="qf-reads" data-ask-ways-read hidden>${open('ask:reads')}</p>`}
+        <div class="qf-ways" data-ask-ways hidden>${wa && `<a class="va-btn" ${wa}>${open('actions.whatsapp')}</a>`}${s.call ? `<a class="va-btn" href="${callHref(site)}">${open('actions.call')}</a>` : ''}</div>
         <div class="va-acc" data-ask-rows></div>
-        ${s.whatsapp || s.call ? `<p class="qf-ask" data-ask-more hidden><a href="${wa || telHref(site)}"${wa && ' data-ask-wa'}><span class="va-link" data-ask-about></span></a></p>` : ''}
+        ${s.whatsapp || s.call ? `<p class="qf-ask" data-ask-more hidden><a ${wa || `href="${callHref(site)}"`}><span class="va-link" data-ask-about></span></a></p>` : ''}
         <script type="application/json" data-ask-lists>${JSON.stringify(findLists(site)).replace(/</g, '\\u003c')}</script>
         ${askProblems(site).map((p) => `<template data-ask-problem="${p.id}" data-find="${esc(p.find)}"><details class="va-q"><summary><h3 class="va-q-h">${esc(p.name)}</h3></summary><div class="va-q-a">${(p.signsFirst ? [p.danger, p.soon, p.when, p.about] : [p.about, p.when, p.soon, p.danger]).filter((x) => x !== null).map((x) => `<p>${x === p.danger ? numbered(x) : esc(x)}</p>`).join('')}${p.href ? `<a class="va-q-go" href="${p.href}">${open('actions.readMore')}</a>` : ''}</div></details></template>`).join('')}</div>
       <p class="va-sr" role="status" data-ask-said></p>

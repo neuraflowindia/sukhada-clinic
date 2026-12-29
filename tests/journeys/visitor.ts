@@ -59,20 +59,23 @@ export async function noSidewaysScroll(page: Page, where: string): Promise<void>
 }
 
 /** A finger on the phone, a click on the laptop: the two do not always do the same. Like a person, it aims once the page
-    stands and nothing lies over the target; Playwright's own second try would scroll the page, which closes a card. */
+    stands and nothing lies over the target; Playwright's own second try would scroll the page, which closes a card. What has
+    slid under the header is brought back into view first, at once: Safari's engine would tap while the page still glides. */
 export async function press(target: Locator): Promise<void> {
   await expect(target).toBeVisible();
   await target.scrollIntoViewIfNeeded();
   await target.evaluate(async (el) => {
     const until = performance.now() + 5000;
-    let still = 0, was = '';
+    let still = 0, was = '', stands = 0, back = false;
     /* an entrance that is still to come, or under way, also counts as not standing yet */
     const coming = (): boolean => el.getAnimations().some((a) => a.playState === 'running' && a.timeline instanceof DocumentTimeline && a.effect!.getComputedTiming().endTime !== Infinity);
     while ((still < 6 || coming()) && performance.now() < until) {
       await new Promise((done) => requestAnimationFrame(done));
       const r = el.getBoundingClientRect(), now = `${r.x} ${r.y} ${r.width}`;
       const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-      still = now === was && hit && (el.contains(hit) || hit.contains(el)) ? still + 1 : 0;
+      stands = now === was ? stands + 1 : 0;
+      still = stands && hit && (el.contains(hit) || hit.contains(el)) ? still + 1 : 0;
+      if (stands > 5 && !still && !back) { back = true; el.scrollIntoView({ block: 'center', behavior: 'instant' }); }
       was = now;
     }
   });

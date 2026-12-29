@@ -1,5 +1,5 @@
 ---
-/* ArticleSheet — the sheet from the doctor's desk (chunk 13 plan §4.3): one long piece of paper that carries "In short", the
+/* ArticleSheet — the sheet from the doctor's desk: one long piece of paper that carries "In short", the
    text, and the end; the doctor's notes are slips of their pad lying over its right edge, each once and beside its own
    paragraph, and the article's one figure lies across it.
 
@@ -69,9 +69,10 @@ const Figure = (await files[`./${FIGURES[article.figure]}.astro`]?.())?.default;
   </div>
   <ArticleEnd site={site} article={article} />
 </div>
+<ArticleEnd site={site} article={article} foot />
 
 <style is:global>
-  .ls { --in: 20px; position: relative; isolation: isolate; }
+  .ls { --in: 20px; position: relative; isolation: isolate; padding-bottom: 34px; }
   .ls-paper { position: absolute; z-index: 1; inset: 0; border-radius: 28px;
     background: var(--grain) 0 0 / var(--grain-size), linear-gradient(176deg, #FFFDF8 0%, #FBF6EC 46%, #F8F1E4 100%); box-shadow: 0 -10px 30px -14px rgb(30 43 82 / 0.22), 0 -1px 0 rgb(255 255 255 / 0.9), 0 10px 16px -10px rgb(30 43 82 / 0.3); }
   [data-theme="night"] .ls-paper { background: var(--grain) 0 0 / var(--grain-size), linear-gradient(176deg, #1E2546 0%, #1C2343 46%, #1A2040 100%); box-shadow: 0 -10px 30px -14px rgb(0 0 0 / 0.6), 0 -1px 0 rgb(201 214 245 / 0.14); }

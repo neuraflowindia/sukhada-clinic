@@ -1,4 +1,4 @@
-/* errors.ts — every refusal of the booking system, and what the visitor meets (plan §4.7).
+/* errors.ts — every refusal of the booking system, and what the visitor meets.
    "Nothing was booked" is said only where that is certain: the booking system refused outright, or a look-up said so.
    When the outcome of a try is not known the booking system's own memory of the try is asked first (flow.ts `settle`). */
 import type { BookingError } from './engine.ts';

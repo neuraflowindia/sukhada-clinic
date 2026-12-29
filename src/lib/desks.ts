@@ -52,7 +52,15 @@ export interface Desk {
   card?: Box;
   /** the round inner disc of a thing, a picture of its own that turns about its middle */
   disc?: Box & { of: string; key: string };
+  /** laptops, where the doctor's photograph stands in the middle: each thing's new corner and its size (1 = as in the picture).
+      What is written on a thing, or belongs to it, goes with it (`stand()`) */
+  round: Record<string, { x: number; y: number; k: number }>;
 }
+/** laptops: the middle of the photograph and of the nameplate under it, and the line on the desk where the photograph stands */
+export const MIDDLE = { x: 746, foot: 683 };
+/** two of her things keep a little more distance than in the picture */
+const along = (b: Box, by: number): Box => ({ ...b, x: b.x + by });
+const HER_CARD = 34, HER_WHEEL = 128;
 
 export const DESKS: Record<Role, Desk> = {
   physician: {
@@ -76,6 +84,12 @@ export const DESKS: Record<Role, Desk> = {
     ink: '#26376A',
     mark: { x: 668, y: 636, w: 66, h: 62 },
     glint: { x: 975, y: 690, w: 150, h: 130 },
+    round: {
+      plate: { x: 429, y: 674, k: 1.16 },
+      meter: { x: 140, y: 636, k: 0.98 },
+      stethoscope: { x: 1050, y: 658, k: 0.8 },
+      pad: { x: 1500, y: 712, k: 0.92 },
+    },
   },
   gynaecologist: {
     canvas: hers.canvas,
@@ -85,24 +99,36 @@ export const DESKS: Record<Role, Desk> = {
     sun: 'gynaecologist-light',
     light: hers.light,
     wall: 'linear-gradient(180deg, #DEBEB1 0 52%, #E6C2AE 52% 96%, #A27560 100%)',
-    most: 0.63,
+    most: 0.72,
     pieces: [
       { name: 'plate', key: 'gynaecologist-plate', box: hers.pieces.plate, rise: 34, delay: 660 },
       { name: 'vase', key: 'gynaecologist-vase', box: hers.pieces.vase, rise: 44, tilt: '-2deg', delay: 300 },
-      { name: 'card', key: 'gynaecologist-card', box: hers.pieces.card, rise: 40, delay: 420 },
-      { name: 'wheel', key: 'gynaecologist-wheel', box: hers.pieces.wheel, rise: 48, delay: 900 },
-      { name: 'womb', key: 'gynaecologist-womb', box: hers.pieces.womb, rise: 46, delay: 540 },
-      { name: 'listener', key: 'gynaecologist-listener', box: hers.pieces.listener, rise: 52, tilt: '3deg', delay: 780 },
+      { name: 'card', key: 'gynaecologist-card', box: along(hers.pieces.card, HER_CARD), rise: 40, delay: 420 },
+      { name: 'wheel', key: 'gynaecologist-wheel', box: along(hers.pieces.wheel, HER_WHEEL), rise: 48, delay: 900 },
     ],
     sizes: (n) => `(max-width: 720px) ${Math.round(n * 0.36)}px, (max-width: 1099px) ${Math.round(n * 0.77)}px, ${Math.round(n * 0.66)}px`,
     face: hers.face,
     name: { max: 72, room: 1010, delay: 1040 },
     ink: '#5E2334',
-    card: hers.card,
-    disc: { ...hers.disc, key: 'gynaecologist-disc' },
+    card: along(hers.card, HER_CARD),
+    disc: { ...along(hers.disc, HER_WHEEL), of: hers.disc.of, key: 'gynaecologist-disc' },
+    round: {
+      plate: { x: 418, y: 664, k: 0.95 },
+      vase: { x: 176, y: 432, k: 0.98 },
+      card: { x: 1052, y: 640, k: 1 },
+      wheel: { x: 1500, y: 690, k: 0.95 },
+    },
   },
 };
 
 const u = (n: number): string => `calc(${n} * var(--u))`;
 /** A box's place as CSS, measured from the corner of what it stands in (the canvas, or another piece); `--u` is one source pixel. */
 export const place = (within: { x: number; y: number }, b: Box): string => `left:${u(b.x - within.x)};top:${u(b.y - within.y)};width:${u(b.w)};height:${u(b.h)}`;
+
+/** Where a box goes on laptops when the thing `name` takes its new place: a move and a size, read by the component's transform. */
+export function stand(desk: Desk, name: string, b: Box): string {
+  const to = desk.round[name], from = desk.pieces.find((p) => p.name === name)?.box;
+  if (!to || !from) return '';
+  const n = (v: number): number => Math.round(v * 100) / 100;
+  return `;--dx:${n(to.x + to.k * (b.x - from.x) - b.x)};--dy:${n(to.y + to.k * (b.y - from.y) - b.y)};--k:${to.k}`;
+}

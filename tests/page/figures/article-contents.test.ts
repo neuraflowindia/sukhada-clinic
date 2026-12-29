@@ -45,20 +45,19 @@ test('the face lies behind the marked link', async () => {
   expect(shown(face)).toBe(true);
 });
 
-test('while the figure’s board passes over the column, the rows under it step back and return', async () => {
+test('while the figure’s board passes over any part of the column, the whole of it steps back, and returns', async () => {
+  const all = page.querySelectorAll('[data-lc-row]').length;
   expect(under()).toBe(0);
-  await scrollTo(y('[data-board]') - 200);
-  page.getAnimations({ subtree: true }).forEach((a) => a.finish());
-  const board = $('[data-board]').getBoundingClientRect();
-  for (const row of page.querySelectorAll<HTMLElement>('[data-lc-row]')) {
-    const r = row.getBoundingClientRect(), covered = r.bottom > board.top - 9 && r.top < board.bottom + 9;
-    expect(row.hasAttribute('data-under'), row.textContent!).toBe(covered);
-    if (covered) expect(shown(row)).toBe(false);
+  for (const into of [-200, 60, 760]) {                        // the board reaches its foot, lies over it, leaves its head
+    await scrollTo(y('[data-board]') + into);
+    page.getAnimations({ subtree: true }).forEach((a) => a.finish());
+    expect(under(), String(into)).toBe(all);
+    expect($('.lc-face').hasAttribute('data-under')).toBe(true);
+    for (const row of page.querySelectorAll<HTMLElement>('[data-lc-row]')) expect(shown(row)).toBe(false);
   }
-  expect(under()).toBeGreaterThan(0);
-  expect($('.lc-face').hasAttribute('data-under')).toBe($('[aria-current]').closest('[data-lc-row]')!.hasAttribute('data-under'));
   await scrollTo(y('#home'));
   expect(under()).toBe(0);
+  expect($('.lc-face').hasAttribute('data-under')).toBe(false);
 });
 
 test('a text that grows, for example with larger letters, is measured again', async () => {

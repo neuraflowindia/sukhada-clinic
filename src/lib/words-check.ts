@@ -54,11 +54,11 @@ export function compareLanguage(namespace: string, lang: Lang, en: Flat, other: 
 }
 
 /**
- * The headings and buttons that must exist in all three languages already (chunk 03 plan §7, the test-line table).
+ * The headings and buttons that must exist in all three languages already.
  * Paragraphs may fall back to English under `astro dev`; these may not, even there.
  */
 export const REQUIRED_EVERYWHERE: Record<string, string[]> = {
-  /* chunk 05 (16 Dec 2026): the new Home's headings and buttons; the retired doors and "Care we share" keys
+  /* chunk 05: the new Home's headings and buttons; the retired doors and "Care we share" keys
      are no longer required, so they can be deleted with their components */
   home: [
     'hero.headline',
@@ -88,11 +88,9 @@ export const REQUIRED_EVERYWHERE: Record<string, string[]> = {
     'status.closedNow',
     'status.doctorTill',
     'status.opensTomorrow',
-    'status.replyFrom',
     'emergency.short',
     'emergency.dangerHead',
     'nav.ourDoctors',
-    'nav.checkUps',
     'nav.visitUs',
     'nav.questions',
     'nav.menu',
@@ -104,17 +102,17 @@ export const REQUIRED_EVERYWHERE: Record<string, string[]> = {
   finder: ['chips.olderParent.label', 'chips.womensCheckUp.label', 'chips.tryingForBaby.label'],
 };
 
-/* ---------- D-046: no sub-line under a heading (chunk 05 plan §6.4) ----------
+/* ---------- D-046: no sub-line under a heading ----------
    A heading stands alone on every page. A word key named like a sub-line (`lead`, `sub`, `subtitle`, `subline`,
    `intro`, `tagline`, `standfirst`, `strapline`, `kicker`, `blurb`, `statementTwo` …, also with a suffix such as
    `leadShort` or `subCall`) that sits directly beside a heading key (`title…`, `headline…`, `heading…`) in the same
-   group fails the strict build. Allowed: the visit steps' short lines (the owner's exception) and the page's
+   group fails the strict build. Allowed: the visit steps' short lines and the page's
    `meta` group (the search-result description is not shown under a heading). */
 const SUB_LINE_KEY = /^(lead|sub|subtitle|subline|subheading|subtext|intro|tagline|standfirst|strap|strapline|kicker|blurb|statement(one|two|three)?)(short|long|call|off|one|two|\d)?$/i;
 const HEADING_KEY = /^(title|headline|heading)/i;
 const SUB_LINE_ALLOWED: RegExp[] = [/^visit\.steps\./, /^meta\./];
 
-/** The English keys of a word file that are sub-lines under a heading (D-046); empty when the file is clean. */
+/** The English keys of a word file that are sub-lines under a heading; empty when the file is clean. */
 export function subLinesUnderHeadings(namespace: string, en: Flat): string[] {
   const keys = textKeys(namespace, en);
   const lastPart = (k: string) => k.slice(k.lastIndexOf('.') + 1);

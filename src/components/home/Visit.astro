@@ -1,5 +1,5 @@
 ---
-/* Home section 5 — "Your visit, step by step" (chunk 06 plan §4.4, §5 timeline V; D-045, D-046).
+/* Home section 5 — "Your visit, step by step".
    Job: what happens, in four glances. Personality: a calm, ordered walk. Ground: blush, with the living light.
    Layout kind: four rendered objects along one journey line (its neighbours: the week board above, the reviews below).
    Laptop (≥ 1024 px): the four objects (phone and card, reports and medicines, BP cuff, prescription pad) stand free on
@@ -27,7 +27,6 @@ import { checkUpsTitle } from '../../lib/switches.ts';
 import Plate from '../art/Plate.astro';
 import Link from '../ui/Link.astro';
 import LivingGround from '../parts/LivingGround.astro';
-import Chip from '../ui/Chip.astro';
 
 interface Props {
   site: SiteState;
@@ -37,10 +36,10 @@ const s = site.switches;
 
 /* ar: the picture's width / height (src/data/plates.yaml). w: the object's share of its column, by visual weight (area and darkness of the picture, not its box) */
 const steps = [
-  { id: 'book', plate: 'phone-and-card', ar: 1496 / 938, w: 0.93, line: s.booking ? 'home:visit.steps.book.line' : 'home:visit.steps.book.lineCall', badge: null },
-  { id: 'arrive', plate: 'reports-and-medicines', ar: 1000 / 694, w: 0.83, line: 'home:visit.steps.arrive.line', badge: null },
-  { id: 'doctor', plate: 'bp-cuff', ar: 1051 / 669, w: 0.87, line: 'home:visit.steps.doctor.line', badge: 'home:visit.steps.doctor.badge' },
-  { id: 'plan', plate: 'prescription-pad', ar: 1312 / 647, w: 1, line: 'home:visit.steps.plan.line', badge: null },
+  { id: 'book', plate: 'phone-and-card', ar: 1496 / 938, w: 0.93, line: s.booking ? 'home:visit.steps.book.line' : 'home:visit.steps.book.lineCall' },
+  { id: 'arrive', plate: 'reports-and-medicines', ar: 1000 / 694, w: 0.83, line: 'home:visit.steps.arrive.line' },
+  { id: 'doctor', plate: 'bp-cuff', ar: 1051 / 669, w: 0.87, line: 'home:visit.steps.doctor.line' },
+  { id: 'plan', plate: 'prescription-pad', ar: 1312 / 647, w: 1, line: 'home:visit.steps.plan.line' },
 ] as const;
 
 const checkUps = checkUpsTitle(site);
@@ -97,7 +96,6 @@ const bows = [bow(-1), bow(1), bow(-1)];
             <div class="hv-words">
               <h3 class="t-h3 hv-step-title"><span class="va-sr">{site.t('home:visit.stepLabel', { n: i + 1 })} </span>{site.t(`home:visit.steps.${st.id}.title`)}</h3>
               <p class="hv-step-line">{site.t(st.line)}</p>
-              {st.badge && <Chip kind="badge" icon="user" label={site.t(st.badge)} class="hv-badge" />}
             </div>
           </li>
         ))}
@@ -208,7 +206,6 @@ const bows = [bow(-1), bow(1), bow(-1)];
   .hv-words { display: grid; gap: 8px; align-content: start; justify-items: start; }
   .hv-step-title { font-size: var(--fs-card); }
   .hv-step-line { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-soft); text-wrap: pretty; max-width: 34ch; font-variant-numeric: lining-nums tabular-nums; }
-  .hv-words :global(.hv-badge) { margin-top: 4px; font-size: var(--fs-label); padding-inline: 10px 12px; border-radius: 18px; text-align: left; text-wrap: balance; }
 
   /* the drop: 40 px, eased out, appearing over its first third; the picture's own soft shadow stays on the ground (it
      moves the other way by as much), wider and paler while the object is in the air. It falls down and slightly right,
@@ -298,7 +295,6 @@ const bows = [bow(-1), bow(1), bow(-1)];
       mask-image: linear-gradient(180deg, transparent, #000 50%, transparent); }
     .hv-glint svg { left: 2px; right: 2px; width: 24px; height: 250%; transform: translate3d(0, 40%, 0); }
     .hv-words { gap: 4px; }
-    .hv-words :global(.hv-badge) { gap: 6px; padding-inline: 8px 10px; }
     .hv-step-line { max-width: 40ch; }
   }
   @media (min-width: 721px) and (max-width: 1023px) {

@@ -1,10 +1,10 @@
 # Home (T1), Hinglish: every paragraph by id, the same keys as en.yaml (text only). Headings and buttons
-# are the test lines of chunk 03 plan §7; lines marked † are checked by the native reader first (chunk 08).
+# are the test lines of chunk 03 plan §7; lines marked † are checked by the native reader first.
 # Placeholders and *key word* markers as in English.
 
 meta:
   title: "{clinic} · {area}, {city} mein physician, diabetologist aur gynaecologist"
-  description: "{physician.full}, consultant physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist, {area}, {city} mein."
+  description: "{physician.full}, physician aur diabetologist, aur {gynaecologist.full}, obstetrician aur gynaecologist, {area}, {city} mein."
   titleOne: "{clinic} · {area}, {city} mein {role}"
   descriptionOne: "{doctor}, {role}, {area}, {city} mein."
   book: "Appointment online, {channels} lein."
@@ -15,23 +15,19 @@ hero:
   headline: "Diabetes, internal medicine aur mahilaon ki sehat ke specialist doctors."
   headlinePhysician: "Diabetes aur internal medicine ke specialist doctor."
   headlineGynaecologist: "Mahilaon ki sehat aur pregnancy ki specialist doctor."
-  # chunk 04, hero: the place line beside the pin icon
+  # hero: the place line beside the pin icon
   place: "{area}, {city}"
-  # chunk 05 §7.1: the role under each doctor's name in the hero's doctor rows
+  # the role under each doctor's name in the hero's doctor rows
   role:
-    physician: "Consultant physician · Diabetologist"
+    physician: "Physician · Diabetologist"
     gynaecologist: "Obstetrician · Gynaecologist"
   # chunk 06 (N7): see en.yaml
   since: "{degree} · {year} se"
 
-# chunk 05 §7.2: the body band (see en.yaml)
+# the body band (see en.yaml)
 body:
   title: "Aapko kya *takleef* hai?"
   doorRow: "{doctor} · {door}"
-  facts:
-    physician: "Bade aur {minChildAge} se upar ke bachche"
-    physicianAdults: "Sirf bade"
-    gynaecologist: "Har umar · shaadishuda hon ya nahi"
   labels:
     physician:
       thyroid: "Thyroid"
@@ -43,10 +39,14 @@ body:
     gynaecologist:
       periods: "Periods"
       pregnancy: "Pregnancy"
-      pcos: "PCOS"
-      tryingForBaby: "Bachche ki koshish"
+      pcos: "PCOS (PCOD)"
+      tryingForBaby: "Bachche ke liye koshish"
       pregnancyNumbers: "Pregnancy mein sugar ya BP"
       screening: "Sehat ke liye jaanch"
+  long:
+    physician:
+      fever: "Bukhaar, dengue, typhoid"
+      lungs: "Khaansi, asthma, TB"
   chips:
     physician:
       fever: "Bukhaar"
@@ -68,32 +68,27 @@ doctors:
   title: "Hamare *doctors*"
   titleOne: "Hamare *doctor*"
   # chunk 05 §7.3 (see en.yaml)
-  feeLine: "{fee} · {followUpDays} din ke andar dobara dikhane ki koi fees nahi"
-  # chunk 04, doctors: the role line under each name
+  feeLine: "Fees {fee}"
+  # doctors: the role line under each name
   role:
-    physician: "Consultant physician aur diabetologist"
+    physician: "Physician aur diabetologist"
     gynaecologist: "Obstetrician aur gynaecologist"
-  # chunk 04, doctors: the quiet line (see en.yaml for the values)
-  quietLine: "{degree} · {college} · {years} saal ka experience · {languages}"
   sees:
     physician: "Diabetes · BP · Thyroid · Bukhaar"
     gynaecologist: "Pregnancy · PCOS · Periods · Menopause"
   degree:
-    physician: "MD Medicine"
-    gynaecologist: "MS Obs & Gynae"
-  here:
-    physician: "ECG aur sugar test yahin"
-    gynaecologist: "Delivery Saanvi Maternity Hospital mein"
-  # chunk 06 §4.5: one sentence in each doctor’s own voice
+    physician: "MD (Medicine)"
+    gynaecologist: "MBBS, DGO"
+  # one sentence in each doctor’s own voice
   quote:
     physician: "Main do baar samjha dunga, par aapko uljhan mein ghar nahi jaane dunga."
     gynaecologist: "Jo bhi mann mein ho, poochh lijiye. Yahan koi sawaal bekaar nahi hota."
-  # chunk 04, doctors: the registration seal
+  # doctors: the registration seal
   seal: "UP Medical Council {registration}"
-  # chunk 04 fix round, doctors: the tag beside Book while video visits are on for that doctor
+  # doctors: the tag beside Book while video visits are on for that doctor
   video: "Video appointment"
 
-# chunk 05 §7.4: the week calendar (see en.yaml)
+# the week calendar (see en.yaml)
 timings:
   title: "Timings"
   choose: "Book karne ke liye time chunein"
@@ -111,49 +106,46 @@ visit:
   steps:
     book:
       title: "Book karein"
-      # chunk 04, your visit: one line under the title (`lineCall` while `booking` is off)
+      # your visit: one line under the title (`lineCall` while `booking` is off)
       line: "Online, {channels}. Ya seedhe aa jaayein; booking walon ko pehle dekha jaata hai."
       lineCall: "Book karne ke liye {contactUs}. Ya seedhe aa jaayein; booking walon ko pehle dekha jaata hai."
     arrive:
       title: "Clinic aayein"
-      # chunk 04, your visit
+      # your visit
       line: "{arriveEarlyMinutes} min pehle, purani reports aur apni dawaiyon ke saath"
     doctor:
       title: "Doctor ke saath"
-      # chunk 04, your visit: the line and its badge
-      line: "{visitMinutes} min"
-      badge: "Mahila attendant saath"
+      line: "Ek baar mein ek hi patient, poori privacy"
     plan:
       title: "Plan lekar jaayein"
-      # chunk 04, your visit
-      line: "Dawaiyan, khaan-paan aur agli tareekh, Hindi ya English mein"
+      # your visit
+      line: "Kaunsi dawai, kya khaana hai, aur kab dobara aana hai"
   checkUpsLink: "Health check-up aur unke daam"
   checkUpsLinkNoPrices: "Health check-up"
-  # chunk 04, your visit: the strip under the steps
-  pay: "UPI · card · cash"
 
 reviews:
   title: "*Patients* kya kehte hain"
-  # chunk 06 §4.3: the one line under the moving row, the row's name and its two round buttons
+  # the one line under the moving row, the row's name and its two round buttons
   count: "{reviewCount} Google reviews"
   more: "Google par padhein"
+  translated: "English se anuvaad"
   region: "Patients ke reviews"
   previous: "Pichhla review"
   next: "Agla review"
 
 visitUs:
   title: "Clinic ka pata"
-  # chunk 06 §4.0: how to find the door (under the address), and the chemist (`pharmacy` switch)
-  find: "Patrakarpuram chaurahe se do gali peeche. Neela signboard dekhiye."
-  chemist: "Gate par hi chemist"
-  # chunk 04, visit us: the icon rows
-  parkingShort: "{parkingSpaces} gaadiyon ki parking · auto gate tak"
-  receipts: "Insurance ke liye receipt"
-  access: "Gate par ramp, pehli manzil tak lift"
+  # how to find the door (under the address), and the pharmacy (`pharmacy` switch)
+  find: "Tedhi Pulia Ring Road par, Munshi Pulia chaurahe se kareeb 1 km. Hari deewar aur neela board dekhiye."
+  chemist: "Clinic ke andar hi pharmacy"
+  # visit us: the icon rows
+  parkingShort: "Saamne parking"
+  receipts: "Har baar receipt"
+  access: "Entrance par ramp, sab kuch ground floor par"
   map:
-    landmark: "Patrakarpuram chauraha"
-    door: "Neela\u00A0signboard, pehli\u00A0manzil"
-    alt: "{clinic} ke aas-paas ki galiyon ka map: Patrakarpuram chaurahe se neele darwaze, pehli manzil, tak ka raasta."
+    landmark: "Munshi Pulia chauraha"
+    door: "Hari\u00A0deewar, neela\u00A0board"
+    alt: "{clinic} tak ka map: Munshi Pulia chaurahe se, Tedhi Pulia ki taraf, kareeb 1 km."
     credit: "Map data © OpenStreetMap contributors"
 
 questions:

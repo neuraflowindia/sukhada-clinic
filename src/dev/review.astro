@@ -78,7 +78,6 @@ const changed = Object.keys(o.switches ?? {});
           <dt>Top line</dt><dd>{site.clock.topLine}</dd>
           <dt>Hero line</dt><dd>{site.clock.heroLine}</dd>
           {Object.entries(site.clock.rows).map(([role, text]) => (<><dt>Row: {role}</dt><dd>{text}</dd></>))}
-          <dt>Action bar strip</dt><dd>{site.clock.reply ?? '— (open, or the live line is off)'}</dd>
           <dt>Notices</dt><dd>{site.clock.notices.length ? site.clock.notices.join(' / ') : '—'}</dd>
         </dl>
       </section>
@@ -121,11 +120,6 @@ const changed = Object.keys(o.switches ?? {});
           <p class="hint">Clear the dates to remove a row.</p>
         </fieldset>
 
-        <fieldset>
-          <legend>Settings</legend>
-          <label class="row">Youngest age the physician sees (years) <input type="number" name="minChildAge" min="0" max="18" value={site.settings.minChildAge} /></label>
-        </fieldset>
-
         {groups.map((g) => (
           <fieldset>
             <legend>{g.label}</legend>
@@ -155,7 +149,7 @@ const changed = Object.keys(o.switches ?? {});
 
       <section class="fallbacks">
         <h2>Words shown in English on the Hinglish and Hindi pages ({fallbackTotal})</h2>
-        <p class="hint">Allowed under the dev server only. A production build stops until every key is written (chunk 06).</p>
+        <p class="hint">Allowed under the dev server only. A production build stops until every key is written.</p>
         {site.dev.fallbacks.map((f) => (
           <details>
             <summary>{f.namespace} · {LANG_META[f.lang].label} · {f.missing.length}</summary>

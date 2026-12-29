@@ -3,23 +3,25 @@ import { describe, expect, test } from 'vitest';
 import { inlineJson } from '../../../src/components/parts/booking/data.ts';
 import { siteWords } from './site.ts';
 
+/** the practice has no check-ups with a price; here they are on, to see that they follow the doctor and the note */
+const CHECKUPS = { packages: true, testPrices: true };
 const off = (...names: string[]) => ({ switches: Object.fromEntries(names.map((n) => [n, false])) });
 
 test('both doctors, with their name, field, picture and number', async () => {
-  const { doctors, clinic, nameplate, emergency, physicianFrom, forOther, note } = await siteWords();
-  expect(doctors.map((d) => [d.role, d.full.replace(/\u00A0/g, ' '), d.short.replace(/\u00A0/g, ' '), d.bookable])).toEqual([['physician', 'Dr. Arjun Mehta', 'Dr. Arjun', true], ['gynaecologist', 'Dr. Meera Mehta', 'Dr. Meera', true]]);
+  const { doctors, clinic, nameplate, emergency, forOther, note } = await siteWords();
+  expect(doctors.map((d) => [d.role, d.full.replace(/\u00A0/g, ' '), d.short.replace(/\u00A0/g, ' '), d.bookable])).toEqual([['physician', 'Dr. Sanjay Gupta', 'Dr. Sanjay', true], ['gynaecologist', 'Dr. Parul Gupta', 'Dr. Parul', true]]);
   for (const d of doctors) {
     expect(d.specialty).toBeTruthy();
-    expect(d.years).toMatch(/^\d+ years in practice$/);
-    /* until photographs come, a piece of the doctor's own desk fills the frame, with the engraved nameplate in front of it */
-    expect(d.scene.things.length).toBeGreaterThanOrEqual(3);
+    expect(d.years).toBe('34 years in practice');
+    /* a piece of the doctor's own desk fills the frame, the photograph in its middle over the engraved nameplate */
+    expect(d.scene.things.length).toBeGreaterThanOrEqual(2);
+    expect(d.face!.src).toContain(`/portraits/${d.role}-face.`);
+    expect(d.fee).toBe('₹1,000');
     for (const p of [d.scene.room, d.scene.light, ...d.scene.things]) { expect(p.avif).toMatch(/\.avif/); expect(p.src).toMatch(/\.(webp|jpg|png)/); expect(p.at).toMatch(/^left:-?[\d.]+em;top:-?[\d.]+em;width:[\d.]+em;height:[\d.]+em$/); }
-    expect(d.call).toMatchObject({ kind: 'call', href: 'tel:+915224701928' });
   }
-  expect(clinic).toMatchObject({ name: 'Sukhada Clinic', city: 'Lucknow' });
+  expect([clinic.name.replace(/\u00A0/g, ' '), clinic.city]).toEqual(['R. K. Medical Centre', 'Lucknow']);
   expect(nameplate.src).toBeTruthy();
   expect(emergency).toMatchObject({ number: '112', href: 'tel:112' });
-  expect(physicianFrom).toBeGreaterThan(0);
   expect([forOther, note]).toEqual([true, true]);
 });
 
@@ -30,35 +32,45 @@ test('the paths and the language of each edition', async () => {
   expect(hi.paths.confirmed).toBe('/hi/book/confirmed');
 });
 
-test('a follow-up without a fee is told while booking, in the practice’s own words; not while fees are switched off', async () => {
-  const said = async (lang: 'en' | 'hi'): Promise<string> => (await siteWords(lang)).w.followUp!.replace(/\u2060/g, '').replace(/\u00A0/g, ' ');
-  expect(await said('en')).toContain('follow-up within 7 days');
-  expect(await said('hi')).toContain('7 दिन');
-  expect((await siteWords('en', off('fees'))).w.followUp).toBe('');
+test('each doctor’s own number: beside the name before one is chosen, alone afterwards; WhatsApp asks for that doctor', async () => {
+  const plain = (text: string): string => text.replace(/\u00A0/g, ' ');
+  const said = (await siteWords()).doctors.map((d) => [d.call?.href, d.phone!.href, plain(d.phone!.label), plain(d.phone!.named), d.whatsapp!.href.split('?')[0]]);
+  expect(said).toEqual([
+    ['tel:+919415049410', 'tel:+919415049410', 'Call 94150 49410', 'Dr. Sanjay 94150 49410', 'https://wa.me/919415049410'],
+    ['tel:+919838655095', 'tel:+919838655095', 'Call 98386 55095', 'Dr. Parul 98386 55095', 'https://wa.me/919838655095'],
+  ]);
+});
+
+test.each(['en', 'hinglish', 'hi'] as const)('no word about video leaves the server while no doctor offers it (%s); with it on, the words are there', async (lang) => {
+  const about = (d: { w: Record<string, string> }): string[] => Object.entries(d.w).filter((e) => /video|वीडियो/i.test(e.join(' '))).map(([k]) => k);
+  const d = await siteWords(lang);
+  expect(about(d)).toEqual([]);
+  expect(d.doctors.map((x) => x.video)).toEqual([false, false]);
+  const on = await siteWords(lang, { switches: { video: true, 'video.physician': true, 'video.gynaecologist': true } });
+  expect(about(on).length).toBeGreaterThan(5);
+  expect(on.doctors.map((x) => x.video)).toEqual([true, true]);
 });
 
 describe('switched off', () => {
   test('calls: WhatsApp takes the phone’s place beside each doctor', async () => {
     const d = await siteWords('en', off('call'));
-    expect(d.phone).toBeNull();
-    expect(d.doctors[1]!.call).toMatchObject({ kind: 'whatsapp', href: expect.stringMatching(/^https:\/\/wa\.me\/\d+\?text=/) as string });
+    expect(d.doctors.map((x) => x.phone)).toEqual([null, null]);
+    expect(d.doctors[1]!.call).toMatchObject({ kind: 'whatsapp', href: expect.stringMatching(/^https:\/\/wa\.me\/919838655095\?text=/) as string });
   });
   test('calls and WhatsApp: neither is offered anywhere', async () => {
     const d = await siteWords('en', off('call', 'whatsapp'));
-    expect([d.phone, d.whatsapp, ...d.doctors.map((x) => x.call)]).toEqual([null, null, null, null]);
-  });
-  test('children: the physician has no youngest age to name', async () => {
-    expect((await siteWords('en', off('children'))).physicianFrom).toBeNull();
+    expect([d.whatsapp, ...d.doctors.flatMap((x) => [x.call, x.phone, x.whatsapp])]).toEqual([null, null, null, null, null, null, null]);
   });
   test('one doctor: only the other one’s name, everyday words and check-ups stand', async () => {
-    const d = await siteWords('en', off('show.gynaecologist'));
+    const d = await siteWords('en', { switches: { ...CHECKUPS, 'show.gynaecologist': false } });
+    expect(Object.keys(d.checkups).length).toBeGreaterThan(0);
     expect(d.doctors.map((x) => x.role)).toEqual(['physician']);
     expect(d.chips.length).toBeGreaterThan(0);
     expect(d.chips.every((c) => c.role === 'physician')).toBe(true);
     expect(Object.values(d.checkups).every((c) => c.doctor === 'physician')).toBe(true);
   });
   test('a note, and booking for someone else', async () => {
-    const d = await siteWords('en', off('booking.note', 'booking.forOther'));
+    const d = await siteWords('en', { switches: { ...CHECKUPS, 'booking.note': false, 'booking.forOther': false } });
     expect([d.note, d.forOther, d.checkups]).toEqual([false, false, {}]);
   });
 });

@@ -1,6 +1,6 @@
 /* The same booking in Hindi and in Hinglish: every line a patient meets is in the page's language. */
 import { describe, expect, test } from 'vitest';
-import { asked, at, bookPage, button, clinic, clockInHand, field, heading, hurry, link, myBookingPage, page, press, reads, robot, seen, sitePage, spoken, tap, userEvent } from './helpers.ts';
+import { asked, at, bookPage, button, clinic, clockInHand, field, heading, hurry, link, myBookingPage, page, press, reads, robot, seen, sitePage, spoken, tap, userEvent, VIDEO } from './helpers.ts';
 import { held } from './clinic.ts';
 import { siteWords } from './site.ts';
 import type { Lang } from '../../../src/components/parts/booking/types.ts';
@@ -9,10 +9,10 @@ const screens = import.meta.glob<string>('../../../src/components/parts/booking/
 
 test('a visit booked in Hindi, from the doctor’s button to the stamp', async () => {
   await sitePage({ lang: 'hi' });
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(heading('समय चुनें')).toBeVisible();
   await reads('चरण 1/2');
-  await reads('क्लिनिक पर · ₹700');
+  await reads('क्लिनिक पर · ₹1,000');
   await reads('शाम');
   await tap('शाम 6:20 बजे');
   await expect.element(heading('आपकी जानकारी')).toBeVisible();
@@ -55,7 +55,7 @@ test('and in Hinglish, for a mother', async () => {
 test('My booking in Hindi: the number, the code, the visit', async () => {
   const { w } = await siteWords('hi');
   clinic.channels = ['email'];
-  clinic.book({ starts: at('2026-12-23', '10:10'), phone: '+919839010047' });
+  clinic.book({ starts: at('2026-12-23', '10:20'), phone: '+919839010047' });
   await myBookingPage('', { lang: 'hi' });
   await userEvent.fill(page.getByRole('textbox'), '98390 10047');
   await tap(w['my.sendEmail']!);
@@ -66,10 +66,10 @@ test('My booking in Hindi: the number, the code, the visit', async () => {
 });
 
 test('a video visit in Hindi whose call is ready: the way in, the payment, where the confirmation goes', async () => {
-  const { w } = await siteWords('hi');
+  const { w } = await siteWords('hi', VIDEO);
   Object.assign(clinic, { video: true, channels: ['email'] });
-  await sitePage({ lang: 'hi' });
-  await press('Book Arjun');
+  await sitePage({ lang: 'hi', change: VIDEO });
+  await press('Book Sanjay');
   await userEvent.click(button(new RegExp(`^${w['time.video']!}`)));
   await tap('शाम 6:20 बजे');
   await userEvent.fill(field(/^नाम/), 'रमेश वर्मा');
@@ -103,7 +103,7 @@ describe('the words', () => {
   const named = [...new Set(Object.values(screens).flatMap((code) => [...code.matchAll(/'((?:frame|doctor|time|details|errors|state|slip|booked|code|my)\.[A-Za-z]+)'/g)].map((m) => m[1]!)))].filter((k) => k !== 'doctor.years' && k !== 'doctor.role');
 
   test.each<Lang>(['en', 'hi', 'hinglish'])('each one the screens use is written in %s', async (lang) => {
-    const { w } = await siteWords(lang);
+    const { w } = await siteWords(lang, VIDEO);
     expect(named.length).toBeGreaterThan(90);
     expect(named.filter((k) => !w[k]?.trim())).toEqual([]);
   });
@@ -111,7 +111,7 @@ describe('the words', () => {
   test('none of them shows an empty gap: every value in a line is one the screens fill in', async () => {
     const filled = new Set(['n', 'total', 'when', 'date', 'doctor', 'from', 'to', 'adult', 'fee', 'toEmail', 'toPhone', 'time', 'number']);
     for (const lang of ['en', 'hi', 'hinglish'] as const) {
-      const open = Object.entries((await siteWords(lang)).w).flatMap(([k, text]) => [...text.matchAll(/\{([\w.-]+)\}/g)].map((m) => [k, m[1]!] as const));
+      const open = Object.entries((await siteWords(lang, VIDEO)).w).flatMap(([k, text]) => [...text.matchAll(/\{([\w.-]+)\}/g)].map((m) => [k, m[1]!] as const));
       expect(open.filter(([, name]) => !filled.has(name)), lang).toEqual([]);
     }
   });
@@ -119,7 +119,7 @@ describe('the words', () => {
 
 test('in Hindi a screen reader hears the days and times in Hindi', async () => {
   await sitePage({ lang: 'hi' });
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(button('शाम 6:20 बजे')).toBeVisible();
   const heard = (await spoken('button', 'heading')).join(' | ');
   expect(heard).toContain('बुधवार, 23 दिसंबर, समय ख़ाली है');
@@ -127,13 +127,13 @@ test('in Hindi a screen reader hears the days and times in Hindi', async () => {
 });
 
 test('slow, in Hinglish: it says so, and names the phone', async () => {
-  const { w, phone } = await siteWords('hinglish');
+  const { w, doctors } = await siteWords('hinglish');
   clinic.next('/api/booking-policy', held().reply);
   await sitePage({ lang: 'hinglish' });
   clockInHand();
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(heading('Time chunein')).toBeVisible();
   await hurry(4500);
   await reads(w['frame.still']!);
-  await expect.element(link(phone!.label)).toBeVisible();
+  await expect.element(link(doctors[0]!.phone!.label)).toBeVisible();
 });

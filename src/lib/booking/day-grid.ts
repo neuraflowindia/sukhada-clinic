@@ -1,6 +1,7 @@
-/* day-grid.ts — a day's visits as the clinic keeps them, so a time always stands in the same place (D-047).
+/* day-grid.ts — a day's visits as the clinic keeps them, so a time always stands in the same place.
    Each session of the doctor's hours is a fixed grid from its first visit to its last, parted at noon and at five, always four
-   times in a row, so that a whole day fits a laptop's screen. A time that is taken stays in its place, dimmed. Only whole
+   times in a row, so that a whole day fits a laptop's screen. A start of its own between the steps (the last one of a session,
+   1:30 after 1:20) stands among them. A time that is taken stays in its place, dimmed. Only whole
    rows that can no longer be booked today (passed, or closer than the clinic's notice) leave. */
 import type { Day, Provider, Slot } from './engine.ts';
 import { minutesOf, weekday } from './format.ts';
@@ -19,8 +20,9 @@ export function dayGrid(day: Day, provider: Provider | undefined, visitMinutes: 
   const hours = (provider?.hours ?? []).filter((h) => (h.weekday + 1) % 7 === weekday(day.date)).sort((a, b) => minutes(a.start) - minutes(b.start));
   let sessions = hours.map((h) => {
     const out: number[] = [];
-    for (let m = minutes(h.start); m + visitMinutes <= minutes(h.end); m += visitMinutes) out.push(m);
-    return out;
+    const from = minutes(h.start), last = minutes(h.end) - visitMinutes;
+    for (let m = from; m <= last; m += visitMinutes) out.push(m);
+    return [...new Set([...out, ...known.filter((m) => m >= from && m <= last)])].sort((a, b) => a - b);
   });
   /* a day with hours of its own (an extra session): its times as the booking system gave them */
   const planned = new Set(sessions.flat());
@@ -40,6 +42,13 @@ export function dayGrid(day: Day, provider: Provider | undefined, visitMinutes: 
       return { part: partOf(times[0] ?? 0), cells, free: cells.some((c) => c.slot) };
     })
     .filter((s) => s.cells.length > 0);
+}
+
+/** The parts of a day in which the doctor sits on other days but not on this one ("Evening" on a Sunday). */
+export function closedParts(date: string, provider: Provider | undefined, standing: SessionGrid[]): Array<SessionGrid['part']> {
+  const starting = (today: boolean): Array<SessionGrid['part']> => (provider?.hours ?? []).filter((h) => ((h.weekday + 1) % 7 === weekday(date)) === today).map((h) => partOf(minutes(h.start)));
+  const open = new Set([...starting(true), ...standing.map((s) => s.part)]);
+  return (['morning', 'afternoon', 'evening'] as const).filter((p) => !open.has(p) && starting(false).includes(p));
 }
 
 /** The free times on either side of one that has just gone, to be pointed out. */

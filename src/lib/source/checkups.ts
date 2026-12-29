@@ -6,8 +6,6 @@ const id = z.string().regex(/^[a-z][a-zA-Z0-9-]*$/);
 const rupees = z.number().int().positive();
 /** switches joined by "&", as in the word files (lib/switches.ts, evalCondition) */
 const condition = z.string().min(1);
-const hour = z.number().int().min(0).max(23);
-const areas = z.array(z.string().min(1)).min(1);
 const price = { price: rupees, from: z.literal(true).optional() };
 
 /** the things that can stand on the tray: pictures of src/assets/checkup */
@@ -20,8 +18,7 @@ const age = z.enum(['adult', 'older', 'pregnant']);
 export type Age = z.infer<typeof age>;
 
 export const checkupsSchema = z.object({
-  days: z.number().int().positive(),
-  tests: z.record(id, z.object({ ...price, when: z.enum(['now', 'day', 'days']), needs: condition.optional() })),
+  tests: z.record(id, z.object({ ...price, needs: condition.optional() })),
   counted: z.object({ blood: z.number().int().positive(), urine: z.number().int().positive(), cholesterol: z.number().int().positive() }),
   checkups: z.array(z.object({
     id: z.string().regex(/^[a-z][a-z-]*$/),
@@ -41,7 +38,6 @@ export const checkupsSchema = z.object({
     }),
   })).min(1),
   testsTray: z.array(z.object({ thing, needs: condition.optional() })).min(1),
-  homeSamples: z.object({ from: hour, till: hour, askBy: hour, price: rupees, areas: z.object({ en: areas, hinglish: areas, hi: areas }) }),
   vaccines: z.record(id, z.object({ ...price, booster: rupees.optional(), doses: z.number().int().min(2).optional(), due: z.array(age).min(1).optional() })),
   hpv: z.object(price),
 }).superRefine((file, ctx) => {
@@ -56,7 +52,6 @@ export const checkupsSchema = z.object({
     if (new Set(shown).size !== shown.length) wrong(`${c.id}: two rows show the same thing`);
     if (c.report.lines.filter((l) => l.ring && l.value).length !== 1) wrong(`${c.id}: the report rings one value, no more and no fewer`);
   }
-  if (file.homeSamples.till <= file.homeSamples.from) wrong('homeSamples: "till" is not after "from"');
 });
 
 export type CheckupsFile = z.infer<typeof checkupsSchema>;

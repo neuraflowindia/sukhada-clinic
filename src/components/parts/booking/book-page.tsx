@@ -4,7 +4,7 @@
    The address decides the doctor (?doctor=physician|gynaecologist), for whom (&for=other), the check-up named in the
    note (&checkup=diabetes), a video visit (&visit=video) and the day it opens on (&day=2026-12-30). A Book button on this page (the header's) leads to the steps instead of loading the page again. */
 import { render } from 'preact';
-import { useEffect, useLayoutEffect, useReducer, useRef } from 'preact/hooks';
+import { useLayoutEffect, useReducer, useRef } from 'preact/hooks';
 import { visit } from '../../../lib/booking/engine.ts';
 import { Flow, type Wish } from './flow.ts';
 import { Ico, toTop } from './pieces.tsx';
@@ -18,16 +18,16 @@ function Page({ f }: { f: Flow }) {
   /* listening before the first frame: the booking starts in the same moment */
   useLayoutEffect(() => f.subscribe(() => draw(0)), []);
   /* a new step: its title is read out (the code's own field takes the focus itself), and its start comes back into view on a phone.
-     Once booked, the page's own title says so, and the steps have none */
-  useEffect(() => {
+     Once booked, the page's own title says so, and the steps have none. Before the step is painted, as in the panel (island.tsx) */
+  useLayoutEffect(() => {
     if (first.current) { first.current = false; return; }
     if (f.direction === 'none') return;
     if (f.step === 'booked') pageTitle?.focus({ preventScroll: true });
     else if (f.step !== 'code') head.current?.focus({ preventScroll: true });
     if (f.step === 'booked' && pageTitle) toTop(pageTitle); else if (card) toTop(card);
   }, [f.step]);
-  /* the page's own title already says "Book a visit": the states that carry no title of their own have none here */
-  const titled = !['booked', 'closed', 'checking', 'unknown'].includes(f.step);
+  /* the page's own title already says "Book a visit": the states that carry no title of their own have none here, nor has a fault */
+  const titled = !(f.failed && f.step === 'doctor') && !['booked', 'checking', 'unknown'].includes(f.step);
   return (
     <>
       {titled && <header class="bk-head">

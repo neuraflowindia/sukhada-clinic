@@ -3,7 +3,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { ClockPayload } from '../../../src/lib/clock-client.ts';
 import { getSiteState } from '../../../src/lib/site-state.ts';
-import { at, bookPage, button, clinic, clockInHand, hurry, link, press, reads, seen, sitePage, soon } from './helpers.ts';
+import { at, bookPage, button, clinic, clockInHand, hurry, leavePage, link, press, reads, seen, sitePage, soon } from './helpers.ts';
 import { held } from './clinic.ts';
 
 /** The clinic's hours, as every page of the site carries them (templates/ClockData.astro); at another moment, or with other words on them. */
@@ -20,36 +20,44 @@ async function closed(change?: (p: ClockPayload) => void): Promise<void> {
   clinic.booking = false;
   await sitePage();
   await pageHours(change);
-  await press('Book Arjun');
-  await reads('Online booking is closed right now.');
+  await press('Book Sanjay');
+  await reads('Call or WhatsApp us, and we will find you a time.');
 }
 
 describe('call or WhatsApp', () => {
   test('in clinic hours the telephone leads', async () => {
     await closed();
-    expect(ways()).toEqual(['!Call 0522 470 1928', 'WhatsApp']);
+    expect(ways()).toEqual(['!Call 94150 49410', 'WhatsApp']);
     expect(seen()).not.toContain('Phones open');
   });
   test('in the evening, after closing: WhatsApp leads, the telephone says when it is answered', async () => {
     night('2026-12-22', '22:15');
     await closed();
-    expect(ways()).toEqual(['!WhatsApp', 'Call 0522 470 1928']);
-    await reads('Call 0522 470 1928 Phones open 9:30 am tomorrow');
+    expect(ways()).toEqual(['!WhatsApp', 'Call 94150 49410']);
+    await reads('Call 94150 49410 Phones open 10 am tomorrow');
   });
   test('before the first patient, and between morning and evening: the same day', async () => {
     night('2026-12-22', '07:00');
     await closed();
-    await reads('Phones open at 9:30 am');
+    await reads('Phones open at 10 am');
   });
-  test('on Saturday night the next day is a Sunday: Monday is named', async () => {
+  test('on Saturday night: Sunday morning; where that Sunday is a holiday, Monday is named', async () => {
     night('2026-12-26', '22:00');
     await closed();
-    await reads('Phones open 9:30 am, Monday 28 December');
+    await reads('Phones open 10 am tomorrow');
+    leavePage();
+    await closed((p) => { p.input.holidays = [{ date: '2026-12-27', kind: 'closed' }]; });
+    await reads('Phones open 10 am, Monday 28 December');
+  });
+  test('on Sunday after the morning: the evening is closed, so Monday morning', async () => {
+    night('2026-12-27', '15:00');
+    await closed();
+    await reads('Phones open 10 am tomorrow');
   });
   test('where the site does not say whether it is open, or carries no hours, the telephone leads as before', async () => {
     night('2026-12-22', '22:15');
     await closed((p) => { p.input.live = false; });
-    expect(ways()).toEqual(['!Call 0522 470 1928', 'WhatsApp']);
+    expect(ways()).toEqual(['!Call 94150 49410', 'WhatsApp']);
     document.querySelector('script[data-clock-input]')!.textContent = '{';
     expect(seen()).not.toContain('Phones open');
   });
@@ -63,27 +71,27 @@ describe('a doctor who is away', () => {
     allFull('2026-12-22', 14);
     clinic.away.gynaecologist = [{ starts_at: at('2026-12-20', '00:00'), ends_at: at('2027-01-10', '00:00') }];
     await sitePage();
-    await press('Book Meera');
-    await reads('Dr. Meera is back on Monday 11 January');
-    await reads('Booking for that day opens here on Tuesday 29 December.');
+    await press('Book Parul');
+    await reads('Dr. Parul is back on Sunday 10 January');
+    await reads('Booking for that day opens here on Monday 28 December.');
     /* what the steps would be says nothing here */
     expect(seen()).not.toMatch(/\d of \d/);
     expect(seen()).not.toContain('no free times in the next two weeks');
-    expect(ways()[0]).toBe('!Call 0522 470 1928');
+    expect(ways()[0]).toBe('!Call 98386 55095');
   });
   test('for some of the days shown: until when stands under the calendar, and the first free day is open', async () => {
-    allFull('2026-12-22', 5);
+    allFull('2026-12-22', 6);
     clinic.away.physician = [{ starts_at: at('2026-12-21', '00:00'), ends_at: at('2026-12-27', '00:00') }];
     await sitePage();
-    await press('Book Arjun');
-    await reads('Dr. Arjun is away until Saturday 26 December.');
+    await press('Book Sanjay');
+    await reads('Dr. Sanjay is away until Saturday 26 December.');
     await expect.element(button('Monday 28 December, free times')).toHaveAttribute('aria-pressed', 'true');
   });
   test('days that are only full are not called an absence', async () => {
     allFull('2026-12-22', 14);
     await sitePage();
-    await press('Book Meera');
-    await reads('Dr. Meera has no free times in the next two weeks');
+    await press('Book Parul');
+    await reads('Dr. Parul has no free times in the next two weeks');
     expect(seen()).not.toContain('away');
   });
 });
@@ -96,17 +104,18 @@ describe('closed', () => {
     for (let i = 0; i < cells.length; i += 8) rows.push(`${cells[i]!.textContent!.replace(/[\s\u00A0\u2060]+/g, ' ')}: ${cells.slice(i + 1, i + 8).flatMap((c, n) => (/is-(on|now|over)/.test(c.className) ? [n] : [])).join('')}`);
     return rows;
   };
-  test('/book: both doctors stand with their own week, today first, and nothing to press on it', async () => {
+  test('/book: both doctors stand with their own week, today first, and nothing to press on it but the ways to reach them', async () => {
     night('2026-12-26', '22:00');
     clinic.booking = false;
     await bookPage();
     await pageHours();
-    await reads('Online booking is closed right now. Call or WhatsApp us, and we will find you a time.');
+    await reads('Call or WhatsApp us, and we will find you a time.');
     await soon(() => document.querySelectorAll('.bk-doc .bk-week').length).toBe(2);
-    /* Saturday evening: Sunday, the second column, is free for both */
-    expect(week('physician')).toEqual(['9:30 am–1:30 pm: 023456', '6–9 pm: 023456']);
-    expect(week('gynaecologist')[0]).toBe('11 am–2 pm: 023456');
-    expect(document.querySelectorAll('.sl, .bk-doc button, .bk-doc a')).toHaveLength(0);
+    /* today is Saturday: Sunday, the second column, has its morning and no evening, for both */
+    expect(week('physician')).toEqual(['10 am–1:30 pm: 0123456', '6:30–9 pm: 023456']);
+    expect(week('gynaecologist')).toEqual(['10:30 am–1 pm: 0123456', '6:30–8:30 pm: 023456']);
+    expect(document.querySelectorAll('.sl, .bk-doc button, .bk-week a')).toHaveLength(0);
+    expect(ways()).toEqual(['!WhatsApp', 'Call 94150 49410', '!WhatsApp', 'Call 98386 55095']);
     expect(document.querySelector('.bk-doc .va-sr')!.textContent!.length).toBeGreaterThan(10);
   });
   test('the panel of a doctor’s own button: that doctor’s week alone', async () => {
@@ -118,15 +127,15 @@ describe('closed', () => {
     clinic.offered.gynaecologist = false;
     await sitePage();
     await pageHours();
-    await press('Book Meera');
-    await reads('Online booking with Dr. Meera is closed right now');
+    await press('Book Parul');
+    await reads('Online booking with Dr. Parul is closed right now');
     await soon(() => document.querySelectorAll('.bk-week--gynaecologist').length).toBe(1);
   });
   test('a page without hours shows none', async () => {
     clinic.booking = false;
     await sitePage();
-    await press('Book Arjun');
-    await reads('Online booking is closed right now.');
+    await press('Book Sanjay');
+    await reads('Call or WhatsApp us, and we will find you a time.');
     expect(document.querySelectorAll('.bk-week')).toHaveLength(0);
   });
 });

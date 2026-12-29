@@ -5,7 +5,7 @@ import Icon from '../ui/Icon.astro';
 import Say from './Say.astro';
 import Aid from './Aid.astro';
 import CallPair from './CallPair.astro';
-import { nightNumber, SIGNS, type Sign } from './signs.ts';
+import { SIGNS, type Sign } from './signs.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 const { site, sign: s } = Astro.props;
 const w = `signs.${s.key}`;
 const t = (k: string) => site.t(`emergency:${w}.${k}`);
-const notes = (s.notes ?? []).filter((l) => l.key !== 'night' || nightNumber(site));
+const notes = s.notes ?? [];
 ---
 <article class:list={['em-sign', s.cases && 'em-sign--wide']} id={s.id} aria-labelledby={`${s.id}-n`}>
   <h3 class="t-h2" id={`${s.id}-n`}>{t('name')}</h3>
@@ -30,7 +30,8 @@ const notes = (s.notes ?? []).filter((l) => l.key !== 'night' || nightNumber(sit
       <h4 class="em-one-t">{t(`${x.key}Case`)}</h4>
       <Aid picture={x.picture} alt={t(`${x.key}Picture`)} />
       <div class="em-one-do">
-        {x.steps ? <ol class="em-do" role="list">{x.steps.map((l, n) => <li><span class="em-n" aria-hidden="true">{n + 1}</span><span>{t(l.key)}</span></li>)}</ol> : <p>{t(x.key)}</p>}
+        <ol class="em-do" role="list">{x.steps.map((l, n) => <li><span class="em-n" aria-hidden="true">{n + 1}</span><span>{t(l.key)}</span></li>)}</ol>
+        {x.nots && <ul class="em-do em-nots" role="list">{x.nots.map((k) => <li><span class="em-tick" aria-hidden="true"><Icon name="close" size="sm" /></span><span>{t(k)}</span></li>)}</ul>}
         {x.notes && <div class="em-ages">{x.notes.map((l) => <p><Say site={site} k={`${w}.${l.key}`} cased={l.cased} /></p>)}</div>}
       </div>
     </div>

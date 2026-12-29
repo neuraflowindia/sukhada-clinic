@@ -1,9 +1,10 @@
 /* Every refusal of the booking system, and every failure around it, said in words with a way forward (plan §4.7 and §13). */
 import { describe, expect, test, vi } from 'vitest';
 import { held, lostBefore, notThere, refuse } from './clinic.ts';
-import { announced, asked, at, atDetails, button, clinic, clockInHand, field, fillIn, heading, hurry, link, page, press, reads, robot, seen, sitePage, soon, tap, times, userEvent } from './helpers.ts';
+import { announced, asked, at, atDetails, button, clinic, clockInHand, field, fillIn, heading, hurry, link, NUMBER, page, press, reads, robot, seen, sitePage, soon, tap, times, userEvent, VIDEO } from './helpers.ts';
 
-const CALL = 'tel:+915224701928';
+/* the two doctors' own numbers */
+const CALL = NUMBER.physician, HERS = NUMBER.gynaecologist;
 const offline = (): (() => void) => { const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false); return () => spy.mockReturnValue(true); };
 /** The details filled in and confirmed. */
 async function confirmed(): Promise<void> {
@@ -13,18 +14,25 @@ async function confirmed(): Promise<void> {
 }
 
 describe('closed', () => {
-  const calmly = async (): Promise<void> => {
-    await reads('Online booking is closed right now. Call or WhatsApp us, and we will find you a time.');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
-    await expect.element(link('WhatsApp')).toBeVisible();
+  /** `who`: whose button was pressed; without one, both numbers stand there */
+  const calmly = async (who?: 'physician' | 'gynaecologist'): Promise<void> => {
+    await reads('Call or WhatsApp us, and we will find you a time.');
+    if (!who) {
+      /* both doctors stand there: whose number it is belongs to its name */
+      for (const [role, name, number] of [['physician', 'Dr. Sanjay', '94150 49410'], ['gynaecologist', 'Dr. Parul', '98386 55095']] as const) {
+        await expect.element(link(`${name}. Call ${number}`)).toHaveAttribute('href', NUMBER[role]);
+        await expect.element(link(`${name}. WhatsApp`)).toHaveAttribute('href', expect.stringContaining(`https://wa.me/${NUMBER[role].slice(5)}?`));
+      }
+    } else await expect.element(link(who === 'physician' ? 'Call 94150 49410' : 'Call 98386 55095')).toHaveAttribute('href', NUMBER[who]);
+    if (who) await expect.element(link('WhatsApp')).toHaveAttribute('href', expect.stringContaining(`https://wa.me/${NUMBER[who].slice(5)}?`));
     await expect.element(link('Emergency? Call 112')).toHaveAttribute('href', 'tel:112');
   };
 
   test('it is said before anything is asked, and at once on a second press', async () => {
     clinic.booking = false;
     await sitePage();
-    await press('Book Arjun');
-    await calmly();
+    await press('Book Sanjay');
+    await calmly('physician');
     expect(page.getByRole('textbox').elements()).toHaveLength(0);
     await tap('Close');
     const slow = held();
@@ -37,35 +45,35 @@ describe('closed', () => {
   test('opened again meanwhile, the next press leads to the times', async () => {
     clinic.browsing = false;
     await sitePage();
-    await press('Book Arjun');
-    await calmly();
+    await press('Book Sanjay');
+    await calmly('physician');
     await tap('Close');
     clinic.browsing = true;
     vi.setSystemTime(Date.now() + 6 * 60_000);
-    await press('Book Arjun');
+    await press('Book Sanjay');
     await expect.element(button('6:20 pm')).toBeVisible();
   });
 
   test.each([['page_unavailable', 404], ['booking_disabled', 409], ['booking_unavailable', 503], ['intake_closed', 409]])('the booking system says %s', async (code, status) => {
     clinic.always('/api/booking-policy', refuse(code, status));
     await sitePage();
-    await press('Book Meera');
-    await calmly();
+    await press('Book Parul');
+    await calmly('gynaecologist');
   });
 
   test('it closes while the panel is open: at the times, and at the last press', async () => {
     clinic.always('/api/availability', refuse('intake_closed'));
     await sitePage();
-    await press('Book Arjun');
-    await calmly();
+    await press('Book Sanjay');
+    await calmly('physician');
     await tap('Close');
     clinic.clear('/api/availability');
-    await press('Book Arjun');
+    await press('Book Sanjay');
     await tap('6:20 pm');
     await fillIn();
     clinic.next('/api/checkout', refuse('intake_closed'));
     await tap('Confirm my visit');
-    await calmly();
+    await calmly('physician');
     expect(clinic.bookings.size).toBe(0);
   });
 
@@ -73,12 +81,12 @@ describe('closed', () => {
     clinic.offered.gynaecologist = false;
     await sitePage();
     await press('Book');
-    await expect.element(link('Call to book with Dr. Meera')).toHaveAttribute('href', CALL);
-    await expect.element(button(/^Dr\. Arjun\. Next free/)).toBeVisible();
-    expect(button(/^Dr\. Meera/).elements()).toHaveLength(0);
+    await expect.element(link('Call to book with Dr. Parul')).toHaveAttribute('href', HERS);
+    await expect.element(button(/^Dr\. Sanjay\. Next free/)).toBeVisible();
+    expect(button(/^Dr\. Parul/).elements()).toHaveLength(0);
     await tap('Close');
-    await press('Book Meera');
-    await reads('Online booking with Dr. Meera is closed right now Call or WhatsApp us, and we will find you a time.');
+    await press('Book Parul');
+    await reads('Online booking with Dr. Parul is closed right now Call or WhatsApp us, and we will find you a time.');
   });
 
   test('a word that leads to a doctor who cannot be booked online leads to the phone', async () => {
@@ -86,7 +94,7 @@ describe('closed', () => {
     await press('Book');
     await tap('Not sure? Help me choose');
     await tap('Periods');
-    await expect.element(link('Call to book with Dr. Meera').nth(1)).toHaveAttribute('href', CALL);
+    await expect.element(link('Call to book with Dr. Parul').nth(1)).toHaveAttribute('href', HERS);
   });
 
   test('without phone calls, WhatsApp stands on the card and under the everyday word', async () => {
@@ -94,15 +102,15 @@ describe('closed', () => {
     await press('Book');
     await tap('Not sure? Help me choose');
     await tap('Periods');
-    for (const n of [0, 1]) await expect.element(link('WhatsApp to book with Dr. Meera').nth(n)).toHaveAttribute('href', expect.stringMatching(/^https:\/\/wa\.me\//));
+    for (const n of [0, 1]) await expect.element(link('WhatsApp to book with Dr. Parul').nth(n)).toHaveAttribute('href', expect.stringMatching(/^https:\/\/wa\.me\//));
   });
 
   test('without phone calls, WhatsApp is the way on', async () => {
     clinic.booking = false;
     await sitePage({ change: { switches: { call: false, 'booking.gynaecologist': false } } });
-    await press('Book Arjun');
-    await expect.element(link('WhatsApp')).toHaveAttribute('href', expect.stringContaining('https://wa.me/919415041736'));
-    expect(seen()).not.toContain('0522');
+    await press('Book Sanjay');
+    await expect.element(link('WhatsApp')).toHaveAttribute('href', expect.stringContaining('https://wa.me/919415049410'));
+    expect(seen()).not.toMatch(/94150|98386/);
   });
 });
 
@@ -110,20 +118,20 @@ describe('the free times', () => {
   test('do not load: try again, call or WhatsApp; the second try works', async () => {
     clinic.next('/api/availability', refuse('temporarily_unavailable', 503), refuse('temporarily_unavailable', 503));
     await sitePage();
-    await press('Book Arjun');
-    await reads('We could not load the free times.');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await press('Book Sanjay');
+    await reads('The free times did not load. Try again, or call us.');
+    await expect.element(link('Call 94150 49410')).toHaveAttribute('href', CALL);
     clinic.clear('/api/availability');
     await tap('Try again');
     await expect.element(button('6:20 pm')).toBeVisible();
-    expect(seen()).not.toContain('could not load');
+    expect(seen()).not.toContain('did not load');
   });
 
   test('cannot even be asked for, without a connection: the same; once it is back, “Try again” brings them', async () => {
     clinic.always('/api/booking-policy', lostBefore);
     await sitePage();
-    await press('Book Arjun');
-    await reads('We could not load the free times.');
+    await press('Book Sanjay');
+    await reads('The free times did not load. Try again, or call us.');
     clinic.clear('/api/booking-policy');
     await tap('Try again');
     await expect.element(button('6:20 pm')).toBeVisible();
@@ -132,8 +140,8 @@ describe('the free times', () => {
   test('no booking system answers at all: the same words, never “closed”', async () => {
     clinic.always('/api/booking-policy', notThere);
     await sitePage();
-    await press('Book Arjun');
-    await reads('We could not load the free times.');
+    await press('Book Sanjay');
+    await reads('The free times did not load. Try again, or call us.');
     clinic.clear('/api/booking-policy');
     await tap('Try again');
     await expect.element(button('6:20 pm')).toBeVisible();
@@ -143,24 +151,24 @@ describe('the free times', () => {
     await sitePage();
     clinic.always('/api/availability', refuse('temporarily_unavailable', 503));
     await press('Book');
-    await reads('We could not load the free times.');
+    await reads('The free times did not load. Try again, or call us.');
     expect(seen()).not.toContain('No free times');
     clinic.clear('/api/availability');
-    await tap(/^Dr\. Meera\. Try again/);
-    await times('Dr. Meera');
+    await tap(/^Dr\. Parul\. Try again/);
+    await times('Dr. Parul');
     await expect.element(button('11:20 am')).toBeVisible();
   });
 
   test('do not load for the other doctor after “Change”: said on that card, and the first one’s stand', async () => {
     await sitePage();
-    await press('Book Arjun');
+    await press('Book Sanjay');
     await expect.element(button('6:20 pm')).toBeVisible();
     clinic.next('/api/availability', refuse('temporarily_unavailable', 503));
     await tap('Change the doctor');
-    await reads('We could not load the free times.');
-    await reads('Today, 11:10 am');
-    await tap(/^Dr\. Meera\. Try again/);
-    await times('Dr. Meera');
+    await reads('The free times did not load. Try again, or call us.');
+    await reads('Today, 11:20 am');
+    await tap(/^Dr\. Parul\. Try again/);
+    await times('Dr. Parul');
     await expect.element(button('11:20 am')).toBeVisible();
   });
 
@@ -171,12 +179,12 @@ describe('the free times', () => {
     await press('Book');
     /* on the card itself: no step more, only to read there that there is none */
     await reads('No free times in the next two weeks');
-    await expect.element(link('Call to book with Dr. Meera')).toHaveAttribute('href', CALL);
+    await expect.element(link('Call to book with Dr. Parul')).toHaveAttribute('href', HERS);
     await tap('Close');
-    await press('Book Meera');
-    await reads('Dr. Meera has no free times in the next two weeks');
+    await press('Book Parul');
+    await reads('Dr. Parul has no free times in the next two weeks');
     await reads('Call or WhatsApp us, and we will find you a time.');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await expect.element(link('Call 98386 55095')).toHaveAttribute('href', HERS);
   });
 
   test('take long: after four seconds it says so and names the phone; nothing can be pressed too early', async () => {
@@ -184,13 +192,13 @@ describe('the free times', () => {
     clinic.next('/api/booking-policy', slow.reply);
     await sitePage();
     clockInHand();
-    await press('Book Arjun');
+    await press('Book Sanjay');
     await expect.element(heading('Choose a time')).toBeVisible();
     expect(seen()).not.toContain('Still loading');
     await expect.element(button('Wednesday 23 December, free times')).toBeDisabled();
     await hurry(4100);
     await reads('Still loading…');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await expect.element(link('Call 94150 49410')).toHaveAttribute('href', CALL);
     slow.go();
     await expect.element(button('6:20 pm')).toBeVisible();
     expect(seen()).not.toContain('Still loading');
@@ -217,7 +225,7 @@ describe('at the last press', () => {
   });
 
   test('it was the day’s last free time: the next day with one stands open', async () => {
-    for (const t of ['11:10', '11:30', '11:50', '12:10', '12:30', '12:50', '13:10', '18:00', '18:40', '19:00', '19:20', '19:40', '20:00', '20:20', '20:40']) clinic.taken.add(at('2026-12-22', t));
+    for (const t of ['11:20', '11:40', '12:00', '12:20', '12:40', '13:00', '13:20', '18:00', '18:40', '19:00', '19:20', '19:40', '20:00', '20:20']) clinic.taken.add(at('2026-12-22', t));
     await atDetails();
     await fillIn();
     clinic.taken.add(at('2026-12-22', '18:20'));
@@ -274,8 +282,8 @@ describe('at the last press', () => {
   test('video visits stop while one is being booked: back to the times, at the clinic', async () => {
     clinic.channels = ['email'];
     clinic.video = true;
-    await sitePage();
-    await press('Book Arjun');
+    await sitePage({ change: VIDEO });
+    await press('Book Sanjay');
     await userEvent.click(page.getByRole('button', { name: /^Video visit/ }));
     await tap('6:20 pm');
     await fillIn();
@@ -284,7 +292,7 @@ describe('at the last press', () => {
     clinic.next('/api/checkout', refuse('meeting_unavailable'));
     await tap('Confirm my visit');
     await reads('This choice is no longer available online. Please choose again.');
-    await reads('At the clinic · ₹700');
+    await reads('At the clinic · ₹1,000');
     await tap('6:20 pm');
     await expect.element(field(/^Email/)).toHaveValue('ramesh@example.com');
   });
@@ -292,8 +300,8 @@ describe('at the last press', () => {
   test('the terms change so that video is gone: the same way back', async () => {
     clinic.channels = ['email'];
     clinic.video = true;
-    await sitePage();
-    await press('Book Arjun');
+    await sitePage({ change: VIDEO });
+    await press('Book Sanjay');
     await userEvent.click(page.getByRole('button', { name: /^Video visit/ }));
     await tap('6:20 pm');
     await fillIn();
@@ -320,8 +328,8 @@ describe('at the last press', () => {
     await tap('Confirm my visit');
     await soon(announced).toContain(line);
     await expect.element(field(/^Name/)).toHaveValue('Ramesh Verma');
-    if (call) await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
-    else expect(link('Call 0522 470 1928').elements()).toHaveLength(0);
+    if (call) await expect.element(link('Call 94150 49410')).toHaveAttribute('href', CALL);
+    else expect(link('Call 94150 49410').elements()).toHaveLength(0);
     await tap('Confirm my visit');
     await reads('Your visit is booked');
     /* Cloudflare's pass is good for one try: the second went with a new one */
@@ -369,7 +377,7 @@ describe('at the last press', () => {
 describe('the check that a person is booking', () => {
   test('its script comes only with the form', async () => {
     await sitePage();
-    await press('Book Arjun');
+    await press('Book Sanjay');
     await expect.element(button('6:20 pm')).toBeVisible();
     expect(robot.drawn).toHaveLength(0);
     await tap('6:20 pm');
@@ -389,7 +397,7 @@ describe('the check that a person is booking', () => {
     await expect.element(button('Confirming…')).toHaveAttribute('aria-busy', 'true');
     robot.drawn[0]!['error-callback']();
     await soon(announced).toContain('Something went wrong on our side. Please try again, or call us.');
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await expect.element(link('Call 94150 49410')).toHaveAttribute('href', CALL);
     expect(clinic.sent('/api/checkout')).toHaveLength(0);
     robot.mode = 'passes';
     await tap('Confirm my visit');
@@ -491,7 +499,7 @@ describe('the code', () => {
     clinic.next('/api/phone-code/resend', refuse(code, status));
     await tap('Send a new code');
     await reads(line);
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await expect.element(link('Call 94150 49410')).toHaveAttribute('href', CALL);
   });
 
   test.each([
@@ -505,7 +513,7 @@ describe('the code', () => {
     clinic.next('/api/phone-code/start', refuse(code, status));
     await confirmed();
     await reads(line);
-    await expect.element(link('Call 0522 470 1928')).toHaveAttribute('href', CALL);
+    await expect.element(link('Call 94150 49410')).toHaveAttribute('href', CALL);
     await tap('Confirm my visit');
     await expect.element(heading('Enter the code')).toBeVisible();
   });

@@ -2,8 +2,9 @@
    confirmation (#k=…) opens its visit at once.
    A code can be sent only where the practice's email or SMS is connected; until then the page says to call or WhatsApp.
    The page says first what it needs: a code goes to the email given while booking; who gave none calls or writes on WhatsApp.
+   A visit opens with that code or with the private link, never with its booking number.
    The booking system never says whether a number has visits, and never sends a name back: the slip here carries none.
-   A visit is changed and cancelled by the clinic itself (D-098): both buttons open its WhatsApp with the booking number written out.
+   A visit is changed and cancelled by the clinic itself: both buttons open the doctor's own WhatsApp with the booking number written out.
    A found visit takes the place of the picture at the left on a laptop, as large as the slip on /book, with what can be done beside
    it; a phone shows the slim slip, so that the buttons are in reach. Nothing typed is stored. */
 import { render } from 'preact';
@@ -56,8 +57,6 @@ function Visit({ c, receipt, fresh, aside }: { c: Ctx; receipt: Receipt; fresh?:
   const video = receipt.meeting_mode !== 'in_person';
   const cal = calendarLink(receipt, c.data);
   const change = askLink(receipt, c.data, 'my.askChange'), cancel = askLink(receipt, c.data, 'my.askCancel');
-  /* the clinic itself changes and cancels a visit: the button shows where it leads */
-  const where = c.data.whatsapp ? 'whatsapp' : 'phone';
   return (
     <div class="my-visit" ref={root}>
       {!aside && <VisitSlip c={c} receipt={receipt} fresh={fresh} />}
@@ -65,9 +64,9 @@ function Visit({ c, receipt, fresh, aside }: { c: Ctx; receipt: Receipt; fresh?:
         <>
           <div class="my-do">
             {video && receipt.meet_url && <Btn icon="video" class="bk-main" label={c.w('booked.videoOpen')} href={receipt.meet_url} newTab />}
-            {change && <Btn kind={video && receipt.meet_url ? 'quiet' : 'primary'} class={video && receipt.meet_url ? '' : 'bk-main'} icon={where} label={c.w('time.changeTime')} {...change} />}
+            {change && <Btn kind={video && receipt.meet_url ? 'quiet' : 'primary'} class={video && receipt.meet_url ? '' : 'bk-main'} label={c.w('time.changeTime')} {...change} />}
             {receipt.location && <Btn kind="quiet" icon="directions" label={c.w('booked.directions')} href={c.data.clinic.directions} newTab />}
-            {cancel && <Btn kind="quiet" icon={where} label={c.w('my.cancel')} {...cancel} />}
+            {cancel && <Btn kind="quiet" label={c.w('my.cancel')} {...cancel} />}
             <Btn kind="quiet" icon="calendar" label={c.w('booked.calendar')} href={cal.href} newTab={cal.newTab} onClick={cal.onClick} />
             <Btn kind="quiet" icon="report" label={c.w('booked.save')} onClick={() => void import('./slip-picture.ts').then((m) => m.saveSlip({ data: c.data, receipt }))} />
           </div>
@@ -209,7 +208,7 @@ function My({ data }: { data: BookingData }) {
   const another = (): void => { setFound(null); setFirst(null); setMobile(''); change(); };
 
   if (view === 'loading') return <div class="bk-state" aria-busy="true"><i class="bk-bar bk-bar--h" /><i class="bk-bar bk-bar--t" /></div>;
-  if (view === 'failed') return <div class="bk-state"><p class="bk-state-t">{c.w('errors.ours')}</p><Btn label={c.w('frame.retry')} onClick={again} /><Reach data={data} first={false} /></div>;
+  if (view === 'failed') return <div class="bk-state"><p class="bk-state-t">{c.w('my.failed')}</p><Btn label={c.w('frame.retry')} onClick={again} /><p>{c.w('my.orCall')}</p><Reach data={data} first={false} /></div>;
   if (view === 'cannot') return <div class="bk-state"><Notice f={c} text={notice} /><p class="bk-state-t">{c.w('my.cannot')}</p><Reach data={data} /></div>;
   if (view === 'number') {
     return (

@@ -9,7 +9,7 @@
 :root, [data-theme="day"] {
   color-scheme: light;
 
-  /* ---- Ground and surfaces (chunk 04, D-038: grounds A "warm porcelain", replacing D-007's cool chart ground).
+  /* ---- Ground and surfaces.
      Every text pair is measured in 0006-qa/2026-12-15-chunk-04/foundation-notes.md: ink ≥ 13.4:1 and ink-soft
      ≥ 7.37:1 on every light ground (porcelain, sky, blush, sage, white). ---- */
   --ground: #FAF7F2;        /* page ground: warm porcelain (L* 97.3) */
@@ -27,7 +27,7 @@
   /* ---- Ink ---- */
   --ink: #15222B;           /* headings and body: 14.0:1 on ground */
   --ink-soft: #3D4C55;      /* supporting text: 7.7:1 on ground */
-  --ink-muted: #3F4E57;     /* notes, captions: 7.1:1 on every light ground (chunk 04: every text pair ≥ 7:1; set apart by size and weight, not by paleness) */
+  --ink-muted: #3F4E57;     /* notes, captions: 7.1:1 on every light ground */
   --ink-recessed: #313E46;  /* body and secondary text on the recessed band: 8.5:1 on #DCE3E6 (≥ 7:1 under hatching and grain; fix round 1) */
 
   /* ---- The anatomical colour code, used as meaning ---- */
@@ -45,7 +45,7 @@
   --artery-press: #6E1E25;
   --artery-bright: #C2454A; /* artwork and glow only, never text */
   --artery-tint: #F3DCDC;
-  --rose-tint: #F9E1E7;      /* Dr. Meera's rose as a calm card (samples from home, HPV): never the danger tint */
+  --rose-tint: #F9E1E7;      /* Dr. Parul's rose as a calm card (samples from home, HPV): never the danger tint */
   --note-tint: #F6ECDC;      /* warm paper: a card of things to remember */
   --nerve: #C99A2E;         /* artwork, highlights, the gold hairline; never text */
   --nerve-text: #594108;    /* warnings, notices, 'few left': 7.8:1 on nerve tint (fix round 1) */
@@ -80,7 +80,7 @@
   --font-deva-text: 'VA Deva Text', 'Noto Sans Devanagari', sans-serif;
   --font-display-hi: 'Source Serif 4', 'Source Serif 4 Fallback', 'VA Deva Serif', 'Noto Serif Devanagari', Georgia, serif;
   --font-text-hi: 'VA Figures', 'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'VA Deva Text', 'Noto Sans Devanagari', system-ui, sans-serif;
-  /* ---- Type scale: chunk 06 plan §4.1 (D-066: the owner reads everything as too small; laptops up by about 15%,
+  /* ---- Type scale: chunk 06 plan §4.1 (laptops up by about 15%,
      phones by a small step). Phones are the base values; tablets (721 px up) and laptops (1,100 px up) are in the
      media blocks below. rem-based, so A+ grows them. ---- */
   --fs-display: clamp(1.625rem, calc(1.625rem + (100vw - 360px) * 0.0333), 1.6875rem); /* 26 → 27 phones; 51 → 60 laptops */
@@ -110,7 +110,7 @@
   --s-7: 32px; --s-8: 40px; --s-9: 48px; --s-10: 64px; --s-11: 80px; --s-12: 96px; --s-13: 128px; --s-14: 160px;
   --gutter: clamp(16px, 4vw, 48px);
   --measure: 66ch;
-  --content: 1360px;         /* chunk 04 (D-038): 1,240 → 1,360 px */
+  --content: 1360px;         /* chunk 04: 1,240 → 1,360 px */
   /* Section padding (fix round 1, the seams): one token for every band's top and bottom. Phones 64 px; laptops
      clamp(96, 11vh, 120); laptops 800 px tall or less clamp(56, 9vh, 112) (1366×768 → 69 px, 1366×650 → 59 px).
      A band that follows a band on the same ground takes --section-seam at its top instead, so two plain paddings
@@ -129,7 +129,7 @@
   --r-xs: 6px; --r-sm: 12px; --r-btn: 14px; --r-md: 16px; --r-lg: 24px; --r-xl: 28px; --r-pill: 999px;
 
   /* ---- Depth (v3 §7, corrected by §17.2 and §17.4): contact + key + ambient, down-right, x = 0.25 × y.
-     Fix round 1 (F3, the owner's "sharper shadows"): a crisper, darker contact (≤ 2 px blur) and a tighter key and
+     Fix round 1 (F3, sharper shadows): a crisper, darker contact (≤ 2 px blur) and a tighter key and
      ambient; same layer counts, so the lift states still cross-fade and interpolate. ---- */
   --sh-contact: 0.25px 1px 1px rgb(13 21 38 / 0.24), 0.5px 2px 2px -0.5px rgb(13 21 38 / 0.16);
   /* card: top light, bottom bevel, 1 px ink edge at 5%, contact, contact 2, key, ambient (7 layers; -lift has the same 7, so it interpolates) */
@@ -193,14 +193,14 @@
   --glass-deep-edge: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px rgb(255 255 255 / 0.12);
 
   /* ---- The deep field (one per page; §5, §17.8) ---- */
-  --deep-ground: #1C2A55;     /* the signature band (chunk 04 §6.5); the band itself runs a → b */
+  --deep-ground: #1C2A55;     /* the signature band; the band itself runs a → b */
   --deep-band-a: #1C2A55;
   --deep-band-b: #24366B;
   --deep-ink: #F2F5FA;        /* 12.7:1 on a, 10.6:1 on b */
   --deep-ink-soft: #C9D3E6;   /* 9.2:1 on a, 7.7:1 on b */
   --deep-ink-muted: #BCCBEE;  /* 8.5:1 on a, 7.1:1 on b */
   --deep-link: #C2D2F4;       /* 9.3:1 on a, 7.7:1 on b */
-  --footer-sheet: #161C2C;    /* the closing sheet (chunk 04 §6.8) */
+  --footer-sheet: #161C2C;    /* the closing sheet */
   --footer-ink: #F2F5FA;      /* 15.5:1 */
   --footer-ink-soft: #C9D3E6; /* 11.3:1 */
   --footer-line: rgb(201 211 230 / 0.16);
@@ -234,7 +234,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);     /* expo out: every entrance */
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);     /* exits */
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);  /* state changes */
-  --ease-lift: cubic-bezier(0.2, 0.8, 0.2, 1);   /* the owner's button lift (§7c) */
+  --ease-lift: cubic-bezier(0.2, 0.8, 0.2, 1);   /* the button's lift */
   --dur-1: 120ms; --dur-2: 220ms; --dur-3: 420ms; --dur-4: 720ms; --dur-5: 1150ms;
   --dur-lift: 520ms; --dur-drop: 260ms; --dur-card-in: 320ms; --dur-card-out: 220ms;
   --beat: 937.5ms;           /* one heartbeat at 64 a minute (night 56): the hero heart only */
@@ -347,7 +347,7 @@
   --glass-deep-edge: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(255 255 255 / 0.10);
 
   /* the examination room at night: darker than every section around it (L* 3.4, ≥ 5 below the page ground), its light
-     warmer; the footer sheet darker still (L* 1.8), the darkest place on the night page (chunk 04 fix round) */
+     warmer; the footer sheet darker still (L* 1.8), the darkest place on the night page */
   --deep-ground: #080B1D; --deep-band-a: #080B1D; --deep-band-b: #080B1D;
   --footer-sheet: #040613; --footer-ink: #E6ECF0; --footer-ink-soft: #AEB9C2; --footer-line: rgb(157 178 230 / 0.14);
   --deep-ink: #E6ECF0; --deep-ink-soft: #AEB9C2; --deep-ink-muted: #96A3AE; --deep-link: #B7C8F0;
@@ -444,7 +444,7 @@
     --glass-deep-edge: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(255 255 255 / 0.10);
 
     /* the examination room at night: darker than every section around it (L* 3.4, ≥ 5 below the page ground), its light
-     warmer; the footer sheet darker still (L* 1.8), the darkest place on the night page (chunk 04 fix round) */
+     warmer; the footer sheet darker still (L* 1.8), the darkest place on the night page */
     --deep-ground: #080B1D; --deep-band-a: #080B1D; --deep-band-b: #080B1D;
     --footer-sheet: #040613; --footer-ink: #E6ECF0; --footer-ink-soft: #AEB9C2; --footer-line: rgb(157 178 230 / 0.14);
     --deep-ink: #E6ECF0; --deep-ink-soft: #AEB9C2; --deep-ink-muted: #96A3AE; --deep-link: #B7C8F0;

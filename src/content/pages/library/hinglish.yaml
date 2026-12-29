@@ -23,7 +23,8 @@ list:
   minutes: "{n} minute"
   asks:
     fastThisYear: "Is saal vrat ya roza rakh sakte hain?"
-    hb10: "Mera haemoglobin 10 hai"
+    hb10: "Kya haemoglobin 10 kam hai?"
+    after60: "60 ke baad kaun si vaccine?"
     papaya: "Pregnancy mein papita kha sakte hain?"
     platelets: "Kitne platelet par khatra hai?"
   ask:
@@ -33,7 +34,7 @@ list:
 
 article:
   minutes: "padhne mein {n} minute"
-  by: { physician: "Written by", gynaecologist: "Written by" }
+  by: { physician: "Lekhak", gynaecologist: "Lekhika" }
   short: "Short mein"
   contents: "Is page par"
   number: "Aapka number kya kehta hai"

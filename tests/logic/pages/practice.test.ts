@@ -3,30 +3,40 @@ import { describe, expect, test } from 'vitest';
 import emergencyWords from '../../../src/content/pages/emergency/en.yaml?raw';
 import { castStyle } from '../../../src/components/checkups/cast.ts';
 import { asSaidBy } from '../../../src/components/doctor/doctor-words.ts';
-import { BANDS, bits, hospitalHref, nightNumber, SHEET_ACTS, SIGNS } from '../../../src/components/emergency/signs.ts';
-import { MODEL, ROOMS } from '../../../src/components/practice/clinic-rooms.ts';
+import { BANDS, bits, hospitalHref, SHEET_ACTS, SIGNS } from '../../../src/components/emergency/signs.ts';
 import { photograph } from '../../../src/components/practice/photos.ts';
 import { weekLine } from '../../../src/components/practice/week-line.ts';
 import { pictureSet, srcset } from '../../../src/components/art/plates.ts';
+import type { SiteState } from '../../../src/lib/site-state.ts';
+import type { Session } from '../../../src/lib/types.ts';
 import { siteAt } from './site-words.ts';
 
 const plain = (s: string): string => s.replace(/\u2060/g, '').replace(/\s+/g, ' ');
 const LANGS = ['/', '/hinglish', '/hi'];
 
 describe('a doctor’s week in one line', () => {
-  test('days that share their times are said once', async () => {
+  const having = (site: SiteState, sessions: Session[]): SiteState => ({ ...site, practice: { ...site.practice, doctors: site.practice.doctors.map((d) => ({ ...d, sessions })) } });
+  /* the real week has other days in the evening than in the morning; two sittings on the same days are this one's */
+  const TWICE: Session[] = [{ days: [1, 2, 3, 4, 5, 6], from: '09:30', to: '13:30' }, { days: [1, 2, 3, 4, 5, 6], from: '18:00', to: '21:00' }, { days: [0], from: '11:00', to: '12:00' }];
+  test('the clinic’s own week, each doctor’s at that doctor’s hours', async () => {
     const site = await siteAt('/');
-    expect(weekLine(site, 'physician').map(plain)).toEqual(['Mon to Sat, 9:30 am to 1:30 pm and 6 to 9 pm']);
-    expect(weekLine(site, 'gynaecologist').map(plain)).toEqual(['Mon to Sat, 11 am to 2 pm', 'Mon, Wed, Fri, 5:30 to 8 pm'].map((x) => expect.stringContaining(x.split(',')[0]!)));
+    expect(weekLine(site, 'physician').map(plain)).toEqual(['Mon to Sun, 10 am to 1:30 pm', 'Mon to Sat, 6:30 to 9 pm']);
+    expect(weekLine(site, 'gynaecologist').map(plain)).toEqual(['Mon to Sun, 10:30 am to 1 pm', 'Mon to Sat, 6:30 to 8:30 pm']);
+  });
+  test('days that share their times are said once', async () => {
+    expect(weekLine(having(await siteAt('/'), TWICE), 'physician').map(plain)).toEqual(['Mon to Sat, 9:30 am to 1:30 pm and 6 to 9 pm', 'Sun, 11 am to 12 pm']);
   });
   test.each(LANGS)('%s: every sitting is in it', async (path) => {
-    const site = await siteAt(path), line = plain(weekLine(site, 'gynaecologist').join(' ; '));
-    for (const n of ['11', '2', '5:30', '8']) expect(line).toContain(n);
-    expect(line).not.toMatch(/–|[{}]/);
+    const site = await siteAt(path);
+    for (const [shown, times] of [[site, ['10:30', '1', '6:30', '8:30']], [having(site, TWICE), ['9:30', '1:30', '6', '9', '11', '12']]] as const) {
+      const line = plain(weekLine(shown, 'gynaecologist').join(' ; '));
+      for (const n of times) expect(line).toMatch(new RegExp(`(?<![\\d:])${n}(?![\\d:])`));
+      expect(line).not.toMatch(/–|[{}]/);
+    }
   });
   test('the order in which the days are written makes no difference', async () => {
-    const site = await siteAt('/'), turned = { ...site, practice: { ...site.practice, doctors: site.practice.doctors.map((d) => ({ ...d, sessions: d.sessions.map((s) => ({ ...s, days: [...s.days].reverse() })) })) } };
-    expect(weekLine(turned, 'gynaecologist')).toEqual(weekLine(site, 'gynaecologist'));
+    const site = await siteAt('/'), turned = (sessions: Session[]) => sessions.map((x) => ({ ...x, days: [...x.days].reverse() }));
+    for (const week of [site.practice.doctors[0]!.sessions, TWICE]) expect(weekLine(having(site, turned(week)), 'gynaecologist')).toEqual(weekLine(having(site, week), 'gynaecologist'));
   });
 });
 
@@ -52,28 +62,18 @@ describe('a problem’s words on the doctor’s own page', () => {
   });
 });
 
+/* the two photographs and the clinic's row on the registrations, as they are drawn: our-doctors.test.ts */
 describe('the clinic’s rooms', () => {
-  const points = (o: string): Array<[number, number]> => o.split(' ').map((p) => p.split(',').map(Number) as [number, number]);
-  const inside = ([x, y]: [number, number], poly: Array<[number, number]>): boolean => {
-    let odd = false;
-    poly.forEach(([ax, ay], i) => { const [bx, by] = poly[(i + 1) % poly.length]!; if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd; });
-    return odd;
-  };
-  test('stand in the order of a visit, and each has its words in every language', async () => {
-    expect(ROOMS.map((r) => r.id)).toEqual(['reception', 'waiting', 'physician', 'tests', 'gynaecologist']);
-    for (const path of LANGS) { const site = await siteAt(path); for (const r of ROOMS) for (const k of ['name', 'promise', 'happens']) expect(site.t(`practice:rooms.${r.id}.${k}`)).toBeTruthy(); }
-  });
-  test('a press on the middle of a room, or on its lamp, belongs to that room alone', () => {
-    for (const room of ROOMS) {
-      expect(points(room.outline).every(([x, y]) => x >= 0 && x <= MODEL.w && y >= 0 && y <= MODEL.h), room.id).toBe(true);
-      expect(ROOMS.filter((r) => inside([room.middle.x, room.middle.y], points(r.outline))).map((r) => r.id)).toEqual([room.id]);
-      expect(ROOMS.filter((r) => inside([room.lamp.x, room.lamp.y], points(r.outline))).map((r) => r.id)).toEqual([room.id]);
-      expect(room.sign.x > 0 && room.sign.x < MODEL.w).toBe(true);
+  test('each photograph has its words in every language, and so has the clinic’s story', async () => {
+    for (const path of LANGS) {
+      const site = await siteAt(path), keys = ['waiting', 'consulting'].flatMap((r) => ['name', 'promise', 'happens', 'picture'].map((k) => `${r}.${k}`));
+      for (const k of [...keys, 'waiting.happensNoCounter', 'story.text']) expect(plain(site.t(`practice:rooms.${k}`)).length, `${path} ${k}`).toBeGreaterThan(5);
+      expect(plain(site.t('practice:rooms.story.title', { year: '1992' })), path).toContain('1992');
     }
   });
   test('a photograph that is not there is not drawn', () => {
     expect(photograph('rooms', 'no-such-room')).toBeNull();
-    for (const [folder, key] of [['portraits', 'physician-room'], ['rooms', 'reception']] as const) { const p = photograph(folder, key); if (p) expect(p.w).toBeGreaterThan(0); }
+    for (const [folder, key] of [['portraits', 'physician-room'], ['rooms', 'waiting']] as const) { const p = photograph(folder, key); if (p) expect(p.w).toBeGreaterThan(0); }
   });
 });
 
@@ -97,7 +97,7 @@ describe('the emergency signs', () => {
       const site = await siteAt(path);
       for (const b of BANDS) expect(plain(site.t(`emergency:groups.${b.ground}`)), `${path} ${b.ground}`).toBeTruthy();
       for (const s of SIGNS) {
-        const keys = [...(s.call === 'own' ? ['call'] : []), ...(s.none ? ['none'] : []), 'name', ...(s.see === false ? [] : ['sign']), ...(s.picture ? ['picture'] : []), ...(s.check ? [s.check] : []), ...(s.cases ?? []).flatMap((c) => [...(c.steps ? [...c.steps, ...(c.notes ?? [])].map((l) => l.key) : [c.key]), `${c.key}Case`, `${c.key}Picture`]), ...[...(s.steps ?? []), ...(s.dos ?? []), ...(s.also ?? []), ...(s.notes ?? [])].map((l) => l.key), ...(s.nots ?? [])];
+        const keys = [...(s.call === 'own' ? ['call'] : []), ...(s.none ? ['none'] : []), 'name', ...(s.see === false ? [] : ['sign']), ...(s.picture ? ['picture'] : []), ...(s.check ? [s.check] : []), ...(s.cases ?? []).flatMap((c) => [...[...c.steps, ...(c.notes ?? [])].map((l) => l.key), ...(c.nots ?? []), `${c.key}Case`, `${c.key}Picture`]), ...[...(s.steps ?? []), ...(s.dos ?? []), ...(s.also ?? []), ...(s.notes ?? [])].map((l) => l.key), ...(s.nots ?? [])];
         for (const k of keys) expect(plain(site.t(`emergency:signs.${s.key}.${k}`)), `${path} ${s.key}.${k}`).toBeTruthy();
       }
       for (const k of SHEET_ACTS) expect(plain(site.t(`emergency:sheet.${k}`)), `${path} sheet.${k}`).toBeTruthy();
@@ -110,6 +110,8 @@ describe('the emergency signs', () => {
     expect(new Set(SIGNS.map((s) => s.small)).size).toBe(SIGNS.length);
     for (const s of SIGNS) expect(s.picture ?? s.cases?.length, s.key).toBeTruthy();
     for (const s of SIGNS.filter((x) => x.none)) expect(SIGNS.map((x) => x.id)).toContain(s.none);
+    /* whoever may stop breathing: from each of these cards the chest pushes are one press away */
+    expect(SIGNS.filter((x) => x.stops).map((x) => x.key)).toEqual(expect.arrayContaining(['choking', 'stroke', 'chestPain', 'swelling', 'fit', 'sugarLow', 'heat', 'bleeding', 'burn', 'fall', 'poison', 'snake']));
     expect(SIGNS[0]!.cases?.[0]?.picture, 'the first card opens with the chest pushes: "Stops breathing?" leads there').toBe('push');
   });
 
@@ -150,18 +152,11 @@ describe('the emergency signs', () => {
     expect(new Set(signs).size).toBe(SIGNS.length);
   });
 
-  test('the night number is promised only while she sees pregnant women and has one', async () => {
-    expect(nightNumber(await siteAt('/emergency'))).toBe(true);
-    for (const key of ['show.gynaecologist', 'care.pregnancy']) expect(nightNumber(await siteAt('/emergency', { switches: { [key]: false } })), key).toBe(false);
-    const site = await siteAt('/emergency');
-    expect(nightNumber({ ...site, settings: { ...site.settings, afterHours: undefined } } as never)).toBe(false);
-  });
-
   test('the map is asked for hospitals around whoever presses it, with no place of ours in the address', async () => {
     for (const path of ['/emergency', '/hi/emergency']) {
       const url = new URL(hospitalHref(await siteAt(path)));
       expect(url.searchParams.get('query')).toBeTruthy();
-      expect(url.search).not.toMatch(/Gomti|Lucknow|26\.85/);
+      expect(url.search).not.toMatch(/Indira|Tedhi|Lucknow|इंदिरा|लखनऊ|26\.88/);
     }
   });
 });

@@ -74,7 +74,8 @@ export function printSlip(root: HTMLElement, data: BookingData): void {
   copy.classList.remove('is-fresh');
   const line = (words: string, cls = ''): HTMLElement => Object.assign(document.createElement('p'), { className: cls, textContent: words });
   const video = !!slip.dataset.video;
-  const foot = [word(data, video ? 'booked.videoReady' : bringKey(slip.dataset.role)), ...(video ? [] : [word(data, 'booked.early')]), data.phone?.label.replace(/(\d) (?=\d)/g, '$1\u00A0')];
+  const doctor = data.doctors.find((d) => d.role === slip.dataset.role);
+  const foot = [word(data, video ? 'booked.videoReady' : bringKey(doctor?.role)), ...(video ? [] : [word(data, 'booked.early')]), doctor?.phone?.label];
   paper.append(...(form ? [] : [line(data.clinic.name, 'bk-paper-h')]), copy, line(foot.filter(Boolean).join(' ')));
   document.body.append(paper);
   addEventListener('afterprint', () => paper.remove(), { once: true });
@@ -82,11 +83,13 @@ export function printSlip(root: HTMLElement, data: BookingData): void {
 /** "Bring old reports …": the gynaecologist also asks for the scans. */
 export const bringKey = (role: string | undefined): string => (role === 'gynaecologist' ? 'booked.bringWomen' : 'booked.bring');
 
-/** "Please change the time of my visit. Booking number 4821 0573.": the clinic's WhatsApp, ready to send; or its telephone. */
-export function askLink(r: Receipt, data: BookingData, what: 'my.askChange' | 'my.askCancel'): { href: string; newTab: boolean } | null {
-  if (data.whatsapp) {
-    const words = text(word(data, what).replace('{number}', bookingNumber(r.booking_number)));
-    return { href: `${data.whatsapp.href.split('?')[0]}?text=${encodeURIComponent(words)}`, newTab: true };
+/** "Please change the time of my visit. Booking number 4821 0573.": the WhatsApp of the visit's own doctor, ready to send; or the telephone. */
+export function askLink(r: Receipt, data: BookingData, what: 'my.askChange' | 'my.askCancel'): { icon: 'whatsapp' | 'phone'; href: string; newTab: boolean } | null {
+  const doctor = data.doctors.find((d) => d.role === r.resource_id);
+  if (doctor?.whatsapp) {
+    const url = new URL(doctor.whatsapp.href);
+    url.search = `?text=${encodeURIComponent(text(word(data, what).replace('{number}', bookingNumber(r.booking_number))))}`;
+    return { icon: 'whatsapp', href: url.href, newTab: true };
   }
-  return data.phone && { href: data.phone.href, newTab: false };
+  return doctor?.phone ? { icon: 'phone', href: doctor.phone.href, newTab: false } : null;
 }

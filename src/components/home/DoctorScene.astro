@@ -2,8 +2,8 @@
 /* DoctorScene — the still life across the top of a doctor's card on Home (second round, first-look objection 3): three
    things from that doctor's desk, standing in one window light on the card's own paper, so the card says "what this
    doctor looks after" and never "a photograph is missing here".
-     Dr. Arjun   the stethoscope, the BP machine with its dial and cuff, the sugar meter (the same three as on his desk, Our doctors)
-     Dr. Meera   the baby's heartbeat listener, the pregnancy wheel, the month page
+     Dr. Sanjay   the stethoscope, the BP machine with its dial and cuff, the sugar meter (the same three as on his desk, Our doctors)
+     Dr. Parul   the baby's heartbeat listener, the pregnancy wheel, the month page
    One light for both cards: the window at the upper left, each thing dark where it touches the paper and a soft fall to the
    right. One scale: a thing's height is a fraction of the scene's (--h), its foot a little lower the nearer it stands (--b).
    The wall behind is a wash of the doctor's quiet colour that runs out into the card, so there is no box and no edge.
@@ -33,9 +33,9 @@ const THINGS: Record<Role, Thing[]> = {
     { key: 'stethoscope-gold', x: 23, by: 61, h: 0.58, b: 0.02 },
   ],
   gynaecologist: [
-    { key: 'pregnancy-wheel', x: 48, h: 0.8, b: 0.09 },
-    { key: 'month-page', x: 74.5, by: 83, h: 0.6, b: 0.05 },
-    { key: 'heartbeat-listener', x: 24, by: 60, h: 0.7, b: 0.03 },
+    { key: 'pregnancy-wheel', x: 48, by: 61, h: 0.74, b: 0.05 },
+    { key: 'month-page', x: 74.5, by: 84, h: 0.6, b: 0.05 },
+    { key: 'heartbeat-listener', x: 24, h: 0.7, b: 0.03 },
   ],
 };
 const photo = photograph('portraits', role);
@@ -100,7 +100,7 @@ const SIZES = '(max-width: 720px) 130px, 200px';
   .dc-cards.is-in .dc-thing picture { transition: opacity 360ms var(--ease-out) calc(220ms + var(--dc-d, 0ms) + var(--i) * 90ms), transform 620ms var(--ease-out) calc(220ms + var(--dc-d, 0ms) + var(--i) * 90ms); }
   .dc-cards.is-in .dc-touch { transition: opacity 460ms var(--ease-out) calc(380ms + var(--dc-d, 0ms) + var(--i) * 90ms); }
   html:not([data-motion="reduce"]) .dc-scene.is-live .dc-scene-light { animation: dc-light 14s var(--ease-inout) var(--dc-ld, 0s) infinite alternate; }
-  .dc-scene--physician { --dc-ld: -5s; }   /* the two cards' lights never pass together (D-043) */
+  .dc-scene--physician { --dc-ld: -5s; }   /* the two cards' lights never pass together */
   @keyframes dc-light { from { transform: none; } to { transform: translate3d(46%, 10%, 0); } }
   html[data-motion="reduce"] .dc-cards .dc-thing picture { transform: rotate(var(--turn)) !important; transition: opacity 200ms linear !important; }
   html[data-motion="reduce"] .dc-cards :is(.dc-touch, .dc-scene-light) { transition: opacity 200ms linear !important; }

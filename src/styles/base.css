@@ -110,7 +110,7 @@ html[data-motion="reduce"] .va-status--open .va-dot::after { animation: none; }
 .va-skip { position: absolute; left: 16px; top: 8px; z-index: var(--z-toast); padding: 12px 18px; border-radius: var(--r-btn); background: var(--raised); color: var(--vein); font-weight: 600; box-shadow: var(--sh-overlay); transform: translateY(-160%); }
 .va-skip:focus-visible { transform: none; }
 
-/* ---------- Phones (chunk 04 §6.1, §6.2): the floors and the rhythm ----------
+/* ---------- Phones: the floors and the rhythm ----------
    Small text 14.5 px (Devanagari 15.5), floating labels on art 14 px (.t-float), typed text 16 px, body 16 / 1.55.
    The phone header scrolls away (52 px), so anchors only need room for it. Section rhythm tokens for the sections:
    --gap-head (heading → content, 40), --gap-group (24), --gap-in (16), --card-pad (20), --card-gap (24). */

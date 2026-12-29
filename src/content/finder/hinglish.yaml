@@ -8,55 +8,55 @@ ui:
 chips:
   fever:
     label: "Bukhaar"
-    when: "Bukhaar ko ek din se zyada ho gaya hai, toh aaj hi aayein."
+    when: "Viral, dengue, malaria, typhoid ya TB? Bukhaar ek din se zyada ho, toh aaj hi aayein."
     dangerLine: "Turant hospital jaayein agar khoon beh raha ho, gardan akad gayi ho, daura pada ho, behki-behki baatein hon ya pet mein tez dard ho."
   sugar:
     label: "Sugar (diabetes)"
-    when: "Is hafte aayein, aur latest sugar report ho toh saath laayein. Phir regular check-up hote rahenge."
+    when: "Isi hafte aayein, aur latest sugar report ho toh saath laayein. Phir regular check-up hote rahenge."
   bp:
     label: "BP"
-    when: "Is hafte aayein, aur ghar par li gayi BP readings saath laayein."
+    when: "Isi hafte aayein, aur ghar par li gayi BP readings saath laayein."
   chest:
     label: "Seene mein takleef"
     dangerLine: "Abhi seene mein dard ya saans lene mein takleef, chahe halki hi? {emergency} par call karein."
     otherwise: "Agar takleef chali gayi hai aur ab aap theek hain, toh aaj hi {physician} ko dikhayein."
   tiredness:
     label: "Thakaan"
-    when: "Is hafte aayein; kuch aasaan blood test se aksar wajah pata chal jaati hai."
+    when: "Isi hafte aayein; kuch aasaan blood test se aksar wajah pata chal jaati hai."
   thyroid:
     label: "Thyroid"
     when: "Agle kuch hafton mein aayein, apni pichhli thyroid report ke saath."
-    doctorNote: "Pregnancy ho ya bachche ki koshish, toh {gynaecologist} se bhi milein."
+    doctorNote: "Pregnancy ho ya bachche ke liye koshish, toh {gynaecologist} se bhi milein."
   cough:
     label: "Khaansi-zukaam"
-    when: "Agar ek hafte se zyada rahe, toh aayein."
+    when: "Ek hafte se zyada rahe, toh aayein. Do hafte ho jaayein, toh TB ki jaanch zaroori hai."
     dangerLine: "Turant hospital jaayein agar aaram karte hue bhi saans phool rahi ho ya hoth neele pad rahe hon."
   olderParent:
     label: "60 ki umar ke baad ka check-up"
     when: "Unki har dawai ka patta saath laayein; aap unke saath andar baith sakte hain."
   periods:
     label: "Periods"
-    when: "Agar periods mein bahut zyada bleeding ya bahut dard ho, ya periods late hon, toh is hafte aayein."
+    when: "Agar periods mein bahut zyada bleeding ya bahut dard ho, ya periods late hon, toh isi hafte aayein."
   discharge:
     label: "Safed paani"
-    when: "Agar rang ya smell badal gayi ho, ya khujli ya jalan ho, toh is hafte aayein. Koi judge nahi karega, shaadishuda hon ya nahi."
+    when: "Agar rang ya smell badal gayi ho, ya khujli ya jalan ho, toh isi hafte aayein. Koi judge nahi karega, shaadishuda hon ya nahi."
   pregnancy:
     label: "Pregnancy"
     when: "Test positive aate hi aayein, ho sake toh 6 se 8 hafte ke beech. Phir regular check-up hote rahenge."
-    dangerLine: "Bleeding, tez dard ya sar dard, dhundhla dikhna, chehre par soojan, daura, bukhaar, paani girna, ya baby kam hile: turant hospital jaayein, ya {emergency} par call karein."
+    dangerLine: "Bleeding, tez dard ya sar dard, dhundhla dikhna, chehre par soojan, daura, bukhaar, seene mein dard, saans lene mein takleef, behoshi, paani girna, ya baby kam hile: turant hospital jaayein, ya {emergency} par call karein."
   pcos:
-    label: "PCOS"
+    label: "PCOS (PCOD)"
     when: "Periods aur hormones ke liye {gynaecologist}, wazan aur sugar ke liye {physician}."
   tryingForBaby:
-    label: "Bachche ki koshish"
+    label: "Bachche ke liye koshish"
     when: "Saath aayein agar ek saal se koshish kar rahe hain, ya 6 mahine se agar mahila ki umar 35 se zyada hai."
   hotFlushes:
     label: "Achaanak garmi lagna"
-    when: "Jab aapko theek lage tab aayein; yeh aam baat hai aur ismein madad mil sakti hai."
+    when: "Apni suvidha se aayein; yeh aam baat hai aur ismein madad mil sakti hai."
     doctorNote: "45 ke baad dil, haddiyon aur sugar ke liye {physician}."
   familyPlanning:
     label: "Family planning"
     when: "Kabhi bhi aayein aur options par baat karein: goliyan, Copper-T, injection."
   womensCheckUp:
     label: "Mahilaon ka health check-up"
-    when: "Jab aapko theek lage tab aayein; aapki umar mein kaunsi jaanch zaroori hai, yeh {gynaecologist} se pata chalega."
+    when: "Apni suvidha se aayein; aapki umar mein kaunsi jaanch zaroori hai, yeh {gynaecologist} se pata chalega."

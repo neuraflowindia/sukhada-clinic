@@ -23,7 +23,7 @@ const COLS = 5;
 const THINGS = {
   cuff: { lies: 1 }, ecg: { lies: 0.8 }, fork: { lies: 0.6 }, glasses: { lies: 0.45 }, pills: { lies: 0.8 }, tape: { lies: 0.8 },
   torch: { lies: 0.7 }, risk: { lies: 0.35 }, clock: { lies: 0.35 }, watch: { lies: 0.6 }, goldtube: { lies: 0.6 }, shoes: { lies: 1 }, tea: { lies: 0.8 }, meter: { lies: 0.8 }, cloth: { lies: 0.7 },
-  tubes: { stands: 0.94, deep: 0.16 }, vials: { stands: 0.96, deep: 0.2 }, cup: { stands: 0.95, deep: 0.3 }, pot: { stands: 0.94, deep: 0.36 }, month: { stands: 0.98, deep: 0.14 }, case: { stands: 0.96, deep: 0.2 },
+  tubes: { stands: 0.94, deep: 0.16 }, vials: { stands: 0.96, deep: 0.2 }, cup: { stands: 0.95, deep: 0.3 }, pot: { stands: 0.94, deep: 0.36 }, month: { stands: 0.98, deep: 0.14 },
 };
 
 const at = (x, y) => y * CELL[0] + x;

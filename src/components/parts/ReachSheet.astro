@@ -1,0 +1,98 @@
+---
+/* ReachSheet — "Who would you like to call?" and "Who would you like to message?" (the clinic has no
+   number of its own; each doctor has one, which is also their WhatsApp). Every general Call or WhatsApp button of the site opens
+   one of these two small dialogs with a row for each doctor: the monogram, the name, what the doctor treats, the number. One more
+   press calls, or opens the chat with the page's own words already in it.
+   The buttons are plain links to the numbers on Visit us (`callHref`, `whatsappHref`: /visit#call and /visit#whatsapp); parts.ts
+   finds them by that address and opens the dialog in place of the journey. Without scripts the journey is what happens. A page of
+   one doctor never needs them: there the buttons reach that doctor at once. With one doctor shown, nothing is drawn.
+   Phones: a sheet at the bottom, under the thumb; wider screens: a card in the middle. Esc, the cross and a press outside close
+   it, and the focus goes back to the button. */
+import Icon from '../ui/Icon.astro';
+import PortraitFrame from '../art/PortraitFrame.astro';
+import { callHref, outside, picksDoctor, reachable, whatsappHref } from '../../lib/switches.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const { t, lang } = site;
+const kinds = picksDoctor(site)
+  ? (['call', 'whatsapp'] as const).filter((k) => site.switches[k]).map((k) => ({
+    k,
+    rows: reachable(site).map((d) => ({
+      role: d.role,
+      name: d.name.full[lang],
+      what: t(`doctor.specialty.${d.role}`),
+      number: (k === 'call' ? d.phone : d.whatsapp).display,
+      href: k === 'call' ? callHref(site, d.role) : whatsappHref(site, d.role),
+    })),
+  }))
+  : [];
+---
+{kinds.map(({ k, rows }) => (
+  <dialog class="sf-reach" id={`sf-reach-${k}`} aria-labelledby={`sf-reach-${k}-h`} closedby="any" data-reach={k}>
+    <div class="sf-reach-card">
+      <div class="sf-reach-head">
+        <h2 class="sf-reach-h" id={`sf-reach-${k}-h`} tabindex="-1" autofocus>{t(`reach.${k}`)}</h2>
+        <button class="sf-reach-x" type="button" commandfor={`sf-reach-${k}`} command="close" aria-label={t('actions.close')} data-reach-close><Icon name="close" /></button>
+      </div>
+      <ul role="list">
+        {rows.map((r) => (
+          <li>
+            <a class="sf-reach-row" href={r.href} {...outside(r.href)}>
+              <PortraitFrame site={site} role={r.role} variant="disc" glint={false} class="sf-reach-disc" />
+              <span class="sf-reach-t"><b>{r.name}</b><span>{r.what}</span><span class="t-num sf-reach-n">{r.number}</span></span>
+              <span class="sf-reach-go" aria-hidden="true"><Icon name={k === 'call' ? 'phone' : 'whatsapp'} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </dialog>
+))}
+
+<style is:global>
+  .sf-reach { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible;
+    opacity: 1; translate: 0 0; transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete; }
+  .sf-reach:not([open]) { opacity: 0; translate: 0 40px; transition-duration: 180ms; transition-timing-function: var(--ease-in); }
+  @starting-style { .sf-reach[open] { opacity: 0; translate: 0 40px; } }
+  .sf-reach::backdrop { background: rgb(13 21 38 / 0.5); opacity: 0; transition: opacity 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete; }
+  .sf-reach[open]::backdrop { opacity: 1; }
+  @starting-style { .sf-reach[open]::backdrop { opacity: 0; } }
+  html:has(.sf-reach[open]) { overflow: hidden; }
+  html[data-motion="reduce"] .sf-reach { translate: 0 0 !important; transition-duration: 160ms; }
+
+  .sf-reach-card { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); background: var(--raised); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--sh-overlay), 0 0 0 1px var(--divider); }
+  @supports (corner-shape: squircle) { .sf-reach-card { corner-shape: squircle; border-radius: 48px 48px 0 0; } }
+  .sf-reach-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-left: 8px; }
+  .sf-reach-h { margin: 0; outline: none; box-shadow: none; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.25; font-variation-settings: 'opsz' 24; text-wrap: balance; }
+  .sf-reach-x { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer;
+    box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); }
+  .sf-reach-x:hover { color: var(--vein); }
+  .sf-reach-card > ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .sf-reach-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 48px; align-items: center; gap: 14px; min-height: 92px; padding: 12px 14px; border-radius: 22px; color: var(--ink); text-decoration: none; background: var(--paper);
+    box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 var(--top-light), var(--sh-contact); -webkit-tap-highlight-color: transparent; transition: transform var(--dur-lift) var(--ease-lift), box-shadow var(--dur-lift) var(--ease-lift); }
+  @supports (corner-shape: squircle) { .sf-reach-row { corner-shape: squircle; border-radius: 32px; } }
+  .sf-reach-disc { width: 52px; }
+  .sf-reach-t { display: grid; gap: 1px; min-width: 0; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-soft); }
+  .sf-reach-t b { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h3); line-height: 1.2; font-variation-settings: 'opsz' 24; color: var(--ink); }
+  .sf-reach-n { margin-top: 2px; font-size: var(--fs-ui); font-weight: 650; color: var(--vein); }
+  .sf-reach-go { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: #fff; background: linear-gradient(180deg, var(--vein-hover) 0%, var(--vein) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 6px 14px -6px rgb(30 43 82 / 0.45); }
+  [data-theme="night"] .sf-reach-go { color: #10131F; background: linear-gradient(180deg, #B7C8F0 0%, #9DB2E6 100%); }
+  @media (hover: hover) and (pointer: fine) { .sf-reach-row:hover { transform: translate3d(0, -2px, 0); } }
+  .sf-reach-row:focus-visible, .sf-reach-x:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+  .sf-reach-row:active { transform: scale(0.985); transition-duration: 90ms; }
+  html[data-motion="reduce"] .sf-reach-row { transition: none; transform: none !important; }
+  .sf-reach :is(.sf-reach-h, .sf-reach-t, .sf-reach-t b):lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
+
+  @media (min-width: 721px) {
+    .sf-reach { inset: 0; width: min(440px, calc(100vw - 48px)); height: fit-content; margin: auto; }
+    .sf-reach:not([open]) { translate: 0 14px; }
+    @starting-style { .sf-reach[open] { translate: 0 14px; } }
+    .sf-reach::backdrop { background: var(--scrim); }
+    .sf-reach-card { padding: 18px 18px 20px; border-radius: var(--r-xl); }
+    @supports (corner-shape: squircle) { .sf-reach-card { border-radius: 48px; } }
+  }
+</style>

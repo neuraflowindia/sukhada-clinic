@@ -1,5 +1,5 @@
 /* make-desk-layers.mjs — a one-off tool (not part of dev or build): cuts the picture of a doctor's desk into the room and
-   the things that are set down on it (chunk 07 plan §5.1, §6 timeline P; chunk 16, Dr. Meera's page, §5.1).
+   the things that are set down on it (chunk 07 plan §5.1, §6 timeline P; chunk 16, Dr. Parul's page, §5.1).
    Run from the website folder, once for each doctor:
      node scripts/make-desk-layers.mjs physician|gynaecologist [with-things] [empty] [outdir]
    Defaults: the two pictures DESKS names in the project folder's 0003-generated-assets/00000-ai-images/ (PNG or WebP) →

@@ -1,0 +1,14 @@
+---
+/* Urgent — the sign that cannot wait in a number chart, with its own "Call 112" right after it (BandRow, NumberChart, whose look it has). */
+import type { SiteState } from '../../lib/site-state.ts';
+import { telHref } from '../../lib/switches.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  site: SiteState;
+  text: string;
+}
+const { site, text } = Astro.props;
+const num = site.practice.emergency.general;
+---
+<span class:list={['nc-urgent', text.length > 60 && 'nc-urgent--long']}><span>{text}</span>{' '}<a class="pc-call nc-call" href={telHref(num)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency', { emergency: num })}</a></span>

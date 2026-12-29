@@ -1,14 +1,13 @@
 ---
-/* CheckupNext — the page's one ending (chunk 16 plan §5.8): a centred card that carries the check-up the visitor chose at the top
+/* CheckupNext — the page's ending while the check-ups are offered: a centred card that carries the check-up the visitor chose at the top
    (data-for, CheckupHead), so nobody has to scroll back: its name, its price and Book. Everything else has been said above.
    Over the corner lies the pad on which the next steps are written down.
    Motion: the pad is set down as the card is reached.
-   Switches: `packages` off → "Come in for a test" and Book; `booking` off → the button calls or writes, and where nothing can be asked for
+   Switches: `packages` off → the caller leaves it out (Book stands at the page's top and in the header); `booking` off → the button calls or writes, and where nothing can be asked for
    here it leads to the clinic (Home's "Visit us"); `fees` (no price). */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { bookWay, type Checkup } from '../../lib/checkups.ts';
-import { bookControl, shownRoles } from '../../lib/switches.ts';
 import LivingGround from '../parts/LivingGround.astro';
 import Button from '../ui/Button.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
@@ -20,13 +19,11 @@ interface Props {
 const { site, list } = Astro.props;
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'map-pin' } as const;
 const pad = pictureSet('plates', 'prescription-pad');
-const title = site.rich(list.length ? 'checkups:next.title' : 'checkups:next.titleTests');
-const role = shownRoles(site)[0]!;
+const title = site.rich('checkups:next.title');
 const find = { kind: 'directions' as const, href: `${site.routes.path('home', site.lang)}#visit-us`, label: site.t('checkups:next.find'), say: null };
-/* one card's middle per check-up; a single one for the tests */
-const cards: { id?: string; name?: string; price?: string | null; doctor: Role; forOther?: boolean; way: { kind: keyof typeof icons; href: string; label: string; say?: string | null } }[] = list.length
-  ? list.map((c) => ({ id: c.id, name: c.name, price: c.price, doctor: c.doctor, forOther: c.forOther, way: bookWay(site, c) ?? find }))
-  : [{ doctor: role, way: bookControl(site, role) ?? find }];
+/* one card's middle per check-up */
+const cards: { id: string; name: string; price: string | null; doctor: Role; forOther: boolean; way: { kind: keyof typeof icons; href: string; label: string; say?: string | null } }[] =
+  list.map((c) => ({ id: c.id, name: c.name, price: c.price, doctor: c.doctor, forOther: c.forOther, way: bookWay(site, c) ?? find }));
 ---
 <section class="va-section va-band band--blush cn" aria-labelledby="cn-title">
   <LivingGround site={site} mirror />
@@ -37,8 +34,8 @@ const cards: { id?: string; name?: string; price?: string | null; doctor: Role; 
     </picture>
     <h2 class="t-h1 cn-title" id="cn-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
     {cards.map((c, i) => (
-      <div class="cn-one" data-for={c.id ? i + 1 : undefined}>
-        {c.name && <p class="cn-what"><span>{c.name}</span>{c.price && <b>{c.price}</b>}</p>}
+      <div class="cn-one" data-for={i + 1}>
+        <p class="cn-what"><span>{c.name}</span>{c.price && <b>{c.price}</b>}</p>
         <Button href={c.way.href} label={c.way.label} icon={icons[c.way.kind]} class="cn-book" target={c.way.kind === 'whatsapp' ? '_blank' : undefined} rel={c.way.kind === 'whatsapp' ? 'noopener' : undefined}
           data-book={c.way.kind === 'book' ? c.doctor : undefined} data-book-for={c.way.kind === 'book' && c.forOther ? 'other' : undefined} data-book-checkup={c.way.kind === 'book' ? c.id : undefined} />
         {c.way.say && <p class="cn-say">{c.way.say}</p>}
@@ -48,6 +45,8 @@ const cards: { id?: string; name?: string; price?: string | null; doctor: Role; 
 </section>
 
 <style>
+  /* the band is low, so its pools of light reach its upper edge: they fade in there, and no straight edge crosses the curve above */
+  .cn > :global(.va-living) { -webkit-mask: linear-gradient(transparent, #000 150px); mask: linear-gradient(transparent, #000 150px); }
   .cn-card { position: relative; width: min(100% - 40px, 760px); margin: 52px auto 0; padding: 40px 20px 34px; border-radius: var(--r-xl); display: grid; justify-items: center; gap: 16px; text-align: center; color: var(--ink);
     background-color: var(--raised); background-image: var(--card-face); box-shadow: var(--sh-overlay); }
   @supports (corner-shape: squircle) { .cn-card { corner-shape: squircle; border-radius: 48px; } }

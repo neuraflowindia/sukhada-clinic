@@ -1,5 +1,5 @@
 ---
-/* Home — "Frequently asked questions" (chunk 05 plan §7.8): nine questions in the shared section
+/* Home — "Frequently asked questions": eight questions in the shared section
    (parts/QuestionsSection.astro). */
 import type { SiteState } from '../../lib/site-state.ts';
 import QuestionsSection from '../parts/QuestionsSection.astro';
@@ -9,6 +9,6 @@ interface Props {
 }
 const { site } = Astro.props;
 /* the first one stands open: what a visit costs, which everyone asks */
-const IDS = ['cost', 'walk-in', 'deliveries', 'video', 'bring', 'family', 'children', 'tests', 'emergency'];
+const IDS = ['cost', 'walk-in', 'timings', 'bring', 'wait', 'family', 'tests', 'emergency'];
 ---
 <QuestionsSection site={site} ids={IDS} mirror />

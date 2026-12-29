@@ -12,6 +12,8 @@ const DAY_MS = 86_400_000;
 export interface ClockTemplates {
   openNow: string;
   closedNow: string;
+  /** both doctors are in till the same time: "till 1:30 pm" */
+  bothTill: string;
   doctorTill: string;
   doctorFrom: string;
   doctorAway: string;
@@ -29,8 +31,6 @@ export interface ClockTemplates {
   row: string;
   line: string;
   weekly: string;
-  replyFrom: string;
-  replyOn: string;
   emergencyWithAmbulance: string;
   noticeClosedOn: string;
   noticeMorningOnly: string;
@@ -41,7 +41,7 @@ export interface ClockTemplates {
 
 export interface ClockDoctor {
   role: Role;
-  /** The short name in the page's language ("Dr. Arjun", "डॉ. अर्जुन") */
+  /** The short name in the page's language ("Dr. Sanjay", "डॉ. संजय") */
   name: string;
   sessions: Session[];
   leave: DateRange[];
@@ -71,20 +71,18 @@ export interface ClockView {
   at: string;
   live: boolean;
   open: boolean;
-  /** "Open now · Dr. Arjun till 1:30 pm · Dr. Meera till 2 pm" / "Closed now · opens 9:30 am tomorrow" */
+  /** "Open now · Dr. Sanjay till 1:30 pm · Dr. Parul from 6 pm" ("Open now · till 1:30 pm" with both in till then) / "Closed now · opens 9:30 am tomorrow" */
   topLine: string;
   /** The hero's line: as the top line, and while closed with the emergency clause */
   heroLine: string;
-  /** One row per shown doctor ("Dr. Arjun · here till 1:30 pm", "Dr. Meera · tomorrow from 11 am") */
+  /** One row per shown doctor ("Dr. Sanjay · here till 1:30 pm", "Dr. Parul · tomorrow from 11 am") */
   rows: Partial<Record<Role, string>>;
   /** The same without the name, for places that say it already ("tomorrow from 11 am"; StatusCapsule writes its first
       letter large). With `openNow` off: the weekly timings */
   when: Partial<Record<Role, string>>;
-  /** The top line on a page of one doctor ("Dr. Meera: tomorrow from 11 am") */
+  /** The top line on a page of one doctor ("Dr. Parul: tomorrow from 11 am") */
   lines: Partial<Record<Role, string>>;
   doctors: Partial<Record<Role, DoctorState>>;
-  /** The phone action bar's strip while closed ("We reply from 9:30 am"); null while open or not live */
-  reply: string | null;
   /** Plain weekly timings per doctor ("Mon–Sat, 9:30 am–1:30 pm and 6–9 pm") */
   weekly: Partial<Record<Role, string>>;
   /** Holiday and leave notices for the notice strip, in date order */
@@ -350,6 +348,13 @@ function whenPhrase(t: ClockTemplates, lang: Lang, s: DoctorState): string {
 
 /* ---------- the view ---------- */
 
+/** The minute at which every one of two or more doctors stops, when all are in now and stop together; otherwise null. */
+function sameEnd(states: DoctorState[]): number | null {
+  const first = states[0];
+  if (states.length < 2 || first?.state !== 'open') return null;
+  return states.every((s) => s.state === 'open' && s.until === first.until) ? first.until : null;
+}
+
 export function computeClock(input: ClockInput, now: Date): ClockView {
   const { lang, templates: t, doctors, holidays } = input;
   const at = india(now);
@@ -362,7 +367,7 @@ export function computeClock(input: ClockInput, now: Date): ClockView {
     const lines = doctors.map((d) => fill(t.weekly, { doctor: d.name, timings: weekly[d.role] ?? '' }));
     const rows: Partial<Record<Role, string>> = {};
     doctors.forEach((d, i) => (rows[d.role] = lines[i]));
-    return { at: atKey, live: false, open: false, topLine: lines.join('\u00A0· '), heroLine: lines.join('\u00A0· '), rows, when: weekly, lines: rows, doctors: {}, reply: null, weekly, notices };
+    return { at: atKey, live: false, open: false, topLine: lines.join('\u00A0· '), heroLine: lines.join('\u00A0· '), rows, when: weekly, lines: rows, doctors: {}, weekly, notices };
   }
 
   const states: Partial<Record<Role, DoctorState>> = {};
@@ -382,9 +387,10 @@ export function computeClock(input: ClockInput, now: Date): ClockView {
 
   let topLine: string;
   let heroLine: string;
-  let reply: string | null = null;
   if (open) {
-    const parts = doctors.flatMap((d) => {
+    /* the same end for everybody is said once, without names */
+    const until = sameEnd(doctors.map((d) => states[d.role]!));
+    const parts = until !== null ? [fill(t.bothTill, { time: untilTime(until, lang) })] : doctors.flatMap((d) => {
       const s = states[d.role]!;
       if (s.state === 'open') return [fill(t.doctorTill, { doctor: d.name, time: untilTime(s.until, lang) })];
       if (s.state === 'later') return [fill(t.doctorFrom, { doctor: d.name, time: spokenTime(s.from, lang) })];
@@ -404,12 +410,8 @@ export function computeClock(input: ClockInput, now: Date): ClockView {
     }
     topLine = best ? `${t.closedNow}\u00A0· ${opensPhrase(t, lang, best.dayOffset, best.dow, best.at)}` : t.closedNow;
     heroLine = `${topLine}\u00A0· ${t.emergencyWithAmbulance}`;
-    if (best) {
-      const time = spokenTime(best.at, lang);
-      reply = best.dayOffset <= 1 ? fill(t.replyFrom, { time }) : fill(t.replyOn, { time, day: dayName(DAY_LONG, lang, best.dow) });
-    }
   }
-  return { at: atKey, live: true, open, topLine, heroLine, rows, when: whens, lines: own, doctors: states, reply, weekly, notices };
+  return { at: atKey, live: true, open, topLine, heroLine, rows, when: whens, lines: own, doctors: states, weekly, notices };
 }
 
 function buildNotices(input: ClockInput, at: IndiaMoment): string[] {
@@ -436,21 +438,25 @@ function buildNotices(input: ClockInput, at: IndiaMoment): string[] {
   return items.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map((i) => i.text);
 }
 
-/* ---------- the phone action bar's short status (chunk 04 §6.2, plan row 14) ----------
+/* ---------- the phone action bar's short status ----------
    One short state for the bar, from the same India-time rules.
    The clinic's (every page that is not one doctor's):
      open      whose hour it is, for "Open · till 2 pm" would leave the visitor to guess who is there: one doctor in,
-               "Dr. Meera" / "here till 2 pm"; both in, a line each: "Dr. Arjun till 1:30 pm" / "Dr. Meera till 2 pm"
+               "Dr. Parul" / "here till 2 pm"; both in till the same time, "Open now" / "till 1:30 pm"; both in with
+               different ends, a line each: "Dr. Sanjay till 1:30 pm" / "Dr. Parul till 2 pm"
      today     "Opens 6 pm"           closed now, the next session starts later today (Hindi "शाम 6 बजे खुलेगा")
      on        "Opens Mon 9:30 am"    closed until another day (tomorrow included): the day's short name and the time
      none      no status (no session in the next 60 days)
    One doctor's (`role`: their own page, their page of problems, their articles), on two lines, `who` above `text`:
-     "Dr. Meera" / "here till 2 pm" · "today from 5:30 pm" · "tomorrow 11 am" · "Mon 11 am" · "away today"
+     "Dr. Parul" / "here till 2 pm" · "today from 5:30 pm" · "tomorrow 11 am" · "Mon 11 am" · "away today"
    Times are compact: "9 pm", "5:30 pm" (":00" dropped); Hindi "शाम 6 बजे", Hinglish "shaam 6 baje"; on another day of the
    clinic without "बजे" ("सोम सुबह 9:30 से"), so that the line fits. The words come from the word list (`bar.*`, the day names from `days.short.*`); the caller
    passes them already in the page's language. */
 
 export interface BarTemplates {
+  /** both in till the same time, on two lines: "Open now" / "till {time}" */
+  openNow: string;
+  bothTill: string;
   /** "{doctor} till {time}": a line for each when both are in */
   doctorTill: string;
   /** "Opens {time}" */
@@ -469,7 +475,7 @@ export interface BarTemplates {
 
 export interface BarStatus {
   state: 'open' | 'today' | 'on' | 'none';
-  /** the line above: the doctor's name, or with both in the first one's own line ("Dr. Arjun till 1:30 pm") */
+  /** the line above: the doctor's name; with both in, "Open now" or the first one's own line ("Dr. Sanjay till 1:30 pm") */
   who?: string;
   /** both are in: the two lines weigh the same */
   both?: boolean;
@@ -512,6 +518,9 @@ export function barStatus(input: ClockInput, bar: BarTemplates, now: Date, role?
   };
   const own = role && doctors.find((d) => d.role === role);
   if (own) return ofOne(own);
+
+  const until = sameEnd(doctors.map((d) => doctorState(d, at, holidays)));
+  if (until !== null) return { state: 'open', who: bar.openNow, text: fill(bar.bothTill, { time: barEnd(until, lang) }), time: '' };
 
   /* the clinic's: whoever is in now, by name */
   const inNow = doctors.flatMap((d) => {

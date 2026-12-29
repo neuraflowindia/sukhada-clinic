@@ -3,11 +3,10 @@
 # Fixed spellings: karein, hai, hain, nahi, aap, kya, ke liye, ke saath, mein, par, aur, ya, please.
 # Medical words stay in English (sugar, BP, thyroid, periods, PCOS, check-up, report).
 # The test lines of chunk 03 plan §7 are kept as written there; lines marked † are checked by the
-# native reader first (chunk 08).
+# native reader first.
 
 nav:
   ourDoctors: "Hamare doctors"
-  checkUps: "Check-up"
   visitUs: "Clinic ka pata"
   questions: "Aksar poochhe jaane wale sawaal"
   healthLibrary: "Sehat ki jaankari"
@@ -38,18 +37,19 @@ actions:
   readMore: "Aur padhein"
   readMoreAbout: "{problem} ke baare mein aur padhein"
   directions: "Raasta dekhein"
-  orCall: "ya {phone} par call karein"
   continue: "Aage badhein"
   close: "Band karein"
   callEmergency: "{emergency} par call karein"
   callAmbulance: "Ambulance ko call karein, {ambulance}"
   callClinic: "Clinic ko call karein"
   callNumber: "{phone} par call karein"
+  callTo: "{doctor} ko call karein"
   back: "Peeche"
 
 status:
   openNow: "Abhi khula hai"
   closedNow: "Abhi band hai"
+  bothTill: "{time} tak"
   doctorTill: "{doctor} {time} tak"
   doctorFrom: "{doctor} {time} se"
   doctorAway: "{doctor} aaj chhutti par hain"
@@ -69,15 +69,15 @@ status:
   dayClosed: "Band"
   today: "Aaj"
   now: "Abhi"
-  replyFrom: "Hum {time} se jawab denge"
-  replyOn: "Hum {day} ko {time} se jawab denge"
 
 # The phone action bar's status. `open`, `opensToday`, `opensOn`: the clinic's, one short line beside the dot. The `here…`
-# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Meera" / "tomorrow 11 am"). {time} is compact (":00"
+# lines: one doctor's own, on their pages, under the doctor's name ("Dr. Parul" / "tomorrow 11 am"). {time} is compact (":00"
 # dropped): English "9 pm", "5:30 pm"; Hindi "शाम 6 बजे" and Hinglish "shaam 6 baje" for a start, "9 बजे" / "9 baje" for an
 # end. In `opensOn`, {time} is the bare "9:30" and {day} is `days.short.*`; in `hereOn`, {day} is the short name too.
 # Each fits about 135 px at 15 px on a 360 px phone.
 bar:
+  openNow: "Abhi khula hai"
+  bothTill: "{time} tak"
   doctorTill: "{doctor} {time} tak"
   opensToday: "{time} khulega"
   opensOn: "{day} {time} se"
@@ -120,6 +120,13 @@ whatsappMessage:
   bookWith: "Namaste, mujhe {doctor} se appointment lena hai."
 
 # `{contactUs}` in Home's visit step 1 (booking off) and Home's `share.familyCall`; they start a sentence or clause.
+reach:
+  call: "Kis doctor ko call karna hai?"
+  whatsapp: "Kis doctor ko message karna hai?"
+  who: "{physician} ya {gynaecologist}"
+  number: "{phone} ({doctor})"
+  or: "ya"
+
 contactUs:
   both: "Call ya WhatsApp karein"
   whatsapp: "WhatsApp karein"
@@ -140,43 +147,34 @@ messageChannels:
 
 fees:
   perVisit: "Fees {fee}"
-  followUp: "{followUpDays} din ke andar dobara dikhane ki koi fees nahi"
   withDoctor: "{doctor} ke yahan {fee}"
-  followUpSentence: "{followUpDays} din ke andar dobara dikhane ki koi fees nahi."
-  pay: "UPI, card ya cash se payment karein."
-  payAtClinic: "Dikhane ke baad payment karein: cash, UPI ya card."
+  withEither: "Dono doctors ki fees {fee}"
+  pay: "Payment UPI ya cash se karein."
+  payAtClinic: "Payment clinic mein karein, UPI ya cash se."
   shownWhenBooking: "Book karte samay aapki fees dikh jaati hai, aur aap humse {channels} poochh sakte hain."
   askUs: "Fees ke baare mein humse {channels} poochhein."
-  receipts: "Insurance claim ke liye hum receipt dete hain."
 
 video:
   tag: "Video appointment"
-  fees: "Video appointment ki fees {list} hai."
 
 doctor:
   registration: "{council} reg. no. {registration}"
-  degrees: "{degrees} · {college}"
-  speaks: "Bhasha: {languages}"
-  inPracticeSince: "{year} se practice mein"
   portrait: "{doctor} ki photo"
   specialty:
-    physician: "Consultant physician aur diabetologist"
+    physician: "Physician aur diabetologist"
     gynaecologist: "Obstetrician aur gynaecologist"
   anyone:
     physician: "Physician"
     gynaecologist: "Gynaecologist"
 
 languageNames:
-  en: "English"
-  hi: "Hindi"
-  # chunk 04: each language in its own script (the same in every file)
   own:
     en: "English"
     hi: "हिंदी"
 
-# chunk 04: weekday names (the week strips, the bar's `opensOn`). `short` for text; `narrow` where a
+# weekday names (the week strips, the bar's `opensOn`). `short` for text; `narrow` where a
 # column is under about 40 px. Home's doctor cards dropped their week strip in the chunk 04 fix round; `narrow` waits
-# for the doctor pages' week strip (chunk 05, parts/WeekStrip.astro), so it is kept.
+# for the doctor pages' week strip, so it is kept.
 days:
   short:
     mon: "Som"
@@ -214,16 +212,16 @@ rating:
 footer:
   care: "Ilaaj"
   practice: "Hamara clinic"
-  contact: "Humse baat karein"
+  contact: "Booking"
   visitAndFees: "Clinic ka pata aur fees"
   myBooking: "Meri booking"
   reviewsOnGoogle: "Google par reviews"
   registration: "{doctor}, {council} registration {registration}"
   scanLaw: "Hum na yeh pata karte hain, na batate hain ki baby ladka hai ya ladki. India mein yeh kanoon ke khilaaf hai."
   scanRegistration: "PC&PNDT Act ke tahat registered: {pndt}"
-  since: "{clinic}, {area} · {since} se"
+  since: "{clinic}, {area} · {since} se"
   copyright: "© {year} {clinic}"
-  pictures: "Chitra AI se bane hain"
+  pictures: "Illustrations AI se bane hain. Photos asli hain, AI se saaf ki gayi\u00A0hain."
   privacy: "Privacy"
   terms: "Website ki sharten"
   cancellations: "Cancellation aur refund"

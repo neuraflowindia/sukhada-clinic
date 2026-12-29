@@ -5,12 +5,12 @@
      2 today's line (open: each doctor's time; closed: when it opens; on a page of one doctor, that doctor's own)
      3 In an emergency (always), with 112 and 108, in one row: on the menu's first screen, without scrolling
      4 the two doors (Internal medicine, Women's health) as large rows with their small plates; each opens in place to
-       show its care pages (each door is one doctor's, D-043)
+       show its care pages (each door is one doctor's)
      5 one row per doctor with a small round frame (to each doctor's page)
      6 Which doctor should I see? (with both on show: the table on Our doctors) · Timings (the week's calendar) · Check-ups, tests and vaccines · Visit us ·
        Frequently asked questions · Health library
      7 Sound, while switched on; sun | moon is in the bar itself
-     8 pinned at the foot: Call · WhatsApp · Book a visit
+     8 pinned at the foot: Call · WhatsApp · Book a visit (on a page of one doctor, that doctor's; elsewhere they ask whom)
    A modal <dialog> (focus stays inside, Esc and a press on the dim area close it, focus returns to Menu). It opens from
    the Menu button with no script where the browser has invoker commands (command="show-modal"); parts.ts does the same
    elsewhere. Phones: a full-height sheet from the bottom; wider screens: a 480 px panel at the right. Its inner list may
@@ -24,7 +24,7 @@ import MenuPlate from './MenuPlate.astro';
 import Lazy from './Lazy.astro';
 import DisplaySettings from './DisplaySettings.astro';
 import { carePagesFor } from '../../lib/content.ts';
-import { bookControl, checkUpsTitle, doctorName, shownRoles, telHref, whatsappHref } from '../../lib/switches.ts';
+import { bookControl, callHref, checkUpsTitle, doctorName, shownRoles, whatsappLink } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 import { stripKey } from '../../lib/i18n.ts';
 import { DOOR_OF_ROLE, type Role } from '../../lib/types.ts';
@@ -127,8 +127,8 @@ const em = site.practice.emergency;
     </div>
 
     <div class="sf-sheet-foot">
-      {s.call && <Button href={telHref(site)} kind="quiet" size="sm" icon="phone" label={t('actions.call')} />}
-      {s.whatsapp && <Button href={whatsappHref(site)} kind="quiet" size="sm" icon="whatsapp" label={t('actions.whatsapp')} target="_blank" rel="noopener" />}
+      {s.call && <Button href={callHref(site, doctor)} kind="quiet" size="sm" icon="phone" label={t('actions.call')} />}
+      {s.whatsapp && <Button {...whatsappLink(site, undefined, doctor)} kind="quiet" size="sm" icon="whatsapp" label={t('actions.whatsapp')} />}
       {book && <Button class="sf-sheet-book" href={book.href} kind={book.kind === 'book' ? 'primary' : 'quiet'} label={book.label} data-book={book.kind === 'book' ? '' : undefined} />}
     </div>
   </div>
@@ -216,8 +216,8 @@ const em = site.practice.emergency;
 
   .sf-sheet :is(.sf-sheet-door-t, .sf-sheet-doc) :is(b, span):lang(hi):not(:lang(hi-Latn)) { line-height: 1.36; }
 
+  @media (min-width: 820px) { .sf-sheet-set { display: none; } }   /* the bar has it from here */
   @media (min-width: 721px) {
-    .sf-sheet-set { display: none; }
     .sf-sheet-body, .sf-sheet-nav { gap: 14px; }   /* at 1210 × 880 the rows down to Timings stand above the buttons, in all three languages */
     .sf-sheet { inset: 16px 16px 16px auto; width: min(480px, calc(100vw - 32px)); }
     .sf-sheet:not([open]) { translate: 40px 0; }

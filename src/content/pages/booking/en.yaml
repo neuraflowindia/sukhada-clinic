@@ -1,6 +1,6 @@
-# Booking: the panel every Book button opens, /book, /book/confirmed and /my-booking (chunk 09).
+# Booking: the panel every Book button opens, /book, /book/confirmed and /my-booking.
 # {doctor}, {date}, {when}, {n}, {total}, {time}, {fee}, {toEmail}, {toPhone}, {from}, {to}, {adult} are filled in the browser.
-# "Nothing was booked" is written only where the booking system has said so (plan §13).
+# "Nothing was booked" is written only where the booking system has said so.
 frame:
   title: "Book a visit"
   count: "{n} of {total}"
@@ -54,7 +54,7 @@ time:
   noneTitle: "{doctor} has no free times in the next two weeks"
   taken: "That time has just been taken. Please choose another."
   gone: "That time has passed. Please choose another."
-  failed: "We could not load the free times."
+  failed: "The free times did not load. Try again, or call us."
 details:
   title: "Your details"
   who: "Who is the visit for?"
@@ -70,8 +70,6 @@ details:
   guardian: "I am their parent or guardian, and I agree to this visit."
   minorMe: "A parent or guardian books for a patient under {adult}."
   minorMeButton: "Book as their parent or guardian"
-  younger: "{doctor} sees children from {minChildAge}. For younger children, please see a paediatrician."
-  adultsOnly: "{doctor} sees adults. For children, please see a paediatrician."
   email: "Email"
   emailHint: "For your slip by email, and to find your visit later."
   emailVideo: "We send the video link here."
@@ -101,7 +99,6 @@ errors:
   other: "We could not finish this booking, and nothing was booked. Please try again, or call us."
   notBooked: "It was not booked. Please confirm again."
 state:
-  closed: "Online booking is closed right now."
   closedDoctor: "Online booking with {doctor} is closed right now."
   findTime: "{contactUs}, and we will find you a time."
   phonesToday: "Phones open at {time}"
@@ -118,7 +115,7 @@ slip:
   number: "Booking number"
   copy: "Copy"
   copied: "Copied"
-  pay: "Pay at the clinic after you are seen"
+  pay: "Pay at the clinic, by UPI or in cash"
   payVideo: "Pay by UPI, before the call"
   byVideo: "By video. The link comes by email."
   booked: "Booked"
@@ -185,6 +182,8 @@ my:
   cancel: "Cancel the visit"
   askChange: "Please change the time of my visit. Booking number {number}."
   askCancel: "Please cancel my visit. Booking number {number}."
+  failed: "We cannot show your booking just now. Nothing has been changed."
+  orCall: "Or call, and give your name and mobile number."
   linkGone: "This link no longer works."
   expired: "This took a while. Please enter your number again."
   cannot: "{contactUs} to find, change or cancel a visit."
@@ -193,7 +192,7 @@ my:
   earlier: "Earlier visits"
 page:
   metaTitle: "Book a visit · {clinic}, {city}"
-  metaDescription: "Choose a doctor, a day and a time at {clinic}, {area}, {city}. At the clinic, you pay after you are seen."
+  metaDescription: "Choose a doctor, a day and a time at {clinic}, {area}, {city}. You pay at the clinic, by UPI or in cash."
   title: "Book a *visit*"
   noScript: "Book {channels}."
   confirmedTitle: "Your booking"

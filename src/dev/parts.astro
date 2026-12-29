@@ -37,7 +37,7 @@ const [arjun, meera] = [site.practice.doctors.find((d) => d.role === 'physician'
 const doors = finderDoors(site);
 const famChips = doors.find((d) => d.door === 'general')?.chips ?? [];
 const womenChips = doors.find((d) => d.door === 'women')?.chips ?? [];
-const qs = questions(site, ['cost', 'family', 'children']);
+const qs = questions(site, ['cost', 'family', 'tests']);
 const plateKeys = ['heart', 'pancreas', 'uterus', 'ovary', 'stethoscope', 'thyroid', 'lungs', 'phone-and-card', 'reports-and-medicines', 'prescription-pad', 'bp-cuff'];
 const langItems = site.routes.languagesOn().map((l) => ({
   label: l === 'en' ? 'English' : l === 'hinglish' ? 'Hinglish' : 'हिंदी',
@@ -80,10 +80,10 @@ const langItems = site.routes.languagesOn().map((l) => ({
           <Button label={t('actions.book')} disabled />
           <Button label={t('actions.continue')} busy />
           <span class="ps-k">quiet</span>
-          <Button kind="quiet" icon="phone" href="tel:+915224701928" label={t('actions.call')} data-live />
-          <Button kind="quiet" icon="phone" href="tel:+915224701928" label={t('actions.call')} class="ps-hover" />
-          <Button kind="quiet" icon="phone" href="tel:+915224701928" label={t('actions.call')} class="ps-focus" />
-          <Button kind="quiet" icon="phone" href="tel:+915224701928" label={t('actions.call')} class="ps-press" />
+          <Button kind="quiet" icon="phone" href="tel:112" label={t('actions.call')} data-live />
+          <Button kind="quiet" icon="phone" href="tel:112" label={t('actions.call')} class="ps-hover" />
+          <Button kind="quiet" icon="phone" href="tel:112" label={t('actions.call')} class="ps-focus" />
+          <Button kind="quiet" icon="phone" href="tel:112" label={t('actions.call')} class="ps-press" />
           <Button kind="quiet" icon="phone" label={t('actions.call')} disabled />
           <Button kind="quiet" label={t('actions.continue')} busy />
           <span class="ps-k">urgent</span>
@@ -127,7 +127,7 @@ const langItems = site.routes.languagesOn().map((l) => ({
       <div class="ps-wrap ps-cols">
         <div class="ps-col">
           <h2 class="t-h2 ps-h">Links</h2>
-          <p class="t-body">{t('actions.book')} online, or call <Link href={`tel:${site.practice.clinic.phone.tel}`} label={site.practice.clinic.phone.display} />. <Link href="/questions" label={t('nav.questions')} class="ps-hover-link" /></p>
+          <p class="t-body">{t('actions.book')} online, or call <Link href={`tel:${site.practice.doctors[0]!.phone.tel}`} label={site.practice.doctors[0]!.phone.display} />. <Link href="/questions" label={t('nav.questions')} class="ps-hover-link" /></p>
           <div class="ps-stack">
             <Link href="/questions" solo label={t('nav.questions')} />
             <Link href="/questions" solo label={t('nav.questions')} class="ps-hover" />

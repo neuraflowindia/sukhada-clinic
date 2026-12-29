@@ -48,7 +48,9 @@ signs:
     check: "Watch the chest for up to 10\u00A0seconds: does it rise and fall?"
     # the two cases, the deadly one first
     breathingCase: "Breathing normally"
-    breathing: "Onto their side: upper knee bent, hand under the cheek. Then tilt the head back a little."
+    roll: "Roll them onto their side."
+    knee: "Bend the upper knee, and put their hand under the cheek."
+    tilt: "Tilt the head back a little."
     breathingPicture: "Someone lying on their side: the upper knee bent in front, one hand under the cheek."
     notBreathingCase: "Not breathing, or only gasping"
     floor: "Flat on their back, on the floor."
@@ -57,6 +59,7 @@ signs:
     keep: "Do not stop until help takes over."
     child: "A child: one or two hands, a third of the chest deep, about 5\u00A0cm."
     baby: "A baby under 1\u00A0year: the heel of one hand, a third of the chest deep, about 4\u00A0cm."
+    breaths: "A child, or someone who nearly drowned: if you know how, give breaths too."
     notBreathingPicture: "Someone lying flat on their back. A helper kneels beside them, arms straight, both hands on the middle of the chest."
     dont: "Nothing by mouth, not even water."
 
@@ -64,8 +67,8 @@ signs:
     name: "Choking"
     sign: "Something is stuck, and they cannot speak, cough or breathe. If they can cough, let them cough."
     picture: "Someone bent well forward. A helper holds their chest with one hand and strikes between the shoulder blades with the other. In the round picture: a fist above the navel, the other hand over it."
-    blows: "Bend them forward. 5\u00A0hard blows between the shoulder blades, with the heel of your hand. A baby: face down along your forearm."
-    pushes: "Then 5\u00A0pushes. Pregnant, or under 1\u00A0year old: on the chest, never the belly. Everyone else: above the navel, in and up."
+    blows: "Bend them forward. 5\u00A0hard blows between the shoulder blades, with the heel of your hand. A baby: face down along your forearm, your hand holding the head."
+    pushes: "Then 5\u00A0pushes. Pregnant, or under 1\u00A0year old: on the chest, never the tummy. Everyone else: above the navel, in and up."
     again: "Still stuck? The blows and the pushes again."
     limp: "If they go limp: lay them down, call {emergency} or {ambulance}, start chest pushes."
 
@@ -84,7 +87,7 @@ signs:
     picture: "Someone sitting on the floor, knees bent, back supported, a hand on the chest. A helper steadies their shoulder."
     sit: "Sit them on the floor, knees bent, back supported."
     # stands alone on purpose: this one line can go and nothing else changes
-    aspirin: "Adults only, and awake: chew one aspirin of 300 to 325\u00A0mg. Not with an ulcer, a bleeding problem, a blood thinner or an aspirin allergy. Not sure? Leave it out."
+    aspirin: "Adults only, and awake: chew one aspirin of 300 to 325\u00A0mg (four tablets of 75\u00A0mg). Not with an ulcer, a bleeding problem, a blood thinner or an aspirin allergy. Not sure? Leave it out."
     dont: "No walking, no driving, no waiting to see if it passes."
 
   breathing:
@@ -129,6 +132,7 @@ signs:
     name: "Very high sugar"
     sign: "With diabetes: a very high reading, with vomiting, stomach pain, fast breathing, drowsiness or confusion."
     picture: "A sugar meter that shows HI, a medicine bottle and strips of tablets."
+    hi: "HI on the meter means too high to measure."
     test: "Cannot test? If they can swallow, treat it as low sugar."
     bring: "Take their medicines and last readings to the hospital."
     dont: "Nothing by mouth if they are too drowsy to swallow."
@@ -153,12 +157,10 @@ signs:
   pregnancy:
     name: "Pregnancy"
     call: "Any of these signs? Call now."
-    sign: "Bleeding, severe pain or headache, blurred vision, a swollen face, a fit, fever, leaking water, or the baby moving less. BP of 160/110 or more, if either number is that high, even if you feel well."
+    sign: "Bleeding, severe pain or headache, blurred vision, a swollen face, a fit, fever, chest pain, trouble breathing, fainting, leaking water, or the baby moving less. BP of 160/110 or more, if either number is that high, even if you feel well."
     picture: "A pregnant woman lying on her left side, her head on a pillow."
     side: "Lie on your left side while you wait."
     go: "Go to a hospital with a gynaecologist, even at night. Take your file."
-    # only while Dr. Meera gives a night number; the number itself is given to each patient in person, never printed here
-    night: "{gynaecologist}’s patient? On the way, call the night number she gave you."
     after: "Up to six weeks after a birth too: a pad full every hour, fever, a severe headache or a fit."
     labour: "Labour, with none of these signs: the free ambulance is {pregnancyTransport}."
 
@@ -251,7 +253,7 @@ despair:
   title: "Thinking of ending *your life?*"
   now: "If you have hurt yourself, or feel you may, call {emergency} or {ambulance} now."
   # the number stands under this line, large
-  talk: "Talk to someone now. Tele-MANAS listens free, day and night, in Hindi and English."
+  talk: "Talk to someone now. Tele-MANAS listens free, day and night, in your language."
   someone: "Worried about someone? Stay with them, listen, and put medicines and anything dangerous out of reach."
 
 calm:

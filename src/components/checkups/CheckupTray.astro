@@ -1,30 +1,30 @@
 ---
 /* CheckupTray — the page's signature: the porcelain tray, laid for one check-up, is that check-up's list of contents. Every thing on it
    stands over its name and one short line, real words in the page's language (`rows`). While the check-ups are switched off, the
-   tray only holds what the tests and vaccines need (`things`), without words.
+   tray is the page's index (`kinds`): one thing for each kind of test and for the vaccines, over its name, and each leads down to its part.
    The porcelain is one rendered picture, cut in nine (border-image, `trayFace` in cast.ts; its corner is set by CheckupHead): its corners
    and gilt rim keep their size, and the middle grows with the words. So nothing is ever cut off, in any language or text size.
    Motion: a check-up that is chosen is laid afresh: its things are set down one after another (from 14 px above, 45 ms apart),
    and what both have glides over to its new place (checkups.ts). At rest the window's light on the porcelain moves 12 px and back
    (16 s) while the tray is on the screen. A thing that is pointed at is picked up a little. */
-import type { Row } from '../../lib/checkups.ts';
-import type { Thing as ThingName } from '../../lib/source/checkups.ts';
+import type { Kind, Row } from '../../lib/checkups.ts';
+import Swab from './Swab.astro';
 import Thing from './Thing.astro';
 
 interface Props {
   rows?: Row[];
-  things?: ThingName[];
+  kinds?: Kind[];
   /** the list's name for screen readers */
   label?: string;
   /** on the screen at arrival: its pictures load at once */
   first?: boolean;
 }
-const { rows = [], things = [], label, first = false } = Astro.props;
-const n = rows.length || things.length;
+const { rows = [], kinds = [], label, first = false } = Astro.props;
+const n = rows.length || kinds.length;
 const cols = `--n5:${n > 8 ? 5 : Math.ceil(n / 2)};--n3:${n % 4 === 0 || n === 7 ? 4 : 3}`;
 const sizes = '150px';
 ---
-<div class:list={['ct', !rows.length && 'ct--bare']} data-ct aria-hidden={rows.length ? undefined : 'true'} style={cols}>
+<div class:list={['ct', !rows.length && 'ct--bare']} data-ct style={cols}>
   <span class="ct-base" aria-hidden="true"></span>
   <span class="ct-light" aria-hidden="true"><i></i></span>
   {rows.length > 0 && (
@@ -38,7 +38,20 @@ const sizes = '150px';
       ))}
     </ul>
   )}
-  {things.length > 0 && <div class="cs-rows">{things.map((name, i) => <span class="ct-stand" style={`--i:${i}`}><span class="ct-thing"><Thing name={name} first sizes={sizes} /></span></span>)}</div>}
+  {kinds.length > 0 && (
+    <nav aria-label={label}>
+      <ul class="cs-rows" role="list">
+        {kinds.map((k, i) => (
+          <li style={`--i:${i}`}>
+            <a href={`#${k.id}`}>
+              <span class:list={['ct-stand', `ct-stand--${k.id}`]} aria-hidden="true"><span class="ct-thing">{k.id === 'cervix' ? <span class="ckt"><span class="ckt-pic"><Swab first sizes={sizes} /></span></span> : <Thing name={k.thing} first sizes={sizes} />}</span></span>
+              <b>{k.name}</b>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
 </div>
 
 <style is:global>
@@ -97,9 +110,28 @@ const sizes = '150px';
   }
   @media (min-width: 1500px) { .ct { --stand: 156px; } .ct .cs-rows { padding: 40px 44px 46px; } .cs-rows > li { padding-inline: 16px; } }
 
-  /* without the check-ups: only the things, three to a row */
-  .ct.ct--bare .cs-rows { row-gap: 26px; padding-block: 34px; }
-  .ct--bare .ct-stand { width: 33.33%; }
+  /* the page's index: a thing and its name are one link; five stand in one row on a phone, three over two from there on */
+  .ct.ct--bare { --stand: 62px; --n: 5; }
+  .ct.ct--bare .cs-rows { padding: 12px 6px 10px; row-gap: 0; }
+  .ct--bare .cs-rows > li { display: block; padding: 0; }
+  .ct--bare a { display: grid; justify-items: center; align-content: start; padding: 10px 2px 12px; border-radius: 18px; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .ct--bare a:focus-visible { outline: 3px solid var(--vein); outline-offset: -4px; }
+  .ct--bare .cs-rows b { margin-top: 8px; font-size: var(--fs-float); line-height: 1.2; }
+  .ct--bare a:active .ckt-pic { translate: 0 2px; }
+  .ct--bare .ct-stand--cervix :is(.ckt, .ckt-pic) { display: block; width: calc(var(--stand) * 0.8); margin-inline: auto; }
+  @media (max-width: 384px) { .ct.ct--bare { --n: 3; } }
+  [data-text-size="large"] .ct.ct--bare { --n: 3; }
+  @media (min-width: 721px) {
+    .ct.ct--bare { --stand: 112px; --n: 5; }
+    .ct.ct--bare .cs-rows { padding: 24px 20px 22px; }
+    .ct--bare .cs-rows b { margin-top: 12px; font-size: var(--fs-ui); }
+  }
+  @media (min-width: 1100px) {
+    .ct.ct--bare { --stand: 142px; --n: 3; }
+    .ct.ct--bare .cs-rows { padding: 26px 34px 28px; row-gap: 6px; }
+    .ct--bare .cs-rows b { margin-top: 14px; font-size: var(--fs-lead); }
+  }
+  @media (min-width: 1500px) { .ct.ct--bare { --stand: 160px; } }
 
   /* laid: once on arrival, and again whenever another check-up is chosen (its tray appears, so its animations begin) */
   @keyframes ct-set { from { opacity: 0; translate: 0 -14px; } 55% { opacity: 1; } }

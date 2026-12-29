@@ -1,17 +1,16 @@
 ---
-/* FoilSeal — the pressed seals of the doctor's record (chunk 07 plan §5.3): rendered objects made of filled shapes and
+/* FoilSeal — the pressed seals of the doctor's record: rendered objects made of filled shapes and
    gradients only (no strokes), lit by the site's one window at the upper left. It belongs to no institution: its centre
    is a plain embossed rosette, never an emblem.
      kind="gold"     a scalloped gold foil seal: a pleated rim, a raised ring, the embossed rosette
      kind="indigo"   a pleated indigo ribbon rosette with a gold button at its centre
      ribbon          two indigo ribbon tails hang from under it
                      Another silk: the section around the `defs` sets --fs-silk-1 to -3, --fs-tail-1 to -4, --fs-fold, --fs-deep.
-     kind="weave"    the soft woven rosette printed on the papers (overlapping petals of one faint ink; `color` sets it)
    The shapes are drawn once per page: put <FoilSeal defs /> before the first use; each seal is then a small <use>.
    Sizes: the caller gives a width (24 px and up); the drawing scales. Always decorative. */
 interface Props {
   defs?: boolean;
-  kind?: 'gold' | 'indigo' | 'weave';
+  kind?: 'gold' | 'indigo';
   ribbon?: boolean;
   class?: string;
 }
@@ -54,17 +53,6 @@ function petals(r0: number, r1: number, w: number, count: number, turn = 0): str
 }
 const bloom = petals(5, 27, 6.4, 12, Math.PI / 12);
 const heart = petals(3, 16, 4.6, 12);
-/** the woven rosette: turned ellipses in one path, filled even-odd, so every crossing opens and closes a small facet */
-function woven(rx: number, ry: number, count: number): string {
-  return Array.from({ length: count }, (_, i) => {
-    const deg = (i * 180) / count;
-    const a = (deg * Math.PI) / 180;
-    const p = `${n(Math.cos(a) * rx)} ${n(Math.sin(a) * rx)}`;
-    const q = `${n(-Math.cos(a) * rx)} ${n(-Math.sin(a) * rx)}`;
-    return `M${p}A${rx} ${ry} ${n(deg)} 0 1 ${q}A${rx} ${ry} ${n(deg)} 0 1 ${p}Z`;
-  }).join('');
-}
-const weave = woven(51, 27, 20);
 ---
 {defs ? (
   <svg class="fs-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -133,9 +121,6 @@ const weave = woven(51, 27, 20);
           <circle r="5.4" fill="url(#fs-boss)" />
         </g>
         <circle r="48" fill="url(#fs-shine)" opacity="0.7" />
-      </symbol>
-      <symbol id="fs-weave" viewBox="-52 -52 104 104">
-        <path d={weave} fill="currentColor" fill-rule="evenodd" />
       </symbol>
     </defs>
   </svg>

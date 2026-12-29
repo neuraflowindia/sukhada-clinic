@@ -1,6 +1,6 @@
 # Article "A first-period guide for mothers and daughters", by the gynaecologist. English; hinglish.yaml and hi.yaml carry the same keys.
 # "You" is the daughter, except in the section `mother`. A 12-year-old must be able to read all of it.
-# The source of every line: 0006-qa/2026-12-22-chunk-13-library/sources-meera.md. Values in braces come from the data.
+# The source of every line: the sources files in 0006-qa/2026-12-22-chunk-13-library. Values in braces come from the data.
 # `layout` is structure and stands in this file only.
 layout:
   - { id: what, blocks: [p2, { note: p1 }, p3] }
@@ -15,7 +15,7 @@ meta:
   description: "When the first period comes, what to keep ready, what is normal in the first years, and when to see a doctor. By {gynaecologist.full}, {clinic}, {city}."
 
 title: "A *first-period* guide for mothers and daughters"
-card: "Read together, from age 8"
+card: "Read together, before it starts"
 
 short:
   s1: "Most girls get their first period between 11 and 14. Some start as early as 8, some as late as 15."
@@ -25,7 +25,7 @@ short:
 sections:
   what:
     title: "What a period is"
-    p1: "In my room I speak to the daughter first, with her mother beside her. I will do the same here."
+    p1: "This guide is for the daughter first, and then for her mother. Read it together."
     p2: "Every month, your womb (uterus) grows a soft lining. When your body does not need it, it comes out through the vagina as a little blood. That is a period."
     p3: "It means you are growing as you should. It does not mean you are ready for marriage or a baby. *You are the same girl you were yesterday.*"
   signs:
@@ -50,7 +50,7 @@ sections:
     p3: "Cramps low in the tummy are common on the first two days. A hot water bottle, a warm bath or a walk helps. If that is not enough, ask me which painkiller suits you, and how much."
   people:
     title: "What people may tell you"
-    p1: "Elders say these things because they care. Some of the rules may come from a time without pads or enough water. This is what I know as a doctor:"
+    p1: "Elders say these things because they care. Some of the rules may come from a time without pads or enough water. These are the facts:"
     l1: "You can bathe and wash your hair on any day."
     l2: "Pickle does not spoil from your touch, and the kitchen is open to you."
     l3: "Running, cycling, dancing and sports are all safe."
@@ -73,7 +73,7 @@ figure:
   paper: { name: "Old newspaper", line: "To wrap a used pad." }
   soap: { name: "Paper soap and tissues", line: "For clean hands, before and after." }
   dupatta: { name: "A dupatta or sweater", line: "Tie it round your waist if there is a stain." }
-  calendar: { name: "A small calendar", line: "Mark the first day. It is the first thing I will ask you." }
+  calendar: { name: "A small calendar", line: "Mark the first day. It is the first thing a doctor asks." }
   number: { name: "Mummy’s number", line: "On a slip of paper. A teacher can call her for you." }
 
 come:

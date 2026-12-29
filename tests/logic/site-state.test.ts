@@ -17,9 +17,13 @@ describe('the state', () => {
     expect(await initials('/hi')).toMatch(/^[\u0900-\u097f .]+$/);
     expect(await initials('/hinglish')).toMatch(/^[A-Z .]+$/);
   });
-  test('the age of one year is said in the singular', async () => {
-    const age = async (minChildAge: number) => read(String((await siteWith({}, 'en', { minChildAge })).words.values.minChildAge));
-    expect([await age(1), await age(12), await age(0)]).toEqual(['1 year', '12 years', '0 years']);
+  test('the words carry each doctor’s own number and email; {phones} gives both with their names, or the one that is left', async () => {
+    const both = await siteWith({}), [his, her] = both.practice.doctors;
+    for (const d of [his!, her!]) expect([`phone.${d.role}`, `whatsapp.${d.role}`, `email.${d.role}`].map((k) => both.words.values[k])).toEqual([d.phone.display, d.whatsapp.display, d.email]);
+    expect(read(String(both.words.values.phones))).toBe(`${his!.phone.display} (Dr. Sanjay) or ${her!.phone.display} (Dr. Parul)`);
+    expect((await siteWith(off('show.physician'))).words.values.phones).toBe(her!.phone.display);
+    /* the clinic has none of its own: a sentence that asks for it stops the build */
+    for (const k of ['phone', 'whatsapp', 'email', 'afterHours']) expect(both.words.values).not.toHaveProperty([k]);
   });
   test('holidays and leave of the review reach the clock; the other doctor’s own leave is cleared with them', async () => {
     const s = await siteWith({}, 'en', { now: '2026-12-24T10:00', holidays: [{ date: '2026-12-25', kind: 'closed' }], leave: [{ doctor: 'physician', from: '2026-12-24', to: '2026-12-26' }] });
@@ -30,7 +34,7 @@ describe('the state', () => {
   });
   test('a hidden doctor is not in what the clock sends to the page', async () => {
     const s = await siteWith(off('show.gynaecologist'));
-    expect(JSON.stringify(s.clockPayload)).not.toMatch(/gynaecologist|Meera/);
+    expect(JSON.stringify(s.clockPayload)).not.toMatch(/gynaecologist|Parul/);
   });
   test('the control room is warned about what it would refuse', async () => {
     expect((await siteWith(off('call', 'whatsapp', 'email', 'booking'))).dev.guardWarnings).toHaveLength(2);
@@ -40,7 +44,7 @@ describe('the state', () => {
   test('on the finished site nobody’s cookie changes anything', async () => {
     vi.stubEnv('DEV', false);
     vi.useFakeTimers({ now: new Date('2026-12-22T06:00:00Z'), toFake: ['Date'] });
-    const plain = await siteAt('/'), s = await siteAt('/', { switches: { booking: false, 'show.physician': false }, now: '2030-01-01T00:00', minChildAge: 3, holidays: [{ date: '2026-12-22', kind: 'closed' }] });
+    const plain = await siteAt('/'), s = await siteAt('/', { switches: { booking: false, 'show.physician': false }, now: '2030-01-01T00:00', holidays: [{ date: '2026-12-22', kind: 'closed' }] });
     expect(s.switches).toEqual(plain.switches);
     expect(s.settings).toEqual(plain.settings);
     expect(s.now.toISOString()).toBe('2026-12-22T06:00:00.000Z');
@@ -52,12 +56,12 @@ describe('the state', () => {
 
 describe('the review cookie', () => {
   test('comes back as it was sent', () => {
-    const o = { switches: { fees: false }, now: '2026-12-24T10:00', holidays: [{ date: '2026-12-25', kind: 'closed' as const }], leave: [{ doctor: 'physician' as const, from: '2026-12-24', to: '2026-12-26' }], minChildAge: 5 };
+    const o = { switches: { fees: false }, now: '2026-12-24T10:00', holidays: [{ date: '2026-12-25', kind: 'closed' as const }], leave: [{ doctor: 'physician' as const, from: '2026-12-24', to: '2026-12-26' }] };
     expect(parseOverrides(serializeOverrides(o))).toEqual(o);
   });
   test.each([[undefined], [''], ['%'], ['{'], ['null'], ['7']])('%o is no cookie', (v) => expect(parseOverrides(v)).toBeNull());
   test('what is malformed is dropped, the rest is kept', () => {
-    const bad = { switches: { fees: 'no', call: false }, now: 'tomorrow', holidays: [null, { date: '25 Dec', kind: 'closed' }, { date: '2026-12-25', kind: 'half' }, { date: '2026-12-25', kind: 'morningOnly' }], leave: [{ doctor: 'nurse', from: '2026-12-24', to: '2026-12-26' }, { doctor: 'physician', from: 'x', to: 'y' }, 5], minChildAge: 40 };
+    const bad = { switches: { fees: 'no', call: false }, now: 'tomorrow', holidays: [null, { date: '25 Dec', kind: 'closed' }, { date: '2026-12-25', kind: 'half' }, { date: '2026-12-25', kind: 'morningOnly' }], leave: [{ doctor: 'nurse', from: '2026-12-24', to: '2026-12-26' }, { doctor: 'physician', from: 'x', to: 'y' }, 5], somethingElse: 40 };
     expect(parseOverrides(JSON.stringify(bad))).toEqual({ switches: { call: false }, holidays: [{ date: '2026-12-25', kind: 'morningOnly' }], leave: [] });
   });
   describe('from the review panel’s form', () => {
@@ -77,7 +81,6 @@ describe('the review cookie', () => {
       expect(overridesFromForm(form([['leaveDoctor', 'physician'], ['leaveFrom', '2026-12-24'], ['leaveTo', '2026-12-20'], ['leaveDoctor', 'gynaecologist'], ['leaveFrom', '2026-12-24'], ['leaveTo', ''], ['leaveDoctor', 'physician'], ['leaveFrom', '']]), {}).leave)
         .toEqual([{ doctor: 'physician', from: '2026-12-24', to: '2026-12-24' }, { doctor: 'gynaecologist', from: '2026-12-24', to: '2026-12-24' }]);
     });
-    test.each([['0', 0], ['18', 18], ['19', undefined], ['-1', undefined], ['2.5', undefined], [' ', undefined]])('youngest age %o', (v, age) => expect(overridesFromForm(form([['minChildAge', v]]), {}).minChildAge).toBe(age));
   });
 });
 

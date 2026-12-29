@@ -1,9 +1,12 @@
 ---
-/* CompareRows — a small printed table for choosing or recognising (chunk 16 plan §6.4): what white discharge often is, the
-   methods of family planning side by side, which test at what age. No method is "best", so there is no tick, star or
-   colour. Laptops: a table with its column heads. Phones: every row is a small block, its name first, then what one does
-   and how long it lasts in one line, then what is good to know; the heads stay for screen readers. No script. */
+/* CompareRows — a small printed table for choosing or recognising: what white discharge often is, the
+   methods of family planning side by side, which test at what age, the usual fevers side by side, the birth and the weeks
+   after it. No method is "best", so there is no tick, star or colour. Laptops: a table with its column heads. Phones: every
+   row is a small block, its name first, then what one does and how long it lasts in one line, then what is good to know; a
+   fever has how it starts, what else one feels, and the test. The heads stay for screen readers. No script. */
 import type { SiteState } from '../../lib/site-state.ts';
+import { TB_LINE } from '../../data/number-bands.ts';
+import NumberLinks from './NumberLinks.astro';
 
 interface Props {
   site: SiteState;
@@ -15,11 +18,14 @@ interface Props {
 const { site, own, id } = Astro.props;
 const r = `${own}.rows`;
 /* the columns this table has words for, in order: the name, then these */
-const cols = (['often', 'lasts', 'know'] as const).filter((c) => site.has(`${r}.${c}`));
+const cols = (['often', 'lasts', 'start', 'also', 'test', 'know'] as const).filter((c) => site.has(`${r}.${c}`));
 const cap = (c: string) => c[0]!.toUpperCase() + c.slice(1);
-const rows = Array.from({ length: 9 }, (_, i) => `${r}.r${i + 1}`).filter((k) => site.has(k)).map((k) => ({ name: site.t(k), cells: cols.map((c) => ({ c, text: site.t(`${k}${cap(c)}`) })) }));
+const rows = Array.from({ length: 9 }, (_, i) => `${r}.r${i + 1}`).filter((k) => site.has(k)).map((k) => ({ name: site.t(k), cells: cols.map((c) => ({ c, text: site.t(`${k}${cap(c)}`, { tbLine: TB_LINE }) })) }));
+/* the numbers a row may name: pressed, they ring */
+const { general, pregnancyTransport } = site.practice.emergency;
+const numbers = [TB_LINE, String(general), String(pregnancyTransport)];
 ---
-<div class="cr" data-cols={cols.length} data-enter="cr">
+<div class="cr" data-cols={cols.length} data-signs={cols.includes('start') ? '' : undefined} data-enter="cr">
   <h4 class="cr-title" id={`${id}-t`}>{site.t(`${r}.title`)}</h4>
   <table class="cr-paper" role="table" aria-labelledby={`${id}-t`}>
     <thead><tr role="row"><th role="columnheader" scope="col">{site.t(`${r}.what`)}</th>{cols.map((c) => <th role="columnheader" scope="col">{site.t(`${r}.${c}`)}</th>)}</tr></thead>
@@ -27,20 +33,25 @@ const rows = Array.from({ length: 9 }, (_, i) => `${r}.r${i + 1}`).filter((k) =>
       {rows.map((row) => (
         <tr role="row">
           <th role="rowheader" scope="row">{row.name}</th>
-          {row.cells.map((x) => <td role="cell" class={`cr-${x.c}`}>{x.text}</td>)}
+          {row.cells.map((x) => <td role="cell" class={`cr-${x.c}`}><NumberLinks text={x.text} numbers={numbers} /></td>)}
         </tr>
       ))}
     </tbody>
   </table>
+  {site.has(`${r}.note`) && <p class="cr-note">{site.t(`${r}.note`)}</p>}
 </div>
 
 <style is:global>
   .cr { min-width: 0; }
+  /* under another tool it is a part of its own */
+  .cnp-more > * + .cr { margin-top: 14px; }
   .cr .cr-title { margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); text-wrap: balance; }
   .cr-paper { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: var(--r-lg); padding: 8px 0; background-color: var(--paper); background-image: var(--card-face); box-shadow: var(--sh-card); color: var(--ink); }
   @supports (corner-shape: squircle) { .cr-paper { corner-shape: squircle; border-radius: 42px; } }
   .cr :is(th, td) { padding: 0; text-align: start; vertical-align: baseline; font-size: var(--fs-ui); line-height: 1.42; text-wrap: pretty; }
   .cr tbody th { font-weight: 650; }
+  .cr td a { color: inherit; font-weight: 600; white-space: nowrap; text-underline-offset: 3px; }
+  .cr .cr-note { margin: 14px 0 0; font-size: var(--fs-body); font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
   .cr :is(th, td):lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
 
   @media (max-width: 720px) {
@@ -54,6 +65,8 @@ const rows = Array.from({ length: 9 }, (_, i) => `${r}.r${i + 1}`).filter((k) =>
     .cr[data-cols="2"] .cr-often { grid-column: 1 / -1; }
     /* one line: "One every 3 months · 3 months", wrapping between the two */
     .cr[data-cols="3"] tbody tr { display: block; } .cr[data-cols="3"] :is(th, .cr-know) { display: block; }
+    .cr[data-signs] :is(.cr-start, .cr-also, .cr-test) { display: block; margin-top: 3px; }
+    .cr[data-signs] .cr-start { font-weight: 550; color: var(--ink-soft); } .cr[data-signs] .cr-test { margin-top: 7px; font-weight: 550; }
     .cr[data-cols="3"] :is(.cr-often, .cr-lasts) { display: inline; } .cr-often + .cr-lasts::before { content: ' · '; }
   }
   @media (min-width: 721px) {
@@ -64,9 +77,12 @@ const rows = Array.from({ length: 9 }, (_, i) => `${r}.r${i + 1}`).filter((k) =>
     .cr tbody :is(th, td) { box-shadow: 0 -1px 0 var(--divider); }
     .cr td { font-size: var(--fs-small); } .cr tbody th { font-size: var(--fs-ui); line-height: 1.32; text-wrap: balance; }
     .cr[data-cols="1"] tr > :first-child { width: 38%; }
+    .cnp-more > * + .cr[data-cols="1"] tr > :first-child { width: 24%; }
     .cr[data-cols="2"] tr > :nth-child(1) { width: 23%; } .cr[data-cols="2"] tr > :nth-child(2) { width: 25%; }
     .cr[data-cols="3"] tr > :nth-child(1) { width: 21%; } .cr[data-cols="3"] tr > :nth-child(2) { width: 21%; } .cr[data-cols="3"] tr > :nth-child(3) { width: 17%; }
-    .cr :is(.cr-often, .cr-lasts) { font-weight: 550; }
+    .cr[data-signs] tr > :nth-child(1) { width: 19%; } .cr[data-signs] tr > :nth-child(2) { width: 22%; } .cr[data-signs] tr > :nth-child(3) { width: 26%; }
+    .cr :is(.cr-often, .cr-lasts, .cr-start) { font-weight: 550; }
+    .cr .cr-note { padding-inline: 28px; }
   }
   @media (min-width: 721px) and (max-width: 1099px) { .cr :is(th, td) { padding-inline: 10px; } .cr :is(th, td):first-child { padding-left: 20px; } .cr :is(th, td):last-child { padding-right: 20px; } }
 

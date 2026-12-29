@@ -12,7 +12,7 @@
 #               glow = [cx, cy, r] with r in percent of the width; paths in the same percent space
 #               (draw them in a viewBox "0 0 100 100" with preserveAspectRatio="none").
 #               Weight rules: only transform and opacity animate; loops run only while the plate is in view.
-#   regions     named regions for the chip lighting (chunk 03 plan §7): each a list of ellipses
+#   regions     named regions for the chip lighting: each a list of ellipses
 #               [cx, cy, rx, ry] in percent of the plate box; a plate lit without a region lights as a whole
 #   usedIn      where the plate is shown
 plates:
@@ -25,7 +25,7 @@ plates:
     source: plate-heart-v2.png
     alt:
       en: "Drawing of a human heart"
-      hinglish: "Insaan ke dil ka chitra"
+      hinglish: "Insaan ke dil ki drawing"
       hi: "इंसान के दिल का चित्र"
     effect:
       kind: beat
@@ -36,7 +36,7 @@ plates:
       heart: [[43, 68, 40, 29]]
       vessels: [[50, 20, 40, 18]]
     usedIn:
-      - "care: heart-and-blood-pressure page, in colour (chunk 05); not on Home"
+      - "care: heart-and-blood-pressure page, in colour; not on Home"
       - "menus: Family medicine column head"
   - key: pancreas
     kind: organ
@@ -47,8 +47,8 @@ plates:
     source: plate-pancreas-v1.png
     alt:
       en: "Drawing of the pancreas, with the first part of the small intestine curving around it"
-      hinglish: "Pancreas ka chitra, uske paas mudi hui chhoti aant ke saath"
-      hi: "पैंक्रियास का चित्र, उसके पास मुड़ी हुई छोटी आँत के साथ"
+      hinglish: "Pancreas ki drawing, uske paas mudi hui chhoti aant ke saath"
+      hi: "पैंक्रियास का चित्र, पास में मुड़ी हुई छोटी आँत"
     effect:
       kind: duct
       note: "when examined: one soft gold dash travels the pancreatic duct into the duodenum (3.6 s a pass), with a slow inner glow (opacity)"
@@ -59,7 +59,7 @@ plates:
       islets: [[54, 53, 8, 11]]
       duodenum: [[17, 60, 14, 36]]
     usedIn:
-      - "care: diabetes page, in colour (chunk 04); not on Home"
+      - "care: diabetes page, in colour; not on Home"
       - "menus: Family medicine column"
   - key: uterus
     kind: organ
@@ -70,7 +70,7 @@ plates:
     source: plate-uterus-v1.png
     alt:
       en: "Drawing of the womb, the fallopian tubes and the ovaries"
-      hinglish: "Bachchedani, fallopian tubes aur ovaries ka chitra"
+      hinglish: "Bachchedani, fallopian tubes aur ovaries ki drawing"
       hi: "बच्चेदानी, फ़ैलोपियन ट्यूब और ओवरी का चित्र"
     effect:
       kind: glow
@@ -94,7 +94,7 @@ plates:
     source: plate-ovary-v1.png
     alt:
       en: "Close-up drawing of an ovary and the end of its fallopian tube"
-      hinglish: "Ovary aur fallopian tube ke sire ka paas se chitra"
+      hinglish: "Ovary aur fallopian tube ke sire ki paas se drawing"
       hi: "ओवरी और फ़ैलोपियन ट्यूब के सिरे का पास से चित्र"
     effect:
       kind: glow
@@ -116,7 +116,7 @@ plates:
     source: plate-stethoscope-v1.png
     alt:
       en: "Drawing of a stethoscope"
-      hinglish: "Stethoscope ka chitra"
+      hinglish: "Stethoscope ki drawing"
       hi: "स्टेथोस्कोप का चित्र"
     effect:
       kind: glint
@@ -125,7 +125,7 @@ plates:
     regions:
       chestpiece: [[28, 79, 10.5, 17]]
     usedIn:
-      - "home: hero, at Dr. Arjun's name plate, in colour"
+      - "home: hero, at Dr. Sanjay's name plate, in colour"
       - "home: \"Your visit\" step 3, With the doctor"
       - "care: the pages listed in care.yaml"
   - key: phone-and-card
@@ -137,7 +137,7 @@ plates:
     source: plate-phone-card-v1.png
     alt:
       en: "Drawing of a phone lying on an appointment card"
-      hinglish: "Appointment card par rakhe phone ka chitra"
+      hinglish: "Appointment card par rakhe phone ki drawing"
       hi: "अपॉइंटमेंट कार्ड पर रखे फ़ोन का चित्र"
     effect:
       kind: still
@@ -154,7 +154,7 @@ plates:
     source: plate-reports-v1.png
     alt:
       en: "Drawing of a folder of medical reports with a strip of tablets"
-      hinglish: "Medical reports ki file aur dawai ke patte ka chitra"
+      hinglish: "Medical reports ki file aur dawai ke patte ki drawing"
       hi: "मेडिकल रिपोर्ट की फ़ाइल और दवा के पत्ते का चित्र"
     effect:
       kind: still
@@ -171,7 +171,7 @@ plates:
     source: plate-prescription-v1.png
     alt:
       en: "Drawing of a prescription pad and a pen"
-      hinglish: "Parche ke pad aur pen ka chitra"
+      hinglish: "Parche ke pad aur pen ki drawing"
       hi: "पर्चे के पैड और पेन का चित्र"
     effect:
       kind: still
@@ -188,7 +188,7 @@ plates:
     source: plate-bp-cuff-v1.png
     alt:
       en: "Drawing of a blood-pressure cuff and its monitor"
-      hinglish: "BP naapne wale cuff aur machine ka chitra"
+      hinglish: "BP naapne wale cuff aur machine ki drawing"
       hi: "बीपी नापने वाले कफ़ और मशीन का चित्र"
     effect:
       kind: still
@@ -205,8 +205,8 @@ plates:
     source: plate-thermometer-v1.png
     alt:
       en: "Drawing of a digital thermometer beside a fingertip pulse oximeter"
-      hinglish: "Digital thermometer aur ungli wale pulse oximeter ka chitra"
-      hi: "डिजिटल थर्मामीटर और उंगली वाले पल्स ऑक्सीमीटर का चित्र"
+      hinglish: "Digital thermometer aur ungli wale pulse oximeter ki drawing"
+      hi: "डिजिटल थर्मामीटर और उँगली वाले पल्स ऑक्सीमीटर का चित्र"
     effect:
       kind: still
       note: "no loop; the chip lighting lights its regions"
@@ -224,7 +224,7 @@ plates:
     source: plate-glucometer-v1.png
     alt:
       en: "Drawing of a blood-sugar meter with a test strip and a lancing pen"
-      hinglish: "Sugar check karne wali machine, test strip aur lancing pen ka chitra"
+      hinglish: "Sugar check karne wali machine, test strip aur lancing pen ki drawing"
       hi: "शुगर जाँचने वाली मशीन, टेस्ट स्ट्रिप और लैंसिंग पेन का चित्र"
     effect:
       kind: still
@@ -244,7 +244,7 @@ plates:
     alt:
       en: "Porcelain model of the womb, the fallopian tubes and the ovaries"
       hinglish: "Bachchedani, fallopian tubes aur ovaries ka porcelain model"
-      hi: "बच्चेदानी, फ़ैलोपियन ट्यूब और ओवरी का पोर्सिलेन मॉडल"
+      hi: "चीनी मिट्टी की बनी बच्चेदानी, फ़ैलोपियन ट्यूब और ओवरी"
     effect:
       kind: still
       note: "pale porcelain; the chip lighting lights its regions"
@@ -265,7 +265,7 @@ plates:
     alt:
       en: "Porcelain model of an ovary and the end of its fallopian tube"
       hinglish: "Ovary aur fallopian tube ke sire ka porcelain model"
-      hi: "ओवरी और फ़ैलोपियन ट्यूब के सिरे का पोर्सिलेन मॉडल"
+      hi: "चीनी मिट्टी की बनी ओवरी और फ़ैलोपियन ट्यूब का सिरा"
     effect:
       kind: still
       note: "pale porcelain; the chip lighting lights its regions"
@@ -286,7 +286,7 @@ plates:
     alt:
       en: "Porcelain model of the pancreas, with the first part of the small intestine curving around it"
       hinglish: "Pancreas ka porcelain model, uske paas mudi hui chhoti aant ke saath"
-      hi: "पैंक्रियास का पोर्सिलेन मॉडल, उसके पास मुड़ी हुई छोटी आँत के साथ"
+      hi: "चीनी मिट्टी का बना पैंक्रियास, पास में मुड़ी हुई छोटी आँत"
     effect:
       kind: still
       note: "pale porcelain; the chip lighting lights its regions"
@@ -305,7 +305,7 @@ plates:
     source: plate-thyroid-v3.png
     alt:
       en: "Drawing of the thyroid gland on the windpipe"
-      hinglish: "Saans ki nali par thyroid gland ka chitra"
+      hinglish: "Saans ki nali par thyroid gland ki drawing"
       hi: "साँस की नली पर थायरॉइड का चित्र"
     effect:
       kind: glow
@@ -324,7 +324,7 @@ plates:
     source: plate-lungs-v2.png
     alt:
       en: "Drawing of the lungs and the windpipe"
-      hinglish: "Phephdon aur saans ki nali ka chitra"
+      hinglish: "Phephdon aur saans ki nali ki drawing"
       hi: "फेफड़ों और साँस की नली का चित्र"
     effect:
       kind: breath
@@ -344,7 +344,7 @@ plates:
     source: plate-pregnancy-v3.png
     alt:
       en: "Drawing of the womb during pregnancy, seen from the side"
-      hinglish: "Pregnancy mein bachchedani ka chitra, bagal se"
+      hinglish: "Pregnancy mein bachchedani ki drawing, bagal se"
       hi: "प्रेगनेंसी में बच्चेदानी का चित्र, बगल से"
     effect:
       kind: warmth

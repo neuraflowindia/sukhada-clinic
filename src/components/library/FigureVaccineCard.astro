@@ -1,5 +1,5 @@
 ---
-/* FigureVaccineCard — "Your vaccine card" (chunk 13 plan §5.3): a card that opens. Its lid, deep indigo satin with the title and
+/* FigureVaccineCard — "Your vaccine card": a card that opens. Its lid, deep indigo satin with the title and
    the clinic's mark pressed into the cloth, folds up and back when the board is reached and stays as the card's head. Under it, on
    paper, lies one complete table: seven vaccines, who needs each, and how often. The four "who" heads are the choice: the light
    lies on the chosen column from top to bottom and its cells are stamped, a full seal for yes, a pale one for "it depends", plain
@@ -81,7 +81,7 @@ const turns = [-3, 2.4, -2, 3];               // a hand never stamps two seals a
   .fv .fb-head { position: relative; z-index: 3; margin: 0; min-height: 96px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 20px; overflow: clip; box-shadow: inset 0 -1px 0 rgb(8 14 34 / 0.5), 0 5px 12px -4px rgb(13 21 38 / 0.45); }
   .fv .fb-title { position: relative; z-index: 1; text-shadow: 0 -1px 0 rgb(8 14 34 / 0.55); } .fv .fb-title .w-life { color: var(--deep-life); }
   .fv-mark { position: relative; z-index: 1; flex: none; display: block; width: 46px; filter: drop-shadow(0 -1px 0 rgb(8 14 34 / 0.7)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.16)); }
-  .fv-mark svg { display: block; width: 100%; height: auto; } :is(.fv-mark, .fv-lid) .va-mark-heart { stroke: #BCCBF5; opacity: 0.8; }
+  .fv-mark svg { display: block; width: 100%; height: auto; } :is(.fv-mark, .fv-lid) .va-mark { --mark-a: #BCCBF5; --mark-b: #BCCBF5; opacity: 0.8; }
   .fv .fb-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(104deg, transparent 38%, rgb(196 210 255 / 0.16) 47%, rgb(220 230 255 / 0.22) 50%, rgb(196 210 255 / 0.16) 53%, transparent 62%); pointer-events: none; }
   @keyframes fv-sheen { from { transform: translateX(-70%); } 55%, to { transform: translateX(70%); } }
   html[data-motion="full"] .fv .fb-head::after { animation: fv-sheen 9s ease-in-out infinite paused; } html[data-motion="full"] .fv[data-awake] .fb-head::after { animation-play-state: running; }

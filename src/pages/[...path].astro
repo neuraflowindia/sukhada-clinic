@@ -1,6 +1,6 @@
 ---
 /* Every address that has no route file of its own comes here: an unknown address, a switched-off page and a page that is not
-   built yet all render T11 with a 404, and the shortcuts of routes.ts forward (site map §2, §7, §10, §11). Every page type has
+   built yet all render T11 with a 404, and the shortcuts of routes.ts forward. Every page type has
    its own thin route files instead of a place here (src/lib/open-page.ts says why).
    Under `astro dev` only, /_<name> renders src/dev/<name>.astro (the review panel is /_review). */
 import { openPage } from '../lib/open-page.ts';

@@ -5,16 +5,16 @@
 #   when      the question shows only while this condition holds (optional)
 #   order     the answer's parts in order, each with a condition; a part shows while its condition holds
 # Conditions: a switch key (`fees`), `!key` for off, and `&` to join (`fees & booking`); derived keys from
-# src/lib/switches.ts are allowed too (`videoAny`: video visits with at least one shown doctor). There is no "or":
+# src/lib/switches.ts are allowed too (`bothDoctors`: both are shown). There is no "or":
 # a part that belongs to two states is listed twice, with conditions that never hold together.
 # Text fields (translated): q, and each part under `parts`.
 # Every part is a whole sentence, so an answer still reads well when its neighbour is missing. {contactUs} starts with a
 # capital letter in English and Hinglish: it stands at the start of a sentence only.
-# Fees, numbers, names and places come through the braces. Typed here, because no brace holds them: the days in
-# `timings` (change them with the sessions in practice.yaml), the laboratory in `tests`, the hospital in `deliveries`.
-# What the clinic does is invented until the doctors confirm it (invented-details list, "Questions").
+# Fees, numbers, names and places come through the braces. Typed here, because no brace holds them: the days in `timings`
+# (tests/logic/pages/question-bank.test.ts holds them to the sessions in practice.yaml).
+# What is not known about the clinic is not asked here either: nothing is invented, and nothing is named only to say no to it.
 
-# ---------- Booking and video visits ----------
+# ---------- Booking ----------
 
 # Online booking can be on for one doctor only, so the first two parts name whom it books.
 how-to-book:
@@ -40,6 +40,13 @@ walk-in:
   parts:
     yes: "Yes. Book, or just come while your doctor is here. Booked patients go in first."
 
+late:
+  order:
+    - { part: seen }
+  q: "What if I am late?"
+  parts:
+    seen: "Come anyway. More than 20 minutes late, you are seen after the patients who are already waiting."
+
 # `online` names the button of the booking screen, letter for letter (content/pages/booking details.someoneElse; a test holds them
 # together). There the mobile number and the email stand under the name of who books.
 for-someone-else:
@@ -63,128 +70,59 @@ change-cancel:
   order:
     - { part: contact }
     - { part: charge }
-    - { part: money, when: "videoAny & !payment" }
     - { part: look, when: "booking & msg.email" }
     - { part: noEmail, when: "booking & msg.email" }
   q: "How do I change or cancel my visit?"
   parts:
     contact: "{contactUs} as soon as you know, so that someone else can have the time."
     charge: "There is no charge."
-    money: "Paid for a video visit? The money comes back within 7 working days, the way it was paid."
     look: "To see your visit again, open “My booking”, or ask us."
     noEmail: "Booked without an email? Ask us {channels}."
 
-video:
-  order:
-    - { part: yes, when: "videoAny" }
-    - { part: onlyPhysician, when: "videoFor.physician & !videoFor.gynaecologist & show.gynaecologist" }
-    - { part: onlyGynaecologist, when: "videoFor.gynaecologist & !videoFor.physician & show.physician" }
-    - { part: how, when: "videoAny" }
-    - { part: ask, when: "videoAny" }
-    - { part: clinic, when: "videoAny" }
-    - { part: pregnancy, when: "videoFor.gynaecologist" }
-    - { part: no, when: "!videoAny" }
-  q: "Can I see the doctor by video?"
-  parts:
-    yes: "Yes, for follow-ups, reports and questions after a visit."
-    onlyPhysician: "Video visits are with {physician} only."
-    onlyGynaecologist: "Video visits are with {gynaecologist} only."
-    how: "We email you a link; at your time, open it and see the doctor on your phone."
-    ask: "{contactUs} to book."
-    clinic: "For an examination, come to the clinic."
-    pregnancy: "A first pregnancy visit is at the clinic too."
-    no: "No. All visits are at the clinic, so that the doctor can examine you."
-
-# India's Telemedicine Practice Guidelines, 2020 (0006-qa/2026-12-22-chunk-12-questions/bank-sources.md).
-video-medicines:
-  when: "videoAny"
-  order:
-    - { part: yes }
-    - { part: clinicFirst }
-    - { part: never }
-  q: "Can I get a prescription by video?"
-  parts:
-    yes: "Yes, for many common medicines. We send you a signed prescription, and you can take it to any chemist."
-    clinicFirst: "Some medicines need a visit to the clinic first."
-    never: "Strong painkillers such as morphine, and many sleeping tablets, are never prescribed by video: that is the law."
-
 # ---------- Fees and payment ----------
 
-# On /questions a small table shows the fees: there the parts `fees` and `videoFees` are left out (questions/book.ts).
+# On /questions the fee stands large beside the answer: there the part `fees` is left out (questions/book.ts).
 cost:
   order:
     - { part: fees, when: "fees" }
-    - { part: videoFees, when: "fees & videoAny" }
-    - { part: followUp, when: "fees & videoAny" }
-    - { part: followUpClinic, when: "fees & !videoAny" }
+    - { part: every, when: "fees" }
     - { part: feeOnBooking, when: "!fees & booking" }
     - { part: askFees, when: "!fees & !booking" }
     - { part: tests }
   q: "What does a visit cost?"
   parts:
     fees: "{feeList}."
-    videoFees: "Video visits are {videoFeeList}."
-    followUp: "No fee for a follow-up within {followUpDays} days with the same doctor, at the clinic or by video."
-    followUpClinic: "No fee for a follow-up within {followUpDays} days with the same doctor."
+    every: "The fee is the same at every visit, also when you come back with your reports."
     feeOnBooking: "Your fee is shown when you book, and you can ask us {channels}."
     askFees: "Please ask us about fees {channels}."
-    tests: "Tests are extra, and we tell you the price before each one."
+    tests: "Tests are extra."
 
-follow-up:
-  order:
-    - { part: no, when: "videoAny" }
-    - { part: noClinic, when: "!videoAny" }
-    - { part: after }
-  q: "Do I pay again to show my reports?"
-  parts:
-    no: "Not within {followUpDays} days of your visit, at the clinic or by video, with the same doctor."
-    noClinic: "Not within {followUpDays} days of your visit, with the same doctor."
-    after: "After that, the usual fee applies."
-
-# `payment` on: the sentence stays true with and without an online payment window; `nothingNow` only while none exists and
-# no video visit is offered (a video visit is paid before the call).
+# `payment` on: the sentence stays true with and without an online payment window; `nothingNow` only while none exists.
 how-to-pay:
   order:
     - { part: atClinic, when: "!payment" }
-    - { part: nothingNow, when: "!payment & booking & !videoAny" }
+    - { part: nothingNow, when: "!payment & booking" }
     - { part: canAtClinic, when: "payment & payment.atClinic" }
     - { part: modes, when: "payment & !payment.atClinic" }
     - { part: receipt }
-    - { part: video, when: "!payment & videoAny" }
-  q: "When and how do I pay?"
+  q: "How do I pay?"
   parts:
-    atClinic: "At the clinic, after you are seen: cash, UPI or card."
+    atClinic: "At the clinic, by UPI or in cash."
     nothingNow: "You pay nothing when you book."
-    canAtClinic: "You can pay at the clinic after you are seen, by cash, UPI or card."
-    modes: "You can pay by cash, UPI or card."
-    receipt: "You get a receipt."
-    video: "For a video visit, by UPI, before the call. We send you the details when you book."
-
-insurance:
-  order:
-    - { part: no }
-    - { part: check }
-    - { part: ayushman }
-  q: "Do you take insurance or an Ayushman card?"
-  parts:
-    no: "Not directly. You pay here, and we give you a receipt and a prescription to send to your insurer."
-    check: "Ask them first whether your policy covers clinic visits."
-    ayushman: "The Ayushman card is for treatment in hospital, so it cannot be used here."
+    canAtClinic: "You can pay at the clinic, by UPI or in cash."
+    modes: "You can pay by UPI or in cash."
+    receipt: "You get a receipt and your prescription."
 
 # ---------- Coming to the clinic ----------
 
-# D-047: exact hours stand only in the week calendar; this says no clock times.
+# Exact hours stand only in the week calendar; this says no clock times.
 timings:
   order:
     - { part: open }
-    - { part: physician, when: "show.physician" }
-    - { part: gynaecologist, when: "show.gynaecologist" }
     - { part: calendar }
   q: "Are you open in the evening, and on Sunday?"
   parts:
-    open: "In the evening yes, on Sunday no."
-    physician: "{physician} is here from Monday to Saturday, morning and evening."
-    gynaecologist: "{gynaecologist} is here from Monday to Saturday, around midday, and on some evenings."
+    open: "In the evening, from Monday to Saturday. On Sunday, in the morning only."
     calendar: "The week’s calendar shows the exact hours."
 
 getting-here:
@@ -192,11 +130,11 @@ getting-here:
     - { part: address }
     - { part: landmark }
     - { part: parking }
-  q: "Where are you, and is there parking and a lift?"
+  q: "Where are you, and is there parking?"
   parts:
     address: "{address}."
     landmark: "{landmark}"
-    parking: "There is parking for {parkingSpaces} cars in front, and autos stop at the gate."
+    parking: "You can park in front. Everything is on the ground floor, with a ramp at the entrance."
 
 bring:
   order:
@@ -212,12 +150,12 @@ bring:
 wait:
   order:
     - { part: booked }
-    - { part: withDoctor }
+    - { part: running }
     - { part: unwell }
   q: "How long will I wait?"
   parts:
-    booked: "With a booking, usually a few minutes; on busy evenings it can be longer."
-    withDoctor: "With the doctor you have {visitMinutes} minutes."
+    booked: "Usually a few minutes; longer when the clinic is busy."
+    running: "If the doctor is running late, we tell you."
     unwell: "Feeling very unwell, or unable to sit for long? Tell the desk as you arrive."
 
 medicines:
@@ -225,36 +163,43 @@ medicines:
     - { part: counter, when: "pharmacy" }
     - { part: any, when: "!pharmacy" }
     - { part: written }
-  q: "Will I get my medicines at the clinic?"
+  q: "Where do I get my medicines?"
   parts:
-    counter: "Yes, from the chemist counter at the clinic’s gate, or from any other chemist."
-    any: "No, you buy them from any chemist."
+    counter: "From the pharmacy inside the clinic, or from any chemist."
+    any: "From any chemist."
     written: "Your prescription says how much to take, when, and for how many days."
-
-home-visit:
-  when: "homeVisits & show.physician"
-  order:
-    - { part: yes }
-    - { part: ask }
-  q: "Can {physician} see my parent at home?"
-  parts:
-    yes: "Yes, in {area}, if they are older and cannot travel."
-    ask: "{contactUs} to fix a time; we tell you the fee first."
 
 # ---------- The doctors ----------
 
-# A plain medical answer, not a selling line (D-043).
 who-to-see:
   when: "bothDoctors"
   order:
+    - { part: physician }
     - { part: gynaecologist }
-    - { part: thyroid }
+    - { part: pregnant }
     - { part: unsure }
-  q: "Who should I see for PCOS, thyroid or sugar in pregnancy?"
+  q: "Which doctor should I see?"
   parts:
-    gynaecologist: "{gynaecologist} for PCOS and for sugar in pregnancy."
-    thyroid: "{physician} for thyroid; if you are pregnant, tell {gynaecologist} about it too."
+    physician: "{physician} for fever, diabetes, BP, thyroid, cough, stomach trouble and other everyday illness."
+    gynaecologist: "{gynaecologist} for periods, PCOS, pregnancy and the rest of women’s health."
+    pregnant: "Pregnant, with high sugar, BP or thyroid trouble? Start with {gynaecologist}."
     unsure: "Not sure? Ask us {channels}."
+
+# Two weeks: Standards for TB Care in India, standard 1.1 (WHO India and the TB programme). The danger signs: the fever card
+# (content/problems, physician.fever), with WHO's for dengue.
+fever-diseases:
+  when: "show.physician"
+  order:
+    - { part: yes }
+    - { part: test }
+    - { part: tb }
+    - { part: danger }
+  q: "Do you treat dengue, typhoid and tuberculosis (TB)?"
+  parts:
+    yes: "Yes. {physician} treats viral fever, dengue, malaria, typhoid and TB."
+    test: "He examines you and writes the tests that show which one it is."
+    tb: "A cough or fever for more than two weeks, or weight loss, has to be checked for TB."
+    danger: "Fever with trouble breathing, bleeding, confusion or severe stomach pain: go to hospital now, or call {emergency}."
 
 first-diabetes-visit:
   when: "show.physician"
@@ -263,8 +208,8 @@ first-diabetes-visit:
     - { part: plan }
   q: "What happens at a first diabetes visit?"
   parts:
-    visit: "{physician} goes through your reports, your medicines and what you eat in a day. He checks your BP, weight and feet, and tests your sugar here."
-    plan: "You leave with a plan for food, exercise and medicines, and the date of your next test."
+    visit: "{physician} goes through your reports, your medicines and what you eat in a day, checks your BP, weight and feet, and writes the tests you need."
+    plan: "You leave with a plan for food, exercise and medicines, and the date to come back."
 
 heart-specialist:
   when: "show.physician"
@@ -273,20 +218,8 @@ heart-specialist:
     - { part: now }
   q: "Is {physician} a heart specialist?"
   parts:
-    no: "No, he is a physician. He treats high BP and common heart problems, and does the ECG here. When you need a cardiologist, he sends you to one."
+    no: "No, he is a physician. He treats high BP and everyday heart risk, and sends you to a heart specialist when you need one."
     now: "Chest pain or trouble breathing now, even mild? Call {emergency}."
-
-children:
-  when: "show.physician"
-  order:
-    - { part: yes, when: "children" }
-    - { part: paediatrician, when: "children" }
-    - { part: adults, when: "!children" }
-  q: "Do you see children?"
-  parts:
-    yes: "Yes, from {minChildAge}. {physician} sees them for everyday illnesses such as fever, cough and loose motions."
-    paediatrician: "For younger children, and for childhood vaccines, please see a paediatrician."
-    adults: "No, {physician} sees adults. For children, please see a paediatrician."
 
 second-opinion:
   order:
@@ -297,29 +230,29 @@ second-opinion:
     yes: "Yes. Bring your reports and what the first doctor wrote, and we look at everything afresh."
     copies: "If you want another doctor’s opinion after seeing us, we give you copies of your papers."
 
-medical-certificate:
-  when: "show.physician"
-  order:
-    - { part: yes }
-    - { part: visit }
-  q: "Can I get a medical certificate?"
-  parts:
-    yes: "Yes, for sick leave, fitness or travel, once {physician} has examined you and it is medically right."
-    visit: "He does not give one without a visit, or with an earlier date."
-
 # ---------- Women's health ----------
 
 lady-doctor:
   when: "show.gynaecologist"
   order:
     - { part: yes }
-    - { part: attendantEither, when: "bothDoctors" }
-    - { part: attendant, when: "!bothDoctors" }
+    - { part: with }
   q: "Is there a lady doctor?"
   parts:
     yes: "Yes, {gynaecologist.full}, for periods, pregnancy, menopause and the rest of women’s health."
-    attendantEither: "Whichever doctor examines you, a woman attendant is in the room."
-    attendant: "A woman attendant is in the room for every examination."
+    with: "You can bring someone in with you."
+
+# NHS, "Polyendocrine metabolic ovarian syndrome (PMOS)": "PMOS used to be called polycystic ovary syndrome (PCOS)"; no cure, but
+# treatments and lifestyle changes help. PCOD is the older name still used in India.
+pcos-pcod:
+  when: "show.gynaecologist"
+  order:
+    - { part: same }
+    - { part: treat }
+  q: "Are PCOS and PCOD the same?"
+  parts:
+    same: "Yes, two names for one condition. Doctors now also call it PMOS."
+    treat: "It is common, and treatment helps. {gynaecologist} starts with what troubles you most: periods, skin, hair or weight."
 
 unmarried:
   when: "show.gynaecologist"
@@ -330,7 +263,7 @@ unmarried:
     - { part: under18 }
   q: "Do I need to be married to see a gynaecologist?"
   parts:
-    no: "No. {gynaecologist} sees women and girls, married or not, and nobody here will judge you."
+    no: "No. {gynaecologist} sees women and girls, married or not."
     personal: "If she asks something personal, it is only because it changes the treatment."
     alone: "From 18 you can come on your own."
     under18: "Under 18? Please come with a parent or guardian."
@@ -373,36 +306,8 @@ first-pregnancy-visit:
   q: "When should I first come in pregnancy?"
   parts:
     soon: "Once your test is positive, ideally between week 6 and week 8. Already later? Come this week."
-    visit: "{gynaecologist} checks your dates, BP, blood and medicines, and plans the next check-ups."
+    visit: "{gynaecologist} checks your dates, BP and medicines, writes the first tests, and plans the next check-ups."
     danger: "Bleeding or severe pain: go to hospital now, or call {emergency}."
-
-pregnancy-cost:
-  when: "show.gynaecologist"
-  order:
-    - { part: checkUps, when: "pregnancyCosts & fees" }
-    - { part: checkUpsNoFee, when: "pregnancyCosts & !fees" }
-    - { part: extras, when: "pregnancyCosts" }
-    - { part: hospital, when: "pregnancyCosts" }
-    - { part: ask, when: "!pregnancyCosts" }
-  q: "What does pregnancy care cost?"
-  parts:
-    checkUps: "Each check-up is {fee.gynaecologist}, like any other visit."
-    checkUpsNoFee: "Each check-up has the same fee as any other visit."
-    extras: "Blood tests and scans are extra, and we tell you the price before each one."
-    hospital: "The hospital bills the delivery separately; ask for its estimate early, in writing."
-    ask: "Ask us {channels}, and we will tell you what check-ups, tests and scans cost."
-
-# The partner hospital is invented (invented-details list); `deliveries` off: the clinic helps choose a hospital
-# instead (website plan §5).
-deliveries:
-  when: "show.gynaecologist"
-  order:
-    - { part: hospital, when: "deliveries" }
-    - { part: choose, when: "!deliveries" }
-  q: "Where are deliveries done?"
-  parts:
-    hospital: "At Saanvi Maternity Hospital in Vibhuti Khand, ten minutes from the clinic. {gynaecologist} does your delivery there, and you come here for your check-ups before it."
-    choose: "{gynaecologist} helps you choose a hospital for your delivery and sends your records ahead."
 
 # The law's line, in the footer's own words. It never follows a switch of its own.
 sex-of-baby:
@@ -417,10 +322,11 @@ sex-of-baby:
 
 # ---------- Your privacy ----------
 
-# `harmed`: the law on sexual offences against children, section 19 (0006-qa/2026-12-22-chunk-12-questions/bank-sources.md).
+# `harmed`: the law on sexual offences against children, section 19.
 private:
   order:
     - { part: yes }
+    - { part: door }
     - { part: law }
     - { part: ownNumber }
     - { part: under18 }
@@ -428,8 +334,9 @@ private:
   q: "Is what I say private, even from my family?"
   parts:
     yes: "Yes, from the age of 18. We tell your husband, parents or anyone else only if you agree."
+    door: "The doctor sees one patient at a time, with the door closed."
     law: "The law allows a few exceptions, such as protecting someone from serious harm."
-    ownNumber: "Give us your own number: we use only that one."
+    ownNumber: "Give us your own number and email: we write there."
     under18: "Under 18, a parent or guardian takes part in your care."
     harmed: "If a child has been sexually abused, the law asks us to report it."
 
@@ -449,71 +356,24 @@ teenage-daughter:
   order:
     - { part: yes }
     - { part: gentle }
-    - { part: alone }
   q: "Can my teenage daughter see {gynaecologist}?"
   parts:
     yes: "Yes. If she is under 18, a parent or guardian books and comes with her."
-    gentle: "{gynaecologist} talks to her directly, and an internal examination is rarely needed at that age."
-    alone: "If your daughter wants a few minutes alone with the doctor, she can have them."
-
-collect-report:
-  order:
-    - { part: yes }
-    - { part: how, when: "whatsapp" }
-    - { part: how, when: "!whatsapp & call" }
-    - { part: write, when: "!whatsapp & !call" }
-    - { part: otherwise }
-  q: "Can someone else collect my report?"
-  parts:
-    yes: "Yes, if you tell us who."
-    how: "{contactUs} from your own number and give us their name."
-    write: "Write to us with their name before they come."
-    otherwise: "Otherwise we hand your report only to you."
+    gentle: "An internal examination is rarely needed at that age."
 
 # ---------- Tests and reports ----------
 
-# The partner laboratory's name is invented (invented-details list). `reports` is listed three times so that exactly
-# one copy shows while reports are sent (`reports.sent`) and any message channel is on; `reportsCollect` otherwise.
+# The partner laboratories have no names here. `reports.sent` off: the way the result comes is not said.
 tests:
   order:
-    - { part: here }
-    - { part: scans, when: "ultrasound & show.gynaecologist" }
-    - { part: lab }
-    - { part: reports, when: "reports.sent & msg.whatsapp" }
-    - { part: reports, when: "reports.sent & !msg.whatsapp & msg.sms" }
-    - { part: reports, when: "reports.sent & !msg.whatsapp & !msg.sms & msg.email" }
-    - { part: reportsCollect, when: "!reports.sent" }
-    - { part: reportsCollect, when: "reports.sent & !msg.whatsapp & !msg.sms & !msg.email" }
-  q: "Are tests done at the clinic?"
+    - { part: where }
+    - { part: reports, when: "reports.sent" }
+    - { part: ready, when: "!reports.sent" }
+  q: "Where are tests done, and when is the report ready?"
   parts:
-    here: "ECG and sugar tests are done here, during your visit."
-    scans: "Pregnancy scans are done here too."
-    lab: "For other tests, we take the sample here and Kesar Path Lab tests it."
-    reports: "Your report comes {messageChannels}, usually the next day."
-    reportsCollect: "You collect your report at the clinic, usually the next day."
-
-single-test:
-  order:
-    - { part: yes }
-    - { part: without, when: "show.physician" }
-    - { part: scan, when: "ultrasound & show.gynaecologist" }
-  q: "Can I have just one test, without a check-up?"
-  parts:
-    yes: "Yes, with a doctor’s prescription, ours or another doctor’s."
-    without: "Without one, see {physician} first: he may tell you that you do not need it."
-    scan: "A pregnancy scan always needs a doctor’s written request."
-
-checkup-how-often:
-  when: "packages"
-  order:
-    - { part: well }
-    - { part: yearly }
-    - { part: cervix, when: "show.gynaecologist" }
-  q: "How often do I need a check-up?"
-  parts:
-    well: "Feeling well, with normal results: BP and sugar once a year from 30, and the full check-up every three years."
-    yearly: "With diabetes, or from 60: every year."
-    cervix: "The Pap test is due every 3 years, or the HPV test every 5."
+    where: "The doctor writes the test, and a partner laboratory does it: blood and urine tests, ECG, ultrasound, X-ray, CT or MRI."
+    reports: "The report usually comes the same day or the next, to your phone or email. Some centres also give a printed copy."
+    ready: "The report is usually ready the same day or the next."
 
 fasting:
   order:
@@ -523,36 +383,34 @@ fasting:
   q: "Do I need to come fasting?"
   parts:
     no: "No. Eat as usual, and take your regular medicines."
-    test: "If you need a fasting test, we give you a morning time for it: nothing but water for 8 to 10 hours before."
+    test: "Only a fasting test needs it, and we tell you: nothing but water for 8 to 10 hours before."
     sugarMedicine: "If you take sugar medicine or insulin, ask us first how to take it that morning."
 
-home-sample:
-  when: "homeCollection"
+vaccines:
+  when: "vaccines"
   order:
-    - { part: yes }
-    - { part: ask }
-  q: "Can a blood sample be taken at home?"
+    - { part: which }
+    - { part: pregnancy, when: "show.gynaecologist" }
+    - { part: before }
+  q: "Which vaccines can I have here?"
   parts:
-    yes: "Yes, in {area} and nearby, in the morning, so a fasting test is easier."
-    ask: "{contactUs} the day before; we tell you the charge first."
+    which: "The ones grown-ups need, such as flu, pneumonia and tetanus."
+    pregnancy: "The ones for pregnancy, and the HPV vaccine, too."
+    before: "Ask us the day before, so that yours is ready."
 
 whatsapp-reports:
   order:
     - { part: yes, when: "whatsapp" }
-    - { part: reads, when: "whatsapp" }
     - { part: email, when: "!whatsapp & email" }
     - { part: no, when: "!whatsapp & !email" }
-    - { part: explain, when: "!videoAny" }
-    - { part: explainVideo, when: "videoAny" }
+    - { part: explain }
     - { part: urgent }
-  q: "Can I send my reports on WhatsApp?"
+  q: "Can I send a question or my reports on WhatsApp?"
   parts:
-    yes: "Yes, to {whatsapp}, with your name and age."
-    reads: "The front desk reads this."
-    email: "No, but you can email them to {email}, with your name and age."
-    no: "No, please bring them to your visit."
-    explain: "The doctor explains them at a visit, not in a message."
-    explainVideo: "The doctor explains them at a visit or by video, not in a message."
+    yes: "Yes, to your own doctor’s number, with your name and age."
+    email: "You can email them to your own doctor, with your name and age."
+    no: "Please bring them to your visit."
+    explain: "The doctor explains your reports at a visit, not in a message."
     urgent: "Feeling very ill? Do not wait for a reply: call {emergency}."
 
 # ---------- Emergencies ----------
@@ -574,7 +432,7 @@ closed:
     - { part: hospital }
     - { part: book, when: "booking" }
     - { part: come, when: "!booking" }
-  q: "What if I fall ill at night or on a Sunday?"
+  q: "What if I fall ill when the clinic is closed?"
   parts:
     danger: "For chest pain, trouble breathing, confusion, a fit or heavy bleeding, call {emergency} now."
     hospital: "For anything else that cannot wait, go to a hospital’s emergency department."
@@ -594,15 +452,17 @@ worse:
     reaction: "Trouble breathing, or a swollen face or lips after a medicine: call {emergency} now."
     daily: "Do not stop a daily BP, sugar or heart medicine without asking us."
 
-# The night number is the after-hours line of switches.yaml (`afterHours`), kept for Dr. Meera's pregnancy patients.
-pregnancy-at-night:
+# The danger signs are those of pregnancy on the emergency page. `call` and `message` give her own number.
+pregnancy-worry:
   when: "show.gynaecologist"
   order:
-    - { part: yes }
     - { part: danger }
+    - { part: call, when: "call" }
+    - { part: message, when: "!call & whatsapp" }
     - { part: transport }
-  q: "I am pregnant. Can I call at night?"
+  q: "I am pregnant and worried. Whom do I call?"
   parts:
-    yes: "Yes. {gynaecologist} gives you a night number at your first check-up."
-    danger: "Bleeding, severe pain or headache, leaking water, or the baby moving less: do not wait for a call. Go to hospital now, or call {emergency}."
-    transport: "The ambulance for pregnant women is {pregnancyTransport}."
+    danger: "Bleeding, severe pain or headache, blurred vision, a swollen face, a fit, fever, chest pain, trouble breathing, fainting, leaking water, or the baby moving less: go to hospital now, or call {emergency}."
+    call: "Any other worry: call {gynaecologist} on {phone.gynaecologist} in clinic hours, and you are looked after quickly."
+    message: "Any other worry: message {gynaecologist} on WhatsApp in clinic hours, and you are looked after quickly."
+    transport: "The free ambulance for pregnant women is {pregnancyTransport}."

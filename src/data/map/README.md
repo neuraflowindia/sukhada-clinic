@@ -1,5 +1,11 @@
 # Map extract
 
-`around-the-clinic.geojson` is the chart map's OpenStreetMap extract around the clinic's pin (`clinic.pin` in `../practice.yaml`): roads by class, building blocks, parks, water, the route from the landmark to the door, the landmark and the door. It is made once, by hand, with `node scripts/make-map.mjs` (one anonymous bounding-box read of the public Overpass service; nothing about the practice is sent) and drawn by `src/components/art/ChartMap.astro` at build or server time. A new pin means running the script again. Map data © OpenStreetMap contributors (ODbL).
+`around-the-clinic.geojson` is the chart map's OpenStreetMap extract around the clinic's pin (`clinic.pin` in `../practice.yaml`): roads by class, building blocks, parks, water, metro stations, the crossing the way starts from, the way from there to the gate, and the gate. It is made once, by hand, with `node scripts/make-map.mjs` (one anonymous bounding-box read of the public Overpass service; nothing about the practice is sent) and drawn by `src/components/art/ChartMap.astro` (its geometry in `chart-map.ts`) at build or server time. Map data © OpenStreetMap contributors (ODbL).
 
-The start of the way was set by hand on 22 December 2026: `make-map.mjs` had begun it on the main road 165 m short of the crossing, and the way in words (`visit:driver`, `visit:map`) begins at the Patrakarpuram crossing itself. The landmark point and the route's first point are now the real junction in the same data (the north-south main road and the northern carriageway of the main road that runs east to Husariya crossing); the rest of the route is the script's own. When the script is run again, set both points again (26.853087, 81.000089), and check that the words still count the lanes the drawing shows: third lane on the left, right, left, past two lanes, right after the park, left to the gate.
+Nothing in it is set by hand:
+
+- The crossing is the one named right before the word "crossing" in `clinic.landmark.en` of `../practice.yaml`, found by that name in the data.
+- The way is worked out on the road network the way traffic runs, and `meta.routeMetres` holds its length.
+- `meta.view` is how far the extract reaches around the pin, in metres.
+
+A new pin or another landmark means running the script again. The drawing says when the pin has moved away from the extract (`stale` in `chart-map.ts`), and `tests/logic/figures/chart-map.test.ts` fails until it is run. Then look at Visit us and Home on a laptop and a phone: the names of the crossing, the road and the metro station are written in `visit:map` and `visit:head.metro`, and their places on the drawing were chosen for this extract.

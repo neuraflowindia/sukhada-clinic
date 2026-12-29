@@ -16,16 +16,16 @@ const read = (site: SiteState) => JSON.parse(JSON.stringify(head(site).jsonLd));
 describe('the clinic, as structured data', () => {
   test.each(LANGS)('%s: whole, with both doctors, and no gap', async (lang) => {
     const site = await siteAt(lang === 'en' ? '/' : `/${lang}`), d = read(site), text = JSON.stringify(d);
-    expect(d).toMatchObject({ '@context': 'https://schema.org', '@type': 'MedicalClinic', telephone: site.practice.clinic.phone.international, email: site.practice.clinic.email });
+    expect(d).toMatchObject({ '@context': 'https://schema.org', '@type': 'MedicalClinic', telephone: site.practice.doctors.map((x) => x.phone.international), email: site.practice.doctors.map((x) => x.email) });
+    /* the clinic has no number of its own; each doctor's stands with that doctor */
+    expect(d.employee.map((e: { telephone: string; email: string }) => [e.telephone, e.email])).toEqual(site.practice.doctors.map((x) => [x.phone.international, x.email]));
     expect(d.employee.map((e: { '@type': string }) => e['@type'])).toEqual(['Physician', 'Physician']);
     expect(text).not.toMatch(/null|undefined|NaN|\{[a-z]|\*|\u2060|""/);
     expect(d.employee.map((e: { name: string }) => e.name).join()).not.toMatch(/\u00a0/);
     for (const url of text.match(/"https:\/\/[^"]+"/g)!) expect(() => new URL(JSON.parse(url))).not.toThrow();
   });
-  test('claims no rating and no review, and keeps the after-hours number to itself', async () => {
-    const site = await siteAt('/'), text = JSON.stringify(read(site));
-    expect(text).not.toMatch(/rating|review/i);
-    for (const n of [site.settings.afterHours.display, site.settings.afterHours.tel, site.practice.clinic.whatsapp.number]) expect(text).not.toContain(n);
+  test('claims no rating and no review, not even while the clinic shows them', async () => {
+    for (const site of [await siteAt('/'), await siteWith({ reviews: true, 'reviews.quotes': true })]) expect(JSON.stringify(read(site))).not.toMatch(/rating|review/i);
   });
   test('the hours are each doctor’s own sittings', async () => {
     const site = await siteAt('/'), d = read(site);
@@ -35,8 +35,11 @@ describe('the clinic, as structured data', () => {
   });
   test('a hidden doctor, a phone or an email that is off is in none of it', async () => {
     const site = await siteWith(off('show.gynaecologist', 'call', 'email')), d = read(site), text = JSON.stringify(d);
-    expect(text).not.toMatch(/Meera|ynaec|Obstetric/);
-    expect(text).not.toContain(site.practice.clinic.phone.international);
+    expect(text).not.toMatch(/Parul|ynaec|Obstetric/);
+    for (const x of site.practice.doctors) for (const way of [x.phone.international, x.email]) expect(text).not.toContain(way);
+    const hers = JSON.stringify(read(await siteWith(off('show.physician')))), [his, her] = site.practice.doctors;
+    expect(hers).toContain(her!.phone.international);
+    expect(hers).not.toContain(his!.phone.international);
     expect([d.telephone, d.email, d.employee.length, d.medicalSpecialty]).toEqual([undefined, undefined, 1, ['https://schema.org/PrimaryCare']]);
   });
 });

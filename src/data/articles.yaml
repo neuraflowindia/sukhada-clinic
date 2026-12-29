@@ -41,7 +41,7 @@ articles:
         ["https://www.who.int/publications/i/item/9789240111110",
          "https://ncvbdc.mohfw.gov.in/Doc/Dengue%20Clinical%20Management.pdf"],
       leads: [{ why: dengue, from: "07-01", to: "11-15" }] }
-  - { slug: vaccines-for-grown-ups, author: physician, written: "2026-12-22", picture: article-vaccines, figure: vaccineCard, problems: [physician.olderParent],
+  - { slug: vaccines-for-grown-ups, author: physician, written: "2026-12-22", picture: article-vaccines, figure: vaccineCard, problems: [physician.olderParent], asks: [{ ask: after60, to: card }],
       sources:
         ["https://www.ima-india.org/ima/pdfdata/unified-consensus-on-adult-immunization-2026.pdf"],
       leads: [{ why: beforeRains, from: "06-16", to: "06-30" }, { why: beforeWinter, from: "11-16", to: "12-31" }, { why: fluSeason, from: "01-01", to: "02-10" }] }

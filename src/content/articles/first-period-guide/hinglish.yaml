@@ -5,7 +5,7 @@ meta:
   description: "Pehla period kab aata hai, bag mein kya rakhein, shuru ke saalon mein kya normal hai, aur doctor ko kab dikhayein. {gynaecologist.full}, {clinic}, {city}."
 
 title: "Pehle *period* ki guide, maa aur beti ke liye"
-card: "8 saal ki umar se, saath padhein"
+card: "Pehle period se pehle, saath padhein"
 
 short:
   s1: "Zyadatar ladkiyon ko pehla period 11 se 14 saal ke beech aata hai. Kisi ko 8 par, kisi ko 15 par bhi."
@@ -15,7 +15,7 @@ short:
 sections:
   what:
     title: "Period hota kya hai"
-    p1: "Apne kamre mein main pehle beti se baat karti hoon, aur maa saath baithi hoti hain. Yahan bhi waisa hi karungi."
+    p1: "Yeh guide pehle beti ke liye hai, phir maa ke liye. Dono saath baithkar padhein."
     p2: "Har mahine bachchedani (uterus) ke andar ek naram parat banti hai. Jab sharir ko uski zaroorat nahi hoti, toh woh thode khoon ke saath vagina ke raaste bahar aa jaati hai. Isi ko period kehte hain."
     p3: "Iska matlab hai ki aap theek se badi ho rahi hain. Iska matlab yeh nahi ki aap shaadi ya bachche ke liye taiyaar hain. *Aap wahi ladki hain jo kal thi.*"
   signs:
@@ -30,7 +30,7 @@ sections:
     title: "Ghar aur school, dono ke liye *taiyaar* rahein"
     p1: "Shuru mein pad sabse aasaan hai. Kapda aur cup bhi achhe hain. Zaroori yeh hai ki woh saaf hon aur time par badle jaayein."
     l1: "Pad: har 4 se 6 ghante mein badlein, chahe poora na bhara ho."
-    l2: "Kapda: naram cotton ka lein. Sabun se dhoyein aur dhoop mein poora sukhayein. Geele kapde se rash ho sakta hai."
+    l2: "Kapda: naram cotton ka lein. Saabun se dhoyein aur dhoop mein poora sukhayein. Geele kapde se rash ho sakta hai."
     l3: "Cup: ek chhota naram cup, jo aath ghante tak andar pehna jaata hai. Ismein practice lagti hai, isliye pehle mujhse samajh lein."
     p2: "Roz nahayein. Sirf bahar se dhoyein, aage se peeche ki taraf. Use kiya hua pad dustbin mein daalein, toilet mein kabhi nahi."
   normal:
@@ -40,7 +40,7 @@ sections:
     p3: "Pehle do din pet ke neeche cramps hona aam hai. Garam paani ki bottle, gungune paani se nahana ya thoda tehelna aaram deta hai. Phir bhi dard rahe, toh mujhse poochhein ki dard ki kaunsi dawai leni hai, aur kitni."
   people:
     title: "Log kya-kya kahenge"
-    p1: "Bade yeh sab fikr se kehte hain. Kuch niyam shaayad us zamaane ke hain jab na pad the, na bharpoor paani. Doctor hone ke naate main yeh jaanti hoon:"
+    p1: "Bade yeh sab fikr se kehte hain. Kuch niyam shaayad us zamaane ke hain jab na pad the, na bharpoor paani. Sach yeh hai:"
     l1: "Kisi bhi din naha sakti hain aur baal dho sakti hain."
     l2: "Aapke chhoone se achaar kharaab nahi hota, aur kitchen aapke liye khula hai."
     l3: "Daudna, cycle chalana, dance aur sports, sab theek hai."
@@ -59,7 +59,7 @@ figure:
   paper: { name: "Purana akhbaar", line: "Use kiya hua pad lapetne ke liye." }
   soap: { name: "Paper soap aur tissue", line: "Haath saaf karne ke liye, pehle bhi aur baad mein bhi." }
   dupatta: { name: "Dupatta ya sweater", line: "Daag lag jaaye toh kamar par baandh lein." }
-  calendar: { name: "Chhota calendar", line: "Pehla din likh lein. Main sabse pehle yahi poochhungi." }
+  calendar: { name: "Chhota calendar", line: "Pehla din likh lein. Doctor sabse pehle yahi poochhte hain." }
   number: { name: "Mummy ka number", line: "Ek parchi par. Teacher unhe call kar dengi." }
 
 come:
@@ -69,7 +69,7 @@ come:
   c4: "Dard ki wajah se school chhoote, ya shuru hone ke baad teen mahine tak period na aaye."
 
 now:
-  n1: "Har ghante pad poora bheeg jaaye, chakkar aaye, ya dil bahut tez dhadke."
+  n1: "Har ghante pad poora bheeg jaaye, behoshi jaisa lage, ya dil bahut tez dhadke."
   n2: "Pet mein achaanak bahut tez dard ho, ya dard ke saath bukhaar aur ulti ho."
   n3: "Turant kisi bade ko batayein aur hospital jaayein, din ho ya raat, ya {emergency} ya {ambulance} par call karein. Clinic khulne ka intezaar na karein."
 

@@ -1,7 +1,7 @@
 /* Taking the slip along: calendar, WhatsApp, the way there, paper. Others often see a calendar, so it never says which doctor. */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cdp } from 'vitest/browser';
-import { at, atDetails, clinic, clockInHand, field, fillIn, heading, hurry, link, myBookingPage, press, reads, seen, sitePage, soon, tap, userEvent, button } from './helpers.ts';
+import { at, atDetails, clinic, clockInHand, field, fillIn, heading, hurry, link, myBookingPage, press, reads, seen, sitePage, soon, tap, userEvent, button, VIDEO } from './helpers.ts';
 
 const TOKEN = `l1.current.${'A'.repeat(22)}.${'c'.repeat(64)}`;
 const plain = (s: string): string => s.replace(/[\u2060]/g, '').replace(/\u00A0/g, ' ');
@@ -10,8 +10,8 @@ const address = async (name: string): Promise<URL> => { await expect.element(lin
 async function clinicVisit(): Promise<void> { await atDetails(); await fillIn(); await tap('Confirm my visit'); await reads('Your visit is booked'); }
 async function videoVisit(): Promise<void> {
   Object.assign(clinic, { video: true, channels: ['email'] });
-  await sitePage();
-  await press('Book Arjun');
+  await sitePage({ change: VIDEO });
+  await press('Book Sanjay');
   await userEvent.click(button(/^Video visit/));
   await tap('6:20 pm');
   await fillIn();
@@ -27,17 +27,17 @@ describe('into the calendar', () => {
     expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       action: 'TEMPLATE', text: 'Clinic visit', dates: '20261222T125000Z/20261222T131000Z', details: 'Booking number 4821 0573',
-      location: 'Sukhada Clinic, B-1/27 Vipul Khand, Gomti Nagar, Lucknow 226010',
+      location: 'R. K. Medical Centre, 18/469/1, Tedhi Pulia Ring Road, Sector 18, Indira Nagar, Lucknow 226016',
     });
     await expect.element(link('Add to calendar')).toHaveAttribute('target', '_blank');
-    expect(plain(decodeURIComponent(url.search))).not.toMatch(/Arjun|Mehta|Ramesh|Verma/);
+    expect(plain(decodeURIComponent(url.search))).not.toMatch(/Sanjay|Gupta|Ramesh|Verma/);
   });
 
   test('a video visit has no place to go to', async () => {
     await videoVisit();
     const q = (await address('Add to calendar')).searchParams;
     expect(q.get('text')).toBe('Video visit');
-    expect(q.get('details')).toBe('Sukhada Clinic, Booking number 4821 0573');
+    expect(q.get('details')).toBe('R. K. Medical Centre, Booking number 4821 0573');
     expect(q.has('location')).toBe(false);
   });
 
@@ -66,11 +66,11 @@ describe('into the calendar', () => {
       expect(lines.at(-1)).toBe('');
       for (const line of [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'DTSTART:20261222T125000Z', 'DTEND:20261222T131000Z', 'SUMMARY:Clinic visit',
-        'LOCATION:Sukhada Clinic\\, B-1/27 Vipul Khand\\, Gomti Nagar\\, Lucknow 226010', 'DESCRIPTION:Booking number 4821 0573', 'TRIGGER:-PT2H', 'END:VCALENDAR',
+        'LOCATION:R. K. Medical Centre\\, 18/469/1\\, Tedhi Pulia Ring Road\\, Sector 18\\, Indira Nagar\\, Lucknow 226016', 'DESCRIPTION:Booking number 4821 0573', 'TRIGGER:-PT2H', 'END:VCALENDAR',
       ]) expect(lines).toContain(line);
       expect(lines.filter((l) => /^DTSTAMP:20261222T043\d{3}Z$/.test(l))).toHaveLength(1);
       expect(lines.filter((l) => /^UID:[0-9a-f-]{36}$/.test(l))).toHaveLength(1);
-      expect(file).not.toMatch(/Arjun|Mehta|Ramesh|Verma|98390/);
+      expect(file).not.toMatch(/Sanjay|Gupta|Ramesh|Verma|98390/);
       expect(seen()).toContain('Your visit is booked');
       await hurry(60_000);
       expect(freed).toEqual([`blob:${location.origin}/calendar`]);
@@ -81,7 +81,7 @@ describe('into the calendar', () => {
       await userEvent.click(link('Add to calendar'));
       const file = await files[0]!.text();
       expect(file).toContain('SUMMARY:Video visit');
-      expect(file).toContain('DESCRIPTION:Sukhada Clinic\\, Booking number 4821 0573');
+      expect(file).toContain('DESCRIPTION:R. K. Medical Centre\\, Booking number 4821 0573');
       expect(file).not.toContain('LOCATION');
     });
   });
@@ -93,13 +93,13 @@ describe('onto WhatsApp', () => {
     const url = await address('Send to me or family on WhatsApp');
     expect(url.origin + url.pathname).toBe('https://wa.me/');
     expect(url.searchParams.get('text')!.split('\n')).toEqual([
-      'Clinic visit booked', 'Dr. Arjun Mehta', 'Tuesday 22 December, 6:20 pm', 'Sukhada Clinic, B-1/27 Vipul Khand, Gomti Nagar, Lucknow 226010',
-      'https://www.google.com/maps/search/?api=1&query=Sukhada+Clinic+Gomti+Nagar+Lucknow', 'Booking number: 4821 0573',
+      'Clinic visit booked', 'Dr. Sanjay Gupta', 'Tuesday 22 December, 6:20 pm', 'R. K. Medical Centre, 18/469/1, Tedhi Pulia Ring Road, Sector 18, Indira Nagar, Lucknow 226016',
+      'https://maps.app.goo.gl/dcU6nhMtEiZTQdBo9', 'Booking number: 4821 0573',
     ]);
   });
   test('a video visit says so, and names no place', async () => {
     await videoVisit();
-    expect((await address('Send to me or family on WhatsApp')).searchParams.get('text')!.split('\n')).toEqual(['Video visit booked', 'Dr. Arjun Mehta', 'Tuesday 22 December, 6:20 pm', 'Booking number: 4821 0573']);
+    expect((await address('Send to me or family on WhatsApp')).searchParams.get('text')!.split('\n')).toEqual(['Video visit booked', 'Dr. Sanjay Gupta', 'Tuesday 22 December, 6:20 pm', 'Booking number: 4821 0573']);
   });
 });
 
@@ -132,9 +132,9 @@ describe('onto paper', () => {
     await clinicVisit();
     window.print();
     await onPaper();
-    for (const line of ['Sukhada Clinic', 'Dr. Arjun Mehta', 'Tuesday 22 December', '6:20 pm', 'Ramesh Verma', 'Booking number', '4821 0573', 'Bring old reports and every medicine you take.', 'Please come 10 minutes early.', 'Call 0522 470 1928']) expect(printed).toContain(line);
+    for (const line of ['R. K. Medical Centre', 'Dr. Sanjay Gupta', 'Tuesday 22 December', '6:20 pm', 'Ramesh Verma', 'Booking number', '4821 0573', 'Bring old reports and every medicine you take.', 'Please come 10 minutes early.', 'Call 94150 49410']) expect(printed).toContain(line);
     for (const screen of ['Save slip', 'Add to calendar', 'Your visit is booked', 'Visit us']) expect(printed).not.toContain(screen);
-    expect(seen()).not.toContain('Call 0522 470 1928 Call');
+    expect(seen()).not.toContain('Call 94150 49410 Call');
     dispatchEvent(new Event('afterprint'));
     expect(document.querySelector('.bk-paper')).toBeNull();
   });
@@ -169,10 +169,13 @@ describe('onto paper', () => {
     await onPaper();
     expect(printed).toContain('Wednesday 23 December');
     expect(printed).not.toContain('Monday 28 December');
+    /* her visit: her own number stands under it, not his */
+    expect(printed).toContain('Call 98386 55095');
+    expect(printed).not.toContain('94150');
   });
 
   test('from the private link', async () => {
-    clinic.book({ starts: at('2026-12-23', '10:10'), secret: TOKEN });
+    clinic.book({ starts: at('2026-12-23', '10:20'), secret: TOKEN });
     await myBookingPage(`#k=${TOKEN}`);
     await expect.element(heading('Your next visit')).toBeVisible();
     window.print();

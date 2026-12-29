@@ -19,7 +19,7 @@ const scrollTo = async (y: number): Promise<void> => { window.scrollTo({ top: y,
 let led = '';
 
 beforeAll(async () => {
-  await size([1500, 900]);
+  await size([1600, 900]);
   root.lang = 'en-IN';
   root.classList.add('sf-arrive');
   put(frameHtml(await siteAt('/'), MAIN), FRAME_CSS);
@@ -252,6 +252,6 @@ test('made narrow, the glass is gone; made wide, it is watched again', async () 
   expect(head().classList.contains('is-over-art')).toBe(true);
   await page.viewport(390, 780);
   await vi.waitFor(() => expect(head().classList.contains('is-over-art')).toBe(false));
-  await size([1500, 900]);
+  await size([1600, 900]);
   await vi.waitFor(async () => { await scrollTo($('.band--deep').offsetTop + 100); expect(head().classList.contains('is-over-art')).toBe(true); });
 });

@@ -44,7 +44,7 @@ export function nextFree(iso: string, today: string, lang: Lang, w: Record<strin
   return `${name}, ${clock(iso, lang).replace(/ /g, '\u00A0')}`;
 }
 
-/** paise → "₹700" (Indian grouping) */
+/** paise → "₹1,000" (Indian grouping) */
 export function rupees(paise: number): string {
   const s = String(Math.round(paise / 100));
   if (s.length <= 3) return `₹${s}`;

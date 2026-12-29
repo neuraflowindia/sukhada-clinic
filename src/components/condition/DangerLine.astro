@@ -1,8 +1,9 @@
 ---
-/* DangerLine — the signs that cannot wait, on a condition page (the last round, 27 December 2026). One sentence, and its number is the
+/* DangerLine — the signs that cannot wait, on a condition page. One sentence, and its number is the
    call: 112 stands once, as something to press, never beside a second button that says it again.
      strong   the full red edge, for a problem where minutes count: chest pain, a stroke, an emergency in pregnancy
      else     a soft rose ground and a red sign: every word is there, and nine of them on one page do not frighten
+   `after`: a second time of danger in the same box, each under a short heading of its own ("In pregnancy", "After the birth").
    `more`: a second sentence for the same box ("Pregnant, or it could be? …"), so a problem never has two warnings.
    The sentence is the card's own (content/problems, `danger`; `{emergency}` is where the number stands). */
 import type { SiteState } from '../../lib/site-state.ts';
@@ -14,12 +15,23 @@ interface Props {
   /** the key of the sentence: "problems:physician.heart.danger" */
   line: string;
   more?: string;
+  /** the heading over `line`, and the second part with its own: keys */
+  title?: string;
+  after?: { title: string; line: string };
   strong?: boolean;
   class?: string;
 }
-const { site, line, more, strong = false, class: cls } = Astro.props;
+const { site, line, more, title, after, strong = false, class: cls } = Astro.props;
+const parts = title && after ? [{ title, line }, after] : [];
 ---
-<p class:list={['dg', strong && 'dg--strong', cls]}><Icon name="alert" size={strong ? 'md' : 'sm'} /><span><DangerWords site={site} line={line} solid={strong} />{more && ` ${more}`}</span></p>
+{parts.length > 0 ? (
+  <div class:list={['dg', 'dg--parts', strong && 'dg--strong', cls]}>
+    <Icon name="alert" size={strong ? 'md' : 'sm'} />
+    <div>{parts.map((p) => <div><h4>{site.t(p.title)}</h4><p><DangerWords site={site} line={p.line} solid={strong} /></p></div>)}</div>
+  </div>
+) : (
+  <p class:list={['dg', strong && 'dg--strong', cls]}><Icon name="alert" size={strong ? 'md' : 'sm'} /><span><DangerWords site={site} line={line} solid={strong} />{more && ` ${more}`}</span></p>
+)}
 
 <style is:global>
   .dg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; margin: 0; padding: 14px 18px 15px 16px; border-radius: 20px; font-size: var(--fs-ui); font-weight: 500; line-height: 1.5; color: var(--ink); background: color-mix(in srgb, var(--artery-tint) 72%, var(--paper)); }
@@ -29,5 +41,9 @@ const { site, line, more, strong = false, class: cls } = Astro.props;
   /* minutes count: white, a deep red edge, the words in red and the number a solid button */
   .dg--strong { gap: 13px; padding: 16px 20px 17px 18px; font-size: var(--fs-body); font-weight: 600; line-height: 1.6; color: var(--artery-text); background: var(--paper); /* line-ok: the edge of an emergency */ box-shadow: inset 0 0 0 2px #9A2E35, var(--sh-2); }
   [data-theme="night"] .dg--strong { /* line-ok: the edge of an emergency */ box-shadow: inset 0 0 0 2px #DE8F83, var(--sh-2); }
+  /* two times of danger, one under the other; side by side on laptops */
+  .dg--parts > div { display: grid; gap: 14px; } .dg--parts p { margin: 0; text-wrap: pretty; }
+  .cnp .dg--parts h4 { margin: 0 0 3px; font-size: var(--fs-lead); font-weight: 700; color: inherit; }
+  @media (min-width: 1100px) { .dg--parts > div { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 3vw, 48px); } }
   .dg:lang(hi):not(:lang(hi-Latn)) { line-height: 1.68; }
 </style>

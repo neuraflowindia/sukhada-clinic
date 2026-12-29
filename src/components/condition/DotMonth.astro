@@ -1,5 +1,5 @@
 ---
-/* DotMonth — her month in dots (chunk 16 plan §6.1): the desk calendar of the head's tray with an empty page
+/* DotMonth — her month in dots: the desk calendar of the head's tray with an empty page
    (0003-generated-assets/…/processed/blank-month.py), six rows of seven dots drawn live on it. It rests on the usual
    pattern: five rose days, then the first day of the next period 28 days later, both first days ringed, so she sees how
    the days are counted; the ring's name stands once under the page, clear of its rings and beads. period-check.ts redraws it as she answers: `data-s` on a dot says what it is
@@ -53,6 +53,9 @@ const at = (i: number) => { const p = spot(i); return `--x:${Math.round(p.x * 10
   .dm-key { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 8px 0 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--ink); }
   .dm-key i { flex: none; width: 13px; height: 13px; margin: 4px; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #E9B6BF 0 8%, #B8596D 46%, #8A2F47 100%); /* line-ok: the ring that marks a first day */ box-shadow: 0 0 0 2.5px var(--ground), 0 0 0 4px #7A3444; }
   [data-theme="night"] .dm-key i { /* line-ok: the same */ box-shadow: 0 0 0 2.5px var(--ground), 0 0 0 4px #D08A98; }
-  [data-theme="night"] .dm .dm-dot { filter: brightness(0.86); }
+  /* at night every dot is a shade darker. By colour, never by a filter: thirty filtered dots bring Safari's scrolling to a stand */
+  [data-theme="night"] .dm-dot { background: radial-gradient(circle at 36% 28%, #DBD8D2 0 14%, #CFC4B5 52%, #BBAA97 100%); box-shadow: 0.4cqw 0.7cqw 1.1cqw rgb(105 76 50 / 0.38), -0.2cqw -0.2cqw 0.5cqw rgb(219 217 212 / 0.9); }
+  [data-theme="night"] .dm-dot::before { background-color: color-mix(in srgb, var(--day) 86%, #000); background-image: radial-gradient(circle at 36% 28%, rgb(219 219 219 / 0.62) 0 8%, rgb(219 219 219 / 0.10) 46%, rgb(52 7 17 / 0.30) 100%); }
+  [data-theme="night"] .dm-dot::after { border-color: #692D3A; }
   html[data-motion="reduce"] .dm :is(.dm-dot::before, .dm-dot::after) { transition: none; }
 </style>

@@ -1,12 +1,10 @@
 ---
 /* BandRow — one printed row of a number chart (NumberChart, SugarRows): the band's name and how soon to come on one line,
    its numbers under them, then what to do: the numbered steps where there is something to do at once, the sign that
-   cannot wait with its own "Call 112", and the rest. number-chart.ts copies the last part into the answer, so every word
-   stands in the page once. `fold`: a chart that answers a typed number keeps the steps closed in its printed row (one press
-   opens them, on paper they are open); the answer shows them at once. The look is NumberChart's. */
+   cannot wait with its own "Call 112", and the rest. number-chart.ts copies the last part into the answer. The look is
+   NumberChart's. */
 import type { SiteState } from '../../lib/site-state.ts';
-import { telHref } from '../../lib/switches.ts';
-import Icon from '../ui/Icon.astro';
+import Urgent from './Urgent.astro';
 
 export interface Band {
   band?: string;
@@ -20,10 +18,8 @@ export interface Band {
   /** the sign that cannot wait; it stands before "Call 112" */
   urgent?: string;
   does?: string;
-  /** what the answer to a typed number offers: a visit, or a call */
+  /** what the tool's answer offers when this row is chosen: a visit, or a call */
   act?: 'book' | 'call';
-  /** the words on the closed steps */
-  fold?: string;
   /** one text for each column; two lines where the two numbers of a BP reading have a limit each */
   cells: Array<{ col: string; text: string | string[] }>;
 }
@@ -32,7 +28,6 @@ interface Props {
   row: Band;
 }
 const { site, row: r } = Astro.props;
-const num = site.practice.emergency.general;
 const steps = r.steps ?? [];
 ---
 <tr role="row" class="nc-row" data-band={r.band} data-tone={r.tone} data-act={r.act}>
@@ -40,9 +35,8 @@ const steps = r.steps ?? [];
   {r.cells.map((c) => <td role="cell" class={`nc-num nc-num--${c.col}`} data-col={c.col}>{Array.isArray(c.text) ? c.text.map((x, i) => <>{i > 0 && ' '}<span>{x}</span></>) : c.text}</td>)}
   {(steps.length > 0 || r.urgent || r.does) && (
     <td role="cell" class="nc-do">
-      {steps.length > 0 && r.fold && <details class="nc-fold"><summary>{r.fold}<Icon name="chevron-down" size="sm" /></summary><ol class="nc-steps" role="list">{steps.map((s) => <li>{s}</li>)}</ol></details>}
-      {steps.length > 0 && !r.fold && <ol class="nc-steps" role="list">{steps.map((s) => <li>{s}</li>)}</ol>}
-      {r.urgent && <span class:list={['nc-urgent', r.urgent.length > 60 && 'nc-urgent--long']}><span>{r.urgent}</span>{' '}<a class="pc-call nc-call" href={telHref(site, num)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency', { emergency: num })}</a></span>}
+      {steps.length > 0 && <ol class="nc-steps" role="list">{steps.map((s) => <li>{s}</li>)}</ol>}
+      {r.urgent && <Urgent site={site} text={r.urgent} />}
       {r.does && <span class="nc-more">{r.does}</span>}
     </td>
   )}

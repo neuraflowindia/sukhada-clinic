@@ -1,11 +1,11 @@
-# The words of Home's organ callouts (chunk 06 plan §4.2, D-069): one entry for each label and chip of the body
+# The words of Home's organ callouts: one entry for each label and chip of the body
 # band, under the doctor who treats it. The condition pages read the same file later.
 #   medical   the medical name        about  what it is and what the doctor does for it (150 characters at most)
 #   p1 … p5   common problems, 2 to 5 words, no full stop        when  when to come, what to bring (90 at most)
 #   danger    only where a true danger sign exists; {emergency} is the number from practice.yaml
 # Keys match HeroBody.astro and home `body.labels` / `body.chips`. An entry has the same keys in all three languages.
 # `pregnancyNumbers` and `screening` stand on the Women's health page only, so they have no list of common problems.
-# `leaking`, `breast`, `smear` and `vaccine` stand on Dr. Meera's own list only (lib/problems.ts, LIST_ONLY): they carry
+# `leaking`, `breast`, `smear` and `vaccine` stand on the gynaecologist's own list only (lib/problems.ts, LIST_ONLY): they carry
 # their name here, and the test and the vaccine say what their list is (`list`) in place of "People often come for".
 # Checked against: leaking, NHS "Urinary incontinence"; breast, NHS "Breast lumps"; smear, NHS "Cervical screening: what
 # happens" and NHS England "Your guide to NHS cervical screening", ages and years as on the Women's health page; vaccine,
@@ -73,7 +73,7 @@ physician:
     danger: "Cannot pass urine, or hardly any all day; confusion or unusual sleepiness: go to hospital now, or call {emergency}."
   fever:
     medical: "Acute febrile illness"
-    about: "Fever usually means the body is fighting an infection. The doctor finds out which one, such as dengue, malaria or typhoid."
+    about: "Fever usually means the body is fighting an infection. The doctor finds out which one: viral, dengue, malaria, typhoid or TB."
     p1: "Fever that keeps returning"
     p2: "Chills and shivering"
     p3: "Headache and body ache"
@@ -82,7 +82,7 @@ physician:
     danger: "Trouble breathing, bleeding, a stiff neck, a fit, confusion or severe stomach pain: go to hospital now, or call {emergency}."
   tiredness:
     medical: "Fatigue"
-    about: "Often there is a clear reason: low iron, thyroid, sugar or poor sleep. The doctor asks, examines and does a few blood tests."
+    about: "Often there is a clear reason: low iron, thyroid, sugar or poor sleep. The doctor asks, examines and writes the blood tests that fit."
     p1: "Low energy all day"
     p2: "Weakness in the body"
     p3: "Poor sleep"
@@ -90,7 +90,7 @@ physician:
     when: "Come this week, with any recent blood reports; today if you feel faint or breathless."
   olderParent:
     medical: "Care of older adults"
-    about: "The doctor checks BP, sugar, balance, memory and every medicine they take, so that small problems are noticed early."
+    about: "The doctor looks at BP, sugar, balance, memory and every medicine they take, so that small problems are noticed early."
     p1: "Too many medicines"
     p2: "Falls or poor balance"
     p3: "Poor memory"
@@ -108,19 +108,19 @@ gynaecologist:
     p4: "Bleeding between periods"
     p5: "Periods beyond seven days"
     when: "Come this week, with the dates of your last few periods."
-    danger: "Soaking a pad every hour, feeling faint, or a missed period with severe belly pain: go to hospital now, or call {emergency}."
+    danger: "Soaking a pad every hour, feeling faint, or a missed period with severe tummy pain: go to hospital now, or call {emergency}."
   pregnancy:
-    medical: "Antenatal care"
-    about: "Regular check-ups that follow your health and your baby’s growth, with time for every question."
+    medical: "Antenatal and postnatal care"
+    about: "Care from the first check-up to the birth and the weeks after: your health, your baby’s growth and every question you have."
     p1: "First pregnancy check-up"
     p2: "Nausea and vomiting"
     p3: "Low iron (anaemia)"
     p4: "High BP or sugar"
     p5: "Swelling or back pain"
     when: "Come once your test is positive, ideally between week 6 and week 8."
-    danger: "Bleeding, severe belly pain or headache, chest pain, trouble breathing, fainting, blurred vision, a swollen face, a fit, fever, leaking water, or the baby moving less: go to hospital now, or call {emergency}."
+    danger: "Bleeding, severe tummy pain or headache, chest pain, trouble breathing, fainting, blurred vision, a swollen face, a fit, fever, leaking water, or the baby moving less: go to hospital now, or call {emergency}."
   pcos:
-    medical: "Polycystic ovary syndrome"
+    medical: "Polycystic ovary syndrome, or PCOD"
     about: "A common hormone imbalance that can affect periods, skin, hair and weight. Treatment starts with what troubles you most."
     p1: "Irregular periods"
     p2: "Acne or oily skin"
@@ -137,7 +137,7 @@ gynaecologist:
     p4: "Earlier miscarriage"
     p5: "Advice before pregnancy"
     when: "Come together after a year of trying, or after six months if the woman is over 35."
-    danger: "A missed period or a positive test, with severe belly pain, pain at the tip of the shoulder, or fainting: go to hospital now, or call {emergency}."
+    danger: "A missed period or a positive test, with severe tummy pain, pain at the tip of the shoulder, or fainting: go to hospital now, or call {emergency}."
   menopause:
     medical: "Perimenopause and menopause"
     about: "Periods end, usually between 45 and 55, and the body takes time to adjust. The doctor helps with whatever troubles you."
@@ -154,8 +154,8 @@ gynaecologist:
     p2: "Strong smell"
     p3: "Itching or burning"
     p4: "More discharge than usual"
-    when: "Come this week; come today if you also have fever or lower belly pain."
-    danger: "Severe pain low in the belly, or pain there with a high fever, vomiting, fainting or a late period: go to hospital now, or call {emergency}."
+    when: "Come this week; come today if you also have fever or lower tummy pain."
+    danger: "Severe pain low in the tummy, or pain there with a high fever, vomiting, fainting or a late period: go to hospital now, or call {emergency}."
   familyPlanning:
     medical: "Contraception"
     about: "Pills, Copper-T, injections, condoms or a permanent method: the doctor explains each and helps you choose."
@@ -174,7 +174,7 @@ gynaecologist:
   screening:
     medical: "Cervical and breast screening"
     about: "A few simple tests find trouble years before you would feel it."
-    when: "Choose a day without your period. A breast lump, or bleeding after sex: come this week."
+    when: "Come when it suits you. A breast lump, or bleeding after sex: come this week."
   leaking:
     name: "Leaking urine"
     medical: "Urinary incontinence"
@@ -187,7 +187,7 @@ gynaecologist:
   breast:
     name: "Breast lump"
     medical: "Breast examination"
-    about: "Most lumps are harmless, but every one needs checking. The doctor examines you, with a woman attendant beside you, and orders a scan if needed."
+    about: "Most lumps are harmless, but every one needs checking. The doctor examines you, and writes a scan if you need one."
     p1: "Lump in the breast or armpit"
     p2: "Dimpled or changed skin"
     p3: "Nipple turning inwards"
@@ -196,12 +196,12 @@ gynaecologist:
   smear:
     name: "Pap test"
     medical: "Cervical screening"
-    about: "It finds changes in the cervix before they can turn into cancer. It takes a few minutes, and you can say stop at any time."
+    about: "It finds changes in the cervix before they can turn into cancer. The doctor tells you when yours is due and where to have it."
     list: "When it is due"
     p1: "From 30 to 65"
     p2: "Every 3 years"
     p3: "Or an HPV test, every 5 years"
-    when: "Choose a day without your period. Bleeding after sex: come this week."
+    when: "Have it on a day without your period. Bleeding after sex: come this week."
   vaccine:
     name: "HPV vaccine"
     medical: "Protection against cervical cancer"

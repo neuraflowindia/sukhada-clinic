@@ -24,7 +24,7 @@ async function start(path = '/womens-health'): Promise<HTMLElement> {
   return root;
 }
 beforeEach(async () => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); await size(LAPTOP); });
-afterEach(clean);
+afterEach(() => { document.documentElement.dataset.js = 'on'; clean(); });
 
 describe('each answer on its own', () => {
   test.each([
@@ -36,7 +36,7 @@ describe('each answer on its own', () => {
     ['daysLong', 'Book a visit, on a day that suits you. More than 7 days is longer than usual.'],
     ['daysBetween', 'Come this week. Bleeding between periods, or after sex, needs a look.'],
     ['padUsual', 'This is the usual range. Nothing to do, unless your periods stop you from living your day.'],
-    ['padFast', 'Come this week. This is heavy bleeding. We test for low iron too.'],
+    ['padFast', 'Come this week. This is heavy bleeding. It can leave you low on iron.'],
     ['padHour', 'Go to hospital now. Bleeding this heavy should not wait for the clinic.'],
   ])('%s', async (id, says) => {
     await start();
@@ -85,7 +85,7 @@ test('no period for months: the pregnancy test is not lost behind "this week"', 
   await start();
   await choose('gapNone');
   await choose('padFast');
-  expect(out()).toBe('Come this week. This is heavy bleeding. We test for low iron too. No period for 3 months: do a pregnancy test first.');
+  expect(out()).toBe('Come this week. This is heavy bleeding. It can leave you low on iron. No period for 3 months: do a pregnancy test first.');
 });
 
 test('a second tap takes the answer back; with none left the card is gone', async () => {
@@ -186,4 +186,17 @@ test('without its words it stays a printed form', async () => {
   setupPeriodCheck(root);
   await choose('padHour');
   expect(shown(card())).toBe(false);
+});
+
+test('a key carries only the choice; what to do stands once, in the largest line of the card', async () => {
+  const root = put(periodCheck(await siteAt('/womens-health')), css);
+  setupPeriodCheck(root);
+  expect($$('.pk-a small').filter(shown)).toEqual([]);
+  for (const a of $$('.pk-a')) expect(a.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  await userEvent.click($('.pk-a input[value="padHour"]'), { force: true });
+  const px = (el: Element): number => parseFloat(getComputedStyle(el).fontSize);
+  expect(text($('[data-pk-out] b'))).toBe('Go to hospital now.');
+  expect(px($('[data-pk-out] b'))).toBeGreaterThan(px($('.pk-a')) * 1.15);
+  document.documentElement.dataset.js = 'off';
+  expect($$('.pk-a small').filter(shown), 'in print and without scripts each answer says itself how soon to come').toHaveLength(10);
 });

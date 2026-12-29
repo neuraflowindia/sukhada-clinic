@@ -1,4 +1,4 @@
-/* figure-data-dengue-days.ts — how the ten days of dengue are drawn (chunk 13 plan §5.2). The numbers themselves are the
+/* figure-data-dengue-days.ts — how the ten days of dengue are drawn. The numbers themselves are the
    article's (`curve`, from its published sources): the usual course of an adult's dengue, not anybody's report. Here stand
    only the scale of each chart, so three measures never share one scale, and the smooth line through the ten points. */
 

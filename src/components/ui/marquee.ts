@@ -1,4 +1,4 @@
-/* marquee.ts — the engine of ui/Marquee.astro (chunk 06 plan §4.3, §5 timeline M).
+/* marquee.ts — the engine of ui/Marquee.astro.
    One number drives everything: `x`, how many pixels the row has travelled. Each frame the one layer (the list) is moved to
    translate3d(−(x mod total)): `total` is the length of the real cards, and copies of the first few stand behind the
    last one, so any x, forwards or back, shows a full row. The frames come from the site's one shared clock (loop.ts),

@@ -1,5 +1,5 @@
-/* desk-scene.ts — what fills a doctor's frame while a visit is being booked: a piece of that doctor's own desk, the same things as
-   on "Our doctors" (practice/DoctorPlaces.astro), with the engraved nameplate in front of it (server only).
+/* desk-scene.ts — what fills a doctor's frame while a visit is being booked: a piece of that doctor's own desk, things as
+   on "Our doctors" (practice/DoctorPlaces.astro), with the middle left free for the photograph and the engraved nameplate (server only).
    Every place is in pixels of the desk's own picture; x = 0 is the middle of the frame, y = 0 its foot, upwards is negative.
    The frame sets its font size to one such pixel, so the whole scene grows and shrinks by one number (booking.css). */
 import { DESKS, type Box } from '../../../lib/desks.ts';
@@ -14,15 +14,13 @@ const MOST = 540;
 type Thing = [folder: string, key: string, box: Box, cast?: 'cast'];
 const THINGS: Record<Role, Thing[]> = {
   physician: [
-    ['desk', 'desk-meter', { x: -558, y: -377, w: 314, h: 242 }],
-    ['plates', 'bp-gauge', { x: -224, y: -376, w: 344, h: 294 }, 'cast'],
-    ['desk', 'desk-stethoscope', { x: 126, y: -396, w: 432, h: 289 }],
+    ['plates', 'bp-gauge', { x: -548, y: -384, w: 362, h: 309 }, 'cast'],
+    ['desk', 'desk-stethoscope', { x: 150, y: -390, w: 416, h: 278 }],
   ],
   gynaecologist: [
-    ['desk', 'gynaecologist-vase', { x: -540, y: -444, w: 225, h: 448 }],
-    ['tray', 'tray-women-calendar', { x: -390, y: -365, w: 329, h: 316 }],
-    ['clinic', 'desk-womb-cut', { x: 6, y: -318, w: 200, h: 236 }, 'cast'],
-    ['clinic', 'desk-wheel', { x: 262, y: -350, w: 290, h: 268 }],
+    ['desk', 'gynaecologist-vase', { x: -590, y: -444, w: 225, h: 448 }],
+    ['tray', 'tray-women-calendar', { x: -448, y: -350, w: 312, h: 300 }],
+    ['clinic', 'desk-wheel', { x: 206, y: -374, w: 320, h: 296 }],
   ],
 };
 

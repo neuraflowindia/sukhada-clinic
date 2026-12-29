@@ -1,6 +1,6 @@
 /* /book: the same steps on a page of their own, and /book/confirmed, where they end. */
 import { expect, test, vi } from 'vitest';
-import { at, bookPage, button, clinic, field, fillIn, heading, leavePage, left, link, page, reads, robot, seen, soon, tap, times, userEvent } from './helpers.ts';
+import { at, bookPage, button, clinic, field, fillIn, heading, leavePage, left, link, page, reads, robot, seen, soon, tap, times, userEvent, VIDEO } from './helpers.ts';
 
 const goBack = async (): Promise<void> => { const went = new Promise((done) => addEventListener('popstate', done, { once: true })); history.back(); await went; };
 async function booked(query = '?doctor=physician'): Promise<void> {
@@ -19,7 +19,7 @@ test('it asks for the doctor when the address names none, and leaves its own tit
   expect(document.querySelectorAll('.sl')).toHaveLength(0);
   /* a page just opened keeps the focus where the browser put it */
   expect(document.activeElement).toBe(document.body);
-  await times('Dr. Meera');
+  await times('Dr. Parul');
   await expect.element(heading('Choose a time')).toHaveFocus();
 });
 
@@ -81,8 +81,8 @@ test('the large slip comes in with the doctor and fills itself: the day and the 
   const slip = page.getByRole('region', { name: 'Booking slip' });
   await expect.element(heading('Which doctor?')).toBeVisible();
   const reads2 = (): string => (slip.element() as HTMLElement).innerText.replace(/[\s\u00A0]+/g, ' ');
-  await times('Dr. Arjun');
-  await soon(reads2).toContain('Sukhada Clinic B-1/27 Vipul Khand, Gomti Nagar, Lucknow 226010 Doctor Dr. Arjun Mehta At the clinic · ₹700 Change Day and time Patient');
+  await times('Dr. Sanjay');
+  await soon(reads2).toContain('R. K. Medical Centre 18/469/1, Tedhi Pulia Ring Road, Sector 18, Indira Nagar, Lucknow 226016 Doctor Dr. Sanjay Gupta At the clinic · ₹1,000 Change Day and time Patient');
   /* one slip only: none in the card */
   expect(document.querySelectorAll('.sl')).toHaveLength(1);
   expect(document.querySelector('.bp-slip .sl--paper')).not.toBeNull();
@@ -93,8 +93,8 @@ test('the large slip comes in with the doctor and fills itself: the day and the 
   expect(document.querySelector('.sl-stamp')).toBeNull();
   await fillIn();
   await tap('Confirm my visit');
-  await soon(reads2).toContain('Booking number 4821 0573 Copy Pay at the clinic after you are seen');
-  expect(document.querySelector('.bp-slip .sl-stamp')!.textContent).toBe('Sukhada Clinic · Lucknow · Booked');
+  await soon(reads2).toContain('Booking number 4821 0573 Copy Pay at the clinic, by UPI or in cash');
+  expect(document.querySelector('.bp-slip .sl-stamp')!.textContent!.replace(/\u00A0/g, ' ')).toBe('R. K. Medical Centre · Lucknow · Booked');
   /* the page's own title says it, once, and is read out */
   await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Your visit is booked');
   await expect.element(page.getByRole('heading', { level: 1 })).toHaveFocus();
@@ -111,15 +111,15 @@ test('a new booking after the slip gets the page’s own title back', async () =
 
 test('booked by video, the slip names no address', async () => {
   Object.assign(clinic, { channels: ['email'], video: true });
-  await bookPage('?doctor=physician&visit=video');
+  await bookPage('?doctor=physician&visit=video', { change: VIDEO });
   await reads('By video. The link comes by email.');
-  expect(document.querySelector('.bp-slip')!.textContent).not.toContain('Vipul Khand');
+  expect(document.querySelector('.bp-slip')!.textContent).not.toContain('Tedhi Pulia');
 });
 
 test('on a phone the slim slip stands in the card, and none beside it', async () => {
   await page.viewport(393, 660);
   await bookPage('?doctor=physician');
-  await expect.element(button('8:40 pm')).toBeVisible();
+  await expect.element(button('8:30 pm')).toBeVisible();
   expect(document.querySelectorAll('.sl')).toHaveLength(1);
   expect(document.querySelector('[data-book-steps] .sl')!.classList.contains('sl--paper')).toBe(false);
 });
@@ -142,9 +142,9 @@ test('the page’s own Book buttons lead to the steps, not to the page again; an
   await expect.element(button('6:20 pm')).toBeVisible();
   await userEvent.click(link('Book a visit now'));
   await expect.element(heading('Choose a time')).toHaveFocus();
-  await reads('Dr. Arjun Mehta');
-  await userEvent.click(link('Book Meera'));
-  await reads('Dr. Meera Mehta');
+  await reads('Dr. Sanjay Gupta');
+  await userEvent.click(link('Book Parul'));
+  await reads('Dr. Parul Gupta');
   await expect.element(button('11:20 am')).toBeVisible();
   expect(left).toEqual([]);
   await userEvent.click(link('Home'));
@@ -160,17 +160,24 @@ test('on a phone, a new step comes back into view', async () => {
   await page.viewport(393, 660);
   document.documentElement.dataset.motion = 'reduce';
   await bookPage('?doctor=physician');
-  await expect.element(button('8:40 pm')).toBeVisible();
-  await tap('8:40 pm');
+  await expect.element(button('8:30 pm')).toBeVisible();
+  await tap('8:30 pm');
   await expect.element(heading('Your details')).toHaveFocus();
   await soon(() => { const top = document.querySelector('[data-book-steps]')!.getBoundingClientRect().top; return top >= -1 && top < 400; }).toBe(true);
 });
 
-test('closed: the calm words stand on the card, without a second title', async () => {
+test('closed: the title of the step says how to book, and each doctor stands under it with face, fee and number', async () => {
   clinic.booking = false;
   await bookPage('?doctor=physician');
-  await reads('Online booking is closed right now. Call or WhatsApp us, and we will find you a time.');
-  expect(document.querySelectorAll('h2')).toHaveLength(0);
+  await expect.element(heading('Call or WhatsApp us, and we will find you a time.')).toBeVisible();
+  expect(document.querySelectorAll('h2')).toHaveLength(1);
+  const frames = [...document.querySelectorAll('.bk-doc')];
+  expect(frames.map((d) => d.querySelector('.bk-doc-f')?.textContent)).toEqual(['₹1,000', '₹1,000']);
+  for (const d of frames) expect(d.querySelector('.bk-face img')?.getAttribute('src')).toMatch(/portraits\/(physician|gynaecologist)-face/);
+  expect(frames.map((d) => [...d.querySelectorAll('a')].map((a) => a.getAttribute('aria-label')!.replace(/\u00A0/g, ' ')))).toEqual([
+    ['Dr. Sanjay. Call 94150 49410', 'Dr. Sanjay. WhatsApp'], ['Dr. Parul. Call 98386 55095', 'Dr. Parul. WhatsApp'],
+  ]);
+  expect(document.body.innerText).not.toMatch(/closed|not open|soon/i);
 });
 
 test('the browser’s Back returns from the details to the times with everything kept', async () => {

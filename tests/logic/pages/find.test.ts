@@ -70,13 +70,13 @@ describe('how it answers', () => {
 
   test('marks what was typed inside a question, whatever the script', () => {
     const cut = (page: string, typed: string, text: string): string[] => find[page]!(typed).marks(text).map(([a, b]) => text.slice(a, b));
-    expect(cut('/questions', 'fees', 'What are the fees for a video call?')).toEqual(['fees']);
+    expect(cut('/questions', 'fees', 'What are the fees for a visit?')).toEqual(['fees']);
     expect(cut('/hi/questions', 'fees', 'डॉक्टर की फ़ीस कितनी है?')).toEqual(['फ़ीस']);
     expect(cut('/questions', 'the', 'What are the fees?')).toEqual([]);
   });
 
   test('a wrong letter still finds; a wholly other word does not', () => {
-    expect(ids(find['/questions']!('insurence'))[0]).toBe('insurance');
+    expect(ids(find['/questions']!('vacine'))[0]).toBe('vaccines');
     const none = find['/questions']!('helicopter');
     expect(none.empty).toBe(false);
     expect(none.weak || !none.hits.length).toBe(true);

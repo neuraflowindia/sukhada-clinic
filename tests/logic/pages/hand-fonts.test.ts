@@ -11,14 +11,14 @@ import { siteAt } from './site-words.ts';
 const siteIn = (lang: Lang) => siteAt(lang === 'en' ? '/' : `/${lang}`);
 const LINES: Record<'his' | 'hers', (lang: Lang) => Promise<string[]>> = {
   his: async (lang) => {
-    const s = await siteIn(lang), lines = ['who', 'goal', 'bp', 'bpWhen', 'chol', 'cholWhen', 'walk'].map((k) => s.t(`doctor:physician.plan.${k}`));
+    const s = await siteIn(lang), lines = ['what', 'goal', 'bp', 'bpWhen', 'chol', 'cholWhen', 'walk'].map((k) => s.t(`doctor:physician.plan.${k}`));
     for (let m = 1; m <= 12; m += 1) lines.push(formatDayMonth(`2026-${String(m).padStart(2, '0')}-10`, lang));
     for (let d = 0; d < 7; d += 1) lines.push(weekdayShort(d, lang));
     return [...lines, '0123456789/,'];
   },
   hers: async (lang) => {
     const s = await siteIn(lang), t = (k: string) => s.t(`doctor:gynaecologist.${k}`);
-    return [t('words.note'), ...['exam', 'company', 'private'].map((k) => t(`promises.${k}`)), ...[1, 2, 3, 4, 5, 6].flatMap((n) => [t(`ask.q${n}`), t(`ask.a${n}`)]),
+    return [t('words.note'), ...['exam', 'company'].map((k) => t(`promises.${k}`)), ...[1, 2, 3, 4, 5, 6].flatMap((n) => [t(`ask.q${n}`), t(`ask.a${n}`)]),
       s.practice.doctors.find((d) => d.role === 'gynaecologist')!.name.full[lang]];
   },
 };

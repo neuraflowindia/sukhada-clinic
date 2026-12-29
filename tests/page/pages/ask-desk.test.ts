@@ -1,4 +1,4 @@
-/* "Ask me anything", the six question cards on Dr. Meera's desk (AskDesk.astro, ask-desk.ts): one at a time turns to her answer
+/* "Ask me anything", the six question cards on the gynaecologist's desk (AskDesk.astro, ask-desk.ts): one at a time turns to her answer
    and back, by mouse, by finger and by keyboard; who cannot see it hears the answer; the first card shows the way by itself, but
    never to somebody who has already pressed one; without the script every question stands there with its answer. */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

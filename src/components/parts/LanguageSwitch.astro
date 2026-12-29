@@ -1,5 +1,5 @@
 ---
-/* LanguageSwitch — the language choice (site map §4, §5, §6; D-067). The address decides the language, so every item
+/* LanguageSwitch — the language choice. The address decides the language, so every item
    is a real link to the same page in that language (routes.ts alternates); a language the practice has switched off
    (`lang.hinglish`, `lang.hindi`) is not drawn. Each name is written in its own script and marked with its language.
    On a press the link takes the reader's place along (parts.ts: the #id of the section in view).
@@ -31,9 +31,9 @@ interface Props {
 const { site, variant = 'bar', size = 'sm', full = false, class: cls } = Astro.props;
 /* the short names, always in their own script (like LANG_META's labels, the same on every page). Hinglish stands whole:
    "Hing" is a spice, and "Hin" reads as Hindi */
-const SHORT: Record<Lang, string> = { en: 'EN', hinglish: 'Hinglish', hi: 'हिं' };
+const SHORT: Record<Lang, string> = { en: 'EN', hinglish: 'Hinglish', hi: 'हिंदी' };
 /* the bar's cells are as wide as their words, so the face takes the width and the place of the current one (rem) */
-const CELL: Record<Lang, number> = { en: 2.75, hinglish: 5.125, hi: 2.75 };
+const CELL: Record<Lang, number> = { en: 2.75, hinglish: 5.125, hi: 3.25 };
 const alternates = site.routes.alternates(site.englishPath);
 const items = (Object.keys(alternates) as Lang[]).map((l) => ({
   lang: l,

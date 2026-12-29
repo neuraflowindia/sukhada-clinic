@@ -1,12 +1,11 @@
 ---
-/* Our doctors, section 4 (chunk 10 plan §4.4): "Our registrations", the proof anyone can look up.
+/* Our doctors, section 4: "Our registrations", the proof anyone can look up.
    One porcelain plate with a gold rim and four gold screws, the kind that hangs beside a clinic's door: the two doctors, the link to
-   the national register for them, then the clinic, then its scans with the sentence the law asks for. The number is the
+   the national register for them, then the clinic and what it is accredited by, then the sentence the law asks for. The number is the
    largest thing in each row. The heading stands over the plate, both in the middle of the page on tablets and laptops.
    The foot of every page repeats these numbers and that sentence; on this page it leaves them out (last style below).
    Still: nothing here moves.
-   Switches: one doctor shown → that doctor's row only; `ultrasound` off → the scan row goes, the sentence about the baby's
-   sex stays while Dr. Meera is shown. */
+   Switches: one doctor shown → that doctor's row only; the sentence about the baby's sex stands while the women's doctor is shown. */
 import type { SiteState } from '../../lib/site-state.ts';
 import { shownRoles } from '../../lib/switches.ts';
 import LivingGround from '../parts/LivingGround.astro';
@@ -22,18 +21,20 @@ const REGISTER = 'https://www.nmc.org.in/information-desk/indian-medical-registe
 const title = site.rich('practice:register.title');
 const roles = shownRoles(site);
 
-interface Row { name: string; after?: string; by: string; number: string }
+/* word: what stands large is a name, not a number ("NABH") */
+interface Row { name: string; after?: string; by: string; number?: string; word?: boolean }
 const people: Row[] = doctors.filter((d) => roles.includes(d.role)).map((d) => ({
   name: d.name.full[lang],
   after: d.degrees.map((g) => site.t(`practice:register.degrees.${g.id}`)).join(', '),
   by: d.councilFull[lang],
   number: d.registration,
 }));
+/* the clinic's own rows: its registration once the number is known, and what it is accredited by */
 const place: Row[] = [
-  { name: clinic.name[lang], by: site.t('practice:register.clinicBy'), number: clinic.clinicRegistration },
-  ...(site.switches.ultrasound ? [{ name: site.t('practice:register.scans'), by: site.t('practice:register.scansBy'), number: clinic.pndtRegistration }] : []),
+  ...(clinic.clinicRegistration ? [{ name: clinic.name[lang], by: site.t('practice:register.clinicBy'), number: clinic.clinicRegistration }] : []),
+  ...clinic.accreditation.map((a) => ({ name: clinic.name[lang], by: site.t('practice:register.accreditedBy', { body: a.body[lang] }), number: a.short[lang], word: true })),
 ];
-const scanLaw = site.switches.ultrasound || roles.includes('gynaecologist');
+const scanLaw = roles.includes('gynaecologist');
 ---
 <section class="va-section va-band band--sage rg" aria-labelledby="rg-title">
   <LivingGround site={site} mirror />
@@ -41,14 +42,14 @@ const scanLaw = site.switches.ultrasound || roles.includes('gynaecologist');
     <h2 class="rg-title" id="rg-title">{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
     <div class="rg-plate">
       <i class="rg-screw" aria-hidden="true"></i><i class="rg-screw" aria-hidden="true"></i><i class="rg-screw" aria-hidden="true"></i><i class="rg-screw" aria-hidden="true"></i>
-      {[people, place].map((rows, i) => (
+      {[people, place].map((rows, i) => rows.length > 0 && (
         <>
           <ul class="rg-rows" role="list">
             {rows.map((r) => (
               <li class="rg-row">
                 <h3 class="rg-name">{r.name}{r.after && <span>{', '}{r.after}</span>}</h3>
                 <p class="rg-by">{r.by}</p>
-                <p class="rg-no"><span class="va-sr">{site.t('practice:register.number')}{' '}</span>{r.number}</p>
+                {r.number && <p class="rg-no">{!r.word && <span class="va-sr">{site.t('practice:register.number')}{' '}</span>}{r.number}</p>}
               </li>
             ))}
           </ul>
@@ -78,7 +79,7 @@ const scanLaw = site.switches.ultrasound || roles.includes('gynaecologist');
   .rg-row { display: grid; }
   .rg-name { margin: 0; font-family: var(--font-body); font-size: var(--fs-lead); font-weight: 700; line-height: 1.3; letter-spacing: 0; color: var(--ink); text-shadow: var(--engraved); }
   .rg-name span { font-weight: 500; }
-  .rg-by { margin: 2px 0 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
+  .rg-by { margin: 2px 0 0; text-wrap: balance; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
   .rg-no { margin: 3px 0 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h2); line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 40; overflow-wrap: anywhere; color: var(--ink); text-shadow: var(--engraved); }
   /* the arrow keeps to the last word: its room is that word's own padding, so it never stands on a line alone */
   .rg-plate :global(.rg-check) { display: inline-block; margin: 14px 0 26px; padding-block: 9px; line-height: 1.4; }
@@ -95,6 +96,7 @@ const scanLaw = site.switches.ultrasound || roles.includes('gynaecologist');
     .rg-screw { width: 14px; height: 14px; } .rg-screw::after { inset: 6px 2px; }
     .rg-screw:nth-of-type(odd) { left: 16px; } .rg-screw:nth-of-type(even) { right: 16px; } .rg-screw:nth-of-type(-n + 2) { top: 16px; } .rg-screw:nth-of-type(n + 3) { bottom: 16px; }
     .rg-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; }
+    .rg-by { grid-column: 1; }
     .rg-no { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; text-align: right; }
   }
   @media (min-width: 1100px) { .rg { --side: 48px; } .rg-in { gap: 36px; } .rg-plate { padding: 48px 60px 44px; } }

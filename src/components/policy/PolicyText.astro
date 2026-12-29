@@ -1,17 +1,16 @@
 ---
-/* PolicyText — one part of a policy page: its heading, then its paragraphs, lists and pictures (chunk 15 plan §4.2). The
+/* PolicyText — one part of a policy page: its heading, then its paragraphs, lists and pictures. The
    parts stand on one sheet of paper; each has its own address (#ask), so it can be sent to someone.
    Laptops: a part of words alone is a row, its heading at the left (with its picture, where it has one) and its text at the right,
-   with a hairline between two rows; a part with a time line, people or closed rows takes the whole width of the sheet, so the page
+   with a hairline between two rows; a part with the list of what is kept, people or closed rows takes the whole width of the sheet, so the page
    changes its pace as one scrolls.
    Arriving by a link, the heading's ground warms once (condition-contents.ts, .is-here). */
 import type { SiteState } from '../../lib/site-state.ts';
-import { telHref, whatsappHref } from '../../lib/switches.ts';
+import { callHref, whatsappLink } from '../../lib/switches.ts';
 import Button from '../ui/Button.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import TimeLine from './TimeLine.astro';
 import PolicyPeople from './PolicyPeople.astro';
-import PolicyTiles from './PolicyTiles.astro';
 import PolicyFolds from './PolicyFolds.astro';
 import PolicyLine from './PolicyLine.astro';
 import type { Part } from './policy.ts';
@@ -20,29 +19,37 @@ interface Props { site: SiteState; part: Part }
 const { site, part } = Astro.props;
 const s = site.switches;
 const wide = part.blocks.some((b) => b.kind === 'times' || b.kind === 'people' || b.kind === 'folds');
-const PIC: Record<string, ReturnType<typeof pictureSet>> = { telephone: pictureSet('reception', 'telephone'), 'phone-and-card': pictureSet('plates', 'phone-and-card') };
-const pic = part.pic ? PIC[part.pic] : undefined;
+const FROM: Record<string, [folder: string, key: string]> = {
+  telephone: ['reception', 'telephone'], 'phone-and-card': ['plates', 'phone-and-card'], spectacles: ['plates', 'spectacles'], calendar: ['plates', 'month-page'],
+  receipt: ['reception', 'receipt'], phone: ['reception', 'phone'], frame: ['lost', 'gold-frame'], pad: ['reception', 'pad'],
+};
+const from = part.pic ? FROM[part.pic] : undefined;
+const pic = from && pictureSet(...from);
+/* the gold frame is empty: the porcelain figure stands in it */
+const figure = part.pic === 'frame' ? pictureSet('lost', 'onlooker') : undefined;
 if (part.pic && !pic) throw new Error(`policy: no picture "${part.pic}"`);
 ---
-<section class:list={['pt', wide ? 'pt--wide' : 'pt--row', pic && 'pt--pic']} id={part.id} aria-labelledby={`pt-${part.id}`}>
-  <h2 class="pt-h" id={`pt-${part.id}`}><span>{part.title}</span></h2>
-  {pic && (
-    <picture class="pt-pic" aria-hidden="true">
-      <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 1099px) 96px, 176px" />
-      <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 1099px) 96px, 176px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
-    </picture>
+<section class:list={['pt', figure && 'pt--framed', wide ? 'pt--wide' : 'pt--row', pic && 'pt--pic']} id={part.id} aria-labelledby={`pt-${part.id}`}>
+  {!pic ? <h2 class="pt-h" id={`pt-${part.id}`}><span>{part.title}</span></h2> : (
+    <div class="pt-side">
+      <h2 class="pt-h" id={`pt-${part.id}`}><span>{part.title}</span></h2>
+      {figure && <picture class="pt-in" aria-hidden="true"><source type="image/avif" srcset={srcset(figure, 'avif')} sizes="130px" /><img src={fallbackSrc(figure)} srcset={srcset(figure, 'webp')} sizes="130px" width={figure.w} height={figure.h} alt="" loading="lazy" decoding="async" /></picture>}
+      <picture class="pt-pic" aria-hidden="true">
+        <source type="image/avif" srcset={srcset(pic, 'avif')} sizes="(max-width: 1099px) 96px, 176px" />
+        <img src={fallbackSrc(pic)} srcset={srcset(pic, 'webp')} sizes="(max-width: 1099px) 96px, 176px" width={pic.w} height={pic.h} alt="" loading="lazy" decoding="async" />
+      </picture>
+    </div>
   )}
   {part.blocks.map((b) =>
     b.kind === 'text' ? <p><PolicyLine line={b.line} /></p>
     : b.kind === 'list' ? <ul>{b.lines.map((l) => <li><PolicyLine line={l} /></li>)}</ul>
     : b.kind === 'times' ? <TimeLine moments={b.moments} />
     : b.kind === 'people' ? <PolicyPeople people={b.people} />
-    : b.kind === 'tiles' ? <PolicyTiles tiles={b.tiles} />
     : b.kind === 'folds' ? <PolicyFolds folds={b.folds} />
     : b.kind === 'actions' && (s.whatsapp || s.call) ? (
       <div class="pt-act">
-        {s.whatsapp && <Button href={whatsappHref(site)} kind="quiet" icon="whatsapp" label={site.t('actions.whatsapp')} target="_blank" rel="noopener" />}
-        {s.call && <Button href={telHref(site)} kind="quiet" icon="phone" label={site.t('actions.call')} />}
+        {s.whatsapp && <Button {...whatsappLink(site)} kind="quiet" icon="whatsapp" label={site.t('actions.whatsapp')} />}
+        {s.call && <Button href={callHref(site)} kind="quiet" icon="phone" label={site.t('actions.call')} />}
       </div>
     )
     : null)}
@@ -66,7 +73,11 @@ if (part.pic && !pic) throw new Error(`policy: no picture "${part.pic}"`);
   .pt-act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; } .pt-act + p { margin-top: 24px !important; }
   /* the part's own thing: on phones small at the right of its name, on laptops under it */
   .pt-pic { display: block; } .pt-pic img { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 9px rgb(40 34 40 / 0.22)); } [data-theme="night"] .pt-pic img { filter: drop-shadow(0 8px 9px rgb(0 0 0 / 0.5)); }
-  @media (max-width: 1099px) { .pt--pic { display: grid; grid-template-columns: minmax(0, 1fr) 96px; column-gap: 16px; } .pt--pic > * { grid-column: 1 / -1; } .pt--pic > .pt-h { grid-column: 1; align-self: center; } .pt--pic > .pt-pic { grid-column: 2; grid-row: 1; align-self: center; margin-bottom: 12px; } }
+  .pt--framed .pt-side { --fw: 84px; } .pt--framed .pt-side .pt-pic { width: var(--fw); justify-self: end; }
+  .pt-in { display: block; overflow: hidden; width: var(--fw); aspect-ratio: 616 / 828; background: radial-gradient(70% 70% at 30% 10%, #41558E 0%, #26376A 60%, #18244D 100%); clip-path: inset(1.5%); }
+  .pt-in img { display: block; width: 92%; height: auto; margin: 16% 0 0 12%; }
+  @media (max-width: 1099px) { .pt--framed .pt-side > picture { grid-column: 2; grid-row: 1; } .pt-in { justify-self: end; } }
+  @media (max-width: 1099px) { .pt-side { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; column-gap: 16px; margin-bottom: 12px; } .pt-side .pt-h { margin: 0; } }
   @media (max-width: 480px) { .pt-act { display: grid; grid-template-columns: 1fr 1fr; } }
   .pt > :is(p, ul):lang(hi):not(:lang(hi-Latn)) { line-height: 1.75; }
   .pt > ul:where(:not([class])) > li:lang(hi):not(:lang(hi-Latn))::before { top: 0.68em; }
@@ -83,10 +94,12 @@ if (part.pic && !pic) throw new Error(`policy: no picture "${part.pic}"`);
   @media (min-width: 1100px) { .pt { --pt-air: 64px; --pt-stop: 24px; } .pt-h { margin-bottom: 14px; font-size: var(--fs-h2); } .pt > :is(.tl, .pw, .pf) { margin-top: 20px; margin-inline: -28px; width: calc(100% + 56px); }
     .pt--row { display: grid; grid-template-columns: minmax(0, 0.44fr) minmax(0, 1fr); column-gap: 36px; align-content: start; }
     .pt--row > * { grid-column: 2; }
-    .pt--row.pt--pic { /* a picture taller than the words adds its height at the end, never between two of them */ grid-template-rows: repeat(11, auto) 1fr; } .pt--row > .pt-pic { grid-column: 1; grid-row: 2 / span 11; width: min(100%, 176px); margin-top: 18px; } .pt--row.pt--pic > .pt-h { grid-row: 1; }
-    .pt--row > .pt-h { grid-column: 1; grid-row: 1 / span 12; margin: -0.12em 0 0; font-size: calc(var(--fs-h3) * 1.04); line-height: 1.22; }
+    .pt--framed .pt-side { --fw: 132px; display: grid; justify-items: start; } .pt--framed .pt-side > picture { grid-area: 2 / 1; justify-self: start !important; margin-top: 18px; }
+    /* the heading's column is as tall as the text's: a picture taller than the words adds its height at the end, never between two of them */
+    .pt--row > .pt-side { grid-column: 1; grid-row: 1 / span 12; align-self: start; } .pt-side .pt-pic { width: min(100%, 176px); margin-top: 18px; } .pt--row.pt--pic { grid-template-rows: repeat(11, auto) 1fr; }
+    .pt--row > .pt-h { grid-column: 1; grid-row: 1 / span 12; } .pt--row .pt-h { margin: -0.12em 0 0; font-size: calc(var(--fs-h3) * 1.04); line-height: 1.22; }
     .pt--row + .pt--row { --pt-air: 34px; margin-top: 34px; /* line-ok: a hairline between two rows of the page's text */ border-top: 1px solid var(--divider); }
-    .pt--row > .pt-h:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
+    .pt--row .pt-h:lang(hi):not(:lang(hi-Latn)) { line-height: 1.4; }
   }
   @media (min-width: 1600px) { .pt--row { grid-template-columns: minmax(0, 0.46fr) minmax(0, 1fr); column-gap: 56px; } }
 </style>

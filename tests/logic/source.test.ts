@@ -5,6 +5,10 @@ import { parse } from 'yaml';
 import { DATA_SCHEMAS } from '../../src/lib/source/schemas.ts';
 import { leaveFromPractice, toCare, toPractice, toSwitchCatalogue } from '../../src/lib/source/convert.ts';
 
+/** a patient's review as the shape asks for it; the clinic itself shows none */
+const all = (text: string) => ({ en: text, hinglish: text, hi: text });
+const REVIEW = { id: 'one', writtenIn: 'en', quote: all('She explained every step.'), name: all('Asha K.'), about: 'gynaecologist' };
+
 type Id = keyof typeof DATA_SCHEMAS;
 type Raw = any;
 const raw = (id: Id): Raw => parse(readFileSync(`src/data/${id}.yaml`, 'utf8'));
@@ -31,15 +35,16 @@ describe('refused', () => {
   refused('practice', 'a certificate of a course that is not listed', (f) => { f.doctors.physician.certificates.push({ id: 'phd', photo: 'phd' }); }, '"phd" is not one of');
   refused('practice', 'two degrees of one id', (f) => { f.doctors.physician.degrees.push(f.doctors.physician.degrees[0]); }, 'an id is used twice');
   refused('practice', 'a name without its Hindi', (f) => { delete f.doctors.physician.name.short.hi; });
-  refused('practice', 'a review about both doctors', (f) => { f.reviews[0].mentions = ['physician', 'gynaecologist']; });
-  refused('practice', 'six stars', (f) => { f.reviews[0].stars = 6; });
-  refused('practice', 'a WhatsApp number with a plus', (f) => { f.clinic.whatsapp.number = `+${f.clinic.whatsapp.number}`; });
-  refused('practice', 'an email address without its @', (f) => { f.clinic.email = 'clinic.example.in'; });
+  refused('practice', 'a review about nobody of the clinic', (f) => { f.reviews = [{ ...REVIEW, about: 'dentist' }]; });
+  refused('practice', 'a review with stars nobody gave us', (f) => { f.reviews = [{ ...REVIEW, stars: 5 }]; });
+  refused('practice', 'a review without its Hindi', (f) => { f.reviews = [{ ...REVIEW, quote: { en: 'Good.', hinglish: 'Achha.' } }]; });
+  refused('practice', 'a WhatsApp number with a plus', (f) => { const w = f.doctors.physician.whatsapp; w.number = `+${w.number}`; });
+  refused('practice', 'an email address without its @', (f) => { f.doctors.gynaecologist.email = 'doctor.example.in'; });
+  refused('practice', 'a doctor without a number', (f) => { delete f.doctors.gynaecologist.phone; });
 
   refused('switches', 'a switch without what goes when it is off', (f) => { delete f.groups[0].switches[0].off; });
   refused('switches', 'a holiday on "25 December"', (f) => { f.settings.holidays = [{ date: '25 December', kind: 'closed' }]; }, 'YYYY-MM-DD');
   refused('switches', 'half a holiday of an unknown kind', (f) => { f.settings.holidays = [{ date: '2026-12-25', kind: 'evening' }]; });
-  refused('switches', 'an age below nought', (f) => { f.settings.minChildAge = -1; });
   refused('care', 'a problem of no door', (f) => { f.pages[0].door = 'shared'; });
   refused('care', 'a door that is not an address', (f) => { f.doors[0].path = 'internal-medicine'; });
 
@@ -55,12 +60,13 @@ describe('refused', () => {
   refused('checkups', 'two rows showing one thing', (f) => { f.checkups[0].rows.push({ ...f.checkups[0].rows[0], id: 'other' }); }, 'two rows show the same thing');
   refused('checkups', 'a row whose thing has no picture', (f) => { f.checkups[0].rows[0].thing = 'stethoscope'; });
   refused('checkups', 'a vaccine due at an age the page does not know', (f) => { f.vaccines.flu.due = ['child']; });
-  refused('checkups', 'samples at home till before they begin', (f) => { f.homeSamples.till = f.homeSamples.from; }, '"till" is not after "from"');
   refused('question-groups', 'a question in two groups', (f) => { f.groups[1].questions.push(f.groups[0].questions[0]); }, 'a question stands in two groups: emergency');
   refused('question-groups', 'a question nobody can find', (f) => { f.groups[0].questions[0].find = ''; });
 });
 
 test('a certificate of a course that is listed, or of the council, is fine', () => expect(said('practice', (f) => { const d = f.doctors.physician; d.certificates = [{ id: d.degrees[0].id, photo: 'degree-1' }, { id: 'registration', photo: 'council' }]; })).toBe('fine'));
+
+test('a review about one doctor, or about the clinic, is fine', () => { const { about: _, ...clinic } = REVIEW; expect(said('practice', (f) => { f.reviews = [REVIEW, { ...clinic, id: 'two' }]; })).toBe('fine'); });
 
 describe('from the file to the site', () => {
   test('doctors stand in their order; leave is one list', () => {

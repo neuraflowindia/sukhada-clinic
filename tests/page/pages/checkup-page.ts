@@ -10,6 +10,9 @@ import { bookControl } from '../../../src/lib/switches.ts';
 import { esc, put, stylesOf } from './helpers.ts';
 import type { SiteState } from './site.ts';
 
+/** the four check-ups and their prices are off in the control room: these tests switch them on */
+export const ON = { packages: true, testPrices: true };
+
 const OFF_SCREEN = '.va-sr { position: absolute; width: 1px; height: 1px; }';
 
 /** one check-up's tray: every thing over its name and its line */

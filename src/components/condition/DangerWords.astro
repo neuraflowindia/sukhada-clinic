@@ -19,7 +19,7 @@ const [first, ...rest] = site.t(line, { emergency: '{emergency}' }).split('{emer
 const cut = first!.trimEnd().lastIndexOf(' ') + 1;
 const after = solid ? rest.join(num).replace(/^[.।]$/, '') : rest.join(num);
 ---
-{rest.length === 0 ? first : <>{first!.slice(0, cut)}<span class="c112-kept">{first!.slice(cut)}<a class:list={['c112', solid && 'c112--solid']} href={telHref(site, num)} aria-label={site.t('actions.callEmergency', { emergency: num })}><Icon name="phone" size="sm" />{num}</a></span>{after}</>}
+{rest.length === 0 ? first : <>{first!.slice(0, cut)}<span class="c112-kept">{first!.slice(cut)}<a class:list={['c112', solid && 'c112--solid']} href={telHref(num)} aria-label={site.t('actions.callEmergency', { emergency: num })}><Icon name="phone" size="sm" />{num}</a></span>{after}</>}
 
 <style is:global>
   .c112-kept { white-space: nowrap; }

@@ -1,4 +1,4 @@
-/* plan-dates.ts — the dates on the sheet a patient takes home from Dr. Arjun (PlanSheet.astro), counted in India's days: the
+/* plan-dates.ts — the dates on the sheet a patient takes home from Dr. Sanjay (PlanSheet.astro), counted in India's days: the
    day he wrote it (today, or his last working day while he is away), the three days before it, whose readings stand on it,
    and the day to come back, two weeks on. Both are days on which he sits: no Sunday, no closed holiday, no leave. */
 import { formatDayMonth, india, sessionsOn, weekdayShort, type ClockDoctor } from '../../lib/clock.ts';

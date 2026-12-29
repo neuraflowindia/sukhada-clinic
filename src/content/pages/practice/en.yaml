@@ -1,28 +1,25 @@
-# Our doctors (T3, /doctors): the page's own words in English (chunk 10 plan §4). Read with site.t('practice:which.unsure');
+# Our doctors (T3, /doctors): the page's own words in English. Read with site.t('practice:which.unsure');
 # a *word* in a title is the crimson italic one, in doctors.* it is the bold part of a fact (site.rich).
 # Written once elsewhere and only read here: the heading "Our doctors", each doctor's role, degree and whom they see
 # (home:doctors.*, home:body.facts.*), today's line (the clock), the buttons (actions.*), the scan-law sentence (footer.scanLaw).
 
 meta:
   title: "Our doctors · {clinic}, {area}, {city}"
-  description: "{physician.full}, physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist: who to see for what, the rooms, fees and registrations."
+  description: "{physician.full}, physician and diabetologist, and {gynaecologist.full}, obstetrician and gynaecologist: who to see for what, the clinic inside, fees and registrations."
   # one doctor shown: {doctor} = the full name, {role} = home:doctors.role.<role>
   titleOne: "Our doctor · {clinic}, {area}, {city}"
-  descriptionOne: "{doctor}, {role}, at {clinic}, {area}: what to come for, the rooms, fees and registrations."
+  descriptionOne: "{doctor}, {role}, at {clinic}, {area}: what to come for, the clinic inside, fees and registrations."
 
 doctors:
   for:
     physician: "Diabetes, BP, thyroid, fever, cough, stomach trouble and tiredness"
-    gynaecologist: "Pregnancy, periods, PCOS, trying for a baby, white discharge and menopause"
+    gynaecologist: "Pregnancy, periods, PCOS (PCOD), trying for a baby, white discharge and menopause"
   # whom the doctor sees, behind the role on one line: "Obstetrician and gynaecologist · married or not"
-  whom: { physician: "age 12 and up", physicianAdults: "adults", gynaecologist: "married or not" }
   # the first part of each fact is set bold: *…* here marks bold, not the crimson word
   years: "*{years} years* in practice"
   degree: "*{degree}*, {college}"
   # short enough for one line beside the college
-  degrees: { physician: "MD Medicine", gynaecologist: "MS (Obs & Gynae)" }
-  fee: "*{fee}* at the clinic"
-  video: "*{videoFee}* by video"
+  fee: "*{fee}* a visit"
   # the week in one line, for people who listen to the page (the others see the strip of days): "Mon to Sat, 9:30 am to
   # 1:30 pm and 6 to 9 pm" (`to` stands between two days and two times)
   hours: "{days}, {times}"
@@ -34,91 +31,74 @@ doctors:
   # the picture's words once a real photograph stands there
   photo: "{doctor} at the desk in the consulting room."
 
-# Two doctors shown only. Each row names the doctor to see and why, in one short line; the other doctor's line stands only where
-# people really hesitate, and is six words at most. The doctor's name and a dash stand before each of them.
+# Two doctors shown only. Each row names the doctor to see; `why` is one short line, `or` the exception, and it begins with its
+# condition. The numbers for a hospital stand only in the red panel.
 which:
   title: "Which *doctor* should I see?"
   olderParent:
     name: "An older parent"
-    physician: "BP, sugar, falls, memory, and every medicine they take."
-    gynaecologist: "If she has trouble holding urine."
+    why: "BP, sugar, falls, memory and every medicine."
+    or: "Your mother has trouble holding urine? {gynaecologist}."
   pregnancySugarBp:
     name: "Sugar or BP in pregnancy"
-    gynaecologist: "All through pregnancy. BP reaching 140 (upper) or 90 (lower): the same day."
-    physician: "If sugar or BP stays high after the birth."
+    why: "All through pregnancy. BP reaching 140 (upper) or 90 (lower): the same day."
+    or: "Still high after the birth? {physician}."
   thyroid:
     name: "Thyroid"
-    physician: "Tests, the right dose, and check-ups."
-    gynaecologist: "Before and during a pregnancy."
+    why: "Tests, the right dose and check-ups."
+    or: "Pregnant, or planning a baby? {gynaecologist}."
   pcos:
-    name: "PCOS"
-    gynaecologist: "Late periods, acne, extra hair, or trying for a baby."
-    physician: "For weight, sugar or BP too."
+    name: "PCOS (PCOD)"
+    why: "Late periods, acne, extra hair, or trying for a baby."
+    or: "Weight, sugar or BP too? {physician}."
   tiredness:
     name: "Tiredness"
-    physician: "He looks for low iron, thyroid, sugar and poor sleep."
-    gynaecologist: "With heavy periods, or in pregnancy."
+    why: "He checks iron, thyroid, sugar and sleep."
+    or: "Heavy periods, or pregnant? {gynaecologist}."
   menopause:
     name: "Menopause"
-    gynaecologist: "Hot flushes, poor sleep, dryness. Bleeding after menopause: come this week."
+    why: "Hot flushes, poor sleep, dryness."
+    or: "Bleeding after menopause? Come this week."
   urine:
     name: "Burning urine"
-    physician: "Men and women. With fever, shivering or back pain: the same day."
-    gynaecologist: "In pregnancy: the same day. Or if it itches too."
+    why: "Men and women. With fever, shivering or back pain: the same day."
+    or: "Pregnant? {gynaecologist}, the same day. Itching too? See {gynaecologist}."
   # the red panel "Go to hospital now": its heading and its two numbers are shared words (emergency.dangerHead, actions.*)
-  danger: "Chest pain, trouble breathing, a face that droops, a weak arm, slurred speech, heavy bleeding or fainting."
-  pregnant: "In pregnancy: bleeding, or the baby moves less. In pregnancy or after a birth: a bad headache or tummy pain, blurred sight, breathlessness, a fit, or BP reaching 160 (upper) or 110 (lower)."
+  danger: "Chest pain, trouble breathing, sudden confusion, a face that droops, a weak arm, slurred speech, heavy bleeding or fainting."
+  pregnant: "In pregnancy: bleeding, leaking water, or the baby moves less. In pregnancy or after a birth: fever, a bad headache or tummy pain, blurred sight, a swollen face, breathlessness, fainting, a fit, or BP reaching 160 (upper) or 110 (lower)."
   closed: "Need a doctor today and we are closed? Go to a hospital."
-  unsure: "Still not sure? Call {phone} and we will tell you which doctor."
-  unsureWhatsapp: "Still not sure? Message us on WhatsApp and we will tell you which doctor."
+  unsure: "Still not sure? *Call us* and we will tell you which doctor."
+  unsureWhatsapp: "Still not sure? *Message us on WhatsApp* and we will tell you which doctor."
 
 rooms:
   title: "Inside the *clinic*"
-  picture: "A porcelain model of the clinic with its roof off: reception with a blue door, a waiting room, {physician}’s room, a room for tests, and {gynaecologist}’s room with a curtained corner."
-  # one doctor shown: the other doctor's room stays dark and is not named
-  pictureOne: "A porcelain model of the clinic with its roof off: reception with a blue door, a waiting room, {doctor}’s room and a room for tests."
-  choose: "Choose a room"
-  next: "Next"
-  # the same button for people who listen to the page
-  nextTo: "Next: {room}"
-  back: "Back to {room}"
-  # `promise` is the large sentence, `happens` the text under it. Limits: promise 60 letters, happens 160.
-  reception:
-    name: "Reception"
-    promise: "Your problem is not asked at the counter."
-    happens: "You give your name and your time. What is wrong, you tell only the doctor."
+  # the clinic's own story, beside the heading; only while both doctors are shown. {year} = the year both began here
+  story:
+    title: "Here since *{year}*"
+    text: "It is still a small clinic. The doctor you meet today is the doctor you will meet next time. Patients who first came as children now bring their own."
+  # `promise` is the large sentence under the photograph, `happens` the text under it; `picture` for people who listen to the page
   waiting:
-    name: "Waiting room"
+    name: "The waiting area"
     promise: "If the doctor is running late, we tell you."
-    happens: "Booked visits are seen first. Drinking water and a clean toilet are close to your chair."
-  physician:
-    name: "{physician}’s room"
+    happens: "Booked visits are seen first. There is drinking water, a toilet and a pharmacy."
+    # while the pharmacy is switched off
+    happensNoCounter: "Booked visits are seen first. There is drinking water and a toilet."
+    picture: "The waiting area: rows of black chairs under a roof, the pharmacy counter and a water dispenser at the far end, and the glass doors on the left."
+  consulting:
+    name: "The consulting room"
     promise: "One patient at a time, with the door closed."
-    happens: "He explains each medicine before he writes it. When he examines a woman, a woman attendant is in the room."
-  tests:
-    name: "Tests"
-    promise: "You hear the price before any test."
-    # `ultrasound` on and {gynaecologist} shown → happens; otherwise happensNoScan
-    happens: "ECG, sugar tests and pregnancy scans are done here. Instruments are sterilised after every use. For each blood sample, a new sealed set is opened in front of you."
-    happensNoScan: "ECG and sugar tests are done here. Instruments are sterilised after every use. For each blood sample, a new sealed set is opened in front of you."
-  gynaecologist:
-    name: "{gynaecologist}’s room"
-    promise: "A woman attendant is there for every examination."
-    happens: "The couch has its own curtain. She tells you first what she will do, and begins only when you say yes."
-
-# only while `tour` is off: the same promises (rooms.*.promise) on the deep band, each with its room's name
-treated:
-  title: "How you are *treated* here"
+    happens: "The instruments are sterilised after every use."
+    picture: "A consulting room: an examination couch with a blue cover and a step beside it, a stool, and the end of the doctor’s desk."
 
 register:
   title: "Our *registrations*"
   clinicBy: "Chief Medical Officer, {city}"
-  scans: "Scans at the clinic"
-  scansBy: "PC&PNDT Act"
+  # {body} = who accredits the clinic (practice.yaml); its short name stands large, as a number does
+  accreditedBy: "Accredited by the {body}"
   number: "Registration number"
   check: "Look up a doctor on the national register"
   # the short names of the degrees, as they stand behind a doctor's name
-  degrees: { mbbs: "MBBS", md: "MD", ms: "MS" }
+  degrees: { mbbs: "MBBS", md: "MD (Medicine)", dgo: "DGO" }
 
 close:
   title: "Book a *visit*"

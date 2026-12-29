@@ -1,4 +1,4 @@
-/* island.tsx — the booking as a panel over the page (plan §4.1): laptops, a side panel at the right, the page in view behind
+/* island.tsx — the booking as a panel over the page: laptops, a side panel at the right, the page in view behind
    a flat dim; phones, a sheet of the whole screen. The steps themselves are screens.tsx; what they do is flow.ts.
    Loaded by loader.ts at the first touch of a Book button, never with a page. Escape, the close button, a press outside and
    the phone's own back button all leave by the same door: when something would be lost, the panel asks once. */
@@ -21,8 +21,9 @@ function Panel({ f, dialog, close }: { f: Flow; dialog: { current: HTMLDialogEle
   const stay = useRef<HTMLDivElement>(null);
   /* listening before the first frame: the booking starts in the same moment */
   useLayoutEffect(() => f.subscribe(() => draw(0)), []);
-  /* a new step starts at its top, with its title read out; the code's own field takes the focus itself */
-  useEffect(() => { body.current?.scrollTo(0, 0); if (dialog.current?.open && f.step !== 'code') head.current?.focus({ preventScroll: true }); }, [f.step]);
+  /* a new step starts at its top, with its title read out; the code's own field takes the focus itself.
+     Before the step is painted: a field tapped at once must not lose the focus to the title again */
+  useLayoutEffect(() => { body.current?.scrollTo(0, 0); if (dialog.current?.open && f.step !== 'code') head.current?.focus({ preventScroll: true }); }, [f.step]);
   useEffect(() => { if (f.asking) stay.current?.querySelector('button')?.focus(); }, [f.asking]);
   const leave = (): void => { if (f.leave()) out(f, close); };
   return (

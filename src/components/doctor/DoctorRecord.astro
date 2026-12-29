@@ -1,33 +1,30 @@
 ---
-/* A doctor's page, section 4 — "Experience and qualifications" (chunk 07 plan §5.3, §6 timeline G).
+/* A doctor's page, section 4 — "Experience and qualifications" (timeline G).
    Its job: proof anyone can check, beside the framed wall every Indian patient knows from a doctor's chamber.
    Ground: porcelain, with nothing behind the frames; the wall is that same porcelain under a pool of window light.
 
-   Left, the record. First the registration on a lifted porcelain plaque, the strongest thing in the column: the
-   council, the number large in level figures, a gold seal beside it, and the link to the national register (another
-   site, in a new tab). Then the experience: each post, newest first, the years in the display serif, what the doctor was
-   there, and where. Last, on the same two columns, the memberships. The degrees and courses are told once, on the wall;
-   where there is no wall (`certificates` off) or no post in the data, they stand here too, oldest first.
-   Right, the wall: the two degrees, large, and nothing else in a frame; under them the courses, a line of text each with its
-   year (a frame says "degree", so a course and a fellowship are written, not hung: last round, 27 December 2026). A frame is a
-   finished object: a porcelain moulding, a gilt slip, a mount cut with a bevel, warm paper with the degree's short name, its year
-   and who gave it, a pressed seal on ribbons, and glass over all. Nothing on a paper imitates the real certificate: no signature,
-   no emblem. A real photograph (practice.yaml `certificates`) fills its frame, and one of a course or of the council's
-   registration gets a frame of its own then; only a frame with a photograph is a button that opens it large in a <dialog>
-   (Escape, the close button or a press outside closes it; the focus goes back to the frame).
+   Left, the record. First the registration on the clinic's own plate, porcelain in a gold rim with four gold
+   screws (the plate of Our doctors, practice/Registers.astro): the council, the number large in level figures, and the link to the
+   national register (another site, in a new tab). Then the experience: each post, newest first, the years in the display serif, what the doctor was
+   there, and where; then the degrees, honours and courses, oldest first; a real medal hangs beside its own line
+   (art/FoilSeal.astro). Last, on the same two columns, the memberships, one short line each.
+   Right, the wall: only photographs of real certificates (practice.yaml `certificates`), each in a porcelain moulding with a
+   gilt slip and glass over it, and each a button that opens it large in a <dialog> (Escape, the close button or a press outside
+   closes it; the focus goes back to the frame). A degree without a photograph is written in the record and never drawn. No photograph at all: no wall.
 
    The hang is worked out here for any doctor (`hang`), in hundredths of the wall's width, so a scaled wall keeps it:
-     laptops and tablets   the degrees side by side; photographed courses in a row under them, the council's in its middle;
-     phones                the degrees side by side; with more frames one row, pushed sideways.
-   Laptops ≥ 1,100 px: the two columns. Below: heading, record, wall. `certificates` off: no wall, and on laptops the
+     laptops and tablets   the degrees, large; without one, the first certificate of the list large; the others in a row under them, the council's
+                           in its middle;
+     phones                one row, pushed sideways; all of its photographs load as the wall comes near, so the next is never empty.
+   Laptops ≥ 1,100 px: the two columns. Below: heading, record, wall. `certificates` off, or no photograph: no wall, and on laptops the
    record takes the width (the plaque and the memberships left, the posts and years right).
 
    Timeline G (the words are readable from the first frame, never faded):
      1. the frames are hung one after another as the wall is reached: each comes down 18 px and turns 1.5° level, 60 ms
         apart, 500 ms, --ease-out, its shadow falling behind it as it settles;
-     2. one glint crosses the gold seal of the plaque as it is reached (900 ms);
+     2. one glint crosses the medal as it is reached (900 ms);
      3. on tablets and laptops one band of light crosses the panes of glass, tied to the scroll (scroll-driven animations;
-        elsewhere the glass simply rests). All light on the glass lies behind the paper's words, so none of them ever fades;
+        elsewhere the glass simply rests);
      4. at rest the window's light on the wall drifts very slowly, only while the section is on screen (it follows the
         living ground's own data-live).
    Reduced motion: everything is in place at once; no band, no drift. */
@@ -55,40 +52,41 @@ const frameName = (id: string): string => site.t(`${w}.record.frames.${id}`);
 const [numBefore = '', numAfter = ''] = site.t(`${w}.record.number`, { registration: '{n}' }).split('{n}');
 
 /* ---------- the posts, and the years of study ---------- */
-interface Line { when: string; name: string; lines: string[] }
+interface Line { when: string; name: string; lines: string[]; medal?: boolean }
 const posts: Line[] = (d.experience ?? []).map((p) => ({
   when: p.to ? site.t(`${w}.record.span`, { from: String(p.from), to: String(p.to).slice(-2) }) : site.t(`${w}.record.since`, { year: String(p.from) }),
   name: p.role[lang],
   lines: [p.place[lang]],
 }));
-const studies = [
-  ...d.degrees.map((g) => ({ year: g.year, name: frameName(g.id), lines: [g.college[lang]] })),
-  ...d.training.map((c) => ({ year: c.year, name: frameName(c.id), lines: c.title[lang].includes(c.issuer[lang]) ? [c.title[lang]] : [c.title[lang], c.issuer[lang]] })),   // a fellowship that names its college says it once
-].sort((a, b) => a.year - b.year).map((y): Line => ({ when: String(y.year), name: y.name, lines: y.lines }));
+/* the degrees, honours and courses in the order they were earned; a degree without a year stands right after the one before it,
+   and a line never says the name above it again (the gold medal, a course named after its school, a fellowship that names its college) */
+const once = (name: string, title: string, issuer: string): string[] => (!title.includes(issuer) ? [title, issuer] : name.includes(issuer) ? [] : [title]).filter((x) => !name.includes(x));
+const honours = new Set(d.honours.map((h) => h.id));
+let last = 0;
+const studies: Line[] = [
+  ...d.degrees.map((g) => ({ year: (last = g.year ?? last), when: g.year ? String(g.year) : '', name: frameName(g.id), lines: [g.title, g.college].flatMap((x) => (x ? [x[lang]] : [])) })),
+  ...[...d.honours, ...d.training].map((c) => ({ year: c.year, when: String(c.year), name: frameName(c.id), medal: honours.has(c.id), lines: once(frameName(c.id), c.title[lang], c.issuer[lang]) })),
+].sort((a, b) => a.year - b.year);
+
+/* the memberships: "Association … (life member, 2015)" stands as its year and its name; the heading says the rest, once */
+const members = d.memberships.map((m) => {
+  const [, name = m[lang], year = ''] = /^(.*) \([^()]*, (\d{4})\)$/.exec(m[lang]) ?? [];
+  return { name, year };
+}).sort((a, b) => Number(a.year) - Number(b.year));
+const forLife = members.every((m) => m.year);
 
 /* ---------- the wall ---------- */
-interface Paper {
-  id: string;
-  kind: 'degree' | 'course' | 'council';
-  name: string;
-  /** the year, or the council's registration number */
-  mark: string;
-  by: string;
-  /** for the papers of a phone */
-  byShort: string;
-  photo: ReturnType<typeof pictureSet> | null;
-}
-const photoOf = (id: string) => {
+interface Paper { id: string; kind: 'degree' | 'course' | 'council'; name: string; photo: ReturnType<typeof pictureSet> }
+const paper = (id: string, kind: Paper['kind']): Paper[] => {
   const c = d.certificates.find((x) => x.id === id);
-  return c ? pictureSet('certificates', c.photo) : null;
+  return c ? [{ id, kind, name: frameName(id), photo: pictureSet('certificates', c.photo) }] : [];
 };
-const degrees: Paper[] = d.degrees.map((g) => ({ id: g.id, kind: 'degree', name: frameName(g.id), mark: String(g.year), by: g.college[lang], byShort: g.collegeShort[lang], photo: photoOf(g.id) }));
-const photographed: Paper[] = d.training.filter((c) => photoOf(c.id)).map((c) => ({ id: c.id, kind: 'course', name: frameName(c.id), mark: String(c.year), by: c.issuer[lang], byShort: (c.issuerShort ?? c.issuer)[lang], photo: photoOf(c.id) }));
-/** the courses without a photograph: a line each, oldest first, with the full title for screen readers */
-const written = d.training.filter((c) => !photoOf(c.id)).map((c) => ({ year: String(c.year), name: frameName(c.id), by: (c.issuerShort ?? c.issuer)[lang], full: c.title[lang] })).sort((a, b) => Number(a.year) - Number(b.year));
-const council: Paper = { id: 'registration', kind: 'council', name: frameName('registration'), mark: d.registration, by: d.councilFull[lang], byShort: d.council[lang], photo: photoOf('registration') };
-/** the second row of frames: only what has a photograph */
-const second: Paper[] = council.photo ? [...photographed.slice(0, Math.ceil(photographed.length / 2)), council, ...photographed.slice(Math.ceil(photographed.length / 2))] : photographed;
+const degrees = d.degrees.flatMap((g) => paper(g.id, 'degree'));
+const courses = d.training.flatMap((c) => paper(c.id, 'course'));
+/** the large frames: the degrees; without a degree's photograph, the certificate that stands first in the doctor's list */
+const large = degrees.length ? degrees : courses.splice(Math.max(0, courses.findIndex((c) => c.id === d.certificates[0]?.id)), 1);
+const half = Math.ceil(courses.length / 2);
+const second = [...courses.slice(0, half), ...paper('registration', 'council'), ...courses.slice(half)];
 
 interface Place { x: number; y: number; w: number; r: number }
 interface Row { papers: Paper[]; width: (p: Paper, i: number) => number; ratio: number; gap: number }
@@ -110,53 +108,55 @@ function hang(rows: Row[], rowGap: number): { height: number; places: Map<string
   });
   return { height: y, places };
 }
+/* photographed courses lie across, as those certificates do; a council's paper among them stands them all up */
+const across = (papers: Paper[]): boolean => papers.length > 0 && papers.every((p) => p.photo.w > p.photo.h);
+const ratio = (papers: Paper[]): number => (across(papers) ? 0.78 : 1.3);
 const wide = hang([
-  { papers: degrees, width: () => Math.min(46.5, (100 - 7 * (degrees.length - 1)) / degrees.length), ratio: 1.3, gap: 7 },
-  { papers: second, width: () => Math.min(38, (100 - 5 * (second.length - 1)) / second.length), ratio: 1.3, gap: 5 },
-], 6);
-const papers = [...degrees, ...second];
+  { papers: large, width: () => Math.min(across(large) ? 72 : 52, (100 - 7 * (large.length - 1)) / large.length), ratio: ratio(large), gap: 7 },
+  { papers: second, width: () => Math.min(across(second) ? 47.5 : 38, (100 - 5 * (second.length - 1)) / second.length), ratio: ratio(second), gap: 5 },
+], 5);
+const papers = [...large, ...second];
 const n = (x: number) => Math.round(x * 100) / 100;
 const place = (p: Paper, i: number): string => {
   const a = wide.places.get(p.id)!;
   return `--i:${i};--x:${n(a.x)};--y:${n(a.y)};--w:${n(a.w)};--r:${a.r}`;
 };
-const walled = !!site.switches.certificates;
-const rows = walled && posts.length ? posts : [...posts, ...studies];
+const walled = !!site.switches.certificates && papers.length > 0;
+const rows = [...posts, ...studies];
 const dialogId = (p: Paper) => `dr-cert-${p.id}`;
 ---
 <section class:list={['va-section va-band band--porcelain dr', !walled && 'dr--bare']} id="record" aria-labelledby="dr-title" data-dr data-role={role}>
   <LivingGround site={site} />
-  <FoilSeal defs />
+  {honours.size > 0 && <FoilSeal defs />}
   <div class="dr-wrap">
     <h2 class="dr-title" id="dr-title" data-reveal="head">{title.map((s) => (s.key ? <span class="w-life">{s.text}</span> : s.text))}</h2>
 
     <div class="dr-record">
-      <div class="dr-reg" data-enter="dr-reg">
-        <span class="dr-reg-seal" aria-hidden="true"><FoilSeal kind="gold" ribbon /><span class="dr-reg-shine"><span class="va-glint"></span></span></span>
-        <div class="dr-reg-words">
-          <p class="dr-reg-by">{site.t(`${w}.record.registered`, { council: d.councilFull[lang] })}</p>
-          <p class="dr-reg-no"><span>{numBefore.trim()}</span> <b>{d.registration}</b>{numAfter.trim() && <> <span>{numAfter.trim()}</span></>}</p>
-        </div>
+      <div class="dr-reg">
+        <i class="dr-screw" aria-hidden="true"></i><i class="dr-screw" aria-hidden="true"></i><i class="dr-screw" aria-hidden="true"></i><i class="dr-screw" aria-hidden="true"></i>
+        <p class="dr-reg-by">{site.t(`${w}.record.registered`, { council: d.councilFull[lang] })}</p>
+        <p class="dr-reg-no"><span>{numBefore.trim()}</span> <b>{d.registration}</b>{numAfter.trim() && <> <span>{numAfter.trim()}</span></>}</p>
         <Link href={REGISTER} label={site.t(`${w}.record.check`)} solo external class="dr-reg-check" />
       </div>
 
       <ol class="dr-years" role="list">
         {rows.map((y) => (
-          <li class="dr-row">
+          <li class:list={['dr-row', y.medal && 'dr-row--medal']}>
             <span class="dr-year">{y.when}</span>
             <div class="dr-what">
               <h3 class="dr-name">{y.name}</h3>
               {y.lines.map((line) => <p class="dr-line">{line}</p>)}
             </div>
+            {y.medal && <span class="dr-medal" aria-hidden="true" data-enter="dr-medal"><FoilSeal kind="gold" ribbon /><span class="dr-medal-shine"><span class="va-glint"></span></span></span>}
           </li>
         ))}
       </ol>
 
-      {d.memberships.length > 0 && (
-        <div class="dr-row dr-member">
-          <h3 class="dr-member-h" id="dr-member">{site.t(`${w}.record.member`)}</h3>
-          <ul class="dr-what" role="list" aria-labelledby="dr-member">
-            {d.memberships.map((m) => <li class="dr-line">{m[lang]}</li>)}
+      {members.length > 0 && (
+        <div class="dr-member">
+          <h3 class="dr-member-h" id="dr-member">{site.t(`${w}.record.${forLife ? 'lifeMember' : 'member'}`)}</h3>
+          <ul role="list" aria-labelledby="dr-member">
+            {members.map((m) => <li class="dr-row"><span class="dr-year">{m.year}</span><span class="dr-line">{m.name}</span></li>)}
           </ul>
         </div>
       )}
@@ -170,50 +170,30 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
           {papers.map((p, i) => {
             const glass = <span class="dr-glass" aria-hidden="true"><span class="dr-band"></span></span>;
             return (
-              <li class={`dr-f dr-f--${p.kind}`} style={place(p, i)}>
-                {p.photo ? (
-                  <button class="dr-rim dr-rim--photo" type="button" aria-haspopup="dialog" aria-label={site.t(`${w}.record.open`, { name: p.name })} commandfor={dialogId(p)} command="show-modal" data-dr-open={dialogId(p)}>
-                    <picture>
-                      <source type="image/avif" srcset={srcset(p.photo, 'avif')} sizes="(max-width: 720px) 45vw, 300px" />
-                      <img src={fallbackSrc(p.photo)} srcset={srcset(p.photo, 'webp')} sizes="(max-width: 720px) 45vw, 300px" width={p.photo.w} height={p.photo.h} alt="" loading="lazy" decoding="async" />
-                    </picture>
-                    {glass}
-                  </button>
-                ) : (
-                  <div class="dr-rim">
-                    <div class="dr-mount">
-                      <div class="dr-paper">
-                        <FoilSeal kind="weave" class="dr-weave" />
-                        <p class="dr-p-name">{p.name}</p>
-                        <p class="dr-p-mark">{p.mark}</p>
-                        <p class="dr-p-by"><span class="dr-p-long">{p.by}</span><span class="dr-p-short">{p.byShort}</span></p>
-                        <FoilSeal kind="gold" ribbon class="dr-p-seal" />
-                      </div>
-                    </div>
-                    {glass}
-                  </div>
-                )}
+              <li class:list={['dr-f', `dr-f--${p.kind}`, wide.places.get(p.id)!.r < 1 && 'dr-f--across']} style={place(p, i)}>
+                <button class="dr-rim dr-rim--photo" type="button" aria-haspopup="dialog" aria-label={site.t(`${w}.record.open`, { name: p.name })} commandfor={dialogId(p)} command="show-modal" data-dr-open={dialogId(p)}>
+                  <picture>
+                    <source type="image/avif" srcset={srcset(p.photo, 'avif')} sizes={wide.places.get(p.id)!.w > 50 ? "(max-width: 720px) 80vw, 450px" : "(max-width: 720px) 80vw, 300px"} />
+                    <img src={fallbackSrc(p.photo)} srcset={srcset(p.photo, 'webp')} sizes={wide.places.get(p.id)!.w > 50 ? "(max-width: 720px) 80vw, 450px" : "(max-width: 720px) 80vw, 300px"} width={p.photo.w} height={p.photo.h} alt="" loading="lazy" decoding="async" />
+                  </picture>
+                  {glass}
+                </button>
               </li>
             );
           })}
         </ul>
        </div>
-        {written.length > 0 && (
-          <ul class="dr-courses" role="list">
-            {written.map((c) => <li><span class="dr-year">{c.year}</span><span>{c.name}, {c.by}<span class="va-sr">{` (${c.full})`}</span></span></li>)}
-          </ul>
-        )}
       </div>
     )}
   </div>
 
-  {walled && papers.filter((p) => p.photo).map((p) => (
+  {walled && papers.map((p) => (
     <dialog class="dr-big" id={dialogId(p)} aria-label={p.name} closedby="any" data-dr-big>
       <div class="dr-big-panel">
         <button class="dr-big-x" type="button" commandfor={dialogId(p)} command="close" aria-label={site.t('actions.close')} data-dr-close autofocus><Icon name="close" /></button>
         <picture>
-          <source type="image/avif" srcset={srcset(p.photo!, 'avif')} sizes="92vw" />
-          <img src={fallbackSrc(p.photo!)} srcset={srcset(p.photo!, 'webp')} sizes="92vw" width={p.photo!.w} height={p.photo!.h} alt={p.name} loading="lazy" decoding="async" style={`--ar:${n(p.photo!.w / p.photo!.h)}`} />
+          <source type="image/avif" srcset={srcset(p.photo, 'avif')} sizes="92vw" />
+          <img src={fallbackSrc(p.photo)} srcset={srcset(p.photo, 'webp')} sizes="92vw" width={p.photo.w} height={p.photo.h} alt={p.name} loading="lazy" decoding="async" style={`--ar:${n(p.photo.w / p.photo.h)}`} />
         </picture>
       </div>
     </dialog>
@@ -225,6 +205,11 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
      Elsewhere this does the same: open, close, a press outside. Escape and the focus going back are the dialog's own. */
   const row = document.querySelector<HTMLElement>('[data-dr-frames]');
   if (row) new ResizeObserver(() => { row.tabIndex = row.scrollWidth > row.clientWidth + 1 ? 0 : -1; }).observe(row);   // a row that can be pushed can also be reached and pushed by keyboard
+  if (row) new IntersectionObserver((seen, watch) => {   // the photographs further along the row are ready before it is pushed
+    if (!seen.some((x) => x.isIntersecting)) return;
+    watch.disconnect();
+    row.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+  }, { rootMargin: '600px 0px' }).observe(row);
 
   const bigs = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[data-dr-big]'));
   if (bigs.length) {
@@ -250,19 +235,21 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
   .dr-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); }
   .dr-record { position: relative; z-index: 1; display: grid; align-content: start; gap: 36px; min-width: 0; }
 
-  /* ---------- the registration: a lifted porcelain plaque with its gold seal ---------- */
-  .dr-reg { position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: center; padding: 24px 28px 14px 24px; border-radius: var(--r-xl); }
-  .dr-reg::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-color: var(--paper); background-image: var(--card-face);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), 0.25px 1px 1px rgb(13 21 38 / 0.10), 1px 4px 8px -2px rgb(30 43 82 / 0.10), 4px 18px 28px -12px rgb(30 43 82 / 0.20), 10px 42px 64px -28px rgb(30 43 82 / 0.26); }
-  [data-theme="night"] .dr-reg::before { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0.25px 1px 0 rgb(0 0 0 / 0.5), 1px 4px 8px -2px rgb(0 0 0 / 0.4), 4px 18px 28px -12px rgb(0 0 0 / 0.5), 10px 42px 64px -28px rgb(0 0 0 / 0.55); }
-  @supports (corner-shape: squircle) { .dr-reg { corner-shape: squircle; border-radius: calc(var(--r-xl) * 1.6); } .dr-reg::before { corner-shape: squircle; } }
-  .dr-reg-seal { position: relative; display: block; width: 84px; margin-bottom: -14px; }
-  .dr-reg-shine { position: absolute; left: 4%; top: 2.5%; width: 92%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
-  .dr-reg-by { margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
-  .dr-reg-no { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.1; color: var(--ink); }
-  .dr-reg-no b { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--fs-h2) * 1.18); line-height: 1.05; letter-spacing: 0.02em; font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 40; }
+  /* ---------- the registration: the clinic's plate, porcelain in a gold rim, screwed to the wall ---------- */
+  .dr-reg { --face: linear-gradient(168deg, #FFFEFB 0%, #FBF5EC 46%, #F2E7D9 100%); --rim: linear-gradient(150deg, #F6DFA6 0%, #C99B4B 22%, #F0D28E 44%, #A97A32 72%, #E7C47C 100%); --engraved: 0 1px 0 rgb(255 255 255 / 0.95);
+    position: relative; padding: 32px 38px 20px; border: 5px solid transparent; border-radius: 24px; background: var(--face) padding-box, var(--rim) border-box;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0.5px 2px 3px rgb(60 44 20 / 0.30), 4px 16px 24px -8px rgb(60 48 30 / 0.30), 10px 40px 60px -24px rgb(60 48 30 / 0.36); }
+  [data-theme="night"] .dr-reg { --ink-soft: color-mix(in oklab, var(--ink) 88%, #232B46); --face: linear-gradient(168deg, #2B3452 0%, #232B46 50%, #1C2339 100%); --rim: linear-gradient(150deg, #D9BC7C 0%, #8E6A30 22%, #C7A358 44%, #6F5122 72%, #B8924A 100%); --engraved: 0 -1px 0 rgb(0 0 0 / 0.45);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0.5px 2px 3px rgb(0 0 0 / 0.5), 4px 16px 24px -8px rgb(0 0 0 / 0.5), 10px 40px 60px -24px rgb(0 0 0 / 0.6); }
+  .dr-screw { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #FFF3CF 0 12%, #E3BD6E 38%, #A87A33 78%, #7E5920 100%); box-shadow: 0.5px 1.5px 2px rgb(60 44 20 / 0.45); }
+  .dr-screw::after { content: ''; position: absolute; inset: 5.5px 2px; border-radius: 1px; background: rgb(84 56 16 / 0.6); rotate: var(--turn, 24deg); }
+  .dr-screw:nth-of-type(odd) { left: 13px; } .dr-screw:nth-of-type(even) { right: 13px; } .dr-screw:nth-of-type(-n + 2) { top: 13px; } .dr-screw:nth-of-type(n + 3) { bottom: 13px; }
+  .dr-screw:nth-of-type(2) { --turn: -38deg; } .dr-screw:nth-of-type(3) { --turn: 70deg; } .dr-screw:nth-of-type(4) { --turn: 8deg; }
+  .dr-reg-by { margin: 0; font-size: var(--fs-ui); line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
+  .dr-reg-no { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; font-size: var(--fs-ui); font-weight: 600; line-height: 1.1; color: var(--ink); text-shadow: var(--engraved); }
+  .dr-reg-no b { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--fs-h2) * 1.3); line-height: 1.05; letter-spacing: 0.02em; font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 40; }
   /* the words may take two lines; the icon always stays with the last word (its room is the words' own end padding) */
-  .dr .dr-reg-check { display: block; grid-column: 1 / -1; justify-self: start; margin-top: 12px; padding-block: 8px; line-height: 1.6; text-wrap: balance; }
+  .dr .dr-reg-check { display: block; width: fit-content; margin-top: 8px; padding-block: 8px; line-height: 1.6; text-wrap: balance; }
   .dr-reg-check > .va-link { display: inline; padding-right: 28px; }
   .dr-reg-check > .va-link-tail { display: inline-block; margin-left: -20px; vertical-align: -0.15em; }
 
@@ -278,9 +265,13 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
   .dr-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: inherit; line-height: 1.2; color: var(--ink); font-variation-settings: 'opsz' 28; }
   .dr-line { margin: 5px 0 0; font-size: var(--fs-small); line-height: 1.42; color: var(--ink-soft); text-wrap: pretty; }
   .dr-line + .dr-line { margin-top: 1px; }
-  .dr-member-h { margin: 0; white-space: nowrap; font-family: var(--font-text); font-size: var(--fs-small); font-weight: 600; line-height: 1.42; color: var(--dr-gilt); }
-  .dr-member .dr-line { margin-top: 0; color: var(--ink); }
-  .dr-member .dr-line + .dr-line { margin-top: 4px; }
+  /* the medal hangs beside its line */
+  .dr-row--medal { grid-template-columns: var(--dr-year-w) minmax(0, 1fr) auto; column-gap: 0; }
+  .dr-medal { position: relative; display: block; width: 76px; margin: -10px 6px -14px 18px; align-self: center; }
+  .dr-medal-shine { position: absolute; left: 4%; top: 2.5%; width: 92%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+  .dr-member-h { margin: 0 0 6px; font-family: var(--font-text); font-size: var(--fs-small); font-weight: 600; line-height: 1.42; color: var(--dr-gilt); }
+  .dr-member .dr-line { margin-top: 0; font-size: var(--fs-ui); color: var(--ink); }
+  .dr-member li + li { margin-top: 4px; }
   :is(.dr-line, .dr-reg-by, .dr-member-h):lang(hi):not(:lang(hi-Latn)) { line-height: 1.6; }
   .dr-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.35; }
 
@@ -288,20 +279,16 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
   .dr-wall { position: relative; width: 100%; max-width: 640px; margin: 48px auto 0;
     --rim: linear-gradient(148deg, #FFFFFF 0%, #FBF9F5 30%, #EDE8E0 64%, #D6CEC2 100%);
     --rim-edge: inset 1px 1.5px 0.5px #fff, inset -1px -1.5px 1.5px rgb(96 78 54 / 0.24), inset 2.5px 4px 4px -1px rgb(255 255 255 / 0.9), inset -2.5px -4px 5px -1px rgb(110 92 66 / 0.18);
-    --slip: rgb(203 164 84); --gilt: linear-gradient(140deg, #8A6626 0%, #C79C4C 30%, #F6E3AE 52%, #C2974A 72%, #FBEFC9 100%);
+    --slip: rgb(203 164 84);
     --mount: linear-gradient(160deg, #FEFDFB 0%, #F6F2EB 100%); --mount-in: inset 2px 4px 7px -1px rgb(70 50 26 / 0.34), inset -1px -1px 2px rgb(255 255 255 / 0.8);
-    --leaf: radial-gradient(120% 90% at 26% 8%, #FFFDF5 0%, #FCF5E3 46%, #F3E8CD 100%); --leaf-in: inset 1px 1.5px 2px rgb(80 58 28 / 0.26);
-    --p-ink: #1E2B52; --p-gilt: #75530F; --p-by: #45392A; --p-weave: #B88A34;
     --fall: 0 0 4px rgb(96 78 54 / 0.24), 0.5px 2px 1.5px rgb(40 28 14 / 0.30), 2px 8px 10px -3px rgb(48 36 22 / 0.26), 6px 24px 30px -12px rgb(48 38 30 / 0.34), 14px 56px 66px -26px rgb(44 40 52 / 0.32);
     --sheen: linear-gradient(124deg, rgb(255 255 255 / 0.44) 0%, rgb(255 255 255 / 0.16) 24%, rgb(255 255 255 / 0) 25%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.10) 71%, rgb(255 255 255 / 0.03) 90%); }
   .dr-hang { position: relative; aspect-ratio: 100 / var(--h); }
   [data-theme="night"] .dr-wall {
     --rim: linear-gradient(148deg, #4A5570 0%, #37425B 34%, #283249 70%, #1D2538 100%);
     --rim-edge: inset 1px 1.5px 0.5px rgb(255 255 255 / 0.22), inset -1px -1.5px 1.5px rgb(0 0 0 / 0.45);
-    --slip: rgb(176 138 66); --gilt: linear-gradient(140deg, #5E4519 0%, #A47F3A 30%, #E6CC8C 52%, #97722F 72%, #D9BC78 100%);
+    --slip: rgb(176 138 66);
     --mount: linear-gradient(160deg, #39445E 0%, #2B354C 100%); --mount-in: inset 2px 4px 8px -1px rgb(0 0 0 / 0.6);
-    --leaf: radial-gradient(120% 90% at 40% 6%, #EADFC5 0%, #D9CBAA 50%, #BFAE8A 100%); --leaf-in: inset 1px 1.5px 3px rgb(30 20 6 / 0.5);
-    --p-ink: #18223F; --p-gilt: #553A08; --p-by: #332919; --p-weave: #8F6820;
     --fall: 0 0 4px rgb(0 0 0 / 0.3), 0.5px 2px 1px rgb(0 0 0 / 0.55), 2px 8px 10px -3px rgb(0 0 0 / 0.5), 6px 24px 30px -12px rgb(0 0 0 / 0.55), 14px 56px 66px -26px rgb(0 0 0 / 0.55);
     --sheen: linear-gradient(124deg, rgb(255 240 214 / 0.16) 0%, rgb(255 240 214 / 0.05) 24%, rgb(255 255 255 / 0) 25%); }
   .dr-frames { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
@@ -314,38 +301,13 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
   .dr-f { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) / var(--h) * 100%); width: calc(var(--w) * 1%); aspect-ratio: 1 / var(--r); container-type: inline-size; transform-origin: 50% 0; }
   .dr-f::before { content: ''; position: absolute; inset: 0; border-radius: 7px; box-shadow: var(--fall); }
   .dr-rim { position: absolute; inset: 0; isolation: isolate; padding: clamp(5px, 4.7cqw, 14px); border-radius: 7px; background: var(--rim); box-shadow: var(--rim-edge); }
-  .dr-mount { position: relative; height: 100%; padding: clamp(4px, 6.6cqw, 22px); border-radius: 2px; background: var(--mount); box-shadow: var(--mount-in); }
-  /* the bevel of the mount: a gilt slip, wide enough to catch the light */
-  .dr-mount::before { content: ''; position: absolute; inset: calc(clamp(4px, 6.6cqw, 22px) - clamp(2px, 1.5cqw, 5px)); background: var(--gilt); box-shadow: 0 0 0 0.5px rgb(90 64 20 / 0.28); }
-  .dr-paper { position: relative; overflow: hidden; height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8.5cqw 4cqw 0;
-    background: var(--leaf); box-shadow: var(--leaf-in); }
-  .dr-weave { position: absolute; z-index: 0; left: 50%; bottom: -38cqw; width: 96cqw; max-width: none; margin-left: -48cqw; aspect-ratio: 1; color: var(--p-weave); opacity: 0.17; }
-  .dr-paper p { position: relative; z-index: 2; margin: 0; }   /* the ink lies over the light on the glass */
-  .dr-p-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(17px, 9.8cqw, 30px); line-height: 1.12; letter-spacing: -0.005em; color: var(--p-ink); font-variation-settings: 'opsz' 36; text-wrap: balance; }
-  .dr-paper .dr-p-mark { margin-top: 1.8cqw; font-family: var(--font-display); font-weight: 500; font-size: clamp(16px, 7.4cqw, 21px); line-height: 1.2; letter-spacing: 0.05em; color: var(--p-gilt); font-variant-numeric: lining-nums tabular-nums; }
-  .dr-paper .dr-p-by { margin-top: 2.4cqw; font-size: clamp(15px, 6.3cqw, 17px); line-height: 1.25; color: var(--p-by); text-wrap: balance; }
-  .dr-p-short { display: none; }
-  .dr-p-seal { position: relative; z-index: 0; width: 22cqw; margin-block: auto 4cqw; flex: none; }
-  .dr-p-name:lang(hi):not(:lang(hi-Latn)) { line-height: 1.24; }
-  .dr-p-by:lang(hi):not(:lang(hi-Latn)) { line-height: 1.32; }
-  /* a long name on a narrow paper: the seal gives way a little, it is never cut */
-  .dr .dr-p-seal { flex: 0 1 auto; min-height: 0; }
-  .dr .dr-paper .dr-p-by { margin-bottom: 3px; }
-  .dr .dr-p-by span:lang(hi):not(:lang(hi-Latn)) { line-height: inherit; }   /* the line's own 1.32, not running text's */
-
   /* the glass: one diagonal sheen; and the band of light, one across the whole wall, seen through each pane */
   .dr-glass { position: absolute; z-index: 1; inset: clamp(5px, 4.7cqw, 14px); overflow: hidden; pointer-events: none; background: var(--sheen); border-radius: 2px; }
   .dr-band { position: absolute; top: 0; bottom: 0; left: calc((var(--x) / var(--w)) * -100%); width: calc(10000% / var(--w)); opacity: 0; }
   .dr-band::before { content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 24%; background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.32) 46%, rgb(255 248 228 / 0.24) 58%, rgb(255 255 255 / 0)); transform: skewX(-14deg); }
   [data-theme="night"] .dr-band::before { background: linear-gradient(100deg, rgb(255 226 180 / 0), rgb(255 226 180 / 0.26) 50%, rgb(255 226 180 / 0)); }
 
-  /* the courses, written: the years in the record's own gilt */
-  .dr-wall .dr-courses { position: relative; margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: var(--fs-small); line-height: 1.42; color: var(--ink-soft); }
-  .dr-courses li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: baseline; text-wrap: pretty; }
-  .dr-courses .dr-year { font-size: var(--fs-ui); }
-  .dr-courses span:lang(hi):not(:lang(hi-Latn)) { line-height: 1.55; }
-
-  /* ---------- a frame with its photograph: a button ---------- */
+  /* ---------- the photograph in its frame: a button ---------- */
   button.dr-rim { display: block; width: 100%; height: 100%; border: 0; margin: 0; font: inherit; cursor: zoom-in; transition: transform 220ms var(--ease-out); }
   /* whatever its shape, the whole certificate shows, on the mount, with the same gilt slip round it */
   .dr-rim--photo picture { display: grid; grid-template: 100% / 100%; place-items: center; height: 100%; padding: clamp(4px, 6.6cqw, 22px); border-radius: 2px; background: var(--mount); box-shadow: var(--mount-in); }
@@ -371,13 +333,13 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
   .dr-big-x:hover { color: var(--vein); }
 
   /* ---------- timeline G ---------- */
-  .dr :is(.dr-reg, .dr-frames)[data-enter]:is(.is-pre, .is-in) { opacity: 1; transition: none; }
+  .dr :is(.dr-medal, .dr-frames)[data-enter]:is(.is-pre, .is-in) { opacity: 1; transition: none; }
   .dr-frames.is-pre .dr-f { transform: translate3d(0, -18px, 0) rotate(1.5deg); }
   .dr-frames.is-pre .dr-f:nth-child(even) { transform: translate3d(0, -18px, 0) rotate(-1.5deg); }
   .dr-frames.is-pre .dr-f::before { opacity: 0; }
   .dr-frames.is-in .dr-f { transition: transform 500ms var(--ease-out) calc(var(--i) * 60ms); }
   .dr-frames.is-in .dr-f::before { transition: opacity 420ms var(--ease-out) calc(140ms + var(--i) * 60ms); }
-  .dr-reg.is-in .va-glint::before { animation: va-glint 900ms var(--ease-inout) 260ms 1 both; }
+  .dr-medal.is-in .va-glint::before { animation: va-glint 900ms var(--ease-inout) 260ms 1 both; }
 
   @keyframes dr-cross { 0% { opacity: 0; transform: translate3d(-24%, 0, 0); } 12%, 88% { opacity: 1; } 100% { opacity: 0; transform: translate3d(100%, 0, 0); } }
   @supports (animation-timeline: view()) {
@@ -398,7 +360,6 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
     .dr-title { grid-row: 1; }
     .dr-record { grid-row: 2; grid-column: 1; }
     .dr-wall { grid-area: 1 / 2 / span 2; margin: 0; justify-self: end; align-self: center; }   /* beside the heading and the record together: no bare corner over the frames */
-    .dr-reg-seal { width: 92px; }
     /* no wall: the record takes the width */
     .dr--bare .dr-wrap { grid-template-columns: minmax(0, 1fr); }
     .dr--bare .dr-record { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); column-gap: clamp(56px, 6.5vw, 112px); row-gap: 36px; }
@@ -413,8 +374,8 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
     .dr-title { margin-bottom: 32px; }
     .dr-record { gap: 26px; }
     .dr-years { gap: 15px; }
-    .dr-reg { padding: 22px 20px 8px 22px; column-gap: 20px; }
-    .dr-reg-seal { width: 82px; }
+    .dr-reg { padding: 26px 34px 12px; }
+    .dr-medal { width: 66px; }
     .dr .dr-reg-check { margin-top: 10px; font-size: var(--fs-small); }
   }
 
@@ -423,13 +384,16 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
     .dr { --dr-side: 20px; --dr-year-w: 5.5em; }
     .dr-title { margin-bottom: 28px; }
     .dr-record { gap: 32px; }
-    .dr-reg { padding: 20px 18px 8px 16px; column-gap: 16px; }
-    .dr-reg-seal { width: 68px; }
+    .dr-reg { padding: 32px 26px 16px; border-width: 4px; }
+    .dr-screw { width: 12px; height: 12px; } .dr-screw::after { inset: 5px 2px; }
+    .dr-screw:nth-of-type(odd) { left: 11px; } .dr-screw:nth-of-type(even) { right: 11px; } .dr-screw:nth-of-type(-n + 2) { top: 11px; } .dr-screw:nth-of-type(n + 3) { bottom: 11px; }
+    .dr-medal { width: 58px; margin: -6px 0 -8px 10px; }
     .dr-reg-no b { font-size: calc(var(--fs-h2) * 1.4); }
     .dr-reg-no { column-gap: 10px; }
     /* two lines on a phone: the icon follows the last word */
     .dr .dr-reg-check { padding-block: 2px 8px; }
-    .dr-wall { width: auto; max-width: none; margin: 14px calc(-1 * var(--dr-side)) 0; }
+    /* the row cuts what falls below it: the frames' shadow ends before that */
+    .dr-wall { width: auto; max-width: none; margin: 14px calc(-1 * var(--dr-side)) 0; --fall: 0 0 4px rgb(48 36 22 / 0.24), 0.5px 2px 1.5px rgb(40 28 14 / 0.30), 2px 8px 10px -3px rgb(48 36 22 / 0.26), 6px 22px 26px -12px rgb(48 38 30 / 0.34); }
     .dr-hang { aspect-ratio: auto; }
     /* the room above and below is for the frames' fall and their shadows */
     .dr-wall .dr-frames { position: relative; inset: auto; display: flex; gap: 12px; padding: 22px var(--dr-side) 56px; margin-bottom: -40px; overflow: auto hidden; overscroll-behavior-x: contain;
@@ -437,10 +401,8 @@ const dialogId = (p: Paper) => `dr-cert-${p.id}`;
     .dr-frames::-webkit-scrollbar { display: none; }
     .dr-frames:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -4px; border-radius: 18px; }
     .dr-f { position: relative; left: auto; top: auto; flex: 0 0 calc(50% - 6px); width: auto; aspect-ratio: 1 / 1.34; scroll-snap-align: start; }
+    .dr-f--across { flex-basis: calc((50% - 6px) * 1.72); aspect-ratio: 1 / 0.78; }   /* as tall as the standing ones beside it */
     .dr-window { inset: 0; }
-    .dr-wall .dr-courses { margin: 8px var(--dr-side) 0; }
     .dr-band { display: none; }
-    .dr-f .dr-p-long { display: none; }
-    .dr-f .dr-p-short { display: inline; }
   }
 </style>

@@ -1,7 +1,8 @@
 /* article-contents.ts — which heading of an article is being read (ArticleContents.astro): the last one whose top has passed a
    line a third down the screen. The places are measured once and again when the sheet's height changes, never while scrolling.
    The face goes to its row in 220 ms; in a fast flick it simply moves on from where it is. Where the figure's board, which is
-   wider than the sheet, passes over the column, its rows step back one by one (data-under), so no link lies half under it. */
+   wider than the sheet, passes over the column, the whole column steps back at once (data-under) and returns when the board has
+   gone, so no part of it is ever left standing alone. */
 export function setupArticleContents(stay: HTMLElement): void {
   const links = [...stay.querySelectorAll<HTMLAnchorElement>('[data-lc-to]')];
   const heads = links.map((a) => document.getElementById(a.dataset.lcTo!));
@@ -33,9 +34,8 @@ export function setupArticleContents(stay: HTMLElement): void {
       if (first) requestAnimationFrame(() => { stay.dataset.moves = ''; });
     }
     const top = Math.min(Math.max(rail.top, y + rail.stick), rail.bottom - rail.height);
-    const under = (from: number, to: number): boolean => !!board && over.top < top + to + 10 && over.bottom > top + from - 10;
-    rows.forEach((r, i) => r.toggleAttribute('data-under', under(...spots[i]!)));
-    face.toggleAttribute('data-under', links[at]!.closest('[data-lc-row]')!.hasAttribute('data-under'));
+    const under = !!board && spots.some(([from, to]) => over.top < top + to + 10 && over.bottom > top + from - 10);
+    [...rows, face].forEach((r) => r.toggleAttribute('data-under', under));
   };
   const measure = (): void => {
     if (!lane.offsetWidth) return;

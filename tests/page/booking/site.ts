@@ -5,7 +5,7 @@ import type { BookingData, Lang } from '../../../src/components/parts/booking/ty
 import { serializeOverrides, type DevOverrides } from '../../../src/lib/dev-overrides.ts';
 import { getSiteState } from '../../../src/lib/site-state.ts';
 
-/** `change`: other switches or another youngest age, set the way the review panel sets them. */
+/** `change`: other switches, set the way the review panel sets them. */
 export async function siteWords(lang: Lang = 'en', change: DevOverrides = {}): Promise<BookingData> {
   const site = await getSiteState({
     url: new URL(`${lang === 'en' ? '' : `/${lang}`}/book`, location.origin),

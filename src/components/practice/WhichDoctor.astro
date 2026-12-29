@@ -1,21 +1,20 @@
 ---
-/* Our doctors, section 2 (chunk 10 plan §4.2; a quiet list since the last round, 27 Dec 2026): "Which doctor should I see?",
-   answered with no press at all. Seven problems where people really hesitate, the older parent first. Every row reads one way:
-   the problem beside its own thing, the doctor to see with one short reason, only where the choice is real the other doctor in a
-   few words, and "Book". The rows are white paper; colour stands only in the doctors' names and in a slim edge at the row's left.
-   The whole row is the button: it books with the doctor it names, and it rises under the pointer.
+/* Our doctors, section 2: "Which doctor should I see?", answered with no press at all. Seven problems where people really hesitate,
+   the older parent first. Every row reads one way: the problem beside its own thing, the doctor to see as a pill filled with that
+   doctor's colour, one short line, and under it in grey the exception, which begins with its condition. The rows are white paper.
+   The whole row is the button: it books with the doctor in the pill, and it rises under the pointer.
 
    Layout
-     laptops     one line per problem, its parts under each other from row to row, all seven on one 1210 x 880 screen
-     tablets     the problem at the left, both doctors in the middle
-     phones      the thing at the left, everything else in one column beside it
+     laptops           one line per problem, its parts under each other from row to row, all seven on one 1210 x 880 screen
+     tablets           the problem at the left, the doctor and the two lines beside it
+     phones            the thing at the left, everything else in one column beside it
    Entrance, once per row, as it comes up: the thing is set down (420 ms). The words are readable all the while.
-   Under the rows: "Go to hospital now" with its two numbers, what to do while we are closed, and whom to ask.
+   Under the rows: "Go to hospital now" with its two numbers and what to do while we are closed; under it, whom to ask.
    Switches: one doctor shown → the section is not drawn (templates/Practice.astro); a doctor's booking off → her or his rows
    call, then open WhatsApp, then are plain text; `call` off → "message us on WhatsApp" in the last line; both off → that line goes. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { bookControl, telHref, whatsappHref } from '../../lib/switches.ts';
+import { bookControl, callHref, telHref, whatsappLink } from '../../lib/switches.ts';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
 import Icon from '../ui/Icon.astro';
 import LivingGround from '../parts/LivingGround.astro';
@@ -29,17 +28,16 @@ const lang = site.lang;
 const s = site.switches;
 const title = site.rich('practice:which.title');
 
-/** The rows: the word key, the doctor to see and the problem's own thing; `only` = nobody hesitates, so the other doctor has no line. */
-const ROWS: Array<{ id: string; see: Role; thing: string; only?: true }> = [
+/** The rows: the word key, the doctor to see and the problem's own thing. */
+const ROWS: Array<{ id: string; see: Role; thing: string }> = [
   { id: 'olderParent', see: 'physician', thing: 'pill-organiser' },
   { id: 'pregnancySugarBp', see: 'gynaecologist', thing: 'belly' },
   { id: 'thyroid', see: 'physician', thing: 'thyroid' },
   { id: 'pcos', see: 'gynaecologist', thing: 'ovary-pink' },
   { id: 'tiredness', see: 'physician', thing: 'blood-tube' },
-  { id: 'menopause', see: 'gynaecologist', thing: 'hand-fan', only: true },
+  { id: 'menopause', see: 'gynaecologist', thing: 'hand-fan' },
   { id: 'urine', see: 'physician', thing: 'sample-cup' },
 ];
-const OTHER: Record<Role, Role> = { physician: 'gynaecologist', gynaecologist: 'physician' };
 const SHORT = { book: 'actions.bookShort', call: 'actions.call', whatsapp: 'actions.whatsapp' } as const;
 const ICON = { book: undefined, call: 'phone', whatsapp: 'whatsapp' } as const;
 const doctors = Object.fromEntries(site.practice.doctors.map((d) => {
@@ -51,14 +49,11 @@ const rows = ROWS.map((r) => ({
   ...r,
   name: site.t(`practice:which.${r.id}.name`),
   picture: pictureSet('plates', r.thing),
-  why: site.t(`practice:which.${r.id}.${r.see}`),
-  other: r.only ? null : { role: OTHER[r.see], text: site.t(`practice:which.${r.id}.${OTHER[r.see]}`) },
+  why: site.t(`practice:which.${r.id}.why`),
+  or: site.t(`practice:which.${r.id}.or`),
 }));
 
 const { general, ambulance } = site.practice.emergency;
-const phone = site.practice.clinic.phone;
-/* a sentence with the number in it, in pieces, so that the number can be a link */
-const unsure = s.call ? site.t('practice:which.unsure', { phone: '|' }).split('|') : null;
 ---
 <section class="va-section va-band band--porcelain wd" aria-labelledby="wd-title">
   <LivingGround site={site} mirror />
@@ -73,7 +68,7 @@ const unsure = s.call ? site.t('practice:which.unsure', { phone: '|' }).split('|
             <h3 class="wd-what">{r.name}</h3>
             <p class="wd-doc">{see.name}</p>
             <p class="wd-why">{r.why}</p>
-            {r.other && <p class={`wd-or wd--${r.other.role}`}><b>{doctors[r.other.role].name}</b> <span>{r.other.text}</span></p>}
+            <p class="wd-or">{r.or}</p>
             {see.book && <a class="wd-book" href={see.book.href} aria-label={`${see.book.label}: ${see.name}, ${r.name}`} data-book={see.book.role}>{see.book.icon && <Icon name={see.book.icon} size="sm" />}<span>{see.book.label}</span><Icon name="chevron-right" size="sm" class="wd-go" /></a>}
           </li>
         );
@@ -83,26 +78,22 @@ const unsure = s.call ? site.t('practice:which.unsure', { phone: '|' }).split('|
       <h3 class="wd-now-h"><Icon name="alert" /><span>{site.t('emergency.dangerHead')}</span></h3>
       <p>{site.t('practice:which.danger')}</p>
       <p>{site.t('practice:which.pregnant')}</p>
+      <p class="wd-closed">{site.t('practice:which.closed')}</p>
       <div class="wd-calls">
-        <a class="pc-call" href={telHref(site, general)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency', { emergency: general })}</a>
-        <a class="pc-call" href={telHref(site, ambulance)}><Icon name="phone" size="sm" />{site.t('emergency.ambulanceShort', { ambulance })}</a>
+        <a class="pc-call" href={telHref(general)}><Icon name="phone" size="sm" />{site.t('actions.callEmergency', { emergency: general })}</a>
+        <a class="pc-call" href={telHref(ambulance)}><Icon name="phone" size="sm" />{site.t('emergency.ambulanceShort', { ambulance })}</a>
       </div>
     </div>
-    <div class="wd-foot">
-      <p>{site.t('practice:which.closed')}</p>
-      {unsure ? (
-        <p>{unsure[0]}<a class="va-link" href={telHref(site)}>{phone.display}</a>{unsure[1]}</p>
-      ) : s.whatsapp && (
-        <p><a class="va-link" href={whatsappHref(site)}>{site.t('practice:which.unsureWhatsapp')}</a></p>
-      )}
-    </div>
+    {(s.call || s.whatsapp) && (
+      <p class="wd-foot">{site.rich(s.call ? 'practice:which.unsure' : 'practice:which.unsureWhatsapp').map((x) => (x.key ? <a class="va-link" {...(s.call ? { href: callHref(site) } : whatsappLink(site))}>{x.text}</a> : x.text))}</p>
+    )}
   </div>
 </section>
 
 <style>
   .wd { --side: 20px; }
-  .wd--physician { --doc: #2B3D70; } .wd--gynaecologist { --doc: #8A3349; }
-  :global([data-theme="night"]) .wd--physician { --doc: #B9CAF3; } :global([data-theme="night"]) .wd--gynaecologist { --doc: #F3BCC8; }
+  .wd--physician { --doc: #2B3D70; --on-doc: #FFFFFF; } .wd--gynaecologist { --doc: #8A3349; --on-doc: #FFFFFF; }
+  :global([data-theme="night"]) .wd--physician { --doc: #B9CAF3; --on-doc: #14204A; } :global([data-theme="night"]) .wd--gynaecologist { --doc: #F3BCC8; --on-doc: #4A1526; }
 
   .wd-in { width: min(100% - 2 * var(--side), var(--content)); margin-inline: auto; }
   .wd-title { margin: 0 0 18px; font-family: var(--font-display); font-weight: var(--wght-head); font-size: var(--fs-h1); line-height: var(--lh-head); letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 60; text-wrap: balance; }
@@ -110,21 +101,18 @@ const unsure = s.call ? site.t('practice:which.unsure', { phone: '|' }).split('|
   .wd-title:lang(hi):not(:lang(hi-Latn)) { line-height: var(--lh-deva-head); letter-spacing: 0; font-variation-settings: 'opsz' 8; font-weight: 700; }
   .wd-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 
-  /* ---------- a row: white paper, and the slim edge in the colour of the doctor to see ---------- */
+  /* ---------- a row: white paper; the doctor to see is its one filled shape ---------- */
   .wd-row { position: relative; display: grid; border-radius: 18px; color: var(--ink); background: var(--paper);
     box-shadow: inset 0 1px 0 var(--top-light), 0 0 0 1px rgb(21 34 43 / 0.045), 0.25px 1px 1px rgb(13 21 38 / 0.07), 2px 8px 14px -10px rgb(30 43 82 / 0.22); }
   :global([data-theme="night"]) .wd-row { background: var(--raised); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(157 178 230 / 0.08), 2px 8px 14px -10px rgb(0 0 0 / 0.55); }
-  .wd-row::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--doc); }
   .wd-what, .wd-doc, .wd-why, .wd-or { margin: 0; }
   .wd-thing { display: grid; place-items: center; }
   .wd-thing img { display: block; max-width: none; object-fit: contain; filter: var(--plate-filter) drop-shadow(1px 3px 3px rgb(30 34 60 / 0.24)); }
   .wd-what { font-family: var(--font-text); font-size: var(--fs-lead); font-weight: 650; line-height: 1.2; letter-spacing: 0; text-wrap: balance; }
-  .wd-doc { font-family: var(--font-display); font-weight: 650; font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--tracking-head); font-variation-settings: 'opsz' 28; color: var(--doc); white-space: nowrap; }
-  .wd-doc:lang(hi):not(:lang(hi-Latn)) { letter-spacing: 0; }
-  .wd-why, .wd-or { font-size: var(--fs-ui); line-height: 1.34; text-wrap: pretty; }
-  .wd-or { color: var(--ink-soft); }
-  .wd-or b { font-weight: 700; color: var(--doc); white-space: nowrap; }
-  .wd-row:lang(hi):not(:lang(hi-Latn)) :is(.wd-why, .wd-or, .wd-or b, .wd-or span) { line-height: 1.44; }
+  .wd-doc { justify-self: start; padding: 0.3em 0.85em 0.34em; border-radius: 999px; font-size: var(--fs-ui); font-weight: 650; line-height: 1.2; color: var(--on-doc); background: var(--doc); white-space: nowrap; }
+  .wd-why { font-size: var(--fs-ui); line-height: 1.34; text-wrap: pretty; }
+  .wd-or { font-size: var(--fs-small); line-height: 1.36; color: var(--ink-soft); text-wrap: pretty; }
+  .wd-row:lang(hi):not(:lang(hi-Latn)) :is(.wd-why, .wd-or) { line-height: 1.44; }
   .wd-row:lang(hi):not(:lang(hi-Latn)) :is(.wd-what, .wd-doc) { line-height: 1.36; }
 
   /* the one control: its word at the row's end, the whole row under the finger */
@@ -140,9 +128,9 @@ const unsure = s.call ? site.t('practice:which.unsure', { phone: '|' }).split('|
     .wd-thing { grid-area: 1 / 1 / 6 / 2; align-self: start; width: 54px; height: 54px; }
     .wd-thing img { width: 54px; height: 52px; }
     .wd-what { grid-area: 1 / 2; padding-top: 1px; }
-    .wd-doc { grid-area: 2 / 2 / 3 / 4; margin-top: 3px; }
-    .wd-why { grid-area: 3 / 2 / 4 / 4; margin-top: 3px; }
-    .wd-or { grid-area: 4 / 2 / 5 / 4; margin-top: 8px; }
+    .wd-doc { grid-area: 2 / 2 / 3 / 4; margin-top: 7px; }
+    .wd-why { grid-area: 3 / 2 / 4 / 4; margin-top: 7px; }
+    .wd-or { grid-area: 4 / 2 / 5 / 4; margin-top: 4px; }
     .wd-book { grid-area: 1 / 3; align-self: start; min-height: 26px; }
   }
 
@@ -160,22 +148,22 @@ const unsure = s.call ? site.t('practice:which.unsure', { phone: '|' }).split('|
       .wd-row:hover .wd-book :global(.wd-go) { translate: 3px 0; }
     }
   }
-  /* tablets: the two doctors one under the other */
+  @media (min-width: 721px) {
+    .wd-row { grid-template: auto auto / 66px minmax(0, 11.5em) 7.6em minmax(0, 1fr) auto; column-gap: 18px; }
+    .wd-thing { grid-area: 1 / 1 / 3 / 2; } .wd-what { grid-area: 1 / 2 / 3 / 3; } .wd-doc { grid-area: 1 / 3 / 3 / 4; }
+    .wd-why { grid-area: 1 / 4; align-self: end; } .wd-or { grid-area: 2 / 4; align-self: start; margin-top: 2px; }
+    .wd-book { grid-area: 1 / 5 / 3 / 6; }
+  }
   @media (min-width: 721px) and (max-width: 1099px) {
-    .wd-row { grid-template-columns: 66px 160px minmax(0, 1fr) auto; column-gap: 16px; padding-block: 12px; }
+    .wd-row { grid-template: auto auto auto / 66px minmax(0, 10em) minmax(0, 1fr) auto; column-gap: 16px; padding-block: 12px; }
     .wd-thing { grid-area: 1 / 1 / 4 / 2; } .wd-what { grid-area: 1 / 2 / 4 / 3; }
-    .wd-doc { grid-area: 1 / 3; } .wd-why { grid-area: 2 / 3; } .wd-or { grid-area: 3 / 3; margin-top: 6px; }
+    .wd-doc { grid-area: 1 / 3; } .wd-why { grid-area: 2 / 3; margin-top: 6px; } .wd-or { grid-area: 3 / 3; }
     .wd-book { grid-area: 1 / 4 / 4 / 5; }
   }
   @media (min-width: 1100px) {
     .wd { --side: 48px; }
-    .wd-row { grid-template-columns: 66px clamp(162px, 13.8vw, 236px) clamp(100px, 9vw, 126px) minmax(0, 1fr) clamp(236px, 21.6vw, 340px) auto; column-gap: 16px; }
-    :global(html[data-text-size="large"]) .wd-row { grid-template-columns: 66px clamp(162px, 13.8vw, 236px) 124px minmax(0, 1fr) clamp(236px, 21.6vw, 340px) auto; }
-    .wd-row > * { grid-row: 1; }
-    .wd-book { grid-column: 6; }
-    .wd-row:not(:has(> .wd-or)) > .wd-why { grid-column: 4 / 6; }
-    /* the other doctor steps clear of the reason beside it */
-    .wd-or { padding-left: 10px; }
+    .wd-in > .wd-rows { width: min(100%, 1240px); margin-inline: auto; }
+    .wd-row { grid-template-columns: 66px minmax(0, clamp(9.6em, 18vw, 13.5em)) 7em minmax(0, 1fr) auto; column-gap: 20px; }
   }
 
   /* ---------- go to hospital now ---------- */
@@ -186,19 +174,18 @@ const unsure = s.call ? site.t('practice:which.unsure', { phone: '|' }).split('|
   .wd-calls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
   .wd-calls .pc-call { min-height: 44px; }
   .wd-now:lang(hi):not(:lang(hi-Latn)) { line-height: 1.56; }
-  .wd-foot { margin-top: 20px; display: grid; gap: 12px; font-size: var(--fs-ui); line-height: 1.42; }
-  .wd-foot p { margin: 0; padding-right: 8px; text-wrap: pretty; }   /* room for the last number's finger area */
+  .wd-now .wd-closed { font-weight: 650; }
+  .wd-foot { margin: 22px auto 0; max-width: 40em; font-size: var(--fs-ui); line-height: 1.42; text-align: center; text-wrap: balance; }
   .wd-foot a[href^="tel:"] { position: relative; white-space: nowrap; }
   .wd-foot a[href^="tel:"]::after { content: ''; position: absolute; inset: -11px -8px; }
   .wd-foot a.va-link { font-weight: 650; }
   .wd-foot:lang(hi):not(:lang(hi-Latn)) { line-height: 1.56; }
   @media (min-width: 721px) {
     .wd-now { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px 40px; margin-top: 30px; padding: 22px 26px 24px; border-radius: 26px; }
-    .wd-now-h, .wd-calls { grid-column: 1 / -1; }
-    .wd-foot { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px 40px; margin-top: 24px; padding-inline: 26px; }
+    .wd-now-h, .wd-calls, .wd-closed { grid-column: 1 / -1; }
   }
-
   @media (min-width: 1100px) {
+    .wd-now { width: min(100%, 1240px); margin-inline: auto; }
     .wd-now-h { grid-area: 1 / 1; }
     .wd-calls { grid-area: 1 / 2; justify-self: end; margin: 0; }
   }

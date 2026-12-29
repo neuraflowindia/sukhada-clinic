@@ -1,11 +1,11 @@
 ---
-/* Our doctors, section 1 (chunk 10 plan §4.1, §6 timeline A): the two doctors, each in a place of their own.
-   The feeling: morning light lies on two walls, one cool, one rose. In each wall stands a low alcove, filled by the things of that
-   doctor's own desk, and on its sill a porcelain nameplate. Two separate doctors (D-043): nothing joins the places, nothing stands between them.
+/* Our doctors, section 1: the two doctors, each in a place of their own.
+   The feeling: morning light lies on two walls, one cool, one rose. In each wall stands an alcove with the doctor at the desk (or, with
+   no photograph, the things of that desk), and on its sill a porcelain nameplate. Two separate doctors: nothing joins the places, nothing stands between them.
    Because people compare, the same fact stands at the same height on both sides (one grid, shared rows).
 
    Layout
-     each place         the desk, its sign over it ("Here till 1:30 pm"), the nameplate; then four groups, 18 to 22 px apart: who and whom,
+     each place         the alcove, the nameplate; then four groups, 18 to 22 px apart: who and whom,
                         what for, the degree and the fees, the week as a strip of days (WeekStrip.astro); then Book
      laptops, tablets   two equal columns; everything down to the buttons is on the first screen at 1,210 x 880
      phones             one place under the other; both names and the first doctor's whole answer are on the first screen
@@ -13,13 +13,15 @@
    the things are set down, left to right, both desks at the same moment (240 ms, 60 apart, 520 each) → both nameplates settle
    (560 ms, 620). At rest the leaves' light sways (13 s). While a doctor is in, the lamp over that desk is on: the picture itself says
    who is here (the clock sets it, so it turns at the doctor's own minute).
+   The photograph and the plate are one drawing: every measure is a share of the photograph's width, so the plate stands under the
+   collar at every size; in a lower window the two get smaller together. Without a photograph the sign "Here till 1:30 pm" hangs over the desk.
    Switches: booking off → the button calls; `fees` off → no fee; video off → the languages take the video fee's place (they stand on each doctor's own page too); `children` off → "Adults";
    `openNow` off → no sign over the desk, no day marked in the strip; one doctor shown → one place, centred, both walls in that doctor's colour. A photograph src/assets/portraits/<role>-room.jpg takes the desk's place by itself. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
 import { bookControl, homeKeys, shownRoles } from '../../lib/switches.ts';
 import { formatRupees } from '../../lib/i18n.ts';
-import { india } from '../../lib/clock.ts';
+import { degreeOf, honourOf, yearsInPractice } from '../../lib/doctors.ts';
 import Button from '../ui/Button.astro';
 import LivingGround from '../parts/LivingGround.astro';
 import { fallbackSrc, pictureSet, srcset } from '../art/plates.ts';
@@ -36,7 +38,6 @@ const lang = site.lang;
 const s = site.switches;
 const title = site.rich(homeKeys(site).doctorsTitle);
 const icons = { book: 'calendar', call: 'phone', whatsapp: 'whatsapp', directions: 'directions' } as const;
-const year = india(site.now).wall.getUTCFullYear();
 
 /** What the alcove shows, in the desk picture's own pixels: a piece of desk 1180 wide and 450 high, its middle at x = 0 and its
     foot at y = 0 (upwards is negative). The things stand clear of the nameplate, which hides the lowest hundred, and reach nearly to the arch.
@@ -83,20 +84,19 @@ const letters = (text: string) => [...text].filter((c) => !/\p{M}/u.test(c)).len
 
 function doctor(role: Role) {
   const d = site.practice.doctors.find((x) => x.role === role)!;
-  const last = d.degrees[d.degrees.length - 1]!;
   const name = d.name.full[lang];
   const n = letters(name);
-  const languages = [{ text: d.languages.map((l) => site.t(lang === 'hi' ? `languageNames.${l}` : `languageNames.own.${l}`)).join(', '), key: false }];
+  const { degree, college } = degreeOf(site, role), honour = honourOf(site, role);
   return {
     role,
     name,
     size: n > 30 ? 'two' : n > 20 ? 'small' : null,
     roleLine: site.t(`doctor.specialty.${role}`),
-    whom: site.t(`practice:doctors.whom.${role === 'physician' && s.children === false ? 'physicianAdults' : role}`),
     what: site.t(`practice:doctors.for.${role}`),
     facts: [
-      [site.rich('practice:doctors.degree', { degree: site.t(`practice:doctors.degrees.${role}`), college: last.collegeShort[lang] }), site.rich('practice:doctors.years', { years: String(year - d.inPracticeSince) })],
-      ...(s.fees ? [[site.rich('practice:doctors.fee', { fee: formatRupees(d.fee) }), s[`videoFor.${role}`] ? site.rich('practice:doctors.video', { videoFee: formatRupees(d.videoFee) }) : languages]] : []),
+      [college ? site.rich('practice:doctors.degree', { degree, college }) : [{ text: degree, key: true }], ...(honour ? [[{ text: honour, key: false }]] : [])],
+      [site.rich('practice:doctors.years', { years: String(yearsInPractice(site, role)) }), ...(s.fees ? [site.rich('practice:doctors.fee', { fee: formatRupees(d.fee) })] : [])],
+      ...(s.fees && s[`videoFor.${role}`] && d.videoFee ? [[site.rich('practice:doctors.video', { videoFee: formatRupees(d.videoFee) })]] : []),
     ],
     book: bookControl(site, role),
     about: { href: site.routes.path(`doctor:${role}`, lang), label: site.t('actions.aboutDoctor', { doctor: d.name.short[lang] }) },
@@ -126,8 +126,8 @@ const thing = (w: number) => `(max-width: 720px) ${Math.round(w * 100)}vw, ${Mat
         <div class="dp-alcove" style={`--desk:${d.desk.wall}`} role="img" aria-label={site.t(d.photo ? 'practice:doctors.photo' : `practice:doctors.picture.${d.role}`, { doctor: d.name })}>
           {d.photo ? (
             <picture class="dp-photo">
-              <source type="image/avif" srcset={srcset(d.photo, 'avif')} sizes="(max-width: 720px) 92vw, 640px" />
-              <img src={fallbackSrc(d.photo)} srcset={srcset(d.photo, 'webp')} sizes="(max-width: 720px) 92vw, 640px" width={d.photo.w} height={d.photo.h} alt="" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+              <source type="image/avif" srcset={srcset(d.photo, 'avif')} sizes="(max-width: 720px) 92vw, (max-width: 1099px) 46vw, 600px" />
+              <img src={fallbackSrc(d.photo)} srcset={srcset(d.photo, 'webp')} sizes="(max-width: 720px) 92vw, (max-width: 1099px) 46vw, 600px" width={d.photo.w} height={d.photo.h} alt="" fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
             </picture>
           ) : (
             <div class="dp-desk">
@@ -151,12 +151,12 @@ const thing = (w: number) => `(max-width: 720px) ${Math.round(w * 100)}vw, ${Mat
           <picture><source type="image/avif" srcset={srcset(plate, 'avif')} sizes="(max-width: 720px) 264px, 400px" /><img src={fallbackSrc(plate)} srcset={srcset(plate, 'webp')} sizes="(max-width: 720px) 264px, 400px" width={plate.w} height={plate.h} alt="" decoding="async" /></picture>
           <h2 class="dp-name" id={`dp-${d.role}`}><span>{d.name}</span></h2>
         </div>
-        <p class="dp-role"><b>{d.roleLine}</b> <span>{d.whom}</span></p>
+        <p class="dp-role"><b>{d.roleLine}</b></p>
         <p class="dp-what">{d.what}</p>
         <ul class="dp-facts" role="list">
           {d.facts.map((line) => <li>{line.map((f) => <span>{f.map((x) => (x.key ? <b>{x.text}</b> : <span class="dp-rest">{x.text}</span>))}</span>)}</li>)}
         </ul>
-        {s.openNow && <p class="dp-sign"><StatusCapsule site={site} line={`when:${d.role}`} /></p>}
+        {s.openNow && !photos && <p class="dp-sign"><StatusCapsule site={site} line={`when:${d.role}`} /></p>}
         <WeekStrip site={site} role={d.role} class="dp-week" />
         <div class="dp-do">
           {d.book && <Button href={d.book.href} label={d.book.label} icon={d.book.kind === 'book' ? undefined : icons[d.book.kind]} />}
@@ -202,11 +202,16 @@ const thing = (w: number) => `(max-width: 720px) ${Math.round(w * 100)}vw, ${Mat
   .dp-alcove { position: relative; width: 100%; aspect-ratio: 1180 / 450; max-height: max(var(--alcove-min), 100svh - var(--below)); overflow: hidden; container-type: size; isolation: isolate;
     /* rounded by one clip around the finished picture: rounding every layer by itself left a bright hairline on the arch at night */
     --round: var(--shoulder) var(--shoulder) 24px 24px; clip-path: inset(0 round var(--round)); background: var(--desk); }
-  .dp[data-photos] .dp-alcove { aspect-ratio: 1.6; }
+  /* a photograph is always whole: its width follows the column and the window's height, and the plate and the arch follow its width */
+  .dp[data-photos] { --col: calc(100vw - 2 * var(--side)); --photo-w: min(var(--col), var(--photo-max)); --photo-max: 460px; --shoulder: calc(var(--photo-w) * 0.15); }
+  .dp.dp[data-photos] .dp-place.dp-place .dp-alcove { width: var(--photo-w); max-width: 100%; aspect-ratio: 1200 / 774; max-height: none; }
+  .dp.dp[data-photos] .dp-plate { width: calc(var(--photo-w) * 0.7); margin-top: calc(var(--photo-w) * -0.05); }
+  .dp.dp[data-photos] .dp-plate:not([data-size]) .dp-name { font-size: min(var(--fs-h2), var(--photo-w) * 0.07); }
+  .dp.dp[data-photos] .dp-plate[data-size] .dp-name { font-size: min(var(--fs-h3), var(--photo-w) * 0.046); }
   .dp-alcove::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: var(--round); pointer-events: none;
     box-shadow: inset 5px 9px 16px -6px rgb(70 48 40 / 0.42), inset 1px 2px 3px rgb(70 48 40 / 0.30), inset -3px -2px 6px -3px rgb(255 255 255 / 0.65); }
   .dp-photo, .dp-photo img { display: block; width: 100%; height: 100%; max-width: none; }
-  .dp-photo img { object-fit: cover; object-position: 50% 26%; }
+  .dp-photo img { object-fit: cover; }
   /* the desk: its em is one pixel of the desk's own picture; everything is measured from the middle of the alcove's foot, and
      where a low window makes the alcove lower, the things get smaller with it */
   .dp-desk { position: absolute; left: 50%; bottom: 0; font-size: min(100cqw / 1180, 100cqh / 450); }
@@ -257,12 +262,15 @@ const thing = (w: number) => `(max-width: 720px) ${Math.round(w * 100)}vw, ${Mat
   .dp-place > :global(.dp-week) { margin-top: 13px; }
   .dp-do { margin-top: 13px; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .dp-do > :global(.va-btn) { flex: 1 1 auto; padding-inline: 14px; }
+  /* phones: one layout for both doctors; where the longer name's two buttons do not fit beside each other, neither doctor's do */
+  @media (max-width: 720px) {
+    .dp-do { display: grid; grid-template-columns: auto auto; justify-content: stretch; }
+    .dp-place:lang(hi) .dp-do { grid-template-columns: minmax(0, 1fr); }
+  }
   .dp-place:lang(hi):not(:lang(hi-Latn)) :is(.dp-role, .dp-facts) { line-height: 1.5; }
   .dp-what:lang(hi):not(:lang(hi-Latn)) { line-height: 1.5; }
 
   @media (max-width: 1099px) {
-    /* the degree and the years share a short line: "17 years" alone; whom the doctor sees stands on a line of its own */
-    .dp-facts li:first-child > span:last-child .dp-rest { display: none; }
     .dp-role span::first-letter { text-transform: uppercase; }
   }
   @media (max-width: 720px) {
@@ -282,6 +290,11 @@ const thing = (w: number) => `(max-width: 720px) ${Math.round(w * 100)}vw, ${Mat
     .dp-place:lang(hi):not(:lang(hi-Latn)) > :global(.dp-week), .dp-place:lang(hi):not(:lang(hi-Latn)) .dp-do { margin-top: 8px; }
   }
 
+  /* a degree and an honour in Hindi or Hinglish are two short lines, so no line starts with the dot between them */
+  @media (max-width: 430px), (min-width: 721px) and (max-width: 1099px) {
+    .dp-place:lang(hi) .dp-facts li:first-child > span { display: block; }
+    .dp-place:lang(hi) .dp-facts li:first-child > span + span::before { content: none; }
+  }
   @media (max-width: 379px) {
     .dp-facts { font-size: var(--fs-small); }
     .dp-do > :global(.va-btn) { padding-inline: 11px; }
@@ -298,12 +311,19 @@ const thing = (w: number) => `(max-width: 720px) ${Math.round(w * 100)}vw, ${Mat
     .dp-place + .dp-place { margin-top: 0; }
     .dp-facts { font-size: var(--fs-small); }
     .dp-do { align-self: start; width: min(100%, 300px); }
+    .dp[data-photos] { --col: calc((100vw - 2 * var(--side) - var(--gap)) / 2); --photo-max: 480px; }
     /* one doctor: one place in the middle */
     .dp[data-places="1"] .dp-in { grid-template-columns: minmax(0, 700px); justify-content: center; }
   }
+  /* a tablet held sideways: smaller photographs and one row of buttons, so that both Books stand in its window */
+  @media (min-width: 960px) and (max-width: 1099px) and (max-height: 860px) {
+    .dp[data-photos] { --photo-max: 310px; }
+    .dp-do { width: 100%; }
+  }
   @media (min-width: 1100px) {
     .dp { --side: 48px; --gap: 72px; --alcove-min: 160px; --below: 612px; --shoulder: 96px; --plate-w: 400px; }
-    .dp:lang(hi):not(:lang(hi-Latn)) { --below: 676px; }
+    .dp[data-photos] { --rest: 596px; --photo-max: clamp(270px, (100svh - var(--rest)) * 1.25, 600px); --shoulder: calc(var(--photo-w) * 0.15); }
+    .dp:lang(hi):not(:lang(hi-Latn)) { --below: 676px; } .dp[data-photos]:lang(hi):not(:lang(hi-Latn)) { --rest: 640px; }
     .dp.dp[data-places="1"] { --below: 664px; } .dp.dp[data-places="1"]:lang(hi):not(:lang(hi-Latn)) { --below: 720px; }
     .dp-title:lang(hi):not(:lang(hi-Latn)) { margin-bottom: 20px; line-height: 1.24; }
     .dp-place:lang(hi):not(:lang(hi-Latn)) .dp-role { margin-top: 12px; font-size: var(--fs-label-hi); }
@@ -319,6 +339,23 @@ const thing = (w: number) => `(max-width: 720px) ${Math.round(w * 100)}vw, ${Mat
     .dp-do > :global(.va-btn) { flex: 0 1 auto; padding-inline: 22px; }
   }
 
+  /* a laptop's usual window (1210 x 880): the groups move closer and the heading is a step smaller, so that both doctors' buttons stand in it */
+  @media (min-width: 1100px) and (max-height: 960px) {
+    .dp[data-photos] { --rest: 530px; padding-top: 10px; }
+    .dp[data-photos]:lang(hi):not(:lang(hi-Latn)) { --rest: 572px; padding-top: 2px; }
+    .dp[data-photos] .dp-title { font-size: calc(var(--fs-display) * 0.86); }
+    .dp[data-photos] .dp-title.dp-title { margin-bottom: 14px; }
+    .dp[data-photos] .dp-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.12; }
+    .dp[data-photos] .dp-place .dp-role { margin-top: 10px; }
+    .dp[data-photos] .dp-place .dp-what { margin-top: 8px; }
+    .dp[data-photos] .dp-place .dp-facts { margin-top: 8px; }
+    .dp[data-photos] .dp-place > :global(.dp-week), .dp[data-photos] .dp-place .dp-do { margin-top: 12px; }
+  }
+  /* Hinglish says both buttons in longer words: on a narrow laptop they stand one under the other, of one width */
+  @media (min-width: 1100px) and (max-width: 1365px) {
+    .dp-place:lang(hi-Latn) .dp-do { display: grid; justify-content: center; grid-template-columns: max-content; }
+    .dp[data-photos]:lang(hi-Latn) { --rest: 594px; }
+  }
   /* a low laptop window (1366 x 768): both Books still stand in it */
   @media (min-width: 1100px) and (max-height: 800px) {
     .dp { --alcove-min: 134px; --plate-w: 350px; padding-top: 10px; }

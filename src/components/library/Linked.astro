@@ -1,21 +1,21 @@
 ---
 /* Linked — a sentence in which everything a reader may want to press can be pressed: 112, 108 and the free ambulance for
-   pregnant women, the clinic's own number, and a doctor's name, which opens the booking with that doctor (their own page while
+   pregnant women, each doctor's own number, and a doctor's name, which opens the booking with that doctor (their own page while
    booking is off). Numbers are never split from the word before them. The words themselves carry no address: a name or a
    number in them is found here. A doctor's own signature on a slip (DoctorNote) stays plain: it says who speaks.
    Callers: ArticleEnd, Pieces, FigureFastingDay.
    Props: site · text (the words, placeholders already filled) */
 import type { SiteState } from '../../lib/site-state.ts';
-import { bookControl, doctorName, shownRoles, telHref } from '../../lib/switches.ts';
+import { bookControl, callHref, doctorName, reachable, shownRoles, telHref } from '../../lib/switches.ts';
 
 interface Props {
   site: SiteState;
   text: string;
 }
 const { site, text } = Astro.props;
-const e = site.practice.emergency, phone = site.practice.clinic.phone.display;
-const calls = new Map<string, string>([e.general, e.ambulance, e.pregnancyTransport].map((n) => [n, telHref(site, n)]));
-if (site.switches.call) calls.set(phone, telHref(site));
+const e = site.practice.emergency;
+const calls = new Map<string, string>([e.general, e.ambulance, e.pregnancyTransport].map((n) => [n, telHref(n)]));
+if (site.switches.call) for (const d of reachable(site)) calls.set(d.phone.display, callHref(site, d.role));
 const doctors = new Map(shownRoles(site).map((role) => [doctorName(site, role), role]));
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const parts = text.split(new RegExp(`(${[...doctors.keys()].map(escape).join('|') || '(?!)'}|\\b(?:${[...calls.keys()].map(escape).join('|')})\\b)`));

@@ -1,5 +1,5 @@
 ---
-/* T1 Home: a thin shell that renders Home's sections in order (chunk 03 plan §5). Each section is one file in
+/* T1 Home: a thin shell that renders Home's sections in order. Each section is one file in
    src/components/home/, built by the section builders, and receives `site` (getSiteState) as its only prop.
    A section file that does not exist yet is simply not rendered.
    Chunk 05 §6.5: a Seam (a sheet edge, no stitch) goes between every two drawn sections, in the ground of the
@@ -16,19 +16,19 @@ interface Props {
 }
 const { site } = Astro.props;
 
-/** Home's sections, in order (chunk 05 §7): the file names expected in src/components/home/.
+/** Home's sections, in order: the file names expected in src/components/home/.
     `HeroBody` is the hero and the body band as one sticky stage (§7.0). */
 const ORDER = ['HeroBody', 'Doctors', 'Timings', 'Visit', 'Reviews', 'VisitUs', 'Questions'] as const;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any .astro component
 type AnyComponent = (props: any) => any;
 const modules = import.meta.glob('../components/home/*.astro', { eager: true }) as Record<string, { default: AnyComponent }>;
-/** Each section's ground (chunk 05 §7): the seam before a section is drawn in that section's ground.
+/** Each section's ground: the seam before a section is drawn in that section's ground.
     HeroBody ends on the deep band, so the seam before Doctors is the porcelain sheet rising over it (timeline D). */
 const GROUND = {
   HeroBody: 'porcelain', Doctors: 'porcelain', Timings: 'sky',
   Visit: 'blush', Reviews: 'porcelain', VisitUs: 'sage', Questions: 'porcelain',
 } as const satisfies Record<(typeof ORDER)[number], 'porcelain' | 'sky' | 'blush' | 'sage' | 'deep'>;
-/** How each join meets (fit-review fixes, 16 Dec): the seam before a section takes this shape, so no two neighbouring
+/** How each join meets: the seam before a section takes this shape, so no two neighbouring
     joins repeat and the page keeps a rhythm. Read with the joins drawn elsewhere: the hero meets the band with an arc
     (HeroBody), the map rises over the reviews on its own arc (VisitUs) and the footer rises on an arc (SiteFooter).
     Band → Doctors: the deep band hangs over the porcelain (dip); Doctors → Timings: an asymmetric rise that opens
@@ -42,14 +42,14 @@ const JOIN: Partial<Record<(typeof ORDER)[number], { shape: 'arc' | 'sweep' | 's
 /** Sections that draw their own rising edge as artwork (timeline M: the map's sage sheet), so no plain seam goes before them. */
 const OWN_EDGE: ReadonlySet<(typeof ORDER)[number]> = new Set(['VisitUs']);
 const k = homeKeys(site);
-/** sections a switch leaves out draw nothing, so no seam is drawn for them either */
+/** a section that a switch leaves out goes together with its seam */
 const drawn: Record<(typeof ORDER)[number], boolean> = {
   HeroBody: true, Doctors: true, Timings: true, Visit: true, Reviews: k.reviews !== 'off', VisitUs: true, Questions: true,
 };
 const sections = ORDER.map((name) => ({ name, Section: modules[`../components/home/${name}.astro`]?.default }))
-  .filter((s): s is { name: (typeof ORDER)[number]; Section: AnyComponent } => !!s.Section)
+  .filter((s): s is { name: (typeof ORDER)[number]; Section: AnyComponent } => !!s.Section && drawn[s.name])
   .map((s, i) => {
-    if (i === 0 || !drawn[s.name] || OWN_EDGE.has(s.name)) return { ...s, seam: null };
+    if (i === 0 || OWN_EDGE.has(s.name)) return { ...s, seam: null };
     return { ...s, seam: { to: GROUND[s.name], shape: JOIN[s.name]?.shape ?? 'arc', lift: JOIN[s.name]?.lift ?? false } };
   });
 /* the search engine's lines promise only what is switched on: one doctor's name when one is shown, "online" while booking is open */

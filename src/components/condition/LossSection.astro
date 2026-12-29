@@ -1,14 +1,18 @@
 ---
-/* LossSection — "After a pregnancy loss" (chunk 16 plan §5.6): the page's quiet section. It is complete and calm: one
+/* LossSection — "After a pregnancy loss": the page's quiet section. It is complete and calm: one
    sentence that says sorry, then her body, how she feels and trying again, side by side, and a way to write to the doctor.
    No picture, icon, card, red or entrance, and nothing that asks her to book. It is the last, quiet line of the page's
    two lists of topics, and one plain link inside Pregnancy leads here; no menu and no search names it (lib/condition.ts,
    quietOf; the switch `care.pregnancy-loss` takes all of them away). While it covers the middle of a phone's screen the bar at the bottom slides away, and comes back after it;
-   without scripts the bar simply stays. */
+   without scripts the bar simply stays.
+   Phones: a closed row like the others (condition-rows.ts), one quiet card with its name and no picture, so that nobody has to read
+   past it; laptops, tablets and a page without scripts show it open. */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { telHref, whatsappWith } from '../../lib/switches.ts';
+import { callHref, whatsappLink } from '../../lib/switches.ts';
+import Icon from '../ui/Icon.astro';
 import LivingGround from '../parts/LivingGround.astro';
+import NumberLinks from './NumberLinks.astro';
 
 interface Props {
   site: SiteState;
@@ -29,34 +33,36 @@ const parts = [
 ].map((p) => ({ ...p, lines: p.lines.map(t) }));
 /* a number inside a sentence is a plain link */
 const numbers = [emergency, talkLine].map(String);
-const pieces = (text: string) => text.split(new RegExp(`(${numbers.join('|')})`)).filter(Boolean);
 const s = site.switches;
 const talk = s.whatsapp
-  ? { href: whatsappWith(site, t('talkMessage')), text: t('talk'), out: true }
-  : s.call ? { href: telHref(site), text: t('talkCall'), out: false } : null;
+  ? { link: whatsappLink(site, t('talkMessage'), 'gynaecologist'), text: t('talk') }
+  : s.call ? { link: { href: callHref(site, 'gynaecologist') }, text: t('talkCall') } : null;
 ---
-<section class="va-section va-band band--porcelain ls" id={id} aria-labelledby={`${id}-h`} tabindex="-1" data-ls>
+<section class="va-section va-band band--porcelain ls" id={id} aria-labelledby={`${id}-h`} tabindex="-1" data-ls data-cnp>
   <LivingGround site={site} />
   <div class="ls-in">
-    <h2 class="t-h1 ls-title" id={`${id}-h`}>{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+    <div class="ls-top">
+      <h2 class="t-h1 ls-title" id={`${id}-h`}>{title.map((x) => (x.key ? <span class="w-life">{x.text}</span> : x.text))}</h2>
+      <Icon name="chevron-down" class="ls-chev" />
+      <button type="button" class="ls-tap" aria-expanded="false" aria-controls={`${id}-more`} aria-labelledby={`${id}-h`} data-cnp-tap></button>
+    </div>
+    <div class="ls-more" id={`${id}-more`} data-cnp-part>
     <p class="ls-sorry">{t('sorry')}</p>
     <div class="ls-parts">
       {parts.map((p) => (
         <div>
           <h3>{p.head}</h3>
-          {p.lines.map((line) => <p>{pieces(line).map((x) => (numbers.includes(x) ? <a href={telHref(site, x)}>{x}</a> : x))}</p>)}
+          {p.lines.map((line) => <p><NumberLinks text={line} numbers={numbers} /></p>)}
         </div>
       ))}
     </div>
-    <div class="ls-foot">
-      {talk && <a class="ls-talk va-link" href={talk.href} target={talk.out ? '_blank' : undefined} rel={talk.out ? 'noopener' : undefined}>{talk.text}</a>}
-      <p>{t('quiet')}</p>
+    {talk && <div class="ls-foot"><a class="ls-talk va-link" {...talk.link}>{talk.text}</a></div>}
     </div>
   </div>
 </section>
 
 <script>
-  /* the phone's bar is away while the section covers the middle of the screen */
+  /* the phone's bar is away while the open section covers the middle of the screen */
   const quiet = document.querySelector('[data-ls]');
   if (quiet) new IntersectionObserver((list) => { document.documentElement.toggleAttribute('data-quiet', list[list.length - 1]!.isIntersecting); }, { rootMargin: '-50% 0px -50% 0px' }).observe(quiet);
 </script>
@@ -65,6 +71,8 @@ const talk = s.whatsapp
   .ls.ls { padding-block: var(--section-pad); overflow: clip; outline: none; scroll-margin-top: 0; }
   .ls-in { position: relative; width: min(100% - 40px, var(--content)); margin-inline: auto; }
   .ls-title { margin: 0; text-wrap: balance; }
+  .ls-chev, .ls-tap { display: none; }
+  @keyframes ls-open { from { opacity: 0; transform: translateY(-8px); } }
   /* the title keeps its slanted word, in the ink of the others: nothing in this section is red */
   .ls-title .w-life { color: inherit; }
   .ls-sorry { margin: 16px 0 0; max-width: 30ch; font-size: var(--fs-lead); line-height: 1.45; color: var(--ink); text-wrap: balance; }
@@ -77,11 +85,24 @@ const talk = s.whatsapp
   .ls-parts a::after { content: ''; position: absolute; inset: -12px -10px; }
   .ls-foot { margin-top: 36px; display: grid; justify-items: start; gap: 6px; }
   .ls-talk { display: inline-flex; align-items: center; min-height: 48px; font-size: var(--fs-body); font-weight: 600; }
-  .ls-foot p { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
   .ls :is(p, h3, a):lang(hi):not(:lang(hi-Latn)) { line-height: 1.68; }
   @media (max-width: 389px) { .ls-in { width: min(100% - 32px, var(--content)); } }
   @media (max-width: 720px) {
-    html[data-quiet] .sf-bar { transform: translateY(calc(100% + 8px)); transition-duration: 240ms; }
+    html[data-js="on"] .ls.ls { padding-block: 28px 44px; }
+    html[data-js="on"] .ls-top { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 24px; column-gap: 12px; align-items: center; min-height: 72px; padding: 12px 14px 13px 18px; border-radius: 22px; background: color-mix(in srgb, var(--paper) 66%, transparent); /* line-ok: a quiet card's edge */ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vein) 16%, transparent); }
+    @supports (corner-shape: squircle) { html[data-js="on"] .ls-top { corner-shape: squircle; border-radius: 38px; } }
+    html[data-js="on"] .ls-title.ls-title { font-size: calc(var(--fs-h2) * 1.1); line-height: 1.12; font-variation-settings: 'opsz' 40; }
+    html[data-js="on"] .ls-title.ls-title:lang(hi):not(:lang(hi-Latn)) { line-height: 1.35; }
+    html[data-js="on"] .ls-chev { display: block; color: var(--vein); }
+    html[data-js="on"] .ls-tap { display: block; position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms var(--ease-out); }
+    html[data-js="on"] .ls-tap:active { background: color-mix(in srgb, var(--vein) 9%, transparent); }
+    html[data-js="on"] .ls-tap:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+    html[data-js="on"] .ls:not([data-open]) .ls-more:not([hidden]) { display: none; }   /* closed from the first paint */
+    html[data-js="on"] .ls[data-open] { padding-bottom: var(--section-pad); } html[data-js="on"] .ls[data-open] .ls-chev { rotate: 180deg; }
+    html[data-motion="full"] .ls-chev { transition: rotate 220ms var(--ease-out); }
+    html[data-motion="full"] .ls[data-open] .ls-more { animation: ls-open 220ms var(--ease-out) both; }
+    .ls-sorry { margin-top: 22px; }
+    html[data-quiet]:has(.ls[data-open]) .sf-bar { transform: translateY(calc(100% + 8px)); transition-duration: 240ms; }
   }
   @media (min-width: 721px) {
     .ls-in { width: min(100% - 96px, var(--content)); }

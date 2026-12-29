@@ -11,7 +11,7 @@ beforeAll(async () => {
   window.addEventListener('error', failed);
   document.documentElement.dataset.motion = 'full';
   document.documentElement.dataset.tier = 'full';
-  const site = await siteAt('/check-ups', { switches: { packages: false } });
+  const site = await siteAt('/check-ups');
   expect(checkups(site)).toEqual([]);
   put(`<div class="ct ct--bare" data-ct aria-hidden="true"><div class="cs-rows">${testsTray(site).map((name) => `<span class="ct-stand">${name}</span>`).join("")}</div></div><a href="/hi/check-ups" hreflang="hi">हिंदी</a>`);
   window.addEventListener('click', (e) => e.preventDefault());

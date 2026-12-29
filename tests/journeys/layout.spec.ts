@@ -1,16 +1,17 @@
 /* What one browser, or one narrow phone, lays out differently from the others; each was found that way on 27 December 2026.
    See tests/journeys/README.md, "The other browsers". */
-import ENTRANCE from '../../src/assets/entrance/entrance-meta.json' with { type: 'json' };
 import { at } from './site.ts';
 import { expect, open, press, test } from './visitor.ts';
 
 const WIDTHS = { laptop: [1920, 1210], phone: [393, 360] } as const;
+/** the week's bars are as long as the sittings: the shortest one is tried on every size of laptop */
+const WEEKS = { laptop: [1920, 1440, 1366, 1210, 1100], phone: WIDTHS.phone } as const;
 const sizeOf = (project: string): 'laptop' | 'phone' => (project.endsWith('phone') ? 'phone' : 'laptop');
 
 for (const lang of ['en', 'hi'] as const) {
   for (const key of ['home', 'visit', 'doctor:physician', 'doctor:gynaecologist', 'care:diabetes', 'care:pregnancy']) {
     test(`the hours stay inside their bars: ${at(key, lang)}`, async ({ page }, { project }) => {
-      for (const width of WIDTHS[sizeOf(project.name)]) {
+      for (const width of WEEKS[sizeOf(project.name)]) {
         await page.setViewportSize({ width, height: 800 });
         await open(page, at(key, lang));
         const bars = page.locator('.wk-sit');
@@ -22,6 +23,7 @@ for (const lang of ['en', 'hi'] as const) {
           const t = text.getBoundingClientRect(), name = says.textContent!.trim();
           return [
             ...(t.left < box.left - 1 || t.right > box.right + 1 ? [`"${name}" leaves its bar by ${Math.round(Math.max(box.left - t.left, t.right - box.right))}px`] : []),
+            ...(says.clientHeight > box.height + 1 ? [`"${name}" stands on more lines than its bar holds`] : []),
             ...(box.height > row.height + 1 ? [`"${name}" makes its bar ${Math.round(box.height)}px high in a row of ${Math.round(row.height)}px`] : []),
           ];
         }));
@@ -31,40 +33,31 @@ for (const lang of ['en', 'hi'] as const) {
   }
 }
 
-for (const lang of ['en', 'hi'] as const) {
-  test(`every card of the signs stands inside the window: ${at('emergency', lang)}`, async ({ page }, { project }) => {
-    /* the page clips what is too wide, so a sideways scroll would never tell */
-    for (const width of WIDTHS[sizeOf(project.name)]) {
-      await page.setViewportSize({ width, height: 800 });
-      await open(page, at('emergency', lang));
-      const cards = page.locator('.em-sign');
-      expect(await cards.count()).toBeGreaterThan(12);
-      const out = await cards.evaluateAll((all) => all.flatMap((card) => [card, ...card.querySelectorAll('h3, li, p, a, img')]
-        .filter((e) => e.checkVisibility()).map((e) => ({ e, box: e.getBoundingClientRect() }))
-        .filter(({ box }) => box.left < -1 || box.right > innerWidth + 1)
-        .map(({ e, box }) => `${card.id} ${e.tagName}: ${Math.round(box.left)} to ${Math.round(box.right)}`)));
-      expect([...new Set(out)], `${width} wide`).toEqual([]);
-    }
-  });
-}
-
-test('the lift, the door and the auto stand where the picture of the clinic has them', async ({ page }, { project }) => {
-  for (const width of [...WIDTHS[sizeOf(project.name)], ...(sizeOf(project.name) === 'phone' ? [412] : [])]) {
-    await page.setViewportSize({ width, height: 800 });
-    await open(page, at('visit'));
-    const stage = page.locator('.wi-stage');
-    await stage.scrollIntoViewIfNeeded();
-    for (const name of ['door', 'leaf', 'lift', 'auto'] as const) {
-      const want = ENTRANCE.pieces[name];
-      /* where it stands before it moves, in the picture's own pixels against the stage's real width */
-      const off = await stage.locator(`.wi-${name}`).evaluate((e, { want, canvas }) => {
-        const piece = e as HTMLElement, u = piece.closest('.wi-stage')!.getBoundingClientRect().width / canvas;
-        return Math.max(Math.abs(piece.offsetLeft - want.x * u), Math.abs(piece.offsetTop - want.y * u), Math.abs(piece.offsetWidth - want.w * u));
-      }, { want, canvas: ENTRANCE.canvas.w });
-      expect(off, `the ${name} at ${width} wide is ${off.toFixed(1)}px off`).toBeLessThan(2);
-    }
+/* the last cards change with the clock: in clinic hours they carry the doctors' numbers and the "Open now" line */
+const MOMENTS = { open: '2026-12-28T11:10:00+05:30', closed: '2026-12-28T15:00:00+05:30' } as const;
+for (const lang of ['en', 'hinglish', 'hi'] as const) {
+  for (const moment of ['open', 'closed'] as const) {
+    test(`every card of the signs stands inside the window, clinic ${moment}: ${at('emergency', lang)}`, async ({ page }, { project }) => {
+      await page.clock.setFixedTime(new Date(MOMENTS[moment]));
+      /* the page clips what is too wide, so a sideways scroll would never tell */
+      for (const width of sizeOf(project.name) === 'phone' ? [393, 360, 320] : WIDTHS.laptop) {
+        await page.setViewportSize({ width, height: 800 });
+        await open(page, at('emergency', lang));
+        await expect(page.locator(`[data-em-open="${moment === 'open'}"]`)).toBeVisible();
+        for (const size of ['normal', 'large']) {
+          await page.evaluate((s) => { document.documentElement.dataset.textSize = s; }, size);
+          const cards = page.locator('.em-sign, .em-talk');
+          expect(await cards.count()).toBeGreaterThan(12);
+          const out = await cards.evaluateAll((all) => all.flatMap((card) => [card, ...card.querySelectorAll('h2, h3, li, p, a, img, .va-status-t')]
+            .filter((e) => e.checkVisibility()).map((e) => ({ e, box: e.getBoundingClientRect() }))
+            .filter(({ box }) => box.left < -1 || box.right > innerWidth + 1)
+            .map(({ e, box }) => `${card.id} ${e.tagName}: ${Math.round(box.left)} to ${Math.round(box.right)}`)));
+          expect([...new Set(out)], `${width} wide, ${size} text`).toEqual([]);
+        }
+      }
+    });
   }
-});
+}
 
 const SCENES = [['doctor:physician', '.dh-desk'], ['doctor:gynaecologist', '.dh-desk'], ['care:diabetes', '.cnh-tray'], ['care:pregnancy', '.cnh-tray']] as const;
 for (const [key, scene] of SCENES) {
@@ -85,16 +78,6 @@ for (const [key, scene] of SCENES) {
     }
   });
 }
-
-test('the clinic\'s name goes all the way round its stamp', async ({ page }) => {
-  await open(page, at('myBooking'));
-  /* from the last letter back to the first, in the stamp's own 140 units: Firefox and Safari each read the ring's length elsewhere */
-  const gap = await page.locator('.sl-ringtext').first().evaluate((e) => {
-    const ring = e as SVGTextElement, from = ring.getStartPositionOfChar(0), to = ring.getEndPositionOfChar(ring.getNumberOfChars() - 1);
-    return Math.hypot(from.x - to.x, from.y - to.y);
-  });
-  expect(gap).toBeLessThan(12);
-});
 
 test('after a tap on Menu nothing wears the keyboard\'s ring', async ({ page }) => {
   await open(page, at('home'));

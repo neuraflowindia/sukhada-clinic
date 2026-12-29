@@ -5,7 +5,7 @@
    Callers: condition/ConditionHead.astro, doctor/DoctorNext.astro (`who`). */
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
-import { india } from '../../lib/clock.ts';
+import { degreeLine, yearsInPractice } from '../../lib/doctors.ts';
 import Icon from '../ui/Icon.astro';
 
 interface Props {
@@ -17,11 +17,9 @@ interface Props {
 }
 const { site, role, name = true, class: cls } = Astro.props;
 const d = site.practice.doctors.find((x) => x.role === role)!;
-const last = d.degrees[d.degrees.length - 1]!;
-const w = `doctor:${role}.head`;
 const facts = [
-  site.t(`${w}.years`, { years: String(india(site.now).wall.getUTCFullYear() - d.inPracticeSince) }),
-  site.t(`${w}.degree`, { degree: site.t(`home:doctors.degree.${role}`), college: last.collegeShort[site.lang] }),
+  site.t(`doctor:${role}.head.years`, { years: String(yearsInPractice(site, role)) }),
+  degreeLine(site, role),
 ];
 ---
 <div class:list={['dl', cls]}>

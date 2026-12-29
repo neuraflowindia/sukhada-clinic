@@ -19,7 +19,7 @@ test('nothing of the booking is loaded or asked for before a Book button is touc
 
 test('the keyboard’s focus on a Book button is enough to have the times ready', async () => {
   await sitePage();
-  (link('Book Arjun').element() as HTMLElement).focus();
+  (link('Book Sanjay').element() as HTMLElement).focus();
   await soon(() => clinic.sent('/api/availability').length).toBe(1);
   expect(clinic.sent('/api/availability')[0]!.query.get('service_id')).toBe('physician-clinic');
   expect(open()).toBe(false);
@@ -33,7 +33,7 @@ test('the keyboard’s focus on a Book button is enough to have the times ready'
 
 test('Ctrl, Shift, Alt or ⌘ with the press opens the page’s own link, not the panel', async () => {
   await sitePage();
-  const a = link('Book Arjun').element();
+  const a = link('Book Sanjay').element();
   a.addEventListener('click', (e) => { setTimeout(() => {}); void e; });
   for (const key of ['ctrlKey', 'shiftKey', 'altKey', 'metaKey']) {
     const e = new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true });
@@ -48,7 +48,7 @@ test('Ctrl, Shift, Alt or ⌘ with the press opens the page’s own link, not th
 test('the words cannot be loaded: the button leads to the booking page, as a plain link does', async () => {
   await sitePage();
   wordsAnswer(() => new Response(null, { status: 503 }));
-  await userEvent.click(link('Book Meera'));
+  await userEvent.click(link('Book Parul'));
   await soon(() => left).toEqual(['/book?doctor=gynaecologist']);
   expect(open()).toBe(false);
 });
@@ -56,17 +56,17 @@ test('the words cannot be loaded: the button leads to the booking page, as a pla
 test('its styles cannot be loaded: the same; and the next press tries again', async () => {
   await sitePage();
   styles.broken = true;
-  await userEvent.click(link('Book Meera'));
+  await userEvent.click(link('Book Parul'));
   await soon(() => left).toEqual(['/book?doctor=gynaecologist']);
   expect(open()).toBe(false);
   styles.broken = false;
-  await press('Book Meera');
+  await press('Book Parul');
   await expect.element(button('11:20 am')).toBeVisible();
 });
 
 test('links that are no Book buttons are left alone, a broken one too', async () => {
   await sitePage();
-  for (const [name, href] of [['Call', 'tel:+915224701928'], ['Broken', 'http://['], ['Our doctors', '/doctors?doctor=physician']]) {
+  for (const [name, href] of [['Call', 'tel:+919415049410'], ['Broken', 'http://['], ['Our doctors', '/doctors?doctor=physician']]) {
     const a = Object.assign(document.createElement('a'), { textContent: name, href });
     document.body.append(a);
     let taken = true;
@@ -90,7 +90,7 @@ test('an open menu gives way to the booking', async () => {
 /* ---------- focus and a screen reader ---------- */
 test('the focus goes to the step’s title, stays inside the panel, and comes back to the button that opened it', async () => {
   await sitePage();
-  await press('Book Meera');
+  await press('Book Parul');
   await expect.element(heading('Choose a time')).toHaveFocus();
   await expect.element(button('11:20 am')).toBeVisible();
   for (let i = 0; i < 60; i += 1) await userEvent.keyboard('{Tab}');
@@ -103,15 +103,15 @@ test('the focus goes to the step’s title, stays inside the panel, and comes ba
   await expect.element(heading('Choose a time')).toHaveFocus();
   await userEvent.keyboard('{Escape}');
   await soon(open).toBe(false);
-  await expect.element(link('Book Meera')).toHaveFocus();
+  await expect.element(link('Book Parul')).toHaveFocus();
 });
 
 test('a visit can be booked with the keyboard alone', async () => {
   await sitePage();
-  (link('Book Arjun').element() as HTMLElement).focus();
+  (link('Book Sanjay').element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
-  await expect.element(button('11:10 am')).toBeVisible();
-  for (let i = 0; i < 40 && document.activeElement?.getAttribute('data-at') !== at('2026-12-22', '11:10'); i += 1) await userEvent.keyboard('{Tab}');
+  await expect.element(button('11:20 am')).toBeVisible();
+  for (let i = 0; i < 40 && document.activeElement?.getAttribute('data-at') !== at('2026-12-22', '11:20'); i += 1) await userEvent.keyboard('{Tab}');
   await userEvent.keyboard('{Enter}');
   await expect.element(heading('Your details')).toHaveFocus();
   for (let i = 0; i < 12 && document.activeElement?.id !== 'bk-name'; i += 1) await userEvent.keyboard('{Tab}');
@@ -124,20 +124,20 @@ test('a visit can be booked with the keyboard alone', async () => {
 
 test('a screen reader hears the panel by its step, the step by its number, each day in words and each time with its half of the day', async () => {
   await sitePage();
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(button('6:20 pm')).toBeVisible();
   expect(await spoken('dialog')).toEqual(['Choose a time']);
   const buttons = await spoken('button');
-  for (const name of ['Close', 'Change the doctor', 'Tuesday 22 December, free times', 'Sunday 27 December, no free times', '11:10 am', '6:20 pm']) expect(buttons).toContain(name);
+  for (const name of ['Close', 'Change the doctor', 'Tuesday 22 December, free times', 'Sunday 27 December, free times', '11:20 am', '6:20 pm']) expect(buttons).toContain(name);
   expect(await spoken('StaticText')).toContain('Step 1 of 2');
   expect((await spoken('StaticText')).join(' ')).not.toContain('1 of 2 Step');
   await tap('6:20 pm');
   await expect.element(heading('Your details')).toBeVisible();
   expect(await spoken('textbox')).toEqual(['Name', 'Age', 'Mobile number']);
   /* the note stands behind its button; pressed, its field is there and has the focus */
-  await tap('Add a note for Dr. Arjun');
-  expect(await spoken('textbox')).toEqual(['Name', 'Age', 'Mobile number', 'Anything Dr. Arjun should know']);
-  await expect.element(field(/^Anything Dr. Arjun should know/)).toHaveFocus();
+  await tap('Add a note for Dr. Sanjay');
+  expect(await spoken('textbox')).toEqual(['Name', 'Age', 'Mobile number', 'Anything Dr. Sanjay should know']);
+  await expect.element(field(/^Anything Dr. Sanjay should know/)).toHaveFocus();
   /* a button's label is said once, though it is drawn twice */
   expect(await spoken('button')).toContain('Confirm my visit');
   for (const f of ['Name', 'Age', 'Mobile number']) await expect.element(field(f)).toBeRequired();
@@ -155,11 +155,11 @@ test('with nothing chosen, Escape, Close, a press outside and Back each close it
     () => goBack(),
   ];
   for (const way of ways) {
-    await press('Book Arjun');
+    await press('Book Sanjay');
     await expect.element(button('6:20 pm')).toBeVisible();
     await way();
     await soon(open).toBe(false);
-    await expect.element(link('Book Arjun')).toHaveFocus();
+    await expect.element(link('Book Sanjay')).toHaveFocus();
     expect(location.pathname).toBe('/');
     await soon(() => (history.state as { bk?: number } | null)?.bk).toBeUndefined();
   }
@@ -172,7 +172,7 @@ test('a browser that does not close dialogs by itself: a press outside still clo
   delete (HTMLDialogElement.prototype as unknown as { closedBy?: string }).closedBy;
   try {
     await sitePage();
-    await press('Book Arjun');
+    await press('Book Sanjay');
     const d = document.querySelector<HTMLDialogElement>('.bk-dialog')!;
     d.removeAttribute('closedby');
     await userEvent.click(heading('Choose a time'));
@@ -185,7 +185,7 @@ test('a browser that does not close dialogs by itself: a press outside still clo
 test('with the panel closed the browser’s Back belongs to the page again', async () => {
   await sitePage();
   history.pushState(null, '', '#visit');
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await tap('Close');
   await soon(open).toBe(false);
   await soon(() => (history.state as { bk?: number } | null)?.bk).toBeUndefined();
@@ -225,9 +225,9 @@ test.each(LEAVING)('leaving a half-filled booking (%s): it closes and what was t
   await tap('Close');
   await leave();
   await soon(open).toBe(false);
-  await expect.element(link('Book Arjun')).toHaveFocus();
+  await expect.element(link('Book Sanjay')).toHaveFocus();
   expect(document.body.innerHTML).not.toContain('Ramesh');
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await tap('6:20 pm');
   await expect.element(field(/^Name/)).toHaveValue('');
   await expect.element(field(/^Mobile number/)).toHaveValue('');
@@ -242,7 +242,7 @@ test('the browser’s Back from the first step asks too; pressed again it leaves
   await expect.element(page.getByRole('alertdialog')).toBeVisible();
   await goBack();
   await soon(open).toBe(false);
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await tap('6:20 pm');
   await expect.element(field(/^Name/)).toHaveValue('');
 });
@@ -250,14 +250,14 @@ test('the browser’s Back from the first step asks too; pressed again it leaves
 test('the browser’s Back goes one step back at a time, keeping what was typed', async () => {
   await sitePage();
   await press('Book');
-  await times('Dr. Arjun');
+  await times('Dr. Sanjay');
   await tap('6:20 pm');
   await fillIn();
   await goBack();
   await expect.element(heading('Choose a time')).toBeVisible();
   await goBack();
   await expect.element(heading('Which doctor?')).toBeVisible();
-  await times('Dr. Meera');
+  await times('Dr. Parul');
   await tap('11:20 am');
   await expect.element(field(/^Name/)).toHaveValue('Ramesh Verma');
 });
@@ -282,7 +282,7 @@ test('Back from the slip closes the panel and never shows the filled form again'
   await booked();
   await goBack();
   await soon(open).toBe(false);
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(heading('Choose a time')).toBeVisible();
   await tap('6:40 pm');
   await expect.element(field(/^Name/)).toHaveValue('');
@@ -292,7 +292,7 @@ test('for half an hour the visit can be seen again in this tab, without the name
   await booked();
   await userEvent.keyboard('{Escape}');
   await soon(open).toBe(false);
-  await press('Book Meera');
+  await press('Book Parul');
   await reads('You have a visit booked.');
   await tap('See it');
   await reads('Your visit is booked');
@@ -301,12 +301,12 @@ test('for half an hour the visit can be seen again in this tab, without the name
   await userEvent.keyboard('{Escape}');
   await soon(open).toBe(false);
   vi.setSystemTime(Date.now() + 29 * 60_000);
-  await press('Book Meera');
+  await press('Book Parul');
   await reads('You have a visit booked.');
   await tap('Close');
   await soon(open).toBe(false);
   vi.setSystemTime(Date.now() + 2 * 60_000);
-  await press('Book Meera');
+  await press('Book Parul');
   await expect.element(heading('Choose a time')).toBeVisible();
   expect(seen()).not.toContain('You have a visit booked.');
   expect(sessionStorage).toHaveLength(0);
@@ -316,7 +316,7 @@ test('“See it” after half an hour has just passed: the line leaves, booking 
   await booked();
   await userEvent.keyboard('{Escape}');
   await soon(open).toBe(false);
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await reads('You have a visit booked.');
   vi.setSystemTime(Date.now() + 31 * 60_000);
   await tap('See it');
@@ -328,7 +328,7 @@ test('“See it” when the clinic no longer knows the visit, or does not answer
   await booked();
   await userEvent.keyboard('{Escape}');
   await soon(open).toBe(false);
-  await press('Book Arjun');
+  await press('Book Sanjay');
   clinic.next('/api/checkout/status', refuse('temporarily_unavailable', 503));
   await tap('See it');
   await expect.element(heading('Choose a time')).toBeVisible();
@@ -342,7 +342,7 @@ test('“See it” when the clinic no longer knows the visit, or does not answer
 test('“See it” without a connection says so, and the times stay', async () => {
   await booked();
   await goBack();
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await reads('You have a visit booked.');
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
   clinic.always('/api/checkout/status', () => { throw new TypeError('Failed to fetch'); });
@@ -357,7 +357,7 @@ test('a visit cancelled meanwhile is seen as cancelled', async () => {
   await soon(open).toBe(false);
   const one = [...clinic.bookings.values()][0]!;
   Object.assign(one.receipt, { appointment_state: 'cancelled', amount_due_paise: 0, cancelled_at: at('2026-12-22', '10:05') });
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await tap('See it');
   await reads('Cancelled');
   expect(seen()).not.toContain('Your visit is booked');
@@ -370,7 +370,7 @@ test('a page left with a half-filled form keeps nothing of it', async () => {
   await fillIn();
   leavePage();
   await sitePage();
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await tap('6:20 pm');
   await expect.element(field(/^Name/)).toHaveValue('');
 });
@@ -378,7 +378,7 @@ test('a page left with a half-filled form keeps nothing of it', async () => {
 /* ---------- movement ---------- */
 test('a tapped time fills before the screen moves on; with less motion the next step stands there at once', async () => {
   await sitePage();
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(button('6:20 pm')).toBeVisible();
   (button('6:20 pm').element() as HTMLElement).click();
   await soon(() => document.querySelector('.bk-time.is-tapped')?.textContent).toBe('6:20');
@@ -394,17 +394,17 @@ test('a tapped time fills before the screen moves on; with less motion the next 
 
 test('the times are asked for again after a minute, and not before', async () => {
   await sitePage();
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(button('6:20 pm')).toBeVisible();
   await tap('Close');
   await soon(open).toBe(false);
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await expect.element(button('6:20 pm')).toBeVisible();
   expect(clinic.sent('/api/availability')).toHaveLength(1);
   await tap('Close');
   await soon(open).toBe(false);
   clinic.taken.add(at('2026-12-22', '18:20'));
   vi.setSystemTime(Date.now() + 61_000);
-  await press('Book Arjun');
+  await press('Book Sanjay');
   await soon(() => button('6:20 pm').elements().length).toBe(0);
 });

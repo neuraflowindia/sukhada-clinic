@@ -21,6 +21,13 @@ describe('the list', () => {
     expect(count(said, /\d+ (?:min|minute|मिनट)(?![a-z])/g)).toBe(ARTICLES.length);
     expect(count(html, /class="lb-who"/g)).toBe(2);
   });
+  test.each(LANGS)('%s/health-library: four questions, each with a still life of its own, none about the article that leads', async (lang) => {
+    const html = markup((await page(`${lang}/health-library`)).html), row = /<nav class="lq"[\s\S]*?<\/nav>/.exec(html)![0];
+    const lead = links(html.slice(html.indexOf('</h1>'))).find((x) => x.includes('/health-library/'))!.split(/[?#]/)[0]!;
+    expect(count(row, /<li\b/g)).toBe(4);
+    expect(links(row).map((x) => x.split(/[?#]/)[0])).not.toContain(lead);
+    expect(new Set([...row.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1])).size).toBe(4);
+  });
 });
 
 describe.each(ARTICLES)('$slug', ({ slug, author, sources }) => {
@@ -28,7 +35,7 @@ describe.each(ARTICLES)('$slug', ({ slug, author, sources }) => {
     const send = links(await of(slug, lang)).filter((x) => x.startsWith('https://wa.me/?text='));
     expect(send).toHaveLength(2);
     expect(new Set(send).size).toBe(1);
-    expect(decodeURIComponent(send[0]!)).toMatch(new RegExp(`${lang}/health-library/${slug}$`));
+    expect(decodeURIComponent(send[0]!)).toMatch(new RegExp(` https://[^/ ]+${lang}/health-library/${slug}$`));
   });
   test('its sources stand at its end, each a link to the guideline', async () => {
     const html = await of(slug), at = html.indexOf('id="le-sources"');

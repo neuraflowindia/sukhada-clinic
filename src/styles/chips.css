@@ -45,7 +45,7 @@ html[data-motion="reduce"] :is(.va-chip--press, .va-chip--tag) { transform: none
 .va-chip--badge > svg { width: 18px; height: 18px; }
 .band--deep .va-chip--badge { background: rgb(157 178 230 / 0.14); color: var(--deep-link); }
 
-/* ---------- Phones (chunk 04 §6.2): chips 36 px to see, 44 px to tap ---------- */
+/* ---------- Phones: chips 36 px to see, 44 px to tap ---------- */
 @media (max-width: 720px) {
   .va-chip--press { min-height: 36px; padding: 6px 14px; border-radius: 18px; line-height: 1.25; }
   .va-chip--press:lang(hi):not(:lang(hi-Latn)) { line-height: 1.35; padding-block: 5px; }

@@ -2,15 +2,16 @@
 /* ActionBar — the phone's one-row action bar, fixed at the bottom from first paint on every page (chunk 04 §6.2 and
    plan row 14; earlier: website plan §3.1, chunk 03 §4). 56 px plus the safe area, glass (solid paper on the lite tier).
      left    the clinic's short status: a dot and a few words from lib/clock.ts barStatus()
-               open: who is in, on two short lines: "Dr. Meera" over "here till 2 pm", or with both in "Dr. Arjun till
-               1:30 pm" over "Dr. Meera till 2 pm" · closed, opens later today "Opens 6 pm" · closed until another day
+               open: on two short lines, "Open now" over "till 1:30 pm" with both in till the same time; otherwise who is in:
+               "Dr. Parul" over "here till 2 pm", or "Dr. Sanjay till 1:30 pm" over "Dr. Parul till 2 pm" · closed, opens later today "Opens 6 pm" · closed until another day
                "Opens Mon 9:30 am"; the words come from `bar.*` and `days.short.*`.
-             On a page of one doctor (`doctor`, SiteFrame.astro) that doctor's own: "Dr. Meera" over "tomorrow 11 am".
+             On a page of one doctor (`doctor`, SiteFrame.astro) that doctor's own: "Dr. Parul" over "tomorrow 11 am".
              If the words do not fit (360 px), the letters go down to 15 px, then a shorter form shows ("6 pm", "Mon 9:30 am");
              if even that does not fit (a long "Call to book" label), the status steps aside rather than being cut. It
              shows once per screen: while the page's own open-now line (hero or top line) is on screen, the bar's
              status steps aside. The `openNow` switch off → no status at all.
-     right   Call and WhatsApp as 44 px round icon buttons (their names are the accessible names), then the one
+     right   Call and WhatsApp as 44 px round icon buttons (their names are the accessible names; on a page of one doctor they
+             reach that doctor, elsewhere they ask whom: ReachSheet.astro), then the one
              labelled button: Book. Booking off → "Call to book" is the labelled button and the Call icon goes.
              With call off too, WhatsApp is the labelled one; with nothing else, Directions.
              On My booking there is no Book, and the labelled button is a quiet one: the visit found there comes first.
@@ -18,7 +19,7 @@
    The status re-renders each minute through clock-hook.ts (registerClock('bar')), from the page's own clock payload
    (script[data-clock-input]; a fixed review moment there holds still). Drawn by the server; not shown above 720 px. */
 import Button from '../ui/Button.astro';
-import { actionBar } from '../../lib/switches.ts';
+import { actionBar, outside } from '../../lib/switches.ts';
 import { barStatus, barTime, type BarTemplates } from '../../lib/clock.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 import type { Role } from '../../lib/types.ts';
@@ -30,7 +31,7 @@ interface Props {
 }
 const { site, doctor = null } = Astro.props;
 const onMine = site.route.kind === 'page' && site.route.page === 'myBooking';
-const controls = actionBar(site).filter((c) => (c.kind !== 'directions' || !site.switches.call && !site.switches.whatsapp) && !(onMine && c.kind === 'book'));
+const controls = actionBar(site, doctor).filter((c) => (c.kind !== 'directions' || !site.switches.call && !site.switches.whatsapp) && !(onMine && c.kind === 'book'));
 const ICON: Record<string, IconName> = { call: 'phone', whatsapp: 'whatsapp', book: 'calendar', directions: 'directions' };
 /* the one labelled button: Book; with booking off, Call ("Call to book"), else WhatsApp, else Directions */
 const mainKind = (['book', 'call', 'whatsapp', 'directions'] as const).find((k) => controls.some((c) => c.kind === k));
@@ -43,6 +44,8 @@ const icons = controls.filter((c) => c !== main && (c.kind === 'call' || c.kind 
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const bar: BarTemplates = {
+  openNow: site.t('bar.openNow'),
+  bothTill: site.t('bar.bothTill', { time: '{time}' }),
   doctorTill: site.t('bar.doctorTill', { doctor: '{doctor}', time: '{time}' }),
   opensToday: site.t('bar.opensToday', { time: '{time}' }),
   opensOn: site.t('bar.opensOn', { day: '{day}', time: '{time}' }),
@@ -58,7 +61,6 @@ const showStatus = !!status;
 /* the widest time the bar can show ("12:30 pm", "12:30 बजे"): if even this has no room beside "Call to book", the label
    becomes "Call" for every state, so the label never changes as the hours pass */
 const timeProbe = barTime(12 * 60 + 30, site.lang);
-const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { target: '_blank', rel: 'noopener' } : {});
 ---
 {controls.length > 0 && (
   <div class="sf-bar va-glass" data-sf-bar>
@@ -74,7 +76,7 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
       )}
       <div class="sf-bar-actions">
         {icons.map((c) => (
-          <Button href={c.href} kind="quiet" icon={ICON[c.kind]} label={c.label} iconOnly class:list={['sf-bar-i', `sf-bar-b--${c.kind}`]} {...external(c.kind)} />
+          <Button href={c.href} kind="quiet" icon={ICON[c.kind]} label={c.label} iconOnly class:list={['sf-bar-i', `sf-bar-b--${c.kind}`]} {...outside(c.href)} />
         ))}
         {main && (
           <Button
@@ -85,7 +87,7 @@ const external = (k: string) => (k === 'whatsapp' || k === 'directions' ? { targ
             class:list={['sf-bar-main', `sf-bar-b--${main.kind}`]}
             data-book={main.kind === 'book' ? '' : undefined}
             data-short-label={mainShort !== mainLabel ? mainShort : undefined}
-            {...external(main.kind)}
+            {...outside(main.href)}
           />
         )}
       </div>

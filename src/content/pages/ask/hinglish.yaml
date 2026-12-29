@@ -13,8 +13,7 @@ box:
 
 groups:
   label: "Sawaal, topic ke hisaab se"
-  booking: "Booking aur video appointment"
-  bookingOnly: "Booking"
+  booking: "Booking"
   fees: "Fees aur payment"
   coming: "Timings aur pata"
   doctors: "Doctor ko dikhana"
@@ -35,15 +34,14 @@ found:
   many: "{n} jawab"
   close: "Aapke sawaal se milte-julte jawab"
 
-fees:
-  clinic: "Clinic par"
-  video: "Video par"
+both:
+  fee: "Dono doctors ki fees"
+  hours: "Dono doctors"
 soon:
-  fever-and-infections: "Pregnant hain, umar 65 se zyada hai ya diabetes hai: usi din aayein."
+  fever-and-infections: "Umar 65 se zyada hai ya diabetes hai: usi din aayein. Pregnant hain: turant hospital jaayein."
 
 askAbout: "“{words}” ke baare mein humse poochhein"
 message: "Namaste, mera ek sawaal hai: {words}"
-reads: "Yeh message hamara front desk padhta hai."
 
 said:
   one: "1 jawab: {question}"
